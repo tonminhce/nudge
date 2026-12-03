@@ -96,7 +96,9 @@ its own `core.usageLimit` rows and its own redis, reusing the existing
 `port-*.txt` names the commit its binary was built from, and all seven were re-taken after the
 refusal payloads were boxed, so the bytes here come from the code on this branch tip. The user
 bearer leg needs a token from the lane's own server because the reference tokens are expired.
-Verdict per leg: LEDGER.md.
+Two reference legs (`GET /app/billing/credits`, `GET /app/billing`) were re-read from the
+container afterwards and still match their stored capture byte for byte, ETag included, so the
+per-leg comparison in LEDGER.md is not resting on a stale snapshot. Verdict per leg: LEDGER.md.
 
 ## Licence note
 
