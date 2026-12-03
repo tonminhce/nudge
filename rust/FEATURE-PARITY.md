@@ -5290,21 +5290,26 @@ No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/
 **The row does not reproduce, measured rather than argued.** Six legs against the merged build
 (`SERVER_BUILD_RC=0`, `BIN_SHA=ece5ef2ca8a2`, label `pm-2596bd37`, raw `/tmp/ci264-probe.json`;
 reference side read-only on `:3001`). The row asks that a `UUID!` variable in a `String!` position be
-*refused*, which presumes the port accepts it. It does not: on the two `UUID!` legs in this battery
-(`scalar-at-uuid-bang-in-after`, `list-at-uuid-bang-in-after`) the port refuses with the same `code`, the
-same `subCode` and the same message, over HTTP 200 with `data` present.
+*refused*, which presumes the port accepts it. It does not, and the claim is scoped to these six legs:
+three (`first`, `after`, `orderBy.field`) are refused by both sides with the same `code`, the same
+`subCode` and the same message, over HTTP 200 with `data` present; one (`filter.firstName`) shares the
+`code` and `subCode` but not the message; two (`filter.id` under `UUID!` and `String!`) are accepted by
+both. No leg of this probe shows the port accepting where the reference refuses.
 
-**Battery scope, restated from the same artifact after a re-read.** That sentence covers the `UUID!`
-legs only. The battery is 26 legs and it is not unanimous: scored on
-`(code, subCode, message, status, hasDataKey, locations)` it is **23 exact / 3 diverging**
-(`/tmp` scoring over `var-coercion-2026-12-03-pm.json`). Note the artifact stores each leg FLATTENED, so
-a comparison written against `errors[]` reads `None` on both sides and reports a false 26/26. The three:
+**Wider battery, restated from the same artifact after a re-read.** That sentence covers the six legs
+above, not the 26-leg coercion battery the probe grew out of, and the battery is not unanimous: scored
+on `(code, subCode, message, status, hasDataKey, locations)` it is **23 exact / 3 diverging**
+(`/tmp/ci288-float-recheck.py`-style leg scoring over the raw `/tmp/vc.json`, label `pm-2596bd37`,
+`measuredAt 2026-12-03T13:02:27Z`, which is the run that produced
+`var-coercion-2026-12-03-pm.json`). Note each leg is stored FLATTENED, so a comparison written against
+`errors[]` reads `None` on both sides and reports a false 26/26. The three divergences, each with the
+key set that differs:
 
-| leg | what it actually is |
-| --- | --- |
-| `float-at-first` | a real divergence in this family, filed as **#288** — see the next section |
-| `list-at-string-bang-in-file-folder` | not coercion: the reference answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` while the port publishes that root and answers `Argument "fileFolder" is required` — the `extra-op:createFileUpload` row (#240/#232 family) |
-| `string-var-at-composite-name-position` | wording only (`Sub field "0" not found for composite type: FULL_NAME…` vs `Filter for field "name" must have exactly one operator`) — the #246 family, as written below |
+| leg | keys that differ | what it actually is |
+| --- | --- | --- |
+| `float-at-first` | `code`, `message` | a real divergence in this family, filed as **#288** and now closed on the port side — see the next section |
+| `list-at-string-bang-in-file-folder` | `code`, `message`, `hasDataKey`, `locations` | not coercion: the reference has no `createFileUpload` on core `Mutation` at all and answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` with `locations [{line:1,column:23}]` and `hasDataKey:false`, while the port publishes that root and answers `BAD_USER_INPUT` / `Argument "fileFolder" is required` — filed as **#289**, the sibling of the `extra-op:abortFileUpload` row |
+| `string-var-at-composite-name-position` | `message` only | same `code` and `subCode` on both sides, but the port takes the "exactly one operator" branch at `query/filter/model.rs:194` where the reference reaches the composite branch at `model.rs:209` (`Sub field "0" not found for composite type: FULL_NAME…`) — filed as **#290**, owned elsewhere, not this lane |
 
 | leg | reference | port |
 | --- | --- | --- |
@@ -5410,19 +5415,26 @@ passes, so the `:6380` classification is unchanged by this run.
 **The hole is the position, not the argument name and not the literal syntax.** `validate_connection_arguments`
 (`graphql.rs:1608`) checked `value.is_number()` for `first` / `last` / `offset`, so `1.5` conformed and
 `optional_usize` (`graphql.rs:3633`, `Value::as_u64`) returned `None` — the port dropped the argument and
-answered a default page. Nine legs against the live reference on `:3001` and the lane server on `:3091`
-(`/tmp/ci288-probe.json`, raw text `/tmp/ci288-probe.txt`; the first pass ran with the port instance down
-so the port column of that file is void — `/tmp/ci288-probe2.txt` is the both-sides pair) give:
+answered a default page. Nineteen legs against the live reference on `:3001` and the lane server on
+`:3091`, each labelled with its own argument and value in the output (`/tmp/ci288-probe.json`, raw text
+`/tmp/ci288-probe2.txt` for the nine both-sides pairs and `/tmp/ci288-probe3.txt` + `/tmp/ci288-cases.json`
+for the ten integral/edge pairs; the first pass ran with the port instance down so the port column of
+`ci288-probe.txt` is void) give:
 
-| position | reference | port before |
+| position (leg id) | reference | port before |
 | --- | --- | --- |
-| `first: 1.5` / `2.5` / `1.25` / `0.5` | HTTP 200, `BAD_USER_INPUT`, **no `subCode`**, `userFriendlyMessage: "Invalid input provided."`, message `invalid input syntax for type bigint: "<value + 1>"`, `data.people: null` | no error, one row returned |
-| `last: 0.5` / `1.5` | same family, same `<value + 1>` derivation | no error, rows |
-| `offset: 1.5` / `9.75` | same family, message carries the value **verbatim** (no `+ 1`) | no error, rows |
-| `first: 2.0` / `1e20` / `1e21`, `offset: 2.0`, `first: 0` | accepted, rows | accepted, rows — so the rule is about the fractional part, not about the `Float` type |
-| `query($n: Float!){ people(first: $n) }` with `n = 1.5` | same `bigint` family | no error, rows — so the rule is about the value, not the literal |
-| `after: "1.5"` | `BAD_USER_INPUT` / `INVALID_CURSOR` / `Invalid cursor: 1.5` | identical already (this is the #282 shape family) |
-| `companies` / `opportunities` `first: 1.5` | same text as `people` | no error — one rule, not one object |
+| `first: 1.5` → `"2.5"`, `2.5` → `"3.5"`, `1.25` → `"2.25"` (`first-1.5`, `first-2.5`, `first-1.25`, probe2) | HTTP 200, `BAD_USER_INPUT`, **no `subCode`**, `userFriendlyMessage: "Invalid input provided."`, message `invalid input syntax for type bigint: "<value + 1>"`, `data.people: null` | no error, one row returned |
+| `first: 0.5` → `"1.5"`, `last: 0.5` → `"1.5"` (`first-0.5`, `last-0.5`, probe3) | same family | no error, rows |
+| `last: 1.5` → `"2.5"` (`last-1.5`, probe2) | same family, same `<value + 1>` derivation | no error, rows |
+| `offset: 1.5` → `"1.5"`, `offset: 9.75` → `"9.75"` (`offset-1.5`, `offset-9.75`, probe2) | same family, message carries the value **verbatim** (no `+ 1`) | no error, rows |
+| `first: 2.0`, `offset: 2.0`, `first: 1e20`, `first: 1e21` (`first-2.0`, `offset-2.0`, `first-1e20`, `first-1e21`, probe3) | accepted, rows | accepted, rows — so the rule is about the fractional part, not about the `Float` type |
+| `query($n: Float!){ people(first: $n) }` with `n = 1.5` (`first-var-float`, probe2) and with `n = 2.0` (`var-float-2.0`), `$n: Int!` with `n = 2` (`var-int-2`, probe3) | same `bigint` family for the fractional variable; the integral ones accepted | no error either way — so the rule is about the value, not the literal |
+| `after: 1.5` (`after-float-lit`, probe2) | `BAD_USER_INPUT` / `INVALID_CURSOR` / `Invalid cursor: 1.5` | identical already, `SAME=True` (this is the #282 shape family) |
+| `companies` `first: 1.5` (`companies-first-1.5`, probe2) | same text as `people` | no error — one rule, not one object |
+| `filter: { createdBy: { fullname: { firstName: 1.5 } } }` (`int-at-float-pos`, probe3) | accepted, rows | accepted, rows — the guard is scoped to the connection positions, and the reference is too |
+
+`opportunities first: 1.5` and `first: 0` are **not** in either probe file, so they are not claimed
+here; the zero-limit case needs a reference read and the reference is down (see below).
 
 The `+ 1` is the reference's own `take + 1` lookahead: `1.5 → "2.5"`, `2.5 → "3.5"`, `1.25 → "2.25"`,
 `0.5 → "1.5"`, while `offset` reaches the SQL untouched. The reference reaches this text through
@@ -5431,6 +5443,24 @@ PostgreSQL (its `LIMIT` is interpolated, not bound); the port interpolates the s
 derivation rather than invented: `first`/`last` render `value + 1.0`, `offset` renders the value, and
 `user_input` without `with_sub_code` is what omits the key (`metadata/api/errors.rs:35` starts with empty
 extensions).
+
+**The `2.5` in the coercion battery belongs to `first: 1.5`, and the pairing is checkable.** Scoring the
+26-leg battery (`/tmp/vc.json`, the raw run behind `var-coercion-2026-12-03-pm.json`) the `float-at-first`
+leg stores its own `query` (`query{ people(first:1.5){ edges { node { id } } } }`) alongside the untouched
+reference body `{"data":{"people":null},"errors":[{"message":"invalid input syntax for type bigint: \"2.5\"",
+"extensions":{"userFriendlyMessage":"Invalid input provided.","code":"BAD_USER_INPUT"}}]}`, and
+`float-at-first` is the **only** leg on either side of that capture whose message contains a fractional
+literal — so neither a cross-leg transcription nor a mis-paired dict explains the `+ 1`. It is the
+reference's own rendering, and the ambiguity is inherent to the message: `first-1.5`, `last-1.5`,
+`companies-first-1.5` and `first-var-float` all answer `"2.5"`, which is why the legs are labelled with
+their argument and value. Re-measured on the port after the guard landed: `people(first:1.5)` now returns
+`BAD_USER_INPUT` / no `subCode` / HTTP 200 / `hasDataKey: true` / `data.people: null` /
+`invalid input syntax for type bigint: "2.5"` — every scored key equal to the stored reference leg,
+`FLOAT_LEG_MATCH_RC=0`, with `first: 2` still returning rows. `last: 1.5` and `offset: 2.5` echo `"2.5"`
+for their own reasons (lookahead vs verbatim). The reference could **not** be re-read during that run:
+`127.0.0.1:3001` has no listener, so `rust/parity/core-introspection/float-at-first-recheck-2026-12-03.json`
+keeps the reference column as the 13:02:27Z capture with `referenceReachableNow: false` rather than
+pretending both sides are same-minute.
 
 **Precedence is measured, not assumed.** Two probes fix the order the checks must run in
 (`/tmp/ci288-probe.txt` last block): with `first: 1.5` and a mis-shaped `filter`/`after` in the same
