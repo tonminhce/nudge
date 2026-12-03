@@ -180,3 +180,7 @@ Control probe against `:3000` (proves `port_reaches` is not a blanket-401 artifa
 `rust/tools/api-surface-diff.py` — no `.rs` touched, no cargo run.
 `rust/parity/backend/rest-leg-auth-2026-12-03.{json,md}` — re-baselined to the self-comparable
 census and the three-change attribution above.
+
+A fourth instrument change on this same branch lives in the enum leg, not the REST leg:
+see `rust/parity/backend/enum-deprecation-2026-12-03.{json,md}` (deprecation-aware `enumValues`,
+new `enum-value-deprecated` / `enum-value-deprecation-reason` kinds, name/order rows byte-identical).

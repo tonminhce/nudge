@@ -1,0 +1,88 @@
+{
+  "beforeAfter": {
+    "census": "metadata 110/110 compared/valueOrderMatches and core 21 reference enum types are unchanged from the batch G capture; the only net movement is +2 rows (the CANVAS deprecation pair)",
+    "core": {
+      "deprecatedReferenceValuesAfter": 0,
+      "note": "the reference core plane marks no enum value deprecated in this capture, so 0 deprecation rows on core; the two-sided core comparison logic is exercised by --enum-selftest, not by data this run",
+      "referenceEnumTypes": 21
+    },
+    "metadata": {
+      "compared": 110,
+      "deprecatedReferenceValuesAfter": 1,
+      "deprecatedReferenceValuesBefore": 0,
+      "deprecationRowsAfter": 2,
+      "deprecationRowsBefore": 0,
+      "nameOrderByteIdentical": true,
+      "nameOrderKindCountsAfter": {
+        "enum-absent": 0,
+        "enum-value-extra": 0,
+        "enum-value-missing": 0,
+        "enum-value-order": 0
+      },
+      "nameOrderKindCountsBefore": {
+        "enum-absent": 0,
+        "enum-value-extra": 0,
+        "enum-value-missing": 0,
+        "enum-value-order": 0
+      },
+      "nameOrderRowsAfter": 0,
+      "nameOrderRowsBefore": 0,
+      "valueOrderMatches": 110
+    }
+  },
+  "change": {
+    "added": "enumValues selection now requests isDeprecated deprecationReason; each deprecated reference value emits its own enum-value-deprecated + enum-value-deprecation-reason row (helper enum_deprecation_rows) rather than a name-set change",
+    "preserved": "the name/order rows (enum-absent/enum-value-missing/enum-value-extra/enum-value-order) and rowsEmitted semantics are unchanged; ENUM_NAME_ORDER_KINDS excludes the two deprecation kinds so rowsEmitted stays comparable to batch G",
+    "summaryFields": "coverage.enumValues[plane] now also reports deprecatedReferenceValues, deprecationRows, portSuppliesDeprecation"
+  },
+  "defect": {
+    "portCapability": "names only \u2014 the port registry is ENUM_VALUES:&[(&str,&[&str])] (rust/crates/server/src/metadata/api/selection.rs:7796), enum_values_of returns &[&str] (:11706), so per-value isDeprecated/deprecationReason is not representable on the /metadata plane (that plane also serves no introspection); #184 owns the port half",
+    "referenceCapability": "the reference marks PageLayoutTabLayoutMode.CANVAS isDeprecated:true, deprecationReason:'Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.'; the default (non-deprecated) view hides it",
+    "summary": "coverage.enumValues asked enumValues(includeDeprecated:true){ name } and kept only the value NAMES, so per-value deprecation was invisible: a reference value the port omits AND that the reference deprecates read as a plain enum-value-missing, and a value the port keeps but does not deprecate read as parity.",
+    "whyItsInstrumentNotPort": "the folding into the name-set diff happens in the differ; the row kinds are emitted there, so the reclassification is the instrument's job"
+  },
+  "instrument": "rust/tools/api-surface-diff.py :: BULK_TYPES enumValues / fetch_live_surface / diff in run main + enum_deprecation_rows",
+  "invocations": [
+    "REPO_ROOT=<worktree> python3 rust/tools/api-surface-diff.py --enum-selftest",
+    "DIFFER_PATH=/tmp/pristine-differ.py RUN_LABEL=before python3 /tmp/enum-harness.py",
+    "RUN_LABEL=after python3 /tmp/enum-harness.py",
+    "reference token refreshed by: python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/ref-token-creds.json (sign-in of an existing account; no domain write)"
+  ],
+  "ledgerReconciliation": {
+    "finding": "that row is from the re-measure base da1faacb where selection.rs did not list CANVAS. cd9545e1 (rust/UI_PARITY.md:7985) gave PageLayoutTabLayoutMode CANVAS in the reference order, so on THIS tree the name diff reports 110/110 with no enum-value-missing. The real remaining divergence is the deprecation: the port declares CANVAS as a live value while the reference deprecates it, which the name-set diff cannot see and enum-value-deprecated now records.",
+    "row": "rust/UI_PARITY.md:6362 'metadata/enum | enum-value-missing | omits CANVAS | selection.rs:7807'",
+    "taskMapping": "#140 deprecation half (instrument) is addressed by this change; the port half (#184: carry isDeprecated/deprecationReason in the ENUM_VALUES registry) and a live port-core census remain open"
+  },
+  "measuredAt": "2026-12-03T00:03:35+00:00",
+  "nonVacuity": {
+    "liveReference": "metadata deprecatedReferenceValues 0 -> 1 and deprecationRows 0 -> 2 against the live :3001 reference, with name/order rows byte-identical",
+    "serverFreeSelfTest": "--enum-selftest PASSES on this branch and cannot run on pristine (no enum_deprecation_rows / ENUM_NAME_ORDER_KINDS); it asserts the metadata pair, the core two-sided differs/not-deprecated/omits cases, and that live values emit nothing"
+  },
+  "openTasks": [
+    "#184 \u2014 add per-value isDeprecated/deprecationReason to the port ENUM_VALUES registry (selection.rs) and teach parse_port_metadata to read it; then the metadata reason rows become two-sided",
+    "core census \u2014 run the differ against a live port instance (differ-fidelity-run.sh) so port_core enumValueDeprecation is captured and the core-plane reason rows become comparable",
+    "when #184 lands, enum-value-deprecated for a kept-but-undeclared-deprecated value should stop firing; that transition is the closure signal for #140's deprecation half"
+  ],
+  "pageLayoutTabLayoutModeRows": [
+    {
+      "case": "PageLayoutTabLayoutMode/deprecated:CANVAS",
+      "kind": "enum-value-deprecated",
+      "port": "port declares CANVAS; its `/metadata` `ENUM_VALUES` registry is names-only (`selection.rs:7796`) so it carries no deprecation to compare",
+      "reference": "reference deprecates CANVAS: Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.",
+      "surface": "metadata/enum"
+    },
+    {
+      "case": "PageLayoutTabLayoutMode/deprecation-reason:CANVAS",
+      "kind": "enum-value-deprecation-reason",
+      "port": "port side supplies no deprecationReason on this plane",
+      "reference": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.",
+      "surface": "metadata/enum"
+    }
+  ],
+  "portSuppliesDeprecation": {
+    "core": "introspected in principle, but port /graphql core was not captured in this run (needs a running instance with a valid token)",
+    "metadata": false
+  },
+  "secretsHandling": "only the reference token file path is referenced; no token value stored",
+  "title": "Enum leg \u2014 deprecation-aware re-baseline (2026-12-03, instrument change 4 of feature/differ-rest)"
+}
