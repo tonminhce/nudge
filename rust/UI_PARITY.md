@@ -10174,3 +10174,57 @@ Gate legs on this tree: `cargo fmt --all --check` rc=0, `cargo clippy -j 2 --wor
 Net code applied by this batch versus `6f0e20b7`: 0 `rust/crates` files (none).
 Differ re-measure rc=deferred: differ deferred to a hand leg with OUT_DIR/UI_PARITY_MD pointing at /tmp against the corrected 103-row baseline (the earlier
 78/56 figure came from the pre-fix instrument).
+
+## `feature/meta-converge-2` (`bff1124b` + `b4f8a23e`) answers the parked H2/H5 rows — branch state, NOT landed (2026-12-03 ~08:2xZ)
+
+The lane was tasked with the `selection::validate` fixture that #246 was waiting on; instead it took
+the H2/H5 handoff from `feature/md-error-envelope` and closed both on its own two-sided captures.
+Verified against main before recording any of it:
+
+- **H2 (not-found envelope on the page-layout roots)** — GraphQL `cases=17 matched=4 -> matched=15`,
+  REST `paths=6 matched=3 -> matched=6`, bodies byte-identical including `"code":"PAGE_LAYOUT_NOT_FOUND"`
+  on the REST plane. Sub-question (a) — why `getPageLayout` returns `data` while the tab root returns
+  `data: null` — is answered by capture, not inference: the reference keys partial data by the **alias**,
+  and the port's deciding site is `metadata/api/handlers.rs:283` with `ResponsePayload::errors`
+  (`handlers.rs:97`); nullability itself already lives in `ROOT_TYPE_TEXTS` (`selection.rs:4577`, 33/361
+  roots nullable), so the branch derives the partial-data arm from that table rather than a second list.
+- **H5 (`PageLayoutWidget.position` union leaf)** — triple added at `selection.rs:3034`; the differ's
+  union leg reports 3/3 members and 0 fields without a leaf pin, and the `union-unvalidated` row that
+  named it disappears.
+- **H3 stays open on purpose** (`INVALID_*` envelopes carrying a `subCode` the reference never sends,
+  pin at `page_layouts.rs:1572`): reaching those writers needs a create/update on the reference, which is
+  read-only. Not edited, so the row cannot close by accident.
+- **Write-root not-found messages** are pinned by source-equality against the upstream flat-entity utils,
+  not by a two-sided capture — a mutation would be needed. Still open.
+- **NEW open row:** the metadata plane rejects multi-root documents. `layout-beside-good` and
+  `tab-beside-good` are the only two cases still `DIFF`, and for a reason unrelated to H2 —
+  `metadata/api/graphql.rs:383` raises `Operation "query" has more than one root field.` where the
+  reference executes both roots and propagates nulls across them. This blocks the sibling-data half of
+  H2(a) on the port side and sits on the same seam as #136. Owner: whoever takes root-count validation in
+  that file.
+
+**Ordering constraint for the differ (H1, #232).** The branch's `--differ-fidelity-selftest` exits 1 with
+one new failure (`message of a constructed error cites the shared envelope writer instead of the line that
+wrote the value: 'rust/crates/server/src/metadata/api/errors.rs:170'`), and the cause is checked, not
+taken on faith: `rust/tools/api-surface-diff.py:2651-2659` anchors on `subCode:
+"PAGE_LAYOUT_WIDGET_NOT_FOUND"` and the literal `"Page layout widget not found"`, which main does write
+(`metadata/api/page_layouts.rs:217`), while the branch replaced both with the reference's wording. The
+replacement literal the handoff proposes (`"Page layout to update not found"`, `page_layouts.rs:259`)
+**does not exist on main at all** — `grep` for `layout_to_update_not_found` over main's `page_layouts.rs`
+returns nothing. So the fixture edit must land in the same batch as the merge, never before it: applied to
+main alone it turns a green selftest red. Line numbers in the handoff (`:2358-2367`) are from the lane's
+own copy of the tool; main's block is `:2651-2659`.
+
+**Not comparable numbers, stated so they are not reused:** the lane's differ run reads
+`rows=66 apiDivergences=66 dataDerived=0 gaps=0` against its own `:3051` binary. The corrected baseline on
+main is 103 rows / 59 groups. The two figures are not a 37-row improvement — the fidelity selftest fails
+on that tree, so some legs are not running under the same conditions. The re-measure (#257) and the batch
+that merges this branch are one step, not two.
+
+Merge-relevant facts: 5 files under `metadata/api/**`, +409/-52 (`errors.rs` +14, `handlers.rs` +7,
+`page_layouts.rs` 326 changed, `selection.rs` +44, `service.rs` +70). `feature/md-error-envelope`
+(`d8af725c`, 14 commits ahead) is **superseded for H2/H5** — the lane's copy removes the UUID parse so a
+non-UUID `id` behaves like the reference's opaque string, keys the partial-data arm on `ROOT_TYPE_TEXTS`
+instead of a literal root-name list, and uses upstream's `to update`/`to destroy` messages; landing both
+copies would revert those three behaviours. What the parked branch still carries alone is the
+`commandMenuItems` caller work behind #233.
