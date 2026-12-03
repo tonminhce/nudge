@@ -1,0 +1,77 @@
+{
+ "authorize": {
+  "nodes": 155,
+  "title": "Page Not Found | Nudge",
+  "url": "http://127.0.0.1:3077/not-found"
+ },
+ "authorize-client": {
+  "nodes": 155,
+  "title": "Page Not Found | Nudge",
+  "url": "http://127.0.0.1:3077/not-found"
+ },
+ "book-call": {
+  "nodes": 830,
+  "title": "People",
+  "url": "http://127.0.0.1:3077/objects/people"
+ },
+ "dpa": {
+  "nodes": 154,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/dpa"
+ },
+ "home": {
+  "nodes": 830,
+  "title": "People",
+  "url": "http://127.0.0.1:3077/objects/people"
+ },
+ "home-mobile": {
+  "nodes": 157,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/home"
+ },
+ "inbox": {
+  "nodes": 154,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/chat"
+ },
+ "inbox-thread": {
+  "nodes": 154,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/chat/thread-0001"
+ },
+ "invite-team": {
+  "nodes": 830,
+  "title": "People",
+  "url": "http://127.0.0.1:3077/objects/people"
+ },
+ "notfound-baseline": {
+  "nodes": 155,
+  "title": "Page Not Found | Nudge",
+  "url": "http://127.0.0.1:3077/not-found"
+ },
+ "page-dashboard": {
+  "nodes": 155,
+  "title": "Page Not Found | Nudge",
+  "url": "http://127.0.0.1:3077/not-found"
+ },
+ "page-id": {
+  "nodes": 155,
+  "title": "Page Not Found | Nudge",
+  "url": "http://127.0.0.1:3077/not-found"
+ },
+ "people-baseline": {
+  "nodes": 830,
+  "title": "People",
+  "url": "http://127.0.0.1:3077/objects/people"
+ },
+ "plan-required": {
+  "nodes": 830,
+  "title": "People",
+  "url": "http://127.0.0.1:3077/objects/people"
+ },
+ "sync-emails": {
+  "nodes": 830,
+  "title": "People",
+  "url": "http://127.0.0.1:3077/objects/people"
+ }
+}

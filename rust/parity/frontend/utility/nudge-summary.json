@@ -1,0 +1,10 @@
+[
+ {
+  "route": "/page/30139f19-2d1f-5b30-bf5e-01daaa0b99b2",
+  "url": "http://127.0.0.1:3077/not-found",
+  "nodes": 155,
+  "interactive": 21,
+  "requests": 12,
+  "title": "Page Not Found | Nudge"
+ }
+]

@@ -1,0 +1,67 @@
+[
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "MMy Workspace",
+  "visible": true,
+  "box": {
+   "x": 21.5,
+   "y": 8.6,
+   "width": 346.9,
+   "height": 30.1
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Probes",
+  "href": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "visible": true,
+  "box": {
+   "x": 21.5,
+   "y": 88.3,
+   "width": 346.9,
+   "height": 34.5
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Home",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 18.2,
+   "y": 782.7,
+   "width": 43.1,
+   "height": 43.1
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 65.6,
+   "y": 782.7,
+   "width": 43.1,
+   "height": 43.1
+  }
+ },
+ {
+  "tag": "input",
+  "type": "file",
+  "text": "",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ }
+]

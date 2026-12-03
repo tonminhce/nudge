@@ -1,0 +1,12 @@
+[
+ {
+  "method": "POST",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+  "postData": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n        id\\n        name\\n        type\\n        status\\n        issuer\\n        __typename\\n      }\\n      google\\n      magicLink\\n      password\\n      microsoft\\n      __typename\\n    }\\n    authBypassProviders {\\n      google\\n      password\\n      microsoft\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\"}"
+ },
+ {
+  "method": "POST",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+  "postData": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Sign in or Create an account\",\"properties\":{\"pathname\":\"/welcome\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sessionId\":\"b663ceb5-787a-4d43-9225-625dec177171\"}},\"query\":\"mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\\n    success\\n    __typename\\n  }\\n}\"}"
+ }
+]

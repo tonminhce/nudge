@@ -1,0 +1,109 @@
+[
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "MMy Workspace",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 9.5,
+   "width": 154,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 162,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Collapse sidebar",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 188,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Home",
+  "aria": "Home",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 53.5,
+   "width": 68.7,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Settings",
+  "aria": "Settings",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 78.7,
+   "y": 53.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Edit navigation",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 186,
+   "y": 98,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Probes",
+  "href": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 126,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "input",
+  "type": "file",
+  "text": "",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ }
+]

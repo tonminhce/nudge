@@ -1,0 +1,17 @@
+[
+ {
+  "method": "POST",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+  "postData": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n        id\\n        name\\n        type\\n        status\\n        issuer\\n        __typename\\n      }\\n      google\\n      magicLink\\n      password\\n      microsoft\\n      __typename\\n    }\\n    authBypassProviders {\\n      google\\n      password\\n      microsoft\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\"}"
+ },
+ {
+  "method": "POST",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+  "postData": "{\"operationName\":\"VerifyEmailAndGetLoginToken\",\"variables\":{\"email\":\"probe@local.test\",\"emailVerificationToken\":\"00000000-0000-4000-8000-000000000009\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation VerifyEmailAndGetLoginToken($emailVerificationToken: String!, $email: String!, $captchaToken: String, $origin: String!) {\\n  verifyEmailAndGetLoginToken(\\n    emailVerificationToken: $emailVerificationToken\\n    email: $email\\n    captchaToken: $captchaToken\\n    origin: $origin\\n  ) {\\n    loginToken {\\n      ...AuthTokenFragment\\n      __typename\\n    }\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    __typename\\n  }\\n}\\n\\nfragment AuthTokenFragment on AuthToken {\\n  token\\n  expiresAt\\n  __typename\\n}\\n\\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\\n  subdomainUrl\\n  customUrl\\n  __typename\\n}\"}"
+ },
+ {
+  "method": "POST",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+  "postData": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/verify-email\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/verify-email\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sessionId\":\"73d5bc70-a8ed-4a1e-9dd8-512f055e1335\"}},\"query\":\"mutation TrackAnalytics($type: AnalyticsType!, $event: String, $name: String, $properties: JSON) {\\n  trackAnalytics(type: $type, event: $event, name: $name, properties: $properties) {\\n    success\\n    __typename\\n  }\\n}\"}"
+ }
+]

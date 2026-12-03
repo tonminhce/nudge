@@ -1,0 +1,66 @@
+[
+ {
+  "route": "/welcome",
+  "url": "http://127.0.0.1:3077/welcome",
+  "nodes": 31,
+  "interactive": 5,
+  "requests": 2,
+  "title": "Sign in or Create an account"
+ },
+ {
+  "route": "/verify-email",
+  "url": "http://127.0.0.1:3077/verify-email",
+  "nodes": 8,
+  "interactive": 0,
+  "requests": 1,
+  "title": "Nudge"
+ },
+ {
+  "route": "/verify-email?email=probe%40local.test&emailVerificationToken=00000000-0000-4000-8000-000000000009",
+  "url": "http://127.0.0.1:3077/verify-email?email=probe%40local.test&emailVerificationToken=00000000-0000-4000-8000-000000000009",
+  "nodes": 8,
+  "interactive": 0,
+  "requests": 1,
+  "title": "Nudge"
+ },
+ {
+  "route": "/reset-password/00000000-0000-4000-8000-000000000009",
+  "url": "http://127.0.0.1:3077/reset-password/00000000-0000-4000-8000-000000000009",
+  "nodes": 8,
+  "interactive": 0,
+  "requests": 1,
+  "title": "Nudge"
+ },
+ {
+  "route": "/invite/zzzzzzzzzzzz",
+  "url": "http://127.0.0.1:3077/invite/zzzzzzzzzzzz",
+  "nodes": 8,
+  "interactive": 0,
+  "requests": 1,
+  "title": "Nudge"
+ },
+ {
+  "route": "/workspace-activation",
+  "url": "http://127.0.0.1:3077/workspace-activation",
+  "nodes": 8,
+  "interactive": 0,
+  "requests": 1,
+  "title": "Create Workspace"
+ },
+ {
+  "route": "/create/profile",
+  "url": "http://127.0.0.1:3077/create/profile",
+  "nodes": 8,
+  "interactive": 0,
+  "requests": 1,
+  "title": "Create Profile"
+ },
+ {
+  "route": "/getting-started",
+  "url": "http://127.0.0.1:3077/welcome",
+  "nodes": 31,
+  "interactive": 5,
+  "requests": 3,
+  "title": "Sign in or Create an account"
+ }
+]

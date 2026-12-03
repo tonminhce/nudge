@@ -1,0 +1,872 @@
+{
+ "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/verify-email?email=probe%40local.test&emailVerificationToken=00000000-0000-4000-8000-000000000009",
+ "title": "Twenty",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "shellText": "Email Verification Failed We encountered an issue verifying probe@local.test Try with another email Resend email There is an issue with your token. Please try again.",
+ "structure": [
+  {
+   "depth": 0,
+   "path": "body[0]",
+   "tag": "body",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > noscript[0]",
+   "tag": "noscript",
+   "classes": [],
+   "attrs": {},
+   "text": "You need to enable JavaScript to run this app.",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[1]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {
+    "id": "root"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[1] > div[0]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {
+    "id": "captcha-widget",
+    "data-size": "invisible"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[1] > div.s4fupau[1]",
+   "tag": "div",
+   "classes": [
+    "s4fupau"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0]",
+   "tag": "div",
+   "classes": [
+    "swdi819"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0]",
+   "tag": "div",
+   "classes": [
+    "s1km53ta"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 40,
+    "y": 332,
+    "width": 1360,
+    "height": 236
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.f5jqen4[0]",
+   "tag": "div",
+   "classes": [
+    "f5jqen4"
+   ],
+   "attrs": {
+    "data-duration": "normal"
+   },
+   "text": "",
+   "box": {
+    "x": 700,
+    "y": 332,
+    "width": 40,
+    "height": 40
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.f5jqen4[0] > div.s137lsmv[0]",
+   "tag": "div",
+   "classes": [
+    "s137lsmv"
+   ],
+   "attrs": {
+    "color": "color(display-p3 .2 .2 .2)"
+   },
+   "text": "",
+   "box": {
+    "x": 700,
+    "y": 332,
+    "width": 40,
+    "height": 40
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.f5jqen4[0] > div.s137lsmv[0] > svg.tabler-icon.tabler-icon-mail-x[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-mail-x"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "24",
+    "height": "24",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "color(display-p3 .2 .2 .2)",
+    "stroke-width": "3",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 708,
+    "y": 340,
+    "width": 24,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.f5jqen4[0] > div.s137lsmv[0] > svg.tabler-icon.tabler-icon-mail-x[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M13.5 19h-8.5a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v6"
+   },
+   "text": "",
+   "box": {
+    "x": 711,
+    "y": 345,
+    "width": 18,
+    "height": 14
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.f5jqen4[0] > div.s137lsmv[0] > svg.tabler-icon.tabler-icon-mail-x[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M3 7l9 6l9 -6"
+   },
+   "text": "",
+   "box": {
+    "x": 711,
+    "y": 347,
+    "width": 18,
+    "height": 6
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.f5jqen4[0] > div.s137lsmv[0] > svg.tabler-icon.tabler-icon-mail-x[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M22 22l-5 -5"
+   },
+   "text": "",
+   "box": {
+    "x": 725,
+    "y": 357,
+    "width": 5,
+    "height": 5
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.f5jqen4[0] > div.s137lsmv[0] > svg.tabler-icon.tabler-icon-mail-x[0] > path[3]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M17 22l5 -5"
+   },
+   "text": "",
+   "box": {
+    "x": 725,
+    "y": 357,
+    "width": 5,
+    "height": 5
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s87tbol[1]",
+   "tag": "div",
+   "classes": [
+    "s87tbol"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 558.8,
+    "y": 404,
+    "width": 322.5,
+    "height": 56
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s87tbol[1] > div.sdtdivd[0]",
+   "tag": "div",
+   "classes": [
+    "sdtdivd"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 604.1,
+    "y": 404,
+    "width": 231.7,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s87tbol[1] > div.sdtdivd[0] > div.f5jqen4[0]",
+   "tag": "div",
+   "classes": [
+    "f5jqen4"
+   ],
+   "attrs": {
+    "data-duration": "normal"
+   },
+   "text": "Email Verification Failed",
+   "box": {
+    "x": 604.1,
+    "y": 404,
+    "width": 231.7,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s87tbol[1] > div.s1q291hl[1]",
+   "tag": "div",
+   "classes": [
+    "s1q291hl"
+   ],
+   "attrs": {},
+   "text": "We encountered an issue verifying",
+   "box": {
+    "x": 558.8,
+    "y": 444,
+    "width": 322.5,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s87tbol[1] > div.s1q291hl[1] > span.s197b01k[0]",
+   "tag": "span",
+   "classes": [
+    "s197b01k"
+   ],
+   "attrs": {},
+   "text": "probe@local.test",
+   "box": {
+    "x": 775.4,
+    "y": 444,
+    "width": 105.8,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s1x7qc7q[2]",
+   "tag": "div",
+   "classes": [
+    "s1x7qc7q"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 600,
+    "y": 492,
+    "width": 240,
+    "height": 76
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s1x7qc7q[2] > button._button_1tycy_1._button_1mfb6_1[0]",
+   "tag": "button",
+   "classes": [
+    "_button_1tycy_1",
+    "_button_1mfb6_1"
+   ],
+   "attrs": {
+    "type": "button",
+    "tabindex": "0",
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md",
+    "data-full-width": "true",
+    "data-elevated": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 600,
+    "y": 492,
+    "width": 240,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s1x7qc7q[2] > button._button_1tycy_1._button_1mfb6_1[0] > span._content_1tycy_208[0]",
+   "tag": "span",
+   "classes": [
+    "_content_1tycy_208"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 650,
+    "y": 500,
+    "width": 140,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s1x7qc7q[2] > button._button_1tycy_1._button_1mfb6_1[0] > span._content_1tycy_208[0] > span._label_1tycy_217[0]",
+   "tag": "span",
+   "classes": [
+    "_label_1tycy_217"
+   ],
+   "attrs": {},
+   "text": "Try with another email",
+   "box": {
+    "x": 650,
+    "y": 500,
+    "width": 140,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s1x7qc7q[2] > button._button_1tycy_1._button_1mfb6_1[1]",
+   "tag": "button",
+   "classes": [
+    "_button_1tycy_1",
+    "_button_1mfb6_1"
+   ],
+   "attrs": {
+    "type": "button",
+    "tabindex": "0",
+    "data-variant": "solid",
+    "data-color": "neutral",
+    "data-size": "md",
+    "data-full-width": "true",
+    "data-elevated": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 600,
+    "y": 536,
+    "width": 240,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s1x7qc7q[2] > button._button_1tycy_1._button_1mfb6_1[1] > span._content_1tycy_208[0]",
+   "tag": "span",
+   "classes": [
+    "_content_1tycy_208"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 678.1,
+    "y": 544,
+    "width": 83.8,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.s4fupau[1] > div.swdi819[0] > div.s1km53ta[0] > div.s1x7qc7q[2] > button._button_1tycy_1._button_1mfb6_1[1] > span._content_1tycy_208[0] > span._label_1tycy_217[0]",
+   "tag": "span",
+   "classes": [
+    "_label_1tycy_217"
+   ],
+   "attrs": {},
+   "text": "Resend email",
+   "box": {
+    "x": 678.1,
+    "y": 544,
+    "width": 83.8,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div._root_1q2cc_1[2]",
+   "tag": "div",
+   "classes": [
+    "_root_1q2cc_1"
+   ],
+   "attrs": {
+    "role": "region",
+    "dir": "ltr",
+    "aria-label": "Notifications",
+    "data-globally-prevent-click-outside": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 834,
+    "width": 296,
+    "height": 54
+   },
+   "visible": true
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0]",
+   "tag": "div",
+   "classes": [
+    "_item_1q2cc_20"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 834,
+    "width": 296,
+    "height": 54
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0]",
+   "tag": "div",
+   "classes": [
+    "_itemContent_1q2cc_47"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 834,
+    "width": 296,
+    "height": 54
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0]",
+   "tag": "div",
+   "classes": [
+    "_root_181ka_1"
+   ],
+   "attrs": {
+    "role": "status",
+    "aria-live": "polite",
+    "title": "There is an issue with your token. Please try again.",
+    "id": "toast-1"
+   },
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 842,
+    "width": 296,
+    "height": 46
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._progress_181ka_19[0]",
+   "tag": "div",
+   "classes": [
+    "_progress_181ka_19"
+   ],
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 842,
+    "width": 296,
+    "height": 46
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._progress_181ka_19[0] > div._countdown_1vuo8_1[0]",
+   "tag": "div",
+   "classes": [
+    "_countdown_1vuo8_1"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1132,
+    "y": 842,
+    "width": 9.9,
+    "height": 46
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1]",
+   "tag": "div",
+   "classes": [
+    "_header_181ka_30"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1140,
+    "y": 850,
+    "width": 280,
+    "height": 30
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._icon_181ka_45[0]",
+   "tag": "div",
+   "classes": [
+    "_icon_181ka_45"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1140,
+    "y": 857,
+    "width": 16,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._icon_181ka_45[0] > svg.tabler-icon.tabler-icon-alert-triangle[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-alert-triangle"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "16",
+    "height": "16",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "color(display-p3 .83 .329 .324)",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+    "aria-label": "Error",
+    "aria-hidden": "false"
+   },
+   "text": "",
+   "box": {
+    "x": 1140,
+    "y": 857,
+    "width": 16,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._icon_181ka_45[0] > svg.tabler-icon.tabler-icon-alert-triangle[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M12 9v4"
+   },
+   "text": "",
+   "box": {
+    "x": 1148,
+    "y": 863,
+    "width": 0,
+    "height": 2.7
+   },
+   "visible": false
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._icon_181ka_45[0] > svg.tabler-icon.tabler-icon-alert-triangle[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"
+   },
+   "text": "",
+   "box": {
+    "x": 1141.3,
+    "y": 858.8,
+    "width": 13.3,
+    "height": 11.6
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._icon_181ka_45[0] > svg.tabler-icon.tabler-icon-alert-triangle[0] > path[2]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M12 16h.01"
+   },
+   "text": "",
+   "box": {
+    "x": 1148,
+    "y": 867.7,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._message_181ka_40[1]",
+   "tag": "div",
+   "classes": [
+    "_message_181ka_40"
+   ],
+   "attrs": {},
+   "text": "There is an issue with your token. Please try again.",
+   "box": {
+    "x": 1164,
+    "y": 850,
+    "width": 224,
+    "height": 30
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._actions_181ka_50[2]",
+   "tag": "div",
+   "classes": [
+    "_actions_181ka_50"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1396,
+    "y": 853,
+    "width": 24,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._actions_181ka_50[2] > button._button_1tycy_1._closeButton_181ka_76[0]",
+   "tag": "button",
+   "classes": [
+    "_button_1tycy_1",
+    "_closeButton_181ka_76"
+   ],
+   "attrs": {
+    "type": "button",
+    "tabindex": "0",
+    "title": "Close",
+    "aria-label": "Close",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "text": "",
+   "box": {
+    "x": 1396,
+    "y": 853,
+    "width": 24,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._actions_181ka_50[2] > button._button_1tycy_1._closeButton_181ka_76[0] > span._content_1tycy_208[0]",
+   "tag": "span",
+   "classes": [
+    "_content_1tycy_208"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 1401,
+    "y": 858,
+    "width": 14,
+    "height": 14
+   },
+   "visible": true
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._actions_181ka_50[2] > button._button_1tycy_1._closeButton_181ka_76[0] > span._content_1tycy_208[0] > span._icon_1tycy_223[0]",
+   "tag": "span",
+   "classes": [
+    "_icon_1tycy_223"
+   ],
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 1401,
+    "y": 858,
+    "width": 14,
+    "height": 14
+   },
+   "visible": true
+  },
+  {
+   "depth": 10,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._actions_181ka_50[2] > button._button_1tycy_1._closeButton_181ka_76[0] > span._content_1tycy_208[0] > span._icon_1tycy_223[0] > svg.tabler-icon.tabler-icon-x[0]",
+   "tag": "svg",
+   "classes": [
+    "tabler-icon",
+    "tabler-icon-x"
+   ],
+   "attrs": {
+    "xmlns": "http://www.w3.org/2000/svg",
+    "width": "24",
+    "height": "24",
+    "viewBox": "0 0 24 24",
+    "fill": "none",
+    "stroke": "currentColor",
+    "stroke-width": "2",
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round"
+   },
+   "text": "",
+   "box": {
+    "x": 1401,
+    "y": 858,
+    "width": 14,
+    "height": 14
+   },
+   "visible": true
+  },
+  {
+   "depth": 11,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._actions_181ka_50[2] > button._button_1tycy_1._closeButton_181ka_76[0] > span._content_1tycy_208[0] > span._icon_1tycy_223[0] > svg.tabler-icon.tabler-icon-x[0] > path[0]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M18 6l-12 12"
+   },
+   "text": "",
+   "box": {
+    "x": 1404.5,
+    "y": 861.5,
+    "width": 7,
+    "height": 7
+   },
+   "visible": true
+  },
+  {
+   "depth": 11,
+   "path": "body[0] > div._root_1q2cc_1[2] > div._item_1q2cc_20[0] > div._itemContent_1q2cc_47[0] > div._root_181ka_1[0] > div._header_181ka_30[1] > div._actions_181ka_50[2] > button._button_1tycy_1._closeButton_181ka_76[0] > span._content_1tycy_208[0] > span._icon_1tycy_223[0] > svg.tabler-icon.tabler-icon-x[0] > path[1]",
+   "tag": "path",
+   "classes": [],
+   "attrs": {
+    "d": "M6 6l12 12"
+   },
+   "text": "",
+   "box": {
+    "x": 1404.5,
+    "y": 861.5,
+    "width": 7,
+    "height": 7
+   },
+   "visible": true
+  }
+ ]
+}

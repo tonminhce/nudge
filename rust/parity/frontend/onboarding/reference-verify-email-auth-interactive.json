@@ -1,0 +1,434 @@
+[
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "MMy Workspace",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 9.5,
+   "width": 154,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 162,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Collapse sidebar",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 188,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Home",
+  "aria": "Home",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 53.5,
+   "width": 68.7,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Settings",
+  "aria": "Settings",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 78.7,
+   "y": 53.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Edit navigation",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 186,
+   "y": 98,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Probes",
+  "href": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 126,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Command Menu",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1404,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "All Probes· 1",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 55.5,
+   "width": 129.7,
+   "height": 24
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Filter",
+  "visible": true,
+  "box": {
+   "x": 1270.1,
+   "y": 55.5,
+   "width": 48.8,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1270.1,
+   "y": 55.5,
+   "width": 48.8,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1320.9,
+   "y": 55.5,
+   "width": 43.5,
+   "height": 24
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Options",
+  "visible": true,
+  "box": {
+   "x": 1366.4,
+   "y": 55.5,
+   "width": 65.6,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Options",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1366.4,
+   "y": 55.5,
+   "width": 65.6,
+   "height": 24
+  }
+ },
+ {
+  "tag": "input",
+  "type": "checkbox",
+  "text": "",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "NameName",
+  "visible": true,
+  "box": {
+   "x": 261,
+   "y": 88,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Creation dateCreation date",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 441,
+   "y": 88,
+   "width": 179,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Creation dateCreation date",
+  "visible": true,
+  "box": {
+   "x": 441,
+   "y": 88,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Created byThe creator of the record",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 621,
+   "y": 88,
+   "width": 179,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Created byThe creator of the record",
+  "visible": true,
+  "box": {
+   "x": 621,
+   "y": 88,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Last updateLast time the record was changed",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 801,
+   "y": 88,
+   "width": 179,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Last updateLast time the record was changed",
+  "visible": true,
+  "box": {
+   "x": 801,
+   "y": 88,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Updated byThe workspace member who last updated the record",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 981,
+   "y": 88,
+   "width": 179,
+   "height": 31
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Updated byThe workspace member who last updated the record",
+  "visible": true,
+  "box": {
+   "x": 981,
+   "y": 88,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "aria": "Add column",
+  "visible": true,
+  "box": {
+   "x": 1161,
+   "y": 88,
+   "width": 32,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 221,
+   "y": 121,
+   "width": 12,
+   "height": 32
+  }
+ },
+ {
+  "tag": "input",
+  "type": "checkbox",
+  "text": "",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Ffgasdfsd",
+  "href": "/object/probe/0ea25fc9-1957-4db4-ba9e-07ea246b1f6b?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+  "visible": true,
+  "box": {
+   "x": 269,
+   "y": 127,
+   "width": 79.9,
+   "height": 20
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Calculate",
+  "visible": true,
+  "box": {
+   "x": 261,
+   "y": 186,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 441,
+   "y": 186,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 621,
+   "y": 186,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 801,
+   "y": 186,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 981,
+   "y": 186,
+   "width": 179,
+   "height": 32
+  }
+ },
+ {
+  "tag": "input",
+  "type": "file",
+  "text": "",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ }
+]

@@ -1,0 +1,57 @@
+{
+ "authorize": {
+  "nodes": 8,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/authorize"
+ },
+ "authorize-client": {
+  "nodes": 8,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/authorize?clientId=00000000-0000-4000-8000-000000000001"
+ },
+ "book-call": {
+  "nodes": 8,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/book-call"
+ },
+ "dpa": {
+  "nodes": 154,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/dpa"
+ },
+ "home": {
+  "nodes": 154,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/home"
+ },
+ "inbox": {
+  "nodes": 154,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/inbox"
+ },
+ "inbox-thread": {
+  "nodes": 154,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/inbox/thread-0001"
+ },
+ "invite-team": {
+  "nodes": 8,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/invite-team"
+ },
+ "page-id": {
+  "nodes": 154,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/page/00000000-0000-4000-8000-000000000001"
+ },
+ "plan-required": {
+  "nodes": 8,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/plan-required"
+ },
+ "sync-emails": {
+  "nodes": 8,
+  "title": "Nudge",
+  "url": "http://127.0.0.1:3077/sync/emails"
+ }
+}

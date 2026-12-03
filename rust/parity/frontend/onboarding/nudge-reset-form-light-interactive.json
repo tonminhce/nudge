@@ -1,0 +1,54 @@
+[
+ {
+  "tag": "a",
+  "text": "",
+  "href": "/welcome",
+  "visible": true,
+  "box": {
+   "x": 696,
+   "y": 310,
+   "width": 48,
+   "height": 48
+  }
+ },
+ {
+  "tag": "input",
+  "text": "",
+  "placeholder": "Email",
+  "disabled": true,
+  "visible": true,
+  "box": {
+   "x": 500,
+   "y": 446,
+   "width": 440,
+   "height": 32
+  }
+ },
+ {
+  "tag": "input",
+  "type": "password",
+  "text": "",
+  "placeholder": "New Password",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 500,
+   "y": 490,
+   "width": 440,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "type": "submit",
+  "text": "Change Password",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 650.2,
+   "y": 542,
+   "width": 139.7,
+   "height": 32
+  }
+ }
+]

@@ -1,0 +1,560 @@
+{
+ "url": "http://127.0.0.1:3077/invite/a9bc3907-146c-49a8-9815-0d394308934c",
+ "title": "Nudge",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "shellText": "F Welcome, FK Scalar Proof. Continue Privacy Policy • Terms of Service",
+ "structure": [
+  {
+   "depth": 0,
+   "path": "body[0]",
+   "tag": "body",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > noscript[0]",
+   "tag": "noscript",
+   "classes": [],
+   "attrs": {},
+   "text": "You need to enable JavaScript to run this app.",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[1]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {
+    "id": "root"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[1] > div.auth-layout[0]",
+   "tag": "div",
+   "classes": [
+    "auth-layout"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0]",
+   "tag": "section",
+   "classes": [
+    "auth-card"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 268.5,
+    "width": 440,
+    "height": 363
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-brand[0]",
+   "tag": "div",
+   "classes": [
+    "auth-brand"
+   ],
+   "attrs": {
+    "data-duration": "normal"
+   },
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 268.5,
+    "width": 48,
+    "height": 80
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-brand[0] > div.auth-brand-inner[0]",
+   "tag": "div",
+   "classes": [
+    "auth-brand-inner"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 284.5,
+    "width": 48,
+    "height": 48
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-brand[0] > div.auth-brand-inner[0] > a.auth-logo[0]",
+   "tag": "a",
+   "classes": [
+    "auth-logo"
+   ],
+   "attrs": {
+    "href": "/welcome",
+    "data-discover": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 284.5,
+    "width": 48,
+    "height": 48
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-brand[0] > div.auth-brand-inner[0] > a.auth-logo[0] > div.auth-logo-mark[0]",
+   "tag": "div",
+   "classes": [
+    "auth-logo-mark"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 284.5,
+    "width": 48,
+    "height": 48
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-brand[0] > div.auth-brand-inner[0] > div.auth-workspace-badge-wrap[1]",
+   "tag": "div",
+   "classes": [
+    "auth-workspace-badge-wrap"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 728,
+    "y": 316.5,
+    "width": 28,
+    "height": 28
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-brand[0] > div.auth-brand-inner[0] > div.auth-workspace-badge-wrap[1] > span.t-avatar-root.auth-workspace-badge[0]",
+   "tag": "span",
+   "classes": [
+    "t-avatar-root",
+    "auth-workspace-badge"
+   ],
+   "attrs": {
+    "data-size": "lg",
+    "data-shape": "square"
+   },
+   "text": "",
+   "box": {
+    "x": 730,
+    "y": 318.5,
+    "width": 24,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-brand[0] > div.auth-brand-inner[0] > div.auth-workspace-badge-wrap[1] > span.t-avatar-root.auth-workspace-badge[0] > span.t-avatar-fallback[0]",
+   "tag": "span",
+   "classes": [
+    "t-avatar-fallback"
+   ],
+   "attrs": {
+    "aria-hidden": "true"
+   },
+   "text": "F",
+   "box": {
+    "x": 738.2,
+    "y": 322.5,
+    "width": 7.7,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-heading[1]",
+   "tag": "div",
+   "classes": [
+    "auth-heading"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 592,
+    "y": 388.5,
+    "width": 256,
+    "height": 56
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-heading[1] > div.auth-heading-inner[0]",
+   "tag": "div",
+   "classes": [
+    "auth-heading-inner"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 592,
+    "y": 404.5,
+    "width": 256,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-heading[1] > div.auth-heading-inner[0] > div.auth-heading-text[0]",
+   "tag": "div",
+   "classes": [
+    "auth-heading-text"
+   ],
+   "attrs": {
+    "data-duration": "normal"
+   },
+   "text": "Welcome, FK Scalar Proof.",
+   "box": {
+    "x": 592,
+    "y": 404.5,
+    "width": 256,
+    "height": 24
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2]",
+   "tag": "div",
+   "classes": [
+    "auth-form-wrap"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 468.5,
+    "width": 440,
+    "height": 124
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0]",
+   "tag": "div",
+   "classes": [
+    "auth-form-inner"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 484.5,
+    "width": 440,
+    "height": 76
+   },
+   "visible": true
+  },
+  {
+   "depth": 6,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0] > form.auth-form[0]",
+   "tag": "form",
+   "classes": [
+    "auth-form"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 484.5,
+    "width": 440,
+    "height": 76
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0] > form.auth-form[0] > div.auth-field[0]",
+   "tag": "div",
+   "classes": [
+    "auth-field"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 484.5,
+    "width": 440,
+    "height": 44
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0] > form.auth-form[0] > div.auth-field[0] > div.auth-input-wrap[0]",
+   "tag": "div",
+   "classes": [
+    "auth-input-wrap"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 484.5,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0] > form.auth-form[0] > div.auth-field[0] > div.auth-input-wrap[0] > input.t-input.auth-input[0]",
+   "tag": "input",
+   "classes": [
+    "t-input",
+    "auth-input"
+   ],
+   "attrs": {
+    "autocomplete": "email",
+    "tabindex": "0",
+    "value": "",
+    "placeholder": "Email"
+   },
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 484.5,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 7,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0] > form.auth-form[0] > div.auth-submit-row[1]",
+   "tag": "div",
+   "classes": [
+    "auth-submit-row"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 528.5,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 8,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0] > form.auth-form[0] > div.auth-submit-row[1] > button.t-button.auth-submit[0]",
+   "tag": "button",
+   "classes": [
+    "t-button",
+    "auth-submit"
+   ],
+   "attrs": {
+    "type": "submit",
+    "tabindex": "0",
+    "data-variant": "solid",
+    "data-color": "neutral",
+    "data-size": "md",
+    "data-full-width": "true",
+    "data-elevated": "true"
+   },
+   "text": "",
+   "box": {
+    "x": 500,
+    "y": 528.5,
+    "width": 440,
+    "height": 32
+   },
+   "visible": true
+  },
+  {
+   "depth": 9,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0] > form.auth-form[0] > div.auth-submit-row[1] > button.t-button.auth-submit[0] > span.t-button-content[0]",
+   "tag": "span",
+   "classes": [
+    "t-button-content"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 691.5,
+    "y": 536.5,
+    "width": 57,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 10,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-form-wrap[2] > div.auth-form-inner[0] > form.auth-form[0] > div.auth-submit-row[1] > button.t-button.auth-submit[0] > span.t-button-content[0] > span.t-button-label[0]",
+   "tag": "span",
+   "classes": [
+    "t-button-label"
+   ],
+   "attrs": {},
+   "text": "Continue",
+   "box": {
+    "x": 691.5,
+    "y": 536.5,
+    "width": 57,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-footer[3]",
+   "tag": "div",
+   "classes": [
+    "auth-footer"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 620.9,
+    "y": 616.5,
+    "width": 198.1,
+    "height": 15
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-footer[3] > a[0]",
+   "tag": "a",
+   "classes": [],
+   "attrs": {
+    "href": "https://twenty.com/privacy-policy",
+    "target": "_blank",
+    "rel": "noopener noreferrer"
+   },
+   "text": "Privacy Policy",
+   "box": {
+    "x": 620.9,
+    "y": 616.5,
+    "width": 79.1,
+    "height": 15
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-footer[3] > span[1]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "•",
+   "box": {
+    "x": 708,
+    "y": 616.5,
+    "width": 6.7,
+    "height": 15
+   },
+   "visible": true
+  },
+  {
+   "depth": 5,
+   "path": "body[0] > div[1] > div.auth-layout[0] > section.auth-card[0] > div.auth-footer[3] > a[2]",
+   "tag": "a",
+   "classes": [],
+   "attrs": {
+    "href": "https://twenty.com/terms",
+    "target": "_blank",
+    "rel": "noopener noreferrer"
+   },
+   "text": "Terms of Service",
+   "box": {
+    "x": 722.7,
+    "y": 616.5,
+    "width": 96.3,
+    "height": 15
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[2]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 900,
+    "width": 1440,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[2] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 900,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  }
+ ]
+}

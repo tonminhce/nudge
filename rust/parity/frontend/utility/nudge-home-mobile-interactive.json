@@ -1,0 +1,255 @@
+[
+ {
+  "tag": "a",
+  "text": "Nudge",
+  "href": "/objects/people",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "Search⌘ K",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Notifications",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Toggle theme",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Sign out probe",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "FFK Scalar Proof",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Expand sidebar",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Home",
+  "aria": "Home",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Settings",
+  "aria": "Settings",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Edit navigation",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Companies",
+  "href": "/objects/companies",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Dashboards",
+  "href": "/objects/dashboards",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Notes",
+  "href": "/objects/notes",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Opportunities",
+  "href": "/objects/opportunities",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "a",
+  "text": "People",
+  "href": "/objects/people",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Probes",
+  "href": "/objects/probes",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Tasks",
+  "href": "/objects/tasks",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "a",
+  "text": "",
+  "aria": "Home",
+  "href": "/getting-started",
+  "visible": true,
+  "box": {
+   "x": 18.2,
+   "y": 782.7,
+   "width": 43.1,
+   "height": 43.1
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 66.6,
+   "y": 782.7,
+   "width": 43.1,
+   "height": 43.1
+  }
+ }
+]

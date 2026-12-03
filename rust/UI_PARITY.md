@@ -8140,3 +8140,446 @@ Carried open by this stamp, none of it closed here:
   `:14092`, `:14099`, `:14103`, `:14107`, `:14120`, `:14128`; the did-you-mean path (`:11750`) and every live
   responder still go through `enum_values_of` (`:11712`), so the wire cannot show `isDeprecated`/`deprecationReason`
   and this parity is currently source-level on the port half. The reference half is a live introspection capture.
+
+## FE stub routes: `/workflows`, `/workflow/:id`, `/agents`, `/agent/:id` (2026-12-03, branch `feature/fe-stub-pages`, worktree `.worktrees/fe-stub-pages`)
+
+Four of the twenty `StubPage` mounts named in the table above are now real pages. Everything claimed
+here was measured from two sides on 2026-12-03 (reference `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`,
+port `127.0.0.1:3077`, both color schemes); the artifacts are under
+`rust/parity/frontend/workflows/` and `rust/parity/frontend/agents/` and the exact re-run commands are
+in `rust/parity/frontend/README.md`. The differ output quoted below is
+`rust/parity/frontend/diff-stub-output.txt`.
+
+### What was built
+
+| route | mount | component | reference ops | port ops now issued |
+| --- | --- | --- | --- | --- |
+| `/workflows` | `app.rs:307` | `WorkflowIndexPage` (`pages/core_index.rs:884`) | `GetCoreWorkflows` → root `coreWorkflows` on `/graphql` | same operation, same variables (`first:60`, `orderBy:UPDATED_AT DESC`, `filter` `IS_SYSTEM IS false`), same plane |
+| `/workflow/:id` | `app.rs:308` | `WorkflowShowPage` (`core_index.rs:1225`) + `WorkflowShowEditor` (`core_index.rs:1414`) | `GetCoreWorkflow` → `coreWorkflowById`, `GetCoreWorkflowVersions` → `coreWorkflowVersionsByCoreWorkflowId`, `GetCoreWorkflowRunInsights` → `coreWorkflowRunInsights`, all `/graphql` | same three, same order (`core_index.rs:1275`, `:1283`, `:1291`), issued one after another inside a single `spawn_scoped` |
+| `/agents` | `app.rs:309` | `AgentIndexPage` (`core_index.rs:1036`) | `FindManyAgents` → root `findManyAgents` on `/metadata` | same operation, same plane |
+| `/agent/:id` | `app.rs:310` | `AgentShowPage` (`core_index.rs:1507`) | `FindOneAgent` → root `findOneAgent` on `/metadata` | same operation; a null record, a missing `id` and an empty projection all route to `/not-found`, as the reference does |
+
+The list pages reuse the shell already on `main` — `CoreIndexShell` / `CoreIndexHeader` / `CoreIndexPrimaryButton`
+(`core_index.rs:784`, `:767`, `:843`) and `GridEmptyState` from `src/record_empty_state.rs` — plus `PageTitle`;
+the show page reuses `CoreShowSkeleton` (`core_index.rs:1386`) while in flight. No server file was touched, and
+no fixture was invented — every string and number in the markup either comes from the response or is already
+on `main`.
+
+The route-specific wire requests match on all three pairs, from `*-requests.json`:
+
+| route | reference | port |
+| --- | --- | --- |
+| `/workflows` | `GetCoreWorkflows` (POST `/graphql`) | `GetCoreWorkflows` (POST `/graphql`) |
+| `/workflow/:id` | `GetCoreWorkflow`, `GetCoreWorkflowVersions`, `GetCoreWorkflowRunInsights` | the same three, same order |
+| `/agents` | `FindManyAgents` (POST `/metadata`) | `FindManyAgents` (POST `/metadata`) |
+| `/agent/:id` | `FindOneAgent` (POST `/metadata`) | `FindOneAgent` (POST `/metadata`) |
+
+Around the route, the two shells still differ: the reference boot fires `GetCurrentUser`, `FindMinimalMetadata`,
+`GetPublicWorkspaceDataByDomain`, `FindManyApplications`, `MyConnectedAccounts`, two `AddQueryToEventStream`
+and `TrackAnalytics` (plus `ObjectMetadataItems`, `FindAllRecordPageLayouts`, `FindAllRecordFormPageLayouts`,
+`FindManyLogicFunctions`, `FindManyNavigationMenuItems`, `FindManyCommandMenuItems`, `FindManyFrontComponents`
+on `/workflows`); the port fires `PublicWorkspaceData` and `GET /metadata` instead and no analytics or
+SSE registration. Those are shell-wide differences, not this cluster's, and are listed as such.
+
+### Measured
+
+Card region, `/workflows` light: reference content area `1219x852@(221,48)`, port `.core-index-card`
+`1219x852@(221,48)` → **0px on all four axes**. (Before the fix the port card was 217.1 high: `.workspace-main`
+is `display:block`, so `flex:1` on the root did nothing. Pinned by
+`the_card_region_fills_the_shell_so_the_reference_centres_the_empty_state` in `core_index.rs` tests.)
+
+The two list pages are not on the same branch today, because of what the two databases hold (see
+"Structural limits"). So the state internals are paired twice, error-vs-error and empty-vs-empty:
+
+*error-vs-error* — reference `/agents` card (its `findManyAgents` returns `FORBIDDEN` for the probe
+user) against the port `/workflows` card (its `coreWorkflows` root is absent, so the error branch
+renders). The two cards render the same component, so every style agrees:
+
+| node | reference | port | delta |
+| --- | --- | --- | --- |
+| placeholder box | 160x100.2 | 160x100.2 | 0 |
+| content block | 1219x44.9 | 1218x44.9 | width −1 |
+| headline | 178.5x19, fs 15.99, fw 600 | 178.5x19, fs 15.99, fw 600 | x +0.5, y +24 |
+| description | 609.5x17.9, fs 11.96 | 609x17.9, fs 11.96 | width −0.5, x +0.7, y +24 |
+| state container | 1219x852@(221,48) | 1218x804@(222,96) | w −1, **h −48, y +48** |
+
+The `+48` is not the empty state's own error. The reference has no bar above the content at
+`/workflows` (its only top band is the settings drawer, `x -280`, hidden) and puts the page title inside
+the card; the port renders a global 48px `app-header` (`src/layout.rs:996`) above the content, so the
+card starts at y 96 where the reference's starts at y 48. Closing that row means moving the title into
+the card and hiding the band on these two routes — recorded below, not attempted blind.
+
+*empty-vs-empty* — the port `/agents` card (the branch it can reach: the root exists, the workspace has
+no agents) against the reference `/workflows` card (its `coreWorkflows totalCount` is 0):
+
+| node | reference `/workflows` | port `/agents` | delta |
+| --- | --- | --- | --- |
+| placeholder box | 160x100.2 | 160x100.2 | 0 |
+| content block | 1219x44.9 | 1218x44.9 | width −1 |
+| headline | 181.1x19 | 191.4x19 | **x +11.7, y −4.1**, width +10.3 (different copy) |
+| description | 609.5x17.9 | 609x17.9 | width −0.5, x +0.7, y −4.1 |
+
+The CTA row cannot be paired: the port's `/workflows` reaches no CTA because the list root is missing,
+and the port's `/agents` empty branch has no CTA — the reference list has one only on `/workflows`.
+Recorded below rather than invented.
+
+Node counts, same origin, same theme: reference 157 / port 182 on `/workflows`, reference 153 / port
+197 on `/agents`. The surplus is shell chrome plus the `Filter`/`Sort` buttons the reference renders only
+over rows (reference has none of them in either of its branches).
+
+`/agent/:id` is verified behaviourally rather than geometrically: the port at `/agent/00000000-0000-4000-8000-000000000000`
+redirects and its capture reports `url: http://127.0.0.1:3077/not-found`, `title: "Page Not Found | Nudge"`
+(155 nodes) — the same two facts the reference records for the same request. Its `FindOneAgent` document is
+pinned against the reference's own capture by `the_wire_documents_match_the_operations_captured_from_the_reference`
+(`core_index.rs` tests), which asserts operation name, GraphQL plane and root field for all five operations.
+
+`/workflow/:id` unreachable id: reference message `172.7x900@(220,0)` vs port `.core-route-unavailable`
+`226.1x852@(221,48)` — width +53.4 (the port's sentence is longer), height −48 and y +48 (the same 48px
+band), x +1 (the card's `border-left`), `gap` normal → 8px. The port now renders a single untranslated
+sentence with no affordance, which is what the reference renders; the copy itself is a recorded open row.
+
+Gates for this cluster on the branch tip: `cargo fmt --all --check` 0 diffs,
+`cargo clippy -j 2 -p nudge-front-app --all-targets -- -D warnings` 0,
+`cargo check -j 2 --target wasm32-unknown-unknown -p nudge-front-app` 0 errors,
+`cargo test -j 2 -p nudge-front-app --bins core_index` 14 passed / 0 failed (the crate has no lib target).
+Four of them are wire-contract pins against the reference's own captures, the rest are CSS/DOM pins on the
+ported shell; the reference documents they are pinned to are in `reference-graphql-documents.json`, which
+`extract-reference-documents.py` regenerates from the `*-requests.json` artifacts.
+
+### Open tasks (clusters 1–2)
+
+1. **Missing server roots block `/workflows` from its populated branch, its footer and its CTA.**
+   The port has no `coreWorkflows` on either plane. The reference answers `POST /graphql`
+   `GetCoreWorkflows` with `{coreWorkflows:{edges:[{node:{id,name,statuses,lastPublishedCoreWorkflowVersionId,
+   applicationId,visibility,canChangeVisibility,createdAt,updatedAt,trigger,...},cursor}],
+   pageInfo:{hasNextPage,hasPreviousPage,startCursor,endCursor},totalCount,
+   runSummaries:[{coreWorkflowId,workflowId,status,successCount,failureCount,runtimeSeconds,averageRuntimeSeconds}],
+   recentRuns:[{coreWorkflowId,workflowId,status,runtimeSeconds,...}]}}` with `totalCount:0` in the
+   reference workspace. Outside this lane's ownership (`rust/crates/server/src/workflow/`), so the page
+   ships on its error branch instead of faking a success shape.
+2. **No `/metadata` field `agents` on the port.** `FindManyAgents` reaches a workspace whose agents root is
+   absent here, which is why the port `/agents` list renders the "Something went wrong" branch on the
+   reference and the empty branch on the port. The reference's populated list cannot be paired either way
+   because its own workspace holds zero agents and it is read-only.
+3. **48px band above these two cards** — `rust/crates/front-app/src/layout.rs:996` always renders the
+   global `header.app-header` and `layout.rs:1105` puts the outlet in `main.workspace-main`, which
+   `assets/style.css:323` gives only `min-width:0; overflow:auto` (block, not flex). The reference has no
+   top band on `/workflows` (its only band is the drawer, off-screen at `x -280`) and puts the page title
+   inside the card. Needs the shell decision (hide the band on these routes, move `PageTitle` into
+   `.core-index-header`); measured, not attempted.
+4. **Copy** — `.core-route-unavailable` renders the port's own sentence for an unreachable workflow and the
+   empty branch's heading is the port's own ("Something went wrong" matches the reference only in the
+   error branch, not in the CTA copy on `/workflows`). No translation key exists yet for the CTA strings.
+5. **`Filter` button shown over a card with no rows** — `CoreIndexFilterButton` (`core_index.rs:823`) is
+   emitted unconditionally in both header action rows (`core_index.rs:975`, `core_index.rs:1133`), so it sits
+   on the empty/error card at `24x24@(1372,59.5)`. The reference DOM has no such node in either branch (its
+   list controls appear over rows), so the port's control-row geometry cannot be paired at all.
+6. **No `ToastContext` provider mounted in the workspace shell** — the reference shows a `Forbidden resource`
+   toast for these failures; the port stays silent. Would need a provider in `src/layout.rs`, outside this
+   lane.
+7. **`.core-index-*` rules live in the crate, not in an asset file** — they are injected at runtime by
+   `ensure_core_index_css` (`core_index.rs:660-679`, `style.set_text_content(CORE_INDEX_CSS)`) while the rest
+   of the shell ships as `<link data-trunk rel="css">` entries in `index.html:82-100`; that part works
+   (`empty-states-b25b6bf552e21db2.css` returns `200 text/css`, 2727 bytes, from the :3077 bundle). Because
+   the injector is wasm-only with a non-wasm no-op twin at `core_index.rs:680-681`, the constant is read only
+   by tests on the host target, hence `#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]` at
+   `core_index.rs:199`. Moving these rules to `assets/core-index.css` + one link line would delete the
+   injector and let the CSS assertions read the file the way `record_index.rs:5249` reads `record-table.css`;
+   `index.html` is owned by the parent, so it is recorded rather than done.
+8. **Not ported, deliberately** — `CoreObjectShowPageTabList`, the read-only step summary inside
+   `CoreWorkflowEditor` and the mobile breadcrumb. The show page renders the workflow's name and
+   version/run summary, not an editable step canvas.
+9. **Untouched stub mounts, all still `StubPage`** — `/chat/*rest` (`app.rs:314`) from cluster 2 and the
+   utility set `/sync/emails`, `/invite-team`, `/book-call`, `/plan-required`, `/authorize`
+   (`app.rs:296-300`), `/inbox/*rest`, `/home`, `/page/:id`, `/dpa` (`app.rs:315-318`). Cluster 3 (below)
+   replaced three of the onboarding mounts and lists what still blocks the other three. No partial wiring:
+   each route named here still renders the stub, so none of them carries an unverified parity claim.
+
+### Cluster 3: the onboarding chain
+
+Code, harness and artifacts: commit `02f12f92` (this section is the docs-only follow-up).
+
+Three mounts replaced with real pages, in `rust/crates/front-app/src/pages/onboarding.rs` (new module,
+declared at `pages.rs:48-49`, mounted at `app.rs:291-293`):
+
+| route | component | mount |
+| --- | --- | --- |
+| `/verify-email` | `VerifyEmailPage` (`pages/onboarding.rs:525`) | `app.rs:291` |
+| `/reset-password/:token` | `PasswordResetPage` (`pages/onboarding.rs:610`) | `app.rs:292` |
+| `/invite/:hash` | `InvitePage` (`pages/onboarding.rs:808`) | `app.rs:293` |
+
+Shared parts: the copy table (`:28-50`), `ONBOARDING_CSS` (`:85-265`) injected once per mount by
+`ensure_onboarding_css` (`:267`, with the non-wasm no-op twin at `:289`) into a
+`style[data-onboarding-styles]` host (`:82`) — the same runtime-injection idiom as `core_index.rs:660`,
+for the same reason (`index.html` belongs to the parent); the transport helpers `post_auth_json` (`:302`)
+and `execute_metadata` (`:309`); the two `/metadata` mutations the reference issues after a token,
+`SignIn` (`:54`) and `GetAuthTokensFromLoginToken` (`:65`); `EmailVerificationFailed` (`:445`),
+`OnboardingLoader` (`:422`), `OnboardingPending` (`:433`), `toast_view` (`:400`), and
+`password_length_is_valid` (`:605`). Every branch is the reference's own: pending (pulse logo + label),
+invalid-link toast → `/welcome`, failed card, reset skeleton → form → rejected, invite workspace-found →
+`AuthPage`, missing-workspace toast → `/welcome`.
+
+No invented fixture: each page drives a real row on the port's own database. The reset form's accepted
+branch was reached by inserting a live `PASSWORD_RESET_TOKEN` into `core."appToken"` of
+`nudge_stub_parity` (value stored as sha256 hex, the server's own `hash_token` rule at
+`crates/server/src/auth/account_tokens.rs:101`), so `nudge-reset-form-*` is the server's validation
+answer, not client-side state. The recipe is in `rust/parity/frontend/README.md`.
+
+Reference ops vs the ops the port now issues (from the `*-requests.json` frames):
+
+| route | reference | port |
+| --- | --- | --- |
+| `/verify-email?…token=…` | `POST /metadata` × 3: `GetPublicWorkspaceDataByDomain`, `VerifyEmailAndGetLoginToken`, `TrackAnalytics` | `POST /auth/verify-email` (`:75`, body `{email, emailVerificationToken}`) + `POST /metadata` `PublicWorkspaceData`; on success `POST /metadata` `GetAuthTokensFromLoginToken` (`:335`) |
+| `/reset-password/<uuid>` | `POST /metadata` × 3: `GetPublicWorkspaceDataByDomain`, `ValidatePasswordResetToken`, `TrackAnalytics` | `POST /auth/validate-password-reset-token` (`:77`, body `{passwordResetToken}`) + `POST /metadata` `PublicWorkspaceData`; submit → `POST /auth/update-password-via-reset-token` (`:78`), then `SignIn` + `GetAuthTokensFromLoginToken` (`:355`) |
+| `/invite/<hash>` | `POST /metadata` × 3: `GetPublicWorkspaceDataByDomain`, `GetWorkspaceFromInviteHash`, `TrackAnalytics` | `POST /auth/workspace-from-invite-hash` (`:79`, body `{inviteHash}`) + `POST /metadata` `PublicWorkspaceData`, then `GetPublicWorkspaceDataByDomain` |
+| resend (failed card) | `POST /metadata` `SendEmailVerification` | `POST /auth/resend-email-verification-token` (`:76`, body `{email}`) |
+
+Measured, both themes (`rust/parity/frontend/onboarding/diff-onboarding-dark.txt` and
+`diff-onboarding-light.txt`; 5 pairs each, 22 probed rows identical per theme):
+
+- **Error card** `nudge/reference-verify-email-token{,-light}`: **46 nodes on both sides**, and every
+  probed row reports `identical box and probed styles` — headline, subtitle, email chip, the circular
+  icon and its `mail-x` glyph (frame 40×40 @(700,332), `border-radius: 100%`, `border: 2px solid`,
+  `box-shadow: -4px 4px 0 -2px`, content-box), both buttons, the button content span and the label span —
+  except two rows that differ in *content*, not geometry: `toast message` (reference
+  `There is an issue with your token. Please try again.` vs port `Invalid email verification token`) and
+  `toast icon` (`tabler-icon-alert-triangle` vs `tabler-icon-circle-x`). Open rows 1 and 2.
+- Six of those rows were live deltas before the measurement loop and are identical now, each fixed from
+  the capture: button `border-radius` `--t-border-radius-lg` → `--t-border-radius-md` (32px → the
+  reference's 16px, `:179`), the missing label span (42 → 46 nodes, `:218`), the missing
+  `transition: background 0.1s ease` (0s → 0.1s, `:179` plus the reduced-motion override at `:194`),
+  the global squircle ring → `corner-shape: round` on the icon (`:134`, matching upstream
+  `OnboardingModalCircularIcon.tsx:10`), the literal space between the subtitle and the email chip
+  (−3.7px width / ±1.8px x, `:489-492`), and a doubled `div.onboarding-layout` in the pending branch
+  (10 → 9 nodes, `OnboardingPending` `:433`).
+- **`/welcome` landing** after the invalid-token redirect: 56 nodes (reference) vs 31 (port). That page is
+  the pre-existing `AuthPage`, not a page in this cluster; the rows it reports are the shared
+  `t-button-label` (`display: block` → `inline`, `height: 16px` → `auto`), a reference-only toast node,
+  and the workspace-name-driven text deltas (`Welcome, My Workspace.` against `Welcome, FK Scalar Proof.`:
+  width +3px, x −1.5px, from the different fixture names). Recorded in open rows 5, 6 and 9.
+- **`/invite/<valid hash>`**: 37 (reference) vs 31 (port). The reference renders its own invite heading
+  (`f5jqen4` 245.2×24 @(597.4, 404.5)) where the port renders `AuthPage`'s welcome heading
+  (`auth-heading-text` 256×24 @(592, 404.5)) — open row 5.
+- **Port-only**: the accepted reset form (`nudge-reset-form{,-light}`) measures heading 175.1×24 @(632.5,
+  390), both inputs 440×32 @(500, 446) and @(500, 490), submit 139.7×32 @(650.2, 542), field error slot
+  113.7×16. The reference's accepted branch cannot be captured because minting a reset token there writes
+  to the read-only database (open row 8).
+- **Before/after**: the preserved `nudge-{verify-email,reset-uuid,invite-hash}-before-*` frames hold the
+  8-node `StubPage` for the same URLs, which is the only honest "what changed" pair for a stub.
+
+Gates on the branch tip after these edits: `cargo fmt --all --check` clean,
+`cargo test -j 2 -p nudge-front-app --bins onboarding` 8 passed / 0 failed,
+`cargo clippy -j 2 -p nudge-front-app -p nudge-front-ui --all-targets -- -D warnings` 0,
+`cargo check -j 2 --target wasm32-unknown-unknown -p nudge-front-app` 0 errors,
+`CARGO_TARGET_DIR=/private/tmp/nudge-fe-stub-target trunk build --release` 0 errors; the `:3077` bundle
+was rebuilt and re-captured after the last change, so the frames above come from the shipped wasm.
+
+### Open tasks (cluster 3)
+
+1. **The port cannot branch on an auth error code.** `decode_json_response`
+   (`rust/crates/front-core/src/client.rs:405-418`) turns a non-2xx into
+   `ClientError::Response { status, message }` from `messages[0]` and drops the `error` token, so
+   `/auth/verify-email`'s `INVALID_TOKEN` (`{"statusCode":403,"error":"INVALID_TOKEN","messages":
+   ["Invalid email verification token"]}`, measured live) collapses into the same string as every other
+   failure and the reference's `userFriendlyMessage` is unreachable. Upstream distinguishes them in
+   `twenty-server/.../email-verification.exception.ts:27`. Fixing the copy means changing the shared
+   transport and the server's message, both outside this lane.
+2. **Error-tone icon name** — `rust/crates/front-ui/src/components/toast.rs:36` maps the error tone to
+   `circle-x`; the reference's verification toast uses `alert-triangle`. Shared component, not this lane.
+3. **Plane and operation-name divergence is real, not cosmetic** — the reference runs all three flows as
+   `/metadata` GraphQL mutations (`VerifyEmailAndGetLoginToken`, `ValidatePasswordResetToken`,
+   `GetWorkspaceFromInviteHash` — pinned by `the_rest_bodies_use_the_argument_names_captured_from_the_reference`,
+   `pages/onboarding.rs:888`) while the port answers them as `/auth/*` REST routes that already exist on
+   `main`. The pages follow the port's server; the wire shapes therefore differ per route even though the
+   DOM matches.
+4. **No `TrackAnalytics` on the port** — the reference's third request on all three routes has no
+   counterpart, so the port's request count stays one short. Server-side work, outside this lane.
+5. **Invite-mode heading and `inviteHash` forwarding live in `auth.rs`** — the reference's `/invite/<hash>`
+   keeps the invite heading and forwards the hash to sign-up; the port renders `AuthPage`'s welcome heading
+   because the invite mode is not carried into it (`rust/crates/front-app/src/auth.rs:67`, `:202`, `:278`).
+   `auth.rs` is not owned by this lane, so `InvitePage` delegates to `AuthPage` as-is.
+6. **`t-button-label` differs from upstream's button label span on the shared auth button** —
+   `display: block` and `height: 16px` upstream vs `inline` / `auto` on the port
+   (`rust/crates/front-ui/src/components/button.rs:110`), which is why the same span matched inside
+   `EmailVerificationFailed` (this lane's own `.onboarding-button-label`, `pages/onboarding.rs:218`) but
+   not on `AuthPage`'s Continue button. Shared component, recorded rather than changed.
+7. **The reset inputs' spring reveal is not ported** — upstream wraps each field in a
+   `motion.div` with `stiffness: 800, damping: 35`
+   (`twenty-front/src/pages/auth/PasswordReset.tsx:224`, `:245`); the port fades the block with the
+   bundled `animated-ease-in` keyframes (`pages/onboarding.rs:118`), which is what the failed card uses
+   and measures identically there. A per-field spring needs a motion runtime that does not exist here.
+8. **Reference frames for the accepted states are unreachable** — a valid reset token, a verified email
+   and a populated invite all require writing to `twenty_ref`. Those branches are pinned by tests and by
+   port-only captures, and are marked as such in `diff-onboarding-*.txt` headers rather than claimed as
+   two-sided.
+9. **Document title** — `Twenty` vs `Nudge` on every frame; `index.html` is owned by the parent.
+10. **Font-advance residuals on `AuthPage` text** (±3px heading, −4.2px avatar tile) come from the
+    vendored font metrics recorded by the settings planes, not from this cluster's CSS; no rule in
+    `ONBOARDING_CSS` affects them.
+11. **`/workspace-activation`, `/create/profile`, `/getting-started` keep their `StubPage` mounts** at
+    `app.rs:294`, `app.rs:295` and `app.rs:309`. The port has no `activateWorkspace`,
+    `gettingStartedProgress`, `updateGettingStarted`, `prepareGettingStartedWorkflow` or
+    `getGettingStartedWorkflowPreviews` root on either plane, and the reference's populated states are
+    write-only to reach; the landing-state frames that do exist
+    (`onboarding/reference-{workspace-activation,create-profile,getting-started}*-*.json`) show the
+    redirect, so a page built on them would be a guess. Left as stubs by design.
+
+### Cluster 4: the utility routes
+
+`rust/crates/front-app/src/pages/utility.rs` (new), mounted at `app.rs:302-306`, `app.rs:321-323`.
+Artifacts: `rust/parity/frontend/utility/` (`reference-*` = the read-only reference,
+`nudge-*` = this branch's build, `nudge-before-*` = the same routes on the `StubPage` mounts, inputs
+pinned in `utility/routes-desktop.json` and `utility/routes-mobile.json`, landings in
+`utility/{reference,nudge}-routes.json`).
+
+A fresh 12-route sweep of the reference - reproduced byte-for-byte the frames captured before this
+cluster was written - shows that for an onboarded workspace none of these nine routes is a content
+page: each is a gate that leaves the route. The port now runs the same gates off its own data instead
+of printing a placeholder.
+
+| route | component | reference lands | port lands | url match |
+| --- | --- | --- | --- | --- |
+| `/home` | `HomePage` `utility.rs:100` | `/objects/probes?viewId=…` (379) | `/objects/people` (830) | shape |
+| `/home` at 390×844 | `HomePage` | `/home` (76) | `/home` (157) | yes |
+| `/sync/emails` | `OnboardingStepGate` `utility.rs:124` | `/objects/probes` (379) | `/objects/people` (830) | shape |
+| `/invite-team` | `OnboardingStepGate` | `/objects/probes` (379) | `/objects/people` (830) | shape |
+| `/book-call` | `OnboardingStepGate` | `/objects/probes` (379) | `/objects/people` (830) | shape |
+| `/plan-required` | `OnboardingStepGate` | `/objects/probes` (379) | `/objects/people` (830) | shape |
+| `/authorize` | `AuthorizeGate` `utility.rs:159` | `/not-found` (982) | `/not-found` (155) | yes |
+| `/authorize?clientId=…` | `AuthorizeGate` | `/not-found` (982) | `/not-found` (155) | yes |
+| `/inbox` | `InboxRedirect` `utility.rs:112` | `/chat` (239) | `/chat` (154) | yes |
+| `/inbox/thread-0001` | `InboxRedirect` | `/chat/thread-0001` (239) | `/chat/thread-0001` (154) | yes |
+| `/page/<uuid>` (no such layout) | `PageLayoutGate` `utility.rs:170` | `/not-found` (982) | `/not-found` (155) | yes |
+| `/page/<uuid>` (a real `DASHBOARD` layout) | `PageLayoutGate` | `/not-found` (982) | `/not-found` (155) | yes |
+| `/dpa` | `StubPage` `app.rs:324` (unchanged) | `/settings/legal/dpa` (477) | `/dpa` (154) | open row 6 |
+
+Measured:
+
+- **The gates leave no frame behind.** The port's own baselines - a direct hit on `/objects/people`
+  (830 nodes, `nudge-people-baseline-*`) and on `/not-found` (155 nodes, `nudge-notfound-baseline-*`) -
+  are exactly the node counts every redirected route reports, so the transient `div.route-gate`
+  contributes 0 nodes to the landed page. Node-count differences against the reference on those rows
+  are the landed pages' own parity (people table 830 vs the reference's probes table 379; not-found
+  155 vs 982; chat 154 vs 239) and belong to those rows, not to this cluster.
+- **`/home` + the four steps**: 6 → 8 nodes-stub before, 830 after on the steps
+  (`nudge-before-{sync-emails,invite-team,book-call,plan-required}-dom.json` held 8 nodes; the stub
+  `/home` held 154). The step gate issues `CurrentUserOnboardingStatus` (`utility.rs:20`) on
+  `/metadata` and the port answers `{"data":{"currentUser":{"onboardingStatus":"COMPLETED"}}}` for the
+  fixture user, which is what releases it; the reference reads the same field through `GetCurrentUser`.
+  `step_gate_target` (`utility.rs:44`) keeps the user on the route when the status still equals the
+  step's own token (`SYNC_EMAIL`, `INVITE_TEAM`, `BOOK_CALL`, `PLAN_REQUIRED`).
+- **`/inbox/*rest`**: 154 → the same 154-node frame at `/chat` and `/chat/thread-0001` - the splat is
+  carried verbatim by `inbox_target` (`utility.rs:51`), so the tail survives; the chat page itself is
+  still a stub (`app.rs:320`, open row 7).
+- **`/page/:id`**: the port issues `GetPageLayout` and answers
+  `{"data":null,"errors":[{"message":"Page layout not found","extensions":{"subCode":"PAGE_LAYOUT_NOT_FOUND","code":"NOT_FOUND"}}]}`;
+  `standalone_page_layout_present` (`utility.rs:59`) treats the error branch and a `null` field alike
+  and additionally requires `type == "STANDALONE_PAGE"`, which is upstream's predicate
+  (`usePageChangeEffectNavigateLocation.ts:224-231`). Both captured cases therefore leave the route: the
+  unknown uuid (`page-id`) and a layout id that really exists on each side but is a `DASHBOARD`
+  (`page-dashboard`, reference `670e5340-fa36-4334-a941-a2cc1b974bdc`, port
+  `30139f19-2d1f-5b30-bf5e-01daaa0b99b2`, read with a read-only `select id, type from core."pageLayout"`),
+  where the reference resolves through `FindOnePageLayoutType` instead.
+- **`/authorize`**: the port has no client lookup (open row 4), so both captured cases resolve to
+  `/not-found`, which is what the reference renders for them.
+- **The four not-found landings were read as pictures, not only as node counts**
+  (`{reference,nudge}-{authorize,authorize-client,page-id,page-dashboard}.png`): both sides show the same
+  "Off the beaten path" page with the same three strings, but the reference renders it as an
+  `ErrorState` over a blurred backdrop with a 404 illustration and a filled button, while the port
+  renders the shared placeholder block. The measured numbers are open row 10; the route behaviour
+  (which URL the gate leaves you on) is identical.
+- Tests: 7 in `pages/utility.rs` (pure helpers plus two that read
+  `utility/reference-routes.json` through `include_str!` and pin the reference's landing paths:
+  `/objects/*` for the home and step routes, `/chat` + `/chat/thread-0001` for inbox, `/not-found` for
+  authorize with and without a client id and for both captured page layouts (an unknown id and a real
+  `DASHBOARD` one), `/settings/legal/dpa` for dpa, `/home` for the mobile viewport).
+- Legs: `cargo fmt --all --check` 0, `cargo clippy -j 2 -p nudge-front-app -p nudge-front-ui
+  --all-targets -- -D warnings` 0, `cargo check -j 2 --target wasm32-unknown-unknown -p nudge-front-app`
+  0 errors, `cargo test -j 2 -p nudge-front-app --bins` 410/410, `trunk build --release` 0.
+
+### Open tasks (cluster 4)
+
+1. **The redirect target is the port's static index, not a resolved default home page.**
+   `HomePage` (`utility.rs:100`) and `OnboardingStepGate` (`utility.rs:44`) navigate to `/`, which
+   `IndexRedirect` (`app.rs:353-355`, mounted at `app.rs:309`) sends to `/objects/people`; the reference
+   resolves `/` to `landingPath` (`usePageChangeEffectNavigateLocation.ts:207-208`), which came out as
+   `/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7` for the captured user, and can itself
+   return NotFound (`useDefaultHomePagePath.ts:121`) - a resolution the port does not have.
+   The port has no last-visited/default-object store, so the shape matches and the object does not.
+2. **The mobile home content is not ported and the mobile nav has no active state.** `home-mobile`
+   measures 76 nodes in the reference against 157 on the port at 390×844, and the two frames differ in
+   what they show: the reference renders `MultiWorkspaceDropdownButton` (workspace name + chevron) over a
+   `Workspace` section header and its object nav list (`MobileHomePage.tsx:45-61`), the port renders an
+   empty viewport under the same bottom pill. The pill itself is already ported and matches closely -
+   `layout.rs:1107-1120` with `record-table.css:13-60` - measured at 43.1×43.1, `border-radius: 50%`,
+   icon 21.5×21.5, colour `display-p3 0.482 0.482 0.482` on both sides, with the second button 1.0px
+   further right (x 66.6 vs 65.6). What is missing is the active tab's persistent circle: the reference's
+   home button carries `background: color(display-p3 1 1 1 / 0.102)` and the port's only background rule is
+   `:hover` (`record-table.css:50-51`), and its home button points at `/getting-started` (still a stub)
+   rather than at the mobile home. `Navigate` to the default home page on desktop
+   (`MobileHomePage.tsx:41-43`) is the branch this lane ported; the breakpoint comes from
+   `MobileMediaQuery.ts:4` + `MobileViewport.ts:3` and is pinned in `MOBILE_MEDIA_QUERY`
+   (`utility.rs:15`). Owned by `layout.rs`/`WorkspaceLayout` and `record-table.css`, outside this lane.
+3. **The four step screens themselves are unported** - upstream `SyncEmails`, `InviteTeam`, `BookCall`,
+   `ChooseYourPlan` under `OnboardingStepLayout` (`useCreateWorkspaceAppRouter.tsx:199-241`). Their
+   populated states need a user still inside the step; the port never produces `BOOK_CALL` or
+   `PLAN_REQUIRED` (`crates/server/src/metadata/api/selection.rs:8328`, `:8468-8471` declare the enum values; the producer ladder in `crates/server/src/auth/onboarding.rs:93-108` only ever yields `WORKSPACE_ACTIVATION`, `SYNC_EMAIL`, `PROFILE_CREATION`, `INVITE_TEAM`, `COMPLETED`), and
+   moving the reference user back a step would write to `twenty_ref`. The gates are therefore
+   two-sided only for the released branch; the in-step branch is pinned by tests.
+4. **The authorize consent screen is blocked server-side.** `crates/server/src` has no `getApiClient`
+   root at all (grepped), and `authorizeApp` is only a `STUB_ROOTS` entry
+   (`crates/server/src/metadata/api/service.rs:10499-10503`, list head `:9878`, arguments declared at
+   `crates/server/src/metadata/api/selection.rs:6060`) whose resolver answers
+   `{"__typename":"AuthorizeApp"}` through `stub_root_value`
+   (`crates/server/src/metadata/api/service.rs:11630-11645`, reached from
+   `crates/server/src/metadata/api/handlers.rs:254`). So no app can be identified and no consent can be
+   granted. Upstream reads
+   `client_id` falling back to `clientId` (`Authorize.tsx:175`) and navigates to NotFound when the
+   client cannot be resolved (`:198-207`) - the port cannot resolve any client, so `AuthorizeGate`
+   takes that branch for every request. Needs a server-side client registry read first.
+5. **A populated `/page/:id` cannot be paired from either side.** `twenty_ref` holds 22 `RECORD_PAGE`,
+   38 `RECORD_FORM` and 1 `DASHBOARD` layout and no `STANDALONE_PAGE` row; the port's own database holds
+   294 / 518 / 14 of the same three kinds and no `STANDALONE_PAGE` either (both counted with a read-only
+   `select type, count(*) from core."pageLayout" group by type`). Upstream sends any layout whose
+   `getPageLayout.type` is not `STANDALONE_PAGE` to NotFound
+   (`usePageChangeEffectNavigateLocation.ts:224-231`), which is the branch the paired dashboard-id
+   captures measure - both sides report `/not-found` - and the port has no standalone-page renderer to
+   reach: the read path `crates/server/src/metadata/api/page_layouts.rs:465-470` answers
+   `Page layout not found` from `:200-201`.
+6. **`/dpa` keeps its `StubPage` mount** at `app.rs:324`. The reference's own guard turns the route into
+   a settings path (`usePageChangeEffectNavigateLocation.ts:211-212` maps `/dpa` to
+   `SettingsPath.LegalDpa`), and the captured landing `/settings/legal/dpa` (477 nodes) follows
+   `GetDpaAgreements` and `GetDpaPreview`; neither root exists
+   on the port, and the settings plane has no `legal` section to route to
+   (`front-core/src/access_context.rs:172-183`, fallback key list `front-app/src/settings.rs:106-116`).
+7. **`/chat/*rest` is still a stub** at `app.rs:320`, so the inbox redirect lands on it (154 nodes vs
+   the reference's 239). The routing half of this pair is done; the chat surface is not.
+8. **`TrackAnalytics` is missing on the port** (same row as cluster 3 open row 4) - the reference fires
+   it on all twelve of these routes, the port never does.
+9. **The viewport check runs once.** `HomePage`'s effect (`utility.rs:102-105`) has no reactive
+   dependency, so a mobile visitor who resizes past 768px is not redirected; upstream `useIsMobile`
+   subscribes to the media query list.
+10. **The `/not-found` page the gates land on is not the reference's page.** Four of this cluster's
+    routes end there (`authorize`, `authorize?clientId=`, `page-id`, `page-dashboard`) and the frames
+    differ: headline 20.02px / weight 600 / line-height 30.03px at y 519.1 (reference) against 26px /
+    700 at y 417.5 (port); description 11.05px in the secondary colour (`display-p3 0.506`) against
+    13px at full strength (`0.922`); `Back to content` 13px / 600 inside a `MainButton` in a 200px
+    container against a bare `<a>` 13px / 400; and the reference's `AnimatedPlaceholder type="error404"`
+    images (`/images/placeholders/dark-background/404_bg.png` plus `dark-moving-image/404.png`) plus its
+    fixed blurred backdrop have no port counterpart. Upstream
+    `packages/twenty-front/src/pages/not-found/NotFound.tsx:21-34` (`StyledBackDrop`, `position: fixed`,
+    `backdrop-filter: blur.light`), `:60-66` (`StyledButtonContainer` + `NavigationButton`/`MainButton`),
+    `:69-71` (`BackgroundMockPage`). The port's side is the shared placeholder rule
+    `rust/crates/front-app/assets/style.css:500-501` and `NotFoundPage`
+    `rust/crates/front-app/src/pages.rs:744-754`, which is the app-wide fallback rather than one of this
+    lane's twenty routes, so it is left as it is.
+11. **The port's header wordmark paints over the page title.** Measured on the landed frames and on the
+    direct-hit baseline alike (`utility/nudge-people-baseline-styles.json`, so this is not produced by
+    any gate in this cluster): the port's `.header-logo` / `.header-logo-art` svg occupies
+    (232.0, 11.5, 84.0, 24.0) while its own `.record-title` occupies (233.0, 16.0, 63.1, 16.0) - the same
+    slot, 1.0px apart, so the two render on top of each other and the title reads as doubled glyphs in
+    `utility/nudge-{sync-emails,people-baseline}.png`. The reference has no wordmark in that band: its
+    page-title chip sits at (233.0, 15.5, 64.1, 16.0) and the header content starts at x 305.1. Owned by
+    `rust/crates/front-app/src/layout.rs:998-1001` with `rust/crates/front-app/assets/style.css:305-307`,
+    outside this lane.
+

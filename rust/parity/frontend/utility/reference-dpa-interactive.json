@@ -1,0 +1,277 @@
+[
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "MMy Workspace",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 9.5,
+   "width": 154,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 162,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Collapse sidebar",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 188,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Home",
+  "aria": "Home",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 53.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Settings",
+  "aria": "Settings",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 38,
+   "y": 53.5,
+   "width": 83,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Profile",
+  "href": "/settings/profile",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 126,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Experience",
+  "href": "/settings/experience",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 156,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "General",
+  "href": "/settings/general",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 226,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Data model",
+  "href": "/settings/objects",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 256,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Layout",
+  "href": "/settings/layout",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 286,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Members",
+  "href": "/settings/members",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 316,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Developers",
+  "href": "/settings/developers",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 346,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Apps",
+  "href": "/settings/applications",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 376,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "AI",
+  "href": "/settings/ai",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 406,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Communication",
+  "href": "/settings/communications",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 436,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Community",
+  "href": "/settings/community",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 506,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "Documentation",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 536,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "Logout",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 566,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "input",
+  "type": "checkbox",
+  "text": "",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 1,
+   "height": 1
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Workspace",
+  "href": "/settings/general",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 15.5,
+   "width": 70.4,
+   "height": 16
+  }
+ },
+ {
+  "tag": "a",
+  "role": "link",
+  "text": "Generate DPA",
+  "href": "/settings/legal/dpa/new",
+  "visible": true,
+  "box": {
+   "x": 1305.5,
+   "y": 11.5,
+   "width": 122.5,
+   "height": 24
+  }
+ },
+ {
+  "tag": "input",
+  "type": "file",
+  "text": "",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ }
+]

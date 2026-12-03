@@ -1,0 +1,13 @@
+[
+  {"name": "home", "path": "/home"},
+  {"name": "sync-emails", "path": "/sync/emails"},
+  {"name": "invite-team", "path": "/invite-team"},
+  {"name": "book-call", "path": "/book-call"},
+  {"name": "plan-required", "path": "/plan-required"},
+  {"name": "authorize", "path": "/authorize"},
+  {"name": "authorize-client", "path": "/authorize?clientId=00000000-0000-4000-8000-000000000001"},
+  {"name": "inbox", "path": "/inbox"},
+  {"name": "inbox-thread", "path": "/inbox/thread-0001"},
+  {"name": "page-id", "path": "/page/00000000-0000-4000-8000-000000000001"},
+  {"name": "dpa", "path": "/dpa"}
+]

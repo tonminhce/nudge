@@ -42,6 +42,15 @@ use crate::records::update_record;
 use crate::records::WorkspaceMetadata;
 use crate::side_panel::RecordSidePanel;
 
+#[path = "pages/core_index.rs"]
+pub mod core_index;
+
+#[path = "pages/onboarding.rs"]
+pub mod onboarding;
+
+#[path = "pages/utility.rs"]
+pub mod utility;
+
 #[component]
 pub fn RecordShowPage() -> impl IntoView {
     let params = use_params_map();

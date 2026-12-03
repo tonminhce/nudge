@@ -1,0 +1,144 @@
+{
+  "AggregateProbes": {
+    "plane": "graphql",
+    "capture": "redirects/reference-book-call",
+    "query": "query AggregateProbes($filter: ProbeFilterInput) {\n  probes(filter: $filter) {\n    totalCount\n    __typename\n  }\n}",
+    "variables": {
+      "filter": {}
+    }
+  },
+  "FindManyAgents": {
+    "plane": "metadata",
+    "capture": "agents/reference-agents",
+    "query": "query FindManyAgents {\n  findManyAgents {\n    ...AgentFields\n    __typename\n  }\n}\n\nfragment AgentFields on Agent {\n  id\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {}
+  },
+  "FindManyProbes": {
+    "plane": "graphql",
+    "capture": "redirects/reference-book-call",
+    "query": "query FindManyProbes($filter: ProbeFilterInput, $orderBy: [ProbeOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\n  probes(\n    filter: $filter\n    orderBy: $orderBy\n    first: $limit\n    after: $lastCursor\n    offset: $offset\n  ) {\n    edges {\n      node {\n        __typename\n        createdAt\n        createdBy {\n          source\n          workspaceMemberId\n          name\n          context {\n            provider\n            applicationId\n            __typename\n          }\n          __typename\n        }\n        deletedAt\n        id\n        name\n        position\n        updatedAt\n        updatedBy {\n          source\n          workspaceMemberId\n          name\n          context {\n            provider\n            applicationId\n            __typename\n          }\n          __typename\n        }\n      }\n      cursor\n      __typename\n    }\n    pageInfo {\n      hasNextPage\n      hasPreviousPage\n      startCursor\n      endCursor\n      __typename\n    }\n    totalCount\n    __typename\n  }\n}",
+    "variables": {
+      "filter": {},
+      "limit": 60,
+      "orderBy": [
+        {
+          "position": "AscNullsFirst"
+        }
+      ]
+    }
+  },
+  "FindOneAgent": {
+    "plane": "metadata",
+    "capture": "agents/reference-agent-detail",
+    "query": "query FindOneAgent($id: UUID!) {\n  findOneAgent(input: {id: $id}) {\n    ...AgentFields\n    __typename\n  }\n}\n\nfragment AgentFields on Agent {\n  id\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}",
+    "variables": {
+      "id": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "FindOnePageLayoutType": {
+    "plane": "metadata",
+    "capture": "redirects/reference-page-id",
+    "query": "query FindOnePageLayoutType($id: String!) {\n  getPageLayout(id: $id) {\n    id\n    type\n    __typename\n  }\n}",
+    "variables": {
+      "id": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "FindOneWorkspaceMember": {
+    "plane": "graphql",
+    "capture": "redirects/reference-book-call",
+    "query": "query FindOneWorkspaceMember($objectRecordId: UUID!) {\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\n    __typename\n    accountOwnerForCompanies {\n      edges {\n        node {\n          __typename\n          domainName {\n            primaryLinkUrl\n            primaryLinkLabel\n            secondaryLinks {\n              label\n              url\n              __typename\n            }\n            __typename\n          }\n          id\n          name\n        }\n        __typename\n      }\n      __typename\n    }\n    agentChatThreadParticipants {\n      edges {\n        node {\n          __typename\n          id\n        }\n        __typename\n      }\n      __typename\n    }\n    agentMessageReactions {\n      edges {\n        node {\n          __typename\n          id\n        }\n        __typename\n      }\n      __typename\n    }\n    agentMessages {\n      edges {\n        node {\n          __typename\n          id\n        }\n        __typename\n      }\n      __typename\n    }\n    assignedTasks {\n      edges {\n        node {\n          __typename\n          id\n          title\n        }\n        __typename\n      }\n      __typename\n    }\n    avatarUrl\n    blocklist {\n      edges {\n        node {\n          __typename\n          handle\n          id\n        }\n        __typename\n      }\n      __typename\n    }\n    calendarStartDay\n    colorScheme\n    createdAt\n    createdBy {\n      source\n      workspaceMemberId\n      name\n      context {\n        provider\n        applicationId\n        __typename\n      }\n      __typename\n    }\n    dateFormat\n    deletedAt\n    id\n    jobTitle\n    locale\n    name {\n      firstName\n      lastName\n      __typename\n    }\n    numberFormat\n    openRecordIn\n    ownedOpportunities {\n      edges {\n        node {\n          __typename\n          id\n          name\n        }\n        __typename\n      }\n      __typename\n    }\n    position\n    timeFormat\n    timelineActivities {\n      edges {\n        node {\n          __typename\n          id\n          linkedRecordCachedName\n        }\n        __typename\n      }\n      __typename\n    }\n    timeZone\n    uiScale\n    updatedAt\n    updatedBy {\n      source\n      workspaceMemberId\n      name\n      context {\n        provider\n        applicationId\n        __typename\n      }\n      __typename\n    }\n    userEmail\n    userId\n  }\n}",
+    "variables": {
+      "objectRecordId": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083"
+    }
+  },
+  "GetAiChatUsage": {
+    "plane": "metadata",
+    "capture": "chat/reference-chat",
+    "query": "query GetAiChatUsage {\n  aiChatUsage {\n    limitValue\n    consumedValue\n    periodEnd\n    kind\n    __typename\n  }\n  aiChatUserCreditsUsage {\n    limitValue\n    consumedValue\n    periodEnd\n    __typename\n  }\n}",
+    "variables": {}
+  },
+  "GetCoreWorkflow": {
+    "plane": "graphql",
+    "capture": "workflows/reference-workflow-detail",
+    "query": "query GetCoreWorkflow($coreWorkflowId: UUID!) {\n  coreWorkflow: coreWorkflowById(coreWorkflowId: $coreWorkflowId) {\n    id\n    name\n    statuses\n    lastPublishedCoreWorkflowVersionId\n    applicationId\n    workspaceWorkflowId\n    visibility\n    canChangeVisibility\n    createdAt\n    updatedAt\n    __typename\n  }\n}",
+    "variables": {
+      "coreWorkflowId": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "GetCoreWorkflowRunInsights": {
+    "plane": "graphql",
+    "capture": "workflows/reference-workflow-detail",
+    "query": "query GetCoreWorkflowRunInsights($coreWorkflowId: UUID!, $timeZone: String!) {\n  coreWorkflowRunInsights(coreWorkflowId: $coreWorkflowId, timeZone: $timeZone) {\n    coreWorkflowId\n    runCount\n    failedRunCount\n    isRunCountLowerBound\n    averageDurationInMs\n    dailyRunCounts {\n      day\n      completedRunCount\n      failedRunCount\n      otherRunCount\n      __typename\n    }\n    recentFailedRuns {\n      id\n      name\n      createdAt\n      errorMessage\n      __typename\n    }\n    __typename\n  }\n}",
+    "variables": {
+      "coreWorkflowId": "00000000-0000-4000-8000-000000000001",
+      "timeZone": "Asia/Saigon"
+    }
+  },
+  "GetCoreWorkflowVersions": {
+    "plane": "graphql",
+    "capture": "workflows/reference-workflow-detail",
+    "query": "query GetCoreWorkflowVersions($coreWorkflowId: UUID!) {\n  coreWorkflowVersions: coreWorkflowVersionsByCoreWorkflowId(\n    coreWorkflowId: $coreWorkflowId\n  ) {\n    id\n    label\n    status\n    coreWorkflowId\n    createdAt\n    __typename\n  }\n}",
+    "variables": {
+      "coreWorkflowId": "00000000-0000-4000-8000-000000000001"
+    }
+  },
+  "GetCoreWorkflows": {
+    "plane": "graphql",
+    "capture": "workflows/reference-workflows",
+    "query": "query GetCoreWorkflows($first: Int, $after: String, $orderBy: CoreWorkflowOrderByField, $orderByDirection: CoreWorkflowOrderByDirection, $filter: CoreWorkflowFilterInput) {\n  coreWorkflows(\n    first: $first\n    after: $after\n    orderBy: $orderBy\n    orderByDirection: $orderByDirection\n    filter: $filter\n  ) {\n    edges {\n      node {\n        id\n        name\n        statuses\n        workspaceWorkflowId\n        isSystem\n        visibility\n        canChangeVisibility\n        updatedAt\n        __typename\n      }\n      cursor\n      __typename\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n      __typename\n    }\n    totalCount\n    runSummaries {\n      coreWorkflowId\n      runCountLast14Days\n      isRunCountLowerBound\n      recentRuns {\n        id\n        status\n        createdAt\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}",
+    "variables": {
+      "first": 60,
+      "orderBy": "UPDATED_AT",
+      "orderByDirection": "DESC",
+      "filter": {
+        "logicalOperator": "AND",
+        "rules": [
+          {
+            "fieldKey": "IS_SYSTEM",
+            "operand": "IS",
+            "value": "false",
+            "timezone": null
+          }
+        ]
+      }
+    }
+  },
+  "GetDpaAgreements": {
+    "plane": "graphql",
+    "capture": "redirects/reference-dpa",
+    "query": "query GetDpaAgreements {\n  dpaAgreements {\n    id\n    type\n    templateVersion\n    region\n    processorEntity\n    customerLegalEntityName\n    signatoryName\n    signatoryTitle\n    acceptedByEmail\n    acceptedAt\n    createdAt\n    downloadUrl\n    __typename\n  }\n}",
+    "variables": {}
+  },
+  "GetDpaPreview": {
+    "plane": "graphql",
+    "capture": "redirects/reference-dpa",
+    "query": "query GetDpaPreview {\n  dpaPreview {\n    title\n    lastUpdatedLabel\n    templateVersion\n    region\n    processorEntity\n    sccSectionActive\n    notice\n    blocks {\n      kind\n      text\n      label\n      value\n      __typename\n    }\n    __typename\n  }\n}",
+    "variables": {}
+  },
+  "GetWorkspaceFromInviteHash": {
+    "plane": "metadata",
+    "capture": "onboarding/reference-invite",
+    "query": "query GetWorkspaceFromInviteHash($inviteHash: String!) {\n  findWorkspaceFromInviteHash(inviteHash: $inviteHash) {\n    id\n    displayName\n    logo\n    allowImpersonation\n    __typename\n  }\n}",
+    "variables": {
+      "inviteHash": "zzzhash"
+    }
+  },
+  "ValidatePasswordResetToken": {
+    "plane": "metadata",
+    "capture": "onboarding/reference-reset-password",
+    "query": "query ValidatePasswordResetToken($token: String!) {\n  validatePasswordResetToken(passwordResetToken: $token) {\n    id\n    email\n    hasPassword\n    __typename\n  }\n}",
+    "variables": {
+      "token": "00000000000000000000000000000000"
+    }
+  },
+  "VerifyEmailAndGetLoginToken": {
+    "plane": "metadata",
+    "capture": "onboarding/reference-verify-email-token",
+    "query": "mutation VerifyEmailAndGetLoginToken($emailVerificationToken: String!, $email: String!, $captchaToken: String, $origin: String!) {\n  verifyEmailAndGetLoginToken(\n    emailVerificationToken: $emailVerificationToken\n    email: $email\n    captchaToken: $captchaToken\n    origin: $origin\n  ) {\n    loginToken {\n      ...AuthTokenFragment\n      __typename\n    }\n    workspaceUrls {\n      ...WorkspaceUrlsFragment\n      __typename\n    }\n    __typename\n  }\n}\n\nfragment AuthTokenFragment on AuthToken {\n  token\n  expiresAt\n  __typename\n}\n\nfragment WorkspaceUrlsFragment on WorkspaceUrls {\n  subdomainUrl\n  customUrl\n  __typename\n}",
+    "variables": {
+      "email": "probe@local.test",
+      "emailVerificationToken": "00000000-0000-4000-8000-000000000009",
+      "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+    }
+  }
+}

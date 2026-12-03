@@ -1,0 +1,12 @@
+[
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/metadata",
+  "postData": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3077\"},\"operationName\":\"PublicWorkspaceData\"}"
+ },
+ {
+  "method": "POST",
+  "url": "http://127.0.0.1:3077/auth/validate-password-reset-token",
+  "postData": "{\"passwordResetToken\":\"bb5b0032eb7c3817b6af5d6ff82b873ba8e84ca65e5368bc1d7a336e70ae68b4\"}"
+ }
+]

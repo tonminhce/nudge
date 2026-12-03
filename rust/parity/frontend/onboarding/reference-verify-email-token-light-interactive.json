@@ -1,0 +1,42 @@
+[
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Try with another email",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 600,
+   "y": 492,
+   "width": 240,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Resend email",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 600,
+   "y": 536,
+   "width": 240,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Close",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1396,
+   "y": 853,
+   "width": 24,
+   "height": 24
+  }
+ }
+]

@@ -1,0 +1,1497 @@
+[
+ {
+  "tag": "a",
+  "text": "Nudge",
+  "href": "/objects/people",
+  "visible": true,
+  "box": {
+   "x": 232,
+   "y": 11.5,
+   "width": 84,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "text": "Search⌘ K",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 670,
+   "y": 9.5,
+   "width": 320,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Notifications",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1336,
+   "y": 9.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Toggle theme",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1370,
+   "y": 9.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Sign out probe",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1404,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "FFK Scalar Proof",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 9.5,
+   "width": 152.4,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 162,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Collapse sidebar",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 188,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Home",
+  "aria": "Home",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 53.5,
+   "width": 68.7,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Settings",
+  "aria": "Settings",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 78.7,
+   "y": 53.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "People",
+  "href": "/objects/people",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 126,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Edit navigation",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 186,
+   "y": 168,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Companies",
+  "href": "/objects/companies",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 196,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Dashboards",
+  "href": "/objects/dashboards",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 226,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Notes",
+  "href": "/objects/notes",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 256,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Opportunities",
+  "href": "/objects/opportunities",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 286,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "People",
+  "href": "/objects/people",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 316,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Probes",
+  "href": "/objects/probes",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 346,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Tasks",
+  "href": "/objects/tasks",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 376,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Command Menu",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1276,
+   "y": 12,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "text": "All People· 1",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 55.5,
+   "width": 128.8,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitemradio",
+  "type": "button",
+  "text": "All People",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitemradio",
+  "type": "button",
+  "text": "Table",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitemradio",
+  "type": "button",
+  "text": "Kanban",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitemradio",
+  "type": "button",
+  "text": "Calendar",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitemradio",
+  "type": "button",
+  "text": "List",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitemradio",
+  "type": "button",
+  "text": "Create view",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1270.1,
+   "y": 55.5,
+   "width": 48.8,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1320.9,
+   "y": 55.5,
+   "width": 43.5,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Options",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1366.4,
+   "y": 55.5,
+   "width": 65.6,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Create Person",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Lists",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Emails",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Phones",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Created by",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Opportunities",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Message Participants",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Company",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Tasks",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Updated by",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Notes",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Job Title",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Chats",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Avatar File",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Events",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Last update",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Emails",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Avatar",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Calendar Event Participants",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Calendar events",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Deleted at",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Name",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Linkedin",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Attachments",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Creation date",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "input",
+  "type": "checkbox",
+  "text": "",
+  "aria": "Select visible records",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 237.5,
+   "y": 97,
+   "width": 14,
+   "height": 14
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "EmailsContact's Emails",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 471,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move right",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Hide",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Created byThe creator of the record",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 621,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move left",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move right",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Hide",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "CompanyContact's company",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 771,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move left",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move right",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Hide",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "PhonesContact's phone numbers",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 921,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move left",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move right",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Hide",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Creation dateCreation date",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 1071,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move left",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move right",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Hide",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "Job TitleContact's job title",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 1221,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move left",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move right",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Hide",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "LinkedinContact's Linkedin account",
+  "disabled": "false",
+  "visible": true,
+  "box": {
+   "x": 1371,
+   "y": 88,
+   "width": 149,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Filter",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Sort",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Move left",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "role": "menuitem",
+  "type": "button",
+  "text": "Hide",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1521,
+   "y": 88,
+   "width": 32,
+   "height": 31
+  }
+ },
+ {
+  "tag": "input",
+  "type": "checkbox",
+  "text": "",
+  "aria": "Select record bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 238,
+   "y": 130,
+   "width": 14,
+   "height": 14
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Add New",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 221,
+   "y": 154,
+   "width": 250,
+   "height": 32
+  }
+ },
+ {
+  "tag": "span",
+  "role": "button",
+  "text": "Calculate",
+  "visible": true,
+  "box": {
+   "x": 261,
+   "y": 186,
+   "width": 210,
+   "height": 32
+  }
+ },
+ {
+  "tag": "span",
+  "role": "button",
+  "text": "Unique of Emails0",
+  "visible": true,
+  "box": {
+   "x": 471,
+   "y": 186,
+   "width": 150,
+   "height": 32
+  }
+ },
+ {
+  "tag": "span",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 621,
+   "y": 186,
+   "width": 150,
+   "height": 32
+  }
+ },
+ {
+  "tag": "span",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 771,
+   "y": 186,
+   "width": 150,
+   "height": 32
+  }
+ },
+ {
+  "tag": "span",
+  "role": "button",
+  "text": "Empty of Phones100%",
+  "visible": true,
+  "box": {
+   "x": 921,
+   "y": 186,
+   "width": 150,
+   "height": 32
+  }
+ },
+ {
+  "tag": "span",
+  "role": "button",
+  "text": "Earliest of Creation date5 days ago",
+  "visible": true,
+  "box": {
+   "x": 1071,
+   "y": 186,
+   "width": 150,
+   "height": 32
+  }
+ },
+ {
+  "tag": "span",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 1221,
+   "y": 186,
+   "width": 150,
+   "height": 32
+  }
+ },
+ {
+  "tag": "span",
+  "role": "button",
+  "text": "",
+  "visible": true,
+  "box": {
+   "x": 1371,
+   "y": 186,
+   "width": 150,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "",
+  "aria": "Home",
+  "href": "/getting-started",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ }
+]

@@ -1,0 +1,61 @@
+### onboarding http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/verify-email?email=probe%40local.test&emailVerificationToken=00000000-0000-4000-8000-000000000009 vs http://127.0.0.1:3077/verify-email?email=probe%40local.test&emailVerificationToken=00000000-0000-4000-8000-000000000009
+- nodes: reference 46, port 46
+- document title: reference `Twenty`, port `Nudge`
+- headline: `f5jqen4` "Email Verification Failed" vs `onboarding-fade-in` "Email Verification Failed" — identical box and probed styles
+- subtitle: `s1q291hl` "We encountered an issue verifying" vs `onboarding-subtitle` "We encountered an issue verifying" — identical box and probed styles
+- email chip: `s197b01k` "probe@local.test" vs `onboarding-email` "probe@local.test" — identical box and probed styles
+- circular icon: `tabler-icon tabler-icon-mail-x` "" vs `tabler-icon tabler-icon-mail-x` "" — identical box and probed styles
+- outline button: `_button_1tycy_1 _button_1mfb6_1` "" vs `onboarding-button` "" — identical box and probed styles
+- solid button: `_button_1tycy_1 _button_1mfb6_1` "" vs `onboarding-button` "" — identical box and probed styles
+- button content span: `_content_1tycy_208` "" vs `onboarding-button-content` "" — identical box and probed styles
+- button label span: `_label_1tycy_217` "Try with another email" vs `onboarding-button-label` "Try with another email" — identical box and probed styles
+- toast message: `_message_181ka_40` "There is an issue with your token. Please try again." vs `t-toast-message` "Invalid email verification token" — identical box and probed styles
+- toast icon: `tabler-icon tabler-icon-alert-triangle` "" vs `tabler-icon tabler-icon-circle-x` "" — identical box and probed styles
+
+### onboarding http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome vs http://127.0.0.1:3077/welcome
+- nodes: reference 56, port 31
+- document title: reference `Sign in or Create an account`, port `Sign in or Create an account`
+- button label span: `_label_1tycy_217` "Continue" vs `t-button-label` "Continue" — display: block -> inline, minHeight: auto -> 0px, height: 16px -> auto
+- toast message: reference only `_message_181ka_40` 165.2x15@(1164,860.5)
+- toast icon: reference only `tabler-icon tabler-icon-alert-triangle` 16x16@(1140,860)
+- welcome heading: `f5jqen4` "Welcome, My Workspace." vs `auth-heading-text` "Welcome, FK Scalar Proof." — width +3px, x -1.5px
+- brand link: `uexihlt` "" vs `auth-logo` "" — identical box and probed styles
+- welcome avatar: `_fallback_1bbob_107` "M" vs `t-avatar-fallback` "F" — width -4.2px, x +2.1px, color: p30.352 0.111 0.221) -> p30.363 0.101 0.279)
+- legal link: `a` "Privacy Policy" vs `a` "Privacy Policy" — identical box and probed styles
+- legal separator: `s1r1emks` "•" vs `span` "•" — identical box and probed styles
+
+### onboarding http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome vs http://127.0.0.1:3077/welcome
+- nodes: reference 56, port 31
+- document title: reference `Sign in or Create an account`, port `Sign in or Create an account`
+- button label span: `_label_1tycy_217` "Continue" vs `t-button-label` "Continue" — display: block -> inline, minHeight: auto -> 0px, height: 16px -> auto
+- toast message: reference only `_message_181ka_40` 224x30@(1164,850)
+- toast icon: reference only `tabler-icon tabler-icon-alert-triangle` 16x16@(1140,857)
+- welcome heading: `f5jqen4` "Welcome, My Workspace." vs `auth-heading-text` "Welcome, FK Scalar Proof." — width +3px, x -1.5px
+- brand link: `uexihlt` "" vs `auth-logo` "" — identical box and probed styles
+- welcome avatar: `_fallback_1bbob_107` "M" vs `t-avatar-fallback` "F" — width -4.2px, x +2.1px, color: p30.352 0.111 0.221) -> p30.363 0.101 0.279)
+- legal link: `a` "Privacy Policy" vs `a` "Privacy Policy" — identical box and probed styles
+- legal separator: `s1r1emks` "•" vs `span` "•" — identical box and probed styles
+
+### onboarding http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome vs http://127.0.0.1:3077/welcome
+- nodes: reference 56, port 31
+- document title: reference `Sign in or Create an account`, port `Sign in or Create an account`
+- button label span: `_label_1tycy_217` "Continue" vs `t-button-label` "Continue" — display: block -> inline, minHeight: auto -> 0px, height: 16px -> auto
+- toast message: reference only `_message_181ka_40` 151.5x15@(1164,860.5)
+- toast icon: reference only `tabler-icon tabler-icon-alert-triangle` 16x16@(1140,860)
+- welcome heading: `f5jqen4` "Welcome, My Workspace." vs `auth-heading-text` "Welcome, FK Scalar Proof." — width +3px, x -1.5px
+- brand link: `uexihlt` "" vs `auth-logo` "" — identical box and probed styles
+- welcome avatar: `_fallback_1bbob_107` "M" vs `t-avatar-fallback` "F" — width -4.2px, x +2.1px, color: p30.352 0.111 0.221) -> p30.363 0.101 0.279)
+- legal link: `a` "Privacy Policy" vs `a` "Privacy Policy" — identical box and probed styles
+- legal separator: `s1r1emks` "•" vs `span` "•" — identical box and probed styles
+
+### onboarding http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/invite/2cd863e7-a152-442a-b94d-aec2930bc819 vs http://127.0.0.1:3077/invite/a9bc3907-146c-49a8-9815-0d394308934c
+- nodes: reference 37, port 31
+- document title: reference `Twenty`, port `Nudge`
+- button label span: `_label_1tycy_217` "Continue" vs `t-button-label` "Continue" — display: block -> inline, minHeight: auto -> 0px, height: 16px -> auto
+- welcome heading: port only `auth-heading-text` 256x24@(592,404.5)
+- invite heading: reference only `f5jqen4` 245.2x24@(597.4,404.5)
+- brand link: `uexihlt` "" vs `auth-logo` "" — identical box and probed styles
+- welcome avatar: `_fallback_1bbob_107` "M" vs `t-avatar-fallback` "F" — width -4.2px, x +2.1px, color: p30.352 0.111 0.221) -> p30.363 0.101 0.279)
+- legal link: `a` "Privacy Policy" vs `a` "Privacy Policy" — identical box and probed styles
+- legal separator: `s1r1emks` "•" vs `span` "•" — identical box and probed styles
+

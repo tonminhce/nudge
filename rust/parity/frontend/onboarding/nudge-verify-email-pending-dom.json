@@ -1,0 +1,157 @@
+{
+ "url": "http://127.0.0.1:3077/verify-email?email=probe%40local.test&emailVerificationToken=00000000-0000-4000-8000-000000000009",
+ "title": "Nudge",
+ "viewport": {
+  "width": 1440,
+  "height": 900
+ },
+ "shellText": "Verifying your email",
+ "structure": [
+  {
+   "depth": 0,
+   "path": "body[0]",
+   "tag": "body",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > noscript[0]",
+   "tag": "noscript",
+   "classes": [],
+   "attrs": {},
+   "text": "You need to enable JavaScript to run this app.",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[1]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {
+    "id": "root"
+   },
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[1] > div.onboarding-layout[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-layout"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 900
+   },
+   "visible": true
+  },
+  {
+   "depth": 3,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-verify-layout[0]",
+   "tag": "div",
+   "classes": [
+    "onboarding-verify-layout"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 0,
+    "width": 1440,
+    "height": 96
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-verify-layout[0] > div.auth-logo-mark.onboarding-pulse[0]",
+   "tag": "div",
+   "classes": [
+    "auth-logo-mark",
+    "onboarding-pulse"
+   ],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 696,
+    "y": 0,
+    "width": 48,
+    "height": 48
+   },
+   "visible": true
+  },
+  {
+   "depth": 4,
+   "path": "body[0] > div[1] > div.onboarding-layout[0] > div.onboarding-verify-layout[0] > div.onboarding-subtitle[1]",
+   "tag": "div",
+   "classes": [
+    "onboarding-subtitle"
+   ],
+   "attrs": {},
+   "text": "Verifying your email",
+   "box": {
+    "x": 658.9,
+    "y": 80,
+    "width": 122.3,
+    "height": 16
+   },
+   "visible": true
+  },
+  {
+   "depth": 1,
+   "path": "body[0] > div[2]",
+   "tag": "div",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 900,
+    "width": 1440,
+    "height": 0
+   },
+   "visible": false
+  },
+  {
+   "depth": 2,
+   "path": "body[0] > div[2] > span[0]",
+   "tag": "span",
+   "classes": [],
+   "attrs": {},
+   "text": "",
+   "box": {
+    "x": 0,
+    "y": 900,
+    "width": 0,
+    "height": 0
+   },
+   "visible": false
+  }
+ ]
+}
