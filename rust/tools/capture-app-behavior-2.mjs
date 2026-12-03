@@ -466,6 +466,9 @@ const pathnameOf = (u) => {
   }
 };
 const expectedRoute = (cfg) => cfg.route || cfg.page || '/objects/people';
+// Both sides sync the record route when a side panel opens, so a behavior's expected route is a
+// shape, not a literal: the record id segment is collapsed to `:id` before comparison.
+const shapeOf = (p) => (p ? p.replace(/\/[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}(?=\/|$)/gi, '/:id') : null);
 function spread(nums) {
   const v = nums.filter((n) => typeof n === 'number' && Number.isFinite(n));
   if (!v.length) return null;
@@ -1460,14 +1463,15 @@ async function capture() {
       }
     }
     const route = expectedRoute(cfg);
-    const offRoute = reps.filter((x) => x.landedRoute !== route).map((x) => ({ rep: x.rep, landed: x.landedRoute || null, url: x.landedUrl || null, error: x.error || null }));
+    const offRoute = reps.filter((x) => shapeOf(x.landedRoute) !== route).map((x) => ({ rep: x.rep, landed: shapeOf(x.landedRoute) || null, raw: x.landedRoute || null, url: x.landedUrl || null, error: x.error || null }));
     out.scenarios[name] = {
       page: cfg.page || '/objects/people',
       route,
       sel: cfg.sel,
       landedUrls: reps.map((x) => x.landedUrl || null),
-      landedRoutes: reps.map((x) => x.landedRoute || null),
-      routesAtRest: reps.map((x) => pathnameOf(x.urlBeforeTrigger) || null),
+      landedRoutes: reps.map((x) => shapeOf(x.landedRoute) || null),
+      landedPathnames: reps.map((x) => x.landedRoute || null),
+      routesAtRest: reps.map((x) => shapeOf(pathnameOf(x.urlBeforeTrigger)) || null),
       routeOk: offRoute.length === 0,
       offRoute,
       reps,
@@ -1504,7 +1508,7 @@ async function capture() {
       }
     }
     if (name === 'focus') {
-      writeFileSync(join(sdir, `${SIDE}-${THEME}-focus-trail.json`), JSON.stringify({ meta: metaBlock(), reps: sc.reps.map((r) => ({ rep: r.rep, initialFocus: r.initialFocus, tableContract: r.tableContract, trail: r.trail, keyboardDragOrder: r.keyboardDragOrder })) }, null, 2));
+      writeFileSync(join(sdir, `${SIDE}-${THEME}-focus-trail.json`), JSON.stringify({ meta: metaBlock(), reps: sc.reps.map((r) => ({ rep: r.rep, initialFocus: r.initialFocus, tableContract: r.tableContract, trail: r.trail, keyboardDragOrder: r.keyboardDragOrder, landedUrl: r.landedUrl || null, landedRoute: r.landedRoute || null })) }, null, 2));
     }
     writeFileSync(join(sdir, `${SIDE}-${THEME}-dom-summary.json`), JSON.stringify({ meta: metaBlock(), scenario: name, sel: sc.sel, route: sc.route, routeOk: sc.routeOk, offRoute: sc.offRoute, landedUrls: sc.landedUrls, steps }, null, 2));
     writeFileSync(join(sdir, `${SIDE}-${THEME}-timing.json`), JSON.stringify({ meta: metaBlock(), scenario: name, timing }, null, 2));

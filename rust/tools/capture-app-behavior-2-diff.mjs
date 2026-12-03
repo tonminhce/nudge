@@ -1,0 +1,477 @@
+#!/usr/bin/env node
+// Turns the two-sided captures written by capture-app-behavior-2.mjs into numeric deltas.
+// Read-only over the capture tree: writes <scenario>/<scenario>-summary.txt, <scenario>/<scenario>-compare.json
+// and _INDEX.txt. Never touches product code.
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { join, dirname, basename } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const argv = process.argv.slice(2);
+const args = {};
+for (let i = 0; i < argv.length; i += 1) {
+  if (argv[i].startsWith('--')) {
+    const k = argv[i].slice(2);
+    args[k] = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true;
+  }
+}
+const ROOT = args.root ?? join(HERE, '..', 'parity', 'app-behavior-2');
+const SCENARIOS = (args.scenarios ?? 'command-menu,modal,side-panel,drag,focus,toast').split(',').map((s) => s.trim()).filter(Boolean);
+const THEMES = (args.themes ?? 'light,dark').split(',').map((s) => s.trim()).filter(Boolean);
+const SIDES = ['ref', 'port'];
+
+// Properties that decide the visual answer for an overlay, per the capture brief.
+const KEY_PROPS = [
+  'position', 'z-index', 'inset', 'top', 'right', 'bottom', 'left',
+  'width', 'height', 'max-width', 'max-height', 'min-width', 'min-height',
+  'margin', 'padding', 'gap', 'display', 'flex-direction', 'align-items', 'justify-content',
+  'border', 'border-radius', 'box-shadow', 'background-color', 'background', 'color',
+  'font-size', 'font-weight', 'line-height', 'opacity', 'transform', 'filter', 'backdrop-filter',
+  'transition-property', 'transition-duration', 'transition-timing-function',
+  'animation-name', 'animation-duration', 'animation-timing-function', 'outline-width', 'outline-style',
+  'overflow', 'pointer-events', 'cursor',
+];
+
+const KEY_ATTRS = ['role', 'aria-modal', 'aria-label', 'aria-labelledby', 'tabindex', 'data-state', 'aria-roledescription', 'data-click-outside-id'];
+
+const r2 = (n) => (typeof n === 'number' ? Math.round(n * 100) / 100 : n);
+const parseMaybe = (v) => {
+  if (typeof v !== 'string') return v ?? null;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return v;
+  }
+};
+const px = (v) => (v === undefined || v === null ? '-' : String(v));
+const num = (v) => {  if (v === undefined || v === null) return null;
+  const m = String(v).match(/-?\d+(\.\d+)?/);
+  return m ? Number(m[0]) : null;
+};
+
+function load(scenario, file) {
+  const p = join(ROOT, scenario, file);
+  if (!existsSync(p)) return null;
+  try {
+    return JSON.parse(readFileSync(p, 'utf8'));
+  } catch (e) {
+    return { __error: `${e.message}` };
+  }
+}
+
+function bestRep(reps) {
+  // Prefer the rep whose opened step actually found the overlay; ties fall back to the first.
+  const usable = (reps || []).filter((r) => (r.steps || []).some((s) => s.label === 'opened' && s.found));
+  return usable[0] || (reps || [])[0] || null;
+}
+
+function firstStep(rep, label) {
+  return ((rep && rep.steps) || []).find((s) => s.label === label) || null;
+}
+
+// Ops that are not record/view/settings writes: subscription plumbing, telemetry and the auth handshake.
+const NON_DATA_OPS = /^(AddQueryToEventStream|RemoveQueryFromEventStream|OnEventSubscription|TrackAnalytics|CheckUserExists|GetLoginTokenFromCredentials|getAuthTokensFromLoginToken|EmailPasswordResetLink|SignIn|SignUp|RevakeToken|RevokeToken|logout)/i;
+const READ_OP = /^(find|get|aggregate|search|count|is|has|check|view|resolve|core|m|public|object|remote)/i;
+
+function classifyOp(op) {
+  if (NON_DATA_OPS.test(op)) return 'auth-or-telemetry';
+  if (READ_OP.test(op)) return 'read';
+  return 'candidate-write';
+}
+
+// Nodes are only comparable across sides when they carry the same visible text: hashed class names differ by construction.
+function matchNodes(refNodes, portNodes) {
+  const portByLabel = new Map();
+  for (const n of portNodes || []) {
+    const k = n.text ? `${n.tag}|${n.text}` : null;
+    if (!k) continue;
+    if (!portByLabel.has(k)) portByLabel.set(k, n);
+  }
+  const pairs = [];
+  for (const n of refNodes || []) {
+    const k = n.text ? `${n.tag}|${n.text}` : null;
+    if (!k) continue;
+    const m = portByLabel.get(k);
+    if (!m) continue;
+    let diff = 0;
+    let checked = 0;
+    const props = [];
+    for (const p of KEY_PROPS) {
+      const a = px((n.style || {})[p]);
+      const b = px((m.style || {})[p]);
+      if (a === '-' && b === '-') continue;
+      checked += 1;
+      const na = num(a);
+      const nb = num(b);
+      const equal = a === b || (na !== null && nb !== null && na === nb);
+      if (!equal) {
+        diff += 1;
+        props.push({ prop: p, ref: a, port: b, deltaPx: na !== null && nb !== null ? r2(nb - na) : null });
+      }
+    }
+    pairs.push({ label: n.text.slice(0, 24), tag: n.tag, refCls: n.cls, portCls: m.cls, checked, diff, props: props.slice(0, 10), rectDelta: n.rect && m.rect ? { x: r2(m.rect.x - n.rect.x), y: r2(m.rect.y - n.rect.y), w: r2(m.rect.w - n.rect.w), h: r2(m.rect.h - n.rect.h) } : null });
+  }
+  return pairs;
+}
+
+function treeShape(dom) {
+  const nodes = dom && Array.isArray(dom.nodes) ? dom.nodes : null;
+  if (!nodes || !nodes.length) return null;
+  const tags = {};
+  let maxDepth = 0;
+  let interactive = 0;
+  let textNodes = 0;
+  for (const n of nodes) {
+    tags[n.tag] = (tags[n.tag] || 0) + 1;
+    if (typeof n.d === 'number' && n.d > maxDepth) maxDepth = n.d;
+    if (['button', 'a', 'input', 'select', 'textarea'].includes(n.tag) || (n.attrs && n.attrs.tabindex === '0')) interactive += 1;
+    if (n.text && n.text.trim()) textNodes += 1;
+  }
+  return { count: nodes.length, maxDepth, interactive, textNodes, tags };
+}
+
+function sideBlock(scenario, side, theme) {
+  const sum = load(scenario, `${side}-${theme}-dom-summary.json`);
+  const tim = load(scenario, `${side}-${theme}-timing.json`);
+  const wire = load(scenario, `${side}-${theme}-wire.json`);
+  const out = { side, theme, present: Boolean(sum), files: {} };
+  for (const [k, v] of Object.entries({ sum, tim, wire })) out.files[k] = `${side}-${theme}-${k === 'sum' ? 'dom-summary' : k}.json`;
+  if (!sum) return out;
+  const rep = bestRep(sum.steps);
+  out.rep = rep ? rep.rep : null;
+  out.trigger = rep ? rep.trigger : null;
+  out.appearedMs = rep ? rep.appearedMs : null;
+  out.closeHow = rep ? rep.closeHow : null;
+  out.topNode = rep ? rep.topNode || null : null;
+  out.newNodeCount = rep ? rep.newNodeCount ?? ((rep.newNodes || []).length) : null;
+  out.headerOrderBefore = parseMaybe(rep ? rep.headerOrderBefore ?? (rep.trigger && rep.trigger.headerOrderBefore) : null);
+  out.headerOrderAfter = parseMaybe(rep ? rep.headerOrderAfter : null);
+  out.sel = sum.sel;
+  out.route = sum.route || null;
+  out.routeOk = sum.routeOk !== false;
+  out.landedUrls = sum.landedUrls || null;
+  out.offRoute = sum.offRoute || null;
+  for (const label of ['opened', 'closing', 'closed']) {
+    const st = firstStep(rep, label);
+    out[label] = st ? { found: st.found, nodeCount: st.nodeCount, rect: st.rect, attrs: st.attrs, style: st.style, focus: st.focus ? { tag: st.focus.tag, cls: st.focus.cls, attrs: st.focus.attrs, insideOverlay: st.focus.insideOverlay, ring: st.focus.ring } : null, transition: st.transition } : null;
+  }
+  const dom = load(scenario, `${side}-${theme}-dom-opened.json`);
+  out.shape = treeShape(dom);
+  out.nodes = dom && Array.isArray(dom.nodes)
+    ? dom.nodes.map((n) => ({ tag: n.tag, cls: n.cls, text: (n.text || '').replace(/\s+/g, ' ').trim(), d: n.d, rect: n.rect, style: n.style }))
+    : [];
+  const t = ((tim && tim.timing) || []).find((x) => x.rep === (out.rep ?? 0)) || ((tim && tim.timing) || [])[0] || null;
+  out.timing = t;
+  out.wireCount = 0;
+  out.wireOps = [];
+  out.wireMutations = [];
+  if (wire && Array.isArray(wire.wire)) {
+    for (const w of wire.wire) {
+      const entries = w.entries || [];
+      out.wireCount += entries.length;
+      for (const e of entries) {
+        for (const op of e.ops || []) {
+          out.wireOps.push(op);
+          if (classifyOp(op) === 'candidate-write') out.wireMutations.push({ op, phase: e.phase, path: e.path });
+        }
+      }
+    }
+    out.wireOps = [...new Set(out.wireOps)];
+  }
+  return out;
+}
+
+function diffStyle(a, b) {
+  const rows = [];
+  const keys = new Set([...Object.keys((a && a.style) || {}), ...Object.keys((b && b.style) || {})]);
+  let same = 0;
+  let compared = 0;
+  for (const k of KEY_PROPS) {
+    if (!keys.has(k)) continue;
+    const va = px(((a && a.style) || {})[k]);
+    const vb = px(((b && b.style) || {})[k]);
+    compared += 1;
+    if (va === vb) {
+      same += 1;
+      continue;
+    }
+    // A raw string mismatch on a length is only a delta if the numbers differ.
+    const na = num(va);
+    const nb = num(vb);
+    if (na !== null && nb !== null && na === nb) {
+      same += 1;
+      continue;
+    }
+    rows.push({ prop: k, ref: va, port: vb, deltaPx: na !== null && nb !== null ? r2(nb - na) : null });
+  }
+  return { compared, same, differing: rows };
+}
+
+function diffAttrs(a, b) {
+  const rows = [];
+  for (const k of KEY_ATTRS) {
+    const va = (a && a.attrs && a.attrs[k]);
+    const vb = (b && b.attrs && b.attrs[k]);
+    if (va === undefined && vb === undefined) continue;
+    if (String(va ?? '') === String(vb ?? '')) continue;
+    rows.push({ attr: k, ref: va ?? null, port: vb ?? null });
+  }
+  return rows;
+}
+
+function delta(refV, portV) {
+  const a = num(refV);
+  const b = num(portV);
+  if (a === null || b === null) return null;
+  return r2(b - a);
+}
+
+function worse(refV, portV, unit) {
+  const a = num(refV);
+  const b = num(portV);
+  if (a === null || b === null) return 'unknown';
+  if (a === b) return 'equal';
+  return (b > a ? 'port' : 'ref') + ' ' + (unit === 'ms' ? 'later' : 'bigger');
+}
+
+function focusBlock(scenario, side, theme) {
+  const trail = load(scenario, `${side}-${theme}-focus-trail.json`);
+  if (!trail) return null;
+  const rep = (trail.reps || []).find((r) => (r.trail || []).length) || (trail.reps || [])[0] || {};
+  const steps = (rep.trail || []).map((t) => ({
+    step: t.kind || t.step,
+    hop: t.hop,
+    tag: (t.focus || {}).tag,
+    cls: (t.focus || {}).cls,
+    role: t.focus && t.focus.attrs ? t.focus.attrs.role : undefined,
+    outline: t.focus && t.focus.ring ? `${t.focus.ring.outlineWidth} ${t.focus.ring.outlineStyle} ${t.focus.ring.outlineColor}` : null,
+    roving: t.roving ? { total: t.roving.total, zero: t.roving.zeroCount, minus1: t.roving.minusOneCount, active: t.roving.activeInRoot } : null,
+  }));
+  return { side, theme, initial: rep.initialFocus ? `${rep.initialFocus.tag}.${rep.initialFocus.cls || ''}` : null, tableContract: rep.tableContract || null, landedUrl: rep.landedUrl || null, landedRoute: rep.landedRoute || null, steps };
+}
+
+function linesForFocus(scenario, theme) {
+  const ref = focusBlock(scenario, 'ref', theme);
+  const port = focusBlock(scenario, 'port', theme);
+  const L = [`# ${scenario} / ${theme} (keyboard trail)`];
+  if (!ref || !port) {
+    L.push(`Two-sided: ${ref ? 'reference captured' : 'BLOCKED: ref leg missing'} / ${port ? 'port captured' : 'BLOCKED: port leg missing'}`);
+    return { L, json: { scenario, theme, kind: 'focus', ref: Boolean(ref), port: Boolean(port) } };
+  }
+  const fr = load('focus', `ref-${theme}-dom-summary.json`) || {};
+  const fp = load('focus', `port-${theme}-dom-summary.json`) || {};
+  const focusRoute = fr.route || fp.route || '/objects/people';
+  const focusOff = (u) => (u === focusRoute ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(u)}`);
+  L.push(`landed url: expected=${focusRoute} ref=${focusOff(ref.landedRoute)} port=${focusOff(port.landedRoute)}`);
+  const n = Math.max(ref.steps.length, port.steps.length);
+  let same = 0;
+  const rows = [];
+  for (let i = 0; i < n; i += 1) {
+    const a = ref.steps[i];
+    const b = port.steps[i];
+    const an = a ? `${a.step || `tab${i + 1}`}:${a.tag}${a.cls ? '.' + a.cls : ''}` : '-';
+    const bn = b ? `${b.step || `tab${i + 1}`}:${b.tag}${b.cls ? '.' + b.cls : ''}` : '-';
+    if (an === bn) same += 1;
+    rows.push({ hop: i + 1, ref: an, port: bn, match: an === bn });
+    L.push(`${i + 1}. ref=${an} | port=${bn}${an === bn ? '' : '   <-- DIFFERENT FOCUS TARGET'}`);
+  }
+  L.push('');
+  L.push(`initial focus: ref=${ref.initial} port=${port.initial}`);
+  L.push(`trail length: ref=${ref.steps.length} port=${port.steps.length} delta=${port.steps.length - ref.steps.length}`);
+  L.push(`matching hops: ${same}/${n}`);
+  L.push('');
+  L.push('table contract (what each side exposes to keyboard a11y):');
+  const tc = ['roleRows', 'roleCells', 'grid', 'tabbable', 'tabbableMinus1', 'dragHandles', 'rows', 'cells'];
+  for (const k of tc) {
+    const a = ref.tableContract ? ref.tableContract[k] : undefined;
+    const b = port.tableContract ? port.tableContract[k] : undefined;
+    if (a === undefined && b === undefined) continue;
+    const av = Array.isArray(a) ? a.length : a;
+    const bv = Array.isArray(b) ? b.length : b;
+    L.push(`- ${k}: ref=${JSON.stringify(a ?? null)} port=${JSON.stringify(b ?? null)}${JSON.stringify(av) === JSON.stringify(bv) ? '  equal' : '  delta=' + (Number(bv) - Number(av))}`);
+  }
+  L.push(`aria-activedescendant: ref=${JSON.stringify((ref.tableContract || {}).ariaActive || null)} port=${JSON.stringify((port.tableContract || {}).ariaActive || null)}`);
+  L.push(`handles tabindex: ref=${JSON.stringify((ref.tableContract || {}).handlesTabindex || null)} port=${JSON.stringify((port.tableContract || {}).handlesTabindex || null)}`);
+  L.push('');
+  L.push('roving inside the modal:');
+  for (const [label, blk] of [['ref', ref], ['port', port]]) {
+    const rv = blk.steps.find((s) => s.roving);
+    L.push(`  ${label}: ${rv ? JSON.stringify(rv.roving) + ` (first sampled at ${rv.step} hop ${rv.hop})` : 'no roving sample captured'}`);
+  }
+  L.push('');
+  L.push('focus ring on the first 3 stops:');
+  for (const [label, blk] of [['ref', ref], ['port', port]]) {
+    L.push(`  ${label}: ${JSON.stringify(blk.steps.slice(0, 3).map((s) => s.outline))}`);
+  }
+  return {
+    L,
+    json: {
+      scenario,
+      theme,
+      kind: 'focus',
+      trailLength: { ref: ref.steps.length, port: port.steps.length },
+      matchingHops: same,
+      totalHops: n,
+      initial: { ref: ref.initial, port: port.initial },
+      rows,
+      tableContract: { ref: ref.tableContract, port: port.tableContract },
+      route: { expected: focusRoute, refOk: ref.landedRoute === focusRoute, portOk: port.landedRoute === focusRoute, refLandedUrls: [ref.landedUrl], portLandedUrls: [port.landedUrl] },
+    },
+  };
+}
+
+function linesFor(scenario, theme) {
+  if (scenario === 'focus') return linesForFocus(scenario, theme);
+  const ref = sideBlock(scenario, 'ref', theme);
+  const port = sideBlock(scenario, 'port', theme);
+  const L = [];
+  L.push(`# ${scenario} / ${theme}`);
+  L.push(`selector: ref=${ref.sel || 'MISSING'} | port=${port.sel || 'MISSING'}`);
+  if (!ref.present || !port.present) {
+    L.push('');
+    L.push(`Two-sided: ${ref.present ? 'reference captured' : 'BLOCKED: reference leg missing (' + scenario + '/ref-' + theme + '-dom-summary.json)'} / ${port.present ? 'port captured' : 'BLOCKED: port leg missing (' + scenario + '/port-' + theme + '-dom-summary.json)'}`);
+    return { L, json: { scenario, theme, ref: { present: ref.present }, port: { present: port.present } } };
+  }
+
+  const ro = ref.opened;
+  const po = port.opened;
+  L.push(`trigger: ref=${JSON.stringify(ref.trigger)} | port=${JSON.stringify(port.trigger)}`);
+  L.push(`closed by: ref=${JSON.stringify(ref.closeHow)} | port=${JSON.stringify(port.closeHow)}`);
+  L.push(`landed url: expected=${ref.route || port.route || '-'} ref=${ref.routeOk ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(ref.offRoute)}`} port=${port.routeOk ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(port.offRoute)}`}`);
+  L.push('');
+  L.push('## Node / geometry (opened step)');
+  const nc = [ro && ro.nodeCount, po && po.nodeCount];
+  L.push(`node count: ref=${nc[0] ?? '-'} port=${nc[1] ?? '-'} delta=${(nc[0] ?? null) !== null && (nc[1] ?? null) !== null ? nc[1] - nc[0] : '-'} (${nc[0] > nc[1] ? 'ref bigger' : nc[1] > nc[0] ? 'port bigger' : 'equal'})`);
+  for (const key of ['x', 'y', 'w', 'h']) {
+    const a = ro && ro.rect ? ro.rect[key] : null;
+    const b = po && po.rect ? po.rect[key] : null;
+    L.push(`rect.${key}: ref=${a ?? '-'} port=${b ?? '-'} delta=${a !== null && b !== null ? r2(b - a) : '-'}px ${a !== null && b !== null ? worse(a, b, 'px') : ''}`.trim());
+  }
+  if (ref.topNode || port.topNode) {
+    L.push(`drag ghost: ref=${ref.topNode ? `${ref.topNode.tag}.${ref.topNode.cls} ${ref.topNode.rect.w}x${ref.topNode.rect.h} @${ref.topNode.rect.x},${ref.topNode.rect.y} z=${ref.topNode.z} op=${ref.topNode.op}` : '-'} port=${port.topNode ? `${port.topNode.tag}.${port.topNode.cls} ${port.topNode.rect.w}x${port.topNode.rect.h} @${port.topNode.rect.x},${port.topNode.rect.y} z=${port.topNode.z} op=${port.topNode.op}` : '-'}`);
+    L.push(`new overlay candidates seen: ref=${ref.newNodeCount ?? '-'} port=${port.newNodeCount ?? '-'}`);
+    L.push(`read-only check (column order before == after): ref=${JSON.stringify(ref.headerOrderBefore)} -> ${JSON.stringify(ref.headerOrderAfter)} ${JSON.stringify(ref.headerOrderBefore) === JSON.stringify(ref.headerOrderAfter) ? 'UNCHANGED' : 'CHANGED'} | port=${JSON.stringify(port.headerOrderBefore)} -> ${JSON.stringify(port.headerOrderAfter)} ${JSON.stringify(port.headerOrderBefore) === JSON.stringify(port.headerOrderAfter) ? 'UNCHANGED' : 'CHANGED'}`);
+  }
+  L.push('');
+  L.push('## Subtree shape (dom-opened)');
+  const rs = ref.shape || {};
+  const ps = port.shape || {};
+  L.push(`nodes: ref=${rs.count ?? '-'} port=${ps.count ?? '-'} delta=${rs.count != null && ps.count != null ? ps.count - rs.count : '-'}`);
+  L.push(`max depth: ref=${rs.maxDepth ?? '-'} port=${ps.maxDepth ?? '-'} delta=${rs.maxDepth != null && ps.maxDepth != null ? ps.maxDepth - rs.maxDepth : '-'}`);
+  L.push(`interactive nodes: ref=${rs.interactive ?? '-'} port=${ps.interactive ?? '-'} delta=${rs.interactive != null && ps.interactive != null ? ps.interactive - rs.interactive : '-'}`);
+  L.push(`non-empty text nodes: ref=${rs.textNodes ?? '-'} port=${ps.textNodes ?? '-'}`);
+  const tagKeys = [...new Set([...Object.keys(rs.tags || {}), ...Object.keys(ps.tags || {})])].sort();
+  L.push('tag histogram (ref vs port): ' + tagKeys.map((k) => `${k} ${rs.tags && rs.tags[k] || 0}/${ps.tags && ps.tags[k] || 0}`).join(', '));
+  L.push('');
+  L.push('## Attributes (opened root)');
+  const at = diffAttrs(ro, po);
+  if (!at.length) L.push('all compared attributes agree: ' + KEY_ATTRS.filter((k) => (ro && ro.attrs && ro.attrs[k] !== undefined) || (po && po.attrs && po.attrs[k] !== undefined)).join(', '));
+  for (const row of at) L.push(`- ${row.attr}: ref=${JSON.stringify(row.ref)} port=${JSON.stringify(row.port)}`);
+  L.push('');
+  L.push('## Computed style (opened root)');
+  const st = diffStyle(ro, po);
+  L.push(`compared ${st.compared} decision properties, ${st.same} agree, ${st.differing.length} differ`);
+  for (const row of st.differing) L.push(`- ${row.prop}: ref="${row.ref}" port="${row.port}"${row.deltaPx !== null ? ` delta=${row.deltaPx}px` : ''}`);
+  L.push('');
+  L.push('## Per-node style diff (nodes paired by visible text)');
+  const pairs = matchNodes(ref.nodes, port.nodes);
+  const identical = pairs.filter((p) => p.diff === 0).length;
+  L.push(`paired nodes: ${pairs.length} (ref subtree ${ref.nodes.length}, port subtree ${port.nodes.length}); ${identical} fully agree on the ${KEY_PROPS.length} decision properties`);
+  for (const p of pairs.slice(0, 14)) {
+    L.push(`- "${p.label}" <${p.tag}> ref.${(p.refCls || '').split(/\s+/)[0] || '-'} vs port.${(p.portCls || '').split(/\s+/)[0] || '-'}: ${p.diff}/${p.checked} props differ${p.rectDelta && (p.rectDelta.x || p.rectDelta.y || p.rectDelta.w || p.rectDelta.h) ? ` | rect dx=${p.rectDelta.x} dy=${p.rectDelta.y} dw=${p.rectDelta.w} dh=${p.rectDelta.h}` : ''}`);
+    for (const d of p.props.slice(0, 6)) L.push(`    ${d.prop}: ref="${d.ref}" port="${d.port}"${d.deltaPx !== null ? ` delta=${d.deltaPx}px` : ''}`);
+  }
+  L.push('');
+  L.push('## Timing');
+  const rt = ref.timing || {};
+  const pt = port.timing || {};
+  const enter = ['ref', 'port'].map((s) => ((s === 'ref' ? rt : pt).open || {}).enterWindowMs);
+  const exit = ['ref', 'port'].map((s) => ((s === 'ref' ? rt : pt).exit || {}).lastVisualChangeMs);
+  const gone = ['ref', 'port'].map((s) => ((s === 'ref' ? rt : pt).exit || {}).goneMs);
+  const sample = ['ref', 'port'].map((s) => ((s === 'ref' ? rt : pt).open || {}).sampleIntervalMedianMs);
+  L.push(`appeared (trigger -> overlay measurable): ref=${ref.appearedMs ?? '-'}ms port=${port.appearedMs ?? '-'}ms`);
+  L.push(`enter (first->last visual change): ref=${enter[0] ?? '-'}ms port=${enter[1] ?? '-'}ms delta=${enter[0] != null && enter[1] != null ? r2(enter[1] - enter[0]) : '-'}ms ${enter[0] != null && enter[1] != null ? worse(enter[0], enter[1], 'ms') : ''}`);
+  L.push(`exit (last visual change after close): ref=${exit[0] ?? '-'}ms port=${exit[1] ?? '-'}ms delta=${exit[0] != null && exit[1] != null ? r2(exit[1] - exit[0]) : '-'}ms ${exit[0] != null && exit[1] != null ? worse(exit[0], exit[1], 'ms') : ''}`);
+  L.push(`node removed from DOM at: ref=${gone[0] ?? '-'}ms port=${gone[1] ?? '-'}ms (0 = unmounted immediately, null = still mounted when the wait ended)`);
+  L.push(`transition (opened root): ref=${JSON.stringify(ro && ro.transition)} port=${JSON.stringify(po && po.transition)}`);
+  L.push(`style sampling: ref median=${sample[0] ?? '-'}ms port=${sample[1] ?? '-'}ms (<=16ms required)`);
+  L.push(`mutations: ref open=${(rt.open || {}).mutationCount ?? '-'} close=${(rt.exit || {}).mutationCount ?? '-'} | port open=${(pt.open || {}).mutationCount ?? '-'} close=${(pt.exit || {}).mutationCount ?? '-'}`);
+  L.push(`style events: ref=${JSON.stringify((rt.open || {}).styleEventNames || [])} port=${JSON.stringify((pt.open || {}).styleEventNames || [])}`);
+  L.push('');
+  L.push('## Focus on open');
+  const fdesc = (o) => (o && o.focus ? `${o.focus.tag}.${o.focus.cls || ''} (insideOverlay=${JSON.stringify(o.focus.insideOverlay)}, outline=${o.focus.ring ? o.focus.ring.outlineWidth + ' ' + o.focus.ring.outlineStyle : '-'})` : '-');
+  L.push(`ref focus target: ${fdesc(ro)}`);
+  L.push(`port focus target: ${fdesc(po)}`);
+  L.push(`same focus target: ${ro && ro.focus && po && po.focus ? (ro.focus.tag === po.focus.tag && ro.focus.cls === po.focus.cls ? 'YES' : 'NO') : 'unknown'}`);
+  L.push('');
+  L.push('## Wire');
+  L.push(`ref requests=${ref.wireCount} ops=${JSON.stringify(ref.wireOps.slice(0, 12))}`);
+  L.push(`port requests=${port.wireCount} ops=${JSON.stringify(port.wireOps.slice(0, 12))}`);
+  L.push(`non-read ops seen: ref=${JSON.stringify(ref.wireMutations)} port=${JSON.stringify(port.wireMutations)} (empty proves the scenario committed no write)`);
+  L.push('');
+  L.push('## Pixel');
+  for (const side of SIDES) {
+    const png = `${scenario}/${side}-${theme}--${scenario}--opened.png`;
+    const full = `${scenario}/${side}-${theme}--${scenario}--opened-full.png`;
+    const boxes = `${scenario}/${side}-${theme}-dom-opened-boxes.csv`;
+    const size = existsSync(join(ROOT, png)) ? readFileSync(join(ROOT, png)).length : null;
+    const fullSize = existsSync(join(ROOT, full)) ? readFileSync(join(ROOT, full)).length : null;
+    const boxRows = existsSync(join(ROOT, boxes)) ? readFileSync(join(ROOT, boxes), 'utf8').trim().split('\n').length - 1 : null;
+    L.push(`${side}: crop=${size ?? 'MISSING'}B full=${fullSize ?? 'MISSING'}B bbox rows=${boxRows ?? 'MISSING'}`);
+  }
+  return {
+    L,
+    json: {
+      scenario,
+      theme,
+      nodeCount: { ref: ro && ro.nodeCount, port: po && po.nodeCount },
+      rect: { ref: ro && ro.rect, port: po && po.rect },
+      attrs: at,
+      style: st,
+      timing: {
+        enterMs: { ref: enter[0], port: enter[1], delta: enter[0] != null && enter[1] != null ? r2(enter[1] - enter[0]) : null },
+        exitMs: { ref: exit[0], port: exit[1], delta: exit[0] != null && exit[1] != null ? r2(exit[1] - exit[0]) : null },
+        sampleMedianMs: { ref: sample[0], port: sample[1] },
+        transition: { ref: ro && ro.transition, port: po && po.transition },
+      },
+      wire: { refOps: ref.wireOps, portOps: port.wireOps, refMutations: ref.wireMutations, portMutations: port.wireMutations },
+      topNode: { ref: ref.topNode, port: port.topNode },
+      route: {
+        expected: ref.route || port.route || null,
+        refOk: ref.routeOk,
+        portOk: port.routeOk,
+        refLandedUrls: ref.landedUrls,
+        portLandedUrls: port.landedUrls,
+      },
+    },
+  };
+}
+
+function main() {
+  if (!existsSync(ROOT)) {
+    process.stdout.write(`no capture root at ${ROOT}\n`);
+    return;
+  }
+  const index = [];
+  const all = [];
+  for (const scenario of SCENARIOS) {
+    const perScenario = [];
+    for (const theme of THEMES) {
+      const { L, json } = linesFor(scenario, theme);
+      writeFileSync(join(ROOT, scenario, `${scenario}-${theme}-summary.txt`), L.join('\n') + '\n');
+      writeFileSync(join(ROOT, scenario, `${scenario}-${theme}-compare.json`), JSON.stringify(json, null, 2));
+      all.push(json);
+      perScenario.push(L.join('\n'));
+      index.push(`${scenario}/${theme}: ${L.filter((l) => l.startsWith('node count')).join(' ') || 'no data'} | ${L.filter((l) => l.startsWith('enter (')).join(' ') || ''} | ${L.filter((l) => l.startsWith('Two-sided')).join(' ') || 'both legs present'}`);
+      process.stdout.write(L.join('\n') + '\n\n');
+    }
+    writeFileSync(join(ROOT, scenario, 'summary.txt'), perScenario.join('\n\n') + '\n');
+  }
+  writeFileSync(join(ROOT, '_INDEX.txt'), index.join('\n') + '\n');
+  writeFileSync(join(ROOT, '_compare.json'), JSON.stringify(all, null, 2));
+  process.stdout.write('wrote ' + join(ROOT, '_INDEX.txt') + '\n');
+  const stray = readdirSync(ROOT).filter((f) => !SCENARIOS.includes(basename(f, '.txt')) && !f.startsWith('_') && f !== 'README.md' && !f.endsWith('.md'));
+  if (stray.length) process.stdout.write('note: capture dirs not in the scenario list: ' + stray.join(', ') + '\n');
+}
+
+main();
