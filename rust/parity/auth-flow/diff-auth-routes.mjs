@@ -46,18 +46,22 @@ const same = (a, b) => {
   return String(a ?? '') === String(b ?? '');
 };
 
-const loadPair = (directory) => {
-  for (const suffix of ['.json', '-guest.json']) {
-    const reference = join(directory, `reference${suffix}`);
-    const port = join(directory, `port${suffix}`);
-    if (existsSync(reference) && existsSync(port)) {
-      return {
-        state: suffix === '.json' ? 'authed' : 'guest',
-        reference: JSON.parse(readFileSync(reference, 'utf8')),
-        port: JSON.parse(readFileSync(port, 'utf8')),
-      };
-    }
-  }
+const loadPair = (directory, suffix) => {
+  const reference = join(directory, `reference${suffix}`);
+  const port = join(directory, `port${suffix}`);
+  if (!existsSync(reference) || !existsSync(port)) return null;
+  return {
+    state: suffix === '.json' ? 'authed' : 'guest',
+    reference: JSON.parse(readFileSync(reference, 'utf8')),
+    port: JSON.parse(readFileSync(port, 'utf8')),
+  };
+};
+
+const loadPairs = (directory) => {
+  const found = ['.json', '-guest.json']
+    .map((suffix) => loadPair(directory, suffix))
+    .filter(Boolean);
+  if (found.length) return found;
   const only = (base) => {
     for (const suffix of ['.json', '-guest.json']) {
       const path = join(directory, `${base}${suffix}`);
@@ -65,7 +69,7 @@ const loadPair = (directory) => {
     }
     return null;
   };
-  return { state: 'partial', reference: only('reference')?.payload ?? null, port: only('port')?.payload ?? null };
+  return [{ state: 'partial', reference: only('reference')?.payload ?? null, port: only('port')?.payload ?? null }];
 };
 
 const elementsOf = (payload) => (payload?.dom?.elements ?? []).filter(
@@ -151,23 +155,24 @@ const compare = (reference, port) => {
 const rows = [];
 for (const route of ROUTES) {
   const directory = join(HERE, route);
-  const pair = loadPair(directory);
-  if (!pair.reference || !pair.port) {
-    rows.push({
-      route,
-      side: pair.reference ? 'reference only' : pair.port ? 'port only' : 'no capture',
-      referenceNodes: pair.reference?.dom?.nodeCount ?? null,
-      portNodes: pair.port?.dom?.nodeCount ?? null,
-      structure: [],
-      missing: [],
-      extra: [],
-      styled: [],
-      open: 'no comparable pair',
-    });
-    continue;
+  for (const pair of loadPairs(directory)) {
+    if (!pair.reference || !pair.port) {
+      rows.push({
+        route,
+        side: pair.reference ? 'reference only' : pair.port ? 'port only' : 'no capture',
+        referenceNodes: pair.reference?.dom?.nodeCount ?? null,
+        portNodes: pair.port?.dom?.nodeCount ?? null,
+        structure: [],
+        missing: [],
+        extra: [],
+        styled: [],
+        open: 'no comparable pair',
+      });
+      continue;
+    }
+    const result = compare(pair.reference, pair.port);
+    rows.push({ route, side: pair.state, ...result });
   }
-  const result = compare(pair.reference, pair.port);
-  rows.push({ route, side: pair.state, ...result });
 }
 
 writeFileSync(

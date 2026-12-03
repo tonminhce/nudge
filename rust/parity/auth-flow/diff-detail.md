@@ -16,6 +16,10 @@
 - port-only node: 8|span|try with another email
 - port-only node: 8|span|resend email
 - port-only node: 8|div|invalid email verification token
+### /verify-email (guest)
+- landed: reference `/verify-email` · port `/verify-email`
+- reference-only node: 6|div|there is an issue with your token. please try ag
+- port-only node: 8|div|invalid email verification token
 ### /reset-password/:token (authed)
 - landed: reference `/objects/probes` · port `/objects/people`
 - reference-only node: 13|span|m
@@ -67,6 +71,21 @@
 - port-only node: 9|span|100%
 - port-only node: 9|span|earliest of creation date
 - port-only node: 9|span|5 days ago
+### /reset-password/:token (guest)
+- landed: reference `/welcome` · port `/welcome`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- reference-only node: 6|div|you do not have permission to perform this actio
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
 ### /invite/:hash (authed)
 - landed: reference `/objects/probes` · port `/invite/a9bc3907-146c-49a8-9815-0d394308934c`
 - reference-only node: 13|span|m
@@ -78,6 +97,20 @@
 - reference-only node: 19|span|filter
 - reference-only node: 18|span|sort
 - reference-only node: 19|span|options
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
+### /invite/:hash (guest)
+- landed: reference `/invite/2cd863e7-a152-442a-b94d-aec2930bc819` · port `/invite/a9bc3907-146c-49a8-9815-0d394308934c`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|join my workspace team
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
 - port-only node: 8|span|f
 - port-only node: 6|div|welcome, fk scalar proof.
 - port-only node: 10|span|continue
@@ -97,6 +130,16 @@
 - reference-only node: 19|span|options
 - port-only node: 3|h1|activate workspace
 - port-only node: 3|p|this route is reserved by the nudge-compatible a
+### /workspace-activation (guest)
+- landed: reference `/welcome` · port `/workspace-activation`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 3|h1|activate workspace
+- port-only node: 3|p|this route is reserved by the nudge-compatible a
 ### /create/profile (authed)
 - landed: reference `/objects/probes` · port `/create/profile`
 - reference-only node: 13|span|m
@@ -110,6 +153,16 @@
 - reference-only node: 19|span|options
 - port-only node: 3|h1|create profile
 - port-only node: 3|p|this route is reserved by the nudge-compatible a
+### /create/profile (guest)
+- landed: reference `/welcome` · port `/create/profile`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 3|h1|create profile
+- port-only node: 3|p|this route is reserved by the nudge-compatible a
 ### /sync/emails (authed)
 - landed: reference `/objects/probes` · port `/sync/emails`
 - reference-only node: 13|span|m
@@ -121,6 +174,14 @@
 - reference-only node: 19|span|filter
 - reference-only node: 18|span|sort
 - reference-only node: 19|span|options
+### /sync/emails (guest)
+- landed: reference `/welcome` · port `/sync/emails`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
 ### /invite-team (authed)
 - landed: reference `/objects/probes` · port `/invite-team`
 - reference-only node: 13|span|m
@@ -132,6 +193,14 @@
 - reference-only node: 19|span|filter
 - reference-only node: 18|span|sort
 - reference-only node: 19|span|options
+### /invite-team (guest)
+- landed: reference `/welcome` · port `/invite-team`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
 ### /book-call (authed)
 - landed: reference `/objects/probes` · port `/book-call`
 - reference-only node: 13|span|m
@@ -143,11 +212,27 @@
 - reference-only node: 19|span|filter
 - reference-only node: 18|span|sort
 - reference-only node: 19|span|options
+### /book-call (guest)
+- landed: reference `/welcome` · port `/book-call`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
 ### /plan-required (authed)
 - landed: reference `/objects/probes` · port `/plan-required`
 - reference-only node: 13|span|m
 - reference-only node: 14|div|my workspace
 - reference-only node: 13|span|home
+### /plan-required (guest)
+- landed: reference `/welcome` · port `/plan-required`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
 ### /authorize (authed)
 - landed: reference `/authorize` · port `/authorize`
 - reference-only node: 10|span|m
@@ -160,6 +245,20 @@
 - reference-only node: 7|span|connect.example.invalid
 - reference-only node: 9|span|cancel
 - reference-only node: 9|span|authorize
+### /authorize (guest)
+- landed: reference `/welcome` · port `/welcome`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
 ### /getting-started (authed)
 - landed: reference `/objects/probes` · port `/getting-started`
 - reference-only node: 13|span|m
@@ -186,6 +285,20 @@
 - port-only node: 7|span|tasks
 - port-only node: 5|h1|getting started
 - port-only node: 5|p|this route is reserved by the nudge-compatible a
+### /getting-started (guest)
+- landed: reference `/welcome` · port `/welcome`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
 ### /dpa (authed)
 - landed: reference `/settings/legal/dpa` · port `/settings/profile`
 - reference-only node: 13|span|m
@@ -409,3 +522,17 @@
 - port-only node: 7|h1|profile
 - port-only node: 7|div|unable to load settings access: graphql returned
 - port-only node: 7|p|profile information is unavailable.
+### /dpa (guest)
+- landed: reference `/welcome` · port `/welcome`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service

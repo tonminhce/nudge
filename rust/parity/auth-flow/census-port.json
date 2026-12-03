@@ -7,11 +7,9 @@
  },
  {
   "route": "reset-password-token",
-  "nodes": 868,
-  "finalUrl": "http://127.0.0.1:3024/objects/people",
-  "heading": [
-   "People"
-  ]
+  "nodes": 76,
+  "finalUrl": "http://127.0.0.1:3024/welcome",
+  "heading": []
  },
  {
   "route": "invite-hash",
@@ -61,24 +59,20 @@
  },
  {
   "route": "authorize",
-  "nodes": 51,
-  "finalUrl": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+  "nodes": 76,
+  "finalUrl": "http://127.0.0.1:3024/welcome",
   "heading": []
  },
  {
   "route": "getting-started",
-  "nodes": 198,
-  "finalUrl": "http://127.0.0.1:3024/getting-started",
-  "heading": [
-   "Getting started"
-  ]
+  "nodes": 75,
+  "finalUrl": "http://127.0.0.1:3024/welcome",
+  "heading": []
  },
  {
   "route": "dpa",
-  "nodes": 233,
-  "finalUrl": "http://127.0.0.1:3024/settings/profile",
-  "heading": [
-   "Profile"
-  ]
+  "nodes": 75,
+  "finalUrl": "http://127.0.0.1:3024/welcome",
+  "heading": []
  }
 ]
