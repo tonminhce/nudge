@@ -5598,3 +5598,69 @@ should drop by at least the two handler-answered paths if their reference answer
 last-segment cause. The `/rest/ai/*` family still rides #215. No Rust file changed in `54bd584d`, so the
 gate stamped above (`FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC=0`, "test result: ok. 215 passed; 0 failed; 0
 ignored; 0 measured; 2341 filtered out") still describes this tree; the next Rust change re-runs it.
+
+## #253: the collector read one enum, so it invented `/file` and lost the route behind it (090a451b, 81285126)
+
+The row said the port lacks a reference route. Both published seeded artifacts carry it:
+`missing-route:/file`, reference side "reference declares /file
+(src/engine/core-modules/file/controllers/file.controller.ts, http 404 on the reference)", port side "port
+answers http 404 via cannot-route". The reference's own answer is the framework's refusal, which is what a
+path with no handler at all looks like, so the claim was never about the port. Upstream
+`file.controller.ts:195` declares ``@Get(`${ApiPath.File}/${FileFolder.RecordExport}/:id`)`` — two enums.
+`upstream_api_paths` loaded only `ApiPath.ts`, so the template lost its second half, and the caller's
+bare-reference fallback then handed back the first constant alone as if it were the whole path.
+
+The resolver now reads every string enum member under `twenty-shared/src/types` (`:5743`), keys them
+qualified and bare, and withdraws a bare name two files claim rather than guessing — 51 of the 52 real
+collisions are withdrawn, while `ApiPath` keeps its bare spelling because the fallback looks names up that
+way (`AdminPanel` is the one colliding member that stays). Lookups are qualified-first (`:5781`). The
+fallback runs only for an argument that *is* a lone reference (`:5735`, gates at `:5826` and `:5860`), and
+an argument that still cannot be resolved contributes no path and is recorded in `REF_SCAN_UNRESOLVED`
+(`:5738`) → `summary["referenceUnresolvedDecoratorPaths"]` (`:5015`). Measured against the real upstream
+tree: the harvest holds 101 distinct paths before and after, `REMOVED=["/file"]`,
+`ADDED=["/file/record-export/{}"]`, `referenceUnresolvedDecoratorPaths` empty. The port declares
+`/file-upload/{}` and `/file/{}/ {}` only, and answers the recovered path through the folder branch at
+`rust/crates/server/src/file/mod.rs:170`, so the live verdict on it belongs to the #287 rule, not to this
+commit.
+
+The second half is the guard that would have caught the phantom on its own: a harvested reference path
+whose live answer is the framework's `Cannot GET` or the SPA shell is filed as `reference-scan-miss`
+(`:4960`) with the note `measurement gap:`, in `summary["referenceScanMisses"]` (`:5014`) and a ledger
+bullet (`:1975`) that names the collector at an anchor resolved at import time from `collect_reference_routes.__code__.co_firstlineno`
+(`REF_SCAN_ANCHOR`, `:5946`; it currently reads `rust/tools/api-surface-diff.py:5885`, the collector's own
+`def` line), so the anchor cannot rot. The classifier
+keeps the refusal apart from a real handler's 404: `{"message":"Cannot GET /file"}` reads
+`(False, "cannot-route")` while `{"message":"Export not found."}` reads `(True, "handler http 404")`, so
+the rule can fire without turning every not-found into an instrument defect.
+
+`ROUTE_SELFTEST_RC=0` (`/tmp/rd/route-selftest-253c.log`) and the siblings stay green:
+`--dispatch-clear-selftest`, `--batch-route-selftest`, `--enum-selftest`, `--deprecation-selftest` all RC=0.
+`--fidelity-selftest` is RC=1 on this tree *and* on `HEAD:rust/tools/api-surface-diff.py`
+(`/tmp/rd/fidelity-head.log`) for the same reason — it fetches reference `/metadata` introspection and
+aborts at `reference/metadata: introspection failed http 0`, so it is blocked by the environment, not by
+these edits. `--route-selftest` carries the #253 pins (`:2149`), including a vacuity guard that fails
+loudly when `upstream_api_paths` or `collect_reference_routes` returns nothing. Mutant evidence, each from
+`/tmp/rd/mut-253.log` and `/tmp/rd/mut-253b.log` with the file restored from a pristine copy
+(`RESTORED_IDENTICAL=1`, finals 0): an ungated bare-reference fallback gives `M1_RC=1`
+(`unresolvable-template-contributes-nothing`, `unresolvable-verb-path-recorded`); an `ApiPath`-only loader
+gives `M2_RC=1` (`enum-qualified-second-file`, `two-enum-template-not-truncated: got [] want
+['file/record-export/:id']`, `record-export-harvested`, `reference-decorators-all-resolved`); letting a
+collision withdraw `ApiPath`'s own spelling gives `M3_RC=1` (`enum-api-path-keeps-bare-spelling`); not
+recording an unresolvable decorator gives `M4_RC=1` (`unresolvable-verb-path-recorded`); and the full
+pre-#253 state — both halves together, which is what the published row was built from — gives `M6_RC=1`
+including `phantom-base-absent: got True want False` and `two-enum-template-not-truncated: got ['file']`.
+For the scan-miss rule: deleting the branch gives `M7_RC=1` (four wiring fragments reported missing),
+renaming the artifact key in the writer gives `M8_RC=1` (`the REST leg files referenceScanMisses 0 time(s)`),
+dropping the ledger bullet gives `M9_RC=1` (bullet absent and anchor unnamed), and narrowing the trigger to
+`cannot-route` alone gives `M10_RC=1`. Two boundaries stay open: `M5_RC=0`, because no upstream enum member
+is double-quoted, so the quote widening is not observable from this tree; and `decorator_bases`' `where=short`
+has no mutant of its own — the real tree yields no unresolved controller base, so only the synthetic
+`unresolvable-controller-base-recorded` case pins that record path.
+
+Nothing here was measured on the wire: at 2026-12-03T14:04:25Z `/usr/sbin/lsof -nP` shows no listener on
+3001, 3021 or 3027. The expectation for the next re-measure is `missing-route:/file` gone (a phantom closed,
+not port surface gained), `/file/record-export/{}` present as either a `dispatchCoveredMissing` entry or a
+`route-missing` row carrying a #287 `gapAxis`, and `referenceScanMisses` reading "none on this run" — a
+non-empty bucket there means the resolver still invents paths. No Rust file changed in `090a451b` or
+`81285126`, so the gate stamped on `a84d63b7` (`FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC=0`, "test result: ok. 215
+passed; 0 failed; 0 ignored; 0 measured; 2341 filtered out") still describes this tree.
