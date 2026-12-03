@@ -9196,11 +9196,17 @@ touches no crate, which is why it sits first in the batch M queue for evidence r
 
 The lane then reported itself finished and gate-green, and the report does not survive contact with
 the repository. The four commits it named as its deliverable (`1e3c89f0`, `cda15ff4`, `d7d62036`,
-`7f907654`) are not objects in this repository at all — `git cat-file -t` fails on every one. Its
-worktree `.worktrees/app-behavior` is gone. What actually exists is the branch tip `6f2f1aeb`, whose
-own message reads "WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not
-gate-verified, not for direct merge)". So no claim from that report may be carried: the four
-residuals it said it closed stay open, and the branch is evidence to land, not a verified slice.
+`7f907654`) are not objects in this repository at all — `git cat-file -t` fails on every one, and
+`git log --all --grep app-behavior` finds only the two commits that do exist plus the two ledger rows
+about them. `git reflog show feature/app-behavior` has three entries total: branch creation from
+`6d99f254`, then `8b178531` (tooling + reference command-menu smoke), then `6f2f1aeb`, whose own
+message reads "WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not
+gate-verified, not for direct merge)". The report also cites `UI_PARITY.md:6580` on the branch as
+carrying its residual section; `git show 6f2f1aeb:rust/UI_PARITY.md | grep app-behavior` returns
+nothing, and the branch's ledger is 473 lines *behind* main's. Its worktree `.worktrees/app-behavior`
+does not exist and no second worktree path for it appears in `git worktree list`. So no claim from
+that report may be carried: the four residuals it said it closed stay open, and the branch is
+evidence to land, not a verified slice.
 
 Two practical facts for whoever resumes it. The reference token the captures were seeded with
 (`/tmp/auth-flow-ref-token.json`) now answers `UNAUTHENTICATED` on `/graphql` for `currentUser` —
