@@ -756,7 +756,7 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
 
     #[cfg(target_arch = "wasm32")]
     {
-        let close_for_key = close_panel.clone();
+        let close_for_key = close_panel;
         let open_for_key = open;
         let options_open_for_key = options_menu_open;
         let key_handle =
