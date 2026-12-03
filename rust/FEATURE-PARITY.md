@@ -4808,6 +4808,7 @@ Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 group
   way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
   env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
   answers, so a port collision is self-evident instead of looking like a stale build.
+
 ## #270 — the CODE / LOGIC_FUNCTION steps refuse at a disabled driver, and the code never reaches the step envelope (measured 2026-12-03, lane `feature/wf-steps-2` at `20a683a6`, ledger text read at main `29de65da`)
 
 This closes the two step types #269 left in the live fall-through arm. Before this section the port
@@ -4954,6 +4955,7 @@ source-anchored contract with the envelope question corrected above. Measured on
 `MCP_TOOL` is the only one left in the build-gap arm. The two types #269 held for a user decision were
 `CODE` and `LOGIC_FUNCTION`, and both are now ported, so #269's carve-out and #159's residual collapse into the
 single `MCP_TOOL` row above.
+
 ## #271 — the label path now reproduces the reference band table; the census scores the shipped Rust, not a mirror (measured 2026-12-03, lane `feature/relative-tz-2`, base `17e5b1cc`)
 
 Main's row above counts 15 divergent offsets of 37 and asks for a band rewrite. This section
@@ -5035,6 +5037,7 @@ system — `reference-write-audit.json` is the SELECT-only evidence. Separately,
 `formatDateISOStringToRelativeDate.ts:23-45` uses `Temporal.Now.plainDateISO(timeZone)`; the band
 function it shares is now reference-exact, the bucket date is not. That is a new row for the
 coordinator to number.
+
 ## #282 — the core-plane connection-argument shape family (measured 2026-12-03, lane `feature/core-introspection`)
 
 **The row as written does not reproduce, and the correction changes what had to be fixed.** The
