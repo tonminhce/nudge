@@ -70,7 +70,7 @@ port="$(free_port "${NODE_PORT:-3091}")"
 server_url="http://127.0.0.1:${port}"
 printf 'legA_RC=SKIPPED\nlegB_RC=SKIPPED\n' > "$out/rc.txt"
 
-if [ ! -e /tmp/gate-batchN-done ]; then
+if [ ! -e /tmp/gate-batchN-done ] && [ "${SKIP_BUILD:-0}" != 1 ]; then
   printf 'cargo is gated: /tmp/gate-batchN-done missing, nothing was built or run\n' | tee "$out/blocked.txt"
   exit 3
 fi
@@ -89,19 +89,39 @@ redis-cli -u "$redis_url" FLUSHDB >/dev/null 2>&1 || true
 
 app_secret="$(uuidgen)$(uuidgen)"
 printf '%s' "$app_secret" > "$secrets"
-export NODE_ENV=test NODE_PORT="$port" SERVER_URL="$server_url" FRONTEND_URL="$server_url" \
-  NUDGE_APP_URL="$server_url" PG_DATABASE_URL="$database_url" REDIS_URL="$redis_url" \
-  APP_SECRET="$app_secret" LOG_LEVEL=info
+if [ -f "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}" ]; then
+  set -a
+  . "${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env}"
+  set +a
+  record "sourced ${NUDGE_SERVER_ENV_FILE:-/tmp/nudge-server.env} for the base configuration"
+fi
+export NODE_PORT="$port" SERVER_URL="$server_url" FRONTEND_URL="$server_url" \
+  NUDGE_APP_URL="$server_url" NUDGE_META_PORT="$port" PG_DATABASE_URL="$database_url" \
+  REDIS_URL="$redis_url" APP_SECRET="$app_secret"
 
-printf 'building nudge-server + nudge-worker (-j 2, CARGO_TARGET_DIR=%s)\n' "$target"
-record "cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker"
-build_rc=0
-( cd "$here/../.." && CARGO_TARGET_DIR="$target" cargo build -j 2 -p nudge-server \
-    --bin nudge-server --bin nudge-worker ) > "$out/build.log" 2>&1 || build_rc=$?
-printf 'build_rc=%s\n' "$build_rc" >> "$out/rc.txt"
-if [ "$build_rc" -ne 0 ]; then
-  printf 'the build failed, see out/build.log\n' | tee "$out/error.txt"
-  exit 2
+if [ "${SKIP_BUILD:-0}" = 1 ]; then
+  printf 'SKIP_BUILD=1, using the binaries already in %s (no cargo invoked)\n' "$target"
+  for bin in "$server_bin" "$worker_bin"; do
+    if [ ! -x "$bin" ]; then
+      printf 'missing %s\n' "$bin" | tee "$out/error.txt"
+      exit 2
+    fi
+    printf '%s mtime=%s sha256=%s\n' "${bin##*/}" \
+      "$(/usr/bin/stat -f '%Sm' -t '%Y-%m-%dT%H:%M:%S' "$bin")" \
+      "$(/usr/bin/shasum -a 256 "$bin" | cut -d' ' -f1)" >> "$out/binaries.txt"
+  done
+  printf 'build_rc=SKIPPED\n' >> "$out/rc.txt"
+else
+  printf 'building nudge-server + nudge-worker (-j 2, CARGO_TARGET_DIR=%s)\n' "$target"
+  record "cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker"
+  build_rc=0
+  ( cd "$here/../.." && CARGO_TARGET_DIR="$target" cargo build -j 2 -p nudge-server \
+      --bin nudge-server --bin nudge-worker ) > "$out/build.log" 2>&1 || build_rc=$?
+  printf 'build_rc=%s\n' "$build_rc" >> "$out/rc.txt"
+  if [ "$build_rc" -ne 0 ]; then
+    printf 'the build failed, see out/build.log\n' | tee "$out/error.txt"
+    exit 2
+  fi
 fi
 
 # ---- boot the api process (consume=false) ----
