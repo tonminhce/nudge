@@ -427,6 +427,7 @@ mod db_tests {
     use crate::app_billing::test_support::soft_delete_config_variable;
     use crate::app_billing::test_support::test_database_url;
     use crate::app_billing::test_support::test_redis_url;
+    use crate::app_billing::test_support::LimitSpec;
     use crate::app_billing::test_support::SeededBilling;
     use crate::app_billing::IS_BILLING_ENABLED_ENV;
     use crate::auth::jwt_service::TokenType;
