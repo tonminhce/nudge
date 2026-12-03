@@ -8714,3 +8714,36 @@ Carried open by the lanes that landed in this batch (each already written up in 
   it exists only on `origin/feature/obj-field-salvage` and lands in batch K, after the core-workflows
   lane's `service.rs` work merges.
 
+## Batch K gate verdict (2026-12-03, tree `67a2b6ed`)
+
+Four lane merges plus three docs/artifact commits: `b50ad379` the AI runtime block, `3f2c7e53` the
+popover-anchor settle fix (lane-side harness 2,674 passed / 0 failed on its own base), `64110048`
+`feature/core-workflows` (metadata/api convergence + the `coreWorkflows` root family), `039846b7`
+`feature/events-queue` (queue producers, per-consumer webhook key namespacing, outbox relay). The
+range is 31 commits over `origin/main` `53e6cf00`; `merge-base --is-ancestor origin/main main` = yes,
+so the push leg is a fast-forward, not a force.
+
+Landed code, measured by `git diff --stat origin/main..main -- rust/crates`: 30 files,
+**+18,312 / −288**, the largest being `workflow/core_list.rs` +1,604, plus the AI runtime block, the
+queue/event layer and the `metadata/api` convergence. The three commits after `59ab276e` (`5cc7c055`,
+`67a2b6ed` and this one) carry **zero `.rs`** — verified with `git diff --stat 59ab276e..HEAD -- '*.rs'`
+returning nothing, so the clippy leg below still describes the Rust in this tree.
+
+Canonical gate on the merged tree:
+
+| leg | result |
+|---|---|
+| `cargo fmt --all --check` | `FMT_RC=0`, log `/tmp/bk3-fmt.txt`, re-run against this final tree |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `CLIPPY_RC=0`, log `/tmp/bk2-clippy.txt`, `Finished in 1m 08s` on `59ab276e` (Rust unchanged since) |
+| `bash rust/tools/test-workspace.sh` | `HARNESS_RC=0`, log `/tmp/bk2-harness.txt` — **2,949 passed / 0 failed**, no `failures:` line anywhere; largest leg 2,214 passed in 258.81s, DB legs included (the runner supplies `NUDGE_TEST_DATABASE_URL` and `TEST_METADATA_REDIS_URL`) |
+
+What this batch does **not** claim: the API-surface ledger still reads **163 rows / 66 groups**,
+measured on `da1faacb` — that number is a floor from *before* these merges, and the re-baseline with
+`rust/tools/api-surface-diff.py` against a server built from this tree is owed next. Rows that stay
+open after batch K: #196 (eight stub-answering AI mutations), #154/#160/#168, #203
+(`answerToolCall` registration seam), #159 (nine workflow action types + three trigger kinds), #199
+(the untracked `crates/server/src/skill/` module), #185/#188 (expired-token envelope on both planes),
+#204 (`/app/billing`), #187 (differ route legs), #202 (Filter CTA popover + record-index drag), #208
+(twelve auth stub pages), #209 (four missing cell-renderer arms). No row here is closed without a
+two-sided capture.
+
