@@ -642,6 +642,25 @@ def parse_port_metadata():
             continue
         type_registry[name] = {"fields": fields, "children": children}
 
+    # validate_selection consults UNION_REGISTRY, not TYPE_REGISTRY: a union's TYPE_REGISTRY tuple
+    # is a placeholder whose member list is empty by construction. Reading only TYPE_REGISTRY makes
+    # every validated union read as unvalidated.
+    union_registry = {}
+    union_registry_lines = {}
+    body, start_line = const_block(text, "const UNION_REGISTRY: &[UnionEntry] = &")
+    for payload, line in tuples_at_depth(body, 2, start_line, text):
+        head = re.match(r'\s*"([A-Za-z0-9_]+)"', payload)
+        if not head:
+            continue
+        members = []
+        for group, _offset in split_top_level(payload):
+            for member, _o in split_top_level(group):
+                names = string_literals(member)
+                if names:
+                    members.append((names[0], names[1:]))
+        union_registry[head.group(1)] = members
+        union_registry_lines[head.group(1)] = (SELECTION_RS, line)
+
     dispatch = {}
 
     def scan_file(path, region_start, region_end):
@@ -720,6 +739,8 @@ def parse_port_metadata():
         "label": "port/metadata (source)",
         "ops": ops,
         "typeRegistry": type_registry,
+        "unionRegistry": union_registry,
+        "unionRegistryLines": union_registry_lines,
         "metaExcluded": dropped,
         "registryLines": registry_lines,
         "rootFieldLines": root_field_lines,
@@ -928,15 +949,40 @@ def line_for(entry=None, token=None, kind=None, surface=None):
     return ANCHORS["error_envelope"] if kind and kind.startswith("error") else ANCHORS["unknown_root"]
 
 
+def union_verdict(ref_members, port_members, table):
+    """Decide one reference UNION against the members the port declares for it.
+
+    `table` names the registry the members were read from; None means neither UNION_REGISTRY nor
+    TYPE_REGISTRY names the type. Returns None when every member the reference declares is validated,
+    otherwise (kind, port_says).
+    """
+    if table is None:
+        return ("union-absent",
+                "neither UNION_REGISTRY nor TYPE_REGISTRY names the union, so a selection under it "
+                "cannot be validated (searched rust/crates/server/src: the name appears nowhere)")
+    if sorted(port_members) == sorted(ref_members):
+        return None
+    unvalidated = [m for m in ref_members if m not in port_members]
+    return ("union-unvalidated",
+            "%s declares %s, so a selection under the union is unvalidated for %s"
+            % (table,
+               ",".join(port_members) if port_members else "no members at all",
+               ",".join(unvalidated) if unvalidated
+               else "member(s) the reference does not declare"))
+
+
 PLURAL_ARGS = {"filter", "orderBy", "limit", "offset", "first", "last", "before", "after",
                "paging", "includeRelations", "manyRelationFieldPaths", "treatInvalidFiltersAsEmpty"}
 GROUP_BY_ARGS = {"groupBy", "orderByForRecords", "offsetForRecords", "viewId"}
 SEARCH_ARGS = {"searchInput", "includedObjectNameSingulars", "excludedObjectNameSingulars"}
 BULK_ARGS = {"data", "where", "ids", "keys", "filterForMutation"}
-UNVALIDATED_UNIONS = ("PageLayoutWidgetPosition", "WidgetConfiguration", "CommandMenuItemPayload")
 UNION_PROBE_ROOTS = {
-    "PageLayoutWidgetPosition": {"field": "position", "member": "PageLayoutWidgetGridPosition"},
-    "WidgetConfiguration": {"field": "configuration", "member": "BarChartConfiguration"},
+    "PageLayoutWidgetPosition": {"root": 'getPageLayoutWidget(id:"{id}")', "field": "position",
+                                 "member": "PageLayoutWidgetGridPosition"},
+    "WidgetConfiguration": {"root": 'getPageLayoutWidget(id:"{id}")', "field": "configuration",
+                            "member": "BarChartConfiguration"},
+    "CommandMenuItemPayload": {"root": "commandMenuItems", "field": "payload",
+                               "member": "PathCommandMenuItemPayload"},
 }
 NULL_ID = "11111111-1111-1111-1111-111111111111"
 PREFERENCE_ALIASES = (
@@ -1373,6 +1419,20 @@ def render_ledger(artifact, ledger):
     route_rows = [r for r in rows if r["kind"] == "route-extra"]
     union_rows = [r for r in rows if r["kind"].startswith("union-")]
     union_probe = [r for r in rows if r["case"].startswith("union-unknown-type-condition")]
+    union_detail = "; ".join(
+        "`%s` — %s (anchor `%s`)" % (
+            r["case"].split(":", 1)[1], r.get("port") or "-",
+            r.get("portFileLine") or "not anchored")
+        for r in sorted(union_rows, key=lambda r: r["case"])
+    ) or (
+        "none — every reference UNION's possibleTypes equals the members the port declares for it in "
+        "UNION_REGISTRY"
+    )
+    union_closing = (
+        "Each row cites its own table entry, and the live leg found %d unknown-type-condition "
+        "divergence row(s)." % len(union_probe)
+    ) if union_rows else "The live leg found %d unknown-type-condition divergence row(s)." % len(
+        union_probe)
     lines += [
         "",
         "Known rows carried from earlier lanes, now measured:",
@@ -1404,13 +1464,13 @@ def render_ledger(artifact, ledger):
         "of being reported as gaps."
         % (n_dispatch, len(rest.get("restMetadataRoutes") or []),
            rest.get("restMetadataAnchor") or "not resolved"),
-        "- **unvalidated unions** (%d rows): `PageLayoutWidgetPosition` "
-        "(`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` "
-        "(`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and "
-        "`CommandMenuItemPayload` is absent from `rust/crates/server/src` entirely. Live probes confirm the "
-        "effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the "
-        "unknown type condition while the port reports a field error against the union itself, i.e. it never "
-        "resolves a member type." % len(union_rows),
+        "- **unvalidated unions** (%d rows): %s. The leg reads `UNION_REGISTRY` before "
+        "`TYPE_REGISTRY` — `validate_selection` consults the former, while a union's `TYPE_REGISTRY` "
+        "tuple carries an empty member list by construction, so consulting it alone reported unions whose "
+        "selections ARE validated as unvalidated. A union whose declared members equal the reference's "
+        "`possibleTypes` emits no row; a partial match names the members actually declared and the ones "
+        "left unvalidated; `union-absent` is emitted only when neither table names the type. %s"
+        % (len(union_rows), union_detail, union_closing),
     ]
     order_rows = [r for r in rows if r["kind"] == "arg-order"]
     if order_rows:
@@ -1886,6 +1946,55 @@ def fidelity_selftest():
         failures.append("framing_sample clustered twice in one URL segment, so the sample is not "
                         "cluster-representative: %r" % (sample,))
 
+    # ---- the UNION leg must consult UNION_REGISTRY, which is what validate_selection reads ----
+    source = load_source(SELECTION_RS)
+    pmeta = parse_port_metadata()
+    ureg = pmeta.get("unionRegistry") or {}
+    if len(ureg) < 2:
+        failures.append("UNION_REGISTRY parses to %r — with nothing to consult the union leg falls back "
+                        "to the placeholder TYPE_REGISTRY tuples and re-creates the false rows"
+                        % sorted(ureg))
+    for name, members in sorted(ureg.items()):
+        if not members:
+            failures.append("union %s parsed with 0 members, so the nested member list was lost" % name)
+        for member, _fields in members:
+            if '"%s"' % member not in source:
+                failures.append("union %s lists member %r, which the source never says — the reader "
+                                "invented it" % (name, member))
+    def union_case(ref_members, port_members, table):
+        return union_verdict(ref_members, port_members, table)
+    if union_case(["A", "B"], ["A", "B"], "UNION_REGISTRY") is not None:
+        failures.append("a UNION whose members match UNION_REGISTRY still emits a row")
+    if union_case(["B", "A"], ["A", "B"], "UNION_REGISTRY") is not None:
+        failures.append("union membership is a set, so a declaration in another order must not be a row")
+    partial = union_case(["A", "B", "C"], ["A", "B"], "UNION_REGISTRY")
+    if partial is None or partial[0] != "union-unvalidated" or "A,B" not in partial[1] \
+            or "C" not in partial[1]:
+        failures.append("a partial UNION_REGISTRY match must name the members actually declared and the "
+                        "ones left unvalidated, got %r" % (partial,))
+    extra = union_case(["A"], ["A", "B"], "UNION_REGISTRY")
+    if extra is None or extra[0] != "union-unvalidated":
+        failures.append("a member the reference does not declare produced no row: %r" % (extra,))
+    absent = union_case(["A"], [], None)
+    if absent is None or absent[0] != "union-absent" or "neither UNION_REGISTRY nor TYPE_REGISTRY" \
+            not in absent[1]:
+        failures.append("a union named by neither table must read union-absent, got %r" % (absent,))
+    placeholder = union_case(["A"], [], "TYPE_REGISTRY")
+    if placeholder is None or placeholder[1] != "TYPE_REGISTRY declares no members at all, so a " \
+            "selection under the union is unvalidated for A":
+        failures.append("the TYPE_REGISTRY-only decision no longer reads as the empty placeholder it "
+                        "really is: %r" % (placeholder,))
+    for name in sorted(ureg):
+        members = [m for m, _f in ureg[name]]
+        if union_case(members, members, "UNION_REGISTRY") is not None:
+            failures.append("the fixed decision emits a row for %s, whose declared members equal the "
+                            "reference's possibleTypes" % name)
+        children = [(c[0] if isinstance(c, (list, tuple)) else c)
+                    for c in (pmeta["typeRegistry"].get(name) or {}).get("children") or []]
+        if union_case(members, children, "TYPE_REGISTRY") is None:
+            failures.append("%s's TYPE_REGISTRY tuple is no longer the empty placeholder, so the pin no "
+                            "longer distinguishes the pre-fix leg (a row) from the fixed one (none)"
+                            % name)
     for line in failures:
         log("FAIL fidelity: %s" % line)
     if failures:
@@ -2292,27 +2401,28 @@ def main():
             continue
         entry = port_meta["typeRegistry"].get(tname)
         ref_members = tmeta.get("possibleTypes") or []
-        if not entry:
-            add("metadata/dto", "union:%s" % tname,
-                "reference declares UNION with possibleTypes %s" % ",".join(ref_members),
-                "no TYPE_REGISTRY entry, so a selection under the union cannot be validated "
-                "(searched rust/crates/server/src: the name appears nowhere)",
-                ANCHORS["registry"], "union-absent",
-                known="the union types whose selections are still unvalidated"
-                if tname in UNVALIDATED_UNIONS else None)
+        if tname in port_meta.get("unionRegistry", {}):
+            port_members = [m for m, _fields in port_meta["unionRegistry"][tname]]
+            line = line_for(port_meta["unionRegistryLines"].get(tname), tname, "union", "metadata")
+            table = "UNION_REGISTRY"
+        elif entry:
+            port_members = [
+                c[0] if isinstance(c, (list, tuple)) else c for c in entry.get("children") or []
+            ]
+            line = line_for(port_meta["registryLines"].get(tname), tname, "union", "metadata")
+            table = "TYPE_REGISTRY"
+        else:
+            port_members = []
+            line = ANCHORS["registry"]
+            table = None
+        verdict = union_verdict(ref_members, port_members, table)
+        if verdict is None:
             continue
-        line = line_for(port_meta["registryLines"].get(tname), tname, "union", "metadata")
-        port_members = [
-            c[0] if isinstance(c, (list, tuple)) else c for c in entry.get("children") or []
-        ]
-        if sorted(port_members) != sorted(ref_members):
-            add("metadata/dto", "union:%s" % tname,
-                "reference declares UNION with possibleTypes %s" % ",".join(ref_members),
-                "TYPE_REGISTRY declares %s, so a selection under the union is unvalidated"
-                % (",".join(port_members) if port_members else "no members at all"),
-                line, "union-unvalidated",
-                known="the union types whose selections are still unvalidated"
-                if tname in UNVALIDATED_UNIONS else None)
+        kind, port_says = verdict
+        add("metadata/dto", "union:%s" % tname,
+            "reference declares UNION with possibleTypes %s" % ",".join(ref_members),
+            port_says, line, kind,
+            known="the union types whose selections are still unvalidated")
 
 
     log("  rows so far %d; diffing enum value declarations ..." % len(rows))
@@ -2858,6 +2968,28 @@ MUTATION_ROOT_FIELD = re.compile(r"mutation\s*\{\s*([A-Za-z_][A-Za-z0-9_]*)(\s*\
 def mutation_could_persist(query):
     match = MUTATION_ROOT_FIELD.search(query)
     return bool(match and match.group(2))
+
+
+def metadata_union_cases():
+    """The live `/metadata` union probes, as data so the fidelity selftest can assert the harness
+    still carries every one of them.
+
+    Three conditions per reference UNION: an unknown member type, a member the reference lists in
+    `possibleTypes`, and the union's OWN name used as the fragment type — the condition task #209
+    flipped (`Unknown type "<union>"` versus a plain field error), which is what shows the port
+    resolves the union rather than passing the selection through unvalidated.
+    """
+    cases = []
+    for union_name, probe in sorted(UNION_PROBE_ROOTS.items()):
+        root = probe["root"].format(id=NULL_ID)
+        cases.append(("union-unknown-type-condition:%s" % union_name,
+                      'query{ %s{ %s { ... on Nope { x } } } }' % (root, probe["field"])))
+        cases.append(("union-real-member-condition:%s" % union_name,
+                      'query{ %s{ %s { ... on %s { x } } } }' % (root, probe["field"], probe["member"])))
+        cases.append(("union-name-condition:%s" % union_name,
+                      'query{ %s{ %s { ... on %s { __typename } } } }'
+                      % (root, probe["field"], union_name)))
+    return cases
 
 
 def assert_cases_cannot_persist(cases):
