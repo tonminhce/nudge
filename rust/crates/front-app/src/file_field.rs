@@ -616,11 +616,10 @@ fn UploadProgressRow(row: UploadRow, rows: RwSignal<Vec<UploadRow>>) -> impl Int
     let status = match row.state {
         FileUploadState::Queued => view! { <span>"Waiting"</span> }.into_any(),
         FileUploadState::Uploading { loaded, total } => {
-            let percentage = if total == 0 {
-                0
-            } else {
-                loaded.saturating_mul(100) / total
-            };
+            let percentage = loaded
+                .saturating_mul(100)
+                .checked_div(total)
+                .unwrap_or(0);
             view! {
                 <progress max=100 value=percentage></progress>
                 <span>{format!("{percentage}%")}</span>
