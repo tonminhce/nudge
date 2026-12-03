@@ -14,7 +14,7 @@ app_pid=""
 
 cleanup() {
   docker rm --force "$redis_container" >/dev/null 2>&1 || true
-  docker rm --force "$metadata_redis_container" >/dev/null 2>&1 || true
+  docker rm --force "${metadata_redis_container:-}" >/dev/null 2>&1 || true
   [ -n "$app_pid" ] && kill "$app_pid" >/dev/null 2>&1 || true
   [ -n "$redis_pid" ] && kill "$redis_pid" >/dev/null 2>&1 || true
   [ -n "$metadata_redis_pid" ] && kill "$metadata_redis_pid" >/dev/null 2>&1 || true

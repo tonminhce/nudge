@@ -1,77 +1,7 @@
 [
  {
-  "route": "verify-email",
-  "nodes": 91,
-  "finalUrl": "http://127.0.0.1:3024/verify-email?email=nobody@example.invalid&emailVerificationToken=00000000-0000-4000-8000-000000000000",
-  "heading": []
- },
- {
-  "route": "reset-password-token",
-  "nodes": 76,
-  "finalUrl": "http://127.0.0.1:3024/welcome",
-  "heading": []
- },
- {
-  "route": "invite-hash",
-  "nodes": 76,
-  "finalUrl": "http://127.0.0.1:3024/invite/a9bc3907-146c-49a8-9815-0d394308934c",
-  "heading": []
- },
- {
-  "route": "workspace-activation",
-  "nodes": 52,
-  "finalUrl": "http://127.0.0.1:3024/workspace-activation",
-  "heading": [
-   "Activate workspace"
-  ]
- },
- {
-  "route": "create/profile",
-  "nodes": 52,
-  "finalUrl": "http://127.0.0.1:3024/create/profile",
-  "heading": [
-   "Create profile"
-  ]
- },
- {
-  "route": "sync/emails",
-  "nodes": 53,
-  "finalUrl": "http://127.0.0.1:3024/sync/emails",
-  "heading": []
- },
- {
-  "route": "invite-team",
-  "nodes": 53,
-  "finalUrl": "http://127.0.0.1:3024/invite-team",
-  "heading": []
- },
- {
-  "route": "book-call",
-  "nodes": 53,
-  "finalUrl": "http://127.0.0.1:3024/book-call",
-  "heading": []
- },
- {
-  "route": "plan-required",
-  "nodes": 53,
-  "finalUrl": "http://127.0.0.1:3024/plan-required",
-  "heading": []
- },
- {
   "route": "authorize",
-  "nodes": 75,
-  "finalUrl": "http://127.0.0.1:3024/welcome",
-  "heading": []
- },
- {
-  "route": "getting-started",
-  "nodes": 75,
-  "finalUrl": "http://127.0.0.1:3024/welcome",
-  "heading": []
- },
- {
-  "route": "dpa",
-  "nodes": 75,
+  "nodes": 76,
   "finalUrl": "http://127.0.0.1:3024/welcome",
   "heading": []
  }

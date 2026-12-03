@@ -6370,12 +6370,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-batchL-round4, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-batchM, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **92** (92 API divergences, 0 data-derived), collapsed into **54 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchL-round4.json`.
+Rows: **78** (78 API divergences, 0 data-derived), collapsed into **56 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchM.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6391,33 +6391,35 @@ Introspection meta fields (`__`-prefixed names) are excluded from every numerato
 Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
 
-REST surface: 101 routes parsed from the pinned upstream controllers (35 of them take a path parameter), 94 routes the port registers (11 templated), 84 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:54`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 10 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 37 `route-extra` and 15 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 31 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
+REST surface: 101 routes parsed from the pinned upstream controllers (35 of them take a path parameter), 105 routes the port registers (20 templated), 73 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:54`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 19 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 37 `route-extra` and 4 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 31 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
 
 How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
 
-REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 14 of which diverge. caching-header 3, empty-body-acceptance 2, guard-order 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 34/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
+REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 12 of which diverge. caching-header 3, empty-body-acceptance 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 34/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
 
 Error battery: 47 cases executed across both planes, 4 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| rest | route-missing | rest-route-missing | reference declares /application-registration-claim/github/ca | port answers http 200 via spa-shell: <!doctype html> <html l | `rust/crates/server/src/routes/mod.rs:32` | 15 | the AI generate-text surface is a tracked todo cluster |
-| rest-framing | framing | framing | http 200 ct=application/linkset+json; profile="https://www.r | http 200 ct=application/linkset+json; profile="https://www.r | `rust/crates/server/src/routes/mod.rs:32` | 14 | the reference emits an etag for this response, the port does not |
-| metadata/error | error-extensionKeys | error-extensionKeys | ["code", "userFriendlyMessage"] (2 distinct) | ["code", "subCode", "userFriendlyMessage"] (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:151` | 4 | the union types whose selections are still unvalidated |
-| metadata/error | error-message | error-message | Page layout widget with ID "11111111-1111-1111-1111-11111111 | Page layout widget not found (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:151` | 4 | the union types whose selections are still unvalidated |
-| metadata/dto | union-field-without-leaf-pin | union-field-without-leaf-pin | reference rejects a bare selection on PageLayoutWidget.posit | UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES ha | `rust/crates/server/src/metadata/api/selection.rs:2825` | 2 | union-typed fields with no leaf-rule pin in OBJECT_FIELD_TYPES |
-| metadata/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED | null | `rust/crates/server/src/metadata/api/errors.rs:9` | 2 | the union types whose selections are still unvalidated |
-| metadata/error | error-hasData | error-hasData | false | true | `rust/crates/server/src/metadata/api/errors.rs:151` | 2 | the union types whose selections are still unvalidated |
-| metadata/error | error-subCode | error-subCode | null | PAGE_LAYOUT_WIDGET_NOT_FOUND | `rust/crates/server/src/metadata/api/errors.rs:151` | 2 | the union types whose selections are still unvalidated |
-| metadata/error | error-userFriendlyMessage | error-userFriendlyMessage | An error occurred. | Page layout widget not found. | `rust/crates/server/src/metadata/api/errors.rs:67` | 2 | the union types whose selections are still unvalidated |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4274` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4303` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3579` | 1 |  |
+| rest-framing | framing | framing | http 200 ct=application/linkset+json; profile="https://www.r | http 200 ct=application/linkset+json; profile="https://www.r | `rust/crates/server/src/routes/mod.rs:41` | 12 | the reference emits an etag for this response, the port does not |
+| rest | route-missing | rest-route-missing | reference declares /file (src/engine/core-modules/file/contr | port answers http 404 via cannot-route: {"message":"Cannot G | `rust/crates/server/src/routes/mod.rs:41` | 4 | the AI generate-text surface is a tracked todo cluster |
+| metadata/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED | null | `rust/crates/server/src/metadata/api/selection.rs:11912` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-extensionKeys | error-extensionKeys | ["code", "userFriendlyMessage"] | ["code", "subCode", "userFriendlyMessage"] | `rust/crates/server/src/metadata/api/page_layouts.rs:218` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-extensionKeys | error-extensionKeys | ["code"] | [] | `rust/crates/server/src/metadata/api/selection.rs:11912` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-hasData | error-hasData | false | true | `rust/crates/server/src/metadata/api/selection.rs:11912` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-message | error-message | Page layout widget with ID "11111111-1111-1111-1111-11111111 | Page layout widget not found | `rust/crates/server/src/metadata/api/page_layouts.rs:217` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-message | error-message | Cannot query field "x" on type "PathCommandMenuItemPayload". |  | `rust/crates/server/src/metadata/api/selection.rs:11912` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-subCode | error-subCode | null | PAGE_LAYOUT_WIDGET_NOT_FOUND | `rust/crates/server/src/metadata/api/page_layouts.rs:218` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-userFriendlyMessage | error-userFriendlyMessage | An error occurred. | Page layout widget not found. | `rust/crates/server/src/metadata/api/page_layouts.rs:219` | 2 | the union types whose selections are still unvalidated |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4275` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4304` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3590` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:250` | 1 |  |
-| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4219` | 1 |  |
+| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4220` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| metadata/dto | union-root-unreachable | union-root-unreachable | reference reaches the union through CommandMenuItem.payload, | UNION_REGISTRY declares 2 member(s), but commandMenuItems re | `rust/crates/server/src/metadata/api/selection.rs:4001` | 1 | unions declared in the port's union table whose roots are never validated |
-| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12290` | 1 |  |
+| metadata/dto | union-field-without-leaf-pin | union-field-without-leaf-pin | reference rejects a bare selection on PageLayoutWidget.posit | UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES ha | `rust/crates/server/src/metadata/api/selection.rs:2825` | 1 | union-typed fields with no leaf-rule pin in OBJECT_FIELD_TYPES |
+| metadata/dto | union-root-unreachable | union-root-unreachable | reference reaches the union through CommandMenuItem.payload, | UNION_REGISTRY declares 2 member(s), but commandMenuItems re | `rust/crates/server/src/metadata/api/selection.rs:4002` | 1 | unions declared in the port's union table whose roots are never validated |
+| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12319` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/resend-email-verification-token | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/email-password-reset-link for a | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -6462,7 +6464,7 @@ Known rows carried from earlier lanes, now measured:
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
 - **port-only REST routes** (37 rows): `/auth/api-keys`, `/auth/api-keys/revoke`, `/auth/api-keys/token`, `/auth/check-user`, `/auth/email-password-reset-link`, `/auth/impersonate` (+31 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (31 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:54`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. They are counted here instead of being reported as gaps.
-- **union fidelity classes** (3 rows): `PageLayoutWidgetPosition` — **union-field-without-leaf-pin**: UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES has no triple typing PageLayoutWidgetPosition for PageLayoutWidget.position, so a bare selection on PageLayoutWidget.position answers errors: null where the reference rejects it and the member fields stay queryable as plain subfields (anchor `rust/crates/server/src/metadata/api/selection.rs:2825`); `WidgetConfiguration` — **union-field-without-leaf-pin**: UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES has no triple typing WidgetConfiguration for PageLayoutWidget.configuration, so a bare selection on PageLayoutWidget.configuration answers errors: null where the reference rejects it and the member fields stay queryable as plain subfields (anchor `rust/crates/server/src/metadata/api/selection.rs:2825`); `CommandMenuItemPayload` — **union-root-unreachable**: UNION_REGISTRY declares 2 member(s), but commandMenuItems reach the owner type(s) CommandMenuItem without a ROOT_FIELDS or ARG_SPECS entry, so is_validated_root rejects them and the declaration validates nothing on those paths; it is effective on commandMenuItem,createCommandMenuItem,deleteCommandMenuItem,resetCommandMenuItem,updateCommandMenuItem (anchor `rust/crates/server/src/metadata/api/selection.rs:4001`). The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: `union-field-without-leaf-pin` 2, `union-root-unreachable` 1. The union probes raised 16 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
+- **union fidelity classes** (2 rows): `PageLayoutWidgetPosition` — **union-field-without-leaf-pin**: UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES has no triple typing PageLayoutWidgetPosition for PageLayoutWidget.position, so a bare selection on PageLayoutWidget.position answers errors: null where the reference rejects it and the member fields stay queryable as plain subfields (anchor `rust/crates/server/src/metadata/api/selection.rs:2825`); `CommandMenuItemPayload` — **union-root-unreachable**: UNION_REGISTRY declares 2 member(s), but commandMenuItems reach the owner type(s) CommandMenuItem without a ROOT_FIELDS or ARG_SPECS entry, so is_validated_root rejects them and the declaration validates nothing on those paths; it is effective on commandMenuItem,createCommandMenuItem,deleteCommandMenuItem,resetCommandMenuItem,updateCommandMenuItem (anchor `rust/crates/server/src/metadata/api/selection.rs:4002`). The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: `union-field-without-leaf-pin` 1, `union-root-unreachable` 1. The union probes raised 16 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
 <!-- END GENERATED api-surface-diff -->
 
 
@@ -9538,4 +9540,267 @@ open after that merge.
 Batch M's merge order, per-lane owners and the predicted row movement are in
 `rust/parity/RESUME-2026-12-03-M.md`.
 
+## Batch M gate verdict (2026-12-03, tree `1441a87b`)
 
+Canonical gate legs, each read from the rc marker written into its own log rather than from the wrapper's
+exit status:
+
+| leg | command | verdict |
+|---|---|---|
+| format | `cargo fmt --all --check` | `FMT_RC=0` (`/tmp/batchM-fmt.log`) |
+| lint | `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `CLIPPY_RC=0`, finished in 51.51 s (`/tmp/batchM-clippy.log`) |
+| tests | `bash rust/tools/test-workspace.sh` | `HARNESS_RC=0` at `/tmp/batchM-gate.log:3211` — 3,133 `test … ok`, zero `test result: FAILED`, isolated DB `nudge_workspace_test_86082`, redis 6387, metadata redis `redis://127.0.0.1:6380/15` |
+
+Merge composition (no source file in the batch came from a lane whose gate was never run — the
+core-workflows slice landed as evidence only, `git diff --name-only` on its merge range carried 0 `.rs`):
+`1412de5c` + `b5d73ba1` + `1441a87b` (the `#203` answer-core seam pinned on main's
+`core_operation(&…, selected: &SelectedOperation, variables)` at
+`rust/crates/server/src/query/entry/graphql.rs:3617`; non-vacuity proved by
+`bash rust/parity/core-workflows/flip-203.sh` → `FLIP_RED_RC=101` / `ARM_RESTORED=1` / `FLIP_GREEN_RC=0`).
+Two lane hunks were REJECTED because main already moved past them: the `query/entry/schema.rs` SDL
+registration (it would publish `answerToolCall` into `schema_type_specs`, which the reference hides from
+introspection on both planes) and a `core_operation(field, variables, is_query)` signature.
+
+Ownership rulings recorded so the next batch cannot re-create the collision:
+
+- `crates/server/src/workflow/**` LANDED through `feature/auth-flow-pages` in batch N (`450375f3`), and
+  branch `feature/workflow-wake` (`301041dd`) must NEVER land. The ruling recorded at the batch M merge
+  named `feature/workflow-wake` as the single landing path because
+  `git diff feature/workflow-wake feature/auth-flow-pages -- rust/crates/server/src/workflow` measured
+  EMPTY at that moment, with only `.worktrees/auth-flow-pages` holding newer uncommitted edits. That
+  equality no longer holds: the auth-flow lane committed the compile-and-prove slice on its own branch
+  (`3a53c302` makes the wake slice build, `29a89653` records that the build break was the branch's own),
+  so `feature/auth-flow-pages` carries the buildable version and `feature/workflow-wake` carries the same
+  files without those fixes. Measure content per path at merge time, not the branch chosen at planning
+  time; a shared path with two owners is resolved by diffing the two branches on that path.
+- `metadata/api/**` belongs to the meta-converge lane, which also carries the salvaged `#227` public-auth
+  slice as `8618cab7` (from `feature/md-error-envelope@17c93cc7`). That slice has never been compiled:
+  the visibility of `service::stub_root` / `stub_root_value` is unverified, so `#227` stays OPEN.
+- `#233` (front-app command-menu read → `Application.commandMenuItems`, `records.rs:62` + `:251-256`) is a
+  merge BLOCKER for `feature/md-error-envelope`, not a follow-up: the port's current request shape is
+  rejected by the reference (`Unknown argument "paging" on field "Query.commandMenuItems"`) and the harness
+  cannot see it because `metadata/api/test_support.rs:160` bypasses `validate()`.
+
+Frontend state measured on this tree, so the stub-page count stops being quoted from a stale round:
+`crates/front-app/src/app.rs` has 4 `StubPage` arms left — `:301` `/workspace-activation`, `:302`
+`/create/profile`, `:316` `/getting-started`, `:321` `/chat/*rest`. `/chat/*rest` is the only one whose
+upstream counterpart is a real surface (thread list, composer, agent-run stream over
+`onAgentChatEvent`), so it is the next frontend dispatch. `feature/auth-flow-pages` replaces the
+`/workspace-activation` and `/create/profile` era with `auth_pages/steps.rs` and its four onboarding
+routes (`app.rs:308-311` on that branch); the branch's `-88` in `pages/utility.rs` is that relocation, and
+its redirect is pinned by `steps.rs:1332-1347`, not by a deleted assertion.
+
+Nothing in this section claims parity for an unmeasured row: `#227`, `#232`, `#233`, `#164`, `#230`,
+`#235` (`/chat/*rest`) and the `#220`/`#222` wake wiring all remain OPEN pending two-sided captures.
+
+
+
+### Batch M row movement, attributed (measured from the two JSON artifacts)
+
+Source of every number here: `totals.byFamily` and the `ledger[]` group keys of
+`rust/parity/backend/api-surface-diff-2026-12-03-batchL-round4.json` vs
+`api-surface-diff-2026-12-03-batchM.json`.
+
+Rows 92 → 78 (−14), all of it in three families:
+
+| family | before | after | delta |
+| --- | --- | --- | --- |
+| `rest/rest-route-missing` | 15 | 4 | −11 |
+| `rest-framing/framing` | 14 | 12 | −2 |
+| `metadata/dto/union-field-without-leaf-pin` | 2 | 1 | −1 |
+
+Unmoved, so they cannot be reported as touched: `rest/rest-route-extra` 37, the whole
+`metadata/error` family 16 (error-message 4, error-extensionKeys 4, error-code 2, error-subCode 2,
+error-userFriendlyMessage 2, error-hasData 2), `core/Query/root-op-extra` 3 +
+`core/Mutation/root-op-extra` 3 (still #186/#214), and `port/metadata/introspection` 1.
+
+Groups 54 → 56 **while rows fell** — the ledger is keyed per (family, kind, example), so the count
+moved because three group keys appeared and one disappeared:
+
+- `+ rest-route-missing / missing-route:/file`
+- `+ error-extensionKeys / union-real-member-condition:CommandMenuItemPayload:metadata`
+- `+ error-message / union-real-member-condition:CommandMenuItemPayload:metadata`
+- `− rest-route-missing / missing-route:/application-registration-claim/github/callback`
+
+The two `CommandMenuItemPayload` groups are NOT a regression introduced by batch M: the union
+real-member-condition probe is the leg the differ-fidelity work added, so it *started seeing* an
+error-envelope difference that was previously invisible. Net effect on the honest reading of this
+run: 14 rows genuinely closed, 2 rows newly visible, 1 route-missing row re-pointed from a GitHub
+OAuth callback path to `/file`. Quoting "78" upward must carry that sentence.
+
+## Batch N auth-block capture audit (2026-12-03, tree `450375f3`) — UI parity OPEN
+
+The auth/onboarding front-app block landed in batch N. `rust/parity/auth-flow/diff.json` holds 24 capture rows over 12 routes, each with `reference.json`/`port.json` and a `.png` pair per state.
+Re-read as path pairs rather than bare node counts, most rows do not compare the same page on both sides:
+
+| route | side | reference path | port nodes | ref nodes | anim |
+|---|---|---|---|---|---|
+| verify-email | authed | `/objects/probes` | 91 | 1584 | eq (mis-grab) |
+| verify-email | guest | `/verify-email` | 91 | 1198 | eq |
+| reset-password-token | authed | `/objects/probes` | 869 | 1593 | NE (mis-grab) |
+| reset-password-token | guest | `/welcome` | 76 | 1271 | NE (mis-grab) |
+| invite-hash | authed | `/objects/probes` | 76 | 1613 | eq (mis-grab) |
+| invite-hash | guest | `/invite/2cd863e7-a152-442a-b94d-aec2930bc819` | 76 | 1237 | eq (mis-grab) |
+| workspace-activation | authed | `/objects/probes` | 64 | 1600 | eq (mis-grab) |
+| workspace-activation | guest | `/welcome` | 76 | 1237 | eq (mis-grab) |
+| create/profile | authed | `/objects/probes` | 86 | 1580 | NE (mis-grab) |
+| create/profile | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| sync/emails | authed | `/objects/probes` | 126 | 1602 | eq (mis-grab) |
+| sync/emails | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| invite-team | authed | `/objects/probes` | 80 | 1602 | eq (mis-grab) |
+| invite-team | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| book-call | authed | `/objects/probes` | 68 | 1602 | eq (mis-grab) |
+| book-call | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| plan-required | authed | `/objects/probes` | 83 | 1318 | NE (mis-grab) |
+| plan-required | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| authorize | authed | `/authorize` | 51 | 1212 | eq |
+| authorize | guest | `/welcome` | 76 | 1243 | eq (mis-grab) |
+| getting-started | authed | `/objects/probes` | 203 | 1593 | eq (mis-grab) |
+| getting-started | guest | `/welcome` | 75 | 1270 | eq (mis-grab) |
+| dpa | authed | `/settings/legal/dpa` | 234 | 1635 | eq (mis-grab) |
+| dpa | guest | `/welcome` | 75 | 1250 | eq (mis-grab) |
+
+- **22 of 24 rows are mis-grabbed.** Every `authed` row answers on `/objects/probes` — the reference redirects an invalid-token route in a signed-in session to the app shell — and 10 `guest` rows answer on `/welcome`. A shell-versus-auth-page node delta is not a page comparison, so those rows carry no parity information about the auth pages themselves.
+- Only two rows are like-for-like paths: `verify-email`/`guest` (1,198 reference nodes vs 91 port nodes) and `authorize`/`authed` (1,212 vs 51). Both still show a large structural delta that stays unattributed because the surrounding session state differs from the port fixture.
+- `styled` is empty in all 24 rows: no computed-style pairs were recorded, so the duration/easing/colour requirement is unmeasured for this block even where `animations` matches.
+
+**Open task — blocks any auth-page parity claim.** Re-capture both sides with session state controlled per pair: guest captures send no cookie or token on either side; authed captures use a freshly minted port token, and the reference must be asked in a state where it actually renders the auth page instead of redirecting. Add the computed-style leg. Evidence dir `rust/parity/auth-flow/`, generator `capture-auth-routes.mjs`, differ `diff-auth-routes.mjs`. Until then #227/#228 and the onboarding step screens stay OPEN: batch N is a code landing, not a parity verdict.
+
+
+## Batch N app-behavior capture audit (2026-12-03, tree `1fcbfcce`) — UI parity OPEN
+
+Audited the evidence behind task #216 (app behavior: modal, toast, side panel, command menu,
+drag, cursor/focus). Files: `rust/parity/app-behavior/captures/port-light.json` and
+`rust/parity/app-behavior/reference/2026-12-03/reference-2026-12-03.json` (branch
+`feature/app-behavior-captures`, tip `0f1b9a78`), produced by
+`rust/tools/capture-app-behavior-2.mjs`.
+
+**No behavior row is a two-sided pair.** `presentCount` is the number of reps (5) in which the
+target element was actually observed on that side:
+
+| behavior | port presentCount | ref presentCount | port timing/geometry | ref timing/geometry | verdict |
+| --- | --- | --- | --- | --- | --- |
+| command-menu | 5 | 0 | settle 82-138ms, w400/h900 | none | one-sided (port only) |
+| side-panel | 0 | 5 | none | settle 134-156ms, w400/h900 | one-sided (ref only) |
+| add-column-dialog | 0 | 5 | none | settle 239-278ms, w200/h256 | one-sided (ref only) |
+| toast-inapp | 0 | 0 | none | none | never triggered either side |
+| focus-cursor | 0 | 0 | 5 samples | 5 samples | samples only, no open/close pair |
+| drag-column | 0 | 0 | `drag: "no-header"` | headerCss + 1 ghost | port grid had no header |
+
+Root cause for 3 of the 6 rows is a fixture asymmetry recorded in the artifacts themselves:
+`meta.hasRecord` is `false` on the port side and `true` on the reference side
+(`port-light.json` meta vs `reference-2026-12-03.json` meta). With no record row on
+`http://127.0.0.1:3060/objects/people`, the port cannot open a side panel, and the column header
+that drag targets is absent (`drag: "no-header"`), so those steps measured nothing on one side.
+
+Root cause for the invalidity of the whole set is the same class as the auth-block defect above: the
+tool records only the **requested** route in `meta.authedUrl` and never the **landed** url, so a
+redirect or an empty grid is silently turned into a `presentCount: 0` on one side.
+`grep -c '"url"' rust/parity/app-behavior/captures/port-light.json` = 0 and the same for the
+reference file; `rust/parity/app-behavior-2/_recon/*.json` carry `meta`, `peopleRows`, `people`,
+`welcome` keys and no url either.
+
+### Open tasks
+
+- #216 (app behavior parity) stays OPEN: re-capture with `hasRecord: true` on both sides — serve the
+  port on a DB seeded by `rust/tools/seed-parity-fixture.py` — and require, in
+  `rust/tools/capture-app-behavior-2.mjs`, that `meta.landedUrl` equals the requested route per
+  behavior (write it next to `meta.authedUrl`, which the tool already sets) before a row counts.
+  Each of the 6 behaviors must show non-zero `presentCount` on BOTH sides, plus the computed-style
+  leg (`transition`/`animationName` already collected at capture-app-behavior-2.mjs:196, :291, :849,
+  :1165) in the same rep, otherwise emit the row as UNPROVEN.
+- The command-menu / side-panel / add-column-dialog timings that do exist are single-sided and may
+  not be quoted as parity numbers in any report until the opposite side is captured.
+
+
+## People-index DOM pair audit (2026-12-03, tree `9be12a93`) — evidence VALID, deltas partially UNLEDGERED
+
+`rust/parity/people-index/diff-after.json` passes the capture-validity rule that failed the auth-flow
+and app-behavior blocks: both sides name the same route (`/objects/people`), the pair set is 51 named
+DOM nodes, each row carries a computed-style leg, and the census is real — **390 differences**
+(309 style, 36 aria, 34 structure, 8 geometry, 2 text, 1 reference-missing). `diff-before.json`
+(427) and `diff-main-vs-reference-2026-12-02.json` (427) are the same instrument on earlier trees.
+
+`grep -c flexDirection rust/UI_PARITY.md` = 0 and `grep -c 'people-index/diff-after'` = 0, so the
+layout-family rows below were never written up. Open tasks (all measured, none yet ledgered):
+
+**`gridShell`** (5 rows)
+  - `display` style: reference `flex` vs port `block`
+  - `minWidth` style: reference `auto` vs port `1340px`
+  - `flexDirection` style: reference `column` vs port `row`
+  - `role` aria: reference `None` vs port `table`
+  - `aria-label` aria: reference `None` vs port `Records`
+
+**`headCellCheckbox`** (18 rows)
+  - `display` style: reference `block` vs port `flex`
+  - `position` style: reference `sticky` vs port `relative`
+  - `zIndex` style: reference `14` vs port `auto`
+  - `left` style: reference `12px` vs port `0px`
+  - `minWidth` style: reference `28px` vs port `auto`
+  - `alignItems` style: reference `normal` vs port `center`
+  - `justifyContent` style: reference `normal` vs port `center`
+  - `gap` style: reference `normal` vs port `4px`
+  - `padding` style: reference `0px` vs port `1px 0px 0px`
+  - (9 more rows on this node)
+
+**`footerCellText`** (16 rows)
+  - `y` geometry: reference `186` vs port `192`
+  - `w` geometry: reference `209` vs port `183`
+  - `h` geometry: reference `32` vs port `20`
+  - `position` style: reference `relative` vs port `static`
+  - `zIndex` style: reference `1` vs port `auto`
+  - `top` style: reference `0px` vs port `auto`
+  - `left` style: reference `0px` vs port `auto`
+  - `width` style: reference `209px` vs port `183px`
+  - `height` style: reference `32px` vs port `20px`
+  - (7 more rows on this node)
+
+**`headCellDrag`** (13 rows)
+  - `position` style: reference `sticky` vs port `static`
+  - `zIndex` style: reference `14` vs port `auto`
+  - `left` style: reference `0px` vs port `auto`
+  - `minWidth` style: reference `12px` vs port `auto`
+  - `color` style: reference `color(display-p3 0.2 0.2 0.2)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `borderBottomWidth` style: reference `1px` vs port `0px`
+  - `borderBottomColor` style: reference `color(display-p3 1 1 1)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `borderRightColor` style: reference `color(display-p3 0.2 0.2 0.2)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `opacity` style: reference `1` vs port `0`
+  - (4 more rows on this node)
+
+**`footerCellField7`** (13 rows)
+  - `display` style: reference `block` vs port `flex`
+  - `position` style: reference `sticky` vs port `relative`
+  - `zIndex` style: reference `8` vs port `auto`
+  - `top` style: reference `auto` vs port `0px`
+  - `left` style: reference `auto` vs port `0px`
+  - `minWidth` style: reference `150px` vs port `0px`
+  - `alignItems` style: reference `normal` vs port `center`
+  - `gap` style: reference `normal` vs port `4px`
+  - `fontWeight` style: reference `400` vs port `500`
+  - (4 more rows on this node)
+
+**Structure family (34 rows, first 8)**
+  - `headCellDrag` tag: reference `div.header-cell.record-table-column-drag` vs port `span.cell-drag`
+  - `headCellCheckbox` tag: reference `div.header-cell.record-table-column-chec` vs port `span.cell-checkbox`
+  - `headCellField0` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField1` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField2` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField3` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField4` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField5` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+
+The `gridShell` family is the highest-signal group: the port lays the grid shell out as
+`display: block` + `flexDirection: row` + `minWidth: 1340px` where the reference is
+`display: flex` + `flexDirection: column` + `minWidth: auto`, and the port puts
+`role="table"` on the same node the reference leaves without a role. The `headPosition` pair shows the
+reference header band is `position: sticky` while the port answers `position: relative` — the sticky
+band is claimed CLOSED at `rust/UI_PARITY.md:3719` (item 5) and `:3313`, which contradicts this
+capture; that row RE-OPENS unless the capture is from a tree before the fix landed (`capturedAt` in
+the artifact is 2026-12-02, tree `da1faacb`-era), so the first step is a re-run on the current main.
+
+### Open tasks
+- Re-run `rust/tools/*people-index*` capture on the post-batch-N build, then re-attribute each of the
+  390 rows: sticky/`flexDirection`/`role` rows that reproduce are product fixes, rows that vanish are
+  historical. Until then the people-index section may not be quoted as parity evidence.
+- Land the grid-shell layout delta (`display`/`flexDirection`/`minWidth`) and the `role="table"`
+  aria delta as one lane task against the record-table shell; both are node-pair measured here.

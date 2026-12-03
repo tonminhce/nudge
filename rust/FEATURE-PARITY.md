@@ -2291,7 +2291,7 @@ lines captured by `rust/tools/ai-agent-parity.py` into
 | `generate` | Mutation `/metadata` | `ai/agent_run.rs:969`, routed by `metadata/api/handlers.rs:260` | `agent-run.resolver.ts:86` | **OPEN — input-object leg two-sided** (same shape as `runAgent`) |
 | `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080`, routed by `metadata/api/handlers.rs:261` | `agent-run.resolver.ts:108` | **OPEN — input-object leg two-sided** (same shape; the handler leg answers `GRAPHQL_VALIDATION_FAILED`/`runId must be a valid UUID` port-only) |
 | `onAgentChatEvent` | Subscription `/metadata` SSE | `ai/subscription.rs:488`, transport `metadata/api.rs:297` | `ai-chat/resolvers/agent-chat-subscription.resolver.ts:67` | **CLOSED** |
-| `answerToolCall` | Mutation core `/graphql` | `ai/answer.rs:548` | `ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:31,60` | **OPEN — body ported and live-tested, root not reachable**: `@CoreResolver`, so it must be registered in `query/entry/graphql.rs` + `query/entry/schema.rs`, both forbidden to this lane. Handover: `rust/parity/ai/registration-patch-2.txt`, "Core-plane seam" section. |
+| `answerToolCall` | Mutation core `/graphql` | `ai/answer.rs:548`, routed by `query/entry/graphql.rs:3677` | `ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:31,60` | **OPEN — root reachable, behaviour one-sided**: served through `CORE_ROOT_FIELDS` (`query/entry/graphql.rs:3584`) with no SDL row, so the reference's hidden-from-introspection shape holds by construction; no two-sided success pair because the port token carries no `workspaceMemberId` (refusal pinned in-process). |
 
 The eight unreachable mutation rows are one routing gap, not eight missing
 resolvers. `metadata/api/handlers.rs:253` sends only the `chatThread` query to
@@ -2319,6 +2319,25 @@ instrument `rust/parity/ai/probe-routing-2026-12-03.py`). In-process pins are th
 `metadata/api/service.rs:8052`, `:8115`, `:8172`, `:8212`; the first two go red with the arm
 removed. The remaining open half of these rows is behaviour, which needs a reference workspace
 whose role carries the AI flag.
+
+**The `#203` seam landed on main's shape, not the lane's.** `feature/core-workflows` registered
+`answerToolCall` by appending an SDL row plus the `AnswerToolCallInput`/`AnswerToolCallResult`
+type bodies in `query/entry/schema.rs` and pruning them out of the specs; main serves the same root
+from `CORE_ROOT_FIELDS` (`query/entry/graphql.rs:3584`) with the dispatch arm at `:3677-3687` and
+registers nothing in the SDL, which is what keeps it absent from `schema_type_specs`. The merge kept
+main's `graphql.rs` and `schema.rs`: the branch's SDL row would have put `answerToolCall` back into
+the introspected Mutation, which main's pin at `:10695` asserts against. Pins now on main:
+`the_core_root_catalog_matches_the_roots_the_handler_serves` (`:10658`, `core_root_field("answerToolCall")`
+at `:10673`), the introspection-hiding test at `:10695`, and the behaviour db_test
+`answer_tool_call_mutations_reach_the_ai_resolver_on_the_core_plane` (`:5856`), which drives parsed
+literal and variable documents and pins `NOT_FOUND` + `subCode: TOOL_CALL_NOT_FOUND` + the message,
+the query-kind rejection `Cannot query field "answerToolCall" on type "Query".`, the member-less
+refusal `THREAD_NOT_FOUND`, and 0 rows in `agentMessage`. Non-vacuity: removing the arm
+(`bash rust/parity/core-workflows/flip-203.sh`) turns the test red at `:5911` with
+`GRAPHQL_VALIDATION_FAILED` where the assertion expects `NOT_FOUND`. Live capture pair for the
+refusal shapes: `rust/parity/ai/answer-core-2026-12-03.md` with
+`2026-12-03-{reference,port-before,port-after,metadata-refusal}` JSON and
+`rust/parity/ai/probe-answer-core.py`.
 
 **Evidence ceiling on the AI plane (two open rows).** First, `rust/parity/ai/`
 contains no DOM capture at all (a `find` for png/html in that directory answers
@@ -2440,7 +2459,10 @@ gone.
 2. The turn runs **inline** in the request (the reference enqueues a stream job);
    no queue/bullmq semantics, so a client disconnect mid-turn is not resumable
    beyond the catchup chunks.
-3. `answerToolCall` core-plane registration (see table).
+3. no two-sided success pair for `answerToolCall`: the core-plane seam is registered
+   (`query/entry/graphql.rs:3677`), but a port token carries no `workspaceMemberId`, so a live
+   answer reaches `THREAD_NOT_FOUND` on this workspace and the resolver's success shape stays
+   in-process only.
 4. `runAgent` with `waitForCompletion: false` answers `RUNNING` after the port has
    already written its rows to `COMPLETED` — asserted as-is by
    `agent_run.rs:2229` so the divergence is visible, not hidden.
