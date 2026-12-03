@@ -1,0 +1,290 @@
+{
+ "PORT": {
+  "ALIAS": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "menu"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{menu:commandMenuItems{id}}",
+   "shape": {
+    "menu": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "BOGUS_FIELD": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{bogusZzz}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "BOGUS_ON_ALIAS": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "menu"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{menu:commandMenuItems{bogusZzz}}",
+   "shape": {
+    "menu": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "CONNECTION_LEGACY": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems(paging: {first: 500}, filter: {}) { edges { node { id label } } totalCount } }",
+   "shape": {
+    "commandMenuItems": "object of edges,totalCount"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FILTER_ARG": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems(filter: {isActive: {eq: true}}){id}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FLAT_SCALARS": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{id label}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FRONT_APP_DOC": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "NO_SELECTION": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "PAGING_ARG": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems(paging: {first: 1}){id}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "PAGING_LIMIT": {
+   "code": "BAD_USER_INPUT",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Requested page size of 100000 exceeds the maximum size of 500",
+   "messages": [
+    "Requested page size of 100000 exceeds the maximum size of 500"
+   ],
+   "query": "query{commandMenuItems(paging: {first: 100000}){id}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "SCALAR_LEAF": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{hotKeys{__typename}}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "TYPENAME_BESIDE_FRAGMENT": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{...CommandMenuItemFields __typename}} fragment CommandMenuItemFields on CommandMenuItem { id }",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "TYPEONLY": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{__typename}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "UNION_BOGUS_INLINE": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{payload{... on NopePayload{x} __typename}}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "UNION_INLINE": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{payload{... on PathCommandMenuItemPayload{path __typename} __typename}}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "UNKNOWN_ARG": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems(bogus: 1){id}}",
+   "shape": {
+    "commandMenuItems": "list[0]"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  }
+ }
+}

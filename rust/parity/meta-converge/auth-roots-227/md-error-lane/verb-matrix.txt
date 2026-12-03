@@ -1,0 +1,43 @@
+# Auth root verb matrix, reference :3001 vs port :3000, captured 2026-12-03
+# repro: python3 rust/parity/auth-transport/probe.py
+# reference is READ-ONLY: every probe stops at validation or auth, no resolver writes
+
+== REFERENCE /metadata
+  query{checkUserExists(email:"nobody@example.com"){exists}}                 -> DATA {"checkUserExists": {"exists": false}}
+  mutation{checkUserExists(email:"nobody@example.com"){exists}}              -> ERR  Cannot query field "checkUserExists" on type "Mutation".
+  query{validatePasswordResetToken(token:"deadbeef"){status}}                -> ERR  Unknown argument "token" on field "Query.validatePasswordResetToken".
+  mutation{validatePasswordResetToken(token:"deadbeef"){status}}             -> ERR  Cannot query field "validatePasswordResetToken" on type "Mutation".
+  query{findWorkspaceFromInviteHash(inviteHash:"deadbeef"){id}}              -> ERR  inviteHash must be longer than or equal to 10 characters
+  query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id}}      -> ERR  Workspace does not exist
+  mutation{signUp(email:"nobody@example.com"){__typename}}                   -> ERR  Field "signUp" argument "password" of type "String!" is required, but it was not provided.
+  mutation{signUp(email:"nobody@example.com",password:"x"){__typename}}      -> ERR  New workspace setup is disabled
+
+== REFERENCE /graphql
+  query{checkUserExists(email:"nobody@example.com"){exists}}                 -> ERR  Authentication required
+  mutation{checkUserExists(email:"nobody@example.com"){exists}}              -> ERR  Authentication required
+  query{validatePasswordResetToken(token:"deadbeef"){status}}                -> ERR  Authentication required
+  mutation{validatePasswordResetToken(token:"deadbeef"){status}}             -> ERR  Authentication required
+  query{findWorkspaceFromInviteHash(inviteHash:"deadbeef"){id}}              -> ERR  Authentication required
+  query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id}}      -> ERR  Authentication required
+  mutation{signUp(email:"nobody@example.com"){__typename}}                   -> ERR  Authentication required
+  mutation{signUp(email:"nobody@example.com",password:"x"){__typename}}      -> ERR  Authentication required
+
+== PORT /metadata
+  query{checkUserExists(email:"nobody@example.com"){exists}}                 -> DATA {"checkUserExists": {"exists": false}}
+  mutation{checkUserExists(email:"nobody@example.com"){exists}}              -> ERR  Cannot query field "checkUserExists" on type "Mutation".
+  query{validatePasswordResetToken(token:"deadbeef"){status}}                -> ERR  Unknown argument "token" on field "Query.validatePasswordResetToken".
+  mutation{validatePasswordResetToken(token:"deadbeef"){status}}             -> ERR  Cannot query field "validatePasswordResetToken" on type "Mutation".
+  query{findWorkspaceFromInviteHash(inviteHash:"deadbeef"){id}}              -> ERR  Missing authentication token
+  query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id}}      -> ERR  Missing authentication token
+  mutation{signUp(email:"nobody@example.com"){__typename}}                   -> ERR  Field "signUp" argument "password" of type "String!" is required, but it was not provided.
+  mutation{signUp(email:"nobody@example.com",password:"x"){__typename}}      -> ERR  Missing authentication token
+
+== PORT /graphql
+  query{checkUserExists(email:"nobody@example.com"){exists}}                 -> ERR  Authentication required
+  mutation{checkUserExists(email:"nobody@example.com"){exists}}              -> ERR  Authentication required
+  query{validatePasswordResetToken(token:"deadbeef"){status}}                -> ERR  Authentication required
+  mutation{validatePasswordResetToken(token:"deadbeef"){status}}             -> ERR  Authentication required
+  query{findWorkspaceFromInviteHash(inviteHash:"deadbeef"){id}}              -> ERR  Authentication required
+  query{findWorkspaceFromInviteHash(inviteHash:"0123456789abcdef"){id}}      -> ERR  Authentication required
+  mutation{signUp(email:"nobody@example.com"){__typename}}                   -> ERR  Authentication required
+  mutation{signUp(email:"nobody@example.com",password:"x"){__typename}}      -> ERR  Authentication required

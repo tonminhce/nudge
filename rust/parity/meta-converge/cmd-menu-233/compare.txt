@@ -1,0 +1,17 @@
+ALIAS                      ref=DATA before=MATCH after=MATCH
+BOGUS_FIELD                ref=ERR  before=diff  after=MATCH
+BOGUS_ON_ALIAS             ref=ERR  before=diff  after=MATCH
+CONNECTION_LEGACY          ref=ERR  before=diff  after=MATCH
+FILTER_ARG                 ref=ERR  before=diff  after=MATCH
+FLAT_SCALARS               ref=DATA before=MATCH after=MATCH
+FRONT_APP_DOC              ref=DATA before=MATCH after=MATCH
+NO_SELECTION               ref=ERR  before=diff  after=MATCH
+PAGING_ARG                 ref=ERR  before=diff  after=MATCH
+PAGING_LIMIT               ref=ERR  before=diff  after=MATCH
+SCALAR_LEAF                ref=ERR  before=diff  after=MATCH
+TYPENAME_BESIDE_FRAGMENT   ref=DATA before=MATCH after=MATCH
+TYPEONLY                   ref=DATA before=MATCH after=MATCH
+UNION_BOGUS_INLINE         ref=ERR  before=diff  after=MATCH
+UNION_INLINE               ref=DATA before=MATCH after=MATCH
+UNKNOWN_ARG                ref=ERR  before=diff  after=MATCH
+cases=16 matched_before=6 matched_after=16

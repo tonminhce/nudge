@@ -1,0 +1,69 @@
+# commandMenuItems /metadata contract, side PORT at http://127.0.0.1:3051
+# captured 2026-12-03. token sent: True
+# repro: python3 rust/parity/meta-converge/cmd-menu-233/probe-command-menu.py \
+#   <prefix> PORT http://127.0.0.1:3051 - <token.json|->
+
+== FRONT_APP_DOC
+  query: query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== FLAT_SCALARS
+  query: query{commandMenuItems{id label}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== TYPEONLY
+  query: query{commandMenuItems{__typename}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== NO_SELECTION
+  query: query{commandMenuItems}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== BOGUS_FIELD
+  query: query{commandMenuItems{bogusZzz}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== CONNECTION_LEGACY
+  query: query{commandMenuItems(paging: {first: 500}, filter: {}) { edges { node { id label } } totalCount } }
+  DATA http=200 {"commandMenuItems": "object of edges,totalCount"}
+
+== PAGING_ARG
+  query: query{commandMenuItems(paging: {first: 1}){id}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== PAGING_LIMIT
+  query: query{commandMenuItems(paging: {first: 100000}){id}}
+  ERR http=200 code=BAD_USER_INPUT subCode=None ext=code msg="Requested page size of 100000 exceeds the maximum size of 500" friendly=null data=null
+
+== FILTER_ARG
+  query: query{commandMenuItems(filter: {isActive: {eq: true}}){id}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== UNKNOWN_ARG
+  query: query{commandMenuItems(bogus: 1){id}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== UNION_INLINE
+  query: query{commandMenuItems{payload{... on PathCommandMenuItemPayload{path __typename} __typename}}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== UNION_BOGUS_INLINE
+  query: query{commandMenuItems{payload{... on NopePayload{x} __typename}}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== TYPENAME_BESIDE_FRAGMENT
+  query: query{commandMenuItems{...CommandMenuItemFields __typename}} fragment CommandMenuItemFields on CommandMenuItem { id }
+  DATA http=200 {"commandMenuItems": "list[0]"}
+
+== ALIAS
+  query: query{menu:commandMenuItems{id}}
+  DATA http=200 {"menu": "list[0]"}
+
+== BOGUS_ON_ALIAS
+  query: query{menu:commandMenuItems{bogusZzz}}
+  DATA http=200 {"menu": "list[0]"}
+
+== SCALAR_LEAF
+  query: query{commandMenuItems{hotKeys{__typename}}}
+  DATA http=200 {"commandMenuItems": "list[0]"}
+

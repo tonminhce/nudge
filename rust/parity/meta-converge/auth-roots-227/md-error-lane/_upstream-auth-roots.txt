@@ -1,0 +1,186 @@
+### /Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0/packages/twenty-server/src/engine/core-modules/auth/auth.resolver.ts exists=True
+checkUserExists :232
+  sig: async checkUserExists( @Args() checkUserExistsInput: EmailAndCaptchaInput,
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @Query(() => CheckUserExistDTO)
+getAuthorizationUrlForSSO :243
+  sig: async getAuthorizationUrlForSSO( @Args('input') params: GetAuthorizationUrlForSsoInput,
+  dec: @Mutation(() => GetAuthorizationUrlForSsoDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+checkWorkspaceInviteHashIsValid :254
+  sig: async checkWorkspaceInviteHashIsValid( @Args() workspaceInviteHashValidInput: WorkspaceInviteHashValidInput,
+  dec: @Query(() => WorkspaceInviteHashValidDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+findWorkspaceFromInviteHash :264
+  sig: async findWorkspaceFromInviteHash( @Args() workspaceInviteHashValidInput: WorkspaceInviteHashValidInput,
+  dec: @Query(() => WorkspaceFromInviteHashDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+getLoginTokenFromCredentials :288
+  sig: async getLoginTokenFromCredentials( @Args()
+  dec: @Mutation(() => LoginTokenDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+signIn :325
+  sig: async signIn( @Args()
+  dec: @Mutation(() => AvailableWorkspacesAndAccessTokensDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+verifyEmailAndGetLoginToken :373
+  sig: async verifyEmailAndGetLoginToken( @Args()
+  dec: @Mutation(() => VerifyEmailAndGetLoginTokenDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+verifyEmailAndGetWorkspaceAgnosticToken :420
+  sig: async verifyEmailAndGetWorkspaceAgnosticToken( @Args()
+  dec: @Mutation(() => AvailableWorkspacesAndAccessTokensDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+getAuthTokensFromOTP :484
+  sig: async getAuthTokensFromOTP( @Args()
+  dec: @Mutation(() => AuthTokens)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+getAuthTokensFromTwoFactorAuthenticationRecoveryCode :531
+  sig: async getAuthTokensFromTwoFactorAuthenticationRecoveryCode( @Args()
+  dec: @Mutation(() => TwoFactorAuthenticationRecoveryCodeRedemptionDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+signUp :587
+  sig: async signUp( @Args() signUpInput: SignUpWithoutWorkspaceInput,
+  dec: @Mutation(() => AvailableWorkspacesAndAccessTokensDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+signUpInWorkspace :652
+  sig: async signUpInWorkspace( @Args() signUpInput: SignUpInput,
+  dec: @Mutation(() => SignUpDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+getAuthTokensFromLoginToken :897
+  sig: async getAuthTokensFromLoginToken( @Args() getAuthTokensFromLoginTokenInput: GetAuthTokensFromLoginTokenInput,
+  dec: @Mutation(() => AuthTokens)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+getAuthTokensFromSSOExchangeToken :967
+  sig: async getAuthTokensFromSSOExchangeToken( @Args()
+  dec: @Mutation(() => AuthTokens)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+renewToken :1203
+  sig: async renewToken( @Args() args: AppTokenInput,
+  dec: @Mutation(() => AuthTokens)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+signOut :1223
+  sig: async signOut( @Context() context: { req: Request },
+  dec: @Mutation(() => Boolean)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+emailPasswordResetLink :1311
+  sig: async emailPasswordResetLink( @Args() emailPasswordResetInput: EmailPasswordResetLinkInput,
+  dec: @Mutation(() => EmailPasswordResetLinkDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+updatePasswordViaResetToken :1340
+  sig: async updatePasswordViaResetToken( @Args()
+  dec: @Mutation(() => InvalidatePasswordDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+validatePasswordResetToken :1356
+  sig: async validatePasswordResetToken( @Args() args: ValidatePasswordResetTokenInput,
+  dec: @Query(() => ValidatePasswordResetTokenDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+
+### /Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src/engine/core-modules/auth/auth.resolver.ts exists=True
+checkUserExists :205
+  sig: async checkUserExists( @Args() checkUserExistsInput: EmailAndCaptchaInput,
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @Query(() => CheckUserExistDTO)
+getAuthorizationUrlForSSO :216
+  sig: async getAuthorizationUrlForSSO( @Args('input') params: GetAuthorizationUrlForSsoInput,
+  dec: @Mutation(() => GetAuthorizationUrlForSsoDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+checkWorkspaceInviteHashIsValid :227
+  sig: async checkWorkspaceInviteHashIsValid( @Args() workspaceInviteHashValidInput: WorkspaceInviteHashValidInput,
+  dec: @Query(() => WorkspaceInviteHashValidDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+findWorkspaceFromInviteHash :237
+  sig: async findWorkspaceFromInviteHash( @Args() workspaceInviteHashValidInput: WorkspaceInviteHashValidInput,
+  dec: @Query(() => WorkspaceEntity)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+getLoginTokenFromCredentials :248
+  sig: async getLoginTokenFromCredentials( @Args()
+  dec: @Mutation(() => LoginTokenDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+signIn :285
+  sig: async signIn( @Args()
+  dec: @Mutation(() => AvailableWorkspacesAndAccessTokensDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+verifyEmailAndGetLoginToken :333
+  sig: async verifyEmailAndGetLoginToken( @Args()
+  dec: @Mutation(() => VerifyEmailAndGetLoginTokenDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+verifyEmailAndGetWorkspaceAgnosticToken :380
+  sig: async verifyEmailAndGetWorkspaceAgnosticToken( @Args()
+  dec: @Mutation(() => AvailableWorkspacesAndAccessTokensDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+getAuthTokensFromOTP :444
+  sig: async getAuthTokensFromOTP( @Args()
+  dec: @Mutation(() => AuthTokens)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+getAuthTokensFromTwoFactorAuthenticationRecoveryCode :491
+  sig: async getAuthTokensFromTwoFactorAuthenticationRecoveryCode( @Args()
+  dec: @Mutation(() => TwoFactorAuthenticationRecoveryCodeRedemptionDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+signUp :547
+  sig: async signUp( @Args() signUpInput: SignUpWithoutWorkspaceInput,
+  dec: @Mutation(() => AvailableWorkspacesAndAccessTokensDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+signUpInWorkspace :612
+  sig: async signUpInWorkspace( @Args() signUpInput: SignUpInput,
+  dec: @Mutation(() => SignUpDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+getAuthTokensFromLoginToken :857
+  sig: async getAuthTokensFromLoginToken( @Args() getAuthTokensFromLoginTokenInput: GetAuthTokensFromLoginTokenInput,
+  dec: @Mutation(() => AuthTokens)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+getAuthTokensFromSSOExchangeToken :925
+  sig: async getAuthTokensFromSSOExchangeToken( @Args()
+  dec: @Mutation(() => AuthTokens)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+renewToken :1138
+  sig: async renewToken( @Args() args: AppTokenInput,
+  dec: @Mutation(() => AuthTokens)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+signOut :1158
+  sig: async signOut( @Context() context: { req: Request },
+  dec: @Mutation(() => Boolean)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+emailPasswordResetLink :1246
+  sig: async emailPasswordResetLink( @Args() emailPasswordResetInput: EmailPasswordResetLinkInput,
+  dec: @Mutation(() => EmailPasswordResetLinkDTO)
+  dec: @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+updatePasswordViaResetToken :1275
+  sig: async updatePasswordViaResetToken( @Args()
+  dec: @Mutation(() => InvalidatePasswordDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+  dec: @AllowSuspendedWorkspace()
+validatePasswordResetToken :1291
+  sig: async validatePasswordResetToken( @Args() args: ValidatePasswordResetTokenInput,
+  dec: @Query(() => ValidatePasswordResetTokenDTO)
+  dec: @UseGuards(PublicEndpointGuard, NoPermissionGuard)
+

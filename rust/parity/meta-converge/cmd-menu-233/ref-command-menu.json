@@ -1,0 +1,275 @@
+{
+ "REFERENCE": {
+  "ALIAS": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "menu"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{menu:commandMenuItems{id}}",
+   "shape": {
+    "menu": "list[1] of id"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "BOGUS_FIELD": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Cannot query field \"bogusZzz\" on type \"CommandMenuItem\".",
+   "messages": [
+    "Cannot query field \"bogusZzz\" on type \"CommandMenuItem\"."
+   ],
+   "query": "query{commandMenuItems{bogusZzz}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "BOGUS_ON_ALIAS": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Cannot query field \"bogusZzz\" on type \"CommandMenuItem\".",
+   "messages": [
+    "Cannot query field \"bogusZzz\" on type \"CommandMenuItem\"."
+   ],
+   "query": "query{menu:commandMenuItems{bogusZzz}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "CONNECTION_LEGACY": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+   "messages": [
+    "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+    "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
+    "Cannot query field \"edges\" on type \"CommandMenuItem\".",
+    "Cannot query field \"totalCount\" on type \"CommandMenuItem\"."
+   ],
+   "query": "query{commandMenuItems(paging: {first: 500}, filter: {}) { edges { node { id label } } totalCount } }",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FILTER_ARG": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
+   "messages": [
+    "Unknown argument \"filter\" on field \"Query.commandMenuItems\"."
+   ],
+   "query": "query{commandMenuItems(filter: {isActive: {eq: true}}){id}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FLAT_SCALARS": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{id label}}",
+   "shape": {
+    "commandMenuItems": "list[1] of id,label"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "FRONT_APP_DOC": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename}",
+   "shape": {
+    "commandMenuItems": "list[1] of __typename,applicationId,availabilityCoreObjectName,availabilityObjectMetadataId,availabilityType,conditionalAvailabilityExpression,conditionalPinnedExpression,coreWorkflowVersionId,engineComponentKey,frontComponent,frontComponentId,hotKeys,icon,id,isActive,isPinned,label,navigationTargetObjectMetadataId,pageLayoutId,payload,position,shortLabel,universalIdentifier,workflowVersionId"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "NO_SELECTION": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Field \"commandMenuItems\" of type \"[CommandMenuItem!]!\" must have a selection of subfields. Did you mean \"commandMenuItems { ... }\"?",
+   "messages": [
+    "Field \"commandMenuItems\" of type \"[CommandMenuItem!]!\" must have a selection of subfields. Did you mean \"commandMenuItems { ... }\"?"
+   ],
+   "query": "query{commandMenuItems}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "PAGING_ARG": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+   "messages": [
+    "Unknown argument \"paging\" on field \"Query.commandMenuItems\"."
+   ],
+   "query": "query{commandMenuItems(paging: {first: 1}){id}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "PAGING_LIMIT": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+   "messages": [
+    "Unknown argument \"paging\" on field \"Query.commandMenuItems\"."
+   ],
+   "query": "query{commandMenuItems(paging: {first: 100000}){id}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "SCALAR_LEAF": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Field \"hotKeys\" must not have a selection since type \"[String!]\" has no subfields.",
+   "messages": [
+    "Field \"hotKeys\" must not have a selection since type \"[String!]\" has no subfields."
+   ],
+   "query": "query{commandMenuItems{hotKeys{__typename}}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "TYPENAME_BESIDE_FRAGMENT": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{...CommandMenuItemFields __typename}} fragment CommandMenuItemFields on CommandMenuItem { id }",
+   "shape": {
+    "commandMenuItems": "list[1] of __typename,id"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "TYPEONLY": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{__typename}}",
+   "shape": {
+    "commandMenuItems": "list[1] of __typename"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "UNION_BOGUS_INLINE": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Unknown type \"NopePayload\".",
+   "messages": [
+    "Unknown type \"NopePayload\"."
+   ],
+   "query": "query{commandMenuItems{payload{... on NopePayload{x} __typename}}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "UNION_INLINE": {
+   "code": null,
+   "dataIsNull": false,
+   "dataKeys": [
+    "commandMenuItems"
+   ],
+   "extensionKeys": null,
+   "http": 200,
+   "kind": "DATA",
+   "message": null,
+   "messages": null,
+   "query": "query{commandMenuItems{payload{... on PathCommandMenuItemPayload{path __typename} __typename}}}",
+   "shape": {
+    "commandMenuItems": "list[1] of payload"
+   },
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "UNKNOWN_ARG": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "dataIsNull": true,
+   "dataKeys": null,
+   "extensionKeys": "code",
+   "http": 200,
+   "kind": "ERR",
+   "message": "Unknown argument \"bogus\" on field \"Query.commandMenuItems\".",
+   "messages": [
+    "Unknown argument \"bogus\" on field \"Query.commandMenuItems\"."
+   ],
+   "query": "query{commandMenuItems(bogus: 1){id}}",
+   "shape": null,
+   "subCode": null,
+   "userFriendlyMessage": null
+  }
+ }
+}

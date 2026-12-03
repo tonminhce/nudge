@@ -1,0 +1,45 @@
+=== /Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0/packages/twenty-server/src/engine/core-modules/auth/auth.resolver.ts
+PUBLIC_COUNT 19
+  checkUserExists                               :230  decorators=PublicEndpointGuard,CaptchaGuard
+  getAuthorizationUrlForSSO                     :241  decorators=PublicEndpointGuard
+  checkWorkspaceInviteHashIsValid               :253  decorators=PublicEndpointGuard
+  findWorkspaceFromInviteHash                   :263  decorators=PublicEndpointGuard
+  getLoginTokenFromCredentials                  :286  decorators=PublicEndpointGuard,CaptchaGuard
+  signIn                                        :323  decorators=PublicEndpointGuard,CaptchaGuard
+  verifyEmailAndGetLoginToken                   :371  decorators=PublicEndpointGuard
+  verifyEmailAndGetWorkspaceAgnosticToken       :418  decorators=PublicEndpointGuard
+  getAuthTokensFromOTP                          :482  decorators=PublicEndpointGuard,CaptchaGuard
+  getAuthTokensFromTwoFactorAuthenticationRecoveryCode :529  decorators=PublicEndpointGuard,CaptchaGuard
+  signUp                                        :585  decorators=PublicEndpointGuard,CaptchaGuard
+  signUpInWorkspace                             :650  decorators=PublicEndpointGuard,CaptchaGuard
+  getAuthTokensFromLoginToken                   :895  decorators=PublicEndpointGuard
+  getAuthTokensFromSSOExchangeToken             :965  decorators=PublicEndpointGuard
+  renewToken                                    :1201  decorators=PublicEndpointGuard
+  signOut                                       :1221  decorators=PublicEndpointGuard
+  emailPasswordResetLink                        :1309  decorators=PublicEndpointGuard,CaptchaGuard
+  updatePasswordViaResetToken                   :1338  decorators=PublicEndpointGuard
+  validatePasswordResetToken                    :1355  decorators=PublicEndpointGuard
+NON_PUBLIC_METHODS_WITH_OTHER_GUARDS
+=== /Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src/engine/core-modules/auth/auth.resolver.ts
+PUBLIC_COUNT 19
+  checkUserExists                               :203  decorators=PublicEndpointGuard,CaptchaGuard
+  getAuthorizationUrlForSSO                     :214  decorators=PublicEndpointGuard
+  checkWorkspaceInviteHashIsValid               :226  decorators=PublicEndpointGuard
+  findWorkspaceFromInviteHash                   :236  decorators=PublicEndpointGuard
+  getLoginTokenFromCredentials                  :246  decorators=PublicEndpointGuard,CaptchaGuard
+  signIn                                        :283  decorators=PublicEndpointGuard,CaptchaGuard
+  verifyEmailAndGetLoginToken                   :331  decorators=PublicEndpointGuard
+  verifyEmailAndGetWorkspaceAgnosticToken       :378  decorators=PublicEndpointGuard
+  getAuthTokensFromOTP                          :442  decorators=PublicEndpointGuard,CaptchaGuard
+  getAuthTokensFromTwoFactorAuthenticationRecoveryCode :489  decorators=PublicEndpointGuard,CaptchaGuard
+  signUp                                        :545  decorators=PublicEndpointGuard,CaptchaGuard
+  signUpInWorkspace                             :610  decorators=PublicEndpointGuard,CaptchaGuard
+  getAuthTokensFromLoginToken                   :855  decorators=PublicEndpointGuard
+  getAuthTokensFromSSOExchangeToken             :923  decorators=PublicEndpointGuard
+  renewToken                                    :1136  decorators=PublicEndpointGuard
+  signOut                                       :1156  decorators=PublicEndpointGuard
+  emailPasswordResetLink                        :1244  decorators=PublicEndpointGuard,CaptchaGuard
+  updatePasswordViaResetToken                   :1273  decorators=PublicEndpointGuard
+  validatePasswordResetToken                    :1290  decorators=PublicEndpointGuard
+NON_PUBLIC_METHODS_WITH_OTHER_GUARDS
+PARSE_DONE
