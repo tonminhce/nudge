@@ -250,7 +250,15 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "currentWorkspace" if ctx.is_query => super::workspace::current_workspace_dto(ctx).await,
         "addQueryToEventStream" if !ctx.is_query => add_query_to_event_stream(ctx).await,
         "removeQueryFromEventStream" if !ctx.is_query => remove_query_from_event_stream(ctx).await,
-        "chatThread" if ctx.is_query => crate::ai::dispatch(ctx).await,
+        "chatThread"
+        | "createChatThread"
+        | "openDirectMessage"
+        | "sendChatMessage"
+        | "retryChatMessage"
+        | "stopAgentChatStream"
+        | "runAgent"
+        | "generate"
+        | "stopGenerate" => crate::ai::dispatch(ctx).await,
         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{operation_name}\" on type."
@@ -6127,5 +6135,123 @@ mod tests {
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+}
+
+#[cfg(test)]
+mod ai_root_routing_tests {
+    use serde_json::json;
+    use serde_json::Value;
+    use uuid::Uuid;
+
+    use crate::metadata::api::test_support::fixture;
+    use crate::metadata::api::test_support::run;
+
+    fn probe(operation: &str, root: &str, args: &str, fields: &str) -> (String, Value) {
+        let head = if fields.is_empty() {
+            format!("{root}({args})")
+        } else {
+            format!("{root}({args}) {{ {fields} }}")
+        };
+        (
+            format!("{operation}($id: UUID!, $memberId: UUID!) {{ {head} }}"),
+            json!({ "id": Uuid::new_v4().to_string(), "memberId": Uuid::new_v4().to_string() }),
+        )
+    }
+
+    #[tokio::test]
+    async fn implemented_ai_roots_reach_the_ai_resolvers_instead_of_the_stub_responder() {
+        let Some(fx) = fixture().await else {
+            return;
+        };
+
+        let probes: [(&str, &str, &str, &str, Value); 9] = [
+            (
+                "query",
+                "chatThread",
+                "id: $id",
+                "__typename",
+                json!({ "__typename": "AgentChatThread" }),
+            ),
+            (
+                "mutation",
+                "createChatThread",
+                "channelId: $id",
+                "__typename",
+                json!({ "__typename": "AgentChatThread" }),
+            ),
+            (
+                "mutation",
+                "openDirectMessage",
+                "workspaceMemberId: $memberId",
+                "",
+                json!(""),
+            ),
+            (
+                "mutation",
+                "sendChatMessage",
+                "threadId: $id, messageId: $memberId, text: \"ping\"",
+                "__typename",
+                json!({ "__typename": "SendChatMessageResult" }),
+            ),
+            (
+                "mutation",
+                "retryChatMessage",
+                "threadId: $id",
+                "__typename",
+                json!({ "__typename": "SendChatMessageResult" }),
+            ),
+            (
+                "mutation",
+                "stopAgentChatStream",
+                "threadId: $id",
+                "",
+                json!(false),
+            ),
+            (
+                "mutation",
+                "runAgent",
+                "input: { agentUniversalIdentifier: \"00000000-0000-4000-8000-000000000000\", messages: [{ role: user, content: \"x\" }] }",
+                "__typename",
+                json!({ "__typename": "RunAgentResult" }),
+            ),
+            (
+                "mutation",
+                "generate",
+                "input: { input: [{ role: user, content: \"x\" }] }",
+                "__typename",
+                json!({ "__typename": "GenerateResult" }),
+            ),
+            (
+                "mutation",
+                "stopGenerate",
+                "input: { runId: $id }",
+                "",
+                json!(false),
+            ),
+        ];
+
+        let mut failures: Vec<String> = Vec::new();
+        let mut observed: Vec<String> = Vec::new();
+        for (operation, root, args, fields, stub) in &probes {
+            let (query, variables) = probe(operation, root, args, fields);
+            let (data, codes) = run(&fx, &query, variables).await;
+            observed.push(format!("{root}: codes={codes:?} data={data}"));
+            if codes.iter().any(|code| code == "GRAPHQL_VALIDATION_FAILED") {
+                failures.push(format!(
+                    "{root} was rejected before execution, so the probe proves nothing: {codes:?}"
+                ));
+            }
+            if codes.is_empty() && data.get(*root) == Some(stub) {
+                failures.push(format!(
+                    "{root} answered the stub body {stub} instead of the ai/** resolver"
+                ));
+            }
+        }
+
+        assert!(
+            failures.is_empty(),
+            "AI roots must dispatch to the ai/** resolvers, not the metadata stub responder: {failures:?}\nobserved: {observed:#?}"
+        );
     }
 }

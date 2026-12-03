@@ -1,0 +1,103 @@
+{
+ "creds": "/tmp/mc196-post-token.json",
+ "mode": "quoted",
+ "origin": "http://127.0.0.1:3110",
+ "planes": {
+  "/metadata": {
+   "countsAfter": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "countsBefore": {
+    "errors": [
+     {
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      },
+      "message": "Operation \"query\" has more than one root field."
+     }
+    ]
+   },
+   "roots": {
+    "generate": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { generate(input: { input: [{ role: \"user\", content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "GenerateResult"
+     }
+    },
+    "runAgent": {
+     "dataNode": null,
+     "errors": [
+      {
+       "code": "GRAPHQL_VALIDATION_FAILED",
+       "keys": [
+        "code"
+       ],
+       "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\".",
+       "subCode": null
+      }
+     ],
+     "http": 200,
+     "keys": [
+      "errors"
+     ],
+     "publishedOnPlane": true,
+     "query": "mutation { runAgent(input: { agentUniversalIdentifier: \"6b4043a4-6d7b-451c-85b5-bde920f54ce4\", messages: [{ role: \"user\", content: \"x\" }] }) { __typename } }",
+     "raw": {
+      "errors": [
+       {
+        "extensions": {
+         "code": "GRAPHQL_VALIDATION_FAILED"
+        },
+        "message": "Enum \"RunAgentMessageRole\" cannot represent non-enum value: \"user\"."
+       }
+      ]
+     },
+     "stubAnswer": false,
+     "stubDefault": {
+      "__typename": "RunAgentResult"
+     }
+    }
+   },
+   "wroteRows": false
+  }
+ },
+ "roots": [
+  "runAgent",
+  "generate"
+ ],
+ "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206"
+}

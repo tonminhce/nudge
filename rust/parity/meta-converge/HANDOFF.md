@@ -212,3 +212,39 @@ writable reference for the two-sided DDL verdict, and #168 needs a ruling on the
 plus a behaviour-based REST capture. Recommend routing this handoff into `feature/core-workflows` (or
 formally transferring `metadata/api/handlers.rs`, `metadata/api/service.rs`, and the REST-contract
 decision to `feature/meta-converge` if this lane is intended to be the owner).
+
+## 4. #196 — the AI root routing landed HERE, in a file this handoff said was owned elsewhere
+
+The task addition for #196 was accepted on the basis that the stub responder region is this lane's, and it
+did require an edit to `metadata/api/handlers.rs`, i.e. the file the paragraph above names as belonging to
+`feature/core-workflows` (`91b13310`). So the ownership question in the bottom line is no longer
+hypothetical: this lane has one commit in that file.
+
+What the change is (full diff in `AI-ROOTS-196.md` §2/§3 and in the commit): the nine AI root names moved
+ahead of the stub catch-all in `dispatch`, so they reach `crate::ai::dispatch` instead of
+`stub_root_value`. `STUB_ROOTS` keeps its nine entries because `metadata/api.rs:608` and
+`operation_kind.rs:161`/`:189` read that table to declare the roots — deleting them would undeclare the
+schema, which is the opposite of the goal.
+
+If `feature/core-workflows` re-touches the same match arm, merge notes:
+- the AI arm must stay ahead of `name if super::service::stub_root(name).is_some() => stub_root(ctx).await`;
+- dropping the local `if ctx.is_query` guard on `chatThread` is safe: a kind mismatch is rejected before
+  `dispatch` reaches any handler, from the `STUB_ROOTS` kind declaration. Measured identical on the pre-fix
+  binary, this lane's binary and the reference — `mutation { chatThread(id: $id) { __typename } }` gives
+  `Cannot query field "chatThread" on type "Mutation".` and `query { stopAgentChatStream(threadId: …) }`
+  gives `Cannot query field "stopAgentChatStream" on type "Query".`;
+- the null-collapse block after the match still applies `project()` to real non-null AI payloads;
+- the pin is `metadata::api::handlers::ai_root_routing_tests`, which fails if a root returns the stub body
+  *or* if its document is rejected before execution (the vacuity guard).
+
+Two measured follow-ups this lane did NOT take, both outside its region:
+
+1. `metadata/api/selection.rs:12074-12082` — a quoted string at an enum position loses the reference's
+   suggestion clause. Reference: `Enum "RunAgentMessageRole" cannot represent non-enum value: "user". Did
+   mean the enum value "user"?` Port: same sentence without the clause. The builder already exists at
+   `selection.rs:11788` and is used by the sibling branch at `:12084`. Existing pins that assert the
+   current wording: `:14851`, `:14863`, `:14869` — they need re-measurement against the reference, not a
+   blind update. Captures: `reference-quoted-enum.json`, `post-fix-port-quoted-enum.json`.
+2. `/metadata` multi-error ordering: `query { chatThread { __nuke } }` produces the reference's two
+   messages in the opposite sequence (the port validates arguments before selections). Same set, different
+   order, predates #196. Captures: `reference-declared.json`, `post-fix-port-declared.json`.
