@@ -1657,6 +1657,16 @@ def render_ledger(artifact, ledger):
     n_route_missing = sum(1 for r in rows_all if r["kind"] == "route-missing")
     n_ref_reached = len(rest.get("referenceReachedExtra") or [])
     n_dispatch = len(rest.get("dispatchCoveredMissing") or [])
+    n_dispatch_gap = len(rest.get("dispatchGapMissing") or [])
+    dispatch_control_entry = rest.get("dispatchControl") or {}
+    dispatch_control_note = (
+        "control `%s` agrees (%s)" % (dispatch_control_entry.get("path"),
+                                      (dispatch_control_entry.get("detail") or {}).get("refShape"))
+        if dispatch_control_entry.get("clears") else
+        "control `%s` DIVERGED (%s) so no path was allowed to clear" % (
+            dispatch_control_entry.get("path"), dispatch_control_entry.get("axis")))
+    dispatch_gap_paths = ", ".join("`%s` (%s)" % (e["path"], e["gapAxis"])
+                                   for e in (rest.get("dispatchGapMissing") or [])[:4])
     deprecation_blocks = OrderedDict(
         (plane, (cov.get(plane) or {}).get("deprecation"))
         for plane in ("metadata", "core") if (cov.get(plane) or {}).get("deprecation"))
@@ -1946,10 +1956,19 @@ def render_ledger(artifact, ledger):
         "- **route-missing resolved by the port's own behaviour** (%d rows): the reference declares these "
         "paths and the port serves them, but a literal `.route(\"...\")` scan missed them because they are "
         "built at run time — %d via the `/rest/metadata` dispatcher (`%s`, format!-registered over "
-        "entities::SPECS) and the rest by a live handler answering the probe. They are counted here instead "
-        "of being reported as gaps."
+        "entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its "
+        "answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) "
+        "and on the top-level envelope keys visible in the probed head, and only while the neutral sibling "
+        "control agrees: %s. Presence of a port answer alone proves nothing, because the `/rest/{*path}` "
+        "record dispatcher answers any path."
         % (n_dispatch, len(rest.get("restMetadataRoutes") or []),
-           rest.get("restMetadataAnchor") or "not resolved"),
+           rest.get("restMetadataAnchor") or "not resolved", dispatch_control_note),
+        "- **dispatch answers that did not clear** (%d rows): %s. These paths are back in the `route-missing` "
+        "count: the port's handler ran, but its status or envelope is not the reference's, which is the "
+        "signature of the record dispatcher swallowing a path the reference declares as its own route "
+        "(#251 for the last-segment identifier rule). %s"
+        % (n_dispatch_gap, dispatch_gap_paths or "none on this run",
+           "A diverging control also lands here, since the fixture cannot prove agreement either way."),
         "- **union fidelity classes** (%d rows): %s. The leg reads `UNION_REGISTRY` before "
         "`TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's "
         "`TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone "
@@ -3103,6 +3122,117 @@ def coverage_log_lines(plane, block):
     return lines
 
 
+DISPATCH_SELFTEST_AI_PORT_BODY = ('{"statusCode":400,"error":"BadRequestException","messages":'
+                                  '["\'generate-text\' is not a valid UUID"]}')
+# The two /rest/companies heads the batch-W artifact recorded (reference 1,917 bytes, port 1,864), cut
+# where the probes cut them. The control leg clears or nothing clears, so its real fixture is pinned here.
+DISPATCH_SELFTEST_CONTROL_REF = ('{"data":{"companies":[{"id":"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7",'
+                                 '"updatedBy":{"source":"')
+DISPATCH_SELFTEST_CONTROL_PORT = ('{"data":{"companies":[{"createdAt":"2026-11-28T16:44:12.635Z",'
+                                  '"searchVector":"\'initech\':1"')
+DISPATCH_SELFTEST_FIXTURES = (
+    ("the measured #287 swallow", 200, '{"data":[{"id":"1","name":"n"}]}', 400,
+     DISPATCH_SELFTEST_AI_PORT_BODY, "status class"),
+    ("same error status, different envelope keys", 400,
+     '{"statusCode":400,"error":"BadRequestException","message":"bad"}', 400,
+     DISPATCH_SELFTEST_AI_PORT_BODY, "envelope"),
+    ("error status codes differ", 404, '{"statusCode":404,"error":"NotFoundException"}', 400,
+     DISPATCH_SELFTEST_AI_PORT_BODY, "status code"),
+    ("html where the port answers json", 200, "<!doctype html><html><body>spa</body></html>", 200,
+     '{"data":[]}', "answer kind"),
+    ("both succeed on different top-level keys", 200, '{"data":{"company":{}},"meta":{"total":1}}',
+     200, '{"data":{"company":{}}}', "envelope"),
+    ("a 200 pair where the closed side carries a key the other head never reaches", 200,
+     '{"data":{"company":{"id":"1"}},"meta":{"total":1}}', 200, '{"data":{"company":{"id":"1"}},"me',
+     "envelope"),
+    ("a 400 head truncated before its root closed", 400, '{"statusCode":400,"error":"BadReq', 400,
+     '{"statusCode":400,"error":"BadRequestException"}', "error head truncated"),
+)
+DISPATCH_SELFTEST_CLEARS = (
+    ("a success pair one step apart in code", 201, '{"data":{"company":{"id":"1"}}}', 200,
+     '{"data":{"company":{"id":"1"}}}'),
+    ("a 200 pair whose row payloads differ", 200, '{"data":[{"id":"1"},{"id":"2"}]}', 200,
+     '{"data":[{"id":"9"}]}'),
+    ("nested payload keys differ", 200, '{"data":[{"workflowCount":1}]}', 200,
+     '{"data":[{"nudgeWorkflowCount":1}]}'),
+    ("two same-shaped 400 refusals differing in wording", 400,
+     '{"statusCode":400,"error":"BadRequestException","messages":["x"]}', 400,
+     '{"statusCode":400,"error":"BadRequestException","messages":["y"]}'),
+    ("the published control pair, both heads truncated at the probe limit", 200,
+     DISPATCH_SELFTEST_CONTROL_REF, 200, DISPATCH_SELFTEST_CONTROL_PORT),
+)
+
+
+def dispatch_clear_selftest():
+    """Fixture-only proof of the #287 clearing rule, so the fix is measurable without a running pair.
+
+    Each case names the axis the leg must report; the nested-payload case is the boundary, because this
+    leg compares envelope shape rather than row data and a 200-vs-200 payload difference is a data
+    claim made elsewhere."""
+    failures = []
+    for name, ref_status, ref_body, port_status, port_body, expect in DISPATCH_SELFTEST_FIXTURES:
+        clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body, port_status, port_body)
+        if clears:
+            failures.append("%s cleared, so an unmatched pair is back to being silent" % name)
+        if expect not in (axis or ""):
+            failures.append("%s reported %r instead of naming %r" % (name, axis, expect))
+    for name, ref_status, ref_body, port_status, port_body in DISPATCH_SELFTEST_CLEARS:
+        clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body, port_status, port_body)
+        if not clears or axis:
+            failures.append("%s failed to clear (%r), which would re-file every path the metadata "
+                            "dispatcher serves as a gap" % (name, axis))
+        if not (detail["refPartial"] or detail["portPartial"]) and "truncated" in name:
+            failures.append("%s lost its partiality marker, so the ledger cannot show the comparison "
+                            "was made over a probed head" % name)
+    brace_clears, brace_axis, brace_detail = dispatch_clear_verdict(
+        200, '{"data":"a { b } c","note":1}', 200, '{"data":"x","note":2}')
+    if not brace_clears or brace_axis or brace_detail["refShape"] != "json[data,note]":
+        failures.append("a brace inside a string value moved the counted top-level keys (%s / %r)"
+                        % (brace_detail["refShape"], brace_axis))
+    transport_clears, transport_axis, _ = dispatch_clear_verdict(0, "", 400, DISPATCH_SELFTEST_AI_PORT_BODY)
+    if transport_clears or "transport" not in (transport_axis or ""):
+        failures.append("a transport failure on the reference side was treated as agreement (%r)"
+                        % transport_axis)
+    for clears, control, expect in ((True, True, "covered"), (True, False, "gap"),
+                                    (False, True, "gap"), (False, False, "gap")):
+        if dispatch_clear_outcome(clears, control) != expect:
+            failures.append("the clear/gate truth table released clears=%s control=%s as %s instead of %s"
+                            % (clears, control, dispatch_clear_outcome(clears, control), expect))
+    source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "api-surface-diff.py"), encoding="utf-8").read()
+    ledger_body = source.split("def render_ledger")[1].split("\ndef ", 1)[0]
+    for key in ("dispatchCoveredMissing", "dispatchGapMissing", "dispatchControl"):
+        if source.count('summary["%s"]' % key) != 1:
+            failures.append("the writer files %s %d time(s) instead of once"
+                            % (key, source.count('summary["%s"]' % key)))
+        if ledger_body.count('"%s"' % key) < 1:
+            failures.append("%s is written but the ledger never reads it back, so a change to the "
+                            "bucket is invisible in the markdown" % key)
+    if "did not clear" not in ledger_body:
+        failures.append("the gap bucket has no ledger bullet, so a path this rule re-opened would be "
+                        "missing from the markdown while still sitting in the artifact")
+    if ledger_body.count("dispatch_control_note") < 2:
+        failures.append("the control leg's outcome is never stated, so a run whose fixture cannot prove "
+                        "agreement would read as a clean clear")
+    build_index()
+    anchor = str(ANCHORS.get("routes") or "")
+    if "rest" not in anchor and "routes" not in anchor:
+        failures.append("routes anchor cites %s, not the REST dispatcher" % anchor)
+    if "batch" in DISPATCH_CLEAR_CONTROL or DISPATCH_CLEAR_CONTROL.count("/") != 2:
+        failures.append("the dispatch control %r is not a plain object route" % DISPATCH_CLEAR_CONTROL)
+    if failures:
+        for failure in failures:
+            log("FAIL dispatch-clear-selftest: %s" % failure)
+        raise SystemExit(1)
+    log("dispatch-clear-selftest: %d unmatched pairs stay rows (the measured #287 swallow, a "
+        "same-status envelope delta, an error-code delta, an html-vs-json pair, a top-level key delta "
+        "and a truncated error head), %d pairs clear (a 200 payload difference, a nested payload "
+        "difference, two same-shaped 400 refusals and the published /rest/companies control heads), the "
+        "truth table releases nothing without the control, and the anchor resolves to %s"
+        % (len(DISPATCH_SELFTEST_FIXTURES), len(DISPATCH_SELFTEST_CLEARS), anchor))
+    return 0
+
+
 def main():
     if "--ledger-only" in sys.argv:
         return ledger_only()
@@ -3118,6 +3248,8 @@ def main():
         return fidelity_selftest()
     if "--batch-route-selftest" in sys.argv:
         return batch_route_selftest()
+    if "--dispatch-clear-selftest" in sys.argv:
+        return dispatch_clear_selftest()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -4527,6 +4659,121 @@ def rest_metadata_routes():
     return routes, anchor
 
 
+DISPATCH_CLEAR_CONTROL = "/rest/companies"
+
+
+def envelope_shape(head):
+    """The top-level JSON keys visible in a body head, plus whether the root object closed inside it.
+
+    The clearing rule compares what an answer IS rather than what it says: a success envelope and a REST
+    error envelope have different key sets even under one status, and the record dispatcher's
+    `'<segment>' is not a valid UUID` refusal keeps the error shape the metadata plane also uses. The
+    probes read 200/240 bytes and a seeded list response runs to ~1.9 KB on both sides, so a truncated
+    head is normal for a 2xx pair: the leading keys are still real evidence, and the scan reports
+    partiality instead of inventing a key set or discarding the comparison."""
+    text = (head or "").strip()
+    if not text:
+        return "empty", [], False
+    if not text.startswith("{"):
+        kind = "html" if text[:60].lower().startswith(("<!doctype", "<html")) else "text"
+        return kind, [], False
+    stack = []
+    keys = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch in "{[":
+            stack.append(ch)
+            i += 1
+            continue
+        if ch in "}]":
+            if not stack:
+                break
+            stack.pop()
+            if not stack:
+                return "json", sorted(set(keys)), True
+            i += 1
+            continue
+        if ch == '"':
+            end = i + 1
+            while end < len(text) and text[end] != '"':
+                end += 2 if text[end] == "\\" else 1
+            if end >= len(text):
+                break
+            top_level_key = stack == ["{"] and text[end + 1:].lstrip().startswith(":")
+            if top_level_key:
+                keys.append(text[i + 1:end])
+            i = end + 1
+            continue
+        i += 1
+    return "json", sorted(set(keys)), False
+
+
+def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body):
+    """#287: a reference-declared path only clears when the port's answer matches the reference's on
+    status AND envelope shape.
+
+    Before this rule the bucket asked the port alone whether a handler answered, so the `/rest/{*path}`
+    record dispatcher clearing `/rest/ai/generate-text` with `400 BadRequestException
+    ["'generate-text' is not a valid UUID"]` read as parity: it proved a handler ran, not that the port
+    implements the route. Two 2xx codes may differ because the row payload is a data comparison this leg
+    does not make, an error pair must agree exactly, and a head that ends before the root object closes
+    only proves its leading keys. A truncated 2xx head is the normal case (a seeded list runs to ~1.9 KB
+    against a 200/240-byte window) so it clears on its visible keys with the partiality recorded; a
+    truncated error head does not clear, because small bodies are expected to close and a key past the
+    window changes what the refusal is."""
+    ref_kind, ref_keys, ref_closed = envelope_shape(ref_body)
+    port_kind, port_keys, port_closed = envelope_shape(port_body)
+    detail = {
+        "refHttp": ref_status,
+        "portHttp": port_status,
+        "refShape": "%s[%s]" % (ref_kind, ",".join(ref_keys)),
+        "portShape": "%s[%s]" % (port_kind, ",".join(port_keys)),
+        "refPartial": not ref_closed,
+        "portPartial": not port_closed,
+    }
+    if ref_status == 0 or port_status == 0:
+        return False, "transport ref=%s port=%s" % (ref_status, port_status), detail
+    if (ref_status >= 400) != (port_status >= 400):
+        return False, "status class ref=%s port=%s" % (ref_status, port_status), detail
+    if ref_status >= 400 and ref_status != port_status:
+        return False, "status code ref=%s port=%s" % (ref_status, port_status), detail
+    if ref_kind != port_kind:
+        return False, "answer kind ref=%s port=%s" % (detail["refShape"], detail["portShape"]), detail
+    if ref_kind == "json" and (not ref_keys or not port_keys):
+        return False, "no top-level key visible ref=%s port=%s" % (
+            detail["refShape"], detail["portShape"]), detail
+    if ref_keys != port_keys:
+        return False, "envelope ref=%s port=%s" % (detail["refShape"], detail["portShape"]), detail
+    if ref_status >= 400 and (not ref_closed or not port_closed):
+        return False, "error head truncated before the root closed ref=%s port=%s" % (
+            detail["refShape"], detail["portShape"]), detail
+    return True, None, detail
+
+
+def dispatch_clear_control(ref_origin, ref_host, ref_headers, port_headers):
+    """The neutral sibling that keeps this leg's verdict honest: a plain record-list route both sides
+    declare statically, so nothing about the comparison depends on the #251 dispatcher rule. When this
+    pair disagrees the seeded workspace is not being served the same way on both sides, and no path may
+    be cleared from the bucket on that evidence."""
+    ref_status, ref_body = get(ref_origin + DISPATCH_CLEAR_CONTROL, ref_host, ref_headers)
+    port_status, port_body = http_probe("GET", PORT_ORIGIN + DISPATCH_CLEAR_CONTROL, None, port_headers)
+    clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body, port_status, port_body)
+    detail["path"] = DISPATCH_CLEAR_CONTROL
+    return {"path": DISPATCH_CLEAR_CONTROL, "clears": clears, "axis": axis, "detail": detail}
+
+
+def dispatch_clear_outcome(clears, control_clears):
+    """The truth table the REST leg applies to every reference path the port answers.
+
+    A path is only released from the `route-missing` count when its own answer matches AND the neutral
+    sibling control matched, so a fixture that cannot show agreement can only ever add rows, never
+    remove them."""
+    if clears and control_clears:
+        return "covered"
+    return "gap"
+
+
 def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=None):
     build_index()
     ref_origin, ref_host = loopback(ref_creds["origin"])
@@ -4543,6 +4790,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     ref_routes = collect_reference_routes()
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
     dispatch_covered = []
+    dispatch_gaps = []
     reference_reached = []
     inconclusive = []
     catch_all_covered = []
@@ -4554,6 +4802,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     ref_only = []
     paired_templated = []
     meta_routes, meta_anchor = rest_metadata_routes()
+    dispatch_control = dispatch_clear_control(ref_origin, ref_host, ref_headers, port_headers)
     for miss in ROUTE_SCAN_MISSES:
         if meta_anchor and miss["file"] == meta_anchor.rsplit(":", 1)[0]:
             miss["resolvedBy"] = "%d templated paths parsed from entities::SPECS at %s" % (
@@ -4611,16 +4860,26 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
         ref_only.append(path)
         probe_path = path.replace("{}", NULL_ID) if "{}" in path else path
         port_status, port_body = http_probe("GET", PORT_ORIGIN + probe_path, None, port_headers)
-        ref_status, _ = get(ref_origin + probe_path, ref_host, ref_headers)
+        ref_status, ref_body = get(ref_origin + probe_path, ref_host, ref_headers)
         probed += 1
         served, why = port_specific_handler(port_status, port_body)
         static_dispatch = path in meta_routes
+        gap_axis = None
         if served or static_dispatch:
-            dispatch_covered.append({"path": path, "declared": entry.get("declared", path),
-                                     "portHttp": port_status, "handler": why,
-                                     "staticDispatcher": static_dispatch,
-                                     "evidence": (port_body or "")[:120]})
-            continue
+            clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body,
+                                                         port_status, port_body)
+            record = {"path": path, "declared": entry.get("declared", path),
+                      "portHttp": port_status, "handler": why,
+                      "staticDispatcher": static_dispatch,
+                      "evidence": (port_body or "")[:120],
+                      "comparison": detail,
+                      "controlUsable": dispatch_control["clears"]}
+            if dispatch_clear_outcome(clears, dispatch_control["clears"]) == "covered":
+                dispatch_covered.append(record)
+                continue
+            gap_axis = axis if not clears else "control diverged"
+            record["gapAxis"] = gap_axis
+            dispatch_gaps.append(record)
         if port_status == 0:
             inconclusive.append({"path": path, "side": "port", "http": port_status})
         mount = under_catch_all(path, catch_mounts)
@@ -4628,11 +4887,14 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
             catch_all_covered.append({"path": path, "mount": mount, "portHttp": port_status,
                                       "probed": True})
         missing_rows += 1
+        port_side = "port answers http %s via %s: %s" % (
+            port_status, why, (port_body or "").replace("\n", " ")[:90])
+        if gap_axis:
+            port_side += " | the answer does not match the reference on status or envelope (#287): %s" % gap_axis
         add("rest", "missing-route:%s" % path,
             "reference declares %s (%s, http %s on the reference)"
             % (path, entry.get("file", "upstream controller"), ref_status),
-            "port answers http %s via %s: %s"
-            % (port_status, why, (port_body or "").replace("\n", " ")[:90]),
+            port_side,
             ANCHORS["routes"], "route-missing",
             known=rest_group_note(path))
     summary = rest_summary(port_routes, ref_routes, probed, reference_reached,
@@ -4646,6 +4908,8 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     summary["restMetadataRoutes"] = sorted(meta_routes)
     summary["restMetadataAnchor"] = meta_anchor
     summary["dispatchCoveredMissing"] = sorted(dispatch_covered, key=lambda e: e["path"])
+    summary["dispatchGapMissing"] = sorted(dispatch_gaps, key=lambda e: e["path"])
+    summary["dispatchControl"] = dispatch_control
     summary["referenceReachedExtra"] = sorted(reference_reached, key=lambda e: e["path"])
     summary["inconclusive"] = sorted(inconclusive, key=lambda e: e["path"])
     summary["referenceAuth"] = "none" if not ref_headers else "token"
