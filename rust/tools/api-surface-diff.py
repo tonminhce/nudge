@@ -87,6 +87,30 @@ def post(url, token, host, query, variables=None):
         return 0, {"_transport": str(exc)[:200]}
 
 
+def post_ct(url, token, host, query, variables=None):
+    headers = {"Content-Type": "application/json"}
+    if host:
+        headers["Host"] = host
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    body = {"query": query}
+    if variables is not None:
+        body["variables"] = variables
+    req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=180) as resp:
+            return resp.status, json.loads(resp.read()), resp.headers.get("Content-Type")
+    except urllib.error.HTTPError as err:
+        raw = err.read().decode("utf-8", "replace")
+        ctype = err.headers.get("Content-Type") if err.headers else None
+        try:
+            return err.code, json.loads(raw), ctype
+        except ValueError:
+            return err.code, {"_raw": raw[:300]}, ctype
+    except Exception as exc:
+        return 0, {"_transport": str(exc)[:200]}, None
+
+
 def get(url, host, headers=None):
     all_headers = dict(headers or {})
     if host:
@@ -909,6 +933,12 @@ def build_index():
         "error_codes": "%s:%s" % (
             rel(os.path.join(API_DIR, "errors.rs")),
             text_line(os.path.join(API_DIR, "errors.rs"), "GRAPHQL_VALIDATION_FAILED")),
+        "error_locations": "%s:%s" % (
+            rel(os.path.join(API_DIR, "errors.rs")),
+            text_line(os.path.join(API_DIR, "errors.rs"), 'insert("locations"')),
+        "content_type": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "metadata/api.rs")),
+            text_line(os.path.join(SERVER_SRC, "metadata/api.rs"), "fn graphql_json_response")),
         "status_gate": "%s:%s" % (
             rel(SELECTION_RS), text_line(SELECTION_RS, "fn response_status")),
         "routes": "%s:%s" % (
@@ -953,6 +983,13 @@ def build_index():
             text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
                       '@deprecated(reason:')),
     })
+    unresolved = [name for name in (
+        "registry", "unknown_root", "validator", "status_gate", "error_envelope",
+        "error_codes", "error_locations", "content_type", "core_sdl")
+        if str(ANCHORS.get(name, "")).endswith(":0")]
+    if unresolved:
+        raise SystemExit(
+            "differ anchors unresolved, refusing to cite a missing line: %s" % ", ".join(unresolved))
 
 
 def error_code_lines():
@@ -1094,7 +1131,9 @@ def line_for(entry=None, token=None, kind=None, surface=None):
                 "extensionKeys": ANCHORS["error_envelope"], "subCode": ANCHORS["error_envelope"],
                 "hasData": ANCHORS["error_envelope"], "message": ANCHORS["error_envelope"],
                 "userFriendlyMessage": ANCHORS["error_envelope"],
-                "httpExtension": ANCHORS["error_envelope"]}.get(field, ANCHORS["error_envelope"])
+                "httpExtension": ANCHORS["error_envelope"],
+                "hasLocations": ANCHORS["error_locations"],
+                "contentType": ANCHORS["content_type"]}.get(field, ANCHORS["error_envelope"])
     if kind in ("op-missing",) and surface and surface.startswith("metadata"):
         return ANCHORS["unknown_root"]
     if kind in ("op-missing", "op-extra", "arg-missing", "arg-extra", "arg-type",
@@ -2639,6 +2678,49 @@ def fidelity_selftest():
     if dispatcher is None or (dispatcher.get("argForms") or {}).get("literal") == dispatcher["sites"]:
         failures.append("no scan miss is attributed to the dispatcher module, so `unparsedRouteCalls` "
                         "cannot show that the SPECS parse accounts for its routes")
+    for akey in ("error_locations", "content_type"):
+        a = ANCHORS.get(akey, "")
+        if a.endswith(":0"):
+            failures.append("anchor %s resolves to %r, so a row for the new measured error field would "
+                            "cite a missing line" % (akey, a))
+        elif a == ANCHORS["error_envelope"]:
+            failures.append("anchor %s collapses onto the generic envelope writer, so the field has no "
+                            "distinct citation: %r" % (akey, a))
+    if ANCHORS["content_type"] == ANCHORS["error_locations"]:
+        failures.append("content_type and error_locations anchors resolved to the same line")
+    if "metadata/api.rs" not in ANCHORS["content_type"]:
+        failures.append("content_type anchor is not the metadata response writer: %r"
+                        % ANCHORS["content_type"])
+    if line_for(None, None, "error-contentType", "metadata") != ANCHORS["content_type"]:
+        failures.append("error-contentType does not resolve to the content_type anchor, so the row falls "
+                        "back to the generic envelope invisibly")
+    if line_for(None, None, "error-hasLocations", "metadata") != ANCHORS["error_locations"]:
+        failures.append("error-hasLocations does not resolve to the error_locations anchor, so the row "
+                        "falls back to the generic envelope invisibly")
+    env_with = envelope(200, {"errors": [{"message": "x", "extensions": {"code": "Y"},
+                                          "locations": [{"line": 1, "column": 2}]}]},
+                        "application/json; charset=utf-8")
+    env_without = envelope(200, {"errors": [{"message": "x", "extensions": {"code": "Y"}}]},
+                           "application/json")
+    if env_with["hasLocations"] is not True or env_without["hasLocations"] is not False:
+        failures.append("envelope does not measure whether the first error carries locations, so the "
+                        "locations blind spot stays invisible")
+    if env_with["contentType"] != "application/json; charset=utf-8" \
+            or env_without["contentType"] != "application/json":
+        failures.append("envelope does not carry the measured response content-type")
+    if is_expired_verdict({"code": "UNAUTHENTICATED", "message": "Token has expired."}) is not True:
+        failures.append("the expired verifier does not recognise the real expiry rejection, so an "
+                        "unproven #219 case would report parity")
+    if is_expired_verdict({"code": "UNAUTHENTICATED", "message": "Token invalid."}):
+        failures.append("the expired verifier accepts a non-expiry rejection, so a forged-token leg that "
+                        "never reached expiry would read as parity")
+    if jwt_claims("a.b.c") != {} or jwt_claims(None) != {}:
+        failures.append("jwt_claims does not return an empty claim set for a malformed token, so the "
+                        "expired-token age proof would raise instead of marking the case unproven")
+    unresolved_probe = {"broken": "x.rs:0"}
+    if not [k for k in ("broken",) if str(unresolved_probe.get(k, "")).endswith(":0")]:
+        failures.append("the loud anchor guard predicate never flags an unresolved :0 anchor, so a "
+                        "missing anchor would still fall back invisibly")
     for line in failures:
         log("FAIL fidelity: %s" % line)
     if failures:
@@ -3640,9 +3722,11 @@ def main():
         "byField": {
             f: sum(1 for r in rows if r["kind"] == "error-" + f)
             for f in ("http", "code", "subCode", "message", "extensionKeys",
-                      "userFriendlyMessage", "httpExtension", "hasData")
+                      "userFriendlyMessage", "httpExtension", "hasData", "contentType", "hasLocations")
         },
         "writeGuard": dict(WRITE_GUARD),
+        "expiredProof": {plane: dict(EXPIRED_PROOF.get(plane) or {})
+                         for plane in ("metadata", "core")},
         # Per reference UNION: the live `__typename`-under-union probe and whether each side's answer
         # carries the union-name unknown-type condition. Published so a 0-row union result reads as
         # measured agreement rather than as a leg that never ran.
@@ -3908,7 +3992,7 @@ def probe_port_metadata_ops(port_meta, url, token, extra_names=()):
     return ops
 
 
-def envelope(status, body):
+def envelope(status, body, content_type=None):
     errors = body.get("errors") or []
     first = errors[0] if errors else {}
     ext = first.get("extensions") or {}
@@ -3924,6 +4008,9 @@ def envelope(status, body):
         "path": "/".join(str(x) for x in (first.get("path") or [])),
         "hasData": bool(body.get("data")),
         "keys": sorted(body.keys()),
+        "contentType": content_type,
+        "hasLocations": "locations" in first,
+        "locations": first.get("locations"),
     }
 
 
@@ -3931,6 +4018,33 @@ CASE_FIELDS = {
     "metadata": ("objects", "{ objects(paging: { first: 1 }) { edges { node { id } } } }"),
     "core": ("findManyPeople", "query($first:Int){ findManyPeople(paging:{first:$first}){ id } }"),
 }
+def jwt_claims(token):
+    import base64
+    if not token or token.count(".") != 2:
+        return {}
+    seg = token.split(".")[1]
+    seg += "=" * (-len(seg) % 4)
+    try:
+        return json.loads(base64.urlsafe_b64decode(seg))
+    except Exception:
+        return {}
+
+
+def is_expired_verdict(env):
+    return bool(env and env.get("code") == "UNAUTHENTICATED"
+                and "expired" in (env.get("message") or "").lower())
+
+
+def envelope_probe_fields(env):
+    if not env:
+        return None
+    return OrderedDict((k, env.get(k)) for k in
+                       ("http", "code", "subCode", "message", "contentType", "hasLocations"))
+
+
+EXPIRED_PROOF = {}
+
+
 def mint_expired_token():
     env_path = os.environ.get("NUDGE_SERVER_ENV", "/tmp/nudge-server.env")
     if not os.path.exists(env_path):
@@ -3945,19 +4059,42 @@ def mint_expired_token():
     import hmac
     import base64
 
-    workspace = json.load(open(PORT_TOKEN_FILE)).get("workspaceId")
+    live = json.load(open(PORT_TOKEN_FILE))
+    token = live.get("token")
+    workspace = live.get("workspaceId")
+    if not token:
+        return None
+    claims = jwt_claims(token)
+    now = int(time.time())
+    iat = int(claims.get("iat") or now - 3600)
+    exp = int(claims.get("exp") or iat + 3600)
+    lifetime = max(60, exp - iat)
+    body = workspace or claims.get("workspaceId")
 
     def b64(raw):
         return base64.urlsafe_b64encode(raw).decode().rstrip("=")
 
+    payload_map = OrderedDict()
+    for key_name, value in (
+        ("sub", claims.get("sub") or claims.get("userId")),
+        ("workspaceId", body),
+        ("userId", claims.get("userId") or claims.get("sub")),
+        ("userWorkspaceId", claims.get("userWorkspaceId")),
+        ("authProvider", claims.get("authProvider") or "password"),
+        ("type", "ACCESS"),
+        ("iat", iat),
+        ("nbf", iat - lifetime),
+        ("exp", iat - lifetime),
+    ):
+        if value is not None:
+            payload_map[key_name] = value
     header = b64(json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode())
-    payload = b64(json.dumps({
-        "sub": workspace, "workspaceId": workspace, "userId": workspace,
-        "type": "ACCESS", "exp": int(time.time()) - 3600,
-    }, separators=(",", ":")).encode())
-    key = hashlib.sha256((secret + workspace + "ACCESS").encode()).hexdigest().encode()
+    payload = b64(json.dumps(payload_map, separators=(",", ":")).encode())
+    key = hashlib.sha256((secret + str(body) + "ACCESS").encode()).hexdigest().encode()
     sig = b64(hmac.new(key, (header + "." + payload).encode(), hashlib.sha256).digest())
     return header + "." + payload + "." + sig
+
+
 
 
 WRITE_GUARD = {}
@@ -4134,25 +4271,47 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
             ref_t, port_t = ref_token, port_token
             host = ref_host
         if case["name"].startswith("missing-token:"):
-            ref_env = envelope(*post(ref_url, None, host, case["query"], case["variables"]))
-            port_env = envelope(*post(port_url, None, None, case["query"], case["variables"]))
+            ref_env = envelope(*post_ct(ref_url, None, host, case["query"], case["variables"]))
+            port_env = envelope(*post_ct(port_url, None, None, case["query"], case["variables"]))
         elif case["name"].startswith("malformed-bearer:"):
-            ref_env = envelope(*post(ref_url, "Bearer not-a-jwt", host, case["query"], case["variables"]))
-            port_env = envelope(*post(port_url, "Bearer not-a-jwt", None, case["query"], case["variables"]))
+            ref_env = envelope(*post_ct(ref_url, "Bearer not-a-jwt", host, case["query"], case["variables"]))
+            port_env = envelope(*post_ct(port_url, "Bearer not-a-jwt", None, case["query"], case["variables"]))
         elif case["name"].startswith("expired-token:"):
-            if not expired_ref:
-                continue
-            ref_env = envelope(*post(ref_url, expired_ref, host, case["query"], case["variables"]))
-            port_env = envelope(*post(port_url, expired_port, None, case["query"], case["variables"])) \
+            ref_env = envelope(*post_ct(ref_url, expired_ref, host, case["query"], case["variables"])) \
+                if expired_ref else None
+            port_env = envelope(*post_ct(port_url, expired_port, None, case["query"], case["variables"])) \
                 if expired_port else None
+            ref_reached = is_expired_verdict(ref_env)
+            port_reached = is_expired_verdict(port_env)
+            EXPIRED_PROOF[plane] = OrderedDict((
+                ("reference", envelope_probe_fields(ref_env)),
+                ("port", envelope_probe_fields(port_env)),
+                ("referenceTokenExpired", bool(expired_ref
+                    and jwt_claims(expired_ref).get("exp", 0) < int(time.time()))),
+                ("portTokenExpired", bool(expired_port
+                    and jwt_claims(expired_port).get("exp", 0) < int(time.time()))),
+                ("referenceReachedExpiry", ref_reached),
+                ("portReachedExpiry", port_reached),
+            ))
+            if not (ref_reached and port_reached):
+                add("%s/error" % plane, "%s/unproven" % case["name"],
+                    "both sides reject the token for being expired",
+                    "reference reachedExpiry=%s (code=%s), port reachedExpiry=%s (code=%s)" % (
+                        ref_reached, (ref_env or {}).get("code"),
+                        port_reached, (port_env or {}).get("code")),
+                    line_for(None, None, "error-code", plane),
+                    "error-envelope",
+                    note="measurement gap: the expired-token probe did not reach the expiry "
+                         "rejection on both sides, so parity for this case is unproven")
+                continue
         elif case["name"].startswith("wrong-token-type:"):
             if not login_token:
                 continue
-            ref_env = envelope(*post(ref_url, login_token, host, case["query"], case["variables"]))
-            port_env = envelope(*post(port_url, login_token, None, case["query"], case["variables"]))
+            ref_env = envelope(*post_ct(ref_url, login_token, host, case["query"], case["variables"]))
+            port_env = envelope(*post_ct(port_url, login_token, None, case["query"], case["variables"]))
         else:
-            ref_env = envelope(*post(ref_url, ref_t, host, case["query"], case["variables"]))
-            port_env = envelope(*post(port_url, port_t, None, case["query"], case["variables"]))
+            ref_env = envelope(*post_ct(ref_url, ref_t, host, case["query"], case["variables"]))
+            port_env = envelope(*post_ct(port_url, port_t, None, case["query"], case["variables"]))
         if port_env is None:
             add("%s/error" % plane, case["name"], summarize(ref_env),
                 "not measured (no expired token obtainable for the port in-run)",
@@ -4175,7 +4334,7 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
             ))
         diffs = []
         for field in ("http", "code", "subCode", "extensionKeys", "userFriendlyMessage",
-                      "httpExtension", "hasData"):
+                      "httpExtension", "hasData", "contentType", "hasLocations"):
             if ref_env[field] != port_env[field]:
                 diffs.append((field, ref_env[field], port_env[field]))
         if ref_env["message"] != port_env["message"]:
@@ -4185,7 +4344,7 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
         field_lines = dict(
             (field, error_field_anchor(field, port_env, plane))
             for field in ("http", "code", "subCode", "extensionKeys", "userFriendlyMessage",
-                          "httpExtension", "message", "hasData"))
+                          "httpExtension", "message", "hasData", "contentType", "hasLocations"))
         for field, ref_v, port_v in diffs:
             note = None
             if field == "message" and ref_v.replace(" ", "") == port_v.replace(" ", ""):
@@ -4196,6 +4355,12 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                         "payload presence do not"
             elif case["name"].startswith("union-"):
                 known = "the union types whose selections are still unvalidated"
+            elif field == "contentType":
+                known = "the reference answers this error with a bare application/json raw writer; " \
+                        "the port's graphql_json_response emits application/json; charset=utf-8"
+            elif field == "hasLocations":
+                known = "the reference attaches locations to this /metadata error; the port builds " \
+                        "GraphQlError without locations there"
             add("%s/error" % plane, "%s/%s" % (case["name"], field),
                 json.dumps(ref_v)[:200] if not isinstance(ref_v, str) else ref_v[:200],
                 json.dumps(port_v)[:200] if not isinstance(port_v, str) else port_v[:200],
