@@ -113,7 +113,7 @@ pub(crate) async fn insert_app_limit(
     .bind(limit_value)
     .bind(period_unit)
     .bind(unit)
-    .execute(&seeded.state.core_pool)
+    .execute(&seeded.state().core_pool)
     .await
     .expect("insert an app quota limit");
 }
@@ -122,7 +122,7 @@ pub(crate) async fn set_activation_status(seeded: &SeededBilling, status: &str) 
     sqlx::query("UPDATE core.\"workspace\" SET \"activationStatus\" = $2::core.\"workspace_activationStatus_enum\" WHERE id = $1")
         .bind(seeded.seeded.workspace_id)
         .bind(status)
-        .execute(&seeded.state.core_pool)
+        .execute(&seeded.state().core_pool)
         .await
         .expect("suspend the seeded workspace");
 }
@@ -134,7 +134,7 @@ pub(crate) async fn insert_user_workspace(seeded: &SeededBilling, label: &str) -
     sqlx::query("INSERT INTO core.\"user\" (id, email) VALUES ($1, $2)")
         .bind(user_id)
         .bind(format!("{label}-{}@nudge.test", user_id.simple()))
-        .execute(&seeded.state.core_pool)
+        .execute(&seeded.state().core_pool)
         .await
         .expect("insert a user");
 
@@ -144,7 +144,7 @@ pub(crate) async fn insert_user_workspace(seeded: &SeededBilling, label: &str) -
     .bind(user_workspace_id)
     .bind(user_id)
     .bind(seeded.seeded.workspace_id)
-    .execute(&seeded.state.core_pool)
+    .execute(&seeded.state().core_pool)
     .await
     .expect("insert a user workspace");
 
@@ -159,7 +159,7 @@ pub(crate) async fn set_billing_operations(
     sqlx::query("UPDATE core.\"application\" SET billing = $2::jsonb WHERE id = $1")
         .bind(application_id)
         .bind(operations)
-        .execute(&seeded.state.core_pool)
+        .execute(&seeded.state().core_pool)
         .await
         .expect("write the declared billable operations");
 }

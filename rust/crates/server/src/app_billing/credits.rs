@@ -357,7 +357,8 @@ pub(crate) async fn debit_counters(state: &AppState, debits: &[(AppCounter, i64)
     let Ok(mut connection) = state.redis.get_multiplexed_async_connection().await else {
         return;
     };
-    let mut pipe = redis::pipe().atomic();
+    let mut pipe = redis::pipe();
+    pipe.atomic();
 
     for (counter, amount) in debits {
         let key = physical_key(&counter.key);
@@ -373,6 +374,315 @@ pub(crate) async fn debit_counters(state: &AppState, debits: &[(AppCounter, i64)
     }
 
     let _ = pipe.query_async::<()>(&mut connection).await;
+}
+
+#[cfg(test)]
+mod db_tests {
+    use axum::body::Body;
+    use super::*;
+    use crate::app_billing::test_support::insert_app_limit;
+    use crate::auth::jwt_service::TokenType;
+    use crate::auth::middleware::ApplicationIdentity;
+    use crate::auth::middleware::AuthContext;
+    use crate::app_billing::test_support::redis_only_state;
+    use crate::app_billing::test_support::seeded_billing;
+    use crate::app_billing::test_support::seeded_principal;
+    use crate::app_billing::test_support::set_activation_status;
+    use crate::app_billing::test_support::test_database_url;
+    use crate::app_billing::test_support::test_redis_url;
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+
+    async fn seeded() -> SeededBilling {
+        let database_url = test_database_url().expect("the isolated workspace test database");
+        let redis_url = test_redis_url().expect("the test redis");
+
+        seeded_billing(&database_url, &redis_url)
+            .await
+            .expect("seeded billing workspace")
+    }
+
+    async fn counters_of(state: &AppState, principal: &Principal, now: DateTime<Utc>) -> Vec<AppCounter> {
+        let limits = app_limits(&state.core_pool, principal.workspace_id).await;
+        let spenders = usage_spenders(principal, None);
+        let matched = matching_limits(&limits, &spenders, ALL_OPERATION_TYPE);
+
+        counters_for(principal.workspace_id, &matched, now)
+    }
+
+    #[tokio::test]
+    async fn a_workspace_without_an_app_limit_reports_available_credits() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+
+        let refusal =
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await;
+
+        assert_eq!(refusal, None);
+        assert_eq!(
+            serde_json::to_string(&availability(refusal)).expect("json"),
+            "{\"hasAvailableCredits\":true}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_suspended_workspace_refuses_before_any_quota_lookup() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        set_activation_status(&seeded, "SUSPENDED").await;
+
+        let refusal =
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await;
+
+        assert_eq!(refusal, Some(Refusal::WorkspaceSuspended));
+        assert_eq!(
+            serde_json::to_string(&availability(refusal)).expect("json"),
+            "{\"hasAvailableCredits\":false,\"reason\":\"workspace-suspended\"}"
+        );
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, false).await,
+            None,
+            "the reference skips the whole subscription gate while billing is disabled"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_counter_below_the_limit_stays_available_and_a_full_one_refuses() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        insert_app_limit(&seeded, ALL_OPERATION_TYPE, SPENDER_TYPE_WORKSPACE, "", "INVOCATION", "day", 5)
+            .await;
+        let counters = counters_of(seeded.state(), &principal, Utc::now()).await;
+
+        assert_eq!(counters.len(), 1);
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            None,
+            "an absent counter has consumed nothing"
+        );
+
+        redis_set(seeded.state(), &physical_key(&counters[0].key), 4, 60_000)
+            .await
+            .expect("warm the counter");
+
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            None,
+            "four of five invocations still leaves credit"
+        );
+
+        redis_set(seeded.state(), &physical_key(&counters[0].key), 5, 60_000)
+            .await
+            .expect("fill the counter");
+
+        let refusal = find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await;
+
+        assert_eq!(refusal, Some(Refusal::NoCredits));
+        assert_eq!(
+            serde_json::to_string(&availability(refusal)).expect("json"),
+            "{\"hasAvailableCredits\":false,\"reason\":\"no-credits\"}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_limit_written_for_another_application_never_refuses_this_one() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        insert_app_limit(
+            &seeded,
+            ALL_OPERATION_TYPE,
+            SPENDER_TYPE_APPLICATION,
+            &Uuid::new_v4().to_string(),
+            "INVOCATION",
+            "day",
+            1,
+        )
+        .await;
+
+        assert_eq!(counters_of(seeded.state(), &principal, Utc::now()).await, Vec::new());
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn an_unanchored_period_never_reaches_a_counter() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        insert_app_limit(
+            &seeded,
+            ALL_OPERATION_TYPE,
+            SPENDER_TYPE_WORKSPACE,
+            "",
+            "INVOCATION",
+            "lifetime",
+            1,
+        )
+        .await;
+
+        assert_eq!(counters_of(seeded.state(), &principal, Utc::now()).await, Vec::new());
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn a_debit_lands_on_the_counter_the_credits_route_reads() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        insert_app_limit(
+            &seeded,
+            ALL_OPERATION_TYPE,
+            SPENDER_TYPE_WORKSPACE,
+            "",
+            "INVOCATION",
+            "month",
+            2,
+        )
+        .await;
+        let counters = counters_of(seeded.state(), &principal, Utc::now()).await;
+        let debits: Vec<(AppCounter, i64)> = counters
+            .iter()
+            .map(|counter| (counter.clone(), 1))
+            .collect();
+
+        debit_counters(seeded.state(), &debits).await;
+
+        assert_eq!(read_consumed(seeded.state(), &counters).await, vec![Some(1)]);
+
+        debit_counters(seeded.state(), &debits).await;
+
+        assert_eq!(read_consumed(seeded.state(), &counters).await, vec![Some(2)]);
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            Some(Refusal::NoCredits),
+            "the second debit exhausts the monthly scope the credits route reads"
+        );
+    }
+
+    fn application_context(seeded: &SeededBilling) -> AuthContext {
+        AuthContext {
+            token_type: TokenType::Application,
+            user_id: None,
+            workspace_id: Some(seeded.seeded.workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: Some(ApplicationIdentity {
+                application_id: seeded.application_id,
+                application_authorization_id: None,
+                universal_identifier: None,
+                name: None,
+            }),
+            is_impersonating: false,
+        }
+    }
+
+    async fn credits_leg(seeded: &SeededBilling) -> Response {
+        let mut request = Request::builder()
+            .method(Method::GET)
+            .uri("/app/billing/credits")
+            .body(Body::empty())
+            .expect("request builds");
+
+        request.extensions_mut().insert(application_context(seeded));
+
+        route(State(seeded.state().clone()), request).await
+    }
+
+    async fn verdict(response: Response) -> String {
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response.headers()[axum::http::header::CONTENT_TYPE],
+            "application/json; charset=utf-8"
+        );
+
+        String::from_utf8(
+            axum::body::to_bytes(response.into_body(), usize::MAX)
+                .await
+                .expect("read body")
+                .to_vec(),
+        )
+        .expect("utf8 body")
+    }
+
+    #[tokio::test]
+    async fn an_application_principal_reads_available_credits_from_the_seeded_state() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+
+        assert_eq!(
+            verdict(credits_leg(&seeded).await).await,
+            "{\"hasAvailableCredits\":true}"
+        );
+    }
+
+    #[tokio::test]
+    async fn an_exhausted_scope_answers_the_no_credits_verdict_over_http() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        insert_app_limit(
+            &seeded,
+            ALL_OPERATION_TYPE,
+            SPENDER_TYPE_APPLICATION,
+            &seeded.application_id.to_string(),
+            "INVOCATION",
+            "week",
+            3,
+        )
+        .await;
+        let principal = seeded_principal(&seeded);
+        let counters = counters_of(seeded.state(), &principal, Utc::now()).await;
+
+        assert_eq!(counters.len(), 1);
+        redis_set(seeded.state(), &physical_key(&counters[0].key), 3, 60_000)
+            .await
+            .expect("warm the counter");
+
+        assert_eq!(
+            verdict(credits_leg(&seeded).await).await,
+            "{\"hasAvailableCredits\":false,\"reason\":\"no-credits\"}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_suspended_workspace_answers_over_http_as_it_does_on_the_wire() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        set_activation_status(&seeded, "SUSPENDED").await;
+
+        assert_eq!(
+            verdict(credits_leg(&seeded).await).await,
+            "{\"hasAvailableCredits\":true}",
+            "the port reads IS_BILLING_ENABLED from the environment, which the harness leaves unset"
+        );
+    }
+
+    #[tokio::test]
+    async fn an_unreachable_redis_reads_as_no_consumed_credit() {
+        let state = redis_only_state("redis://127.0.0.1:1");
+        let counters = vec![AppCounter {
+            key: format!(
+                "{{{}}}:quota-consumed:APP:ALL:workspace:-:INVOCATION:day:0",
+                Uuid::nil()
+            ),
+            unit: "INVOCATION".to_string(),
+            limit_value: 1,
+            ttl_ms: 1000,
+        }];
+
+        assert_eq!(read_consumed(&state, &counters).await, vec![None]);
+    }
 }
 
 #[cfg(test)]
@@ -462,15 +772,11 @@ mod tests {
         );
         let workspace_pool = limit(ALL_OPERATION_TYPE, SPENDER_TYPE_WORKSPACE, "", "day", 10);
 
-        let matched = matching_limits(
-            &[other_app, own_app.clone(), workspace_pool.clone()],
-            &spenders,
-            ALL_OPERATION_TYPE,
-        );
+        let limits = vec![other_app, own_app.clone(), workspace_pool.clone()];
+        let matched = matching_limits(&limits, &spenders, ALL_OPERATION_TYPE);
 
         assert_eq!(matched.len(), 2);
-        assert_eq!(matched[0], own_app);
-        assert_eq!(matched[1], workspace_pool);
+        assert_eq!(matched, vec![&own_app, &workspace_pool]);
     }
 
     #[test]

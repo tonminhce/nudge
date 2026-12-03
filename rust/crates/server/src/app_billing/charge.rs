@@ -128,12 +128,12 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
 
     tracing::info!(
         resource_context = charge.resource_context.as_deref().unwrap_or_default(),
-        unit = unit_for(operation_type),
         "App charge from applicationId={} workspaceId={}: {} micro-credits ({} {}, {})",
         principal.application_id,
         principal.workspace_id,
         charge.credits_used_micro,
         charge.quantity,
+        unit_for(operation_type),
         operation_type,
     );
     debit_counters(&state, &debits).await;
@@ -277,6 +277,13 @@ pub(crate) fn charge_of(document: &Value) -> Charge {
     }
 }
 
+fn known_operation(name: &str) -> Option<&'static str> {
+    USAGE_OPERATION_TYPES
+        .iter()
+        .copied()
+        .find(|declared| *declared == name)
+}
+
 pub(crate) fn resolve_operation(
     charge: &Charge,
     operations: Option<&Value>,
@@ -285,7 +292,7 @@ pub(crate) fn resolve_operation(
         return Ok(charge
             .operation_type
             .as_deref()
-            .and_then(|value| USAGE_OPERATION_TYPES.iter().find(|known| *known == value))
+            .and_then(known_operation)
             .unwrap_or(DEFAULT_APP_USAGE_OPERATION_TYPE));
     };
 
@@ -300,15 +307,11 @@ pub(crate) fn resolve_operation(
 
     match entry.get("operationType") {
         None | Some(Value::Null) => Ok(DEFAULT_APP_USAGE_OPERATION_TYPE),
-        Some(Value::String(declared)) => USAGE_OPERATION_TYPES
-            .iter()
-            .find(|known| *known == declared.as_str())
-            .copied()
-            .ok_or_else(|| {
-                bad_request(&format!(
-                    "Billable operation \"{operation}\" declares an unknown operationType."
-                ))
-            }),
+        Some(Value::String(declared)) => known_operation(declared).ok_or_else(|| {
+            bad_request(&format!(
+                "Billable operation \"{operation}\" declares an unknown operationType."
+            ))
+        }),
         Some(_) => Err(bad_request(&format!(
             "Billable operation \"{operation}\" declares an unknown operationType."
         ))),
@@ -337,14 +340,16 @@ pub(crate) async fn billable_operations(
     workspace_id: Uuid,
     application_id: Uuid,
 ) -> Option<Value> {
-    let row = sqlx::query(
+    let Some(row) = sqlx::query(
         "SELECT billing FROM core.application WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL",
     )
     .bind(application_id)
     .bind(workspace_id)
     .fetch_optional(pool)
     .await
-    .ok()?;
+    .ok()? else {
+        return None;
+    };
 
     row.try_get::<Value, _>("billing")
         .ok()?
@@ -607,10 +612,13 @@ mod tests {
     async fn the_access_policy_refusals_precede_the_pipe() {
         let invalid = body("{\"creditsUsedMicro\":-5}");
         let expected = [
-            (Guard::Anonymous, "{\\"message\\":\\"Forbidden resource\\""),
+            (
+                Guard::Anonymous,
+                r#"{"message":"Forbidden resource""#,
+            ),
             (
                 Guard::PrincipalRefused,
-                "{\\"message\\":\\"This endpoint is not available to this caller\\"",
+                r#"{"message":"This endpoint is not available to this caller""#,
             ),
         ];
 

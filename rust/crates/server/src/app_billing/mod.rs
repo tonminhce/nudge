@@ -6,10 +6,7 @@ pub mod credits;
 pub mod throttle;
 
 use axum::extract::FromRequestParts;
-use axum::extract::OriginalUri;
-use axum::extract::Parts;
-use axum::extract::Request;
-use axum::extract::State;
+use axum::http::request::Parts;
 use axum::http::StatusCode;
 use axum::response::Response;
 use axum::routing::any;
@@ -22,7 +19,6 @@ use crate::auth::jwt_service::TokenType;
 use crate::auth::middleware::AuthContext;
 use crate::routes::discovery::env_flag_or;
 use crate::routes::discovery::json_response;
-use crate::routes::discovery::nest_not_found;
 use crate::state::AppState;
 
 pub const APP_BILLING_THROTTLE_LIMIT: u64 = 1_000;
@@ -138,7 +134,19 @@ pub(crate) fn json_document(body: &[u8]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::body::Body;
+    use axum::extract::Request;
+    use axum::http::header::CONTENT_TYPE;
+    use axum::http::HeaderName;
+    use axum::http::HeaderValue;
     use axum::http::Method;
+    use crate::auth::jwt_service::TokenType;
+    use crate::auth::middleware::ApplicationIdentity;
+    use crate::auth::middleware::AuthContext;
+    use crate::app_billing::test_support::redis_only_state;
+    use crate::app_billing::test_support::test_redis_url;
+    use crate::routes::discovery::nest_not_found;
+    use tower::ServiceExt;
 
     async fn body_text(response: Response) -> String {
         let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
@@ -151,6 +159,182 @@ mod tests {
 
     async fn body_of(response: Response) -> Value {
         serde_json::from_slice(body_text(response).await.as_bytes()).expect("json body")
+    }
+
+    fn state() -> AppState {
+        redis_only_state(&test_redis_url().unwrap_or_else(|| "redis://127.0.0.1:6397".to_string()))
+    }
+
+    fn context(token_type: TokenType, application: Option<Uuid>) -> AuthContext {
+        AuthContext {
+            token_type,
+            user_id: None,
+            workspace_id: Some(Uuid::new_v4()),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: application.map(|application_id| ApplicationIdentity {
+                application_id,
+                application_authorization_id: None,
+                universal_identifier: None,
+                name: None,
+            }),
+            is_impersonating: false,
+        }
+    }
+
+    async fn ask(method: Method, path: &str, body: &str, credentials: Option<AuthContext>) -> Response {
+        let mut request = Request::builder()
+            .method(method)
+            .uri(path)
+            .header(CONTENT_TYPE, HeaderValue::from_static("application/json"))
+            .body(Body::from(body.to_owned()))
+            .expect("request builds");
+
+        if let Some(credentials) = credentials {
+            request.extensions_mut().insert(credentials);
+        }
+
+        routes()
+            .with_state(state())
+            .oneshot(request)
+            .await
+            .expect("the billing router serves the request")
+    }
+
+    #[tokio::test]
+    async fn the_credentialless_legs_answer_the_measured_forbidden_resource() {
+        for (method, path) in [
+            (Method::GET, "/app/billing/credits"),
+            (Method::POST, "/app/billing/charge"),
+        ] {
+            let response = ask(method.clone(), path, "{}", None).await;
+            let text = body_text(response).await;
+
+            assert_eq!(
+                text,
+                "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+                "{method} {path}"
+            );
+            assert_eq!(text.len(), 69, "{method} {path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_credentialless_legs_answer_charset_json_like_the_reference() {
+        for (method, path) in [
+            (Method::GET, "/app/billing/credits"),
+            (Method::POST, "/app/billing/charge"),
+        ] {
+            let response = ask(method.clone(), path, "{}", None).await;
+
+            assert_eq!(response.status(), StatusCode::FORBIDDEN, "{method} {path}");
+            assert_eq!(
+                response.headers().get(CONTENT_TYPE),
+                Some(&HeaderValue::from_static(
+                    "application/json; charset=utf-8"
+                )),
+                "{method} {path}"
+            );
+            assert_eq!(
+                response.headers().get(HeaderName::from_static("transfer-encoding")),
+                None,
+                "{method} {path}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_principal_that_is_not_an_application_is_refused_before_the_pipe() {
+        for token_type in [TokenType::Access, TokenType::ApiKey, TokenType::Refresh] {
+            for (method, path) in [
+                (Method::GET, "/app/billing/credits"),
+                (Method::POST, "/app/billing/charge"),
+            ] {
+                let response = ask(
+                    method.clone(),
+                    path,
+                    "{\"creditsUsedMicro\":-5,\"surprise\":1}",
+                    Some(context(token_type, None)),
+                )
+                .await;
+                let text = body_text(response).await;
+
+                assert_eq!(
+                    text,
+                    "{\"message\":\"This endpoint is not available to this caller\",\"error\":\"Forbidden\",\"statusCode\":403}",
+                    "{method} {path} with a {token_type:?} token"
+                );
+                assert_eq!(text.len(), 96, "{method} {path}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn only_the_credits_route_names_the_missing_application_binding() {
+        let credits = ask(
+            Method::GET,
+            "/app/billing/credits",
+            "",
+            Some(context(TokenType::Application, None)),
+        )
+        .await;
+        let text = body_text(credits).await;
+
+        assert_eq!(
+            text,
+            "{\"message\":\"App billing endpoint requires an APPLICATION_ACCESS token.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+        );
+        assert_eq!(text.len(), 123);
+
+        let charge = ask(
+            Method::POST,
+            "/app/billing/charge",
+            "{\"creditsUsedMicro\":1,\"quantity\":1}",
+            Some(context(TokenType::Application, None)),
+        )
+        .await;
+        let body = body_of(charge).await;
+
+        assert_eq!(
+            body,
+            json!({"message": "Not Found", "error": "Not Found", "statusCode": 404}),
+            "billing is disabled by default, so the charge route refuses before the binding check"
+        );
+    }
+
+    #[tokio::test]
+    async fn an_undeclared_method_answers_the_express_route_miss() {
+        let misses = [
+            (Method::PUT, "/app/billing/credits", 82_usize),
+            (Method::POST, "/app/billing/credits", 83),
+            (Method::GET, "/app/billing/charge", 81),
+        ];
+
+        for (method, path, length) in misses {
+            let response = ask(method.clone(), path, "{}", None).await;
+            assert_eq!(response.status(), StatusCode::NOT_FOUND, "{method} {path}");
+            let text = body_text(response).await;
+            let body: Value = serde_json::from_str(&text).expect("json body");
+
+            assert_eq!(
+                body,
+                json!({
+                    "message": format!("Cannot {method} {path}"),
+                    "error": "Not Found",
+                    "statusCode": 404,
+                }),
+                "{method} {path}"
+            );
+            assert_eq!(
+                text.len(),
+                length,
+                "{method} {path} matches the reference byte count"
+            );
+        }
     }
 
     #[tokio::test]
