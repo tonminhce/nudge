@@ -661,6 +661,20 @@ def parse_port_metadata():
         union_registry[head.group(1)] = members
         union_registry_lines[head.group(1)] = (SELECTION_RS, line)
 
+    # The leaf rule ("must have a selection of subfields") for a union-typed field is driven by
+    # OBJECT_FIELD_TYPES, a table UNION_REGISTRY membership does not cover: a union can be declared
+    # with the reference's members and still answer a bare field selection with `errors: null` when
+    # no (owner, field, typeText) triple names it.
+    object_field_types = []
+    object_field_type_lines = {}
+    body, start_line = const_block(
+        text, "const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &")
+    for payload, line in tuples_at_depth(body, 2, start_line, text):
+        names = string_literals(payload)
+        if len(names) >= 3:
+            object_field_types.append((names[0], names[1], names[2]))
+            object_field_type_lines.setdefault((names[0], names[1]), (SELECTION_RS, line))
+
     dispatch = {}
 
     def scan_file(path, region_start, region_end):
@@ -741,6 +755,14 @@ def parse_port_metadata():
         "typeRegistry": type_registry,
         "unionRegistry": union_registry,
         "unionRegistryLines": union_registry_lines,
+        "objectFieldTypes": object_field_types,
+        "objectFieldTypeLines": object_field_type_lines,
+        # is_validated_root consults exactly these two name sets, so the union leg needs them to
+        # tell a declared union apart from a union whose declaration is never reached.
+        "rootFieldNames": sorted(root_fields),
+        "argSpecNames": sorted(arg_specs),
+        "rootFieldNamesLines": root_field_lines,
+        "argSpecNamesLines": arg_spec_lines,
         "metaExcluded": dropped,
         "registryLines": registry_lines,
         "rootFieldLines": root_field_lines,
@@ -812,6 +834,10 @@ def build_index():
         "registry": "%s:%s" % (
             rel(SELECTION_RS), text_line(SELECTION_RS, "const TYPE_REGISTRY")),
         "unknown_root": "%s:%s" % (rel(SELECTION_RS), text_line(SELECTION_RS, "const ROOT_FIELDS")),
+        "object_field_types": "%s:%s" % (
+            rel(SELECTION_RS), text_line(SELECTION_RS, "const OBJECT_FIELD_TYPES")),
+        "union_registry": "%s:%s" % (
+            rel(SELECTION_RS), text_line(SELECTION_RS, "const UNION_REGISTRY")),
         "core_relation_shape": "%s:%s" % (
             rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
             text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"), "Connection!]")),
@@ -969,6 +995,46 @@ def union_verdict(ref_members, port_members, table):
                ",".join(port_members) if port_members else "no members at all",
                ",".join(unvalidated) if unvalidated
                else "member(s) the reference does not declare"))
+
+
+def union_root_verdict(table, member_count, owners, checked_roots, unvalidated_roots):
+    """Decide whether a union's member declaration is reachable on each root that serves it.
+
+    `validate_selection` only walks a document whose top-level operation `is_validated_root` accepts,
+    and that predicate is membership in ROOT_FIELDS or ARG_SPECS. A union can therefore carry the
+    reference's exact members and still validate nothing on one path while validating on another, so
+    the row is per root rather than per union: it names the roots that are missing from both tables
+    and the ones that make the declaration effective. Returns None when the union is not tabled at all
+    (the membership classes own that), when no reference root reaches it, or when every reaching root
+    is validated.
+    """
+    if table is None or not unvalidated_roots:
+        return None
+    validated = [op for op in checked_roots if op not in unvalidated_roots]
+    return ("union-root-unreachable",
+            "%s declares %d member(s), but %s reach the owner type(s) %s without a ROOT_FIELDS or "
+            "ARG_SPECS entry, so is_validated_root rejects them and the declaration validates nothing "
+            "on those paths%s" % (
+                table, member_count, ",".join(unvalidated_roots), ",".join(owners),
+                "; it is effective on %s" % ",".join(validated) if validated else ""))
+
+
+def union_leaf_verdict(table, union_name, unpinned):
+    """Decide the leaf-rule reachability of one reference UNION.
+
+    The reference rejects a bare selection on a union-typed field with "must have a selection of
+    subfields". The port only emits that message when OBJECT_FIELD_TYPES carries an
+    (owner, field, typeText) triple naming the union: UNION_REGISTRY membership covers inline
+    fragments, not the leaf rule. `unpinned` is the subset of the reference's fields typed with this
+    union that the port has no triple for, so an empty list is parity and emits nothing.
+    """
+    if table is None or not unpinned:
+        return None
+    return ("union-field-without-leaf-pin",
+            "%s declares the union, but OBJECT_FIELD_TYPES has no triple typing %s for %s, so a bare "
+            "selection on %s answers errors: null where the reference rejects it and the member "
+            "fields stay queryable as plain subfields"
+            % (table, union_name, ", ".join(unpinned), ", ".join(unpinned)))
 
 
 PLURAL_ARGS = {"filter", "orderBy", "limit", "offset", "first", "last", "before", "after",
@@ -1418,21 +1484,36 @@ def render_ledger(artifact, ledger):
     chart_rows = matching("chart-data")
     route_rows = [r for r in rows if r["kind"] == "route-extra"]
     union_rows = [r for r in rows if r["kind"].startswith("union-")]
-    union_probe = [r for r in rows if r["case"].startswith("union-unknown-type-condition")]
+    union_by_kind = OrderedDict(
+        (k, sum(1 for r in union_rows if r["kind"] == k))
+        for k in sorted({r["kind"] for r in union_rows})
+    )
+    union_case_rows = [r for r in rows
+                       if r["case"].startswith("union-") and not r["kind"].startswith("union-")]
+    name_probe = ((cov.get("errorBattery") or {}).get("unionNameConditions") or {})
+    port_named = sorted(u for u, v in name_probe.items() if v.get("portUnknownTypeName"))
+    ref_named = sorted(u for u, v in name_probe.items() if v.get("referenceUnknownTypeName"))
     union_detail = "; ".join(
-        "`%s` — %s (anchor `%s`)" % (
-            r["case"].split(":", 1)[1], r.get("port") or "-",
+        "`%s` — **%s**: %s (anchor `%s`)" % (
+            r["case"].split(":", 1)[1], r["kind"], r.get("port") or "-",
             r.get("portFileLine") or "not anchored")
         for r in sorted(union_rows, key=lambda r: r["case"])
     ) or (
-        "none — every reference UNION's possibleTypes equals the members the port declares for it in "
-        "UNION_REGISTRY"
+        "none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by "
+        "`is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES"
     )
     union_closing = (
-        "Each row cites its own table entry, and the live leg found %d unknown-type-condition "
-        "divergence row(s)." % len(union_probe)
-    ) if union_rows else "The live leg found %d unknown-type-condition divergence row(s)." % len(
-        union_probe)
+        "By class: %s. The union probes raised %d further row(s) of their own under the `error-*` kinds "
+        "(the error-envelope family, not counted above). On the live `__typename`-under-union probe, "
+        "which ran for %d reference UNION(s), the port reports the union-name unknown-type condition on "
+        "%s and the reference on %s. A `commandMenuItems` list-vs-connection difference stays an envelope "
+        "row of its own, not a union row."
+        % (", ".join("`%s` %d" % (k, n) for k, n in union_by_kind.items()) if union_by_kind
+           else "no rows in any class",
+           len(union_case_rows), len(name_probe),
+           ", ".join("`%s`" % n for n in port_named) if port_named else "none",
+           ", ".join("`%s`" % n for n in ref_named) if ref_named else "none")
+    )
     lines += [
         "",
         "Known rows carried from earlier lanes, now measured:",
@@ -1464,12 +1545,17 @@ def render_ledger(artifact, ledger):
         "of being reported as gaps."
         % (n_dispatch, len(rest.get("restMetadataRoutes") or []),
            rest.get("restMetadataAnchor") or "not resolved"),
-        "- **unvalidated unions** (%d rows): %s. The leg reads `UNION_REGISTRY` before "
-        "`TYPE_REGISTRY` — `validate_selection` consults the former, while a union's `TYPE_REGISTRY` "
-        "tuple carries an empty member list by construction, so consulting it alone reported unions whose "
-        "selections ARE validated as unvalidated. A union whose declared members equal the reference's "
-        "`possibleTypes` emits no row; a partial match names the members actually declared and the ones "
-        "left unvalidated; `union-absent` is emitted only when neither table names the type. %s"
+        "- **union fidelity classes** (%d rows): %s. The leg reads `UNION_REGISTRY` before "
+        "`TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's "
+        "`TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone "
+        "reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: "
+        "`union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row "
+        "names the members actually declared and the ones left unvalidated), `union-absent` (neither table "
+        "names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` "
+        "row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and "
+        "`union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` "
+        "triple covers its field, so a bare selection answers `errors: null` instead of the reference's "
+        "\"must have a selection of subfields\"). %s"
         % (len(union_rows), union_detail, union_closing),
     ]
     order_rows = [r for r in rows if r["kind"] == "arg-order"]
@@ -1995,6 +2081,117 @@ def fidelity_selftest():
             failures.append("%s's TYPE_REGISTRY tuple is no longer the empty placeholder, so the pin no "
                             "longer distinguishes the pre-fix leg (a row) from the fixed one (none)"
                             % name)
+    # ---- the two reachability classes: declared != reachable, and the leaf-rule pin ----
+    if not pmeta.get("rootFieldNames") or not pmeta.get("argSpecNames"):
+        failures.append("ROOT_FIELDS/ARG_SPECS name sets came back empty (%r/%r), so the reachability "
+                        "class would report every union as unreachable"
+                        % (len(pmeta.get("rootFieldNames") or []), len(pmeta.get("argSpecNames") or [])))
+    for op in list(pmeta["rootFieldNames"])[:5] + list(pmeta["argSpecNames"])[:5]:
+        if '"%s"' % op not in source:
+            failures.append("validated-root set contains %r, which the source never says" % op)
+    oft = pmeta.get("objectFieldTypes") or []
+    if len(oft) < 50:
+        failures.append("OBJECT_FIELD_TYPES parses to %d triples — the leaf-pin class would treat real "
+                        "pins as missing" % len(oft))
+    for owner, fname, type_text in oft[:5]:
+        if '"%s"' % owner not in source or '"%s"' % fname not in source \
+                or '"%s"' % type_text not in source:
+            failures.append("OBJECT_FIELD_TYPES triple (%s, %s, %s) does not appear in the source — the "
+                            "reader invented it" % (owner, fname, type_text))
+    if union_root_verdict("UNION_REGISTRY", 2, ["Owner"], ["r1", "r2"], ["r1", "r2"]) is None:
+        failures.append("a union whose every reaching root is outside ROOT_FIELDS/ARG_SPECS produced no "
+                        "union-root-unreachable row")
+    partial_root = union_root_verdict("UNION_REGISTRY", 2, ["Owner"], ["r1", "r2"], ["r2"])
+    if partial_root is None or "r2" not in partial_root[1] or "effective on r1" not in partial_root[1]:
+        failures.append("reachability is per root, so an unvalidated root alongside a validated one must "
+                        "still name the unvalidated one and credit the validated one: %r"
+                        % (partial_root,))
+    if union_root_verdict("UNION_REGISTRY", 2, ["Owner"], ["r1"], []) is not None:
+        failures.append("a union whose every reaching root is in ROOT_FIELDS/ARG_SPECS read as "
+                        "unreachable, so the class could not distinguish a registered root")
+    if union_root_verdict("UNION_REGISTRY", 2, ["Owner"], [], []) is not None:
+        failures.append("no evidence of a root reaching the union was reported as unreachable")
+    if union_root_verdict(None, 0, ["Owner"], ["r1"], ["r1"]) is not None:
+        failures.append("an absent union is already reported by the membership class, so the "
+                        "reachability class must not duplicate it")
+    unreachable = union_root_verdict(
+        "UNION_REGISTRY", 2, ["CommandMenuItem"],
+        ["commandMenuItem", "commandMenuItems"], ["commandMenuItems"])
+    if unreachable is None or unreachable[0] != "union-root-unreachable" \
+            or "ROOT_FIELDS or ARG_SPECS" not in unreachable[1] or "CommandMenuItem" not in unreachable[1] \
+            or "commandMenuItems" not in unreachable[1]:
+        failures.append("union-root-unreachable must name the table, the rejected root, the owner type "
+                        "and the two tables the root is missing from, got %r" % (unreachable,))
+    if union_leaf_verdict("UNION_REGISTRY", "U", []) is not None:
+        failures.append("a union-typed field with an OBJECT_FIELD_TYPES triple still read as a leaf gap")
+    leaf = union_leaf_verdict("UNION_REGISTRY", "U", ["Owner.field"])
+    if leaf is None or leaf[0] != "union-field-without-leaf-pin" or "Owner.field" not in leaf[1] \
+            or "OBJECT_FIELD_TYPES" not in leaf[1]:
+        failures.append("union-field-without-leaf-pin must name the unpinned field and the table it is "
+                        "missing from, got %r" % (leaf,))
+    if union_leaf_verdict(None, "U", ["Owner.field"]) is not None:
+        failures.append("an absent union is already reported by the membership class, so the leaf class "
+                        "must not duplicate it")
+    union_pair_set = set(
+        (owner, fname)
+        for owner, fname, type_text in oft
+        if re.sub(r"[\[\]!]", "", type_text) in set(ureg)
+    )
+    if oft and not union_pair_set:
+        failures.append("no OBJECT_FIELD_TYPES triple names a UNION_REGISTRY union, so the leg cannot "
+                        "tell a pinned union field from an unpinned one")
+    # ---- the battery guard must refuse a run that silently loses a union case ----
+    def guarded(case_list):
+        try:
+            assert_cases_cannot_persist(case_list)
+        except SystemExit:
+            return True
+        return False
+
+    pinned = [{"name": "%s:metadata" % label, "query": query}
+              for label, query in metadata_union_cases()]
+    if not pinned:
+        failures.append("metadata_union_cases() returned nothing, so the live union leg cannot run")
+    if guarded(pinned):
+        failures.append("the battery guard refuses its own complete case list, so no run can execute")
+    for drop in ("union-name-condition:", "union-unknown-type-condition:",
+                 "union-real-member-condition:"):
+        lost = [c for c in pinned if not c["name"].startswith(drop)]
+        if len(lost) == len(pinned):
+            failures.append("no union case is named %s, so the label the guard pins is invented" % drop)
+        elif not guarded(lost):
+            failures.append("the guard passes a case list that lost every %s case" % drop)
+    weakened = [dict(c, query='query{ commandMenuItems { payload { path } } }')
+                if c["name"] == "union-name-condition:CommandMenuItemPayload:metadata" else c
+                for c in pinned]
+    if not guarded(weakened):
+        failures.append("the guard passes a union-name case that no longer selects __typename under the "
+                        "union, which is the condition the row claims to measure")
+    if not guarded([{"name": "write:core",
+                     "query": 'mutation{ createPerson(data:{id:"x"}) { id } }'}]):
+        failures.append("the persistence half of the guard no longer refuses an argument-carrying "
+                        "mutation, so the read-only reference could be written by the battery")
+    mixed = {"dto": {"portMatches": 1, "referenceDeclared": 2, "pct": 50.0},
+             "mismatched": 7,
+             "unionTypesInReference": 3,
+             "unionLeg": {"X": {"table": "UNION_REGISTRY", "declaredMembers": 2,
+                                "referenceMembers": 2, "unvalidatedRoots": ["r1"],
+                                "withoutLeafPin": ["A.b"]}}}
+    try:
+        rendered = coverage_log_lines("metadata", mixed)
+    except (TypeError, KeyError) as err:
+        rendered = ["raised: %s" % err]
+    if len(rendered) != 2 or "dto 1/2=50.0%" not in rendered[0] or "mismatched" in rendered[0]:
+        failures.append("the coverage logger cannot render a plane that mixes coverage blocks with int "
+                        "evidence and a unionLeg detail, so a run dies before the ledger sync: %s"
+                        % rendered)
+    if "X via UNION_REGISTRY (2/2 members, 1 unvalidated root(s), 1 field(s) without a leaf pin)" \
+            not in rendered[-1]:
+        failures.append("the union-leg detail line does not report the table and the counts the classes "
+                        "were measured from: %s" % rendered[-1])
+    if len(coverage_log_lines("core", {"dto": {"portMatches": 0, "referenceDeclared": 1,
+                                               "pct": 0.0}})) != 1:
+        failures.append("the coverage logger emits a union-leg line for a plane with no unionLeg block")
     for line in failures:
         log("FAIL fidelity: %s" % line)
     if failures:
@@ -2004,10 +2201,15 @@ def fidelity_selftest():
         "literal scan sees 0 of them (the format! fixture yields only its catch-all); POST-probing "
         "resolves /webhooks/cloudflare (reference 500 handler) and keeps /auth/sign-up as a real POST "
         "cannot-route; live-union metadata membership surfaces a root the source table omits and drops "
-        "a root it over-declares; the reference scan recovers %d alias path(s) and %d wildcard mount(s) "
+        "a root it over-declares; the UNION leg reads %d UNION_REGISTRY entries before TYPE_REGISTRY and "
+        "keeps the reachability classes separate from %d ROOT_FIELDS/ARG_SPECS root names and %d "
+        "OBJECT_FIELD_TYPES triples, with the battery guard refusing a run that loses any of the %d "
+        "pinned union cases; the reference scan recovers %d alias path(s) and %d wildcard mount(s) "
         "it used to drop; the framing leg sees etag, 405-vs-404, CORS-policy, length and refusal-text "
         "divergences and stays silent when both sides only reflect their own origin" % (
-            len(meta_routes), meta_anchor, len(trust["referenceAliasPathsRecovered"]), len(wild)))
+            len(meta_routes), meta_anchor, len(ureg),
+            len(set(pmeta["rootFieldNames"]) | set(pmeta["argSpecNames"])), len(oft), len(pinned),
+            len(trust["referenceAliasPathsRecovered"]), len(wild)))
     return 0
 
 
@@ -2144,6 +2346,27 @@ def enum_selftest():
         "declared-live / different-reason / omitted each fire; core is two-sided; live values emit "
         "nothing; deprecation kinds kept out of rowsEmitted")
     return 0
+
+
+def coverage_log_lines(plane, block):
+    """Render the coverage line for a plane plus the union-leg detail line when the plane carries one.
+
+    A plane dict holds coverage blocks and evidence values together, so only the blocks feed the
+    matched/declared line.
+    """
+    lines = ["coverage %s: %s" % (plane, " | ".join(
+        "%s %s/%s=%s%%" % (k, v["portMatches"], v["referenceDeclared"], v["pct"])
+        for k, v in block.items()
+        if k != "mismatched" and isinstance(v, dict)
+        and all(key in v for key in ("portMatches", "referenceDeclared", "pct"))))]
+    leg = block.get("unionLeg")
+    if leg:
+        lines.append("  union leg: %s" % ", ".join(
+            "%s via %s (%d/%d members, %d unvalidated root(s), %d field(s) without a leaf pin)"
+            % (name, ev["table"], ev["declaredMembers"], ev["referenceMembers"],
+               len(ev["unvalidatedRoots"]), len(ev["withoutLeafPin"]))
+            for name, ev in leg.items()))
+    return lines
 
 
 def main():
@@ -2396,11 +2619,33 @@ def main():
 
     log("  rows so far %d; diffing union declarations on the metadata plane ..." % len(rows))
     # ---- 2b. UNION selections on the metadata plane -------------------------
-    for tname, tmeta in sorted(ref_meta["types"].items()):
-        if tmeta["kind"] != "UNION":
-            continue
+    # Three separate defects share the union space, so each gets its own kind: the members a
+    # selection is validated against, whether the declaring table is reachable at all through
+    # is_validated_root, and whether a union-typed field carries the leaf-rule pin.
+    ref_unions = OrderedDict(
+        (tname, tmeta.get("possibleTypes") or [])
+        for tname, tmeta in sorted(ref_meta["types"].items()) if tmeta["kind"] == "UNION"
+    )
+    union_fields = OrderedDict()
+    for owner, ometa in sorted(ref_meta["types"].items()):
+        for fname, fmeta in sorted((ometa.get("fields") or {}).items()):
+            if fmeta.get("namedType") in ref_unions:
+                union_fields.setdefault(fmeta["namedType"], []).append((owner, fname))
+    roots_by_return = OrderedDict()
+    for kind_name in ("Query", "Mutation"):
+        for op, ometa in sorted(ref_meta["roots"].get(kind_name, {}).items()):
+            if ometa.get("returnNamedType"):
+                roots_by_return.setdefault(ometa["returnNamedType"], []).append(op)
+    port_validated_roots = set(port_meta["rootFieldNames"]) | set(port_meta["argSpecNames"])
+    pinned_pairs = set(
+        (owner, fname)
+        for owner, fname, type_text in (port_meta.get("objectFieldTypes") or [])
+        if re.sub(r"[\[\]!]", "", type_text) in ref_unions
+    )
+    union_leg = OrderedDict()
+
+    for tname, ref_members in ref_unions.items():
         entry = port_meta["typeRegistry"].get(tname)
-        ref_members = tmeta.get("possibleTypes") or []
         if tname in port_meta.get("unionRegistry", {}):
             port_members = [m for m, _fields in port_meta["unionRegistry"][tname]]
             line = line_for(port_meta["unionRegistryLines"].get(tname), tname, "union", "metadata")
@@ -2415,15 +2660,51 @@ def main():
             port_members = []
             line = ANCHORS["registry"]
             table = None
-        verdict = union_verdict(ref_members, port_members, table)
-        if verdict is None:
-            continue
-        kind, port_says = verdict
-        add("metadata/dto", "union:%s" % tname,
-            "reference declares UNION with possibleTypes %s" % ",".join(ref_members),
-            port_says, line, kind,
-            known="the union types whose selections are still unvalidated")
-
+        member_verdict = union_verdict(ref_members, port_members, table)
+        if member_verdict is not None:
+            kind, port_says = member_verdict
+            add("metadata/dto", "union:%s" % tname,
+                "reference declares UNION with possibleTypes %s" % ",".join(ref_members),
+                port_says, line, kind,
+                known="the union types whose selections are still unvalidated")
+        owners = sorted({owner for owner, _f in union_fields.get(tname, [])})
+        candidate_roots = sorted({
+            op for owner in owners for op in roots_by_return.get(owner, [])})
+        # The reachability classes describe the table `validate_selection` actually consults, so a
+        # union only named by the TYPE_REGISTRY placeholder gets its membership row and nothing else.
+        declared_table = table if table == "UNION_REGISTRY" else None
+        unvalidated_roots = [op for op in candidate_roots if op not in port_validated_roots]
+        root_verdict = union_root_verdict(declared_table, len(port_members), owners, candidate_roots,
+                                          unvalidated_roots)
+        if root_verdict is not None:
+            kind, port_says = root_verdict
+            add("metadata/dto", "union-root:%s" % tname,
+                "reference reaches the union through %s, whose owner type(s) %s are returned by "
+                "root(s) %s" % (",".join("%s.%s" % pair for pair in union_fields[tname]),
+                                ",".join(owners), ",".join(candidate_roots)),
+                port_says, ANCHORS["unknown_root"], kind,
+                known="unions declared in the port's union table whose roots are never validated",
+                note="the battery case `union-name-condition:%s` probes this path live and records "
+                     "each side's message under `errorBattery.unionNameConditions`" % tname)
+        unpinned = ["%s.%s" % pair for pair in union_fields.get(tname, [])
+                    if pair not in pinned_pairs]
+        union_leg[tname] = {
+            "table": table,
+            "declaredMembers": len(port_members),
+            "referenceMembers": len(ref_members),
+            "unionTypedFields": ["%s.%s" % pair for pair in union_fields.get(tname, [])],
+            "withoutLeafPin": unpinned,
+            "rootsReachingUnion": candidate_roots,
+            "unvalidatedRoots": unvalidated_roots,
+        }
+        leaf_verdict = union_leaf_verdict(declared_table, tname, unpinned)
+        if leaf_verdict is not None:
+            kind, port_says = leaf_verdict
+            add("metadata/dto", "union-leaf:%s" % tname,
+                "reference rejects a bare selection on %s with \"must have a selection of subfields\""
+                % ", ".join(unpinned),
+                port_says, ANCHORS["object_field_types"], kind,
+                known="union-typed fields with no leaf-rule pin in OBJECT_FIELD_TYPES")
 
     log("  rows so far %d; diffing enum value declarations ..." % len(rows))
     # ---- 2c. enum value sets and their declaration order --------------------
@@ -2630,6 +2911,18 @@ def main():
                                  port_types_by_name=port_core["types"]),
     }
     coverage["enumValues"] = enum_summary
+    # compute_coverage counts union entries out of the port's TYPE_REGISTRY snapshot, which is the
+    # placeholder table; the union leg knows the reference's UNION set and the three reachability
+    # classes, so it is the only place `validated` can be stated truthfully.
+    coverage["metadata"]["unionTypesInReference"] = len(ref_unions)
+    coverage["metadata"]["unionTypesValidated"] = sum(
+        1 for entry in union_leg.values()
+        if entry["table"] == "UNION_REGISTRY"
+        and entry["declaredMembers"] == entry["referenceMembers"]
+        and not entry["withoutLeafPin"]
+        and not entry["unvalidatedRoots"]
+    )
+    coverage["metadata"]["unionLeg"] = union_leg
     coverage["errorBattery"] = {
         "casesExecuted": battery_executed,
         "casesWithAnyDifference": len({(r["surface"], r["case"].split("/")[0])
@@ -2640,6 +2933,10 @@ def main():
                       "userFriendlyMessage", "httpExtension", "hasData")
         },
         "writeGuard": dict(WRITE_GUARD),
+        # Per reference UNION: the live `__typename`-under-union probe and whether each side's answer
+        # carries the union-name unknown-type condition. Published so a 0-row union result reads as
+        # measured agreement rather than as a leg that never ran.
+        "unionNameConditions": dict(UNION_NAME_CONDITIONS),
     }
 
     arg_order_summary = {}
@@ -2763,9 +3060,8 @@ def main():
                 "(%d row(s))" % (k, v["valueOrderMatches"], v["compared"], v["rowsEmitted"])
                 for k, v in block.items()))
             continue
-        log("coverage %s: %s" % (plane, " | ".join(
-            "%s %s/%s=%s%%" % (k, v["portMatches"], v["referenceDeclared"], v["pct"])
-            for k, v in block.items() if k != "mismatched")))
+        for line in coverage_log_lines(plane, block):
+            log(line)
     with open("/tmp/api-surface-rows.json", "w") as handle:
         json.dump({"rows": rows, "totals": artifact["totals"],
                    "counts": counts,
@@ -2971,13 +3267,14 @@ def mutation_could_persist(query):
 
 
 def metadata_union_cases():
-    """The live `/metadata` union probes, as data so the fidelity selftest can assert the harness
-    still carries every one of them.
+    """The live `/metadata` union probes, as data so the harness guard can assert the list stayed
+    complete.
 
-    Three conditions per reference UNION: an unknown member type, a member the reference lists in
-    `possibleTypes`, and the union's OWN name used as the fragment type — the condition task #209
-    flipped (`Unknown type "<union>"` versus a plain field error), which is what shows the port
-    resolves the union rather than passing the selection through unvalidated.
+    Three conditions per reference UNION: the unknown member type (the wording task #209 pinned), a
+    member the reference lists in `possibleTypes`, and the bare `__typename` selection under the
+    union — the command whose port answer changed from a 500 unknown-type to data once the
+    declaration landed. `root` carries the validated path per union because the command-menu union is
+    reached through `commandMenuItems`, not through a page-layout widget.
     """
     cases = []
     for union_name, probe in sorted(UNION_PROBE_ROOTS.items()):
@@ -2987,9 +3284,23 @@ def metadata_union_cases():
         cases.append(("union-real-member-condition:%s" % union_name,
                       'query{ %s{ %s { ... on %s { x } } } }' % (root, probe["field"], probe["member"])))
         cases.append(("union-name-condition:%s" % union_name,
-                      'query{ %s{ %s { ... on %s { __typename } } } }'
-                      % (root, probe["field"], union_name)))
+                      'query{ %s{ %s { __typename } } }' % (root, probe["field"])))
     return cases
+
+
+def union_name_unknown_type(messages, union_name):
+    """True only when the reply reports the union NAME as an unknown type.
+
+    The union cases must be pinned to this condition rather than to "an error came back": a field
+    error naming the same type (`Cannot query field "path" on type "CommandMenuItemPayload"`) and an
+    unknown DIFFERENT type (`Unknown type "Nope"`) are both errors but neither is the union-name
+    condition, so a leg that only asked "did it error" would report agreement by accident.
+    """
+    needle = 'Unknown type "%s"' % union_name
+    return any(needle in (m or "") for m in messages or [])
+
+
+UNION_NAME_CONDITIONS = OrderedDict()
 
 
 def assert_cases_cannot_persist(cases):
@@ -2998,6 +3309,24 @@ def assert_cases_cannot_persist(cases):
             raise SystemExit(
                 "refusing to run the battery: mutation case %s carries arguments, so the "
                 "read-only reference could accept and persist it" % case["name"])
+    # The union conditions are the only live evidence that a reference UNION is validated on a path,
+    # so a battery that quietly drops one must not run: the static leg's no-row result would then be
+    # the only signal, and that is the blind spot task #218 exists to close.
+    built = {case["name"]: case["query"] for case in cases}
+    for label, query in metadata_union_cases():
+        keyed = "%s:metadata" % label
+        if keyed not in built:
+            raise SystemExit(
+                "refusing to run the battery: the harness lost union case %s, so the union's "
+                "behaviour would be unmeasured on the live plane" % label)
+        if built[keyed] != query:
+            raise SystemExit(
+                "refusing to run the battery: union case %s queries %r instead of the pinned %r"
+                % (label, built[keyed], query))
+        if label.startswith("union-name-condition:") and "__typename" not in query:
+            raise SystemExit(
+                "refusing to run the battery: union case %s no longer selects __typename under the "
+                "union, which is the condition task #209 was measured with" % label)
 
 
 def people_total(url, token, host):
@@ -3080,13 +3409,8 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
         mk("chart-data-non-numeric-aggregate", plane,
            'query{ barChartData(filter:{}, groupBy:[{field:"name",function:COUNT}]) { data } }')
         if plane == "metadata":
-            for union_name, probe in sorted(UNION_PROBE_ROOTS.items()):
-                mk("union-unknown-type-condition:%s" % union_name, plane,
-                   'query{ getPageLayoutWidget(id:"%s"){ %s { ... on Nope { x } } } }'
-                   % (NULL_ID, probe["field"]))
-                mk("union-real-member-condition:%s" % union_name, plane,
-                   'query{ getPageLayoutWidget(id:"%s"){ %s { ... on %s { x } } } }'
-                   % (NULL_ID, probe["field"], probe["member"]))
+            for label, query in metadata_union_cases():
+                mk(label, plane, query)
 
     assert_cases_cannot_persist(cases)
 
@@ -3133,6 +3457,18 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                 note="measurement gap: the port leg needs a token minted with the port signing key")
             continue
         executed += 1
+        if case["name"].startswith("union-name-condition:"):
+            union = case["name"].split(":")[1]
+            UNION_NAME_CONDITIONS[union] = OrderedDict((
+                ("query", case["query"]),
+                ("referenceHttp", ref_env["http"]),
+                ("portHttp", port_env["http"]),
+                ("referenceMessage", ref_env["message"][:160]),
+                ("portMessage", port_env["message"][:160]),
+                ("referenceUnknownTypeName",
+                 union_name_unknown_type([ref_env["message"]], union)),
+                ("portUnknownTypeName", union_name_unknown_type([port_env["message"]], union)),
+            ))
         diffs = []
         for field in ("http", "code", "subCode", "extensionKeys", "userFriendlyMessage",
                       "httpExtension", "hasData"):
