@@ -1,0 +1,1467 @@
+{
+ "extraInPort": [],
+ "legs": {
+  "GET /application-registration-claim/github/callback": {
+   "authed": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /application-registration-claim/github/callback?code&state": {
+   "authed": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /application-registration-claim/github/callback?error=access_denied": {
+   "authed": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/ai-front-components/drafts/{id}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"AI component builder is disabled.\"],\"code\":\"FORBIDDEN\"}",
+     "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"AI component builder is disabled.\"],\"code\":\"FORBIDDEN\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "no-store",
+     "no-store"
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/ai-front-components/drafts/{id} (non-uuid)": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+     "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "no-store",
+     "no-store"
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/ai-front-components/preview-error (no draft)": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'drafts' is not a valid UUID\"]}",
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'ai-front-components' not found. eg: companies\"]}"
+    ],
+    "byteIdentical": false,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-component-shared-dependencies/{applicationId}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application with id 00000000-0000-0000-0000-000000000000 or universalIdentifier undefined not found\"],\"code\":\"APPLICATION_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application with id 00000000-0000-0000-0000-000000000000 or universalIdentifier undefined not found\"],\"code\":\"APPLICATION_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-component-shared-dependencies/{applicationId}/{cacheKey}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application with id 00000000-0000-0000-0000-000000000000 or universalIdentifier undefined not found\"],\"code\":\"APPLICATION_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application with id 00000000-0000-0000-0000-000000000000 or universalIdentifier undefined not found\"],\"code\":\"APPLICATION_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-components/{id}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-components/{id}/{cacheKey}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/metadata": {
+   "authed": {
+    "bodyHead": [
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m",
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "private, no-store",
+     "private, no-store"
+    ],
+    "contentType": [
+     "application/javascript",
+     "application/javascript"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     "nosniff",
+     "nosniff"
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/metadata/{checksum}": {
+   "authed": {
+    "bodyHead": [
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m",
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "private, max-age=31536000, immutable",
+     "private, max-age=31536000, immutable"
+    ],
+    "contentType": [
+     "application/javascript",
+     "application/javascript"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     "nosniff",
+     "nosniff"
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{applicationId}/{bogusModule}": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"SDK module \\\"nope\\\" not found. Allowed: core, metadata\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"SDK module \\\"nope\\\" not found. Allowed: core, metadata\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{applicationId}/{moduleName}": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Application \\\"00000000-0000-0000-0000-000000000000\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Application \\\"00000000-0000-0000-0000-000000000000\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{applicationId}/{moduleName}/{checksum}": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Application \\\"00000000-0000-0000-0000-000000000000\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Application \\\"00000000-0000-0000-0000-000000000000\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /rest/ai-front-components/drafts/{id}/preview-error (invalid message)": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}",
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /rest/ai-front-components/drafts/{id}/preview-error (no body field)": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}",
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /rest/ai-front-components/drafts/{id}/preview-error (plain ctype)": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}",
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /rest/ai-front-components/drafts/{id}/preview-error (valid message)": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"AI component builder is disabled.\"],\"code\":\"FORBIDDEN\"}",
+     "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"AI component builder is disabled.\"],\"code\":\"FORBIDDEN\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "REGRESSION GET /apps/connections/get": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /apps/connections/get\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /apps/connections/get\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /apps/connections/get\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /apps/connections/get\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "REGRESSION GET /apps/connections/list": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "REGRESSION GET /cloudflare/custom-hostname-webhooks": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "REGRESSION GET /emailing/o/{token}": {
+   "authed": {
+    "bodyHead": [
+     "GIF89a\u0001\u0000\u0001\u0000\ufffd\u0000\u0000\u0000\u0000\u0000\ufffd\ufffd\ufffd!\ufffd\u0004\u0001\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0001D\u0000;",
+     "GIF89a\u0001\u0000\u0001\u0000\ufffd\u0000\u0000\u0000\u0000\u0000\ufffd\ufffd\ufffd!\ufffd\u0004\u0001\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0001D\u0000;"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "no-store, no-cache, must-revalidate, private",
+     "no-store, no-cache, must-revalidate, private"
+    ],
+    "contentType": [
+     "image/gif",
+     "image/gif"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "GIF89a\u0001\u0000\u0001\u0000\ufffd\u0000\u0000\u0000\u0000\u0000\ufffd\ufffd\ufffd!\ufffd\u0004\u0001\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0001D\u0000;",
+     "GIF89a\u0001\u0000\u0001\u0000\ufffd\u0000\u0000\u0000\u0000\u0000\ufffd\ufffd\ufffd!\ufffd\u0004\u0001\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0001D\u0000;"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "no-store, no-cache, must-revalidate, private",
+     "no-store, no-cache, must-revalidate, private"
+    ],
+    "contentType": [
+     "image/gif",
+     "image/gif"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "REGRESSION GET /emailing/unsubscribe": {
+   "authed": {
+    "bodyHead": [
+     "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;tex",
+     "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;tex"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "no-store",
+     "no-store"
+    ],
+    "contentType": [
+     "text/html; charset=utf-8",
+     "text/html; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;tex",
+     "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>This link is not valid</title><style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa;margin:0;padding:48px 16px;color:#1a1a1a;tex"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "no-store",
+     "no-store"
+    ],
+    "contentType": [
+     "text/html; charset=utf-8",
+     "text/html; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "REGRESSION GET /emailing/unsubscribe/all": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /emailing/unsubscribe/all\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /emailing/unsubscribe/all\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /emailing/unsubscribe/all\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /emailing/unsubscribe/all\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "REGRESSION GET /emailing/unsubscribe/preferences": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  }
+ },
+ "mismatchLines": [
+  "GET /rest/ai-front-components/preview-error (no draft) [authed] BODY: ref='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"\\'drafts\\' is not a valid UUID\"]}' port='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object \\'ai-front-components\\' not found. eg: companies\"]}'"
+ ],
+ "missingInPort": [],
+ "port": "parity/rest-app-routes/port-leg-final.json",
+ "reference": "parity/rest-app-routes/reference-leg-3.json"
+}

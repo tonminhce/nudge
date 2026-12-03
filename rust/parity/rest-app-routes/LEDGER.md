@@ -194,8 +194,8 @@ by `the_vendored_module_is_the_bytes_the_reference_serves`, `a_matching_checksum
 23 tests across `rest_app/**` (crate style: module-level `mod tests`, measured literals from the
 captures, no comments). Added this session: the delegation/`UrlParams` pair above. Existing pins
 kept at their measured values — none was loosened or deleted.
-`cargo test -j 2 -p nudge-server --lib rest_app::` → `23 passed; 0 failed; 2214 filtered out`
-(the filtered run only proves this module; the full harness run is recorded below).
+`cargo test -j 2 -p nudge-server --lib rest_app::` → `23 passed; 0 failed; 2214 filtered out`, and
+the same 23 run inside the harness's `nudge_server` lib binary (2237 passed) reported above.
 
 ## Gates
 
@@ -203,7 +203,12 @@ kept at their measured values — none was loosened or deleted.
 |---|---|---|
 | fmt | `cargo fmt --all --check` from `rust/` | `fmt_rc=0` (`/tmp/rar-fmt2.log`, empty) |
 | clippy | `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `clippy_rc=0`, 0 `warning` lines (`/tmp/rar-clippy.log`) |
-| harness | `bash rust/tools/test-workspace.sh` (`CARGO_TARGET_DIR=/tmp/nudge-target-rest-app-routes`, `CARGO_BUILD_JOBS=2`) | pending |
+| harness | `CARGO_TARGET_DIR=/tmp/nudge-target-rest-app-routes CARGO_BUILD_JOBS=2 NUDGE_HARNESS_PORT_WAIT_STEPS=60 bash rust/tools/test-workspace.sh` | `harness_rc=0` — 11 test binaries, `2972 passed; 0 failed; 1 ignored` (`5 + 416 + 143 + 171 + 2237`), of which **169 `db_tests` ran and answered `ok`** against the isolated database `nudge_workspace_test_85513` with redis 6387 and `redis://127.0.0.1:6380/15`. Log: `/tmp/rar-harness.log` |
+
+After the harness the two batteries were re-run against the binary that harness built
+(`/tmp/nudge-target-rest-app-routes/debug/nudge-server`, 09:40:20) on `:3041` with a freshly minted
+token: `diff-main-final.txt` (26 legs, 1 differing) and `diff-extra-final.txt` (32 legs, 5 differing)
+reproduce the after-captures exactly, so the formatting pass changed no behaviour.
 
 ## Out of stated ownership
 
@@ -224,3 +229,12 @@ From `dispatcher-order-probe.txt`, all authed against both sides:
   `MethodNotAllowedException` / `Method not supported.`
 - `PATCH /rest/nope/x/restore`: reference `'x' is not a valid UUID` vs port
   `object 'nope' not found. eg: companies`.
+
+## Branch state for the merge owner
+
+`feature/rest-app-routes` carries 4 commits on top of `5e14ed7f` (`5d406044` routes + evidence,
+`4ee8b9ee` ledger, `e1e50024` handoff + action-literal probes, `399ecb87` id maps + reproduction).
+Nothing was pushed or merged; no other branch or worktree was touched. Merging this branch closes
+`rust/FEATURE-PARITY.md:2067` and `:2068` for the registered paths; the two residual classes above
+stay open rows until `query/entry/rest.rs` changes (`HANDOFF.md`) and the port gains a
+per-application SDK bundle build. `rust/UI_PARITY.md` and `rust/FEATURE-PARITY.md` were not edited.

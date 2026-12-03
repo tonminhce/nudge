@@ -1,0 +1,1811 @@
+{
+ "extraInPort": [],
+ "legs": {
+  "DELETE /rest/ai-front-components/drafts/{id}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'ai-front-components' not found. eg: companies\"]}"
+    ],
+    "byteIdentical": false,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /application-registration-claim": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /application-registration-claim\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /application-registration-claim\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /application-registration-claim\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /application-registration-claim\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /application-registration-claim/github": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /application-registration-claim/github\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /application-registration-claim/github\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /application-registration-claim/github\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /application-registration-claim/github\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /application-registration-claim/github/callback?state=empty": {
+   "authed": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid.",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Token+invalid."
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /application-registration-claim/github/callback?state={accessToken}": {
+   "authed": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Authentication+error%3A+Invalid+claim+state+token",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Authentication+error%3A+Invalid+claim+state+token"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Authentication+error%3A+Invalid+claim+state+token",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Authentication+error%3A+Invalid+claim+state+token"
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Authentication+error%3A+Invalid+claim+state+token",
+     "Found. Redirecting to http://localhost:{PORT}/settings/developers?errorMessage=Authentication+error%3A+Invalid+claim+state+token"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "text/plain; charset=utf-8",
+     "text/plain; charset=utf-8"
+    ],
+    "location": [
+     "http://localhost:{PORT}/settings/developers?errorMessage=Authentication+error%3A+Invalid+claim+state+token",
+     "http://localhost:{PORT}/settings/developers?errorMessage=Authentication+error%3A+Invalid+claim+state+token"
+    ],
+    "status": [
+     302,
+     302
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /application-registration-claim/nope": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /application-registration-claim/nope\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /application-registration-claim/nope\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot GET /application-registration-claim/nope\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot GET /application-registration-claim/nope\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/ai-front-components/drafts/{id}/preview-error": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000/preview-error' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'ai-front-components' not found. eg: companies\"]}"
+    ],
+    "byteIdentical": false,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-component-shared-dependencies/{nil}/{sha256}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application with id 00000000-0000-0000-0000-000000000000 or universalIdentifier undefined not found\"],\"code\":\"APPLICATION_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application with id 00000000-0000-0000-0000-000000000000 or universalIdentifier undefined not found\"],\"code\":\"APPLICATION_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-component-shared-dependencies/{nonUuid}": {
+   "authed": {
+    "bodyHead": [
+     "\"invalid input syntax for type uuid: \\\"not-a-uuid\\\"\"",
+     "\"invalid input syntax for type uuid: \\\"not-a-uuid\\\"\""
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     500,
+     500
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-component-shared-dependencies/{realApp}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application \\\"8f0ee64d-19bd-4909-b673-653649978652\\\" does not declare shared dependencies\"],\"code\":\"ENTITY_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application \\\"8f0ee64d-19bd-4909-b673-653649978652\\\" does not declare shared dependencies\"],\"code\":\"ENTITY_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-component-shared-dependencies/{realApp}/{cacheKey}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application \\\"8f0ee64d-19bd-4909-b673-653649978652\\\" does not declare shared dependencies\"],\"code\":\"ENTITY_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Application \\\"8f0ee64d-19bd-4909-b673-653649978652\\\" does not declare shared dependencies\"],\"code\":\"ENTITY_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-components": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-components' not found. eg: companies\"]}",
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-components' not found. eg: companies\"]}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-components/{nonUuid}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-components/{realApp}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/front-components/{realApp}/{sha256}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}",
+     "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Front component not found\"],\"code\":\"FRONT_COMPONENT_NOT_FOUND\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}",
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/metadata/deadbeef": {
+   "authed": {
+    "bodyHead": [
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m",
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "private, no-store",
+     "private, no-store"
+    ],
+    "contentType": [
+     "application/javascript",
+     "application/javascript"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     "nosniff",
+     "nosniff"
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/metadata/metadata": {
+   "authed": {
+    "bodyHead": [
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m",
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "private, no-store",
+     "private, no-store"
+    ],
+    "contentType": [
+     "application/javascript",
+     "application/javascript"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     "nosniff",
+     "nosniff"
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/metadata/{sha256}": {
+   "authed": {
+    "bodyHead": [
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m",
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "private, max-age=31536000, immutable",
+     "private, max-age=31536000, immutable"
+    ],
+    "contentType": [
+     "application/javascript",
+     "application/javascript"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     "nosniff",
+     "nosniff"
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{nil}/metadata": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Application \\\"00000000-0000-0000-0000-000000000000\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Application \\\"00000000-0000-0000-0000-000000000000\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{nonUuid}/core": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Application \\\"not-a-uuid\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Application \\\"not-a-uuid\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{nonUuid}/metadata": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Application \\\"not-a-uuid\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Application \\\"not-a-uuid\\\" not found in workspace \\\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\\\"\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{realApp}/core": {
+   "authed": {
+    "bodyHead": [
+     "// ../../../tmp/logic-function-executor-tmpdir/lambda-build-4312318b-a7ee-48db-ad7e-772401be9ba4/source/twenty-client-sdk/dist/core/generated/runtime/error.ts\nvar GenqlError = class extends Error {\n  errors = [];\n  /**\n   * Partial data returned by the server\n   */\n  data;\n  constructor(errors, data",
+     ""
+    ],
+    "byteIdentical": false,
+    "cacheControl": [
+     "private, no-store",
+     null
+    ],
+    "contentType": [
+     "application/javascript",
+     null
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     501
+    ],
+    "xContentTypeOptions": [
+     "nosniff",
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{realApp}/metadata": {
+   "authed": {
+    "bodyHead": [
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m",
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "private, no-store",
+     "private, no-store"
+    ],
+    "contentType": [
+     "application/javascript",
+     "application/javascript"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     "nosniff",
+     "nosniff"
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{realApp}/metadata/{sha256}": {
+   "authed": {
+    "bodyHead": [
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m",
+     "//#region \\0rolldown/runtime.js\nvar e = Object.defineProperty, t = (t, n) => {\n\tlet r = {};\n\tfor (var i in t) e(r, i, {\n\t\tget: t[i],\n\t\tenumerable: !0\n\t});\n\treturn n || e(r, Symbol.toStringTag, { value: \"Module\" }), r;\n}, n = class extends Error {\n\tconstructor(e, t) {\n\t\tlet n = Array.isArray(e) ? e.m"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     "private, max-age=31536000, immutable",
+     "private, max-age=31536000, immutable"
+    ],
+    "contentType": [
+     "application/javascript",
+     "application/javascript"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     200,
+     200
+    ],
+    "xContentTypeOptions": [
+     "nosniff",
+     "nosniff"
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "GET /rest/sdk-client/{realApp}/nope": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"SDK module \\\"nope\\\" not found. Allowed: core, metadata\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"SDK module \\\"nope\\\" not found. Allowed: core, metadata\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /application-registration-claim/github/callback": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Cannot POST /application-registration-claim/github/callback\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot POST /application-registration-claim/github/callback\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"message\":\"Cannot POST /application-registration-claim/github/callback\",\"error\":\"Not Found\",\"statusCode\":404}",
+     "{\"message\":\"Cannot POST /application-registration-claim/github/callback\",\"error\":\"Not Found\",\"statusCode\":404}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     404,
+     404
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /rest/ai-front-components/drafts/{id}/preview-error (2001 chars)": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}",
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /rest/ai-front-components/drafts/{id}/preview-error (number message)": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}",
+     "{\"statusCode\":400,\"error\":\"Error\",\"messages\":[\"Invalid preview error message.\"],\"code\":\"INVALID_INPUT\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /rest/ai-front-components/drafts/{nonUuid}/preview-error": {
+   "authed": {
+    "bodyHead": [
+     "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+     "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "POST /rest/sdk-client/metadata": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'metadata' is not a valid UUID\"]}",
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found. eg: companies\"]}"
+    ],
+    "byteIdentical": false,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  },
+  "PUT /rest/front-components/{id}": {
+   "authed": {
+    "bodyHead": [
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'00000000-0000-0000-0000-000000000000' is not a valid UUID\"]}",
+     "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-components' not found. eg: companies\"]}"
+    ],
+    "byteIdentical": false,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json; charset=utf-8",
+     "application/json; charset=utf-8"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     400,
+     400
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   },
+   "credentialLess": {
+    "bodyHead": [
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+     "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+    ],
+    "byteIdentical": true,
+    "cacheControl": [
+     null,
+     null
+    ],
+    "contentType": [
+     "application/json",
+     "application/json"
+    ],
+    "location": [
+     null,
+     null
+    ],
+    "status": [
+     403,
+     403
+    ],
+    "xContentTypeOptions": [
+     null,
+     null
+    ]
+   }
+  }
+ },
+ "mismatchLines": [
+  "DELETE /rest/ai-front-components/drafts/{id} [authed] BODY: ref='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path \\'/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000\\' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}' port='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object \\'ai-front-components\\' not found. eg: companies\"]}'",
+  "GET /rest/ai-front-components/drafts/{id}/preview-error [authed] BODY: ref='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path \\'/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000/preview-error\\' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}' port='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object \\'ai-front-components\\' not found. eg: companies\"]}'",
+  "GET /rest/sdk-client/{realApp}/core [authed] status: ref=200 port=501",
+  "GET /rest/sdk-client/{realApp}/core [authed] contentType: ref='application/javascript' port=None",
+  "GET /rest/sdk-client/{realApp}/core [authed] cacheControl: ref='private, no-store' port=None",
+  "GET /rest/sdk-client/{realApp}/core [authed] xContentTypeOptions: ref='nosniff' port=None",
+  "GET /rest/sdk-client/{realApp}/core [authed] BODY: ref='// ../../../tmp/logic-function-executor-tmpdir/lambda-build-4312318b-a7ee-48db-ad7e-772401be9ba4/source/twenty-client-sdk/dist/core/generated/runtime/error.ts\\nvar GenqlError = class extends Error {\\n  errors = [];\\n  /**\\n   * Partial data returned by the server\\n   */\\n  data;\\n  constructor(errors, data' port=''",
+  "POST /rest/sdk-client/metadata [authed] BODY: ref='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"\\'metadata\\' is not a valid UUID\"]}' port='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object \\'sdk-client\\' not found. eg: companies\"]}'",
+  "PUT /rest/front-components/{id} [authed] BODY: ref='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"\\'00000000-0000-0000-0000-000000000000\\' is not a valid UUID\"]}' port='{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object \\'front-components\\' not found. eg: companies\"]}'"
+ ],
+ "missingInPort": [],
+ "port": "parity/rest-app-routes/port-extra-final.json",
+ "reference": "parity/rest-app-routes/reference-leg-4.json"
+}

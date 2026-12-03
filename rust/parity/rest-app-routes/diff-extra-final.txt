@@ -1,0 +1,44 @@
+legs compared: 32
+mismatches: 9
+ - DELETE /rest/ai-front-components/drafts/{id} [authed] BODY: ref='{"statusCode":400,"error":"BadRequestException","messages":["Query path \'/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000\' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"]}' port='{"statusCode":400,"error":"BadRequestException","messages":["object \'ai-front-components\' not found. eg: companies"]}'
+ - GET /rest/ai-front-components/drafts/{id}/preview-error [authed] BODY: ref='{"statusCode":400,"error":"BadRequestException","messages":["Query path \'/rest/ai-front-components/drafts/00000000-0000-0000-0000-000000000000/preview-error\' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"]}' port='{"statusCode":400,"error":"BadRequestException","messages":["object \'ai-front-components\' not found. eg: companies"]}'
+ - GET /rest/sdk-client/{realApp}/core [authed] status: ref=200 port=501
+ - GET /rest/sdk-client/{realApp}/core [authed] contentType: ref='application/javascript' port=None
+ - GET /rest/sdk-client/{realApp}/core [authed] cacheControl: ref='private, no-store' port=None
+ - GET /rest/sdk-client/{realApp}/core [authed] xContentTypeOptions: ref='nosniff' port=None
+ - GET /rest/sdk-client/{realApp}/core [authed] BODY: ref='// ../../../tmp/logic-function-executor-tmpdir/lambda-build-4312318b-a7ee-48db-ad7e-772401be9ba4/source/twenty-client-sdk/dist/core/generated/runtime/error.ts\nvar GenqlError = class extends Error {\n  errors = [];\n  /**\n   * Partial data returned by the server\n   */\n  data;\n  constructor(errors, data' port=''
+ - POST /rest/sdk-client/metadata [authed] BODY: ref='{"statusCode":400,"error":"BadRequestException","messages":["\'metadata\' is not a valid UUID"]}' port='{"statusCode":400,"error":"BadRequestException","messages":["object \'sdk-client\' not found. eg: companies"]}'
+ - PUT /rest/front-components/{id} [authed] BODY: ref='{"statusCode":400,"error":"BadRequestException","messages":["\'00000000-0000-0000-0000-000000000000\' is not a valid UUID"]}' port='{"statusCode":400,"error":"BadRequestException","messages":["object \'front-components\' not found. eg: companies"]}'
+verdicts:
+  DELETE /rest/ai-front-components/drafts/{id}                           authed=DIFFERS credentialLess=identical
+  GET /application-registration-claim                                    authed=identical credentialLess=identical
+  GET /application-registration-claim/github                             authed=identical credentialLess=identical
+  GET /application-registration-claim/github/callback?state=empty        authed=identical credentialLess=identical
+  GET /application-registration-claim/github/callback?state={accessToken} authed=identical credentialLess=identical
+  GET /application-registration-claim/nope                               authed=identical credentialLess=identical
+  GET /rest/ai-front-components/drafts/{id}/preview-error                authed=DIFFERS credentialLess=identical
+  GET /rest/front-component-shared-dependencies/{nil}/{sha256}           authed=identical credentialLess=identical
+  GET /rest/front-component-shared-dependencies/{nonUuid}                authed=identical credentialLess=identical
+  GET /rest/front-component-shared-dependencies/{realApp}                authed=identical credentialLess=identical
+  GET /rest/front-component-shared-dependencies/{realApp}/{cacheKey}     authed=identical credentialLess=identical
+  GET /rest/front-components                                             authed=identical credentialLess=identical
+  GET /rest/front-components/{nonUuid}                                   authed=identical credentialLess=identical
+  GET /rest/front-components/{realApp}                                   authed=identical credentialLess=identical
+  GET /rest/front-components/{realApp}/{sha256}                          authed=identical credentialLess=identical
+  GET /rest/sdk-client                                                   authed=identical credentialLess=identical
+  GET /rest/sdk-client/metadata/deadbeef                                 authed=identical credentialLess=identical
+  GET /rest/sdk-client/metadata/metadata                                 authed=identical credentialLess=identical
+  GET /rest/sdk-client/metadata/{sha256}                                 authed=identical credentialLess=identical
+  GET /rest/sdk-client/{nil}/metadata                                    authed=identical credentialLess=identical
+  GET /rest/sdk-client/{nonUuid}/core                                    authed=identical credentialLess=identical
+  GET /rest/sdk-client/{nonUuid}/metadata                                authed=identical credentialLess=identical
+  GET /rest/sdk-client/{realApp}/core                                    authed=DIFFERS credentialLess=identical
+  GET /rest/sdk-client/{realApp}/metadata                                authed=identical credentialLess=identical
+  GET /rest/sdk-client/{realApp}/metadata/{sha256}                       authed=identical credentialLess=identical
+  GET /rest/sdk-client/{realApp}/nope                                    authed=identical credentialLess=identical
+  POST /application-registration-claim/github/callback                   authed=identical credentialLess=identical
+  POST /rest/ai-front-components/drafts/{id}/preview-error (2001 chars)  authed=identical credentialLess=identical
+  POST /rest/ai-front-components/drafts/{id}/preview-error (number message) authed=identical credentialLess=identical
+  POST /rest/ai-front-components/drafts/{nonUuid}/preview-error          authed=identical credentialLess=identical
+  POST /rest/sdk-client/metadata                                         authed=DIFFERS credentialLess=identical
+  PUT /rest/front-components/{id}                                        authed=DIFFERS credentialLess=identical
