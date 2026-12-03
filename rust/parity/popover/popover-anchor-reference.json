@@ -1,0 +1,687 @@
+{
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "route": "/objects/people",
+ "auth": "reference-continue",
+ "capturedAt": "2026-12-03T00:08:52.849Z",
+ "steps": [
+  {
+   "name": "baseline",
+   "spot": null,
+   "dump": {
+    "popups": [],
+    "bodyTail": [
+     {
+      "tag": "NOSCRIPT",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 2,
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+     },
+     {
+      "tag": "DIV",
+      "cls": "_root_1q2cc_1",
+      "kids": 0,
+      "x": 1428,
+      "y": 888,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "chip-open",
+   "spot": {
+    "x": 82.6640625,
+    "y": 23.5,
+    "rect": {
+     "x": 8,
+     "y": 9.5,
+     "w": 149.328125,
+     "h": 28
+    }
+   },
+   "dump": {
+    "popups": [
+     {
+      "cls": "_popup_zlrze_5 _content_wvat8_1",
+      "tag": "DIV",
+      "role": "menu",
+      "state": null,
+      "side": "bottom",
+      "align": "start",
+      "text": "M My Workspace Theme System Open in Side",
+      "x": 13,
+      "y": 6.5,
+      "w": 200,
+      "h": 143,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointer": "auto",
+      "zIndex": "auto",
+      "clientW": 198,
+      "scrollW": 198,
+      "parent": {
+       "cls": "_positioner_zlrze_1",
+       "tag": "DIV",
+       "x": 13,
+       "y": 6.5,
+       "w": 200,
+       "h": 143,
+       "position": "absolute",
+       "transform": "matrix(1, 0, 0, 1, 13, 6.5)",
+       "styleW": "",
+       "styleH": "",
+       "styleT": "translate(13px, 6.5px)"
+      }
+     }
+    ],
+    "bodyTail": [
+     {
+      "tag": "NOSCRIPT",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 2,
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+     },
+     {
+      "tag": "DIV",
+      "cls": "_root_1q2cc_1",
+      "kids": 0,
+      "x": 1428,
+      "y": 888,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "chip-closed",
+   "spot": null,
+   "dump": {
+    "popups": [],
+    "bodyTail": [
+     {
+      "tag": "NOSCRIPT",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 2,
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+     },
+     {
+      "tag": "DIV",
+      "cls": "_root_1q2cc_1",
+      "kids": 0,
+      "x": 1428,
+      "y": 888,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "sort-open",
+   "spot": {
+    "x": 1342.609375,
+    "y": 67.5,
+    "rect": {
+     "x": 1320.859375,
+     "y": 55.5,
+     "w": 43.5,
+     "h": 24
+    }
+   },
+   "dump": {
+    "popups": [
+     {
+      "cls": "_popup_zlrze_5 _content_wvat8_1",
+      "tag": "DIV",
+      "role": "dialog",
+      "state": null,
+      "side": "bottom",
+      "align": "end",
+      "text": "Sort Ascending Visible fields Name Email",
+      "x": 1044.5,
+      "y": 87.5,
+      "w": 320,
+      "h": 566.28,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointer": "auto",
+      "zIndex": "auto",
+      "clientW": 318,
+      "scrollW": 318,
+      "parent": {
+       "cls": "_positioner_zlrze_1",
+       "tag": "DIV",
+       "x": 1044.5,
+       "y": 87.5,
+       "w": 320,
+       "h": 566.28,
+       "position": "absolute",
+       "transform": "matrix(1, 0, 0, 1, 1044.5, 87.5)",
+       "styleW": "",
+       "styleH": "",
+       "styleT": "translate(1044.5px, 87.5px)"
+      }
+     }
+    ],
+    "bodyTail": [
+     {
+      "tag": "NOSCRIPT",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 2,
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+     },
+     {
+      "tag": "DIV",
+      "cls": "_root_1q2cc_1",
+      "kids": 0,
+      "x": 1428,
+      "y": 888,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "sort-closed",
+   "spot": null,
+   "dump": {
+    "popups": [
+     {
+      "cls": "_popup_zlrze_5 _content_wvat8_1",
+      "tag": "DIV",
+      "role": "dialog",
+      "state": null,
+      "side": "bottom",
+      "align": "end",
+      "text": "Sort Ascending Visible fields Name Email",
+      "x": 1044.5,
+      "y": 87.5,
+      "w": 320,
+      "h": 566.28,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "0",
+      "pointer": "none",
+      "zIndex": "auto",
+      "clientW": 318,
+      "scrollW": 318,
+      "parent": {
+       "cls": "_positioner_zlrze_1",
+       "tag": "DIV",
+       "x": 1044.5,
+       "y": 87.5,
+       "w": 320,
+       "h": 566.28,
+       "position": "absolute",
+       "transform": "matrix(1, 0, 0, 1, 1044.5, 87.5)",
+       "styleW": "",
+       "styleH": "",
+       "styleT": "translate(1044.5px, 87.5px)"
+      }
+     }
+    ],
+    "bodyTail": [
+     {
+      "tag": "NOSCRIPT",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 2,
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900
+     },
+     {
+      "tag": "DIV",
+      "cls": "_root_1q2cc_1",
+      "kids": 0,
+      "x": 1428,
+      "y": 888,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 0,
+      "x": -1,
+      "y": 899,
+      "w": 1,
+      "h": 1
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 0,
+      "w": 0,
+      "h": 0
+     }
+    ]
+   }
+  }
+ ],
+ "continueClicked": {
+  "x": 719.9921875,
+  "y": 545.109375,
+  "tag": "SPAN",
+  "count": 6
+ },
+ "submitOne": {
+  "x": 719.9921875,
+  "y": 544.5,
+  "tag": "SPAN",
+  "count": 6
+ },
+ "passwordField": {
+  "x": 720,
+  "y": 522.5
+ },
+ "submitTwo": {
+  "x": 719.9921875,
+  "y": 566.5,
+  "tag": "SPAN",
+  "count": 5
+ },
+ "signedIn": true,
+ "indexToolbarReady": false,
+ "toolbarLabels": [
+  "Home",
+  "Settings",
+  "Filter",
+  "Sort",
+  "Options"
+ ],
+ "pathname": "/objects/people",
+ "afterMenuKey": {
+  "popups": [
+   {
+    "cls": "_popup_zlrze_5 _content_wvat8_1",
+    "tag": "DIV",
+    "role": "dialog",
+    "state": null,
+    "side": "bottom",
+    "align": "end",
+    "text": "Sort Ascending Visible fields Name Email",
+    "x": 1044.5,
+    "y": 87.5,
+    "w": 320,
+    "h": 566.28,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointer": "auto",
+    "zIndex": "auto",
+    "clientW": 318,
+    "scrollW": 318,
+    "parent": {
+     "cls": "_positioner_zlrze_1",
+     "tag": "DIV",
+     "x": 1044.5,
+     "y": 87.5,
+     "w": 320,
+     "h": 566.28,
+     "position": "absolute",
+     "transform": "matrix(1, 0, 0, 1, 1044.5, 87.5)",
+     "styleW": "",
+     "styleH": "",
+     "styleT": "translate(1044.5px, 87.5px)"
+    }
+   }
+  ],
+  "bodyTail": [
+   {
+    "tag": "NOSCRIPT",
+    "cls": "",
+    "kids": 0,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 2,
+    "x": 0,
+    "y": 0,
+    "w": 1440,
+    "h": 900
+   },
+   {
+    "tag": "DIV",
+    "cls": "_root_1q2cc_1",
+    "kids": 0,
+    "x": 1428,
+    "y": 888,
+    "w": 0,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 0,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 0,
+    "x": -1,
+    "y": 899,
+    "w": 1,
+    "h": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 0,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 0,
+    "x": -1,
+    "y": 899,
+    "w": 1,
+    "h": 1
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0
+   }
+  ]
+ },
+ "verdict": {
+  "chipTriggerFound": true,
+  "sortTriggerFound": true,
+  "openNodesByStep": {
+   "baseline": 0,
+   "chip-open": 1,
+   "chip-closed": 0,
+   "sort-open": 1,
+   "sort-closed": 1
+  },
+  "sortPopupCount": 1,
+  "sortPopupAtOrigin": false,
+  "sortPopupRect": {
+   "x": 1044.5,
+   "y": 87.5,
+   "w": 320,
+   "h": 566.28,
+   "side": "bottom",
+   "align": "end"
+  },
+  "stillOpenAfterEscape": [
+   {
+    "cls": "_popup_zlrze_5 _content_wvat8_1",
+    "state": null,
+    "x": 1044.5,
+    "y": 87.5
+   }
+  ]
+ }
+}
