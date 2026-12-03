@@ -1,0 +1,11 @@
+Diff in /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server/src/metadata/api/service.rs:7926:
+         assert_eq!(view["isSystemSideEffect"], json!(false));
+         assert_eq!(view["deletedAt"], Value::Null);
+ 
+[31m-        let fields = view["viewFields"]
+(B[m[31m-            .as_array()
+(B[m[31m-            .expect("viewFields is a list");
+(B[m[32m+        let fields = view["viewFields"].as_array().expect("viewFields is a list");
+(B[m         assert_eq!(fields.len(), 1);
+         let field = &fields[0];
+         assert_eq!(field["workspaceId"], workspace_id.to_string());

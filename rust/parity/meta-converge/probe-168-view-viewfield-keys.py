@@ -110,9 +110,7 @@ def first_node(body, _unused=None):
     node = views[0]
     fields = node.get("viewFields") or []
     if fields:
-        nested = {k: v for k, v in fields[0].items() if k != "id"}
-        if nested:
-            return nested
+        return fields[0]
     return node
 
 

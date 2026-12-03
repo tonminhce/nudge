@@ -89,3 +89,55 @@ required.
   `handlers.rs` in the `handlers.rs` collision — my edit there is the `VIEW_FIELD_COLUMNS` extension at
   `:2432` plus the exhaustive `ViewFieldRow` literal in `record_view_projection_matches_the_frontend_node_shapes`
   at `:5037`; both must survive the resolution or the crate stops compiling.
+
+## 6. The response-level legs (third draft) and the env they needed
+
+`#136` and `#168` were blocked on one thing: a `nudge-server` built **from this worktree**, so the binary
+carries the `view_field_dto` / `project()` edits. Reproduce with:
+
+```
+export CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge
+cargo build -j 2 --bin nudge-server            # BUILD_RC=0, 110,677,344-byte debug binary
+bash rust/parity/meta-converge/serve-port.sh 3051   # sources /tmp/nudge-server.env
+```
+
+`serve-port.sh` overrides `NODE_PORT`/`SERVER_URL` only for that process, writes
+`/tmp/mc-port-server.pid`, logs to `/tmp/mc-port-server.log`, and prints `PORT_READY=1` once
+`POST /metadata {"query":"query{ __typename }"}` answers. It is a **second** server: the canonical
+`:3000` instance and the harness port `:3040` mutex were left alone, and no lane ran
+`test-workspace.sh`.
+
+Then the three legs:
+
+```
+python3 rust/tools/mint-port-token.py http://127.0.0.1:3051 /tmp/mc-port-token.json
+python3 rust/parity/meta-converge/probe-typename-alongside-root.py \
+    rust/parity/meta-converge/reference-captures-2026-12-03/mc-136-typename-two-sided.json \
+    reference /tmp/mc-ref-token.json http://127.0.0.1:3001 \
+    port /tmp/mc-port-token.json http://127.0.0.1:3051
+python3 rust/parity/meta-converge/probe-168-view-viewfield-keys.py \
+    rust/parity/meta-converge/reference-captures-2026-12-03/mc-168-keysets-two-sided.json \
+    reference /tmp/mc-ref-token.json http://127.0.0.1:3001 \
+    port /tmp/mc-port-token.json http://127.0.0.1:3051
+python3 rust/tools/capture-rest-metadata-port.py http://127.0.0.1:3051 /tmp/mc-port-token.json \
+    rust/parity/meta-converge/rest-captures-2026-12-03/port
+python3 rust/tools/diff-rest-metadata-captures.py \
+    rust/parity/backend/rest-metadata-crud-2026-12-03/reference \
+    rust/parity/meta-converge/rest-captures-2026-12-03/port \
+    rust/parity/meta-converge/rest-captures-2026-12-03/dto-diff-vs-batchN-reference.txt
+```
+
+Both probes take the reference token file's `origin` (a `.localhost:` host) and replay it as `Host:`
+against `127.0.0.1`; a port token file whose origin is a plain IP is used verbatim. Reference tokens
+expire in roughly half an hour — `rust/tools/mint-reference-token.py /tmp/mc-ref-creds.json
+/tmp/mc-ref-token.json` re-mints and prints only lengths.
+
+Everything was read-only on the reference: the nine `#136` documents are queries, the three `#168`
+documents are queries, and `capture-rest-metadata-port.py` issues GETs only (and only against the port).
+The `#160` residual-2 leg is the one that could **not** be closed this way — proving the outbox behaviour
+needs a write on the reference, so it stays open by rule, not by oversight.
+
+Left behind when the lane stopped: the `:3051` server is killed (`/tmp/mc-port-server.pid`),
+`/tmp/nudge-target-meta-converge` (a warm ~5 GiB cache — the next batch may want it, so it was not
+deleted), the lane test DB `nudge_mc_lane_test` on postgres `:5444`, and the token files
+`/tmp/mc-{ref,port}-token.json` (0600, mode set by the minting tools).

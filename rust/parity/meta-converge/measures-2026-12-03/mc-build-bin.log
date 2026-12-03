@@ -1,0 +1,4 @@
+   Compiling nudge-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/core)
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+cargo(20153) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5m 28s
