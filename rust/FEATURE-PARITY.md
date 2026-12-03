@@ -6014,3 +6014,23 @@ this seeded workspace — `notes.body`, `tasks.body` — return `edges: []`, so 
 runner returns a `blocknote` value**. Adding `field_entry("blocknote", …)` to the object spec without that
 proof would advertise a field that answers null for every record, which is the opposite of parity. Closing it
 needs one seeded RichText row plus the read, then the entry plus an `isDeprecated` stamp on the object path.
+
+**Coordinator's ENOSPC window (volume 100% full, ~3.4 GiB free, 13:20Z–13:40Z) checked against this lane's
+evidence.** Every cargo leg reported above ran after the window: green `TEST_RC=0` at `14:25:00Z`, red
+`RED_RC=101` at `14:25:59Z`, `SERVER_BUILD_RC=0` and the clippy leg ending `CLIPPY_RC=0` at `14:30:00Z`, the
+wire legs at `~14:35Z`. The working tree carries no half-reverted edit either — the red leg's revert and
+restore both happened inside `14:25:59Z`–`14:26Z`, the restored guard was re-grepped (`model.rs:943` and
+`:945`) before the commit, and `git status --short` is empty at the pushed tip. **One committed artifact of
+this lane was written inside the window**: `metadata-deprecation-surface-2026-12-03.json`, `measuredAt
+2026-12-03T13:38:51Z`. It was therefore re-shot on the current binary (`RESHOOT_RC=0`, disk at
+`avail_kb=29576360`) and every derived quantity reconciles against the committed file: pairs 51 = 51, reasons
+with text 51 = 51, `ledgerRow` true 47 = 47, `rowsWithoutReferencePair` 0 = 0, ledger `rows` 138 = 138,
+`apiDivergences` 129 = 129, `deprecationRows` 47 = 47, and `byKind`
+`{argument-deprecated: 1, field-deprecated: 28, input-field-deprecated: 7, root-field-deprecated: 11}` byte-
+equal. Only the two provenance stamps differ, as they must: `portGitSha 4a80b5ad → 6185e78a` and
+`portServingBinarySha ece5ef2ca8a2 → a1d269ba9f85`. So that artifact is not an environment casualty, and the
+#230b counts additionally stand on the outside-window live capture
+`rust/parity/deprecation/reference-live-2026-12-03.json`, whose `/metadata` plane sums to the same 51
+(`objectFields 30 + rootFields 11 + inputFields 8 + arguments 1 + enumValues 1`, `total: 51`). The fresh
+re-shoot was kept in `/tmp` rather than committed, because retro-stamping a committed measurement is exactly
+the defect the `CLOBBER_REFUSED` guard exists to prevent.
