@@ -1,0 +1,294 @@
+{
+  "PORT": {
+    "int-var-at-string-position": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"Int!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 35,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    },
+    "list-var-at-scalar-position": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"[String!]!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 41,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    },
+    "literal-not-a-uuid": {
+      "code": "NOT_FOUND",
+      "dataKeyPresent": true,
+      "dataValue": {
+        "getPageLayout": null
+      },
+      "extensionKeys": [
+        "code",
+        "userFriendlyMessage"
+      ],
+      "firstMessage": "Page layout with ID \"not-a-uuid\" not found",
+      "http": 200,
+      "locations": null,
+      "messageCount": 1,
+      "subCode": null
+    },
+    "string-var-not-a-uuid": {
+      "code": "NOT_FOUND",
+      "dataKeyPresent": true,
+      "dataValue": {
+        "getPageLayout": null
+      },
+      "extensionKeys": [
+        "code",
+        "userFriendlyMessage"
+      ],
+      "firstMessage": "Page layout with ID \"not-a-uuid\" not found",
+      "http": 200,
+      "locations": null,
+      "messageCount": 1,
+      "subCode": null
+    },
+    "uuid-var-absent": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 36,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    },
+    "uuid-var-not-a-uuid": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 36,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    },
+    "uuid-var-null": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 36,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    }
+  },
+  "REFERENCE": {
+    "int-var-at-string-position": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"Int!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 35,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    },
+    "list-var-at-scalar-position": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"[String!]!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 41,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    },
+    "literal-not-a-uuid": {
+      "code": "NOT_FOUND",
+      "dataKeyPresent": true,
+      "dataValue": {
+        "getPageLayout": null
+      },
+      "extensionKeys": [
+        "code",
+        "userFriendlyMessage"
+      ],
+      "firstMessage": "Page layout with ID \"not-a-uuid\" not found",
+      "http": 200,
+      "locations": null,
+      "messageCount": 1,
+      "subCode": null
+    },
+    "string-var-not-a-uuid": {
+      "code": "NOT_FOUND",
+      "dataKeyPresent": true,
+      "dataValue": {
+        "getPageLayout": null
+      },
+      "extensionKeys": [
+        "code",
+        "userFriendlyMessage"
+      ],
+      "firstMessage": "Page layout with ID \"not-a-uuid\" not found",
+      "http": 200,
+      "locations": null,
+      "messageCount": 1,
+      "subCode": null
+    },
+    "uuid-var-absent": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 36,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    },
+    "uuid-var-not-a-uuid": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 36,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    },
+    "uuid-var-null": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "dataKeyPresent": false,
+      "dataValue": null,
+      "extensionKeys": [
+        "code"
+      ],
+      "firstMessage": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "http": 200,
+      "locations": [
+        {
+          "column": 7,
+          "line": 1
+        },
+        {
+          "column": 36,
+          "line": 1
+        }
+      ],
+      "messageCount": 1,
+      "subCode": null
+    }
+  },
+  "captured": "2026-12-03",
+  "note": "read-only queries only",
+  "portBase": "http://127.0.0.1:3051",
+  "utc": "2026-12-03T12:13:33Z"
+}
