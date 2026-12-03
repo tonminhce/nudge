@@ -1,5 +1,7 @@
 use front_core::client::BrowserGraphQLClient;
+use front_core::client::ClientError;
 use front_core::client::Endpoint;
+use front_core::client::ErrorAction;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
 use front_ui::components::avatar::{get_avatar_initial, Avatar, AvatarShape, AvatarSize};
@@ -140,7 +142,7 @@ pub fn AuthPage() -> impl IntoView {
                         auth.workspace_id.set(Some(session.workspace_id.clone()));
                         write_storage("nudge.token", &session.token);
                         write_storage("nudge.workspaceId", &session.workspace_id);
-                        if let Ok(user) = fetch_current_user(&session.token).await {
+                        if let Ok(user) = fetch_current_user_for(&auth, &session.token).await {
                             auth.user.set(Some(user));
                         }
                         navigate("/objects/people", Default::default());
@@ -455,15 +457,38 @@ async fn sign_in(email: &str, password: &str) -> Result<Session, String> {
 }
 
 pub(crate) async fn fetch_current_user(token: &str) -> Result<serde_json::Value, String> {
+    match current_user_request(token).await {
+        Ok(response) => current_user_from_response(&response),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+pub(crate) async fn fetch_current_user_for(
+    auth: &AuthState,
+    token: &str,
+) -> Result<serde_json::Value, String> {
+    match current_user_request(token).await {
+        Ok(response) => current_user_from_response(&response),
+        Err(error) => {
+            if error.action() == Some(ErrorAction::ReAuthenticate) {
+                auth.sign_out();
+            }
+
+            Err(error.to_string())
+        }
+    }
+}
+
+async fn current_user_request(token: &str) -> Result<serde_json::Value, ClientError> {
     let response = BrowserGraphQLClient::new()
         .execute_data(
             &server_url(),
             "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }",
             RequestOptions::new(Endpoint::Metadata).bearer_token(token),
         )
-        .await
-        .map_err(|error| error.to_string())?;
-    current_user_from_response(&response)
+        .await?;
+
+    Ok(response)
 }
 
 fn current_user_from_response(response: &serde_json::Value) -> Result<serde_json::Value, String> {

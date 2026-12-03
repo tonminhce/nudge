@@ -36,8 +36,17 @@ impl GraphQlError {
         }
     }
 
-    pub fn with_location(mut self, line: usize, column: usize) -> Self {
-        self.locations = Some(Box::new(json!([{ "line": line, "column": column }])));
+    pub fn with_location(self, line: usize, column: usize) -> Self {
+        self.with_locations(&[(line, column)])
+    }
+
+    pub fn with_locations(mut self, locations: &[(usize, usize)]) -> Self {
+        self.locations = Some(Box::new(Value::Array(
+            locations
+                .iter()
+                .map(|(line, column)| json!({ "line": line, "column": column }))
+                .collect(),
+        )));
         self
     }
 

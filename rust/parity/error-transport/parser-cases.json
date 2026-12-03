@@ -1,0 +1,266 @@
+[
+ {
+  "plane": "/metadata",
+  "case": "trunc-args",
+  "query": "query { getView(id:",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "trunc-object",
+  "query": "query { objects(paging: { first: 1",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "anon-unused-var",
+  "query": "query ($id: String) { currentUser { id } }",
+  "variables": {
+   "id": "x"
+  },
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "two-unused-vars",
+  "query": "query Two($a: String, $b: Int) { currentUser { id } }",
+  "variables": {
+   "a": "x",
+   "b": 1
+  },
+  "operationName": "Two"
+ },
+ {
+  "plane": "/metadata",
+  "case": "undeclared-named",
+  "query": "query Named($unused: Int) { getView(id: $missing) { id } }",
+  "variables": {
+   "unused": 1
+  },
+  "operationName": "Named"
+ },
+ {
+  "plane": "/metadata",
+  "case": "var-used-twice",
+  "query": "query Twice($id: Int!) { getView(id: $id) { id } getView2: getView(id: $id) { id } }",
+  "variables": {
+   "id": 5
+  },
+  "operationName": "Twice"
+ },
+ {
+  "plane": "/metadata",
+  "case": "deep-3",
+  "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { name } } } } } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "deep-6",
+  "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "deep-12",
+  "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } } } } } } } } } } } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "dup-diff-roots",
+  "query": "query { currentUser { id } getView(id: \"nope\") { id } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "multiline-trunc",
+  "query": "query {\n  currentUser {\n    id",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "multiline-unused",
+  "query": "query Two($a: String,\n  $b: Int) {\n  currentUser { id }\n}",
+  "variables": {
+   "a": "x",
+   "b": 1
+  },
+  "operationName": "Two"
+ },
+ {
+  "plane": "/metadata",
+  "case": "deep-4",
+  "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { name } } } } } } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "deep-5",
+  "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { type { fields { name } } } } } } } } } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "kw-junk",
+  "query": "banana",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "args-eof",
+  "query": "query { getView(",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "vardef-eof",
+  "query": "query Two($a: String,",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "op-name-eof",
+  "query": "query",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "empty-doc",
+  "query": "",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "anon-undeclared-named-op",
+  "query": "query Named { getView(id: $missing) { id } }",
+  "variables": null,
+  "operationName": "Named"
+ },
+ {
+  "plane": "/metadata",
+  "case": "name-after-kw",
+  "query": "query foo bar { currentUser { id } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "lit-close-paren",
+  "query": "query { getView(id: ) { id } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "stray-brace-r",
+  "query": "query { currentUser { id } } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "type-eof",
+  "query": "query Two($a: ",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "bare-dollar",
+  "query": "query { getView(id: $) { id } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "unterm-string",
+  "query": "query { getView(id: \"abc) { id } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "bad-lit-char",
+  "query": "query { getView(id: @x) { id } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "alias-eof",
+  "query": "query { getView: ",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "stray-paren",
+  "query": "query { ) }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "selset-eof",
+  "query": "query { currentUser {",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "objlit-eof",
+  "query": "query { objects(paging: {",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "two-undeclared",
+  "query": "query N($x: Int) { objects(paging: { first: $a, after: $b }) { id } }",
+  "variables": null,
+  "operationName": "N"
+ },
+ {
+  "plane": "/metadata",
+  "case": "same-var-twice",
+  "query": "query N($x: Int) { objects(paging: { first: $a, after: $a }) { id } }",
+  "variables": null,
+  "operationName": "N"
+ },
+ {
+  "plane": "/metadata",
+  "case": "undef-and-used-order",
+  "query": "query N($b: Int, $a: Int) { objects(paging: { first: $z, after: $y }) { id } }",
+  "variables": null,
+  "operationName": "N"
+ },
+ {
+  "plane": "/metadata",
+  "case": "unused-anon-brace",
+  "query": "{ currentUser { id } }",
+  "variables": null,
+  "operationName": null
+ },
+ {
+  "plane": "/metadata",
+  "case": "anon-def-and-use",
+  "query": "query ($a: Int) { objects(paging: { first: $b }) { id } }",
+  "variables": null,
+  "operationName": null
+ }
+]

@@ -1,0 +1,104 @@
+{
+ "captured_from": "reference ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 (read-only) and lane server 127.0.0.1:3022 at branch tip",
+ "note": "port values for the two multi-root cases were re-probed on the rebuilt binary with the original battery shapes; the port probe for dup-diff-roots sends no operationName, so the message names the kind",
+ "rows": [
+  {
+   "case": "var-used-twice",
+   "plane": "/metadata",
+   "query": "query Twice($id: Int!) { getView(id: $id) { id } getView2: getView(id: $id) { id } }",
+   "variables": {
+    "id": 5
+   },
+   "reference": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"Duplicate root resolver: \\\"getView\\\"\",\"extensions\":{\"userFriendlyMessage\":{\"id\":\"UrzTjS\",\"message\":\"Duplicate root resolver found. Each root resolver can only be called once per document.\"},\"code\":\"BAD_USER_INPUT\"}}]}"
+   },
+   "port_after": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"Operation \\\"Twice\\\" has more than one root field.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   }
+  },
+  {
+   "case": "dup-diff-roots",
+   "plane": "/metadata",
+   "query": "query { currentUser { id } getView(id: \"nope\") { id } }",
+   "variables": null,
+   "reference": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"View (id: nope) not found\",\"extensions\":{\"code\":\"NOT_FOUND\",\"userFriendlyMessage\":\"An error occurred.\"}}],\"data\":{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\"},\"getView\":null}}"
+   },
+   "port_after": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"Operation \\\"query\\\" has more than one root field.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   }
+  },
+  {
+   "case": "deep-3",
+   "plane": "/metadata",
+   "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { name } } } } } }",
+   "variables": null,
+   "reference": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"data\":{\"__type\":null}}"
+   },
+   "port_after": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"__type\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"fields\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"type\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"fields\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"type\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   }
+  },
+  {
+   "case": "deep-4",
+   "plane": "/metadata",
+   "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { name } } } } } } }",
+   "variables": null,
+   "reference": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"Maximum introspection depth exceeded\",\"locations\":[{\"line\":1,\"column\":9}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   },
+   "port_after": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"__type\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"fields\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"type\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"fields\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"type\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"GraphQL introspection has been disabled, but the requested query contained the field \\\"fields\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   }
+  },
+  {
+   "case": "deep-6",
+   "plane": "/metadata",
+   "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } } }",
+   "variables": null,
+   "reference": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"Maximum introspection depth exceeded\",\"locations\":[{\"line\":1,\"column\":9}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   },
+   "port_after": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"errors\":[{\"message\":\"Too many nested fragment spreads.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+   }
+  },
+  {
+   "case": "unused-anon-brace",
+   "plane": "/metadata",
+   "query": "{ currentUser { id } }",
+   "variables": null,
+   "reference": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"data\":{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\"}}}"
+   },
+   "port_after": {
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "raw": "{\"data\":{\"currentUser\":{\"id\":\"e0b86d82-abdf-41cb-81b5-e09f2cb30ed6\"}}}"
+   }
+  }
+ ]
+}

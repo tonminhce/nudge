@@ -38,6 +38,84 @@ pub struct GraphQlError {
     pub extensions: Option<Value>,
 }
 
+pub const UNAUTHENTICATED: &str = "UNAUTHENTICATED";
+pub const FORBIDDEN: &str = "FORBIDDEN";
+pub const SESSION_SUPERSEDED: &str = "SESSION_SUPERSEDED";
+pub const UNAUTHORIZED_MESSAGE: &str = "Unauthorized";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ErrorAction {
+    SupersededSession,
+    ReAuthenticate,
+    Ignore,
+    Surface,
+}
+
+impl GraphQlError {
+    fn extension_text(&self, key: &str) -> Option<&str> {
+        self.extensions.as_ref()?.get(key).and_then(Value::as_str)
+    }
+
+    pub fn code(&self) -> Option<&str> {
+        self.extension_text("code")
+    }
+
+    pub fn sub_code(&self) -> Option<&str> {
+        self.extension_text("subCode")
+    }
+
+    pub fn user_friendly_message(&self) -> Option<&str> {
+        self.extension_text("userFriendlyMessage")
+    }
+
+    pub fn is_session_superseded(&self) -> bool {
+        self.sub_code() == Some(SESSION_SUPERSEDED)
+    }
+
+    pub fn is_unauthenticated(&self) -> bool {
+        self.code() == Some(UNAUTHENTICATED) || self.message == UNAUTHORIZED_MESSAGE
+    }
+
+    pub fn is_swallowed(&self) -> bool {
+        match self.code() {
+            Some("NOT_FOUND")
+            | Some("BAD_USER_INPUT")
+            | Some(FORBIDDEN)
+            | Some("CONFLICT")
+            | Some("METADATA_VALIDATION_FAILED")
+            | Some("RATE_LIMITED")
+            | Some("QUOTA_EXHAUSTED")
+            | Some("INTERNAL_SERVER_ERROR") => true,
+            Some("USER_INPUT_ERROR") => {
+                self.extensions
+                    .as_ref()
+                    .and_then(|extensions| extensions.get("isExpected"))
+                    .and_then(Value::as_bool)
+                    == Some(true)
+            }
+            _ => false,
+        }
+    }
+}
+
+pub fn error_action(errors: &[GraphQlError]) -> Option<ErrorAction> {
+    let first = errors.first()?;
+
+    if errors.iter().any(GraphQlError::is_session_superseded) {
+        return Some(ErrorAction::SupersededSession);
+    }
+
+    if first.is_unauthenticated() {
+        return Some(ErrorAction::ReAuthenticate);
+    }
+
+    if first.is_swallowed() {
+        return Some(ErrorAction::Ignore);
+    }
+
+    Some(ErrorAction::Surface)
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct GraphQlResponse {
@@ -84,9 +162,53 @@ pub enum ClientError {
     #[error("browser transport failed: {0}")]
     GlooNet(#[from] gloo_net::Error),
     #[error("HTTP {status}: {message}")]
-    Response { status: u16, message: String },
+    Response {
+        status: u16,
+        message: String,
+        code: Option<String>,
+    },
     #[error("server URL must be an absolute http(s) URL")]
     InvalidBaseUrl,
+}
+
+impl ClientError {
+    pub fn action(&self) -> Option<ErrorAction> {
+        match self {
+            Self::GraphQl(errors) => error_action(errors),
+            Self::Response { status, code, .. } => Some(
+                if *status == 401 || code.as_deref() == Some(UNAUTHENTICATED) {
+                    ErrorAction::ReAuthenticate
+                } else {
+                    ErrorAction::Surface
+                },
+            ),
+            _ => None,
+        }
+    }
+
+    pub fn is_unauthenticated(&self) -> bool {
+        self.action() == Some(ErrorAction::ReAuthenticate)
+    }
+
+    pub fn is_session_superseded(&self) -> bool {
+        self.action() == Some(ErrorAction::SupersededSession)
+    }
+
+    pub fn is_swallowed(&self) -> bool {
+        self.action() == Some(ErrorAction::Ignore)
+    }
+
+    pub fn user_friendly_message(&self) -> Option<&str> {
+        match self {
+            Self::GraphQl(errors) => errors.first().and_then(|error| {
+                error
+                    .user_friendly_message()
+                    .or(Some(error.message.as_str()))
+            }),
+            Self::Response { message, .. } => Some(message.as_str()),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -244,14 +366,11 @@ impl GraphQLClient for ReqwestGraphQLClient {
             request = request.header(reqwest::header::COOKIE, cookie);
         }
 
-        let response = self
-            .http
-            .execute(request.build()?)
-            .await?
-            .error_for_status()?;
+        let response = self.http.execute(request.build()?).await?;
+        let status = response.status().as_u16();
         let bytes = response.bytes().await?;
 
-        GraphQlResponse::from_bytes(&bytes)
+        decode_graphql_response(status, &bytes)
     }
 }
 
@@ -357,14 +476,12 @@ impl BrowserGraphQLClient {
             .await
             .map_err(|error| transport_error(&abort_signal, error))?;
         let status = response.status();
-        if !(200..300).contains(&status) {
-            return Err(ClientError::Transport(format!("HTTP {status}")));
-        }
         let text = response
             .text()
             .await
             .map_err(|error| transport_error(&abort_signal, error))?;
-        GraphQlResponse::from_bytes(text.as_bytes())
+
+        decode_graphql_response(status, text.as_bytes())
     }
 }
 
@@ -402,19 +519,73 @@ fn cancelled_error(cancelled: bool, message: String) -> ClientError {
     }
 }
 
-fn decode_json_response(status: u16, bytes: &[u8]) -> Result<Value, ClientError> {
-    let payload = serde_json::from_slice(bytes).map_err(ClientError::Json)?;
-    if (200..300).contains(&status) {
-        return Ok(payload);
-    }
+fn response_code(payload: &Value) -> Option<String> {
+    payload
+        .get("extensions")
+        .and_then(|extensions| extensions.get("code"))
+        .and_then(Value::as_str)
+        .or_else(|| payload.get("error").and_then(Value::as_str))
+        .or_else(|| {
+            payload
+                .get("errors")
+                .and_then(Value::as_array)
+                .and_then(|errors| errors.first())
+                .and_then(|error| error.get("extensions"))
+                .and_then(|extensions| extensions.get("code"))
+                .and_then(Value::as_str)
+        })
+        .map(str::to_string)
+}
+
+fn response_error(status: u16, payload: &Value) -> ClientError {
     let message = payload["messages"]
         .as_array()
         .and_then(|messages| messages.first())
         .and_then(Value::as_str)
         .or_else(|| payload["message"].as_str())
+        .or_else(|| {
+            payload
+                .get("errors")
+                .and_then(Value::as_array)
+                .and_then(|errors| errors.first())
+                .and_then(|error| error.get("message"))
+                .and_then(Value::as_str)
+        })
         .unwrap_or("Request failed")
         .to_string();
-    Err(ClientError::Response { status, message })
+    let code = response_code(payload);
+
+    ClientError::Response {
+        status,
+        message,
+        code,
+    }
+}
+
+fn decode_json_response(status: u16, bytes: &[u8]) -> Result<Value, ClientError> {
+    let payload = serde_json::from_slice(bytes).map_err(ClientError::Json)?;
+    if (200..300).contains(&status) {
+        return Ok(payload);
+    }
+
+    Err(response_error(status, &payload))
+}
+
+fn has_graphql_errors(payload: &Value) -> bool {
+    payload
+        .get("errors")
+        .and_then(Value::as_array)
+        .is_some_and(|errors| !errors.is_empty())
+}
+
+fn decode_graphql_response(status: u16, bytes: &[u8]) -> Result<GraphQlResponse, ClientError> {
+    let payload: Value = serde_json::from_slice(bytes).map_err(ClientError::Json)?;
+
+    if !(200..300).contains(&status) && !has_graphql_errors(&payload) {
+        return Err(response_error(status, &payload));
+    }
+
+    serde_json::from_value(payload).map_err(ClientError::Json)
 }
 
 #[cfg(test)]
@@ -474,14 +645,231 @@ mod tests {
         .expect_err("auth error");
         assert!(matches!(
             error,
-            ClientError::Response { status: 400, ref message }
+            ClientError::Response { status: 400, ref message, ref code }
                 if message == "Email is not a valid email address"
+                    && code.as_deref() == Some("INVALID_INPUT")
         ));
+        assert!(!error.is_unauthenticated());
     }
 
     #[test]
     fn json_response_accepts_success_payloads() {
         let response = decode_json_response(200, br#"{"exists":false}"#).unwrap();
         assert_eq!(response["exists"], false);
+    }
+
+    #[test]
+    fn the_measured_unauthenticated_envelope_is_the_reference_reauth_token() {
+        let response = decode_graphql_response(
+            200,
+            br#"{"errors":[{"message":"Authentication required","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":{"id":"z+7x/s","message":"You must be authenticated to perform this action."},"code":"UNAUTHENTICATED"}}]}"#,
+        )
+        .unwrap();
+        let error = response.into_data().expect_err("graphql error");
+
+        assert_eq!(error.action(), Some(ErrorAction::ReAuthenticate));
+        assert_eq!(
+            match &error {
+                ClientError::GraphQl(errors) => errors[0].code(),
+                _ => None,
+            },
+            Some(UNAUTHENTICATED)
+        );
+    }
+
+    #[test]
+    fn a_non_success_status_keeps_the_graphql_error_tokens() {
+        let response = decode_graphql_response(
+            401,
+            br#"{"errors":[{"message":"Token invalid.","extensions":{"userFriendlyMessage":{"id":"z+7x/s","message":"You must be authenticated to perform this action."},"subCode":"UNAUTHENTICATED","code":"UNAUTHENTICATED"}}]}"#,
+        )
+        .expect("the graphql envelope decides, not the status");
+        let error = response.into_data().expect_err("graphql error");
+
+        assert_eq!(error.action(), Some(ErrorAction::ReAuthenticate));
+        assert_eq!(
+            match &error {
+                ClientError::GraphQl(errors) => errors[0].message.as_str(),
+                _ => "",
+            },
+            "Token invalid."
+        );
+    }
+
+    #[test]
+    fn a_non_success_status_without_graphql_errors_reports_the_rest_code() {
+        let error = decode_graphql_response(
+            400,
+            br#"{"statusCode":400,"error":"INVALID_INPUT","messages":["Email is not a valid email address"]}"#,
+        )
+        .expect_err("rest error");
+
+        assert_eq!(error.action(), Some(ErrorAction::Surface));
+        assert_eq!(
+            error.user_friendly_message(),
+            Some("Email is not a valid email address")
+        );
+        assert!(matches!(
+            error,
+            ClientError::Response { code: Some(ref code), .. } if code == "INVALID_INPUT"
+        ));
+    }
+
+    #[test]
+    fn a_rest_unauthorized_status_is_the_reference_reauth_trigger() {
+        let error = decode_json_response(401, br#"{"statusCode":401,"message":"Unauthorized"}"#)
+            .expect_err("unauthorized");
+
+        assert_eq!(error.action(), Some(ErrorAction::ReAuthenticate));
+        assert_eq!(error.user_friendly_message(), Some("Unauthorized"));
+    }
+
+    #[test]
+    fn a_plain_bad_request_is_not_the_reference_reauth_trigger() {
+        let error = decode_json_response(
+            400,
+            br#"{"statusCode":400,"error":"BAD_REQUEST","message":"Nothing to update"}"#,
+        )
+        .expect_err("bad request");
+
+        assert_eq!(error.action(), Some(ErrorAction::Surface));
+        assert!(!error.is_unauthenticated());
+    }
+
+    #[test]
+    fn session_superseded_is_the_reference_retry_token() {
+        let error = ClientError::GraphQl(vec![
+            GraphQlError {
+                message: String::from("Internal Server Error"),
+                locations: Vec::new(),
+                extensions: Some(serde_json::json!({ "code": "INTERNAL_SERVER_ERROR" })),
+            },
+            GraphQlError {
+                message: String::from("Another session took over"),
+                locations: Vec::new(),
+                extensions: Some(
+                    serde_json::json!({ "subCode": SESSION_SUPERSEDED, "code": "UNAUTHENTICATED" }),
+                ),
+            },
+        ]);
+
+        assert_eq!(error.action(), Some(ErrorAction::SupersededSession));
+        assert!(error.is_session_superseded());
+    }
+
+    #[test]
+    fn the_first_graphql_error_decides_the_outcome() {
+        let error = ClientError::GraphQl(vec![
+            GraphQlError {
+                message: String::from("Record not found"),
+                locations: Vec::new(),
+                extensions: Some(serde_json::json!({ "code": "NOT_FOUND" })),
+            },
+            GraphQlError {
+                message: String::from("Token invalid."),
+                locations: Vec::new(),
+                extensions: Some(serde_json::json!({ "code": UNAUTHENTICATED })),
+            },
+        ]);
+
+        assert_eq!(error.action(), Some(ErrorAction::Ignore));
+    }
+
+    #[test]
+    fn the_reference_swallows_its_documented_graphql_codes() {
+        for code in [
+            "NOT_FOUND",
+            "BAD_USER_INPUT",
+            FORBIDDEN,
+            "CONFLICT",
+            "METADATA_VALIDATION_FAILED",
+            "RATE_LIMITED",
+            "QUOTA_EXHAUSTED",
+            "INTERNAL_SERVER_ERROR",
+        ] {
+            let error = ClientError::GraphQl(vec![GraphQlError {
+                message: String::from("boom"),
+                locations: Vec::new(),
+                extensions: Some(serde_json::json!({ "code": code })),
+            }]);
+
+            assert_eq!(
+                error.action(),
+                Some(ErrorAction::Ignore),
+                "{code} must stay silent like the reference error link"
+            );
+        }
+    }
+
+    #[test]
+    fn an_unexpected_user_input_error_is_surfaced_and_an_expected_one_is_not() {
+        let unexpected = ClientError::GraphQl(vec![GraphQlError {
+            message: String::from("Invalid input"),
+            locations: Vec::new(),
+            extensions: Some(serde_json::json!({ "code": "USER_INPUT_ERROR" })),
+        }]);
+        let expected = ClientError::GraphQl(vec![GraphQlError {
+            message: String::from("Invalid input"),
+            locations: Vec::new(),
+            extensions: Some(serde_json::json!({ "code": "USER_INPUT_ERROR", "isExpected": true })),
+        }]);
+
+        assert_eq!(unexpected.action(), Some(ErrorAction::Surface));
+        assert_eq!(expected.action(), Some(ErrorAction::Ignore));
+    }
+
+    #[test]
+    fn a_graphql_error_with_an_unauthorized_message_is_the_reference_reauth_token() {
+        let error = ClientError::GraphQl(vec![GraphQlError {
+            message: String::from(UNAUTHORIZED_MESSAGE),
+            locations: Vec::new(),
+            extensions: None,
+        }]);
+
+        assert_eq!(error.action(), Some(ErrorAction::ReAuthenticate));
+    }
+
+    #[test]
+    fn an_error_with_no_extensions_token_is_surfaced_not_reauth() {
+        let error = ClientError::GraphQl(vec![GraphQlError {
+            message: String::from("Something broke"),
+            locations: Vec::new(),
+            extensions: None,
+        }]);
+
+        assert_eq!(error.action(), Some(ErrorAction::Surface));
+        assert_eq!(error.user_friendly_message(), Some("Something broke"));
+    }
+
+    #[test]
+    fn a_transport_or_parse_failure_is_never_an_authentication_signal() {
+        assert_eq!(
+            ClientError::Transport(String::from("HTTP 401")).action(),
+            None
+        );
+        assert_eq!(ClientError::MissingData.action(), None);
+        assert_eq!(ClientError::Cancelled.action(), None);
+        assert!(!ClientError::InvalidBaseUrl.is_unauthenticated());
+    }
+
+    #[test]
+    fn an_i18n_object_user_friendly_message_is_not_read_as_a_string() {
+        let error = ClientError::GraphQl(vec![GraphQlError {
+            message: String::from("Token invalid."),
+            locations: Vec::new(),
+            extensions: Some(serde_json::json!({
+                "userFriendlyMessage": { "id": "z+7x/s", "message": "You must be authenticated to perform this action." },
+                "code": UNAUTHENTICATED,
+            })),
+        }]);
+
+        assert_eq!(
+            match &error {
+                ClientError::GraphQl(errors) => errors[0].user_friendly_message(),
+                _ => None,
+            },
+            None
+        );
+        assert_eq!(error.user_friendly_message(), Some("Token invalid."));
     }
 }
