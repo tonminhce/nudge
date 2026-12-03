@@ -1,5 +1,23 @@
 {
  "port": {
+  "crates/front-app/src/auth_pages.rs::GETTING_STARTED_PROGRESS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "GETTING_STARTED_PROGRESS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query GettingStartedProgress { gettingStartedProgress { steps { actionKey kind title doneTitle description doneDescription } completedStepActionKeys selectedStepActionKey isHidden } }",
+   "root": "gettingStartedProgress",
+   "variables": {}
+  },
   "crates/front-app/src/auth_pages.rs::ONBOARDING_STATUS_DOCUMENT": {
    "buckets": {
     "auth": [
@@ -17,6 +35,202 @@
    "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
    "root": "currentUser",
    "variables": {}
+  },
+  "crates/front-app/src/auth_pages.rs::REGISTRATION_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "REGISTRATION_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindApplicationRegistrationByClientId($clientId: String!) { findApplicationRegistrationByClientId(clientId: $clientId) { id name logoUrl isVerified isClaimingVerifiedClientName oAuthScopes } }",
+   "root": "findApplicationRegistrationByClientId",
+   "variables": {
+    "clientId": "deadbeef"
+   }
+  },
+  "crates/front-app/src/auth_pages.rs::UPDATE_GETTING_STARTED_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "UPDATE_GETTING_STARTED_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation UpdateGettingStarted($input: UpdateGettingStartedInput!) { updateGettingStarted(input: $input) { steps { actionKey kind title doneTitle description doneDescription } completedStepActionKeys selectedStepActionKey isHidden } }",
+   "root": "updateGettingStarted",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/auth_pages.rs::WORKSPACE_DOCUMENT": {
+   "buckets": {},
+   "const": "WORKSPACE_DOCUMENT",
+   "dataKeys": [
+    "getPublicWorkspaceDataByDomain"
+   ],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [],
+   "query": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }",
+   "root": "getPublicWorkspaceDataByDomain",
+   "variables": {
+    "origin": "deadbeef"
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::ACTIVATE_WORKSPACE_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "ACTIVATE_WORKSPACE_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation ActivateWorkspace($input: ActivateWorkspaceInput!) { activateWorkspace(data: $input) { id } }",
+   "root": "activateWorkspace",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::COMPLETE_BOOK_CALL_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "COMPLETE_BOOK_CALL_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation CompleteBookCallOnboardingStep($hasBookedCall: Boolean!, $isAutoSkipped: Boolean!) { completeBookCallOnboardingStep(hasBookedCall: $hasBookedCall, isAutoSkipped: $isAutoSkipped) { success } }",
+   "root": "completeBookCallOnboardingStep",
+   "variables": {
+    "hasBookedCall": false,
+    "isAutoSkipped": false
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FLOW_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query CurrentUserOnboardingFlow { currentUser { onboardingStatus previousOnboardingStatus firstName lastName email workspaceMember { id name { firstName lastName } avatarUrl } } }",
+   "root": "currentUser",
+   "variables": {}
+  },
+  "crates/front-app/src/auth_pages/steps.rs::LIST_PLANS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "LIST_PLANS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query listPlans { listPlans { planKey isSellable isCheckoutDefault upgradePlanKeys downgradePlanKeys } }",
+   "root": "listPlans",
+   "variables": {}
+  },
+  "crates/front-app/src/auth_pages/steps.rs::SEND_INVITATIONS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "SEND_INVITATIONS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation SendInvitations($emails: [String!]!, $roleId: UUID) { sendInvitations(emails: $emails, roleId: $roleId) { success errors result { ... on WorkspaceInvitation { id email roleId expiresAt } } } }",
+   "root": "sendInvitations",
+   "variables": {
+    "emails": [],
+    "roleId": "00000000-0000-4000-8000-000000000000"
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::SKIP_SYNC_EMAIL_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "SKIP_SYNC_EMAIL_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation SkipSyncEmailOnboardingStep($isAutoSkipped: Boolean!) { skipSyncEmailOnboardingStep(isAutoSkipped: $isAutoSkipped) { success } }",
+   "root": "skipSyncEmailOnboardingStep",
+   "variables": {
+    "isAutoSkipped": false
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT": {
+   "buckets": {
+    "coercion": [
+     "Field \"update\" of required type \"JSON!\" was not provided.",
+     "Field \"workspaceMemberId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "UPDATE_PROFILE_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"update\" of required type \"JSON!\" was not provided.",
+    "Field \"workspaceMemberId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+   "root": "updateWorkspaceMemberSettings",
+   "variables": {
+    "input": {}
+   }
   },
   "crates/front-app/src/dashboard.rs::BULK_SAVE_MUTATION": {
    "buckets": {
@@ -284,24 +498,6 @@
     "email": "deadbeef",
     "password": "deadbeef"
    }
-  },
-  "crates/front-app/src/pages/utility.rs::ONBOARDING_STATUS_DOCUMENT": {
-   "buckets": {
-    "auth": [
-     "Missing authentication token"
-    ]
-   },
-   "const": "ONBOARDING_STATUS_DOCUMENT",
-   "dataKeys": [],
-   "file": "crates/front-app/src/pages/utility.rs",
-   "http": 200,
-   "kind": "query",
-   "messages": [
-    "Missing authentication token"
-   ],
-   "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
-   "root": "currentUser",
-   "variables": {}
   },
   "crates/front-app/src/pages/utility.rs::PAGE_LAYOUT_DOCUMENT": {
    "buckets": {
@@ -810,6 +1006,24 @@
   }
  },
  "reference": {
+  "crates/front-app/src/auth_pages.rs::GETTING_STARTED_PROGRESS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "GETTING_STARTED_PROGRESS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query GettingStartedProgress { gettingStartedProgress { steps { actionKey kind title doneTitle description doneDescription } completedStepActionKeys selectedStepActionKey isHidden } }",
+   "root": "gettingStartedProgress",
+   "variables": {}
+  },
   "crates/front-app/src/auth_pages.rs::ONBOARDING_STATUS_DOCUMENT": {
    "buckets": {
     "auth": [
@@ -827,6 +1041,202 @@
    "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
    "root": "currentUser",
    "variables": {}
+  },
+  "crates/front-app/src/auth_pages.rs::REGISTRATION_DOCUMENT": {
+   "buckets": {},
+   "const": "REGISTRATION_DOCUMENT",
+   "dataKeys": [
+    "findApplicationRegistrationByClientId"
+   ],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [],
+   "query": "query FindApplicationRegistrationByClientId($clientId: String!) { findApplicationRegistrationByClientId(clientId: $clientId) { id name logoUrl isVerified isClaimingVerifiedClientName oAuthScopes } }",
+   "root": "findApplicationRegistrationByClientId",
+   "variables": {
+    "clientId": "deadbeef"
+   }
+  },
+  "crates/front-app/src/auth_pages.rs::UPDATE_GETTING_STARTED_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "UPDATE_GETTING_STARTED_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation UpdateGettingStarted($input: UpdateGettingStartedInput!) { updateGettingStarted(input: $input) { steps { actionKey kind title doneTitle description doneDescription } completedStepActionKeys selectedStepActionKey isHidden } }",
+   "root": "updateGettingStarted",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/auth_pages.rs::WORKSPACE_DOCUMENT": {
+   "buckets": {
+    "resolver": [
+     "Invalid URL"
+    ]
+   },
+   "const": "WORKSPACE_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Invalid URL"
+   ],
+   "query": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }",
+   "root": "getPublicWorkspaceDataByDomain",
+   "variables": {
+    "origin": "deadbeef"
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::ACTIVATE_WORKSPACE_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "ACTIVATE_WORKSPACE_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation ActivateWorkspace($input: ActivateWorkspaceInput!) { activateWorkspace(data: $input) { id } }",
+   "root": "activateWorkspace",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::COMPLETE_BOOK_CALL_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "COMPLETE_BOOK_CALL_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation CompleteBookCallOnboardingStep($hasBookedCall: Boolean!, $isAutoSkipped: Boolean!) { completeBookCallOnboardingStep(hasBookedCall: $hasBookedCall, isAutoSkipped: $isAutoSkipped) { success } }",
+   "root": "completeBookCallOnboardingStep",
+   "variables": {
+    "hasBookedCall": false,
+    "isAutoSkipped": false
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FLOW_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query CurrentUserOnboardingFlow { currentUser { onboardingStatus previousOnboardingStatus firstName lastName email workspaceMember { id name { firstName lastName } avatarUrl } } }",
+   "root": "currentUser",
+   "variables": {}
+  },
+  "crates/front-app/src/auth_pages/steps.rs::LIST_PLANS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "LIST_PLANS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query listPlans { listPlans { planKey isSellable isCheckoutDefault upgradePlanKeys downgradePlanKeys } }",
+   "root": "listPlans",
+   "variables": {}
+  },
+  "crates/front-app/src/auth_pages/steps.rs::SEND_INVITATIONS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "SEND_INVITATIONS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation SendInvitations($emails: [String!]!, $roleId: UUID) { sendInvitations(emails: $emails, roleId: $roleId) { success errors result { ... on WorkspaceInvitation { id email roleId expiresAt } } } }",
+   "root": "sendInvitations",
+   "variables": {
+    "emails": [],
+    "roleId": "00000000-0000-4000-8000-000000000000"
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::SKIP_SYNC_EMAIL_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "SKIP_SYNC_EMAIL_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation SkipSyncEmailOnboardingStep($isAutoSkipped: Boolean!) { skipSyncEmailOnboardingStep(isAutoSkipped: $isAutoSkipped) { success } }",
+   "root": "skipSyncEmailOnboardingStep",
+   "variables": {
+    "isAutoSkipped": false
+   }
+  },
+  "crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT": {
+   "buckets": {
+    "coercion": [
+     "Field \"workspaceMemberId\" of required type \"UUID!\" was not provided.",
+     "Field \"update\" of required type \"JSON!\" was not provided."
+    ]
+   },
+   "const": "UPDATE_PROFILE_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"workspaceMemberId\" of required type \"UUID!\" was not provided.",
+    "Field \"update\" of required type \"JSON!\" was not provided."
+   ],
+   "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+   "root": "updateWorkspaceMemberSettings",
+   "variables": {
+    "input": {}
+   }
   },
   "crates/front-app/src/dashboard.rs::BULK_SAVE_MUTATION": {
    "buckets": {
@@ -1100,24 +1510,6 @@
     "email": "deadbeef",
     "password": "deadbeef"
    }
-  },
-  "crates/front-app/src/pages/utility.rs::ONBOARDING_STATUS_DOCUMENT": {
-   "buckets": {
-    "auth": [
-     "Missing authentication token"
-    ]
-   },
-   "const": "ONBOARDING_STATUS_DOCUMENT",
-   "dataKeys": [],
-   "file": "crates/front-app/src/pages/utility.rs",
-   "http": 200,
-   "kind": "query",
-   "messages": [
-    "Missing authentication token"
-   ],
-   "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
-   "root": "currentUser",
-   "variables": {}
   },
   "crates/front-app/src/pages/utility.rs::PAGE_LAYOUT_DOCUMENT": {
    "buckets": {

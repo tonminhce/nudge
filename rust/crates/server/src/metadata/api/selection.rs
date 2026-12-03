@@ -16115,7 +16115,9 @@ mod tests {
             .map(|row| row["root"].as_str().expect("row root"))
             .collect::<std::collections::BTreeSet<&str>>();
         let expected_roots = [
+            "activateWorkspace",
             "commandMenuItems",
+            "completeBookCallOnboardingStep",
             "createManyViewFields",
             "createOneAgent",
             "createValidationRule",
@@ -16130,6 +16132,7 @@ mod tests {
             "destroyView",
             "destroyViewFilter",
             "destroyViewSort",
+            "findApplicationRegistrationByClientId",
             "findManyAgents",
             "findOneAgent",
             "frontComponents",
@@ -16140,13 +16143,19 @@ mod tests {
             "getRoles",
             "getViewFields",
             "getViews",
+            "gettingStartedProgress",
+            "listPlans",
             "navigationMenuItems",
             "objects",
+            "sendInvitations",
             "signIn",
+            "skipSyncEmailOnboardingStep",
+            "updateGettingStarted",
             "updatePageLayoutWithTabsAndWidgets",
             "updateValidationRule",
             "updateView",
             "updateViewField",
+            "updateWorkspaceMemberSettings",
             "validationRules",
         ]
         .into_iter()
@@ -16156,7 +16165,7 @@ mod tests {
             roots, expected_roots,
             "the frontend's metadata-plane root inventory changed"
         );
-        assert_eq!(rows.len(), 40, "metadata-plane query constant count");
+        assert_eq!(rows.len(), 50, "metadata-plane query constant count");
 
         let mut outside_the_validator = Vec::<String>::new();
         for row in rows.iter() {
@@ -16169,9 +16178,25 @@ mod tests {
             )
             .unwrap_or_else(|error| panic!("reading {file}: {error}"));
 
-            assert!(
-                squashed(&source).contains(&squashed(query)),
-                "{file}::{name} no longer sends the inventoried query: {query}"
+            let pieces = row["pieces"]
+                .as_array()
+                .expect("row pieces")
+                .iter()
+                .map(|piece| piece.as_str().expect("piece text"))
+                .collect::<Vec<&str>>();
+            let squashed_source = squashed(&source);
+            let mut cursor = 0usize;
+            for piece in pieces.iter() {
+                let text = squashed(piece);
+                let offset = squashed_source[cursor..].find(&text).unwrap_or_else(|| {
+                    panic!("{file}::{name} no longer sends the inventoried piece: {piece}")
+                });
+                cursor += offset + text.len();
+            }
+            assert_eq!(
+                squashed(&pieces.concat()),
+                squashed(query),
+                "{file}::{name} inventory text is not the join of the pieces read from {file}"
             );
 
             if !is_validated_root(root) {

@@ -2,8 +2,10 @@
 
 usage: python3 rust/parity/md-error/frontend-metadata-queries.py [out.json]
 
-Walks rust/crates/front-app/src and rust/crates/front-core/src. Attribution rules, in
-order of precedence:
+Walks rust/crates/front-app/src and rust/crates/front-core/src. A constant is read whether it is one
+string literal or a `concat!("…", "…")` of them (`auth_pages/steps.rs` builds its onboarding documents
+that way), and each value is whitespace-normalized before its operation root is parsed. Attribution
+rules, in order of precedence:
 
 1. the query is referenced inside a function whose body selects `Endpoint::*` — that plane wins;
 2. the query is passed to a helper function that itself contains `Endpoint::Metadata`
@@ -15,7 +17,9 @@ order of precedence:
    function that reads that field — for `ViewChildCall.document` that is
    `records.rs:1245 run_view_child_swap`, which calls `metadata_mutation` at `records.rs:1247`.
 
-Anything left unresolved is printed as `unattributed` rather than guessed.
+Anything left unresolved is printed as `unattributed` rather than guessed. Each row also carries the
+`pieces` list — the literal bodies in source order — so a consumer can re-check the row against the file
+without assuming the document is one contiguous string.
 """
 
 import json
@@ -34,10 +38,30 @@ CONST = re.compile(
     r'(?P<value>r#"(?P<raw>.*?)"#|"(?P<plain>(?:[^"\\]|\\.)*)")\s*;',
     re.S,
 )
+CONCAT = re.compile(
+    r"const\s+(?P<name>[A-Z0-9_]+)\s*:\s*&str\s*=\s*concat!\((?P<body>.*?)\)\s*;",
+    re.S,
+)
+PIECE = re.compile(r'r#"(?P<raw>.*?)"#|"(?P<plain>(?:[^"\\]|\\.)*)"', re.S)
 FN = re.compile(r"(?:pub |async )*\bfn\s+(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*\(")
 SELECTOR = re.compile(r"Endpoint::(\w+)")
 FIELD_USE = re.compile(r"document:\s*(?P<name>[A-Z0-9_]+)")
 WINDOW = 900
+
+
+def constants(text):
+    """Every `const NAME: &str` whose value is one literal or a `concat!` of literals.
+
+    Yields the joined value and the individual literal bodies. A `concat!` value cannot be found in the
+    source as one string — the separators are part of the file — so the `pieces` list is what a reader
+    checks against the source text.
+    """
+    for match in CONST.finditer(text):
+        body = match.group("raw") or match.group("plain") or ""
+        yield match, " ".join(body.split()), [body]
+    for match in CONCAT.finditer(text):
+        pieces = [p.group("raw") or p.group("plain") or "" for p in PIECE.finditer(match.group("body"))]
+        yield match, " ".join("".join(pieces).split()), pieces
 
 
 def operation(query):
@@ -96,8 +120,7 @@ def main():
                 for m in re.finditer(r"\b%s\(" % re.escape(name), text):
                     helper_sites.append((m.start(), "Metadata"))
             sites = sorted(selectors + helper_sites)
-            for match in CONST.finditer(text):
-                query = " ".join((match.group("raw") or match.group("plain") or "").split())
+            for match, query, pieces in constants(text):
                 if not query.startswith(KINDS):
                     continue
                 kind, root = operation(query)
@@ -129,6 +152,7 @@ def main():
                 rows.append({
                     "file": rel,
                     "const": match.group("name"),
+                    "pieces": pieces,
                     "endpoint": best[1] if best else "unattributed",
                     "rule": best[2] if best else None,
                     "distance": best[0] if best else None,

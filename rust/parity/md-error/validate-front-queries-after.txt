@@ -6,8 +6,30 @@
 # so a row that passes the selection layer answers the auth error instead of executing.
 
 == reference (http://127.0.0.1:3001/metadata, no Authorization header)
+  GETTING_STARTED_PROGRESS_DOCUMENT [gettingStartedProgress/query] http=200 auth=1
+    auth: Missing authentication token
   ONBOARDING_STATUS_DOCUMENT [currentUser/query] http=200 auth=1
     auth: Missing authentication token
+  REGISTRATION_DOCUMENT [findApplicationRegistrationByClientId/query] http=200 no-errors
+  UPDATE_GETTING_STARTED_DOCUMENT [updateGettingStarted/mutation] http=200 auth=1
+    auth: Missing authentication token
+  WORKSPACE_DOCUMENT [getPublicWorkspaceDataByDomain/query] http=200 resolver=1
+    resolver: Invalid URL
+  ACTIVATE_WORKSPACE_DOCUMENT [activateWorkspace/mutation] http=200 auth=1
+    auth: Missing authentication token
+  COMPLETE_BOOK_CALL_DOCUMENT [completeBookCallOnboardingStep/mutation] http=200 auth=1
+    auth: Missing authentication token
+  FLOW_DOCUMENT [currentUser/query] http=200 auth=1
+    auth: Missing authentication token
+  LIST_PLANS_DOCUMENT [listPlans/query] http=200 auth=1
+    auth: Missing authentication token
+  SEND_INVITATIONS_DOCUMENT [sendInvitations/mutation] http=200 auth=1
+    auth: Missing authentication token
+  SKIP_SYNC_EMAIL_DOCUMENT [skipSyncEmailOnboardingStep/mutation] http=200 auth=1
+    auth: Missing authentication token
+  UPDATE_PROFILE_DOCUMENT [updateWorkspaceMemberSettings/mutation] http=400 coercion=2
+    coercion: Field "workspaceMemberId" of required type "UUID!" was not provided.
+    coercion: Field "update" of required type "JSON!" was not provided.
   BULK_SAVE_MUTATION [updatePageLayoutWithTabsAndWidgets/mutation] http=400 coercion=3
     coercion: Field "name" of required type "String!" was not provided.
     coercion: Field "type" of required type "PageLayoutType!" was not provided.
@@ -40,8 +62,6 @@
     resolver: Token invalid.
   SIGN_IN_MUTATION [signIn/mutation] http=200 resolver=1
     resolver: email must be an email
-  ONBOARDING_STATUS_DOCUMENT [currentUser/query] http=200 auth=1
-    auth: Missing authentication token
   PAGE_LAYOUT_DOCUMENT [getPageLayout/query] http=200 auth=1
     auth: Missing authentication token
   COMMAND_MENU_ITEMS_QUERY [commandMenuItems/query] http=200 selection=3
@@ -107,8 +127,30 @@
     auth: Missing authentication token
 
 == port (http://127.0.0.1:3112/metadata, no Authorization header)
+  GETTING_STARTED_PROGRESS_DOCUMENT [gettingStartedProgress/query] http=200 auth=1
+    auth: Missing authentication token
   ONBOARDING_STATUS_DOCUMENT [currentUser/query] http=200 auth=1
     auth: Missing authentication token
+  REGISTRATION_DOCUMENT [findApplicationRegistrationByClientId/query] http=200 auth=1
+    auth: Missing authentication token
+  UPDATE_GETTING_STARTED_DOCUMENT [updateGettingStarted/mutation] http=200 auth=1
+    auth: Missing authentication token
+  WORKSPACE_DOCUMENT [getPublicWorkspaceDataByDomain/query] http=200 no-errors
+  ACTIVATE_WORKSPACE_DOCUMENT [activateWorkspace/mutation] http=200 auth=1
+    auth: Missing authentication token
+  COMPLETE_BOOK_CALL_DOCUMENT [completeBookCallOnboardingStep/mutation] http=200 auth=1
+    auth: Missing authentication token
+  FLOW_DOCUMENT [currentUser/query] http=200 auth=1
+    auth: Missing authentication token
+  LIST_PLANS_DOCUMENT [listPlans/query] http=200 auth=1
+    auth: Missing authentication token
+  SEND_INVITATIONS_DOCUMENT [sendInvitations/mutation] http=200 auth=1
+    auth: Missing authentication token
+  SKIP_SYNC_EMAIL_DOCUMENT [skipSyncEmailOnboardingStep/mutation] http=200 auth=1
+    auth: Missing authentication token
+  UPDATE_PROFILE_DOCUMENT [updateWorkspaceMemberSettings/mutation] http=400 coercion=2
+    coercion: Field "update" of required type "JSON!" was not provided.
+    coercion: Field "workspaceMemberId" of required type "UUID!" was not provided.
   BULK_SAVE_MUTATION [updatePageLayoutWithTabsAndWidgets/mutation] http=400 coercion=3
     coercion: Field "name" of required type "String!" was not provided.
     coercion: Field "type" of required type "PageLayoutType!" was not provided.
@@ -140,8 +182,6 @@
     resolver: Token invalid.
   SIGN_IN_MUTATION [signIn/mutation] http=200 resolver=1
     resolver: Email is not a valid email address
-  ONBOARDING_STATUS_DOCUMENT [currentUser/query] http=200 auth=1
-    auth: Missing authentication token
   PAGE_LAYOUT_DOCUMENT [getPageLayout/query] http=200 auth=1
     auth: Missing authentication token
   COMMAND_MENU_ITEMS_QUERY [commandMenuItems/query] http=200 selection=1
@@ -205,11 +245,11 @@
     auth: Missing authentication token
 
 == verdict
-  reference: 39/40 rows carry no selection-layer error
+  reference: 49/50 rows carry no selection-layer error
     crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Unknown argument "paging" on field "Query.commandMenuItems".
     crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Unknown argument "filter" on field "Query.commandMenuItems".
     crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Cannot query field "edges" on type "CommandMenuItem".
-  port: 39/40 rows carry no selection-layer error
+  port: 49/50 rows carry no selection-layer error
     crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Cannot query field "edges" on type "CommandMenuItem".
   selection-message disagreements between the two sides: 1
     crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY
@@ -217,6 +257,7 @@
       port=['Cannot query field "edges" on type "CommandMenuItem".']
 
 == rows the selection layer cannot be read from on the port
+  crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT: Field "update" of required type "JSON!" was not provided. | Field "workspaceMemberId" of required type "UUID!" was not provided.
   crates/front-app/src/dashboard.rs::BULK_SAVE_MUTATION: Field "name" of required type "String!" was not provided. | Field "tabs" of required type "[UpdatePageLayoutTabWithWidgetsInput!]!" was not provided. | Field "type" of required type "PageLayoutType!" was not provided.
   crates/front-app/src/dashboard.rs::CREATE_VIEW_MUTATION: Field "icon" of required type "String!" was not provided. | Field "name" of required type "String!" was not provided. | Field "objectMetadataId" of required type "UUID!" was not provided.
   crates/front-app/src/pages/core_index.rs::CREATE_ONE_AGENT_MUTATION: Field "label" of required type "String!" was not provided. | Field "modelId" of required type "String!" was not provided. | Field "prompt" of required type "String!" was not provided.
@@ -234,7 +275,15 @@
   crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION: Field "id" of required type "UUID!" was not provided. | Field "update" of required type "UpdateValidationRuleInputUpdates!" was not provided.
 
 == rows that stop at the credential guard (the selection layer accepted them)
+  crates/front-app/src/auth_pages.rs::GETTING_STARTED_PROGRESS_DOCUMENT: both sides -> Missing authentication token
   crates/front-app/src/auth_pages.rs::ONBOARDING_STATUS_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/auth_pages.rs::UPDATE_GETTING_STARTED_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/auth_pages/steps.rs::ACTIVATE_WORKSPACE_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/auth_pages/steps.rs::COMPLETE_BOOK_CALL_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/auth_pages/steps.rs::LIST_PLANS_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/auth_pages/steps.rs::SEND_INVITATIONS_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/auth_pages/steps.rs::SKIP_SYNC_EMAIL_DOCUMENT: both sides -> Missing authentication token
   crates/front-app/src/dashboard.rs::CREATE_VIEW_FIELDS_MUTATION: both sides -> Missing authentication token
   crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION: both sides -> Missing authentication token
   crates/front-app/src/dashboard.rs::FRONT_COMPONENTS_QUERY: both sides -> Missing authentication token
@@ -242,7 +291,6 @@
   crates/front-app/src/dashboard.rs::PAGE_LAYOUT_QUERY: both sides -> Missing authentication token
   crates/front-app/src/pages/core_index.rs::FIND_MANY_AGENTS_QUERY: both sides -> Missing authentication token
   crates/front-app/src/pages/core_index.rs::FIND_ONE_AGENT_QUERY: both sides -> Missing authentication token
-  crates/front-app/src/pages/utility.rs::ONBOARDING_STATUS_DOCUMENT: both sides -> Missing authentication token
   crates/front-app/src/pages/utility.rs::PAGE_LAYOUT_DOCUMENT: both sides -> Missing authentication token
   crates/front-app/src/records.rs::CREATE_MANY_VIEW_FIELDS_MUTATION: both sides -> Missing authentication token
   crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION: both sides -> Missing authentication token
