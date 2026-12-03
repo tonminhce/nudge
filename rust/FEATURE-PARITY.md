@@ -4595,6 +4595,16 @@ for the reference's 8); `portCoreTypes` raw 637 → 629 after the drop, `portCor
 unchanged, and core coverage still reads 534/534 ops, 15226/15226 DTO fields, 534/534 DTO types with 0
 rows. Closing #280 now needs only the parse fix, and its closing measurement is a capture.
 
+The run is reproducible without a `/tmp` recipe: `sh rust/tools/measure-batch-ledger.sh` builds
+`-j 2 -p nudge-server`, seeds on `$SEED_PORT` (3027) with its own instance, then measures on
+`$MEAS_PORT` (3021) through `rust/tools/differ-fidelity-run.sh`, and stamps `BUILD_RC`, `BIN_FRESH`,
+`SEED_READY`, `SEED_RC`, `MEASURE_RC` into its log. Its staleness guard reads the linker's dependency
+list (`rust/target/debug/nudge-server.d`, 314 sources) instead of scanning `rust/crates`, which is what
+rejected the batch U run: `find rust/crates -name '*.rs' -newer <bin>` reported 2 files, both frontend
+(`front-app/src/pages/core_index.rs`, `front-core/src/date_format.rs`), neither of which links into the
+server binary. Proven non-vacuous — touching `crates/core/src/ids.rs` makes the guard name that path,
+restoring its mtime returns it to zero.
+
 ## The twelve rest-framing rows decompose into four causes, only two of them framing (#281)
 
 Ledger anchor for all twelve is `rust/crates/server/src/routes/mod.rs:41` (kind `framing`, surface
