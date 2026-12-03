@@ -436,21 +436,13 @@ pub(super) async fn dispatch_rest(
         return Ok((StatusCode::CREATED, Json(response)).into_response());
     }
 
-    let object = path[0];
-    let object_model = rest_object(schema, object)?;
+    let object_model = rest_target(schema, method, path)?;
     let object = object_model.name_singular.as_str();
     let depth = parse_depth(parameter(parameters, "depth"))?;
     let fields = parse_fields(parameter(parameters, "fields"))?;
     let (picked_fields, relations) =
         resolve_rest_fields(schema, runner_schema, object, fields.as_deref(), depth)?;
     let nested = nested_from_names(runner_schema, object, &relations);
-
-    if path.len() > 3 || (path.len() == 3 && (*method != Method::PATCH || path[2] != "restore")) {
-        return Err(RestError::bad_request(format!(
-            "Query path '/rest/{}' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies",
-            path.join("/")
-        )));
-    }
 
     if let Some(id_or_action) = path.get(1).copied() {
         match id_or_action {
@@ -610,26 +602,19 @@ pub(super) async fn dispatch_rest(
                 .await;
             }
             id => {
-                if let Some(action) = path.get(2).copied() {
-                    if action == "restore" {
-                        return restore_records(
-                            state,
-                            runner_schema,
-                            object,
-                            Some(id),
-                            parameters,
-                            &body,
-                            actor,
-                            picked_fields.as_deref(),
-                            &nested,
-                        )
-                        .await;
-                    }
-
-                    return Err(RestError::bad_request(format!(
-                        "Query path '/rest/{}' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies",
-                        path.join("/")
-                    )));
+                if path.get(2).copied() == Some("restore") {
+                    return restore_records(
+                        state,
+                        runner_schema,
+                        object,
+                        Some(id),
+                        parameters,
+                        &body,
+                        actor,
+                        picked_fields.as_deref(),
+                        &nested,
+                    )
+                    .await;
                 }
 
                 let id = parse_path_uuid(id)?;
@@ -1104,11 +1089,62 @@ fn plural_of(runner_schema: &RunnerSchema, object: &str) -> String {
 }
 
 fn parse_path_uuid(raw: &str) -> Result<Uuid, RestError> {
-    let parsed = Uuid::parse_str(raw)
-        .ok()
-        .filter(|uuid| uuid.get_version_num() == 4);
+    let invalid = || RestError::bad_request(format!("'{raw}' is not a valid UUID"));
 
-    parsed.ok_or_else(|| RestError::bad_request(format!("'{raw}' is not a valid UUID")))
+    if !is_valid_uuid(raw) {
+        return Err(invalid());
+    }
+
+    Uuid::parse_str(raw).map_err(|_| invalid())
+}
+
+fn is_valid_uuid(raw: &str) -> bool {
+    let [head, second, version, variant, tail] = raw.split('-').collect::<Vec<_>>()[..] else {
+        return false;
+    };
+
+    is_hex_group(head, 8)
+        && is_hex_group(second, 4)
+        && is_hex_group(version, 4)
+        && is_hex_group(variant, 4)
+        && is_hex_group(tail, 12)
+        && matches!(version.as_bytes().first(), Some(b'1'..=b'5'))
+        && matches!(
+            variant.as_bytes().first(),
+            Some(b'8') | Some(b'9') | Some(b'a') | Some(b'b') | Some(b'A') | Some(b'B')
+        )
+}
+
+fn is_hex_group(value: &str, width: usize) -> bool {
+    value.len() == width && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+}
+
+fn validate_core_path(method: &Method, path: &[&str]) -> Result<(), RestError> {
+    let restoring = *method == Method::PATCH && path.last().copied() == Some("restore");
+    let segments = if restoring { 3 } else { 2 };
+
+    if path.is_empty() || path.len() > segments {
+        return Err(RestError::bad_request(format!(
+            "Query path '/rest/{}' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies",
+            path.join("/")
+        )));
+    }
+
+    let Some(candidate) = path.get(1).copied() else {
+        return Ok(());
+    };
+
+    if matches!(candidate, "duplicates" | "groupBy" | "merge") || (restoring && path.len() == 2) {
+        return Ok(());
+    }
+
+    if !is_valid_uuid(candidate) {
+        return Err(RestError::bad_request(format!(
+            "'{candidate}' is not a valid UUID"
+        )));
+    }
+
+    Ok(())
 }
 
 fn parameter<'a>(parameters: &'a HashMap<String, String>, name: &str) -> Option<&'a str> {
@@ -1614,6 +1650,18 @@ async fn records_by_ids(
 
 fn format_mutation_array(key: &str, records: Vec<Value>) -> Value {
     json!({ "data": { key: records } })
+}
+
+fn rest_target<'a>(
+    schema: &'a WorkspaceSchema,
+    method: &Method,
+    path: &[&str],
+) -> Result<&'a crate::metadata::flat::FlatObjectMetadata, RestError> {
+    if path.first().copied() != Some("batch") {
+        validate_core_path(method, path)?;
+    }
+
+    rest_object(schema, path.first().copied().unwrap_or_default())
 }
 
 fn rest_object<'a>(
@@ -2135,6 +2183,284 @@ mod tests {
         assert_eq!(
             body["messages"][0],
             "object 'nope' not found. eg: companies"
+        );
+    }
+
+    const SPEC_V4: &str = "20202020-ef5a-4822-9e08-cf6e4a4dcd6b";
+    const V1_WRONG_VARIANT: &str = "11111111-1111-1111-1111-111111111111";
+    const V1_RFC4122_VARIANT: &str = "20202020-ef5a-1822-9e08-cf6e4a4dcd6b";
+    const SPEC_V4_RECORD: &str = "companies/20202020-ef5a-4822-9e08-cf6e4a4dcd6b";
+    const SPEC_V4_RESTORE: &str = "companies/20202020-ef5a-4822-9e08-cf6e4a4dcd6b/restore";
+    const SPEC_V4_TOTO_RESTORE: &str =
+        "companies/20202020-ef5a-4822-9e08-cf6e4a4dcd6b/toto/restore";
+    const NOPE_V4_RECORD: &str = "nope/20202020-ef5a-4822-9e08-cf6e4a4dcd6b";
+    const V1_RESTORE: &str = "companies/20202020-ef5a-1822-9e08-cf6e4a4dcd6b/restore";
+    const V1_RFC_PATH: &str = "companies/20202020-ef5a-1822-9e08-cf6e4a4dcd6b";
+
+    fn segments(path: &str) -> Vec<&str> {
+        path.split('/').filter(|part| !part.is_empty()).collect()
+    }
+
+    fn arity_message(path: &str) -> String {
+        format!(
+            "Query path '/rest/{path}' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"
+        )
+    }
+
+    #[test]
+    fn the_trailing_segment_is_validated_before_the_object_name() {
+        let cases = [
+            (
+                Method::GET,
+                "ai/generate-text",
+                "'generate-text' is not a valid UUID",
+            ),
+            (Method::GET, "open-api/nope", "'nope' is not a valid UUID"),
+            (Method::GET, "people/nope", "'nope' is not a valid UUID"),
+            (Method::POST, "open-api/core", "'core' is not a valid UUID"),
+            (Method::PUT, "open-api/core", "'core' is not a valid UUID"),
+            (
+                Method::DELETE,
+                "open-api/core",
+                "'core' is not a valid UUID",
+            ),
+            (
+                Method::GET,
+                "nope/11111111-1111-1111-1111-111111111111",
+                "'11111111-1111-1111-1111-111111111111' is not a valid UUID",
+            ),
+        ];
+
+        for (method, path, message) in cases {
+            let error = validate_core_path(&method, &segments(path))
+                .expect_err("a non-UUID trailing segment is rejected ahead of the object name");
+
+            assert_eq!(error.status, StatusCode::BAD_REQUEST, "{method} {path}");
+            assert_eq!(error.messages, vec![message.to_string()], "{method} {path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_invalid_identifier_answers_the_reference_body() {
+        let error = validate_core_path(&Method::GET, &segments("ai/generate-text"))
+            .expect_err("generate-text is not a record identifier");
+        let body = serde_json::to_string(&response_json(error).await).expect("compact error json");
+
+        assert_eq!(
+            body,
+            r#"{"statusCode":400,"error":"BadRequestException","messages":["'generate-text' is not a valid UUID"]}"#
+        );
+        assert_eq!(body.len(), 99);
+    }
+
+    #[test]
+    fn a_path_deeper_than_the_record_shape_answers_the_arity_message() {
+        let cases = [
+            (Method::GET, "nope/deep/path"),
+            (Method::POST, "nope/deep/path"),
+            (Method::GET, SPEC_V4_RESTORE),
+            (Method::POST, SPEC_V4_RESTORE),
+            (Method::PUT, SPEC_V4_RESTORE),
+            (Method::DELETE, SPEC_V4_RESTORE),
+            (Method::PATCH, SPEC_V4_TOTO_RESTORE),
+        ];
+
+        for (method, path) in cases {
+            let error = validate_core_path(&method, &segments(&path))
+                .expect_err("an over-long path is rejected before any segment is read");
+
+            assert_eq!(error.status, StatusCode::BAD_REQUEST, "{method} {path}");
+            assert_eq!(
+                error.messages,
+                vec![arity_message(&path)],
+                "{method} {path}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn the_over_long_path_answers_the_reference_body() {
+        let error = validate_core_path(&Method::GET, &segments("nope/deep/path"))
+            .expect_err("three segments exceed the core record shape");
+        let body = serde_json::to_string(&response_json(error).await).expect("compact error json");
+
+        assert_eq!(
+            body,
+            format!(
+                r#"{{"statusCode":400,"error":"BadRequestException","messages":["{}"]}}"#,
+                arity_message("nope/deep/path")
+            )
+        );
+        assert_eq!(body.len(), 185);
+    }
+
+    #[test]
+    fn the_object_name_is_resolved_after_the_path_shape() {
+        for (method, path) in [
+            (Method::GET, "nope"),
+            (Method::GET, "companies"),
+            (Method::POST, "companies/duplicates"),
+            (Method::GET, "companies/groupBy"),
+            (Method::PATCH, "companies/merge"),
+            (Method::PATCH, "companies/restore"),
+            (Method::GET, NOPE_V4_RECORD),
+            (Method::PATCH, SPEC_V4_RESTORE),
+            (Method::PATCH, V1_RESTORE),
+            (Method::GET, V1_RFC_PATH),
+            (Method::GET, SPEC_V4_RECORD),
+        ] {
+            assert!(
+                validate_core_path(&method, &segments(&path)).is_ok(),
+                "{method} {path} must reach the object lookup"
+            );
+        }
+    }
+
+    fn fixture_workspace_schema() -> WorkspaceSchema {
+        let objects = [
+            fixture_object(0, "person", "people", &[10, 11]),
+            fixture_object(1, "company", "companies", &[20, 21]),
+        ];
+        let fields = [
+            scalar(0, 10, FieldMetadataType::Uuid, "id"),
+            scalar(0, 11, FieldMetadataType::FullName, "name"),
+            scalar(1, 20, FieldMetadataType::Uuid, "id"),
+            scalar(1, 21, FieldMetadataType::Text, "name"),
+        ];
+        let mut object_maps = FlatEntityMaps::default();
+
+        for object in objects {
+            let (id, universal_identifier) =
+                (object.id.to_string(), object.universal_identifier.clone());
+            object_maps.add(id, object, universal_identifier, "application-id");
+        }
+
+        let mut field_maps = FlatEntityMaps::default();
+
+        for field in fields {
+            let (id, universal_identifier) =
+                (field.id.to_string(), field.universal_identifier.clone());
+            field_maps.add(id, field, universal_identifier, "application-id");
+        }
+
+        let maps = FlatWorkspaceMaps {
+            object_metadata_maps: object_maps,
+            field_metadata_maps: field_maps,
+            ..Default::default()
+        };
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn the_dispatcher_resolves_the_object_only_after_the_path_is_valid() {
+        let schema = fixture_workspace_schema();
+
+        for (method, path, message) in [
+            (
+                Method::GET,
+                "ai/generate-text",
+                "'generate-text' is not a valid UUID",
+            ),
+            (Method::GET, "open-api/nope", "'nope' is not a valid UUID"),
+            (Method::POST, "open-api/core", "'core' is not a valid UUID"),
+            (Method::PUT, "open-api/core", "'core' is not a valid UUID"),
+            (
+                Method::DELETE,
+                "open-api/core",
+                "'core' is not a valid UUID",
+            ),
+            (
+                Method::PATCH,
+                "people/not-a-uuid/restore",
+                "'not-a-uuid' is not a valid UUID",
+            ),
+        ] {
+            let error = rest_target(&schema, &method, &segments(path))
+                .expect_err("the path shape is checked before the object name is looked up");
+
+            assert_eq!(error.status, StatusCode::BAD_REQUEST, "{method} {path}");
+            assert_eq!(error.messages, vec![message.to_string()], "{method} {path}");
+        }
+
+        let target = rest_target(&schema, &Method::GET, &segments(NOPE_V4_RECORD))
+            .expect_err("a valid record shape still reports an unknown object");
+
+        assert_eq!(
+            target.messages,
+            vec!["object 'nope' not found. eg: companies".to_string()]
+        );
+        assert_eq!(
+            rest_target(&schema, &Method::GET, &segments(SPEC_V4_RECORD))
+                .expect("companies resolves once the shape is valid")
+                .name_singular,
+            "company"
+        );
+    }
+
+    #[test]
+    fn the_dispatcher_answers_the_arity_message_before_the_object_name() {
+        let schema = fixture_workspace_schema();
+        let error = rest_target(&schema, &Method::GET, &segments("nope/deep/path"))
+            .expect_err("an over-long path never reaches the object lookup");
+
+        assert_eq!(error.messages, vec![arity_message("nope/deep/path")]);
+    }
+
+    #[tokio::test]
+    async fn a_restore_shape_validates_its_identifier_ahead_of_the_object_name() {
+        let error = validate_core_path(&Method::PATCH, &segments("people/not-a-uuid/restore"))
+            .expect_err("restore carries the record identifier in the middle segment");
+        let body = serde_json::to_string(&response_json(error).await).expect("compact error json");
+
+        assert_eq!(
+            body,
+            r#"{"statusCode":400,"error":"BadRequestException","messages":["'not-a-uuid' is not a valid UUID"]}"#
+        );
+        assert_eq!(body.len(), 96);
+    }
+
+    #[test]
+    fn the_identifier_rule_is_the_upstream_uuid_shape_and_not_version_four_only() {
+        for accepted in [
+            SPEC_V4,
+            V1_RFC4122_VARIANT,
+            "20202020-ef5a-3822-be08-cf6e4a4dcd6b",
+            "20202020-ef5a-5822-be08-cf6e4a4dcd6b",
+            "A2D3A72A-EF7E-4BD4-948D-66BAB379E0CC",
+        ] {
+            assert!(is_valid_uuid(accepted), "{accepted} is accepted upstream");
+        }
+
+        for rejected in [
+            V1_WRONG_VARIANT,
+            "00000000-0000-0000-0000-000000000000",
+            "20202020-ef5a-6822-9e08-cf6e4a4dcd6b",
+            "20202020-ef5a-4822-0e08-cf6e4a4dcd6b",
+            "urn:uuid:a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+            "a2d3a72aef7e4bd4948d66bab379e0cc",
+            "a2d3a72a-ef7e-4bd4-948d-66bab379e0",
+            "nope",
+            "core",
+            "generate-text",
+            "restore",
+        ] {
+            assert!(!is_valid_uuid(rejected), "{rejected} is rejected upstream");
+        }
+    }
+
+    #[test]
+    fn a_uuid_shaped_record_identifier_still_resolves_through_the_path() {
+        assert_eq!(
+            parse_path_uuid(V1_RFC4122_VARIANT)
+                .expect("a version-1 identifier with the RFC 4122 variant reaches record lookup"),
+            Uuid::parse_str(V1_RFC4122_VARIANT).expect("parses")
+        );
+        assert_eq!(
+            parse_path_uuid(V1_WRONG_VARIANT)
+                .expect_err("the upstream variant nibble is required")
+                .messages,
+            vec![format!("'{V1_WRONG_VARIANT}' is not a valid UUID")]
         );
     }
 
