@@ -204,32 +204,47 @@ const seedPort = async () => {
 };
 
 const applyTheme = async () => {
-  if (side === 'ref') {
-    await evaluate(`(() => {
-      const scheme = ${JSON.stringify(theme.toUpperCase())};
-      localStorage.setItem('persistedColorSchemeState', JSON.stringify(scheme));
-      localStorage.setItem('colorScheme', JSON.stringify(scheme));
-      localStorage.setItem('theme', JSON.stringify(scheme));
-      return true;
-    })()`);
-    await session.goto(origin + '/settings');
-    await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'theme apply');
-    await delay(2500);
-  }
+  await cdp('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-color-scheme', value: theme }],
+  });
+  if (side !== 'ref') return { applied: null };
+  const scheme = theme.toUpperCase();
+  await session.storage({
+    theme: { lightOrDarkMode: scheme, primaryMode: scheme },
+    colorScheme: scheme,
+  });
+  await session.reload();
+  await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'theme reload');
+  await delay(4000);
+  return await evaluate(`({
+    rootScheme: document.documentElement.dataset.colorScheme ?? null,
+    bodyScheme: document.body?.dataset?.colorScheme ?? null,
+    bodyBg: getComputedStyle(document.body).backgroundColor,
+    token: getComputedStyle(document.documentElement).getPropertyValue('--t-background-body').trim() || null,
+    stored: localStorage.getItem('theme'),
+  })`);
+};
+
+const contentReady = async () => {
+  const surface = await evaluate('Boolean(document.querySelector(\'[data-page-surface="main"]\'))');
+  if (!surface) return false;
+  const text = await evaluate('(document.body?.innerText ?? "")');
+  return text.includes('New chat') || text.includes('Untitled');
 };
 
 try {
   if (side === 'ref') await loginReference();
   else await seedPort();
-  await applyTheme();
+  const themeState = await applyTheme();
   await guard();
 
-  const result = { side, origin, theme, width, height, mode, routes: {} };
+  const result = { side, origin, theme, width, height, mode, themeState, routes: {} };
   for (const route of routes) {
     const slug = route.replace(/[^a-z0-9]+/gi, '_') || 'root';
     await session.goto(origin + route);
     await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'load ' + route, 45000);
-    await delay(mode === 'live' ? 4000 : 1200);
+    await waitFor(contentReady, 'rendered content for ' + route, 60000);
+    await delay(mode === 'live' ? 2500 : 1200);
     const dom = await evaluate(domDump);
     const shot = (await session.tab.screenshot()).toString('base64');
     writeFileSync(`${outDir}/${slug}-${theme}.png`, Buffer.from(shot, 'base64'));

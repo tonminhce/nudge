@@ -82,7 +82,7 @@
   },
   {
    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
-   "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n          diff\\n        }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties {\\n        updatedFields\\n        before\\n        after\\n        diff\\n      }\\n    }\\n    queueJobEvents {\\n      jobId\\n      state\\n      attemptsMade\\n      failedReason\\n      progress\\n      enqueuedAt\\n      startedAt\\n      finishedAt\\n    }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"229f327f-25dd-4d95-a2ae-94d7bc4c2f4b\"}}",
+   "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n          diff\\n        }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties {\\n        updatedFields\\n        before\\n        after\\n        diff\\n      }\\n    }\\n    queueJobEvents {\\n      jobId\\n      state\\n      attemptsMade\\n      failedReason\\n      progress\\n      enqueuedAt\\n      startedAt\\n      finishedAt\\n    }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"5cec47d2-bdb9-47d5-adc1-e752adcbebb6\"}}",
    "operation": {
     "kind": "subscription",
     "name": "OnEventSubscription",
@@ -200,68 +200,6 @@
     ]
    },
    "guarded": true
-  },
-  {
-   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
-   "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n          diff\\n        }\\n      }\\n      queryIds\\n    }\\n    metadataEvents {\\n      type\\n      metadataName\\n      recordId\\n      updatedCollectionHash\\n      properties {\\n        updatedFields\\n        before\\n        after\\n        diff\\n      }\\n    }\\n    queueJobEvents {\\n      jobId\\n      state\\n      attemptsMade\\n      failedReason\\n      progress\\n      enqueuedAt\\n      startedAt\\n      finishedAt\\n    }\\n  }\\n}\",\"variables\":{\"eventStreamId\":\"6454fc64-754f-4ef2-8b13-59a6a92a6fbf\"}}",
-   "operation": {
-    "kind": "subscription",
-    "name": "OnEventSubscription",
-    "roots": [
-     "OnEventSubscription",
-     "onEventSubscription",
-     "objectRecordEventsWithQueryIds",
-     "objectRecordEvent",
-     "properties",
-     "metadataEvents",
-     "properties",
-     "queueJobEvents"
-    ]
-   },
-   "guarded": true
-  },
-  {
-   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
-   "postData": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typename\\n  }\\n}\"}",
-   "operation": {
-    "kind": "query",
-    "name": "FindManyApplications",
-    "roots": [
-     "FindManyApplications",
-     "findManyApplications",
-     "applicationRegistration"
-    ]
-   },
-   "guarded": true
-  },
-  {
-   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
-   "postData": "{\"operationName\":\"GetAgentChatOpenThreadsSummary\",\"variables\":{},\"query\":\"query GetAgentChatOpenThreadsSummary {\\n  agentChatOpenThreadsSummary {\\n    openThreadCount\\n    unreadOpenThreadCount\\n    needsInputThreadCount\\n    mentionThreadCount\\n    assignedToMeThreadCount\\n    assignedThreadCount\\n    unassignedThreadCount\\n    hasUnreadOpenThread\\n    hasUnreadMentionThread\\n    hasUnreadAssignedThread\\n    __typename\\n  }\\n}\"}",
-   "operation": {
-    "kind": "query",
-    "name": "GetAgentChatOpenThreadsSummary",
-    "roots": [
-     "GetAgentChatOpenThreadsSummary",
-     "agentChatOpenThreadsSummary"
-    ]
-   },
-   "guarded": true
-  },
-  {
-   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
-   "postData": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\n    }\\n    collectionHashes {\\n      collectionName\\n      hash\\n      __typename\\n    }\\n    __typename\\n  }\\n}\"}",
-   "operation": {
-    "kind": "query",
-    "name": "FindMinimalMetadata",
-    "roots": [
-     "FindMinimalMetadata",
-     "minimalMetadata",
-     "objectMetadataItems",
-     "views",
-     "collectionHashes"
-    ]
-   },
-   "guarded": true
   }
  ],
  "blocked": [
@@ -280,21 +218,10 @@
    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
    "operation": {
     "kind": "mutation",
-    "name": "AddQueryToEventStream",
+    "name": "TrackAnalytics",
     "roots": [
-     "AddQueryToEventStream",
-     "addQueryToEventStream"
-    ]
-   }
-  },
-  {
-   "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
-   "operation": {
-    "kind": "mutation",
-    "name": "AddQueryToEventStream",
-    "roots": [
-     "AddQueryToEventStream",
-     "addQueryToEventStream"
+     "TrackAnalytics",
+     "trackAnalytics"
     ]
    }
   },
