@@ -10299,9 +10299,11 @@ fixed, **none of the six scenarios is route-certified**, and the five two-sided 
 Re-measured from the retained files: `rust/parity/people-index/diff-after.json` holds 390 rows over 51
 keys, byKind `{style:309, aria:36, structure:34, geometry:8, text:2, reference-missing:1}`, and the
 three families named in the audit count out at `gridShell` 5, `role`/aria 36, `headPosition` 1,
-`headCell*` 91. `diff-before.json` in the same directory measures 427 rows over 54 keys. Both carry a
-2026-12-02 `capturedAt` against the `da1faacb`-era tree, so they are valid artifacts of an older build
-rather than of the tree the audit assumed.
+`headCell*` 91. `diff-before.json` in the same directory measures 427 rows over 54 keys. Neither file
+carries a `capturedAt` key (their top-level keys are `reference`, `nudge`, `bodyBackground`,
+`differenceCount`, `byKind`, `differences`), so the build they came from is a git fact rather than an
+artifact field: `eaebf417` wrote them on 2026-12-02, against the `da1faacb`-era tree, which makes them
+valid artifacts of an older build rather than of the tree the audit assumed.
 
 ### Re-measured progression, each number read back from the named artifact
 
@@ -10422,3 +10424,49 @@ dated r6-r9 artifacts listed above.
 gate owns it, and this branch is excluded from `rust/tools/test-workspace.sh` by its brief. Local
 `main` advanced past this branch's base while the lane ran, so the branch-vs-main diff and this
 lane's r9 pair are measurements of the same tree, not of `main`.
+
+## Batch R merge (2026-12-03, main `9d3e430f` -> legs below)
+
+Two legs, one gate:
+
+- `feature/meta-converge-2`: `def539ff` (three real auth roots, `auth_friendly_message`, the H2/H5
+  envelope work, 25 files +3,579/−67) and `b927f61e` (the empty-`inviteHash` join, `handlers.rs`
+  +28/−3, plus the `auth-roots-227/` and `cmd-menu-233/` evidence and both flip scripts, 44 files
+  +10,200/−10). `merge-tree` reported rc 0 for the whole branch against `9d3e430f`.
+- `feature/people-index-recapture2`: `89e9332e` (57 files +59,712/−232).
+
+`rust/UI_PARITY.md` was the only conflicted path; both sides appended to the tail, so the resolution
+keeps main's batch N/O verdict blocks and this section is preserved verbatim ahead of the new one.
+
+### #232 landed with the merge (measured, not inferred)
+
+`python3 rust/tools/api-surface-diff.py --differ-fidelity-selftest` on the merge tree failed with the
+pre-merge fixture: `FAIL fidelity: message of a constructed error cites the shared envelope writer
+instead of the line that wrote the value: 'rust/crates/server/src/metadata/api/errors.rs:170'`
+(rc 1). The fixture cited `"Page layout widget not found"`, a literal `def539ff` deleted —
+`widget_not_found` now builds a `format!` template (`page_layouts.rs:241`) and `not_found` sets the
+friendly string to `"An error occurred."` (`page_layouts.rs:215`). The re-point uses the
+`INVALID_PAGE_LAYOUT_DATA` family (`page_layouts.rs:607` message, `:296` subCode, `:297` friendly
+string), the one family whose three literals each appear on exactly one indexed line, so
+`--differ-fidelity-selftest`, `--route-selftest`, `--enum-selftest` and `--deprecation-selftest` all
+measure rc 0 on this tree.
+
+Two consequences for the ledger, both open until the post-batch re-measure (#257) rewrites them:
+
+- rows that cite `page_layouts.rs:217` / `:219` as the port half of a widget-not-found envelope are
+  stale pins on deleted lines — the batch L captures (`UI_PARITY.md:6410`, `:6413`,
+  `parity/backend/api-surface-diff-2026-12-03-batchL-round4*`) still carry them.
+- the not-found family can no longer anchor its `userFriendlyMessage` at a construction site at all:
+  the string the port now answers is the same literal the shared writer carries, so
+  `value_line` returns the first indexed file that quotes it (`metadata/api/errors.rs:96`). This is
+  why the fixture moved to a family with unique literals rather than staying on not-found.
+
+### Instrument write surface, recorded the hard way
+
+`api-surface-diff.py --ledger-only` is not read-only: it rewrites the ledger block in
+`rust/UI_PARITY.md` and re-renders `rust/parity/backend/api-surface-diff-2026-12-03-ledger.md`
+(14 insertions / 5 deletions on that file, including new wording for the union fidelity classes)
+from the committed capture, which mixes an old measurement with the current templates. The
+`rust/UI_PARITY.md` change was undone by re-creating the conflict with `git checkout -m` and
+re-resolving; the ledger markdown was reverted with `git checkout --`. A re-measure owns those
+blocks, not a re-render.
