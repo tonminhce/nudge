@@ -136,6 +136,8 @@ const compare = (reference, port) => {
   return {
     referenceNodes: reference?.dom?.nodeCount ?? null,
     portNodes: port?.dom?.nodeCount ?? null,
+    referenceUrl: reference?.dom?.finalUrl ?? null,
+    portUrl: port?.dom?.finalUrl ?? null,
     structure,
     referenceText: (reference?.dom?.text ?? '').replace(/\s+/g, ' ').trim(),
     portText: (port?.dom?.text ?? '').replace(/\s+/g, ' ').trim(),
@@ -205,6 +207,7 @@ const detail = [];
 for (const row of rows) {
   if (row.open || (!row.styled?.length && !row.missing?.length && !row.extra?.length)) continue;
   detail.push(`### /${routePath(row.route)} (${row.side})`);
+  detail.push(`- landed: reference \`${shortUrl(row.referenceUrl)}\` · port \`${shortUrl(row.portUrl)}\``);
   for (const key of row.missing ?? []) detail.push(`- reference-only node: ${key}`);
   for (const key of row.extra ?? []) detail.push(`- port-only node: ${key}`);
   for (const entry of row.styled ?? []) {
@@ -218,4 +221,10 @@ function routePath(route) {
   if (route === 'reset-password-token') return 'reset-password/:token';
   if (route === 'invite-hash') return 'invite/:hash';
   return route;
+}
+
+function shortUrl(url) {
+  if (!url) return '—';
+  const withoutOrigin = url.replace(/^https?:\/\/[^/]+/, '');
+  return withoutOrigin.split('?')[0] || '/';
 }

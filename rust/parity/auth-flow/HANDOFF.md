@@ -38,6 +38,28 @@ in). Reference paths are Twenty 2.61.0 at
 
 ## Frontend files this lane may not touch
 
+2b. **`/settings/legal/dpa` has no section in the port's settings router.**
+`/dpa` resolves the right path (upstream
+`packages/twenty-front/src/modules/app/hooks/usePageChangeEffectNavigateLocation.ts:211-212`
+maps `AppPath.Dpa` → `getSettingsPath(SettingsPath.LegalDpa)`), but
+`SettingsSection::ALL` (`rust/crates/front-core/src/access_context.rs:188-200`) has 12
+entries and no legal/DPA one, so `parse_settings_section`
+(`rust/crates/front-app/src/settings.rs:47`) fails and the settings page falls back to
+its default tab. Measured: the port's authed `/dpa` capture lands on
+`/settings/profile` while the reference lands on `/settings/legal/dpa`
+(`rust/parity/auth-flow/dpa/port.json` vs `dpa/reference.json`). Needed: a legal section
+in the settings model plus the DPA page body.
+
+2c. **Where `/dpa`'s redirect reads the onboarding status.** Upstream's status rules
+(`usePageChangeEffectNavigateLocation.ts:144-176`) run before the `/dpa` rule and use the
+already-loaded current user, so an in-progress user who opens `/dpa` goes to their step,
+not to the legal page. The port's `fetch_current_user` query
+(`rust/crates/front-app/src/auth.rs:461`) does not select `onboardingStatus`, so
+`rust/crates/front-app/src/auth_pages.rs` issues one extra
+`query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }` to reproduce the
+same ordering. Adding `onboardingStatus` to the `fetch_current_user` selection would drop
+that round-trip; the behaviour is equivalent as written.
+
 3. **`/invite/:hash` heading.** `rust/crates/front-app/src/pages/onboarding.rs:843-847`
    renders a plain `<AuthPage />` after the invite lookup succeeds, so the page shows the
    generic welcome line built at `rust/crates/front-app/src/auth.rs:67`
