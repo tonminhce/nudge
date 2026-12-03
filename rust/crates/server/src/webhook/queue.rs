@@ -218,11 +218,43 @@ impl From<redis::RedisError> for WebhookQueueError {
 
 pub struct RedisWebhookQueue {
     client: Client,
+    prefix: String,
 }
 
 impl RedisWebhookQueue {
     pub fn new(client: Client) -> Self {
-        Self { client }
+        Self::with_prefix(
+            client,
+            crate::queue::consumer::namespaced(WEBHOOK_QUEUE_PREFIX),
+        )
+    }
+
+    pub fn with_prefix(client: Client, prefix: String) -> Self {
+        Self { client, prefix }
+    }
+
+    pub fn prefix(&self) -> &str {
+        &self.prefix
+    }
+
+    pub fn jobs_key(&self) -> String {
+        format!("{}:jobs", self.prefix)
+    }
+
+    pub fn due_key(&self) -> String {
+        format!("{}:due", self.prefix)
+    }
+
+    pub fn attempts_key(&self) -> String {
+        format!("{}:attempts", self.prefix)
+    }
+
+    pub fn leases_key(&self) -> String {
+        format!("{}:leases", self.prefix)
+    }
+
+    pub fn receipt_key(&self, id: &str) -> String {
+        format!("{}:receipt:{id}", self.prefix)
     }
 
     pub async fn connection(&self) -> Result<MultiplexedConnection, WebhookQueueError> {
@@ -327,10 +359,10 @@ impl RedisWebhookQueue {
             validate_queued_job(job)?;
             let payload = serde_json::to_vec(job).map_err(|_| WebhookQueueError::InvalidJob)?;
             let inserted: u8 = script
-                .key(jobs_key())
-                .key(receipt_key(&job.id))
-                .key(due_key())
-                .key(attempts_key())
+                .key(self.jobs_key())
+                .key(self.receipt_key(&job.id))
+                .key(self.due_key())
+                .key(self.attempts_key())
                 .arg(&job.id)
                 .arg(payload)
                 .arg(now_ms)
@@ -355,10 +387,10 @@ impl RedisWebhookQueue {
         lease_token: String,
     ) -> Result<Option<ClaimedWebhookJob>, WebhookQueueError> {
         let claimed: Option<(String, String, u32)> = Script::new(CLAIM_SCRIPT)
-            .key(jobs_key())
-            .key(attempts_key())
-            .key(leases_key())
-            .key(due_key())
+            .key(self.jobs_key())
+            .key(self.attempts_key())
+            .key(self.leases_key())
+            .key(self.due_key())
             .arg(now_ms)
             .arg(lease_ms)
             .arg(&lease_token)
@@ -402,10 +434,10 @@ impl RedisWebhookQueue {
         increment_attempts: bool,
     ) -> Result<bool, WebhookQueueError> {
         let released: u8 = Script::new(RELEASE_SCRIPT)
-            .key(jobs_key())
-            .key(attempts_key())
-            .key(leases_key())
-            .key(due_key())
+            .key(self.jobs_key())
+            .key(self.attempts_key())
+            .key(self.leases_key())
+            .key(self.due_key())
             .arg(&claimed.job.id)
             .arg(&claimed.lease_token)
             .arg(now_ms)
@@ -424,10 +456,10 @@ impl RedisWebhookQueue {
         lease_token: &str,
     ) -> Result<bool, WebhookQueueError> {
         let discarded: u8 = Script::new(DISCARD_SCRIPT)
-            .key(jobs_key())
-            .key(attempts_key())
-            .key(leases_key())
-            .key(due_key())
+            .key(self.jobs_key())
+            .key(self.attempts_key())
+            .key(self.leases_key())
+            .key(self.due_key())
             .arg(id)
             .arg(lease_token)
             .invoke_async(connection)
@@ -443,11 +475,11 @@ impl RedisWebhookQueue {
         status: &str,
     ) -> Result<bool, WebhookQueueError> {
         let finished: u8 = Script::new(FINISH_SCRIPT)
-            .key(jobs_key())
-            .key(attempts_key())
-            .key(leases_key())
-            .key(due_key())
-            .key(receipt_key(&claimed.job.id))
+            .key(self.jobs_key())
+            .key(self.attempts_key())
+            .key(self.leases_key())
+            .key(self.due_key())
+            .key(self.receipt_key(&claimed.job.id))
             .arg(&claimed.job.id)
             .arg(&claimed.lease_token)
             .arg(status)
@@ -457,26 +489,6 @@ impl RedisWebhookQueue {
 
         Ok(finished == 1)
     }
-}
-
-fn jobs_key() -> String {
-    format!("{WEBHOOK_QUEUE_PREFIX}:jobs")
-}
-
-fn due_key() -> String {
-    format!("{WEBHOOK_QUEUE_PREFIX}:due")
-}
-
-fn attempts_key() -> String {
-    format!("{WEBHOOK_QUEUE_PREFIX}:attempts")
-}
-
-fn leases_key() -> String {
-    format!("{WEBHOOK_QUEUE_PREFIX}:leases")
-}
-
-fn receipt_key(id: &str) -> String {
-    format!("{WEBHOOK_QUEUE_PREFIX}:receipt:{id}")
 }
 
 pub fn valid_delivery_id(id: &str) -> bool {
@@ -1003,7 +1015,7 @@ mod tests {
             .expect("checking the receipt");
         assert_eq!(after_finish.enqueued, 0);
         let ttl: i64 = redis::cmd("TTL")
-            .arg(receipt_key(&event.delivery_id))
+            .arg(queue.receipt_key(&event.delivery_id))
             .query_async(&mut connection)
             .await
             .expect("reading the receipt TTL");
@@ -1033,6 +1045,96 @@ mod tests {
             .finish_with_connection(&mut connection, &current, "delivered")
             .await
             .expect("finishing the current worker"));
+    }
+
+    #[test]
+    fn every_key_of_the_default_consumer_stays_under_the_released_prefix() {
+        let client = Client::open("redis://127.0.0.1:1").expect("building a redis client");
+        let queue = RedisWebhookQueue::new(client);
+        let expected = crate::queue::consumer::namespaced(WEBHOOK_QUEUE_PREFIX);
+
+        assert_eq!(queue.prefix(), expected);
+        assert_eq!(queue.jobs_key(), format!("{expected}:jobs"));
+        assert_eq!(queue.due_key(), format!("{expected}:due"));
+        assert_eq!(queue.attempts_key(), format!("{expected}:attempts"));
+        assert_eq!(queue.leases_key(), format!("{expected}:leases"));
+        assert_eq!(
+            queue.receipt_key("abc123"),
+            format!("{expected}:receipt:abc123")
+        );
+    }
+
+    #[test]
+    fn two_consumer_namespaces_never_collide_on_a_key() {
+        let client = Client::open("redis://127.0.0.1:1").expect("building a redis client");
+        let first = RedisWebhookQueue::with_prefix(client.clone(), String::from("queue:a"));
+        let second = RedisWebhookQueue::with_prefix(client, String::from("queue:b"));
+
+        assert_ne!(first.jobs_key(), second.jobs_key());
+        assert_ne!(first.due_key(), second.due_key());
+        assert_ne!(first.attempts_key(), second.attempts_key());
+        assert_ne!(first.leases_key(), second.leases_key());
+        assert_ne!(first.receipt_key("x"), second.receipt_key("x"));
+    }
+
+    #[tokio::test]
+    async fn a_second_consumer_on_the_same_redis_never_claims_the_firsts_jobs() {
+        let Some(url) = crate::test_support::test_redis_url() else {
+            return;
+        };
+        let client = Client::open(url).expect("opening the test Redis client");
+        let mut connection = client
+            .get_multiplexed_async_connection()
+            .await
+            .expect("connecting to test Redis");
+        let first = RedisWebhookQueue::with_prefix(
+            client.clone(),
+            format!("{WEBHOOK_QUEUE_PREFIX}:consumer-a"),
+        );
+        let second =
+            RedisWebhookQueue::with_prefix(client, format!("{WEBHOOK_QUEUE_PREFIX}:consumer-b"));
+        let event = prepared_event(&unique_delivery_id(), &uuid::Uuid::new_v4().to_string());
+
+        let counts = first
+            .enqueue_many_with_connection(&mut connection, std::slice::from_ref(&event), 100)
+            .await
+            .expect("enqueueing on the first consumer");
+        assert_eq!(counts.enqueued, 1);
+
+        let stolen = second
+            .claim_with_connection(&mut connection, 100, 30_000, String::from("consumer-b"))
+            .await
+            .expect("claiming as the second consumer");
+        assert!(stolen.is_none());
+        let foreign_jobs: i64 = redis::cmd("HLEN")
+            .arg(second.jobs_key())
+            .query_async(&mut connection)
+            .await
+            .expect("counting the second consumer's jobs");
+        assert_eq!(foreign_jobs, 0);
+
+        let claimed = first
+            .claim_with_connection(&mut connection, 100, 30_000, String::from("consumer-a"))
+            .await
+            .expect("claiming as the first consumer")
+            .expect("the queued event");
+        assert!(first
+            .finish_with_connection(&mut connection, &claimed, "delivered")
+            .await
+            .expect("finishing the delivery"));
+
+        let foreign_receipt: i64 = redis::cmd("EXISTS")
+            .arg(second.receipt_key(&event.delivery_id))
+            .query_async(&mut connection)
+            .await
+            .expect("checking the second consumer's receipt space");
+        assert_eq!(foreign_receipt, 0);
+        let receipt: Option<String> = redis::cmd("GET")
+            .arg(first.receipt_key(&event.delivery_id))
+            .query_async(&mut connection)
+            .await
+            .expect("reading the first consumer's receipt");
+        assert_eq!(receipt.as_deref(), Some("delivered"));
     }
 
     #[tokio::test]

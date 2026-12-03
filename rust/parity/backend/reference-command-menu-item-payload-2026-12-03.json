@@ -1,0 +1,342 @@
+{
+ "port": {
+  "CommandMenuItem": null,
+  "CommandMenuItemPayload": null,
+  "ObjectMetadataCommandMenuItemPayload": null,
+  "PathCommandMenuItemPayload": null
+ },
+ "reference": {
+  "CommandMenuItem": {
+   "description": null,
+   "fields": [
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "id",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "UUID"
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "workflowVersionId",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "coreWorkflowVersionId",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "frontComponentId",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "frontComponent",
+     "type": {
+      "kind": "OBJECT",
+      "name": "FrontComponent",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "engineComponentKey",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "EngineComponentKey"
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "label",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "String"
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "icon",
+     "type": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "shortLabel",
+     "type": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "position",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "Float"
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "isPinned",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "Boolean"
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "availabilityType",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "CommandMenuItemAvailabilityType"
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "payload",
+     "type": {
+      "kind": "UNION",
+      "name": "CommandMenuItemPayload",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "hotKeys",
+     "type": {
+      "kind": "LIST",
+      "name": null,
+      "ofType": {
+       "name": null
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "conditionalAvailabilityExpression",
+     "type": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "conditionalPinnedExpression",
+     "type": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "availabilityObjectMetadataId",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "availabilityCoreObjectName",
+     "type": {
+      "kind": "SCALAR",
+      "name": "String",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "navigationTargetObjectMetadataId",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "pageLayoutId",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "universalIdentifier",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "applicationId",
+     "type": {
+      "kind": "SCALAR",
+      "name": "UUID",
+      "ofType": null
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "isActive",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "Boolean"
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "createdAt",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "DateTime"
+      }
+     }
+    },
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "updatedAt",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "DateTime"
+      }
+     }
+    }
+   ],
+   "kind": "OBJECT",
+   "name": "CommandMenuItem",
+   "possibleTypes": null
+  },
+  "CommandMenuItemPayload": {
+   "description": null,
+   "fields": null,
+   "kind": "UNION",
+   "name": "CommandMenuItemPayload",
+   "possibleTypes": [
+    {
+     "name": "PathCommandMenuItemPayload"
+    },
+    {
+     "name": "ObjectMetadataCommandMenuItemPayload"
+    }
+   ]
+  },
+  "ObjectMetadataCommandMenuItemPayload": {
+   "description": null,
+   "fields": [
+    {
+     "deprecationReason": "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release.",
+     "isDeprecated": true,
+     "name": "objectMetadataItemId",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "UUID"
+      }
+     }
+    }
+   ],
+   "kind": "OBJECT",
+   "name": "ObjectMetadataCommandMenuItemPayload",
+   "possibleTypes": null
+  },
+  "PathCommandMenuItemPayload": {
+   "description": null,
+   "fields": [
+    {
+     "deprecationReason": null,
+     "isDeprecated": false,
+     "name": "path",
+     "type": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "name": "String"
+      }
+     }
+    }
+   ],
+   "kind": "OBJECT",
+   "name": "PathCommandMenuItemPayload",
+   "possibleTypes": null
+  }
+ }
+}

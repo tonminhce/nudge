@@ -1,0 +1,122 @@
+{
+ "CommandMenuItemPayload": {
+  "kind": "UNION",
+  "name": "CommandMenuItemPayload",
+  "possibleTypes": [
+   {
+    "name": "PathCommandMenuItemPayload"
+   },
+   {
+    "name": "ObjectMetadataCommandMenuItemPayload"
+   }
+  ]
+ },
+ "PageLayoutWidgetPosition": {
+  "kind": "UNION",
+  "name": "PageLayoutWidgetPosition",
+  "possibleTypes": [
+   {
+    "name": "PageLayoutWidgetGridPosition"
+   },
+   {
+    "name": "PageLayoutWidgetVerticalListPosition"
+   },
+   {
+    "name": "PageLayoutWidgetCanvasPosition"
+   }
+  ]
+ },
+ "WidgetConfiguration": {
+  "kind": "UNION",
+  "name": "WidgetConfiguration",
+  "possibleTypes": [
+   {
+    "name": "AggregateChartConfiguration"
+   },
+   {
+    "name": "StandaloneRichTextConfiguration"
+   },
+   {
+    "name": "PieChartConfiguration"
+   },
+   {
+    "name": "LineChartConfiguration"
+   },
+   {
+    "name": "IframeConfiguration"
+   },
+   {
+    "name": "BarChartConfiguration"
+   },
+   {
+    "name": "CalendarConfiguration"
+   },
+   {
+    "name": "FrontComponentConfiguration"
+   },
+   {
+    "name": "EmailsConfiguration"
+   },
+   {
+    "name": "EmailThreadConfiguration"
+   },
+   {
+    "name": "CallRecordingSummaryConfiguration"
+   },
+   {
+    "name": "CallRecordingTranscriptConfiguration"
+   },
+   {
+    "name": "ChatThreadsConfiguration"
+   },
+   {
+    "name": "ChatConfiguration"
+   },
+   {
+    "name": "MessageCampaignBodyConfiguration"
+   },
+   {
+    "name": "MessageCampaignDetailsConfiguration"
+   },
+   {
+    "name": "FieldConfiguration"
+   },
+   {
+    "name": "FieldRichTextConfiguration"
+   },
+   {
+    "name": "FieldsConfiguration"
+   },
+   {
+    "name": "FormFieldConfiguration"
+   },
+   {
+    "name": "FilesConfiguration"
+   },
+   {
+    "name": "NotesConfiguration"
+   },
+   {
+    "name": "TasksConfiguration"
+   },
+   {
+    "name": "TimelineConfiguration"
+   },
+   {
+    "name": "ViewConfiguration"
+   },
+   {
+    "name": "RecordTableConfiguration"
+   },
+   {
+    "name": "WorkflowConfiguration"
+   },
+   {
+    "name": "WorkflowRunConfiguration"
+   },
+   {
+    "name": "WorkflowVersionConfiguration"
+   }
+  ]
+ }
+}

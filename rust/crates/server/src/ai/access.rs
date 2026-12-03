@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 use std::collections::BTreeSet;
 
 use sqlx::PgPool;
@@ -18,8 +16,6 @@ use crate::state::AppState;
 use super::errors;
 
 pub const AGENT_CHAT_THREAD_UNIVERSAL_IDENTIFIER: &str = "fab0fff8-0c90-4116-9bb0-7dbc07392633";
-pub const AGENT_CHAT_THREAD_PARTICIPANT_UNIVERSAL_IDENTIFIER: &str =
-    "a043622a-48ef-426f-b55d-3fdcf4ae52f2";
 pub const AGENT_CHAT_THREAD_TABLE: &str = "agentChatThread";
 pub const RECORD_SHARE_TABLE: &str = "recordShare";
 pub const AI_PERMISSION_FLAG: &str = "AI";
@@ -84,6 +80,21 @@ pub async fn assert_caller_has_ai_flag(
     } else {
         Err(errors::permission_flag_denied())
     }
+}
+
+pub async fn thread_object_metadata_id(
+    state: &AppState,
+    workspace_id: Uuid,
+) -> Result<Option<Uuid>, GraphQlError> {
+    let maps = load_flat_maps(state, workspace_id)
+        .await
+        .map_err(|error| GraphQlError::internal(error.message))?;
+
+    Ok(maps
+        .object_metadata_maps
+        .by_universal_identifier
+        .get(AGENT_CHAT_THREAD_UNIVERSAL_IDENTIFIER)
+        .map(|object| object.id))
 }
 
 pub fn dedup_preserving_order(ids: &[Uuid]) -> Vec<Uuid> {
@@ -346,21 +357,6 @@ pub async fn assert_thread_writable(
         .await
 }
 
-pub async fn filter_readable_thread_ids(
-    state: &AppState,
-    auth: &AuthContext,
-    thread_ids: &[Uuid],
-) -> Result<Vec<Uuid>, GraphQlError> {
-    let verdict =
-        thread_grant_verdict(state, auth, ObjectRecordsOperationType::Read, thread_ids).await?;
-    let granted = verdict.granted();
-    Ok(thread_ids
-        .iter()
-        .copied()
-        .filter(|id| granted.contains(id))
-        .collect())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -448,19 +444,19 @@ mod tests {
 }
 
 #[cfg(test)]
-mod db_tests {
+pub(crate) mod db_tests {
     use super::*;
     use crate::auth::jwt_service::TokenType;
     use crate::query::runner::test_support::SeededWorkspace;
     use crate::query::runner::test_support::DB_TEST_LOCK;
 
-    struct Caller {
-        user_id: Uuid,
-        user_workspace_id: Uuid,
-        workspace_member_id: Uuid,
+    pub(crate) struct Caller {
+        pub(crate) user_id: Uuid,
+        pub(crate) user_workspace_id: Uuid,
+        pub(crate) workspace_member_id: Uuid,
     }
 
-    async fn seed_member_row(seeded: &SeededWorkspace, member_id: Uuid, user_id: Uuid) {
+    pub(crate) async fn seed_member_row(seeded: &SeededWorkspace, member_id: Uuid, user_id: Uuid) {
         sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT INTO \"{}\".\"workspaceMember\" (id, \"userId\") \
              VALUES ($1, $2) ON CONFLICT (id) DO NOTHING",
@@ -473,7 +469,7 @@ mod db_tests {
         .expect("inserting a workspace member row");
     }
 
-    async fn fresh_member(seeded: &SeededWorkspace) -> Uuid {
+    pub(crate) async fn fresh_member(seeded: &SeededWorkspace) -> Uuid {
         let user_id = Uuid::new_v4();
         sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
             .bind(user_id)
@@ -486,7 +482,11 @@ mod db_tests {
         member_id
     }
 
-    async fn seed_caller(seeded: &SeededWorkspace, role_id: Uuid, application_id: Uuid) -> Caller {
+    pub(crate) async fn seed_caller(
+        seeded: &SeededWorkspace,
+        role_id: Uuid,
+        application_id: Uuid,
+    ) -> Caller {
         let pool = &seeded.state.core_pool;
         let user_id = Uuid::new_v4();
         sqlx::query("INSERT INTO core.user (id, email) VALUES ($1, $2)")
@@ -526,7 +526,7 @@ mod db_tests {
         }
     }
 
-    fn auth(seeded: &SeededWorkspace, caller: &Caller) -> AuthContext {
+    pub(crate) fn auth(seeded: &SeededWorkspace, caller: &Caller) -> AuthContext {
         AuthContext {
             token_type: TokenType::Access,
             user_id: Some(caller.user_id),
@@ -542,7 +542,7 @@ mod db_tests {
         }
     }
 
-    async fn fixture_role(seeded: &SeededWorkspace) -> (Uuid, Uuid) {
+    pub(crate) async fn fixture_role(seeded: &SeededWorkspace) -> (Uuid, Uuid) {
         let (role_id, application_id): (Uuid, Uuid) = sqlx::query_as(
             "SELECT id, \"applicationId\" FROM core.role \
              WHERE \"workspaceId\" = $1 AND label = $2 LIMIT 1",
@@ -555,7 +555,7 @@ mod db_tests {
         (role_id, application_id)
     }
 
-    async fn thread_object_id(seeded: &SeededWorkspace) -> Uuid {
+    pub(crate) async fn thread_object_id(seeded: &SeededWorkspace) -> Uuid {
         let object_id: Uuid = sqlx::query_scalar(
             "SELECT id FROM core.\"objectMetadata\" WHERE \"workspaceId\" = $1 AND \"nameSingular\" = $2",
         )
@@ -567,25 +567,31 @@ mod db_tests {
         object_id
     }
 
-    async fn grant_ai_flag(seeded: &SeededWorkspace, role_id: Uuid, application_id: Uuid) {
+    pub(crate) async fn grant_ai_flag(
+        seeded: &SeededWorkspace,
+        role_id: Uuid,
+        application_id: Uuid,
+    ) {
         let pool = &seeded.state.core_pool;
-        let flag_id = Uuid::new_v4();
-        sqlx::query(
+        let flag_id: Uuid = sqlx::query_scalar(
             "INSERT INTO core.\"permissionFlag\" \
              (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \"permissionType\") \
-             VALUES ($1, $2, $3, $4, 'AI', 'AI', 'USER_PROFILE')",
+             VALUES ($1, $2, $3, $4, 'AI', 'AI', 'USER_PROFILE') \
+             ON CONFLICT (key, \"workspaceId\") DO UPDATE SET label = core.\"permissionFlag\".label \
+             RETURNING id",
         )
-        .bind(flag_id)
+        .bind(Uuid::new_v4())
         .bind(seeded.workspace_id)
         .bind(application_id)
         .bind(Uuid::new_v4())
-        .execute(pool)
+        .fetch_one(pool)
         .await
         .expect("inserting the AI flag");
         sqlx::query(
             "INSERT INTO core.\"rolePermissionFlag\" \
              (\"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \"permissionFlagId\") \
-             VALUES ($1, $2, $3, $4, $5)",
+             VALUES ($1, $2, $3, $4, $5) \
+             ON CONFLICT (\"permissionFlagId\", \"roleId\") DO NOTHING",
         )
         .bind(role_id)
         .bind(seeded.workspace_id)
@@ -597,7 +603,7 @@ mod db_tests {
         .expect("granting the AI flag to the role");
     }
 
-    async fn grant_object_operations(
+    pub(crate) async fn grant_object_operations(
         seeded: &SeededWorkspace,
         role_id: Uuid,
         application_id: Uuid,
@@ -609,7 +615,9 @@ mod db_tests {
             "INSERT INTO core.\"objectPermission\" \
              (id, \"universalIdentifier\", \"roleId\", \"objectMetadataId\", \"workspaceId\", \
               \"applicationId\", \"canReadObjectRecords\", \"canUpdateObjectRecords\") \
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) \
+             ON CONFLICT (\"objectMetadataId\", \"roleId\") \
+             DO UPDATE SET \"canReadObjectRecords\" = $7, \"canUpdateObjectRecords\" = $8",
         )
         .bind(Uuid::new_v4())
         .bind(Uuid::new_v4())
@@ -624,7 +632,7 @@ mod db_tests {
         .expect("granting chat object operations");
     }
 
-    async fn insert_thread(
+    pub(crate) async fn insert_thread(
         seeded: &SeededWorkspace,
         thread_id: Uuid,
         owner_member_id: Option<Uuid>,
@@ -643,7 +651,7 @@ mod db_tests {
         .expect("inserting a chat thread");
     }
 
-    async fn insert_share(
+    pub(crate) async fn insert_share(
         seeded: &SeededWorkspace,
         thread_id: Uuid,
         object_id: Uuid,
@@ -672,7 +680,7 @@ mod db_tests {
         .expect("inserting a chat thread share");
     }
 
-    fn refresh_permissions(seeded: &SeededWorkspace) {
+    pub(crate) fn refresh_permissions(seeded: &SeededWorkspace) {
         seeded
             .state
             .permission_cache

@@ -1,0 +1,783 @@
+{
+ "origin": "http://127.0.0.1:3010",
+ "route": "/objects/people",
+ "auth": "seeded-token",
+ "capturedAt": "2026-12-03T00:19:57.118Z",
+ "steps": [
+  {
+   "name": "baseline",
+   "spot": null,
+   "dump": {
+    "popups": [],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "chip-open",
+   "spot": {
+    "x": 85,
+    "y": 23.5,
+    "rect": {
+     "x": 8,
+     "y": 9.5,
+     "w": 154,
+     "h": 28
+    }
+   },
+   "dump": {
+    "popups": [
+     {
+      "cls": "t-popover-content workspace-switcher-popover",
+      "tag": "DIV",
+      "role": "menu",
+      "state": null,
+      "side": "bottom",
+      "align": "start",
+      "text": "F FK Scalar Proof Theme Light Open in Si",
+      "x": 13,
+      "y": 6.5,
+      "w": 200,
+      "h": 143,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointer": "auto",
+      "zIndex": "auto",
+      "clientW": 198,
+      "scrollW": 198,
+      "parent": {
+       "cls": "t-popover-positioner",
+       "tag": "DIV",
+       "x": 13,
+       "y": 6.5,
+       "w": 200,
+       "h": 143,
+       "position": "absolute",
+       "transform": "matrix(1, 0, 0, 1, 13, 6.5)",
+       "styleW": "200px",
+       "styleH": "143px",
+       "styleT": "translate(13px, 6.5px)"
+      }
+     }
+    ],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "chip-closed",
+   "spot": null,
+   "dump": {
+    "popups": [],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "sort-open",
+   "spot": {
+    "x": 1399.1796875,
+    "y": 67.5,
+    "rect": {
+     "x": 1366.359375,
+     "y": 55.5,
+     "w": 65.640625,
+     "h": 24
+    }
+   },
+   "dump": {
+    "popups": [
+     {
+      "cls": "t-menu-root",
+      "tag": "DIV",
+      "role": "menu",
+      "state": "open",
+      "side": "bottom",
+      "align": "start",
+      "text": "Create Person Lists Emails Phones Create",
+      "x": 1145.58,
+      "y": 87.5,
+      "w": 218.78,
+      "h": 890,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointer": "auto",
+      "zIndex": "auto",
+      "clientW": 217,
+      "scrollW": 217,
+      "parent": {
+       "cls": "record-index-toolbar-actions",
+       "tag": "DIV",
+       "x": 1270.09,
+       "y": 55.5,
+       "w": 161.91,
+       "h": 24,
+       "position": "static",
+       "transform": "none",
+       "styleW": "",
+       "styleH": "",
+       "styleT": ""
+      }
+     },
+     {
+      "cls": "t-menu-content",
+      "tag": "DIV",
+      "role": null,
+      "state": null,
+      "side": null,
+      "align": null,
+      "text": "Create Person Lists Emails Phones Create",
+      "x": 1146.58,
+      "y": 88.5,
+      "w": 216.78,
+      "h": 890,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointer": "auto",
+      "zIndex": "auto",
+      "clientW": 202,
+      "scrollW": 202,
+      "parent": {
+       "cls": "t-menu-root",
+       "tag": "DIV",
+       "x": 1145.58,
+       "y": 87.5,
+       "w": 218.78,
+       "h": 890,
+       "position": "fixed",
+       "transform": "none",
+       "styleW": "",
+       "styleH": "",
+       "styleT": ""
+      }
+     }
+    ],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "sort-closed",
+   "spot": null,
+   "dump": {
+    "popups": [
+     {
+      "cls": "t-menu-root",
+      "tag": "DIV",
+      "role": "menu",
+      "state": "closed",
+      "side": "bottom",
+      "align": "start",
+      "text": "Create Person Lists Emails Phones Create",
+      "x": 1145.58,
+      "y": 87.5,
+      "w": 218.78,
+      "h": 890,
+      "display": "block",
+      "visibility": "visible",
+      "opacity": "0",
+      "pointer": "none",
+      "zIndex": "auto",
+      "clientW": 217,
+      "scrollW": 217,
+      "parent": {
+       "cls": "record-index-toolbar-actions",
+       "tag": "DIV",
+       "x": 1270.09,
+       "y": 55.5,
+       "w": 161.91,
+       "h": 24,
+       "position": "static",
+       "transform": "none",
+       "styleW": "",
+       "styleH": "",
+       "styleT": ""
+      }
+     },
+     {
+      "cls": "t-menu-content",
+      "tag": "DIV",
+      "role": null,
+      "state": null,
+      "side": null,
+      "align": null,
+      "text": "Create Person Lists Emails Phones Create",
+      "x": 1146.58,
+      "y": 88.5,
+      "w": 216.78,
+      "h": 890,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointer": "none",
+      "zIndex": "auto",
+      "clientW": 202,
+      "scrollW": 202,
+      "parent": {
+       "cls": "t-menu-root",
+       "tag": "DIV",
+       "x": 1145.58,
+       "y": 87.5,
+       "w": 218.78,
+       "h": 890,
+       "position": "fixed",
+       "transform": "none",
+       "styleW": "",
+       "styleH": "",
+       "styleT": ""
+      }
+     }
+    ],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  }
+ ],
+ "toolbarLabels": [
+  "Search\n⌘ K",
+  "Home",
+  "Settings",
+  "All People\n· 1",
+  "Filter",
+  "Sort",
+  "Options",
+  "Add New"
+ ],
+ "pathname": "/objects/people",
+ "afterMenuKey": {
+  "popups": [
+   {
+    "cls": "t-menu-root",
+    "tag": "DIV",
+    "role": "menu",
+    "state": "open",
+    "side": "bottom",
+    "align": "start",
+    "text": "Create Person Lists Emails Phones Create",
+    "x": 1145.58,
+    "y": 87.5,
+    "w": 218.78,
+    "h": 890,
+    "display": "block",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointer": "auto",
+    "zIndex": "auto",
+    "clientW": 217,
+    "scrollW": 217,
+    "parent": {
+     "cls": "record-index-toolbar-actions",
+     "tag": "DIV",
+     "x": 1270.09,
+     "y": 55.5,
+     "w": 161.91,
+     "h": 24,
+     "position": "static",
+     "transform": "none",
+     "styleW": "",
+     "styleH": "",
+     "styleT": ""
+    }
+   },
+   {
+    "cls": "t-menu-content",
+    "tag": "DIV",
+    "role": null,
+    "state": null,
+    "side": null,
+    "align": null,
+    "text": "Create Person Lists Emails Phones Create",
+    "x": 1146.58,
+    "y": 88.5,
+    "w": 216.78,
+    "h": 890,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointer": "auto",
+    "zIndex": "auto",
+    "clientW": 202,
+    "scrollW": 202,
+    "parent": {
+     "cls": "t-menu-root",
+     "tag": "DIV",
+     "x": 1145.58,
+     "y": 87.5,
+     "w": 218.78,
+     "h": 890,
+     "position": "fixed",
+     "transform": "none",
+     "styleW": "",
+     "styleH": "",
+     "styleT": ""
+    }
+   }
+  ],
+  "bodyTail": [
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   }
+  ]
+ },
+ "verdict": {
+  "chipTriggerFound": true,
+  "sortTriggerFound": true,
+  "openNodesByStep": {
+   "baseline": 0,
+   "chip-open": 1,
+   "chip-closed": 0,
+   "sort-open": 2,
+   "sort-closed": 1
+  },
+  "sortPopupCount": 2,
+  "sortPopupAtOrigin": false,
+  "sortPopupRect": {
+   "x": 1145.58,
+   "y": 87.5,
+   "w": 218.78,
+   "h": 890,
+   "side": "bottom",
+   "align": "start"
+  },
+  "stillOpenAfterEscape": [
+   {
+    "cls": "t-menu-content",
+    "state": null,
+    "x": 1146.58,
+    "y": 88.5
+   }
+  ]
+ }
+}

@@ -1,0 +1,975 @@
+{
+ "counts": {
+  "argsExact": 48,
+  "dtoFieldsExact": 48,
+  "opsConsidered": 48,
+  "portDeclared": 48,
+  "portResolvedLive": 48,
+  "readOpsNoArg": 19,
+  "readOpsResolveOnPort": 13,
+  "readOpsResolveOnReference": 3,
+  "referenceDeclared": 48
+ },
+ "measuredAt": "2026-12-03",
+ "plane": "metadata",
+ "port": "http://127.0.0.1:3000/metadata",
+ "reference": "http://127.0.0.1:3001/metadata",
+ "rows": [
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "chatThread",
+    "port": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"chatThread\" argument \"id\" of type \"UUID!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "reference": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"chatThread\" argument \"id\" of type \"UUID!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "resolvesOnPort": false,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "chatThread",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatThread",
+   "returnNamedTypeRef": "AgentChatThread"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "getAiSystemPromptPreview",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": "AiSystemPromptPreview"
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": false,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "getAiSystemPromptPreview",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AiSystemPromptPreview",
+   "returnNamedTypeRef": "AiSystemPromptPreview"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "openDirectMessage",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "UUID",
+   "returnNamedTypeRef": "UUID"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "createChatThread",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatThread",
+   "returnNamedTypeRef": "AgentChatThread"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "sendChatMessage",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "SendChatMessageResult",
+   "returnNamedTypeRef": "SendChatMessageResult"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "retryChatMessage",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "SendChatMessageResult",
+   "returnNamedTypeRef": "SendChatMessageResult"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "stopAgentChatStream",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "deleteQueuedChatMessage",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "agentChatChannelThreadIds",
+    "port": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"agentChatChannelThreadIds\" argument \"channelId\" of type \"UUID!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "reference": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"agentChatChannelThreadIds\" argument \"channelId\" of type \"UUID!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "resolvesOnPort": false,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "agentChatChannelThreadIds",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatChannelThreadIds",
+   "returnNamedTypeRef": "AgentChatChannelThreadIds"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "agentChatChannelSummaries",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": false,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "agentChatChannelSummaries",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatChannelSummary",
+   "returnNamedTypeRef": "AgentChatChannelSummary"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "agentChatChannels",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": false,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "agentChatChannels",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatChannel",
+   "returnNamedTypeRef": "AgentChatChannel"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "agentChatChannelRoles",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": false,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "agentChatChannelRoles",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatChannelRole",
+   "returnNamedTypeRef": "AgentChatChannelRole"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "createAgentChatChannel",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatChannel",
+   "returnNamedTypeRef": "AgentChatChannel"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "updateAgentChatChannel",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatChannel",
+   "returnNamedTypeRef": "AgentChatChannel"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "deleteAgentChatChannel",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "moveAgentChatThreadToChannel",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "markAgentChatThreadAsDoneInChannel",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "snoozeAgentChatThreadInChannel",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "reopenAgentChatThreadInChannel",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "findManyAgents",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": false,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "findManyAgents",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Agent",
+   "returnNamedTypeRef": "Agent"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "findOneAgent",
+    "port": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"findOneAgent\" argument \"input\" of type \"AgentIdInput!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "reference": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"findOneAgent\" argument \"input\" of type \"AgentIdInput!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "resolvesOnPort": false,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "findOneAgent",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Agent",
+   "returnNamedTypeRef": "Agent"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "createOneAgent",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Agent",
+   "returnNamedTypeRef": "Agent"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "updateOneAgent",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Agent",
+   "returnNamedTypeRef": "Agent"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "deleteOneAgent",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Agent",
+   "returnNamedTypeRef": "Agent"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "agentRuns",
+    "port": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "reference": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"agentRuns\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "resolvesOnPort": false,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "agentRuns",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentRun",
+   "returnNamedTypeRef": "AgentRun"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "agentRunSummaries",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": true
+   },
+   "missingArgs": [],
+   "op": "agentRunSummaries",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentRunSummary",
+   "returnNamedTypeRef": "AgentRunSummary"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "agentRunInsights",
+    "port": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"agentRunInsights\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "reference": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"agentRunInsights\" argument \"agentId\" of type \"UUID!\" is required, but it was not provided.",
+     "typename": null
+    },
+    "resolvesOnPort": false,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "agentRunInsights",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentRunInsights",
+   "returnNamedTypeRef": "AgentRunInsights"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "chatMessages",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": false,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "chatMessages",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentMessage",
+   "returnNamedTypeRef": "AgentMessage"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "chatStreamCatchupChunks",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": "ChatStreamCatchupChunks"
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": false,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "chatStreamCatchupChunks",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "ChatStreamCatchupChunks",
+   "returnNamedTypeRef": "ChatStreamCatchupChunks"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "agentChatOpenThreadsSummary",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": "AgentChatOpenThreadsSummary"
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": false,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "agentChatOpenThreadsSummary",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatOpenThreadsSummary",
+   "returnNamedTypeRef": "AgentChatOpenThreadsSummary"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "updateAgentChatThreadInboxState",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatThreadParticipant",
+   "returnNamedTypeRef": "AgentChatThreadParticipant"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "assignAgentChatThread",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "attachRecordToInboxThread",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "detachRecordFromInboxThread",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "sendInboxMessage",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "SendInboxMessageResult",
+   "returnNamedTypeRef": "SendInboxMessageResult"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "archiveInboxThread",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "addAgentChatMessageReaction",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentMessageReactionSummary",
+   "returnNamedTypeRef": "AgentMessageReactionSummary"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "removeAgentChatMessageReaction",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentMessageReactionSummary",
+   "returnNamedTypeRef": "AgentMessageReactionSummary"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "aiChatUsage",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": true,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "aiChatUsage",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AiChatUsage",
+   "returnNamedTypeRef": "AiChatUsage"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "aiChatUserCreditsUsage",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": "FORBIDDEN",
+     "hasData": true,
+     "message": "Entity performing the request does not have permission",
+     "typename": null
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "aiChatUserCreditsUsage",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AiChatUserCreditsUsage",
+   "returnNamedTypeRef": "AiChatUserCreditsUsage"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "startWorkspaceSetupChat",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "StartWorkspaceSetupChatResult",
+   "returnNamedTypeRef": "StartWorkspaceSetupChatResult"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "findWorkspaceAiStats",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": "WorkspaceAiStats"
+    },
+    "reference": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": "WorkspaceAiStats"
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": true
+   },
+   "missingArgs": [],
+   "op": "findWorkspaceAiStats",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "WorkspaceAiStats",
+   "returnNamedTypeRef": "WorkspaceAiStats"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "runAgent",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "RunAgentResult",
+   "returnNamedTypeRef": "RunAgentResult"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "generate",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "GenerateResult",
+   "returnNamedTypeRef": "GenerateResult"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Mutation",
+   "missingArgs": [],
+   "op": "stopGenerate",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "Boolean",
+   "returnNamedTypeRef": "Boolean"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "getToolIndex",
+    "port": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": null
+    },
+    "reference": {
+     "code": null,
+     "hasData": true,
+     "message": "",
+     "typename": "ToolIndexEntry"
+    },
+    "resolvesOnPort": true,
+    "resolvesOnReference": true
+   },
+   "missingArgs": [],
+   "op": "getToolIndex",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "ToolIndexEntry",
+   "returnNamedTypeRef": "ToolIndexEntry"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Query",
+   "liveRead": {
+    "op": "getToolInputSchema",
+    "port": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"getToolInputSchema\" must not have a selection since type \"JSON\" has no subfields.",
+     "typename": null
+    },
+    "reference": {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "hasData": false,
+     "message": "Field \"getToolInputSchema\" must not have a selection since type \"JSON\" has no subfields.",
+     "typename": null
+    },
+    "resolvesOnPort": false,
+    "resolvesOnReference": false
+   },
+   "missingArgs": [],
+   "op": "getToolInputSchema",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "JSON",
+   "returnNamedTypeRef": "JSON"
+  },
+  {
+   "argTypeDiffs": {},
+   "dtoMissingFields": [],
+   "extraArgs": [],
+   "kind": "Subscription",
+   "missingArgs": [],
+   "op": "onAgentChatEvent",
+   "portDeclared": true,
+   "portResolved": true,
+   "referenceDeclared": true,
+   "returnNamedTypePort": "AgentChatEvent",
+   "returnNamedTypeRef": "AgentChatEvent"
+  },
+  {
+   "kind": "Mutation",
+   "note": "core plane; the port's core /graphql dispatch is owned by another lane",
+   "op": "answerToolCall",
+   "plane": "core",
+   "portDeclared": false,
+   "portResolved": false,
+   "referenceDeclared": false
+  }
+ ]
+}

@@ -21,12 +21,12 @@ const DUMP = `(() => {
   const px = (n) => Math.round(n * 100) / 100;
   const box = (el) => { const r = el.getBoundingClientRect(); return { x: px(r.x), y: px(r.y), w: px(r.width), h: px(r.height) }; };
   const describe = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); const p = el.parentElement; const ps = p ? getComputedStyle(p) : null; const pr = p ? p.getBoundingClientRect() : null; return { cls: String(el.className).slice(0, 80), tag: el.tagName, role: el.getAttribute('role'), state: el.getAttribute('data-state'), side: el.getAttribute('data-side'), align: el.getAttribute('data-align'), text: (el.innerText ?? '').trim().slice(0, 40).replace(/\\n+/g, ' '), x: px(r.x), y: px(r.y), w: px(r.width), h: px(r.height), display: s.display, visibility: s.visibility, opacity: s.opacity, pointer: s.pointerEvents, zIndex: s.zIndex, clientW: el.clientWidth, scrollW: el.scrollWidth, parent: p ? { cls: String(p.className).slice(0, 60), tag: p.tagName, x: px(pr.x), y: px(pr.y), w: px(pr.width), h: px(pr.height), position: ps.position, transform: ps.transform.slice(0, 48), styleW: p.style.width, styleH: p.style.height, styleT: p.style.transform } : null }; };
-const named = [...document.querySelectorAll('.t-popover-content, [class*="popover-content"], [role="dialog"], [role="menu"], [data-popup-open], [data-floating-ui-focusable]')];
+const named = [...document.querySelectorAll('.t-popover-content, [class*="popover-content"], [role="dialog"], [role="menu"], [data-popup-open], [data-floating-ui-focusable], .t-menu-root, .t-menu-content')];
 const anchored = [...document.querySelectorAll('body *')].filter((el) => getComputedStyle(el).position === 'fixed');
 const seen = new Set();
 const candidates = [...named, ...anchored].filter((el) => { const k = el.tagName + '|' + String(el.className).slice(0, 40) + '|' + el.getBoundingClientRect().x + '|' + el.getBoundingClientRect().y; if (seen.has(k)) return false; seen.add(k); return true; });
 const popups = candidates
-    .filter((el) => el.getBoundingClientRect().width >= 120 && el.getBoundingClientRect().height >= 60)
+    .filter((el) => el.getBoundingClientRect().width >= 80 && el.getBoundingClientRect().height >= 40)
     .map(describe);
   const bodyTail = [...document.body.children].slice(-8).map((el) => ({ tag: el.tagName, cls: String(el.className).slice(0, 60), kids: el.childElementCount, ...box(el) }));
   return { popups, bodyTail };
@@ -82,6 +82,7 @@ async function pressEnter() {
 }
 
 const SORT_TRIGGER = process.env.PROBE_SORT_TRIGGER ?? '.record-index-toolbar-actions button, [class*="toolbar"] button';
+const LABEL = process.env.PROBE_LABEL ?? 'Sort';
 const seeded = TOKEN_FILE !== 'none' && existsSync(TOKEN_FILE) ? JSON.parse(readFileSync(TOKEN_FILE, 'utf8')) : null;
 const result = { origin: ORIGIN, route: ROUTE, auth: seeded ? 'seeded-token' : 'reference-continue', capturedAt: new Date().toISOString(), steps: [] };
 
@@ -112,7 +113,7 @@ try {
       await session.storage({ 'nudge.refreshToken': seeded.refreshToken });
     }
     await session.goto(`${ORIGIN}${ROUTE}`);
-    await session.settle(7000);
+    await session.settle(Number(process.env.PROBE_SETTLE ?? 7000));
   } else {
     const creds = existsSync(CREDS) ? JSON.parse(readFileSync(CREDS, 'utf8')) : null;
     if (!creds) throw new Error(`reference sign-in needs a creds handle at ${CREDS}`);
@@ -177,9 +178,25 @@ try {
   await delay(600);
   record('chip-closed', { spot: null, dump: await session.evaluate(DUMP) });
 
-  const sortSpot = await click(SORT_TRIGGER, 'Sort');
+  const FORCE_RACE = process.env.PROBE_FORCE_RACE === '1';
+  const STYLE_ID = 'pa-race-style';
+  if (FORCE_RACE) {
+    await session.evaluate(`(() => {
+      const s = document.createElement('style');
+      s.id = ${JSON.stringify(STYLE_ID)};
+      s.textContent = '.t-popover-content.record-sort-popover { width: 335px !important; min-width: 335px !important; }';
+      document.head.appendChild(s);
+      return true;
+    })()`);
+  }
+  const sortSpot = await click(SORT_TRIGGER, LABEL);
   await delay(900);
   record('sort-open', { spot: sortSpot, dump: await session.evaluate(DUMP) });
+  if (FORCE_RACE) {
+    await session.evaluate(`(() => { const s = document.getElementById(${JSON.stringify(STYLE_ID)}); if (s) s.remove(); return true; })()`);
+    await delay(700);
+    record('sort-race-resolved', { spot: null, dump: await session.evaluate(DUMP) });
+  }
 
   await pressEnter();
   await delay(400);
