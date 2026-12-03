@@ -1,0 +1,129 @@
+{
+ "case": "union-unknown-type-condition:CommandMenuItemPayload:metadata/code",
+ "kind": "error-code",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "null",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:9",
+ "reference": "GRAPHQL_VALIDATION_FAILED",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-unknown-type-condition:CommandMenuItemPayload:metadata/extensionKeys",
+ "kind": "error-extensionKeys",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "[]",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "[\"code\"]",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-unknown-type-condition:CommandMenuItemPayload:metadata/hasData",
+ "kind": "error-hasData",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "true",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "false",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-unknown-type-condition:CommandMenuItemPayload:metadata/message",
+ "kind": "error-message",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "Unknown type \"Nope\". Did you mean \"Role\"?",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-real-member-condition:CommandMenuItemPayload:metadata/code",
+ "kind": "error-code",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "null",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:9",
+ "reference": "GRAPHQL_VALIDATION_FAILED",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-real-member-condition:CommandMenuItemPayload:metadata/extensionKeys",
+ "kind": "error-extensionKeys",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "[]",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "[\"code\"]",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-real-member-condition:CommandMenuItemPayload:metadata/hasData",
+ "kind": "error-hasData",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "true",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "false",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-real-member-condition:CommandMenuItemPayload:metadata/message",
+ "kind": "error-message",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "Cannot query field \"x\" on type \"PathCommandMenuItemPayload\".",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-name-condition:PageLayoutWidgetPosition:metadata/subCode",
+ "kind": "error-subCode",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "PAGE_LAYOUT_WIDGET_NOT_FOUND",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "null",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-name-condition:PageLayoutWidgetPosition:metadata/extensionKeys",
+ "kind": "error-extensionKeys",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "[\"code\", \"userFriendlyMessage\"]",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-name-condition:PageLayoutWidgetPosition:metadata/userFriendlyMessage",
+ "kind": "error-userFriendlyMessage",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "Page layout widget not found.",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:67",
+ "reference": "An error occurred.",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-name-condition:PageLayoutWidgetPosition:metadata/message",
+ "kind": "error-message",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "Page layout widget not found",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-name-condition:WidgetConfiguration:metadata/subCode",
+ "kind": "error-subCode",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "PAGE_LAYOUT_WIDGET_NOT_FOUND",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "null",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-name-condition:WidgetConfiguration:metadata/extensionKeys",
+ "kind": "error-extensionKeys",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "[\"code\", \"userFriendlyMessage\"]",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-name-condition:WidgetConfiguration:metadata/userFriendlyMessage",
+ "kind": "error-userFriendlyMessage",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "Page layout widget not found.",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:67",
+ "reference": "An error occurred.",
+ "surface": "metadata/error"
+}========================================{
+ "case": "union-name-condition:WidgetConfiguration:metadata/message",
+ "kind": "error-message",
+ "known": "the union types whose selections are still unvalidated",
+ "port": "Page layout widget not found",
+ "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+ "reference": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+ "surface": "metadata/error"
+}
