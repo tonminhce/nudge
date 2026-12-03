@@ -4410,3 +4410,86 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
   the contract worth a port pin. The other replay item, `pendingUploadExpiresAt`, has no upstream column at
   all: `grep -rliE 'pendingUploadExpiresAt|temporaryMediaExpiresAt'` over `twenty-server/src` returns zero
   files, so it is a port-side name and needs an upstream anchor before anyone implements it.
+
+## #271 — the live pair exists now, and it says the threading belongs on neither call site (measured 2026-12-03, lane `feature/relative-tz`, base `7e378b07`)
+
+The row above asked for "a live cell-text pair captured within a day of local midnight on
+both sides, not a source reading". That pair is in `rust/parity/relative-tz/`: eight
+captures (four viewer zones x two sides) of the People record-index `Creation date` cell for
+one instant, `createdAt = 2026-11-28T16:44:12.635Z`, present as exactly one row on each side
+(`grid-row-identity.json`: reference `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, port
+`8136c07b-d9fe-4972-ba5e-a44ae47ae287`). Rc markers: `PORT_{UTC,Asia_Tokyo,Asia_Ho_Chi_Minh,America_Los_Angeles}_RC=0`
+in `/tmp/reltz/port-*.log`, `REF_{same four}_RC=0` in `/tmp/reltz/ref-*.log`.
+
+| zone override | port | reference | agree |
+| --- | --- | --- | --- |
+| UTC | `5 days ago` | `5 days ago` | yes |
+| Asia/Tokyo | `4 days ago` | `4 days ago` | yes |
+| Asia/Ho_Chi_Minh (resolves as Asia/Saigon) | `5 days ago` | `5 days ago` | yes |
+| America/Los_Angeles | `5 days ago` | `5 days ago` | yes |
+
+The Tokyo cell is the boundary case the row wanted: the target is 01:44 local, raw elapsed is
+`4d19h`, and both sides shorten to `4 days ago` instead of the elapsed-based `5 days ago` —
+so the reference's day arithmetic is calendar-day in the viewer zone
+(`formatDateISOStringToRelativeDate.ts:23-45`, `Temporal.Now.zonedDateTimeISO(timeZone)`) and
+the port already matches it there. That is the **field-display** path: `display_date_time`
+(`rust/crates/front-core/src/record_fields.rs:349`, reached from `display_field_value_in` at
+`:316`) into
+`format_date_time_at` → `relative_distance_in_zone`
+(`rust/crates/front-core/src/date_format.rs:212-213`, `:259-276`), which `501a4982` threaded on
+main and which needed no change from this lane.
+
+What the capture does **not** support is the fix #271 proposed. The two call sites named in the
+row, `rust/crates/front-app/src/pages/core_index.rs:1438` and `:1634` (`:1439` and `:1635` on
+this branch), render `Created <label>` on `/workflow/:coreWorkflowId` and `/agent/:agentId`
+(`app.rs:322-325`; upstream routes `AppPath.ts:29` and `:31`). Their upstream counterparts are
+`twenty-front/src/pages/object-core/WorkflowCoreShowPage.tsx:183` and
+`modules/object-core/agents/components/CoreAgentFormContent.tsx:171`, both of which reach
+`beautifyPastDateRelativeToNow` at `twenty-front/src/utils/date-utils.ts:96-120` — a label built
+from `formatDistanceToNow(parsed, { addSuffix: true, locale, includeSeconds: true })` with **no
+timezone input at all**, because date-fns 4.4.0 `formatDistance` has no `timeZone` option
+(`reference-band-table.json`, produced by running the reference image's own
+`/app/node_modules/date-fns`). Threading `GridTimezone::viewer()` onto those two callers would
+inherit a calendar pre-bucket the reference does not have. `label-divergence-cases.json` measures
+three instants where that change moves the port *away* from the reference, and
+`label-zone-{UTC,Asia_Tokyo,America_Los_Angeles,Asia_Saigon}.json` show the reference label is
+zone-invariant (`7 days ago` in all four) while only the `format()` tooltip moves.
+
+The probe commit `cb9e30f0` therefore stays **held** on `feature/relative-tz`, not merge-ready.
+Its legs were stamped before the conclusion changed: `FLIP_RED_RC[...]=101` x3
+(`/tmp/relative-tz-flip.log`), `FLIP_GREEN_RC=0` with 162 passed
+(`/tmp/flip-green-relative-tz.log`), `FMT_RC=0`, `CLIPPY_RC=0`, `WASM_RC=0`
+(`/tmp/relative-tz-wasm.log`). Those prove the code compiles and the tests it adds pass; they do
+not prove the contract, and the live + node-side measurements above say the contract is the other
+way. No main assertion was deleted, weakened or re-pointed to get there.
+
+What #271 leaves genuinely open, each with its own measured divergence and none of them a
+timezone-threading task:
+
+1. `format_distance` (`rust/crates/front-core/src/date_format.rs:287-326`) differs from the
+   reference band function at 11 of the 37 measured offsets (`band-function-vs-datefns.json`),
+   including the hours→days flip (port at 36 h, reference holds `1 day ago` to 42 h), the
+   `less than a minute`/`1 minute` flip (port 30 s, reference 45 s) and the `about N months`
+   prefix. That is a band-table problem reachable from both paths.
+2. The label path needs date-fns' `includeSeconds` tiers — `less than 10 seconds`,
+   `less than 20 seconds`, `half a minute` — which the port's label callers do not emit, and the
+   field-display path must **not** gain them (`date-utils.ts:111-115` vs
+   `formatDateISOStringToRelativeDate.ts:6-61`).
+3. `set_user_timezone` (`:184`) has no production caller on the base, so the port formats in the
+   browser-detected zone while the reference prefers `workspaceMember.timeZone` and only then
+   detects (`getTimeZoneFromWorkspaceMember.ts:5-11` → `detectTimeZone.ts:5`). A parity row for
+   that needs the preference surfaced through the port's own metadata, not a formatter change.
+4. `format_date` (`:225-247`) buckets `DATE` cells on the UTC `now_millis` date, where the
+   reference uses `Temporal.Now.plainDateISO(timeZone)`.
+
+Reference-write note for this leg: the viewer zone came only from CDP
+`Emulation.setTimezoneOverride` on the capture tab. No preference mutation was issued and no
+record was written — `reference-write-audit.json` (SELECT-only psql) shows my
+`workspaceMember.timeZone` still `'system'` with `updatedAt 2026-12-02T10:16.240Z` (~25 h before
+the capture window), the captured person row's `updatedAt` equal to its `createdAt`, and the only
+new rows being 13 `core.userSession` entries that `signIn` itself creates. The read-back is a
+database read because the persisted zone is not reachable over the API: `POST /metadata` rejects
+`timeZone` on `User`, `POST /graphql` has no `currentUser`, and `__type(name:"User")` returns an
+empty `fieldList`. The label-path surfaces still have no DOM twin — `coreWorkflows` has
+`totalCount = 0` on both sides and the reference answers `findManyAgents` with `PERMISSION_DENIED`
+for this credential — so no row was created to manufacture one.

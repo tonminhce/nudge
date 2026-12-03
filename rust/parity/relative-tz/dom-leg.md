@@ -77,6 +77,33 @@ reached through `format_date_time_at` (`:212-213`).
    rule picked a `67.34x16` text node on the port and a `141x20` wrapper on the
    reference. Same `x = 1079` column origin, different node.
 
+## What the leg wrote on the reference: nothing except sign-in sessions
+
+The zone came from **browser state only** — CDP `Emulation.setTimezoneOverride` on the
+capture tab. It never leaves the page; the reference picks it up through its own
+`detectTimeZone()` because `getTimeZoneFromWorkspaceMember.ts:5-11` prefers
+`workspaceMember.timeZone` and falls back to detection only when that value is `'system'`
+or empty. No preference mutation of any kind was issued, so there was no value to restore.
+
+Proved against the reference database with SELECT-only psql
+(`docker exec -i twenty-ref sh -lc 'psql "$PG_DATABASE_URL" ...'`), recorded in
+`reference-write-audit.json`:
+
+| surface | measured | reading |
+| --- | --- | --- |
+| `workspace_17jjf9u2w16ju9hkk0noxopgi."workspaceMember"` for my user `af0aa949-a253-4280-be73-20b9b655161c` | `timeZone = system`, `createdAt 2026-11-30T13:58.102Z`, `updatedAt 2026-12-02T10:16.240Z` | the row still holds the seeded `system`; its last write is ~25 h before the capture window |
+| the captured person row `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed` | `createdAt == updatedAt == 2026-11-28T16:44.635Z`, `deletedAt null`, `count = 1` | never edited, never soft-deleted, nothing inserted |
+| `core."user"` for the probe account | `createdAt == updatedAt == 2026-11-30T13:58.076Z` | no user write |
+| `core."userSession"` rows for this user between `2026-12-03T11:47Z` and `12:13Z` | 13 rows | the only writes, and they are what `signIn` itself creates (authorised in the brief); 1152 exist for this user all-time because every lane signs in |
+
+Why the read-back is a database read and not a GraphQL one: the persisted timezone is not
+reachable through the API. `POST /metadata` rejects `timeZone` on `User`
+(`Cannot query field "timeZone" on type "User"`), `currentUser.workspaceMembers` yields a
+list whose `WorkspaceMember` type has no selectable `edges`, `POST /graphql` has no
+`currentUser` at all, and `__type(name: "User")` / `__type(name: "WorkspaceMember")` come
+back with an empty `fieldList`. This matches the same negative probe recorded on the
+coordinator's side.
+
 ## Environment for reproduction
 
 - Port server: second read-only `nudge-server`, `NODE_PORT=3121`,
