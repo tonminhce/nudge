@@ -9627,3 +9627,41 @@ real-member-condition probe is the leg the differ-fidelity work added, so it *st
 error-envelope difference that was previously invisible. Net effect on the honest reading of this
 run: 14 rows genuinely closed, 2 rows newly visible, 1 route-missing row re-pointed from a GitHub
 OAuth callback path to `/file`. Quoting "78" upward must carry that sentence.
+
+## Batch N auth-block capture audit (2026-12-03, tree `450375f3`) — UI parity OPEN
+
+The auth/onboarding front-app block landed in batch N. `rust/parity/auth-flow/diff.json` holds 24 capture rows over 12 routes, each with `reference.json`/`port.json` and a `.png` pair per state.
+Re-read as path pairs rather than bare node counts, most rows do not compare the same page on both sides:
+
+| route | side | reference path | port nodes | ref nodes | anim |
+|---|---|---|---|---|---|
+| verify-email | authed | `/objects/probes` | 91 | 1584 | eq (mis-grab) |
+| verify-email | guest | `/verify-email` | 91 | 1198 | eq |
+| reset-password-token | authed | `/objects/probes` | 869 | 1593 | NE (mis-grab) |
+| reset-password-token | guest | `/welcome` | 76 | 1271 | NE (mis-grab) |
+| invite-hash | authed | `/objects/probes` | 76 | 1613 | eq (mis-grab) |
+| invite-hash | guest | `/invite/2cd863e7-a152-442a-b94d-aec2930bc819` | 76 | 1237 | eq (mis-grab) |
+| workspace-activation | authed | `/objects/probes` | 64 | 1600 | eq (mis-grab) |
+| workspace-activation | guest | `/welcome` | 76 | 1237 | eq (mis-grab) |
+| create/profile | authed | `/objects/probes` | 86 | 1580 | NE (mis-grab) |
+| create/profile | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| sync/emails | authed | `/objects/probes` | 126 | 1602 | eq (mis-grab) |
+| sync/emails | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| invite-team | authed | `/objects/probes` | 80 | 1602 | eq (mis-grab) |
+| invite-team | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| book-call | authed | `/objects/probes` | 68 | 1602 | eq (mis-grab) |
+| book-call | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| plan-required | authed | `/objects/probes` | 83 | 1318 | NE (mis-grab) |
+| plan-required | guest | `/welcome` | 76 | 1239 | eq (mis-grab) |
+| authorize | authed | `/authorize` | 51 | 1212 | eq |
+| authorize | guest | `/welcome` | 76 | 1243 | eq (mis-grab) |
+| getting-started | authed | `/objects/probes` | 203 | 1593 | eq (mis-grab) |
+| getting-started | guest | `/welcome` | 75 | 1270 | eq (mis-grab) |
+| dpa | authed | `/settings/legal/dpa` | 234 | 1635 | eq (mis-grab) |
+| dpa | guest | `/welcome` | 75 | 1250 | eq (mis-grab) |
+
+- **22 of 24 rows are mis-grabbed.** Every `authed` row answers on `/objects/probes` — the reference redirects an invalid-token route in a signed-in session to the app shell — and 10 `guest` rows answer on `/welcome`. A shell-versus-auth-page node delta is not a page comparison, so those rows carry no parity information about the auth pages themselves.
+- Only two rows are like-for-like paths: `verify-email`/`guest` (1,198 reference nodes vs 91 port nodes) and `authorize`/`authed` (1,212 vs 51). Both still show a large structural delta that stays unattributed because the surrounding session state differs from the port fixture.
+- `styled` is empty in all 24 rows: no computed-style pairs were recorded, so the duration/easing/colour requirement is unmeasured for this block even where `animations` matches.
+
+**Open task — blocks any auth-page parity claim.** Re-capture both sides with session state controlled per pair: guest captures send no cookie or token on either side; authed captures use a freshly minted port token, and the reference must be asked in a state where it actually renders the auth page instead of redirecting. Add the computed-style leg. Evidence dir `rust/parity/auth-flow/`, generator `capture-auth-routes.mjs`, differ `diff-auth-routes.mjs`. Until then #227/#228 and the onboarding step screens stay OPEN: batch N is a code landing, not a parity verdict.
