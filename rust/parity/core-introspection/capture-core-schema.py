@@ -11,10 +11,19 @@ The reference answers on 127.0.0.1:3001 behind the app-origin Host header. The p
 ``<port-base>``, and ``<build-label>`` names the binary serving it so the artifact records which
 tree was scored (rule #262: the port git sha travels inside the artifact). Optional sixth and
 seventh paths add the variable-coercion battery and the reference-only type-shape battery.
+
+Every artifact also carries ``portTypeCount``: the published ``__schema.types`` count of the binary
+that answered. The 43 -> 34 ref-only census was committed as a before/after pair whose two sides
+both stamped ``8f10f267`` while one server published 623 types and the other 632, and nothing in the
+files said which binary answered; the count makes that contradiction visible inside the artifact.
+A run whose ``(portGitSha, portBuildLabel)`` differs from what is already in the target file exits 6
+with ``CLOBBER_REFUSED`` instead of overwriting it, because a clobbered ``-before.json`` destroys the
+only provenance a pair has. Set ``ALLOW_CLOBBER=1`` when the rewrite is intended.
 """
 
 import datetime
 import json
+import os
 import subprocess
 import sys
 import urllib.error
@@ -364,6 +373,27 @@ def shape_line(side_leg):
     }
 
 
+def preflight(path, port_sha, label):
+    """Stop a run from rewriting an artifact a different build was measured into (ALLOW_CLOBBER=1 to override)."""
+    if not os.path.exists(path) or os.environ.get("ALLOW_CLOBBER") == "1":
+        return
+    previous = json.load(open(path))
+    if (previous.get("portGitSha"), previous.get("portBuildLabel")) == (port_sha, label):
+        return
+    print(
+        "CLOBBER_REFUSED %s stamped %s/%s but this run is %s/%s"
+        % (
+            path,
+            str(previous.get("portGitSha"))[:8],
+            previous.get("portBuildLabel"),
+            port_sha[:8],
+            label,
+        ),
+        file=sys.stderr,
+    )
+    sys.exit(6)
+
+
 def main():
     ref_token_file, port_token_file, port_base, label, out_path = sys.argv[1:6]
     var_path = sys.argv[6] if len(sys.argv) > 6 else None
@@ -385,22 +415,24 @@ def main():
             name: send(base, token, query, host) for name, query in sorted(documents().items())
         }
 
+    port_schema = unwrap(sides["port"]["core-schema-types"], "__schema") or {}
+    ref_schema = unwrap(sides["reference"]["core-schema-types"], "__schema") or {}
+    port_types = names(port_schema.get("types"))
+    ref_types = names(ref_schema.get("types"))
+    preflight(out_path, port_sha, label)
+
     artifact = {
         "measuredAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "portGitSha": port_sha,
         "portBuildLabel": label,
         "portBase": port_base,
+        "portTypeCount": len(port_types),
         "referenceBase": "http://127.0.0.1:3001",
         "referenceHostHeader": ref_host,
         "readsOnly": True,
         "sides": sides,
     }
     json.dump(artifact, open(out_path, "w"), indent=2, sort_keys=True)
-
-    port_schema = unwrap(sides["port"]["core-schema-types"], "__schema") or {}
-    ref_schema = unwrap(sides["reference"]["core-schema-types"], "__schema") or {}
-    port_types = names(port_schema.get("types"))
-    ref_types = names(ref_schema.get("types"))
     pset, rset = set(port_types), set(ref_types)
     port_meta = [n for n in port_types if n.startswith("__")]
     ref_meta = [n for n in ref_types if n.startswith("__")]
@@ -431,12 +463,14 @@ def main():
         ref_side = ("http://127.0.0.1:3001", ref_token, ref_host)
         port_side = (port_base, port_token, None)
         legs = var_legs(ref_side, port_side)
+        preflight(var_path, port_sha, label)
         json.dump(
             {
                 "measuredAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "portGitSha": port_sha,
                 "portBuildLabel": label,
                 "portBase": port_base,
+                "portTypeCount": len(port_types),
                 "referenceBase": "http://127.0.0.1:3001",
                 "referenceHostHeader": ref_host,
                 "readsOnly": True,
@@ -470,12 +504,14 @@ def main():
         ref_side = ("http://127.0.0.1:3001", ref_token, ref_host)
         port_side = (port_base, port_token, None)
         families = type_legs(ref_side, port_side)
+        preflight(types_path, port_sha, label)
         json.dump(
             {
                 "measuredAt": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 "portGitSha": port_sha,
                 "portBuildLabel": label,
                 "portBase": port_base,
+                "portTypeCount": len(port_types),
                 "referenceBase": "http://127.0.0.1:3001",
                 "referenceHostHeader": ref_host,
                 "readsOnly": True,

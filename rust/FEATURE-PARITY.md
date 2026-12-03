@@ -5088,14 +5088,32 @@ precedence as `first > last > filter > before > after > offset` (`/tmp/ci2-order
 `people(before:[1], filter:5)` reports `filter`. Null and absent stay accepted, so the nullable
 `Int`/`String` declarations and the `first: null` leg keep answering rows.
 
-**Result.** `var-coercion-2026-12-03-after.json` (measured `2026-12-03T12:30:08Z`, port build
-`ci282-after`, binary `28dce1939c87`, stamped `portGitSha` `da9d5494` — the tip this binary was
-compiled from plus the working-tree validator): 20 divergences → 2 (`float-at-first`, and the
-`fileFolder` mutation-root leg), and 22 of the 24 `BAD_USER_INPUT` pairs now carry byte-identical
-message text, up from 4; `subCode` matches on all 24, up from 6. The only remaining full-envelope
-difference is `string-var-at-composite-name-position`, where both sides answer `BAD_USER_INPUT`/200
-with `data` and only the text differs. The type set is untouched by this fix:
-`core-schema-2026-12-03-leg5.json` still
+**Result, re-scored from the committed pair.** `/tmp/ci282-pair-score.py` over
+`var-coercion-2026-12-03-{before,after}.json` scores each leg on the six flattened keys
+(`code`, `subCode`, `message`, `status`, `hasDataKey`, `locations`):
+**5/26 before → 23/26 after, 18 legs moved, 0 legs regressed.** The before side is stamped
+`da9d5494` / build `lane-da9d5494` at 12:14:18Z, the after side `8f10f267` / `ci283-8f10f267` at
+12:42:51Z — two different builds, and the reference column of the two files is byte-identical
+(`json.dumps(..., sort_keys=True)` equality of the whole 26-leg reference dict), so the delta cannot
+come from the reference moving. The 18 are `bool-at-first`, `int-var-at-filter-position`,
+`list-at-filter`, `list-at-int-bang-in-first`, `list-at-offset`, `list-at-string-bang-in-after`,
+`list-at-uuid-bang-in-after`, `literal-list-at-{after,before,first,last}`,
+`literal-string-at-first`, `numeric-string-at-first`, `order-{after,filter,last}-and-first-both-bad`,
+`string-at-filter`, `string-var-at-first-position` — each now answering the reference's
+`BAD_USER_INPUT` / `INVALID_QUERY_INPUT` over HTTP 200 instead of rows. Per key:
+`code` 6→24, `subCode` 8→26, `message` 5→23, `status` 26→26, `hasDataKey` 25→25, `locations` 25→25.
+The three legs still diverging, and the keys each one diverges on, are `float-at-first`
+(`code`, `message` — #288), `list-at-string-bang-in-file-folder` (`code`, `message`, `hasDataKey`,
+`locations` — #289) and `string-var-at-composite-name-position` (`message` only — #290). Only
+`float-at-first` and `null-at-first` answer rows on the after side.
+
+**Provenance correction.** The numbers this section originally cited (measured 12:30:08Z, build
+`ci282-after`, binary `28dce1939c87`, "20 divergences → 2", "22 of 24 message pairs byte-identical,
+up from 4", "`subCode` on all 24, up from 6") were measured by `/tmp/ci2-final.sh` into
+`var-coercion-2026-12-03-after.json`, and `/tmp/ci2-postmerge.sh` later rewrote that same path from
+the post-merge build at 12:42:51Z. The 12:30 capture survives only in `/tmp/ci2-final.log`; the file
+in the tree is the 12:42 run, and the paragraph above is scored from what is actually committed.
+The type set is untouched by this fix: `core-schema-2026-12-03-leg5.json` still
 answers port 623 / reference 664, ref-only 57, port-only 16.
 
 **Non-vacuity.** `/tmp/ci2-final.log`: with `if !conforms {` temporarily rewritten to
@@ -5159,9 +5177,10 @@ publishes and the port does not (`rust/parity/core-introspection/ref-only-types-
 re-stamped on the merged build `pm-8f10f267`; the census itself is unchanged by the merge). The 43
 split by family, measured name-by-name with `__type` documents rather than inferred: 8 `scalar_filter`,
 16 `enum_filter`, 8 `composite_filter_input`, 9 `morph_relation_input`, 2 `cursor`. This section closes
-the 9 and no more. The 43 is the same set as the row's "41"/"57 minus 14 `Probe*`" framings resolved by
-name, not by count: the 14 `Probe*` workspace rows never enter the core-plane census because the census
-is taken over the reference's own `/graphql` type list.
+the 9 and no more. The 43 reconciles with the row's "57 minus 14 `Probe*`" framing by name, not by
+count: the census enumerates five name patterns, and the 14 `Probe*` specs — which *are* in the
+reference's `/graphql` type list — match none of them. See the reconciliation below for the live
+figures on `2596bd37`.
 
 **Root cause of the 9.** The three relation-input specs were pushed for an object only when the object
 name was in `relation_targets`, built from `relation_target_names` (`query/entry/schema.rs:1127`), which
@@ -5192,14 +5211,46 @@ survives on a workspace with a composite field, and `RichTextRelationInput`/`Ric
 **Result.** `core-schema-2026-12-03-leg7.json` and `ref-only-types-2026-12-03-after.json` (port build
 `ci283-8f10f267`, measured `2026-12-03T12:43:10Z`, `readsOnly: true` on both sides): port type count
 623 → 632, reference 664 unchanged, raw set-difference ref-only 57 → 48, port-only 16 unchanged. The
-tracked census in the same instrument moves 43 → 34; the gap between 57 and 43 is the 14 `Probe*`
-workspace rows the census deliberately excludes, and they stay out of scope here. These counts come
+tracked census in the same instrument moves 43 → 34. These counts come
 from this lane's seeded workspace on `:3091`, so they do not line up with the differ's published
 `portCoreTypes` figures — the ledger's own measurement stays authoritative for the published set. The 9
 closed names are
 `CampaignDelivery`/`MessageSuppression`/`ShortLink` × `RelationInput`/`ConnectInput`/`WhereUniqueInput`.
-The `var-coercion-2026-12-03-after.json` re-stamp on that same binary still reads `DIVERGES_ONE=2` /
-`DIVERGES_ZERO=24`, so #282 did not move.
+The `var-coercion-2026-12-03-after.json` re-stamp on that same binary scores **23/26** exact on the six
+flattened keys, so #282 did not move.
+
+**Which side of the ref-only pair is stamped wrongly — and it is not the one it looks like.**
+`ref-only-types-2026-12-03-before.json` (12:36:13Z, `pm-8f10f267`) and `-after.json` (12:43:10Z,
+`ci283-8f10f267`) both carry `portGitSha=8f10f267`, so the pair cannot on its own say which binary
+answered. Reading the source at each commit settles it: at `8f10f267` the three pushes are still inside
+`if relation_targets.contains(&type_name)` and the `let relation_targets = super::schema::relation_target_names(schema)`
+binding is still there; `git diff -U18 8f10f267 2596bd37 -- query/entry/graphql.rs` shows both lines
+removed and the pushes hoisted to the loop body. So a true `8f10f267` build publishes **623** types and
+leaves all 43 census names `__type: null` — which is exactly what the *before* file records, and its
+stamp is honest. The *after* file records 632 published and 9 answering, which requires the ungated
+code, and that code was first committed as `2596bd37`. The `after` side was therefore measured against
+`8f10f267` plus the uncommitted hoist; its `portGitSha` names the checkout, not the binary. The
+`/tmp` logs carry the binary hashes that show the two runs were different executables:
+`ci2-postmerge.log` `SERVER_BUILD_RC=0 BIN_SHA=ee4d71a4441a PROBE_TYPES= 623` versus
+`ci2-283.log` `BIN_SHA=82f1f919fb76 PROBE_TYPES= 632`.
+No re-run is needed to make the delta attributable: `ref-only-types-2026-12-03-pm.json`
+(13:02:42Z, `pm-2596bd37`, `portGitSha=2596bd37`) reproduces the after side exactly — same 43 names,
+same 9 answering, 34 null — so the provable pair is **before `8f10f267` (43) × pm `2596bd37` (34)**,
+two distinct commits each with a matching build, and the `-after.json` label should be read as
+"the hoist, pre-commit".
+
+**The 43 census is a subset of the 48, and the difference is a whole unpicked family.** On
+`2596bd37` (`/tmp/ci-refonly-reconcile.log`): the type-list set difference is 48 ref-only names, the
+census probes 43 of them, and the 9 now-published names are consequently in the census but no longer
+in the list difference. The 14 names the list difference contains and the census does not are
+`Probe`, `ProbeConnectInput`, `ProbeConnection`, `ProbeCreateInput`, `ProbeEdge`, `ProbeFilterInput`,
+`ProbeGroupByConnection`, `ProbeGroupByInput`, `ProbeOrderByInput`, `ProbeOrderByWithGroupByAggregateInput`,
+`ProbeOrderByWithGroupByInput`, `ProbeRelationInput`, `ProbeUpdateInput`, `ProbeWhereUniqueInput` — one
+custom object and its 13 derived specs. They are not excluded by design; the census enumerates five
+families and `Probe*` matches none of their name patterns. So the correct open figure is **34 inside
+the probed families plus 14 `Probe*` names = 48 unpublished**, and the earlier wording here ("the 14
+`Probe*` rows never enter the core-plane census because the census is taken over the reference's own
+`/graphql` type list") is wrong: they are in that list, which is how the 48 counts them.
 
 **Two shape residuals remain inside the closed names**, and the field-level check is what found them —
 presence was not enough:
@@ -5681,3 +5732,102 @@ DB-backed leg died in `runner/test_support.rs:95` on
 `database "nudge_ci288_test" does not exist`. A green marker missing and a red marker appearing from a
 dropped fixture look identical to real verdicts in the log tail — the fix was the `DB_READY` stamp above,
 not a change to any assertion.
+
+## Re-score of the committed pairs, the six-leg core-plane residual, and the stamp guard (measured 2026-12-03, lane `feature/core-introspection`, tree `4a80b5ad`)
+
+No cargo in this pass and no new product code: everything here is scored from artifacts already on this
+branch, plus the live read-only port probe in `core-schema-2026-12-03-leg9.json`. `:3001` still refuses
+connections, so no fresh reference leg was possible and none is claimed.
+
+**The scoring definition, so 12/19 is reproducible.** `/tmp/ci-leg-score.py` treats a leg as agreeing
+only when the six envelope keys match *and* the parsed JSON bodies are equal under
+`json.dumps(..., sort_keys=True)`. Envelope-only agreement is 19/19 on every build, because a
+successful introspection read has no error envelope — the body comparison is the only one that can fail.
+
+| artifact | port git sha | label | legs shared | envelope | envelope+body |
+| --- | --- | --- | --- | --- | --- |
+| `core-schema-2026-12-03-leg5.json` | `da9d5494` | `ci282-after` | 19 | 19/19 | **12/19** |
+| `core-schema-2026-12-03-leg7.json` | `8f10f267` | `ci283-8f10f267` | 19 | 19/19 | **12/19** |
+| `core-schema-2026-12-03-leg8.json` | `2596bd37` | `pm-2596bd37` | 19 | 19/19 | **12/19** |
+
+The divergent seven are identical on all three builds —
+`core-schema-directives`, `core-schema-types`, `meta-__DirectiveLocation`, `meta-__TypeKind`,
+`scalar-Date`, `scalar-RawJson`, `workflow-run-shape` — so neither #282 nor #283 moved a single
+core-plane introspection leg. The "13/13 flipped" prose in the flip sections is about the flip-proving
+legs, not about this 12/19; both numbers stand and the seven are open.
+
+**One of the seven closes on the folded tree.** `core-schema-2026-12-03-leg9.json` (port `4a80b5ad`,
+binary `44d3f4ab6584`, 632 published types, measured 13:46:40Z) has a reference column only for
+`core-schema-directive-shapes`, which is body-equal — that is the 1/1. For `core-schema-directives` the
+reference side was never re-read (`:3001` down), and `/tmp/ci-leg9-cross.py` scores the fresh port read
+against the reference column stored in leg7 and leg8 instead. The split is disclosed inside the artifact
+under `provenanceSplit`, and the answer is the same against both columns: fresh port read **matches**,
+previous build read **does not**. So `core-schema-directives` retires from the residual and the folded-tree
+figure is **13 of 19**, with six legs open.
+
+**What the six remaining legs actually are** (`/tmp/ci-residual-detail.log`, scored on `2596bd37`):
+
+1. `core-schema-types` — 48 reference type names the port does not publish (34 inside the five probed
+   families + the 14 unpicked `Probe*` specs) and 16 names the port publishes that the reference does
+   not: `Date`, `FileUploadTarget`, `FileWithSignedUrl`, `ObjectRecordFilterInput`,
+   `ObjectRecordsPermissions`, `RawJson`, `RecordPermissionsDTO`, `RecordPermissionsResult`,
+   `RecordTargetInput`, `RowLevelRecordsPermissions`, `SearchRecord`, `SearchResultConnection`,
+   `SearchResultEdge`, `SearchResultPageInfo`, `User`, `UserWorkspace`.
+2. `meta-__TypeKind` and 3. `meta-__DirectiveLocation` — one key each: `interfaces` is `[]` on the port
+   and `null` on the reference. Same class as the meta-type null-vs-empty residuals already tracked for
+   `enumValues`/`possibleTypes`; these two names were not previously listed.
+4. `scalar-Date` and 5. `scalar-RawJson` — the divergence runs the other way from the census: the port
+   answers `{"kind":"SCALAR","name":"Date"}` where the reference answers `__type: null`, i.e. these are
+   two of the 16 port-only names, not missing types. Closing them removes them from the type list, which
+   is a registry decision outside this file.
+6. `workflow-run-shape` — the field sets differ, not the envelope: the reference's `__type(name:
+   "WorkflowRunDTO")` leads with `updatedBy` (`NON_NULL OBJECT Actor`) and `state`, the port's with
+   `id`/`startedAt` and a `UUID` scalar. Field-by-field diff belongs to the workflow DTO family.
+
+**#288's fix site is settled by the port's own types, not by the prose.** The coordinator's hypothesis
+holds and the reference legs that prove it are already stored: `people(first:1.5)` →
+`invalid input syntax for type bigint: "2.5"` and `people(first:2.5)` → `…: "3.5"`
+(`/tmp/ci288-probe2.txt`, both live reads against `:3001`), i.e. the echo is always the sent value plus
+one, and `offset` echoes verbatim (`offset-1.5` → `"1.5"`, `offset-9.75` → `"9.75"`). The port *cannot*
+reproduce that by forwarding the float: `FindManyArgs.first`/`last` are `Option<usize>` and
+`offset` is `Option<i64>` (`query/runner/find_many.rs:44-48`), `page_size` returns `Result<usize,
+RunnerError>` (`:458`), and the `+1` for `hasNextPage` is `page_size.saturating_add(1)` (`:268`) — an
+integer that was never a float. So the refusal is emulated one layer up:
+`validate_connection_integer_arguments` (`query/entry/graphql.rs:1630-1667`) renders `number + 1.0` for
+`first`/`last` and the raw number for `offset` into `GraphQlError::user_input` with
+`userFriendlyMessage: "Invalid input provided."` and no `subCode`. That is the same shape the reference
+produces for a different reason, and it is why the guard sits after the shape pass and before the
+integer pass.
+
+**The stamp guard.** `rust/parity/core-introspection/capture-core-schema.py` now stamps
+`portTypeCount` — the published `__schema.types` count of the binary that answered — into all three
+artifacts it writes, and exits 6 with `CLOBBER_REFUSED <path> stamped <sha>/<label> but this run is
+<sha>/<label>` when a run would overwrite an artifact measured by a different build
+(`ALLOW_CLOBBER=1` to intend it). Both halves were self-tested without a server:
+`/tmp/ci-guard-test.py` execs the module with its trailing `main()` call removed and prints
+`GUARD_MATCHING_STAMP=passed_through`, `GUARD_mismatched_sha=exit_6`,
+`GUARD_mismatched_label=exit_6`, `GUARD_ALLOW_CLOBBER=passed_through` against the committed
+`ref-only-types-2026-12-03-before.json`; `python3 -m py_compile` → `SYNTAX_RC=0`. The field is forward
+only: no committed artifact was edited to add it, because a retro-stamped provenance is the thing being
+fixed.
+
+**#297's core-plane half is now this lane's, and it measures larger than one leg.** In
+`var-coercion-2026-12-03-after.json` the port answers `application/json; charset=utf-8` on all 26 legs,
+while the reference answers bare `application/json` on **25 of 26** and
+`application/json; charset=utf-8` on exactly one (`list-at-string-bang-in-file-folder`, the
+`GRAPHQL_VALIDATION_FAILED` leg where `data` is dropped). 23 of the 25 bare legs already agree on all six
+envelope keys, so the framing gap is the only thing separating them — this is the `graphql.rs:93-94`
+writer, not a per-root change, and the one charset exception has to survive whatever replaces it.
+Recorded as open; not touched in this pass.
+
+**#230 is split as instructed, and the brief's line ranges are stale.** #230a (the deprecation table in
+`metadata/api/selection.rs`) is meta-converge's and this lane has not edited that file — it is still
+0 lines changed there. #230b is the emitter plus the selectors here, and the sites the brief named
+(`:5509-5514`, `:5539-5540`, `:5565-5566`) are not where the code now is on `4a80b5ad`: the projection
+selectors read `:5675-5736`, `field_entry` (`:4159`) still emits no `isDeprecated` key at all,
+`input_object_spec` (`:4193`) is the one place that consults a table
+(`super::schema::input_field_deprecation`, `:4200-4205`), and the metadata-plane meta readers hardcode
+false at `meta_field` `:4247-4248` and `meta_enum_values` `:4262-4263`, with the directive args doing the
+same at `directive_arg_spec` `:5468-5469`. #230b stays blocked behind #230a for a second reason besides
+sequencing: 47 rows need reasons read off the reference's wire, and `:3001` is unreachable, so there is
+nothing to copy yet. Holding.
