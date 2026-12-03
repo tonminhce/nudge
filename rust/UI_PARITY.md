@@ -9009,3 +9009,32 @@ So two corrections to what is written above and in `rust/parity/RESUME-2026-12-0
   `UNION_REGISTRY` at `rust/crates/server/src/metadata/api/selection.rs:2620`, and the report also still
   quotes the empty member lists from the `TYPE_REGISTRY` field entries at `selection.rs:694` and
   `selection.rs:881`. The union leg reads `TYPE_REGISTRY` only, so it cannot see the declaration.
+
+### Batch L partially landed: five lanes merged, one reverted on a hard blocker, three deferred
+
+Merged into `main` locally, in order, each keeping main's ledger rather than the lane's stale snapshot:
+`feature/shell-cluster` (`764aaf84`), `feature/cell-renderers` (`1d7cd3ad`), `feature/record-drag`
+(`139397ab`), `feature/auth-flow-pages` (`f92afcb3`), `feature/skill-plane` (`023a22d0`). None of these
+branches ran the canonical gate before I merged them, so the batch gate is what decides whether they stay.
+The fmt leg is green after two format-only commits (`67131ab5` for `record_order.rs`, `b337b37f` for the
+`skill/` module, which carried 33 rustfmt diffs). The merged Rust files contain no comments and no
+`TODO`/`todo!`/`unimplemented!` markers, measured over the 20 `.rs` files in `004c0d0e..HEAD`.
+
+`feature/app-billing` was merged and then reverted (`3c848de8`) because the module does not tokenize.
+`rust/crates/server/src/app_billing/charge.rs:610` and `:613` contain `"{\"message\":\"Forbidden resource\""`,
+where `\"` closes the string literal instead of escaping a quote, so rustfmt stops with
+`unknown start of token` and the crate cannot resolve `mod charge`. That is proof the file was never
+compiled, and the deletion of `rust/crates/server/src/routes/discovery/billing.rs` that came with it would
+have removed a working route mount. #204 stays open, the work remains on `feature/app-billing`
+(`f0eed9a9`), and a lane has to fix the escapes and compile before it lands.
+
+Deferred, all three because a running lane owns the file they touch, not because of merge conflicts:
+`feature/toolcall-seam` (`ai/answer.rs`, `query/entry/graphql.rs` — owned by error-code-transport and
+core-workflows), `feature/union-configuration` (`metadata/api/selection.rs` — owned by core-workflows and
+events-queue), `feature/metadata-events` (`events/outbox.rs`, `metadata/api/events.rs` — events-queue is
+editing that module right now). They merge after their owners land.
+
+Measurement is blocked by the same thing that blocked the earlier re-baseline: the server answering
+`:3000` is `/private/tmp/nudge-target-envelope/debug/nudge-server`, a binary whose target directory no
+longer exists, so it cannot be attributed to any commit. No parity claim about the merged batch is made
+until a server built from this tree answers the probes.
