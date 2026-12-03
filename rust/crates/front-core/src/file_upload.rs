@@ -366,6 +366,7 @@ async fn complete_file_upload_with_signal<C: GraphQLClient + ?Sized>(
 }
 
 #[cfg(target_arch = "wasm32")]
+#[allow(clippy::too_many_arguments)]
 pub async fn upload_file_with_progress<C, F, G>(
     client: &C,
     base_url: &str,
