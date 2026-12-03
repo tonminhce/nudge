@@ -1652,6 +1652,7 @@ def render_ledger(artifact, ledger):
     raw = totals.get("rawCountsBeforeMetaExclusion") or {}
     rest = artifact.get("rest") or {}
     framing = artifact.get("restFraming") or {}
+    coercion = artifact.get("graphqlCoercion") or {}
     rows_all = artifact["rows"]
     n_route_extra = sum(1 for r in rows_all if r["kind"] == "route-extra")
     n_route_missing = sum(1 for r in rows_all if r["kind"] == "route-missing")
@@ -1840,7 +1841,9 @@ def render_ledger(artifact, ledger):
         "methods, %d of which diverge. %s. The leg re-derives the facts a hand capture had recorded: "
         "content-length equals the body byte count on %d/%d reference and %d/%d port bodyful responses, no "
         "response on either side uses transfer-encoding, and the reference's caller-refusal text is matched "
-        "as a body comparison; the same cross-check against `%s` scores %s. CORS headers were carried "
+        "as a body comparison; the same cross-check against `%s` scores %s. The fixture controls %s %s, so "
+        "%d divergent comparison(s) read as framing claims and %d are filed against the harness instead. "
+        "CORS headers were carried "
         "(so a zero-row result is agreement, not an untested leg): %s. Header *order* is not compared "
         "— the two stacks interleave their headers differently and that is not fixable from this side." % (
             framing.get("comparisons", 0), len(framing.get("sampledPaths") or []),
@@ -1854,6 +1857,14 @@ def render_ledger(artifact, ledger):
             ", ".join("%s %d" % (k, v) for k, v in
                       ((framing.get("handCaptureCrosscheck") or {}).get("counts") or {}).items())
             or "not run",
+            ", ".join("%s %s" % (m.upper(), p) for p, m in FRAMING_FIXTURE_CONTROLS),
+            ("agree on both sides" if (framing.get("fixtureControl") or {}).get("usable")
+             else "DIVERGED (%s)" % "; ".join(
+                 "%s %s: %s" % (e["method"].upper(), e["path"], e["axis"])
+                 for e in ((framing.get("fixtureControl") or {}).get("legs") or [])
+                 if e["axis"] is not None)),
+            framing.get("rowsReleased", 0),
+            framing.get("rowsVoided", 0),
             "; ".join(
                 "%s: reference %s name(s) on %d comparison(s), port %s, %d value divergence(s)"
                 % (method, "/".join(str(n) for n in block["referenceHeaders"]),
@@ -1861,6 +1872,35 @@ def render_ledger(artifact, ledger):
                    block["valueDivergences"])
                 for method, block in sorted((framing.get("corsCoverage") or {}).items())
                 if block["comparisons"]) or "no comparison carried CORS headers"),
+        "",
+        "Variable coercion: %s. %s" % (
+            ("this artifact carries no graphqlCoercion block, so the leg had not run when it was "
+             "written and the coercion rows below are not covered by it")
+            if not coercion else
+            "%d cases compared over `%s` (status, error code, subCode, message, data-key presence): "
+            "%d diverge. The controls %s %s, so %d row(s) read as coercion claims and %d are filed "
+            "against the harness instead. Payload/answer consistency: %s. Against the pre-fix "
+            "capture the same cases diverged %s time(s), so the count change is %s"
+            % (coercion.get("comparisons", 0), coercion.get("source", "unknown"),
+               coercion.get("divergentComparisons", 0),
+               ", ".join("`%s`" % n for n in (coercion.get("controlCases") or [])) or "-",
+               ("agree on both sides" if (coercion.get("control") or {}).get("usable")
+                else "DIVERGED (%s)" % "; ".join(
+                    "%s: %s" % (e["name"], e["axis"])
+                    for e in ((coercion.get("control") or {}).get("legs") or [])
+                    if e["axis"] is not None)),
+               coercion.get("rowsReleased", 0), coercion.get("rowsVoided", 0),
+               ("all filed answers quote a value their own query sent"
+                if not coercion.get("payloadMismatch") else
+                "%d leg(s) answered with a number their filed query never sent: %s" % (
+                    len(coercion.get("payloadMismatch") or []),
+                    ", ".join("`%s` quotes %s over `%s`" % (m["name"], m["quoted"], m["query"])
+                              for m in (coercion.get("payloadMismatch") or [])[:3]))),
+               coercion.get("baselineDivergentComparisons"),
+               ("not measured (no pre-fix capture readable)"
+                if coercion.get("baselineDivergentComparisons") is None else
+                "%+d" % (coercion.get("divergentComparisons", 0)
+                         - coercion.get("baselineDivergentComparisons", 0))))),
         "",
         "Error battery: %d cases executed across both planes, %d differ. Every mutation case is "
         "argument-less, which the tool enforces before it sends anything: a case carrying "
@@ -2549,6 +2589,136 @@ def fidelity_selftest():
     if len({p.split("/")[1] for p in sample}) != len(sample):
         failures.append("framing_sample clustered twice in one URL segment, so the sample is not "
                         "cluster-representative: %r" % (sample,))
+
+    agree = [{"path": "/healthz", "method": "get", "divergences": []},
+             {"path": "/totally-made-up-xyz", "method": "get", "divergences": []}]
+    if not framing_fixture_control(agree)["usable"]:
+        failures.append("two fixture controls that agree still read as unusable, so the leg voids its "
+                        "own verdict and no framing axis could ever be published")
+    broken = framing_fixture_control([agree[0], {"path": "/totally-made-up-xyz", "method": "get",
+                                                 "divergences": ["status ref=200 port=404"]}])
+    if broken["usable"] or broken["legs"][1]["axis"] is None:
+        failures.append("a fixture control that diverges left the run usable, so a harness comparing "
+                        "two different fixtures would publish framing parity")
+    unprobed = framing_fixture_control(agree[:1])
+    if unprobed["usable"] or unprobed["legs"][1]["axis"] != "control never probed":
+        failures.append("a fixture control that was never probed reads as usable, so an empty sample "
+                        "would clear the leg")
+    if framing_row_note(framing_fixture_control(agree)) is not None:
+        failures.append("an agreeing fixture control still voided the framing rows")
+    void = framing_row_note(broken) or ""
+    if not void.startswith("measurement gap:") or "/totally-made-up-xyz" not in void:
+        failures.append("a diverging fixture control does not file the row as a measurement gap naming "
+                        "the control: %r" % (void,))
+    differ_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                   "api-surface-diff.py"), encoding="utf-8").read()
+    framing_start = re.search(r"^def run_rest_framing\(", differ_src, re.M)
+    framing_body = differ_src[framing_start.start():].split("\ndef ", 1)[0] if framing_start else ""
+    if framing_body.count("framing_fixture_control(results)") != 1:
+        failures.append("run_rest_framing does not read the fixture control over its own results, so "
+                        "the controls are probed but never decide anything: %r"
+                        % framing_body.count("framing_fixture_control(results)"))
+    if framing_body.count('note=row_note') != 1 or framing_body.count('add("rest-framing"') != 1:
+        failures.append("run_rest_framing still emits a framing row outside the control gate, so a "
+                        "diverging fixture pair can publish a pass")
+    if framing_body.count("pending.append(") != 1:
+        failures.append("run_rest_framing emits rows inside the probe loop, before the fixture control "
+                        "of the last leg is known")
+    if not re.search(r'"restFraming":\s*framing_leg\b', differ_src):
+        failures.append("the framing leg's summary is never keyed into the artifact, so the ledger "
+                        "cannot read the control outcome back")
+    ledger_text = differ_src.split("def render_ledger")[1].split("\ndef ", 1)[0]
+    if "fixtureControl" not in ledger_text or "filed against the harness" not in ledger_text:
+        failures.append("the renderer never reports the fixture-control outcome, so a run whose "
+                        "fixture cannot prove agreement reads as silence")
+
+    # ---- the coercion leg must probe the payloads it claims to cover, and be gated ----
+    finding_names = {n for n, _q in COERCION_FINDINGS}
+    control_names = {n for n, _q in COERCION_CONTROLS}
+    if not finding_names or not control_names:
+        failures.append("the coercion leg has no findings or no controls, so it can emit nothing "
+                        "and void nothing")
+    if finding_names & control_names:
+        failures.append("a coercion case is both a finding and a control: %s — the control would "
+                        "gate its own divergence" % sorted(finding_names & control_names))
+    if not any("first:2.5" in q for _n, q in COERCION_FINDINGS):
+        failures.append("the coercion leg does not probe a float at the Int-shaped `first`, so the "
+                        "#294 payload stays unanswered")
+    if not any(re.search(r"(first|offset):\[\d", q) for _n, q in COERCION_FINDINGS):
+        failures.append("the coercion leg does not probe a list at a scalar argument, so it cannot "
+                        "tell a coerced rejection from a silently dropped argument")
+    base_shape = {"status": 200, "code": None, "subCode": None, "message": None, "hasDataKey": True}
+    if coercion_divergences(base_shape, dict(base_shape)) != []:
+        failures.append("two identical coercion answers read as divergent, so the leg would file a "
+                        "row for every case")
+    code_only = coercion_divergences(base_shape, dict(base_shape, code="BAD_USER_INPUT"))
+    if len(code_only) != 1 or "code" not in code_only[0]:
+        failures.append("a coercion answer differing only in extensions.code is not reported as a "
+                        "code divergence: %r" % (code_only,))
+    two_axis = coercion_divergences(base_shape, dict(base_shape, status=400, message="bad"))
+    if sorted(d.split(" ")[0] for d in two_axis) != ["message", "status"]:
+        failures.append("a coercion answer differing in status and message reports %r, so a "
+                        "message-only divergence could hide behind the status" % (two_axis,))
+    agree = [{"name": n, "divergences": []} for n in sorted(control_names)]
+    if not coercion_control(agree)["usable"]:
+        failures.append("agreeing coercion controls still void the run, so no coercion row could "
+                        "ever be published")
+    broken = [{"name": n, "divergences": []} for n in sorted(control_names)]
+    broken[0]["divergences"] = ["status ref=200 port=400"]
+    if coercion_control(broken)["usable"]:
+        failures.append("a diverging coercion control left the run usable, so a harness comparing "
+                        "two different fixtures would publish coercion parity")
+    missing = coercion_control(agree[:len(agree) - 1] if len(agree) > 1 else [])
+    if missing["usable"] or not any(e["axis"] == "control never probed" for e in missing["legs"]):
+        failures.append("a coercion control that was never probed reads as usable, so an empty "
+                        "sample would clear the leg")
+    if coercion_row_note(coercion_control(agree)) is not None:
+        failures.append("agreeing coercion controls still void their rows")
+    void = coercion_row_note(coercion_control(broken)) or ""
+    if not void.startswith("measurement gap:") or sorted(control_names)[0] not in void:
+        failures.append("a diverging coercion control does not file the row as a measurement gap "
+                        "naming the control: %r" % (void,))
+    offenders = coercion_payload_consistency([{
+        "name": "float-at-first",
+        "query": 'query{ people(first:1.5){ edges { node { id } } } }',
+        "reference": {"message": 'invalid input syntax for type bigint: "2.5"'},
+    }])
+    if len(offenders) != 1 or offenders[0]["quoted"] != "2.5":
+        failures.append("an answer quoting a number its filed query never sent clears the "
+                        "consistency check: %r — this is the tracked core capture's shape" % (offenders,))
+    consistent = coercion_payload_consistency([{
+        "name": "literal-list-at-first",
+        "query": 'query{ people(first:[1,2]){ edges { node { id } } } }',
+        "reference": {"message": 'Invalid argument: "first" must be a number'},
+    }])
+    if consistent:
+        failures.append("a coercion answer consistent with its query is filed as an offender: %r"
+                        % (consistent,))
+    coercion_start = re.search(r"^def run_graphql_coercion\(", differ_src, re.M)
+    coercion_body = (differ_src[coercion_start.start():].split("\ndef ", 1)[0]
+                     if coercion_start else "")
+    if not coercion_start:
+        failures.append("run_graphql_coercion is not in the differ, so the coercion rows have no "
+                        "producer")
+    if coercion_body.count("coercion_control(legs)") != 1:
+        failures.append("run_graphql_coercion does not read the controls over its own results, so "
+                        "the controls are declared but never decide anything")
+    gap_case = "coercion:" + "unmeasured"
+    if coercion_body.count("add(COERCION_SURFACE") != 2 or gap_case not in coercion_body:
+        failures.append("the coercion leg either emits rows outside the control gate or stays quiet "
+                        "when neither responder answered: %r add call(s)"
+                        % coercion_body.count("add(COERCION_SURFACE"))
+    for cause in ("float-at-int", "list-at-scalar"):
+        anchor = coercion_anchor(cause)
+        if not anchor.startswith(rel(COERCION_GRAPHQL_RS)) or anchor.endswith(":0"):
+            failures.append("the coercion anchor for %s is %r, which cites no live line in the "
+                            "argument-shape checker — the literal the leg cites has moved" % (cause, anchor))
+    if not re.search(r'"graphqlCoercion":\s*coercion_leg\b', differ_src):
+        failures.append("the coercion leg's summary is never keyed into the artifact, so the "
+                        "ledger cannot read the control outcome back")
+    if "graphqlCoercion" not in ledger_text or "Variable coercion" not in ledger_text:
+        failures.append("the renderer never reports the coercion leg, so a run whose responders "
+                        "were unreachable reads as silence")
 
     # ---- the UNION leg must consult UNION_REGISTRY, which is what validate_selection reads ----
     source = load_source(SELECTION_RS)
@@ -3928,6 +4098,12 @@ def main():
     log("rest batch-route comparisons: %d (%d divergent) usable=%s rows=%d"
         % (batch_leg["comparisons"], batch_leg["divergentComparisons"],
            batch_leg["usable"], batch_leg["rowsEmitted"]))
+    coercion_leg = run_graphql_coercion(add, ref_core_url, port_core_url, ref_host,
+                                        ref_token, port_token)
+    log("graphql coercion comparisons: %d (%d divergent) source=%s usable=%s rows=%d mismatch=%d"
+        % (coercion_leg["comparisons"], coercion_leg["divergentComparisons"],
+           coercion_leg["source"], coercion_leg["control"]["usable"],
+           coercion_leg["rowsEmitted"], len(coercion_leg["payloadMismatch"])))
 
     port_meta_roots = {
         kind: {
@@ -4072,6 +4248,7 @@ def main():
         "rest": rest_leg,
         "restFraming": framing_leg,
         "restBatchRoute": batch_leg,
+        "graphqlCoercion": coercion_leg,
         "coverage": coverage,
         "ledger": ledger,
         "rows": rows,
@@ -5050,6 +5227,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
 
 FRAMING_METHODS = ("get", "post", "options")
 FRAMING_CONTROLS = ("/healthz", "/totally-made-up-xyz")
+FRAMING_FIXTURE_CONTROLS = (("/healthz", "get"), ("/totally-made-up-xyz", "get"))
 FRAMING_HAND_CAPTURE = "auth-framing-probe-2026-12-03-envelope-tip.json"
 REST_SURFACE_SAMPLE = {"paired": [], "portOnly": [], "referenceOnly": []}
 
@@ -5287,6 +5465,32 @@ def framing_cors_coverage(results):
     return out
 
 
+def framing_fixture_control(results):
+    """The two always-probed legs whose agreement is a property of the harness rather than of the
+    port: GET on a live health route and GET on a path neither side routes. Either one diverging
+    means the two sides were not compared over the same transport, so the run cannot read as parity
+    or as divergence anywhere else either."""
+    legs = []
+    for path, method in FRAMING_FIXTURE_CONTROLS:
+        rows = [r for r in results if r["path"] == path and r["method"] == method]
+        if not rows:
+            legs.append({"path": path, "method": method, "axis": "control never probed"})
+            continue
+        diffs = rows[0]["divergences"]
+        legs.append({"path": path, "method": method,
+                     "axis": None if not diffs else "; ".join(diffs)[:160]})
+    return {"legs": legs, "usable": all(e["axis"] is None for e in legs)}
+
+
+def framing_row_note(control):
+    """The void stamp a diverging fixture control puts on every framing row of the run."""
+    if control["usable"]:
+        return None
+    bad = "; ".join("%s %s: %s" % (e["method"], e["path"], e["axis"])
+                    for e in control["legs"] if e["axis"] is not None)
+    return "measurement gap: the framing fixture control diverged (%s)" % bad[:220]
+
+
 def run_rest_framing(add, ref_creds, ref_token, port_token):
     """Framing leg: for a sample of paths, issue credentialed Origin-bearing GET/POST/OPTIONS at
     both sides and compare status, content-type, declared vs actual length, transfer-encoding, the
@@ -5296,6 +5500,7 @@ def run_rest_framing(add, ref_creds, ref_token, port_token):
     ref_api, ref_host = loopback(ref_creds["origin"])
     capture = load_framing_capture()
     results = []
+    pending = []
     transport = []
     axes = {}
     causes = {}
@@ -5332,11 +5537,28 @@ def run_rest_framing(add, ref_creds, ref_token, port_token):
                                "port": framing_shape_line(port),
                                "diffs": diffs,
                                "corsOnly": framing_cors_only(ref, port)})
-                add("rest-framing", "framing:%s %s" % (method.upper(), path),
-                    framing_shape_line(ref) + " names=" + ",".join(ref["names"]),
-                    framing_shape_line(port) + " names=" + ",".join(port["names"]),
-                    framing_anchor(cause), "framing", known=note)
+                pending.append({
+                    "case": "framing:%s %s" % (method.upper(), path),
+                    "reference": framing_shape_line(ref) + " names=" + ",".join(ref["names"]),
+                    "port": framing_shape_line(port) + " names=" + ",".join(port["names"]),
+                    "anchor": framing_anchor(cause),
+                    "known": note,
+                })
+    control = framing_fixture_control(results)
+    row_note = framing_row_note(control)
+    released = 0
+    voided = 0
+    for entry in pending:
+        if row_note is None:
+            released += 1
+        else:
+            voided += 1
+        add("rest-framing", entry["case"], entry["reference"], entry["port"],
+            entry["anchor"], "framing", note=row_note, known=entry["known"])
     return {
+        "fixtureControl": control,
+        "rowsReleased": released,
+        "rowsVoided": voided,
         "methods": list(FRAMING_METHODS),
         "credentialed": bool(ref_token and port_token),
         "sampleCap": cap,
@@ -5359,6 +5581,245 @@ def run_rest_framing(add, ref_creds, ref_token, port_token):
         "anchor": framing_anchor("cors-policy"),
         "wildcardNote": ("204 preflight and unroutable HEAD carry no bytes on either side, so a "
                          "bodyless response is never counted as evidence of presence or absence"),
+    }
+
+
+COERCION_GRAPHQL_RS = os.path.join(SERVER_SRC, "query", "entry", "graphql.rs")
+COERCION_SURFACE = "graphql-coercion"
+COERCION_KIND = "variable-coercion"
+COERCION_CAPTURE_DIR = os.path.join(REPO, "rust/parity/core-introspection")
+COERCION_CAPTURES = ("var-coercion-2026-12-03-after.json",
+                     "var-coercion-2026-12-03-before.json")
+COERCION_FINDINGS = (
+    ("float-at-first", 'query{ people(first:2.5){ edges { node { id } } } }'),
+    ("literal-list-at-first", 'query{ people(first:[1,2]){ edges { node { id } } } }'),
+    ("list-at-offset", 'query{ people(offset:[1,2], first:1){ edges { node { id } } } }'),
+)
+COERCION_CONTROLS = (
+    ("control-null-at-first", 'query{ people(first:null){ edges { node { id } } } }'),
+    ("control-valid-first", 'query{ people(first:1){ edges { node { id } } } }'),
+)
+COERCION_SHAPE_KEYS = ("status", "code", "subCode", "message", "hasDataKey")
+
+
+def coercion_shape(status, body):
+    """One side's answer reduced to the keys the leg compares, with the same field names the
+    tracked captures carry so a live pair and a capture pair are the same measurement."""
+    errs = body.get("errors") if isinstance(body, dict) else None
+    first = errs[0] if isinstance(errs, list) and errs and isinstance(errs[0], dict) else {}
+    ext = first.get("extensions") if isinstance(first.get("extensions"), dict) else {}
+    data = body.get("data") if isinstance(body, dict) else None
+    return {
+        "status": status,
+        "code": ext.get("code"),
+        "subCode": ext.get("subCode"),
+        "message": first.get("message"),
+        "hasDataKey": isinstance(body, dict) and "data" in body,
+        "dataNull": data is None,
+        "transport": body.get("_transport") if isinstance(body, dict) else None,
+    }
+
+
+def coercion_side_line(shape):
+    return "http %s code=%s sub=%s data=%s msg=%s" % (
+        shape["status"], shape["code"], shape["subCode"], shape["hasDataKey"],
+        (shape["message"] or "")[:110])
+
+
+def coercion_divergences(ref, port):
+    return ["%s ref=%r port=%r" % (key, ref.get(key), port.get(key))
+            for key in COERCION_SHAPE_KEYS if ref.get(key) != port.get(key)]
+
+
+def coercion_cause(name, diffs):
+    if name == "float-at-first":
+        return "float-at-int"
+    if any("code ref=" in d for d in diffs):
+        return "error-shape"
+    return "list-at-scalar"
+
+
+def coercion_anchor(cause):
+    """Each coercion cause cites the decision that produces it, resolved from the live source so a
+    moved line cannot leave a stale file:0 citation in the ledger."""
+    needles = {
+        "float-at-int": '"first" | "last" | "offset" => value.is_number(),',
+        "list-at-scalar": "fn validate_connection_arguments",
+        "error-shape": "fn validate_connection_arguments",
+    }
+    line = text_line(COERCION_GRAPHQL_RS, needles.get(cause, "fn validate_connection_arguments"))
+    if not line:
+        return "%s:0" % rel(COERCION_GRAPHQL_RS)
+    return "%s:%s" % (rel(COERCION_GRAPHQL_RS), line)
+
+
+def coercion_control(results):
+    """The two legs whose agreement is a property of the transport rather than of the port: a null
+    at an Int argument and a well-typed first. Either one diverging means the two sides were not
+    compared over the same fixture, so no coercion claim from the run can be read either way."""
+    legs = []
+    for name, _query in COERCION_CONTROLS:
+        rows = [r for r in results if r["name"] == name]
+        if not rows:
+            legs.append({"name": name, "axis": "control never probed"})
+            continue
+        diffs = rows[0]["divergences"]
+        legs.append({"name": name, "axis": None if not diffs else "; ".join(diffs)[:160]})
+    return {"legs": legs, "usable": all(e["axis"] is None for e in legs)}
+
+
+def coercion_row_note(control):
+    if control["usable"]:
+        return None
+    bad = "; ".join("%s: %s" % (e["name"], e["axis"]) for e in control["legs"] if e["axis"])
+    return "measurement gap: the coercion control diverged (%s)" % bad[:220]
+
+
+def coercion_payload_consistency(rows):
+    """A captured answer has to belong to the payload it is filed under. The tracked core captures
+    hold a leg whose reference message quotes a number the stored query never sent, which is enough
+    to make its divergence unattributable, so the leg checks the pairing instead of trusting it."""
+    offenders = []
+    for row in rows:
+        message = row.get("reference", {}).get("message") or ""
+        for value in re.findall(r'-?\d+(?:\.\d+)?', message):
+            if value not in (row.get("query") or ""):
+                offenders.append({"name": row["name"], "quoted": value,
+                                  "query": (row.get("query") or "")[:90]})
+                break
+    return offenders
+
+
+def coercion_capture_legs():
+    """The newest tracked two-sided coercion capture, keyed by leg name, or None."""
+    for name in COERCION_CAPTURES:
+        path = os.path.join(COERCION_CAPTURE_DIR, name)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as handle:
+                cap = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        legs = cap.get("legs") or {}
+        ref, port = legs.get("reference") or {}, legs.get("port") or {}
+        keyed = {}
+        for case in list(COERCION_FINDINGS) + list(COERCION_CONTROLS):
+            name_key, query = case[0], case[1]
+            if name_key not in ref or name_key not in port:
+                continue
+            keyed[name_key] = {
+                "name": name_key,
+                "query": ref[name_key].get("query") or query,
+                "reference": {k: ref[name_key].get(k) for k in COERCION_SHAPE_KEYS},
+                "port": {k: port[name_key].get(k) for k in COERCION_SHAPE_KEYS},
+            }
+        if keyed:
+            return {"file": name, "measuredAt": cap.get("measuredAt"),
+                    "sha": cap.get("portGitSha"), "legs": keyed}
+    return None
+
+
+def run_graphql_coercion(add, ref_core_url, port_core_url, ref_host, ref_token, port_token):
+    """Coercion leg: ask both sides the same malformed-argument payload and compare the error each
+    one returns, because a status code alone cannot tell an accepted float from a silently dropped
+    one. Live when both responders answer; otherwise the newest tracked two-sided capture, labelled
+    as such; and when neither exists the leg files a gap rather than staying quiet."""
+    probed = []
+    transport = []
+    for name, query in list(COERCION_FINDINGS) + list(COERCION_CONTROLS):
+        ref_status, ref_body = post(ref_core_url, (ref_token or {}).get("token"), ref_host, query)
+        port_status, port_body = post(port_core_url, (port_token or {}).get("token"), None, query)
+        ref_shape = coercion_shape(ref_status, ref_body)
+        port_shape = coercion_shape(port_status, port_body)
+        if ref_shape["transport"] or port_shape["transport"] or ref_status == 0 or port_status == 0:
+            transport.append({"name": name,
+                              "reference": ref_shape["transport"] or "http %s" % ref_status,
+                              "port": port_shape["transport"] or "http %s" % port_status})
+            continue
+        probed.append({"name": name, "query": query,
+                       "reference": ref_shape, "port": port_shape,
+                       "divergences": coercion_divergences(ref_shape, port_shape)})
+    source = "live"
+    capture = None
+    legs = probed
+    if transport or not probed:
+        capture = coercion_capture_legs()
+        if capture:
+            source = "tracked-capture:%s@%s" % (capture["file"], (capture["sha"] or "")[:8])
+            legs = []
+            for name, _query in list(COERCION_FINDINGS) + list(COERCION_CONTROLS):
+                entry = capture["legs"].get(name)
+                if not entry:
+                    continue
+                legs.append(dict(entry, divergences=coercion_divergences(
+                    entry["reference"], entry["port"])))
+    control = coercion_control(legs)
+    row_note = coercion_row_note(control)
+    mismatch = coercion_payload_consistency(legs)
+    mismatch_names = {m["name"] for m in mismatch}
+    pending = []
+    for entry in legs:
+        if not entry["divergences"]:
+            continue
+        cause = coercion_cause(entry["name"], entry["divergences"])
+        note = row_note
+        if entry["name"] in mismatch_names and note is None:
+            note = ("measurement gap: the %s answer quotes a number the filed query never sent "
+                    "(quoted %s), so the pair cannot be attributed to a payload"
+                    % (entry["name"], ", ".join(m["quoted"] for m in mismatch
+                                                if m["name"] == entry["name"])))
+        pending.append({
+            "case": "coercion:%s" % entry["name"],
+            "reference": coercion_side_line(entry["reference"]),
+            "port": coercion_side_line(entry["port"]),
+            "anchor": coercion_anchor(cause),
+            "note": note,
+            "known": "%s over %s" % (cause, source),
+        })
+    released = sum(1 for e in pending if e["note"] is None)
+    voided = len(pending) - released
+    for entry in pending:
+        add(COERCION_SURFACE, entry["case"], entry["reference"], entry["port"],
+            entry["anchor"], COERCION_KIND, note=entry["note"], known=entry["known"])
+    if not legs:
+        add(COERCION_SURFACE, "coercion:unmeasured",
+            "neither side reachable: %s" % json.dumps(transport[:2]),
+            "no tracked capture in %s" % rel(COERCION_CAPTURE_DIR),
+            coercion_anchor("list-at-scalar"), COERCION_KIND,
+            note="measurement gap: neither coercion responder answered and no tracked capture was "
+                 "readable, so the leg compared nothing")
+    baseline = None
+    if len(COERCION_CAPTURES) > 1:
+        older = os.path.join(COERCION_CAPTURE_DIR, COERCION_CAPTURES[1])
+        if os.path.exists(older):
+            try:
+                with open(older, encoding="utf-8") as handle:
+                    old = (json.load(handle).get("legs") or {})
+                oref, oport = old.get("reference") or {}, old.get("port") or {}
+                baseline = sum(1 for n, _ in list(COERCION_FINDINGS) + list(COERCION_CONTROLS)
+                               if n in oref and n in oport and coercion_divergences(
+                                   {k: oref[n].get(k) for k in COERCION_SHAPE_KEYS},
+                                   {k: oport[n].get(k) for k in COERCION_SHAPE_KEYS}))
+            except (OSError, ValueError):
+                baseline = None
+    return {
+        "source": source,
+        "control": control,
+        "cases": [n for n, _ in COERCION_FINDINGS],
+        "controlCases": [n for n, _ in COERCION_CONTROLS],
+        "comparisons": len(legs),
+        "divergentComparisons": sum(1 for e in legs if e["divergences"]),
+        "baselineDivergentComparisons": baseline,
+        "rowsEmitted": len(pending) + (1 if not legs else 0),
+        "rowsReleased": released,
+        "rowsVoided": voided,
+        "payloadMismatch": mismatch,
+        "transportFailures": transport,
+        "axes": {e["name"]: e["divergences"] for e in legs if e["divergences"]},
+        "anchor": coercion_anchor("list-at-scalar"),
+        "note": ("a float at an Int-shaped argument is a coercion question the port answers by "
+                 "reading is_number, so the integer test is the divergence rather than the status"),
     }
 
 
