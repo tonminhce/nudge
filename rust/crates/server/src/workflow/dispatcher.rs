@@ -39,6 +39,10 @@ use super::repository::ActiveWorkflowTrigger;
 use super::repository::WorkflowRunRequest;
 use super::trigger::compute_trigger_event_names_matching_event;
 use super::trigger::DatabaseEventTriggerSettings;
+use super::wake::run_overdue_wake_up_sweeper;
+use super::wake::run_workflow_wake_job_consumer;
+use super::wake::schedule_event_wake_ups;
+use super::wake::WORKFLOW_WAKE_JOB_EVENT;
 
 pub const WORKFLOW_DISPATCH_EVENT: &str = "Workflow Trigger Dispatch";
 pub const WORKFLOW_RUN_STALE_AFTER_SECONDS: i64 = 120;
@@ -270,6 +274,17 @@ impl WorkflowTriggerDispatcher {
         let event_name = batch.event_name();
         let matching_names = compute_trigger_event_names_matching_event(&event_name)
             .map_err(WorkflowDispatchError::InvalidEventName)?;
+
+        if let Err(error) = schedule_event_wake_ups(&self.state, batch).await {
+            tracing::warn!(
+                workspace_id = %batch.workspace_id,
+                event_name = event_name.as_str(),
+                error = error.as_str(),
+                WORKFLOW_WAKE_JOB_EVENT,
+                "scheduling the workflow wake-ups of a record event failed"
+            );
+        }
+
         let triggers = load_active_workflow_triggers(&self.state.core_pool, batch.workspace_id)
             .await
             .map_err(|error| WorkflowDispatchError::Database(error.to_string()))?;
@@ -480,6 +495,7 @@ impl WorkflowTriggerDispatcher {
         let job = WorkflowRunJobData {
             workspace_id: batch.workspace_id.to_string(),
             workflow_run_id: workflow_run_id.to_string(),
+            awaited_step_output: None,
         };
 
         let enqueued = match self.queue.enqueue(&job).await {
@@ -549,6 +565,7 @@ impl WorkflowTriggerDispatcher {
                 let job = WorkflowRunJobData {
                     workspace_id: workspace_id.to_string(),
                     workflow_run_id: workflow_run_id.to_string(),
+                    awaited_step_output: None,
                 };
 
                 match self.queue.enqueue(&job).await {
@@ -681,8 +698,12 @@ pub fn install(state: AppState, consume: bool) -> bool {
 
     if consume {
         if let Some(dispatcher) = WORKFLOW_DISPATCHER.get() {
+            let wake_state = dispatcher.state.clone();
+
             tokio::spawn(run_stale_run_reconciler(dispatcher.clone()));
             tokio::spawn(run_workflow_job_consumer(consumer_state));
+            tokio::spawn(run_workflow_wake_job_consumer(wake_state.clone()));
+            tokio::spawn(run_overdue_wake_up_sweeper(wake_state));
         }
     }
 

@@ -40,6 +40,14 @@ pub trait WorkflowRunWriter: Send + Sync {
         machine: &'a RunMachine,
         last_executed_step_id: &'a str,
     ) -> WriteFuture<'a>;
+    fn arm_step_wait<'a>(
+        &'a self,
+        _machine: &'a RunMachine,
+        _step_id: &'a str,
+        _output: &'a ActionOutput,
+    ) -> WriteFuture<'a> {
+        Box::pin(async { Ok(()) })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -325,6 +333,13 @@ fn drive<'a, R: StepActionRunner, W: WorkflowRunWriter>(
 
                     let output = runner.run_step(&step, machine).await;
                     let outcome = machine.apply_output(&step_id, &output);
+
+                    if output.wait.is_some() {
+                        writer
+                            .arm_step_wait(machine, &step_id, &output)
+                            .await
+                            .map_err(RunDriverError::Write)?;
+                    }
 
                     if !report.executed_step_ids.contains(&step_id) {
                         report.executed_step_ids.push(step_id.clone());

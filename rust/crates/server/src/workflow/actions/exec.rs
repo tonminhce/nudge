@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chrono::{DateTime, SecondsFormat, Utc};
+use chrono::{DateTime, NaiveDate, NaiveTime, SecondsFormat, Utc};
 use serde_json::{json, Map, Value};
 
 use crate::query::runner::QUERY_MAX_RECORDS;
@@ -1149,16 +1149,121 @@ pub fn iterator_action_output(
     }))
 }
 
-pub fn delay_action_output(resume_at: i64) -> ActionOutput {
-    let mut output = ActionOutput::success(Value::Object(Map::new()));
-    output.wait = Some(json!({ "type": "TIME", "resumeAt": resume_at }));
-    output
+pub const DELAY_NOT_A_DELAY_ACTION: &str = "Step is not a delay action";
+pub const DELAY_SCHEDULED_DATE_REQUIRED_MESSAGE: &str =
+    "Scheduled date time is required for scheduled date delay";
+pub const DELAY_SCHEDULED_DATE_IN_PAST_MESSAGE: &str = "Scheduled date cannot be in the past";
+pub const DELAY_DURATION_REQUIRED_MESSAGE: &str = "Duration is required for duration delay";
+pub const DELAY_INVALID_TYPE_MESSAGE: &str = "Invalid delay type";
+pub const DELAY_INVALID_TIME_VALUE_MESSAGE: &str = "Invalid time value";
+pub const DELAY_SCHEDULED_DATE_TYPE: &str = "SCHEDULED_DATE";
+pub const DELAY_DURATION_TYPE: &str = "DURATION";
+pub const WAIT_CALLBACK_TYPE: &str = "CALLBACK";
+pub const WAIT_TIME_TYPE: &str = "TIME";
+
+const JS_DATE_MAX_EPOCH_MS: f64 = 8_640_000_000_000_000.0;
+
+pub fn js_date_to_epoch_ms(value: &Value) -> Option<i64> {
+    match value {
+        Value::String(raw) => match DateTime::parse_from_rfc3339(raw.as_str()) {
+            Ok(parsed) => Some(parsed.timestamp_millis()),
+            Err(_) => NaiveDate::parse_from_str(raw.as_str(), "%Y-%m-%d")
+                .ok()
+                .map(|date| date.and_time(NaiveTime::MIN).and_utc().timestamp_millis()),
+        },
+        Value::Number(number) => number
+            .as_f64()
+            .filter(|value| value.is_finite() && value.abs() <= JS_DATE_MAX_EPOCH_MS)
+            .map(f64::trunc)
+            .map(|value| value as i64),
+        _ => None,
+    }
+}
+
+pub fn delay_action_output(
+    step: &Value,
+    context: &Value,
+    now_ms: i64,
+) -> Result<ActionOutput, WorkflowStepExecutorError> {
+    if step_type_of(step) != Some(WorkflowActionType::Delay) {
+        return Err(WorkflowStepExecutorError::new(
+            DELAY_NOT_A_DELAY_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let input = resolve_step_input(step, context);
+    let delay_type = input
+        .get("delayType")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+
+    let delay_in_ms = match delay_type {
+        DELAY_SCHEDULED_DATE_TYPE => {
+            let scheduled = input.get("scheduledDateTime");
+
+            if !scheduled.is_some_and(json_is_truthy) {
+                return Err(WorkflowStepExecutorError::invalid_step_input(
+                    DELAY_SCHEDULED_DATE_REQUIRED_MESSAGE,
+                ));
+            }
+
+            match scheduled.and_then(js_date_to_epoch_ms) {
+                Some(resume_at) => resume_at.saturating_sub(now_ms),
+                None => return Ok(suspended_invalid_time_value()),
+            }
+        }
+        DELAY_DURATION_TYPE => {
+            let duration = input.get("duration");
+
+            if !duration.is_some_and(json_is_truthy) {
+                return Err(WorkflowStepExecutorError::invalid_step_input(
+                    DELAY_DURATION_REQUIRED_MESSAGE,
+                ));
+            }
+
+            compute_workflow_duration_in_ms(duration.unwrap_or(&Value::Null))?.trunc() as i64
+        }
+        _ => {
+            return Err(WorkflowStepExecutorError::invalid_step_input(
+                DELAY_INVALID_TYPE_MESSAGE,
+            ));
+        }
+    };
+
+    if delay_in_ms < 0 {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            DELAY_SCHEDULED_DATE_IN_PAST_MESSAGE,
+        ));
+    }
+
+    let mut wait = Map::new();
+
+    wait.insert(
+        String::from("type"),
+        Value::String(String::from(WAIT_TIME_TYPE)),
+    );
+    wait.insert(
+        String::from("resumeAt"),
+        Value::String(iso_from_epoch_ms(now_ms.saturating_add(delay_in_ms))),
+    );
+
+    Ok(ActionOutput::suspended(Value::Object(wait)))
+}
+
+fn suspended_invalid_time_value() -> ActionOutput {
+    ActionOutput::system_failure(DELAY_INVALID_TIME_VALUE_MESSAGE)
 }
 
 pub fn form_action_output() -> ActionOutput {
-    let mut output = ActionOutput::success(Value::Object(Map::new()));
-    output.wait = Some(json!({ "type": "CALLBACK" }));
-    output
+    let mut wait = Map::new();
+
+    wait.insert(
+        String::from("type"),
+        Value::String(String::from(WAIT_CALLBACK_TYPE)),
+    );
+
+    ActionOutput::suspended(Value::Object(wait))
 }
 
 pub fn unsupported_action(kind: WorkflowActionType) -> &'static str {
