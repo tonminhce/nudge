@@ -1035,7 +1035,7 @@ mod tests {
     }
 
     #[test]
-    fn queue_job_events_omit_unset_fields() {
+    fn queue_job_events_carry_every_declared_field_with_nulls_for_unset_ones() {
         let event = QueueJobEvent {
             job_id: String::from("job-1"),
             state: QueueJobState::Failed,
@@ -1059,13 +1059,16 @@ mod tests {
                 "state",
                 "attemptsMade",
                 "failedReason",
+                "progress",
                 "enqueuedAt",
-                "startedAt"
+                "startedAt",
+                "finishedAt",
             ]
         );
         assert_eq!(job["failedReason"], "boom");
-        assert!(job.get("progress").is_none());
-        assert!(job.get("finishedAt").is_none());
+        assert!(job["progress"].is_null());
+        assert!(job["finishedAt"].is_null());
+        assert_eq!(QueueJobEvent::from_json(job).expect("round trip"), event);
     }
 
     #[test]

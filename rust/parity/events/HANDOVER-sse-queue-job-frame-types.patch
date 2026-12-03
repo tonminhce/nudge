@@ -1,0 +1,61 @@
+diff --git a/rust/crates/front-core/src/sse.rs b/rust/crates/front-core/src/sse.rs
+index cb3111fc..3761a674 100644
+--- a/rust/crates/front-core/src/sse.rs
++++ b/rust/crates/front-core/src/sse.rs
+@@ -127,11 +127,11 @@ pub struct QueueJobEvent {
+     #[serde(default)]
+     pub progress: Option<Value>,
+     #[serde(default)]
+-    pub enqueued_at: Option<String>,
++    pub enqueued_at: Option<i64>,
+     #[serde(default)]
+-    pub started_at: Option<String>,
++    pub started_at: Option<i64>,
+     #[serde(default)]
+-    pub finished_at: Option<String>,
++    pub finished_at: Option<i64>,
+     #[serde(default)]
+     pub properties: Option<Value>,
+ }
+@@ -476,6 +476,41 @@ mod tests {
+         assert!(matches!(events[1], SseEvent::QueueJob(_)));
+     }
+ 
++    #[test]
++    fn decoder_accepts_the_queue_job_frame_the_server_emits() {
++        let frame = "event: next\ndata: {\"data\":{\"onEventSubscription\":{\"queueJobEvents\":[{\"jobId\":\"6b1c1d0e-0000-4000-8000-000000000001\",\"state\":\"ACTIVE\",\"attemptsMade\":1,\"failedReason\":null,\"progress\":null,\"enqueuedAt\":1764748800000,\"startedAt\":1764748801000,\"finishedAt\":null}]}}}\n\n";
++        let events = decode_frames(frame).unwrap();
++        assert_eq!(events.len(), 1);
++        let SseEvent::QueueJob(job) = &events[0] else {
++            panic!("a queueJobEvents batch decodes to a queue-job event");
++        };
++
++        assert_eq!(
++            job.job_id.as_deref(),
++            Some("6b1c1d0e-0000-4000-8000-000000000001")
++        );
++        assert_eq!(job.state.as_deref(), Some("ACTIVE"));
++        assert_eq!(job.attempts_made, Some(1));
++        assert_eq!(job.enqueued_at, Some(1_764_748_800_000));
++        assert_eq!(job.started_at, Some(1_764_748_801_000));
++        assert!(job.failed_reason.is_none());
++        assert!(job.progress.is_none());
++        assert!(job.finished_at.is_none());
++    }
++
++    #[test]
++    fn a_queue_job_frame_does_not_drop_the_record_events_beside_it() {
++        let frame = "event: next\ndata: {\"data\":{\"onEventSubscription\":{\"objectRecordEventsWithQueryIds\":[{\"objectRecordEvent\":{\"action\":\"updated\",\"objectNameSingular\":\"person\",\"recordId\":\"p1\"},\"queryIds\":[\"q1\"]}],\"queueJobEvents\":[{\"jobId\":\"j2\",\"state\":\"COMPLETED\",\"attemptsMade\":1,\"failedReason\":null,\"progress\":null,\"enqueuedAt\":1764748800000,\"startedAt\":1764748801000,\"finishedAt\":1764748802000}]}}}\n\n";
++        let events = decode_frames(frame).unwrap();
++        assert_eq!(events.len(), 2);
++        assert!(matches!(
++            &events[0],
++            SseEvent::ObjectRecord { event, query_ids }
++                if event.record_id == "p1" && query_ids == &vec!["q1".to_string()]
++        ));
++        assert!(matches!(&events[1], SseEvent::QueueJob(_)));
++    }
++
+     #[test]
+     fn operation_signature_serializes_as_a_typed_camel_case_object() {
+         let signature = RecordOperationSignature {
