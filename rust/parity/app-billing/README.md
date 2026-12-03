@@ -77,8 +77,11 @@ its own `core.usageLimit` rows and its own redis, reusing the existing
 ## Captures in this directory
 
 `ref-*.txt` are the reference legs, `port-*.txt` the same requests against the lane server
-(`127.0.0.1:3021`, commit `7cee6127`), plus `*-with-stale-token` and `*-with-user-token` for the
-bearer legs. Verdict per leg: LEDGER.md.
+(`127.0.0.1:3021`), plus `*-with-stale-token` and `*-with-user-token` for the bearer legs. Each
+`port-*.txt` names the commit its binary was built from, and all seven were re-taken after the
+refusal payloads were boxed, so the bytes here come from the code on this branch tip. The user
+bearer leg needs a token from the lane's own server because the reference tokens are expired.
+Verdict per leg: LEDGER.md.
 
 ## Licence note
 
