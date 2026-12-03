@@ -105,7 +105,8 @@ BULK_TYPES = (
     "query T{ __schema { types { kind name "
     "fields(includeDeprecated: true){ name isDeprecated %s } "
     "inputFields(includeDeprecated: true){ name defaultValue %s } "
-    "enumValues(includeDeprecated: true){ name } possibleTypes{ name } } } }"
+    "enumValues(includeDeprecated: true){ name isDeprecated deprecationReason } "
+    "possibleTypes{ name } } } }"
 ) % ((type_chain(3),) * 2)
 
 ROOT_ARGS = (
@@ -201,6 +202,11 @@ def fetch_live_surface(label, url, token, host):
             "fields": fields,
             "inputFields": inputs,
             "enumValues": [v["name"] for v in node.get("enumValues") or []],
+            # Deprecation is kept parallel to the name list, never folded into it, so the
+            # name/order diff reads the identical `enumValues` sequence as before this change.
+            "enumValueDeprecation": OrderedDict(
+                (v["name"], (bool(v.get("isDeprecated")), v.get("deprecationReason")))
+                for v in node.get("enumValues") or []),
             "possibleTypes": [v["name"] for v in node.get("possibleTypes") or []],
         }
     roots = OrderedDict()
@@ -820,6 +826,62 @@ def first_order_diff(ref_names, port_names):
     return min(len(ref_names), len(port_names))
 
 
+# The row kinds the name/order diff emits. The summary keeps counting exactly this set as
+# `rowsEmitted` so that figure stays identical to the batch G capture; deprecation rows are a
+# separate, additive dimension counted under `deprecationRows`.
+ENUM_NAME_ORDER_KINDS = ("enum-absent", "enum-value-missing", "enum-value-extra", "enum-value-order")
+ENUM_DEPRECATION_KINDS = ("enum-value-deprecated", "enum-value-deprecation-reason")
+
+
+def enum_deprecation_rows(add, plane, tname, ref_values, ref_depr, port_set, port_depr, line):
+    """Emit the additive deprecation rows for one reference ENUM type.
+
+    Each reference value flagged `isDeprecated` gets an `enum-value-deprecated` row and an
+    `enum-value-deprecation-reason` row, so a name-set `enum-value-missing` on a value the
+    reference hides from the default view stops reading as a live-value gap on its own. The
+    name/order rows are produced elsewhere and are untouched by this helper.
+
+    `port_depr` is the port's `{value: (isDeprecated, reason)}` map, or None where the port
+    cannot supply deprecation: the `/metadata` plane reads the port's `ENUM_VALUES` registry
+    (`&[(&str, &[&str])]`, names only), so there every reason row is reference-only evidence;
+    on the core plane both sides are introspected and the reasons are compared two-sided.
+    """
+    emitted = 0
+    for value in ref_values:
+        info = (ref_depr or {}).get(value)
+        if not info or not info[0]:
+            continue
+        reason = info[1]
+        present = value in port_set
+        if port_depr is None:
+            presence = "declares" if present else "omits"
+            port_text = ("port %s %s; its `/metadata` `ENUM_VALUES` registry is names-only "
+                         "(`selection.rs:7796`) so it carries no deprecation to compare"
+                         % (presence, value)) if plane == "metadata" else (
+                "port %s %s; port-side enum deprecation not captured in this run"
+                % (presence, value))
+            port_reason = "port side supplies no deprecationReason on this plane"
+        else:
+            pinfo = port_depr.get(value)
+            if not present:
+                port_text = "port omits the deprecated value %s" % value
+            elif not pinfo or not pinfo[0]:
+                port_text = "port declares %s but does NOT mark it deprecated" % value
+            else:
+                port_text = "port declares %s deprecated" % value
+            p_reason = (pinfo[1] if pinfo else None) or "(port gives none)"
+            port_reason = p_reason + (
+                "" if (pinfo or (None, None))[1] == reason else " [differs from reference]")
+        add("%s/enum" % plane, "%s/deprecated:%s" % (tname, value),
+            "reference deprecates %s%s" % (value, ": " + reason if reason else ""),
+            port_text, line, "enum-value-deprecated")
+        add("%s/enum" % plane, "%s/deprecation-reason:%s" % (tname, value),
+            reason or "(reference gives no deprecationReason)",
+            port_reason, line, "enum-value-deprecation-reason")
+        emitted += 2
+    return emitted
+
+
 def family_of(row):
     kind = row["kind"]
     surface = row["surface"]
@@ -1027,6 +1089,19 @@ def render_ledger(artifact, ledger):
                 (enums.get(plane) or {}).get("compared", 0),
                 (enums.get(plane) or {}).get("rowsEmitted", 0))
             for plane in ("metadata", "core") if enums.get(plane)),
+        "Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`"
+        "deprecationReason`, and every deprecated value is its own row pair (`enum-value-deprecated`, "
+        "`enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an "
+        "`enum-value-missing` on a value the reference hides from the default (non-deprecated) view no "
+        "longer reads as a live-value gap on its own. %s. The port side does NOT supply deprecation on "
+        "the `/metadata` plane: its `ENUM_VALUES` registry is `&[(&str, &[&str])]` (names only, "
+        "rust/crates/server/src/metadata/api/selection.rs:7796), so those reason rows are reference-only "
+        "evidence there and the port half is deferred to the schema work; on the core plane both sides "
+        "are introspected and the reasons compare two-sided." % ", ".join(
+            "`%s` plane: %d deprecated reference value(s), %d row(s)" % (
+                plane, (enums.get(plane) or {}).get("deprecatedReferenceValues", 0),
+                (enums.get(plane) or {}).get("deprecationRows", 0))
+            for plane in ("metadata", "core") if enums.get(plane)),
         "",
         "REST surface: %d routes parsed from the pinned upstream controllers (%d of them take a "
         "path parameter), %d routes the port registers (%d templated), %d literal paths probed with "
@@ -1200,11 +1275,179 @@ def determinism_check():
     return 0
 
 
+def route_selftest():
+    """Server-free check of the REST-leg route collector.
+
+    normalize_route must collapse every param spelling (curly, colon, bare star) to the {}
+    placeholder; collect_port_routes must KEEP the wildcard catch-all, attribute it to the nest it
+    is served under, and STOP at the first #[cfg(test)] so framing-test routers are not counted as
+    declared surface. On the pre-change collector (wildcards skipped, bare * unmapped, cfg(test)
+    included) the catch-all, bare-star and leak assertions below fail, so this test can move."""
+    failures = []
+
+    def check(name, got, want):
+        if got != want:
+            failures.append("%s: got %r want %r" % (name, got, want))
+
+    check("curly-star", normalize_route("/rest/{*path}"), "/rest/{}")
+    check("curly", normalize_route("/file/{id}/{name}"), "/file/{}/{}")
+    check("colon", normalize_route("/auth/saml/login/:idp"), "/auth/saml/login/{}")
+    check("bare-star", normalize_route("/rest/metadata/*"), "/rest/metadata/{}")
+    check("literal-unchanged", normalize_route("/healthz"), "/healthz")
+
+    port_routes = collect_port_routes()
+    check("no-raw-star-keys", sorted(k for k in port_routes if "*" in k), [])
+    catch = list(CATCH_ALL_ROUTES)
+    if not catch:
+        failures.append("catch-all not harvested: CATCH_ALL_ROUTES is empty "
+                        "(the collector is dropping wildcard routes again)")
+    if not any("*" in entry.get("declared", "") for entry in catch):
+        failures.append("harvested catch-all carries no wildcard declaration: %r"
+                        % sorted(e.get("declared") for e in catch))
+    for entry in catch:
+        if "*" in entry["path"]:
+            failures.append("catch-all key not normalized to a placeholder: %r" % entry)
+        if ":" not in (entry.get("line") or ""):
+            failures.append("catch-all missing a file:line anchor: %r" % entry)
+
+    mounts = catch_all_mounts(catch)
+    if catch and not mounts:
+        failures.append("catch-all harvested but no nest mount resolved")
+    if "/rest" not in mounts:
+        failures.append("expected the rest catch-all to resolve under /rest, got %r"
+                        % sorted(mounts))
+    if under_catch_all("/rest/metadata/objects", mounts) != "/rest":
+        failures.append("a /rest alias path was not matched to the /rest catch-all mount")
+    if under_catch_all("/auth/sign-up", mounts) is not None:
+        failures.append("a non-catch-all path was wrongly matched under a catch-all mount")
+
+    # cfg(test) regions must not leak into the declared port surface. The five framing
+    # test files are entirely inside #[cfg(test)]; their .route() strings are not surface the
+    # server mounts, so they must be absent from portDeclared and counted as excluded.
+    if not TEST_REGION_EXCLUDED:
+        failures.append("no test-region routes excluded (the cfg(test) cut is not active)")
+    leaked = sorted(k for k in ("/nope", "/people", "/rest/", "/shell", "/metadata/nope",
+                                "/graphql/nope", "/rest/people", "/rest/companies")
+                    if k in port_routes)
+    if leaked:
+        failures.append("cfg(test)-only paths leaked into portDeclared: %r" % leaked)
+    framing = ("json_framing.rs", "server_signature.rs", "cors.rs", "json_charset.rs", "json_etag.rs")
+    framing_lines = sorted({v["line"] for v in port_routes.values()
+                            if any(v["line"].startswith("rust/crates/server/src/routes/%s:" % f)
+                                   for f in framing)})
+    if framing_lines:
+        failures.append("a framing-test file still contributes a declared route: %r" % framing_lines)
+
+    for line in failures:
+        log("FAIL %s" % line)
+    if failures:
+        log("route-selftest: %d check(s) failed" % len(failures))
+        return 1
+    log("route-selftest: normalize_route collapses curly/colon/bare-star to {}; "
+        "%d catch-all route(s) under mount(s) %s; %d test-region .route() sites excluded "
+        "across %d file(s); portDeclared keys %d"
+        % (len(catch), ", ".join(sorted(mounts)) or "none",
+           sum(e["sites"] for e in TEST_REGION_EXCLUDED), len(TEST_REGION_EXCLUDED),
+           len(port_routes)))
+    return 0
+
+
+def enum_selftest():
+    """Server-free check of the enum deprecation leg (defect 4).
+
+    The name/order rows are produced by the unchanged loop in `main`, so this test only
+    exercises the additive helper: it must emit one `enum-value-deprecated` plus one
+    `enum-value-deprecation-reason` row per reference-deprecated value, nothing for live
+    values, and it must never emit a name/order kind.
+    """
+    failures = []
+
+    def run(plane, ref_values, ref_depr, port_set, port_depr):
+        rows = []
+
+        def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
+            rows.append({"surface": surface, "case": case, "reference": ref, "port": port,
+                         "kind": kind})
+        enum_deprecation_rows(add, plane, "E", ref_values, ref_depr, port_set, port_depr, "f.rs:1")
+        return rows
+
+    # the query must actually ask for the two deprecation fields
+    if "enumValues(includeDeprecated: true){ name isDeprecated deprecationReason }" not in BULK_TYPES:
+        failures.append("BULK_TYPES does not request enumValue isDeprecated/deprecationReason")
+    # the deprecation kinds must be excluded from the name/order count
+    if set(ENUM_DEPRECATION_KINDS) & set(ENUM_NAME_ORDER_KINDS):
+        failures.append("a deprecation kind is double-listed as a name/order kind")
+
+    canvas_reason = "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."
+    # metadata plane: reference deprecates CANVAS, port omits it, port has no deprecation map
+    meta = run("metadata", ["GRID", "VERTICAL_LIST", "CANVAS"],
+               {"GRID": (False, None), "VERTICAL_LIST": (False, None),
+                "CANVAS": (True, canvas_reason)},
+               {"GRID", "VERTICAL_LIST"}, None)
+    kinds = [r["kind"] for r in meta]
+    if kinds != ["enum-value-deprecated", "enum-value-deprecation-reason"]:
+        failures.append("metadata deprecated value emitted %r, wanted the two deprecation kinds" % kinds)
+    if any(r["kind"] in ENUM_NAME_ORDER_KINDS for r in meta):
+        failures.append("the deprecation helper emitted a name/order kind")
+    dep = next((r for r in meta if r["kind"] == "enum-value-deprecated"), {})
+    rea = next((r for r in meta if r["kind"] == "enum-value-deprecation-reason"), {})
+    if canvas_reason not in str(dep.get("reference")):
+        failures.append("enum-value-deprecated did not carry the reason text: %r" % dep)
+    if "omits CANVAS" not in str(dep.get("port")):
+        failures.append("metadata deprecated row did not note the port omits the value: %r" % dep)
+    if canvas_reason not in str(rea.get("reference")):
+        failures.append("enum-value-deprecation-reason lost the reference reason: %r" % rea)
+    if "names-only" not in str(dep.get("port")) or "supplies no deprecationReason" not in str(rea.get("port")):
+        failures.append("metadata reason row must state the port supplies no deprecation: %r %r" % (dep, rea))
+
+    # vacuity guard: a value the reference does NOT deprecate emits nothing
+    live = run("metadata", ["GRID", "VERTICAL_LIST"],
+               {"GRID": (False, None), "VERTICAL_LIST": (False, None)},
+               {"GRID", "VERTICAL_LIST"}, None)
+    if live:
+        failures.append("non-deprecated values emitted rows: %r" % live)
+
+    # core plane, two-sided: reference deprecates X (R1); port marks X deprecated with R2 (differs)
+    core = run("core", ["A", "B", "X"],
+               {"A": (False, None), "B": (True, "R1"), "X": (True, "R1")},
+               {"A", "B", "X"}, {"B": (True, "R2"), "X": (False, None)})
+    core_dep = [r for r in core if r["kind"] == "enum-value-deprecated"]
+    core_rea = {(r["case"].split(":")[-1]): r for r in core if r["kind"] == "enum-value-deprecation-reason"}
+    if len(core_dep) != 2:
+        failures.append("core two-sided: expected 2 deprecated rows, got %d" % len(core_dep))
+    b_reason = core_rea.get("B", {})
+    if "[differs from reference]" not in str(b_reason.get("port")):
+        failures.append("core two-sided reason did not flag the differing port reason: %r" % b_reason)
+    x_dep = next((r for r in core_dep if "X" in str(r.get("case"))), {})
+    if "does NOT mark it deprecated" not in str(x_dep.get("port")):
+        failures.append("core two-sided missed port declaring the value live: %r" % x_dep)
+    # core plane, port omits the deprecated value entirely
+    omit = run("core", ["A", "Q"], {"A": (False, None), "Q": (True, "gone")},
+               {"A"}, {"A": (False, None)})
+    om_dep = next((r for r in omit if r["kind"] == "enum-value-deprecated"), {})
+    if "omits the deprecated value Q" not in str(om_dep.get("port")):
+        failures.append("core omit-of-deprecated value not classified: %r" % om_dep)
+
+    for line in failures:
+        log("FAIL %s" % line)
+    if failures:
+        log("enum-selftest: %d check(s) failed" % len(failures))
+        return 1
+    log("enum-selftest: metadata emits enum-value-deprecated + enum-value-deprecation-reason "
+        "(names-only port, reference-only reason); core is two-sided (differs/not-deprecated/"
+        "omits); live values emit nothing; deprecation kinds kept out of rowsEmitted")
+    return 0
+
+
 def main():
     if "--ledger-only" in sys.argv:
         return ledger_only()
     if "--determinism-check" in sys.argv:
         return determinism_check()
+    if "--route-selftest" in sys.argv:
+        return route_selftest()
+    if "--enum-selftest" in sys.argv:
+        return enum_selftest()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -1469,10 +1712,12 @@ def main():
     log("  rows so far %d; diffing enum value declarations ..." % len(rows))
     # ---- 2c. enum value sets and their declaration order --------------------
     enum_summary = {}
-    for plane, ref_types, port_values_of in (
-        ("metadata", ref_meta["types"], lambda n: port_meta["enumValues"].get(n)),
+    for plane, ref_types, port_values_of, port_depr_of in (
+        ("metadata", ref_meta["types"], lambda n: port_meta["enumValues"].get(n),
+         lambda n: None),  # the port's source `ENUM_VALUES` registry carries names only
         ("core", ref_core["types"],
-         lambda n: (port_core["types"].get(n) or {}).get("enumValues")),
+         lambda n: (port_core["types"].get(n) or {}).get("enumValues"),
+         lambda n: (port_core["types"].get(n) or {}).get("enumValueDeprecation")),
     ):
         compared = matched = 0
         for tname, tmeta in sorted(ref_types.items()):
@@ -1516,6 +1761,13 @@ def main():
                                  "enum-value-order", plane), "enum-value-order",
                         note="both sides declare the same %d value(s); order differs from index %d"
                              % (len(ref_values), first_order_diff(ref_values, port_values)))
+            # Additive: every reference-deprecated value is its own row pair, so the name/order
+            # rows above stay byte-identical and the batch G `rowsEmitted` figure is preserved.
+            enum_deprecation_rows(
+                add, plane, tname, ref_values, tmeta.get("enumValueDeprecation"), port_set,
+                port_depr_of(tname),
+                line_for((port_meta.get("enumLines") or {}).get(tname), tname,
+                         "enum-value-deprecated", plane))
         enum_summary[plane] = {
             "referenceDeclared": sum(
                 1 for t in ref_types.values() if t.get("kind") == "ENUM"),
@@ -1523,11 +1775,21 @@ def main():
             "valueOrderMatches": matched,
             "valueOrderDiffers": compared - matched,
             "rowsEmitted": sum(1 for r in rows
-                               if r["kind"].startswith("enum-")
+                               if r["kind"] in ENUM_NAME_ORDER_KINDS
                                and r["surface"].startswith(plane + "/")),
+            "deprecationRows": sum(1 for r in rows
+                                   if r["kind"] in ENUM_DEPRECATION_KINDS
+                                   and r["surface"].startswith(plane + "/")),
+            "deprecatedReferenceValues": sum(
+                1 for t in ref_types.values() if t.get("kind") == "ENUM"
+                for v in (t.get("enumValues") or [])
+                if (t.get("enumValueDeprecation") or {}).get(v, (False, None))[0]),
+            "portSuppliesDeprecation": plane != "metadata",
         }
-        log("  %s enums: %d/%d same order, %d rows" % (
-            plane, matched, compared, enum_summary[plane]["rowsEmitted"]))
+        log("  %s enums: %d/%d same order, %d rows (+%d deprecation rows on %d deprecated value(s))" % (
+            plane, matched, compared, enum_summary[plane]["rowsEmitted"],
+            enum_summary[plane]["deprecationRows"],
+            enum_summary[plane]["deprecatedReferenceValues"]))
 
     log("  rows so far %d; diffing core operation surface ..." % len(rows))
     # ---- 3. operation surface: core plane -----------------------------------
@@ -1631,7 +1893,8 @@ def main():
     log("error battery cases executed: %d" % battery_executed)
 
     # ---- 6. REST surface ---------------------------------------------------
-    rest_leg = run_rest_surface(add, ref_meta_url, ref_creds)
+    rest_leg = run_rest_surface(add, ref_meta_url, ref_creds,
+                                ref_token["token"], port_token["token"])
 
     port_meta_roots = {
         kind: {
@@ -2207,13 +2470,24 @@ def summarize(env):
     return "http %s code %s" % (env.get("http"), env.get("code"))
 
 
-def run_rest_surface(add, ref_meta_url, ref_creds):
+def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=None):
     build_index()
     ref_origin, ref_host = loopback(ref_creds["origin"])
+    # Both planes were historically probed credential-less, so a ref=403 / port=403 pair was
+    # two independent auth gates agreeing rather than identity. Send the already-loaded tokens
+    # and label which credential each side used; DIFF_REST_UNAUTHENTICATED=1 reproduces the old
+    # behaviour for prior captures. Only the token file path is ever recorded, never its value.
+    unauth = os.environ.get("DIFF_REST_UNAUTHENTICATED") == "1"
+    ref_headers = None if (unauth or not ref_token) else {"Authorization": "Bearer " + ref_token}
+    port_headers = None if (unauth or not port_token) else {"Authorization": "Bearer " + port_token}
     port_routes = collect_port_routes()
+    catch_all = list(CATCH_ALL_ROUTES)
+    catch_mounts = catch_all_mounts(catch_all)
+    catch_files = ", ".join(sorted({c["file"] for c in catch_all}))
     ref_routes = collect_reference_routes()
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
     served_outside_controllers = []
+    catch_all_covered = []
     probed = 0
     paired_templated = []
     for path in sorted(set(port_routes) | set(ref_routes)):
@@ -2233,39 +2507,109 @@ def run_rest_surface(add, ref_meta_url, ref_creds):
                     "port registers %s (%s)" % (declared, ",".join(sorted(entry["methods"]))),
                     entry["line"], "route-extra")
             else:
+                mount = under_catch_all(path, catch_mounts)
+                gap_note = None
+                if mount:
+                    catch_all_covered.append({"path": declared, "mount": mount, "portHttp": None,
+                                              "probed": False})
+                    gap_note = ("measurement gap: the port nests a catch-all router under %s "
+                                "(declared in %s) that the declaration scanner cannot attribute "
+                                "to this templated alias; the port may answer it through that "
+                                "catch-all, so route-missing is unproven and the alias contract "
+                                "needs a two-sided REST capture" % (mount, catch_files))
                 add("rest", "missing-route:%s" % declared,
                     "declared by %s (templated, never probed)" % entry.get("file", "upstream"),
                     "no .route() registers this path (declaration comparison only)",
                     ANCHORS["routes"], "route-missing",
-                    known=rest_group_note(path))
+                    known=rest_group_note(path), note=gap_note)
             continue
         if in_port:
-            status, body = get(ref_origin + path, ref_host)
+            status, body = get(ref_origin + path, ref_host, ref_headers)
             probed += 1
             entry = port_routes[path]
             if status != 404 and not is_spa_shell(body):
                 served_outside_controllers.append({"path": path, "http": status})
                 continue
             add("rest", "extra-route:%s" % path,
-                "http %s for GET on the reference, no upstream controller declares it"
-                % status,
+                "http %s%s for GET on the reference, no upstream controller declares it"
+                % (status, " [authenticated]" if ref_headers else " [unauthenticated]"),
                 "port registers %s (%s)" % (path, ",".join(sorted(entry["methods"]))),
                 entry["line"], "route-extra",
                 known="the port's /auth/impersonate* routes have no reference counterpart"
                 if path in known_extra else None)
         else:
             entry = ref_routes[path]
-            status, _ = get(ref_origin + path, ref_host)
-            port_status, port_body = get(PORT_ORIGIN + path, None)
+            status, _ = get(ref_origin + path, ref_host, ref_headers)
+            port_status, port_body = get(PORT_ORIGIN + path, None, port_headers)
             probed += 1
+            port_reaches = port_status not in (0, 404) and not is_spa_shell(port_body)
+            mount = under_catch_all(path, catch_mounts)
+            gap_note = None
+            if mount and port_reaches:
+                catch_all_covered.append({"path": path, "mount": mount, "portHttp": port_status,
+                                          "probed": True})
+                gap_note = ("measurement gap: the port nests a catch-all router under %s "
+                            "(declared in %s) and a GET on the port answers http %s here "
+                            "(not 404, not the SPA shell), so the port reaches a handler; "
+                            "route-missing from the declaration scan is unproven and the alias "
+                            "contract needs a two-sided REST capture"
+                            % (mount, catch_files, port_status))
             add("rest", "missing-route:%s" % path,
-                "http %s on the reference (%s)" % (status, entry.get("file", "upstream controller")),
+                "http %s%s on the reference (%s)"
+                % (status, " [authenticated]" if ref_headers else " [unauthenticated]",
+                   entry.get("file", "upstream controller")),
                 "no .route() registers this path (probed http %s%s on the port)"
                 % (port_status, " (the SPA shell)" if is_spa_shell(port_body) else ""),
                 ANCHORS["routes"], "route-missing",
-                known=rest_group_note(path))
-    return rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
-                        paired_templated)
+                known=rest_group_note(path), note=gap_note)
+    summary = rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
+                           paired_templated)
+    summary["referenceAuth"] = "none" if not ref_headers else "token"
+    summary["portAuth"] = "none" if not port_headers else "token"
+    summary["unauthenticatedSwitch"] = unauth
+    summary["referenceTokenFile"] = REF_TOKEN_FILE if ref_headers else None
+    summary["portTokenFile"] = PORT_TOKEN_FILE if port_headers else None
+    summary["portHasCatchAll"] = bool(catch_all)
+    summary["catchAllHarvested"] = catch_all
+    summary["catchAllMounts"] = sorted(catch_mounts)
+    summary["catchAllCoveredMissing"] = sorted(catch_all_covered, key=lambda e: e["path"])
+    summary["testRegionRoutesExcluded"] = sum(e["sites"] for e in TEST_REGION_EXCLUDED)
+    summary["testRegionParsedExcluded"] = sum(e["parsed"] for e in TEST_REGION_EXCLUDED)
+    summary["testRegionFiles"] = sorted(TEST_REGION_EXCLUDED, key=lambda e: e["file"])
+    return summary
+
+
+_NEST_TARGET_RE = re.compile(r'\.nest\(\s*"([^"]+)"\s*,\s*([^;]*?::router\s*\(\s*\))')
+
+
+def catch_all_mounts(catch_all):
+    """Nest prefixes whose target router lives in a file that harvested a catch-all route.
+
+    collect_port_routes does not fold .nest() prefixes, so a sub-router's `/{*path}`
+    catch-all is harvested bare; this maps it back to the mount it is served under."""
+    mounts = set()
+    if not catch_all:
+        return mounts
+    stems = {os.path.splitext(os.path.basename(entry["file"]))[0] for entry in catch_all}
+    for source_path in glob.glob(os.path.join(SERVER_SRC, "**/*.rs"), recursive=True):
+        try:
+            source = load_source(source_path)
+        except OSError:
+            continue
+        if ".nest(" not in source:
+            continue
+        for prefix, target in _NEST_TARGET_RE.findall(source):
+            for stem in stems:
+                if re.search(r"\b%s\s*::\s*router\s*\(" % re.escape(stem), target):
+                    mounts.add(prefix.rstrip("/") or "/")
+    return mounts
+
+
+def under_catch_all(path, mounts):
+    for mount in sorted(mounts, key=len, reverse=True):
+        if path == mount or path.startswith(mount.rstrip("/") + "/"):
+            return mount
+    return None
 
 
 SPA_SHELL_MARKERS = ("<!doctype html", "<html")
@@ -2303,7 +2647,7 @@ def is_spa_shell(body):
     return head.startswith(SPA_SHELL_MARKERS)
 
 
-_PARAM_SEGMENT_RE = re.compile(r"(?<=/)(?::\w+|\{[^/}]*\})")
+_PARAM_SEGMENT_RE = re.compile(r"(?<=/)(?::\w+|\{[^/}]*\}|\*)")
 
 
 def normalize_route(path):
@@ -2326,10 +2670,18 @@ def route_methods(region, combinator):
 
 
 ROUTE_SCAN_MISSES = []
+CATCH_ALL_ROUTES = []
+TEST_REGION_EXCLUDED = []
+
+_CFG_TEST_MOD_RE = re.compile(
+    r"#\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*(?:#\[[^\]]*\]\s*|//[^\n]*\n|\s)*\bmod\b")
 
 
 def collect_port_routes():
     out = {}
+    del CATCH_ALL_ROUTES[:]
+    del TEST_REGION_EXCLUDED[:]
+    del ROUTE_SCAN_MISSES[:]
     for source_path in sorted(glob.glob(os.path.join(SERVER_SRC, "**/*.rs"), recursive=True)):
         try:
             source = load_source(source_path)
@@ -2338,23 +2690,44 @@ def collect_port_routes():
         if ".route(" not in source:
             continue
         short = rel(source_path)
-        sites = len(re.findall(r"\.route\(", source))
+        # The framing tests (json_framing/json_charset/json_etag/cors/server_signature) and the
+        # provider_webhooks tests build private axum routers inside a #[cfg(test)] mod block; those
+        # .route() strings are not application surface. Cut at the first cfg(test) MODULE. The
+        # boundary must be a `mod`, not any #[cfg(test)]: rest.rs has a test-gated `use` at line 22
+        # and the real #[cfg(test)] mod only at line 1844, so cutting on the first marker would
+        # drop the production /rest/{*path} catch-all at line 77.
+        test_at = _CFG_TEST_MOD_RE.search(source)
+        prod = source[:test_at.start()] if test_at else source
+        if test_at:
+            tail = source[test_at.start():]
+            test_sites = len(re.findall(r"\.route\(", tail))
+            test_parsed = len(_PORT_ROUTE_RE.findall(tail))
+            if test_sites or test_parsed:
+                TEST_REGION_EXCLUDED.append(
+                    {"file": short, "sites": test_sites, "parsed": test_parsed,
+                     "markerLine": source[:test_at.start()].count("\n") + 1})
+        sites = len(re.findall(r"\.route\(", prod))
         calls = [(match.group(1), match.group(2), match.start())
-                 for match in _PORT_ROUTE_RE.finditer(source)]
+                 for match in _PORT_ROUTE_RE.finditer(prod)]
         if sites > len(calls):
             ROUTE_SCAN_MISSES.append({"file": short, "sites": sites, "parsed": len(calls)})
         for index, (path, combinator, start) in enumerate(calls):
-            if "*" in path:
-                continue
             end = calls[index + 1][2] if index + 1 < len(calls) else start + 600
-            methods = route_methods(source[start:end], combinator)
+            methods = route_methods(prod[start:end], combinator)
             if not methods:
                 continue
-            entry = out.setdefault(normalize_route(path),
+            is_catch_all = "*" in path
+            key = normalize_route(path)
+            entry = out.setdefault(key,
                                    {"line": "%s:%s" % (short,
-                                                       source[:start].count("\n") + 1),
+                                                       prod[:start].count("\n") + 1),
                                     "methods": set(), "declared": path})
             entry["methods"].update(methods)
+            if is_catch_all:
+                CATCH_ALL_ROUTES.append(
+                    {"path": key, "declared": path, "file": short,
+                     "line": "%s:%s" % (short, prod[:start].count("\n") + 1),
+                     "methods": sorted(entry["methods"])})
     return out
 
 

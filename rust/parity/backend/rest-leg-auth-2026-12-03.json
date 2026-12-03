@@ -1,0 +1,255 @@
+{
+  "bases": {
+    "differVariants": {
+      "after": "working tree (this branch tip after the cfg(test) fix) \u2014 all three fixed",
+      "after_unauth": "working tree with DIFF_REST_UNAUTHENTICATED=1 \u2014 wildcard + cfg(test) fix, token suppressed (isolates the token delta)",
+      "mid": "git show e538f6e5:rust/tools/api-surface-diff.py \u2014 token pass-through + wildcard fix, cfg(test) NOT yet fixed",
+      "pristine": "git show 64359551:rust/tools/api-surface-diff.py \u2014 all three defects"
+    },
+    "portBinary": "the running :3000 nudge-server (same process for every run)",
+    "reference": "http://127.0.0.1:3001 read-only (never written)",
+    "tree": "64359551 (.rs source unchanged \u2014 no cargo, no .rs edits); differ variants below"
+  },
+  "census": {
+    "after": {
+      "catchAllHarvested": 1,
+      "catchAllMounts": [
+        "/rest"
+      ],
+      "portAuth": "token",
+      "portDeclaredKeys": 94,
+      "portTokenFile": "/tmp/nudge-token-mine.json",
+      "probed": 56,
+      "referenceAuth": "token",
+      "referenceDeclared": 93,
+      "referenceServesOutsideControllers": [],
+      "referenceTokenFile": "/tmp/ref-token-creds.json",
+      "routeExtra": 39,
+      "routeMissing": 39,
+      "routeMissingAsMeasurementGap": 38,
+      "testRegionParsedExcluded": 59,
+      "testRegionRoutesExcluded": 60,
+      "unauthenticatedSwitch": false,
+      "unparsedRouteCalls": [
+        {
+          "file": "rust/crates/server/src/rest_metadata/mod.rs",
+          "parsed": 0,
+          "sites": 6
+        }
+      ]
+    },
+    "after_unauth": {
+      "catchAllHarvested": 1,
+      "catchAllMounts": [
+        "/rest"
+      ],
+      "portAuth": "none",
+      "portDeclaredKeys": 94,
+      "portTokenFile": null,
+      "probed": 56,
+      "referenceAuth": "none",
+      "referenceDeclared": 93,
+      "referenceServesOutsideControllers": [],
+      "referenceTokenFile": null,
+      "routeExtra": 39,
+      "routeMissing": 39,
+      "routeMissingAsMeasurementGap": 38,
+      "testRegionParsedExcluded": 59,
+      "testRegionRoutesExcluded": 60,
+      "unauthenticatedSwitch": true,
+      "unparsedRouteCalls": [
+        {
+          "file": "rust/crates/server/src/rest_metadata/mod.rs",
+          "parsed": 0,
+          "sites": 6
+        }
+      ]
+    },
+    "mid": {
+      "catchAllHarvested": 1,
+      "catchAllMounts": [
+        "/rest"
+      ],
+      "portAuth": "token",
+      "portDeclaredKeys": 105,
+      "portTokenFile": "/tmp/nudge-token-mine.json",
+      "probed": 67,
+      "referenceAuth": "token",
+      "referenceDeclared": 93,
+      "referenceServesOutsideControllers": [
+        "/graphql",
+        "/graphql/nope",
+        "/metadata",
+        "/rest/companies",
+        "/rest/people"
+      ],
+      "referenceTokenFile": "/tmp/ref-token-creds.json",
+      "routeExtra": 45,
+      "routeMissing": 39,
+      "routeMissingAsMeasurementGap": 38,
+      "testRegionParsedExcluded": null,
+      "testRegionRoutesExcluded": null,
+      "unauthenticatedSwitch": false,
+      "unparsedRouteCalls": [
+        {
+          "file": "rust/crates/server/src/rest_metadata/mod.rs",
+          "parsed": 0,
+          "sites": 6
+        },
+        {
+          "file": "rust/crates/server/src/rest_metadata/mod.rs",
+          "parsed": 0,
+          "sites": 6
+        },
+        {
+          "file": "rust/crates/server/src/routes/provider_webhooks.rs",
+          "parsed": 17,
+          "sites": 18
+        },
+        {
+          "file": "rust/crates/server/src/routes/provider_webhooks.rs",
+          "parsed": 17,
+          "sites": 18
+        }
+      ]
+    },
+    "pristine": {
+      "catchAllHarvested": 0,
+      "catchAllMounts": null,
+      "portAuth": null,
+      "portDeclaredKeys": 104,
+      "portTokenFile": null,
+      "probed": 67,
+      "referenceAuth": null,
+      "referenceDeclared": 93,
+      "referenceServesOutsideControllers": [
+        "/graphql",
+        "/graphql/nope",
+        "/metadata",
+        "/rest/companies",
+        "/rest/people"
+      ],
+      "referenceTokenFile": null,
+      "routeExtra": 44,
+      "routeMissing": 39,
+      "routeMissingAsMeasurementGap": 0,
+      "testRegionParsedExcluded": null,
+      "testRegionRoutesExcluded": null,
+      "unauthenticatedSwitch": null,
+      "unparsedRouteCalls": [
+        {
+          "file": "rust/crates/server/src/rest_metadata/mod.rs",
+          "parsed": 0,
+          "sites": 6
+        },
+        {
+          "file": "rust/crates/server/src/rest_metadata/mod.rs",
+          "parsed": 0,
+          "sites": 6
+        },
+        {
+          "file": "rust/crates/server/src/routes/provider_webhooks.rs",
+          "parsed": 17,
+          "sites": 18
+        },
+        {
+          "file": "rust/crates/server/src/routes/provider_webhooks.rs",
+          "parsed": 17,
+          "sites": 18
+        }
+      ]
+    }
+  },
+  "instrument": "rust/tools/api-surface-diff.py :: run_rest_surface / collect_port_routes",
+  "instrumentFixAttribution": {
+    "defect1_tokenPassThrough": {
+      "censusRowsMoved": 0,
+      "change": "thread the already-loaded ref_token/port_token into run_rest_surface; get() sends Bearer; record referenceAuth/portAuth labels + token FILE paths only; DIFF_REST_UNAUTHENTICATED=1 restores the credential-less leg",
+      "evidence": {
+        "note": "port 403->401 proves the Bearer reached the port auth layer (rejected as stale), not that the route is absent; reference 403->200 proves the reference route is real",
+        "port403To401Examples": [
+          "missing-route:/rest/ai/generate-text",
+          "missing-route:/rest/apiKeys",
+          "missing-route:/rest/metadata/apiKeys",
+          "missing-route:/rest/metadata/fields",
+          "missing-route:/rest/metadata/objects",
+          "missing-route:/rest/metadata/pageLayoutTabs"
+        ],
+        "portProbeStatusFlips": 17,
+        "reference403To200Examples": [
+          "missing-route:/rest/apiKeys",
+          "missing-route:/rest/metadata/apiKeys",
+          "missing-route:/rest/metadata/fields",
+          "missing-route:/rest/metadata/objects",
+          "missing-route:/rest/metadata/pageLayouts",
+          "missing-route:/rest/metadata/viewFields"
+        ],
+        "referenceProbeRelabels": 56
+      },
+      "why": "the REST census is declaration-set based, so a status change does not add/remove a row; the token fix changes EVIDENCE not membership"
+    },
+    "defect2_wildcard": {
+      "catchAllDeclaredAt": "rust/crates/server/src/query/entry/rest.rs:77",
+      "catchAllMounts": [
+        "/rest"
+      ],
+      "change": "stop `if '*' in path: continue`; map * / {*x} / {x} / :x to the {} placeholder; harvest catch-alls into CATCH_ALL_ROUTES; reclassify a route-missing row covered by a mounted catch-all as a measurement gap",
+      "coveredMissingByPrefix": {
+        "/rest/ai-front-components": 2,
+        "/rest/apiKeys": 2,
+        "/rest/metadata": 26,
+        "/rest/sdk-client": 2,
+        "/rest/webhooks": 2,
+        "other /rest": 4
+      },
+      "portDeclaredDelta": "+1 (the /rest/{} catch-all key enters)",
+      "routeExtraAdded": [
+        "extra-route:/{*path}"
+      ],
+      "routeMissingReclassifiedAsGap": 38
+    },
+    "defect3_cfgTest": {
+      "change": "cut collect_port_routes at the first #[cfg(test)]-gated mod block (NOT the first #[cfg(test)] attribute \u2014 item-level cfg(test) use statements sit above the production router), compute the .route() sites count over the same production region so ROUTE_SCAN_MISSES stops reporting test-module sites",
+      "note": "removes the double-count too: pristine listed each miss file twice (no dedup); after lists each once",
+      "phantomRouteExtraRowsRemoved": [
+        "extra-route:/metadata/nope",
+        "extra-route:/nope",
+        "extra-route:/people",
+        "extra-route:/rest",
+        "extra-route:/rest/",
+        "extra-route:/shell"
+      ],
+      "portDeclaredDelta": "105 -> 94 (-11 phantom keys)",
+      "probedDelta": "67 -> 56 (-11 GETs)",
+      "routeExtraDelta": "45 -> 39 (-6 phantom rows)",
+      "scanMissReconciliation": {
+        "provider_webhooks": "was reported 17/18 in pristine \u2014 the miss was inside the #[cfg(test)] mod (test region 9 sites/8 parsed); after the fix provider_webhooks is absent from ROUTE_SCAN_MISSES",
+        "rest_metadata": "stays 0/6 \u2014 its first cfg(test) mod is beyond the .route() block so the 6 sites are production; this is a genuine multi-line parse miss, unchanged by the fix"
+      },
+      "testRegionFiles": [
+        "rust/crates/server/src/api_rate_limit/middleware.rs",
+        "rust/crates/server/src/routes/connection_provider.rs",
+        "rust/crates/server/src/routes/cors.rs",
+        "rust/crates/server/src/routes/json_charset.rs",
+        "rust/crates/server/src/routes/json_etag.rs",
+        "rust/crates/server/src/routes/json_framing.rs",
+        "rust/crates/server/src/routes/mod.rs",
+        "rust/crates/server/src/routes/oauth_server.rs",
+        "rust/crates/server/src/routes/provider_webhooks.rs",
+        "rust/crates/server/src/routes/server_signature.rs"
+      ]
+    }
+  },
+  "integratorCommand": "cd <worktree> && DIFFER_PATH=rust/tools/api-surface-diff.py PORT_ORIGIN=http://127.0.0.1:3000 REPO_ROOT=$(pwd) python3 rust/tools/api-surface-diff.py  # full run writes api-surface-*.json; the REST census is restSummary",
+  "measuredAt": "2026-12-02T23:55:00+00:00",
+  "reconcilesPriorCaptures": {
+    "claim": "the two prior captures of the same instrument disagreed on the REST leg (bfb4a5e2@:3062: pd 104 / probed 67 / route-extra 44; canvas@:3024: pd 95 / probed 58 / route-extra 39)",
+    "finding": "the entire route-extra delta (44 vs 39) is defect 3 \u2014 cfg(test) framing routers harvested as production surface. The authenticated + wildcard + cfg-test census is self-comparable: pd 94, probed 56, route-extra 39, route-missing 39 (38 measurement gaps + 1 real).",
+    "uiParityClaimCorrection": "the rest_clusters-only attribution is not the whole story: the 38 /rest/* rows moved because of the catch-all harvest (defect 2), and the route-extra movement was instrument noise (defect 3), not a contract change."
+  },
+  "residualRealRouteMissing": [
+    "missing-route:/application-registration-claim/github/callback"
+  ],
+  "secretsHandling": "only token file paths are recorded (referenceTokenFile/portTokenFile); no token value is written by the differ or stored here",
+  "title": "REST leg \u2014 authenticated + wildcard-aware + cfg(test)-clean re-baseline (2026-12-03)"
+}
