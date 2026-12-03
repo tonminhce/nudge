@@ -52,9 +52,10 @@ def side(label, token_path, base_url):
     auth = json.load(open(token_path))
     headers = {"content-type": "application/json", "authorization": "Bearer " + auth["token"]}
     origin = auth.get("origin") or ""
-    if origin:
-        headers["host"] = origin.split("://", 1)[1]
-        base_url = "http://127.0.0.1:%s" % origin.split("://", 1)[1].split(".localhost:")[1]
+    if ".localhost:" in origin:
+        host = origin.split("://", 1)[1]
+        headers["host"] = host
+        base_url = "http://127.0.0.1:%s" % host.split(".localhost:")[1]
 
     rows = []
     for name, query in METADATA_DOCS:

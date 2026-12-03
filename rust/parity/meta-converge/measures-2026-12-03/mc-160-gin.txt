@@ -1,0 +1,64 @@
+## reference container infra-db-1 / database twenty_ref
+# searchable objects in clean workspace 064c2b5d-f091-4e39-9d60-6da646dffc15
+26
+# searchable objects in parity workspace 146e25fe-b7ca-4e0d-8e59-2c51e63d27e2
+27
+# GIN indexes on searchVector, clean workspace
+d043190d-3335-5463-b98d-eecbf7b41c65|company
+32804a7c-2b8c-57cd-8a41-963d5f4b1503|dashboard
+f4cf203c-6ef6-561f-864c-5532e07f94ad|messageCampaign
+a163f11e-cf13-5a7e-8ac2-ff522d9a7a79|messageList
+0ad23e30-4fe2-5200-88e5-dd14a9e5438a|note
+05bbfee3-ec29-5d44-a1b0-105955b320af|opportunity
+efe6cbc6-1c6e-5a6e-91c9-17142d3bd947|person
+a8ba04f2-c94c-5cc6-a3c9-3f38e195136b|task
+eb28d827-78ec-59df-97f7-9f09fac056ac|workflowRun
+48bb08bc-41e9-521d-8a84-b41e6a421c46|workspaceMember
+# GIN indexes on searchVector, parity workspace
+d043190d-3335-5463-b98d-eecbf7b41c65|company
+32804a7c-2b8c-57cd-8a41-963d5f4b1503|dashboard
+f4cf203c-6ef6-561f-864c-5532e07f94ad|messageCampaign
+a163f11e-cf13-5a7e-8ac2-ff522d9a7a79|messageList
+0ad23e30-4fe2-5200-88e5-dd14a9e5438a|note
+05bbfee3-ec29-5d44-a1b0-105955b320af|opportunity
+efe6cbc6-1c6e-5a6e-91c9-17142d3bd947|person
+b16d9bb4-ad0c-51ec-99de-2ead0d41acf7|probe
+a8ba04f2-c94c-5cc6-a3c9-3f38e195136b|task
+eb28d827-78ec-59df-97f7-9f09fac056ac|workflowRun
+48bb08bc-41e9-521d-8a84-b41e6a421c46|workspaceMember
+# per-workspace GIN counts (top 5)
+146e25fe-b7ca-4e0d-8e59-2c51e63d27e2|11
+0c90ce6c-06a8-490f-b19f-b600648cca0d|10
+0ca0cd1c-abf1-448d-a9a6-3cc82576df12|10
+0d3c65b7-c444-404b-9eab-011dcbfe4abf|10
+064c2b5d-f091-4e39-9d60-6da646dffc15|10
+
+## port seed definitions (static count, this checkout)
+gin_index_defs=10
+search_field_defs=35
+distinct_objects_with_search_rows=26
+gin_tsvector_uids:
+eb28d827-78ec-59df-97f7-9f09fac056ac
+05bbfee3-ec29-5d44-a1b0-105955b320af
+efe6cbc6-1c6e-5a6e-91c9-17142d3bd947
+a8ba04f2-c94c-5cc6-a3c9-3f38e195136b
+a163f11e-cf13-5a7e-8ac2-ff522d9a7a79
+48bb08bc-41e9-521d-8a84-b41e6a421c46
+f4cf203c-6ef6-561f-864c-5532e07f94ad
+0ad23e30-4fe2-5200-88e5-dd14a9e5438a
+32804a7c-2b8c-57cd-8a41-963d5f4b1503
+d043190d-3335-5463-b98d-eecbf7b41c65
+
+## port /metadata custom-object create path
+257:        MetadataName::Index => {
+305:        MetadataName::Index => {
+2344:            | MetadataName::Index
+seed_call=2380:    seed_search_field_metadata(actions);
+seed_fn=2618:fn seed_search_field_metadata(actions: &mut Vec<crate::metadata::actions::UniversalAction>) {
+seed_pushes=3
+outbox_builder=291:pub fn metadata_batches_from_actions(
+rebuild_hook=1940:    if update.rebuild_search_vector == Some(true)
+
+## set comparison: reference clean workspace vs port standard seed
+ref_count=10 port_count=10
+STANDARD_GIN_SETS_IDENTICAL=1

@@ -1,0 +1,4 @@
+FMT_WRITE_RC=0
+FMT_RC=0
+ rust/crates/server/src/metadata/api/service.rs | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
