@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Canonical batch gate: three legs, each verdict echoed as a numeric rc marker into the log.
+# Canonical batch gate: fmt, host clippy, three wasm32 front clippy legs, canonical harness;
+# each verdict echoed as a numeric rc marker into the log.
 # Usage: bash rust/tools/gate-batch.sh <batch-letter> [repo-path]
 # Nothing here commits or pushes. The `-legs-green` marker proves the three legs only; a
 # `/tmp/gate-<batch>-done` marker means the verdict was committed and pushed, and is written by the caller.
@@ -47,6 +48,28 @@ fi
 echo "CLIPPY_RC=$CRC" >> "$GLOG"
 STAMP "clippy leg rc=$CRC ($(/usr/bin/grep -c 'error\[' "$CLOG") error tags, $CHECKED nudge-server checking lines)"
 [ "$CRC" -eq 0 ] || FAIL "gate RED before harness: clippy"
+
+# The workspace leg strips #[cfg(target_arch = "wasm32")], so the front crates need their own wasm32 pass.
+for SPEC in "nudge-front-core|front-core|--lib" "nudge-front-ui|front-ui|--lib" "nudge-front-app|front-app|--bins"; do
+  PKG=${SPEC%%|*}
+  REST=${SPEC#*|}
+  DIR=${REST%%|*}
+  KIND=${REST#*|}
+  WLOG="/tmp/gate-${BATCH}-wasm-${PKG}.log"
+  /bin/rm -f "$WLOG"
+  [ -f "$REPO/rust/crates/$DIR/src/lib.rs" ] && /usr/bin/touch "$REPO/rust/crates/$DIR/src/lib.rs"
+  [ -f "$REPO/rust/crates/$DIR/src/main.rs" ] && /usr/bin/touch "$REPO/rust/crates/$DIR/src/main.rs"
+  (cd "$REPO/rust" && cargo clippy -j 2 -p "$PKG" --target wasm32-unknown-unknown "$KIND" -- -D warnings) > "$WLOG" 2>&1
+  WRC=$?
+  WCHECKED=$(/usr/bin/grep -c "Checking $PKG" "$WLOG")
+  if [ "$WRC" -eq 0 ] && [ "$WCHECKED" -eq 0 ]; then
+    WRC=99
+    echo "wasm leg produced no Checking line for $PKG: the leg replayed the warm cache and measured nothing" >> "$WLOG"
+  fi
+  echo "WASM_CLIPPY_RC[$PKG $KIND]=$WRC" >> "$GLOG"
+  STAMP "wasm clippy leg $PKG $KIND rc=$WRC ($(/usr/bin/grep -cE '^error' "$WLOG") error lines, $WCHECKED checking lines)"
+  [ "$WRC" -eq 0 ] || FAIL "gate RED before harness: wasm clippy $PKG $KIND"
+done
 
 FREE=$(/bin/df -k /System/Volumes/Data | /usr/bin/tail -1 | /usr/bin/awk '{print $4}')
 STAMP "harness precheck free_kib=$FREE"
