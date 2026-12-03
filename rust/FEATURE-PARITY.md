@@ -4973,6 +4973,14 @@ diverges. The `preRewrite*` columns are a transcription of the reverted state ma
 `format_distance :281`) and reproduce that revision's own number exactly: **15 of the 37 legacy
 offsets**, which is how the new instrument was validated against main's run before it was trusted.
 
+**What proves acceptance, and on which tree.** `rust/parity/relative-tz/label-band-census-main.json`
+carries `portSha b4f947fe` with `portWorktreeDirty false`, and `origin/main 21d21b5a` is an ancestor
+of that sha, so the reading below is a merged-tree reading, not a pre-batch-V one. Against
+the 37 legacy offsets of `reference-band-table.json` it reports `labelDivergent 0` with
+`labelByCause {}`; the same key over the whole denominator is `labelDivergent 0` of 259 rows, and the
+field side is `fieldDivergent 0` of 296 cells. An empty `labelByCause` is a statement about the label
+columns only, so the field-side residuals are recorded as their own row below rather than implied.
+
 **Denominator.** Three reference captures, all taken inside `twenty-ref` against its own date-fns
 4.4.0: `reference-band-table.json` (37 offsets, moving anchor), `reference-band-table-extended.json`
 (74 offsets, fixed base `2026-12-03T11:18:17.975Z`, four zones, and the reference's own
@@ -5037,6 +5045,16 @@ system — `reference-write-audit.json` is the SELECT-only evidence. Separately,
 `formatDateISOStringToRelativeDate.ts:23-45` uses `Temporal.Now.plainDateISO(timeZone)`; the band
 function it shares is now reference-exact, the bucket date is not. That is a new row for the
 coordinator to number.
+
+**Field-side row, open on its own.** The shipped field path gates its calendar pre-bucket on a 24 h
+span, so six spans that the reverted state bucketed as `1 day ago` now render an hour band: 5 h,
+12 h, 20 h, 22 h, 23 h and 23 h 59 m (`sub-day-date-diff-prebucket` in the earlier instrument
+reading, `baselineFieldDivergent 6`). Those six are proven node-side by
+`the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers` and by the four-zone
+`reference-band-table-extended.json` column `relativeFieldDateByZone`; they have no live twin because
+the reference holds no person row created inside the last 24 h, and creating one is out of bounds.
+The measured DOM pair covers a 4 d 19 h span (`grid-zone-comparison.json`, 4/4 zones agreeing), which
+is outside that band. So the gate change itself stays an open row until a sub-24 h pair exists.
 
 ## #282 — the core-plane connection-argument shape family (measured 2026-12-03, lane `feature/core-introspection`)
 
