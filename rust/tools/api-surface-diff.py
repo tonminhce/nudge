@@ -220,17 +220,26 @@ def type_chain(depth):
 # root-field arguments are fetched in a second, shallower pass instead of one deep query.
 BULK_TYPES = (
     "query T{ __schema { types { kind name "
-    "fields(includeDeprecated: true){ name isDeprecated %s } "
-    "inputFields(includeDeprecated: true){ name defaultValue %s } "
+    "fields(includeDeprecated: true){ name isDeprecated deprecationReason %s } "
+    "inputFields(includeDeprecated: true){ name defaultValue isDeprecated deprecationReason %s } "
     "enumValues(includeDeprecated: true){ name isDeprecated deprecationReason } "
     "possibleTypes{ name } } } }"
 ) % ((type_chain(3),) * 2)
 
 ROOT_ARGS = (
     'query($n:String!){ __type(name:$n){ name fields(includeDeprecated: true)'
-    '{ name args(includeDeprecated: true){ name isDeprecated defaultValue %s } } } }'
+    '{ name args(includeDeprecated: true){ name isDeprecated deprecationReason defaultValue %s } } } }'
     % type_chain(3)
 )
+
+# The three introspection selections the deprecation leg reads, kept here so a selftest can fail a query
+# rewrite that silently drops one half of the contract.
+DEPRECATION_SELECTIONS = (
+    "fields(includeDeprecated: true){ name isDeprecated deprecationReason",
+    "inputFields(includeDeprecated: true){ name defaultValue isDeprecated deprecationReason",
+    "args(includeDeprecated: true){ name isDeprecated deprecationReason",
+)
+ROOT_TYPE_NAMES = ("Query", "Mutation", "Subscription")
 
 
 def is_meta(name):
@@ -325,6 +334,7 @@ def fetch_live_surface(label, url, token, host):
             dropped["types"] += 1
             continue
         fields = OrderedDict()
+        field_deprecation = OrderedDict()
         for field in node.get("fields") or []:
             if is_meta(field["name"]):
                 dropped["fields"] += 1
@@ -334,7 +344,10 @@ def fetch_live_surface(label, url, token, host):
                 "namedType": unwrap(field.get("type")).get("name"),
                 "args": OrderedDict(),
             }
+            field_deprecation[field["name"]] = (bool(field.get("isDeprecated")),
+                                                field.get("deprecationReason"))
         inputs = OrderedDict()
+        input_deprecation = OrderedDict()
         for field in node.get("inputFields") or []:
             if is_meta(field["name"]):
                 dropped["inputFields"] += 1
@@ -344,6 +357,8 @@ def fetch_live_surface(label, url, token, host):
                 "namedType": unwrap(field.get("type")).get("name"),
                 "default": field.get("defaultValue"),
             }
+            input_deprecation[field["name"]] = (bool(field.get("isDeprecated")),
+                                                field.get("deprecationReason"))
         type_map[name] = {
             "kind": node.get("kind"),
             "fields": fields,
@@ -354,9 +369,12 @@ def fetch_live_surface(label, url, token, host):
             "enumValueDeprecation": OrderedDict(
                 (v["name"], (bool(v.get("isDeprecated")), v.get("deprecationReason")))
                 for v in node.get("enumValues") or []),
+            "fieldDeprecation": field_deprecation,
+            "inputFieldDeprecation": input_deprecation,
             "possibleTypes": [v["name"] for v in node.get("possibleTypes") or []],
         }
     roots = OrderedDict()
+    root_arg_deprecation = OrderedDict()
     for root_kind in ("Query", "Mutation", "Subscription"):
         if type_map.get(root_kind, {}).get("kind") != "OBJECT":
             continue
@@ -368,6 +386,7 @@ def fetch_live_surface(label, url, token, host):
                 % (label, root_kind, args_status, json.dumps(args_body.get("errors"))[:200])
             )
         entries = OrderedDict()
+        field_arg_deprecation = OrderedDict()
         for field in args_node.get("fields") or []:
             if is_meta(field["name"]):
                 dropped["rootFields"] += 1
@@ -380,8 +399,13 @@ def fetch_live_surface(label, url, token, host):
                 "returnNamedType": meta.get("namedType"),
                 "args": arg_specs,
             }
+            field_arg_deprecation[field["name"]] = OrderedDict(
+                (arg["name"], (bool(arg.get("isDeprecated")), arg.get("deprecationReason")))
+                for arg in field.get("args") or [] if not is_meta(arg["name"]))
         roots[root_kind] = entries
+        root_arg_deprecation[root_kind] = field_arg_deprecation
     return {"label": label, "url": url, "roots": roots, "types": type_map,
+            "rootArgDeprecation": root_arg_deprecation,
             "metaExcluded": dropped}
 
 
@@ -804,6 +828,7 @@ def parse_port_metadata():
         "enumLines": enum_lines,
         "enumValueDeprecation": enum_depr_view,
         "enumDeprecationLines": enum_depr_lines,
+        "inputTypes": input_types,
         "inputLines": input_lines,
         "lines": {
             "ROOT_FIELDS": (SELECTION_RS, text_line(SELECTION_RS, "const ROOT_FIELDS")),
@@ -921,6 +946,12 @@ def build_index():
             rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
             text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
                       "for field in self.fields(")),
+        # The one site that writes a `@deprecated` into the core SDL, so every deprecation row on that
+        # plane belongs here rather than to the type that declares the member.
+        "core_deprecation": "%s:%s" % (
+            rel(os.path.join(SERVER_SRC, "query/entry/schema.rs")),
+            text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
+                      '@deprecated(reason:')),
     })
 
 
@@ -1181,6 +1212,18 @@ def first_order_diff(ref_names, port_names):
 # separate, additive dimension counted under `deprecationRows`.
 ENUM_NAME_ORDER_KINDS = ("enum-absent", "enum-value-missing", "enum-value-extra", "enum-value-order")
 ENUM_DEPRECATION_KINDS = ("enum-value-deprecated", "enum-value-deprecation-reason")
+# The same additive treatment for the member classes whose `isDeprecated` the bulk and root-args
+# queries already fetch: one row per divergent (type, member) pair, never folded into a name-set row.
+DEPRECATION_KINDS = ("field-deprecated", "root-field-deprecated", "argument-deprecated",
+                     "input-field-deprecated")
+DEPRECATION_MARKER_KIND = "deprecation-unmeasurable"
+# cls -> (row kind, row surface) for the four member classes the leg scores.
+DEPRECATION_CLASSES = OrderedDict((
+    ("field", ("field-deprecated", "field")),
+    ("rootField", ("root-field-deprecated", "root-field")),
+    ("argument", ("argument-deprecated", "argument")),
+    ("inputField", ("input-field-deprecated", "input-field")),
+))
 
 
 def enum_deprecation_rows(add, plane, tname, ref_values, ref_depr, port_set, port_depr, line):
@@ -1235,6 +1278,181 @@ def enum_deprecation_rows(add, plane, tname, ref_values, ref_depr, port_set, por
             port_reason, line, "enum-value-deprecation-reason")
         emitted += 2
     return emitted
+
+
+def deprecation_state(info):
+    return (bool(info[0]), info[1]) if info else (False, None)
+
+
+def deprecation_text(side, info):
+    """How one side's answer for a single member reads in a row."""
+    deprecated, reason = deprecation_state(info)
+    if not deprecated:
+        return "%s declares it without deprecation" % side
+    return "%s deprecates it%s" % (side, ": " + reason if reason else " with no reason given")
+
+
+def deprecation_members(ref_depr, port_depr, ref_names, port_names):
+    """Yield (member, ref_info, port_info, paired) for the members either side flags as deprecated.
+
+    `paired` is False where one side's schema does not declare the member at all: that half is already a
+    `*-missing`/`*-extra` row in the name-set legs, so it stays reference evidence and emits no deprecation
+    row here - one gap must not read as two.
+    """
+    for name in sorted({k for k, v in (ref_depr or {}).items() if v and v[0]} |
+                       {k for k, v in (port_depr or {}).items() if v and v[0]}):
+        yield (name, (ref_depr or {}).get(name), (port_depr or {}).get(name),
+               name in ref_names and name in port_names)
+
+
+def deprecation_divergence(ref_info, port_info, port_has_column):
+    """(divergent, reference text, port text) for a member pair present on both sides.
+
+    Divergence is a difference in `isDeprecated`, or an equal flag whose `deprecationReason` differs, so a
+    member both sides deprecated for the same reason emits nothing. Where the port half comes from a table
+    with no deprecation column (`port_has_column` False) only a reference flag can diverge, because the
+    plane offers no way to read the port's answer.
+    """
+    ref_dep, ref_reason = deprecation_state(ref_info)
+    if not port_has_column:
+        if not ref_dep:
+            return False, None, None
+        return (True, deprecation_text("reference", ref_info),
+                "port declares the member in a registry that carries no deprecation column")
+    port_dep, port_reason = deprecation_state(port_info)
+    if (ref_dep, ref_reason or None) == (port_dep, port_reason or None):
+        return False, None, None
+    port_text = deprecation_text("port", port_info)
+    if ref_dep and port_dep:
+        port_text += " [reason differs from reference]"
+    return True, deprecation_text("reference", ref_info), port_text
+
+
+def deprecation_contract_rows(add, plane, ref, port, port_root_names, port_root_args,
+                              port_arg_depr, port_has_column, line_of, prior_rows=()):
+    """Score the `@deprecated` contract over object fields, root fields, arguments and input fields.
+
+    The enum leg has done this for `ENUM` values since batch K; the reference publishes 51 deprecations
+    on `/metadata` and 4 on core `/graphql` across four more member classes (`rust/parity/deprecation/
+    reference-live-2026-12-03.json`), and until now a deprecated field, root, argument or input field was
+    invisible unless its name also differed. Rows: `field-deprecated`, `root-field-deprecated`,
+    `argument-deprecated`, `input-field-deprecated`, one per divergent (type, member) pair.
+
+    `port` is the port's type map, normalised to `fields`/`inputFields` name sets plus, where the plane
+    serves introspection, the parallel `fieldDeprecation`/`inputFieldDeprecation` maps. Where it does not
+    (`/metadata` refuses `__schema`/`__type`), `port_has_column` is False, the port half is the source
+    registry, and one `deprecation-unmeasurable` marker row per class records that the comparison is
+    single-sided rather than silently passing.
+
+    A deprecated member only one schema declares is left to the name-set legs - unless the enclosing type
+    appears in no row of this run at all (`prior_rows`), in which case the pair is unmeasurable AND
+    unfilled, and a marker row says so instead of the gap passing silently.
+    """
+    stats = OrderedDict((cls, {"referenceDeprecated": 0, "portDeprecated": 0, "scored": 0,
+                               "declaredOnOneSideOnly": 0, "rows": 0})
+                        for cls in DEPRECATION_CLASSES)
+    plane_path = "`/metadata`" if plane == "metadata" else "core `/graphql`"
+    uncovered = OrderedDict()
+
+    def emit(cls, case, tname, ref_info, port_info, paired, line):
+        kind, surface = DEPRECATION_CLASSES[cls]
+        bucket = stats[cls]
+        if deprecation_state(ref_info)[0]:
+            bucket["referenceDeprecated"] += 1
+        if deprecation_state(port_info)[0]:
+            bucket["portDeprecated"] += 1
+        if not paired:
+            bucket["declaredOnOneSideOnly"] += 1
+            if tname:
+                uncovered.setdefault(tname, []).append(case)
+            return
+        bucket["scored"] += 1
+        divergent, ref_text, port_text = deprecation_divergence(
+            ref_info, port_info, port_has_column)
+        if not divergent:
+            return
+        bucket["rows"] += 1
+        add("%s/%s" % (plane, surface), case, ref_text, port_text, line, kind)
+
+    for tname, tmeta in sorted(ref["types"].items()):
+        type_kind = tmeta.get("kind")
+        if tname in ROOT_TYPE_NAMES or type_kind not in ("OBJECT", "INTERFACE", "INPUT_OBJECT"):
+            continue
+        port_type = port.get(tname) or {}
+        if type_kind in ("OBJECT", "INTERFACE"):
+            for name, ref_info, port_info, paired in deprecation_members(
+                    tmeta.get("fieldDeprecation"),
+                    port_type.get("fieldDeprecation") if port_has_column else None,
+                    tmeta.get("fields") or {}, port_type.get("fields") or {}):
+                emit("field", "%s.%s" % (tname, name), tname, ref_info, port_info, paired,
+                     line_of("field", tname, name, None))
+        else:
+            for name, ref_info, port_info, paired in deprecation_members(
+                    tmeta.get("inputFieldDeprecation"),
+                    port_type.get("inputFieldDeprecation") if port_has_column else None,
+                    tmeta.get("inputFields") or {}, port_type.get("inputFields") or {}):
+                emit("inputField", "%s.%s" % (tname, name), tname, ref_info, port_info, paired,
+                     line_of("inputField", tname, name, None))
+    for root_kind in ROOT_TYPE_NAMES:
+        ref_root = (ref.get("roots") or {}).get(root_kind) or {}
+        if not ref_root:
+            continue
+        port_roots = port_root_names(root_kind) or {}
+        ref_root_depr = (ref["types"].get(root_kind) or {}).get("fieldDeprecation")
+        port_root_depr = (port.get(root_kind) or {}).get("fieldDeprecation") if port_has_column else None
+        for name, ref_info, port_info, paired in deprecation_members(
+                ref_root_depr, port_root_depr, ref_root, port_roots):
+            emit("rootField", "%s.%s" % (root_kind, name), None, ref_info, port_info, paired,
+                 line_of("rootField", root_kind, name, None))
+        ref_arg_depr = (ref.get("rootArgDeprecation") or {}).get(root_kind) or {}
+        for field in sorted(ref_root):
+            for arg, ref_info, port_info, paired in deprecation_members(
+                    ref_arg_depr.get(field),
+                    (port_arg_depr or {}).get(root_kind, {}).get(field) if port_has_column else None,
+                    ref_root[field].get("args") or {},
+                    (port_root_args(root_kind, field) or {})):
+                emit("argument", "%s.%s/arg:%s" % (root_kind, field, arg), None,
+                     ref_info, port_info, paired, line_of("argument", root_kind, field, arg))
+    markers = 0
+    if not port_has_column:
+        for cls, label in (("field", "object field"), ("rootField", "root field"),
+                           ("argument", "argument"), ("inputField", "input field")):
+            if not stats[cls]["referenceDeprecated"]:
+                continue
+            markers += 1
+            add("%s/deprecation" % plane, "port-side-source:%s" % cls,
+                "reference %s answers isDeprecated/deprecationReason for %ss" % (plane_path, label),
+                "port %s rejects introspection, so the port half of these rows is its source registry, "
+                "which has no deprecation column for %ss" % (plane_path, label),
+                "%s:%s" % (rel(SELECTION_RS), text_line(SELECTION_RS, "const SCHEMA_FIELD")),
+                DEPRECATION_MARKER_KIND,
+                note="measurement gap: unmeasurable on the wire; the port's `%s` leg reads TYPE_REGISTRY/"
+                     "ROOT_FIELDS/ARG_SPECS/INPUT_TYPES, where only `ENUM_VALUE_DEPRECATIONS` carries a "
+                     "deprecation at all" % plane)
+    uncovered_rows = 0
+    for tname in sorted(uncovered):
+        filed = any("%s." % tname in str(r.get("case")) or tname in str(r.get("reference"))
+                    or tname in str(r.get("port")) for r in prior_rows
+                    if r["kind"] not in DEPRECATION_KINDS
+                    and r["kind"] != DEPRECATION_MARKER_KIND)
+        if filed:
+            continue
+        uncovered_rows += 1
+        add("%s/deprecation" % plane, "type-absent:%s" % tname,
+            "reference %s deprecates %s, members of a type the port's %s surface does not declare" % (
+                plane_path, ", ".join(sorted(uncovered[tname])), plane_path),
+            "no row in this run names %s, so neither the deprecation pair nor a name-set diff is "
+            "measured for it" % tname,
+            line_of("field", tname, "", None), DEPRECATION_MARKER_KIND,
+            note="measurement gap: unmeasurable, the reference's type %s is absent from the port's `%s` "
+                 "surface and unfilled by any other leg" % (tname, plane))
+    return {"portSideFromSource": not port_has_column, "classes": stats,
+            "markerRows": markers + uncovered_rows,
+            "uncoveredTypeRows": uncovered_rows,
+            "uncoveredTypes": sorted(uncovered),
+            "rowsByKind": OrderedDict(
+                (DEPRECATION_CLASSES[cls][0], stats[cls]["rows"])
+                for cls in DEPRECATION_CLASSES)}
 
 
 def family_of(row):
@@ -1391,6 +1609,26 @@ def render_ledger(artifact, ledger):
     n_route_missing = sum(1 for r in rows_all if r["kind"] == "route-missing")
     n_ref_reached = len(rest.get("referenceReachedExtra") or [])
     n_dispatch = len(rest.get("dispatchCoveredMissing") or [])
+    deprecation_blocks = OrderedDict(
+        (plane, (cov.get(plane) or {}).get("deprecation"))
+        for plane in ("metadata", "core") if (cov.get(plane) or {}).get("deprecation"))
+    deprecation_note = ", ".join(
+        "`%s` plane: %s, %s reference-deprecated member(s) over the four classes, %d row(s), %d "
+        "unmeasurable marker row(s) of which %d name a type no other leg filed%s" % (
+            plane,
+            ", ".join("%s %d/%d scored (%d row(s))" % (
+                cls, entry["scored"], entry["referenceDeprecated"], entry["rows"])
+                for cls, entry in (block.get("classes") or {}).items()),
+            sum(entry["referenceDeprecated"] for entry in (block.get("classes") or {}).values()),
+            sum(entry["rows"] for entry in (block.get("classes") or {}).values()),
+            block.get("markerRows", 0), block.get("uncoveredTypeRows", 0),
+            "; the port half is its source registry, which carries no deprecation column"
+            if block.get("portSideFromSource") else "; both halves introspected")
+        for plane, block in deprecation_blocks.items()) or (
+        "this artifact carries no deprecation block, so the leg had not run when it was written")
+    n_deprecation_rows = sum(1 for r in rows_all if r["kind"] in DEPRECATION_KINDS)
+    n_deprecation_markers = sum(1 for r in rows_all
+                                if r["kind"] == DEPRECATION_MARKER_KIND)
     lines += [
         "",
         "`arguments` is the per-argument shape match (name, type, required) and `argument order` is the "
@@ -1472,6 +1710,22 @@ def render_ledger(artifact, ledger):
                 plane, (enums.get(plane) or {}).get("deprecatedReferenceValues", 0),
                 (enums.get(plane) or {}).get("deprecationRows", 0))
             for plane in ("metadata", "core") if enums.get(plane)),
+        "Deprecation contract beyond ENUM values: the same `isDeprecated`/`deprecationReason` pair is "
+        "now scored on the four other member classes, one row per divergent (type, member) pair - "
+        "`field-deprecated`, `root-field-deprecated`, `argument-deprecated`, `input-field-deprecated`. "
+        "Divergent means the flags differ, or both sides mark it deprecated with different reasons. A "
+        "member present on only one side gets no deprecation row here, because a name-set leg files that "
+        "gap already; the measured exception is a deprecated member whose enclosing type appears in no "
+        "row of the run at all, which would otherwise pass silently, so it gets a "
+        "`deprecation-unmeasurable` marker naming the type. %d deprecation row(s) plus %d "
+        "`deprecation-unmeasurable` marker row(s) survive this run. %s. The reference "
+        "publishes 51 deprecations on `/metadata` and 4 on core `/graphql` (the live capture is "
+        "rust/parity/deprecation/reference-live-2026-12-03.json); the single `/metadata` enum value "
+        "among them belongs to the enum leg, so these four classes cover the other 50 there. On core all "
+        "4 are in scope: `RichText.blocknote` and `RichTextFilterInput.blocknote` exist only on the "
+        "reference and the two port input fields carry the reference's reason verbatim, so core emits 0 "
+        "deprecation rows and only its 2 type-absent markers." % (
+            n_deprecation_rows, n_deprecation_markers, deprecation_note),
         "",
         "REST surface: %d routes parsed from the pinned upstream controllers (%d of them take a "
         "path parameter), %d routes the port registers (%d templated), %d paths probed. Both legs are "
@@ -2546,6 +2800,161 @@ def enum_selftest():
     return 0
 
 
+def deprecation_selftest():
+    """Server-free check of the field/root-field/argument/input-field deprecation leg.
+
+    The leg must fire on a changed flag and on a changed reason, stay silent on parity and on a member
+    that only one schema declares (the name-set legs already file that), and mark a single-sided plane
+    with a `deprecation-unmeasurable` row instead of passing quietly.
+    """
+    failures = []
+
+    def side(types, roots=None, root_arg_depr=None):
+        out = {"types": types, "roots": roots or {}}
+        if root_arg_depr is not None:
+            out["rootArgDeprecation"] = root_arg_depr
+        return out
+
+    def run(ref, port, port_has_column, plane="core", prior_rows=()):
+        rows = []
+
+        def add(surface, case, ref, port_, line, kind="op-surface", note=None, known=None):
+            rows.append({"surface": surface, "case": case, "reference": ref, "port": port_,
+                         "portFileLine": line, "kind": kind, "note": note})
+        summary = deprecation_contract_rows(
+            add, plane, ref, port.get("types") or {}, lambda kind: port.get("roots", {}).get(kind) or {},
+            lambda kind, field: ((port.get("roots") or {}).get(kind) or {}).get(field, {}).get("args") or {},
+            port.get("rootArgDeprecation"), port_has_column,
+            lambda cls, tname, member, parent=None: "%s.rs:x" % cls, prior_rows)
+        return rows, summary
+
+    reason = "Use scope instead."
+    live = (False, None)
+    dep = (True, reason)
+
+    for selection in DEPRECATION_SELECTIONS:
+        if selection not in BULK_TYPES and selection not in ROOT_ARGS:
+            failures.append("no introspection query asks for %r" % selection)
+    if set(DEPRECATION_KINDS) & (set(ENUM_DEPRECATION_KINDS) | set(ENUM_NAME_ORDER_KINDS)):
+        failures.append("a deprecation kind is double-listed as an enum kind")
+
+    object_ref = side({"Widget": {"kind": "OBJECT", "fields": {"gridPosition": {}, "title": {}},
+                                  "fieldDeprecation": {"gridPosition": dep, "title": live}}})
+    object_port = {"Widget": {"fields": {"gridPosition": {}, "title": {}},
+                              "fieldDeprecation": {"gridPosition": dep, "title": live}}}
+
+    # parity: both sides deprecate the field for the same reason -> nothing
+    rows, summary = run(object_ref, side(object_port), True)
+    if rows:
+        failures.append("field parity emitted rows: %r" % rows)
+    if summary["classes"]["field"]["scored"] != 1:
+        failures.append("field parity did not score the deprecated member: %r" % summary["classes"]["field"])
+
+    # flag differs: reference deprecates, the port declares the same field live -> fires
+    port_flag = {"Widget": {"fields": {"gridPosition": {}},
+                            "fieldDeprecation": {"gridPosition": live, "title": live}}}
+    rows, summary = run(object_ref, side(port_flag), True)
+    kinds = [r["kind"] for r in rows]
+    if kinds != ["field-deprecated"]:
+        failures.append("changed flag emitted %r, wanted one field-deprecated row" % kinds)
+    if rows and "declares it without deprecation" not in str(rows[0]["port"]):
+        failures.append("changed-flag row does not state the port keeps it live: %r" % rows[0])
+    if rows and rows[0]["surface"] != "core/field":
+        failures.append("field row landed on surface %r" % rows[0]["surface"])
+
+    # reason differs: both deprecated, different text -> fires with the marker
+    port_reason = {"Widget": {"fields": {"gridPosition": {}},
+                              "fieldDeprecation": {"gridPosition": (True, "Use position instead."),
+                                                   "title": live}}}
+    rows, summary = run(object_ref, side(port_reason), True)
+    if [r["kind"] for r in rows] != ["field-deprecated"]:
+        failures.append("changed reason emitted %r" % [r["kind"] for r in rows])
+    if rows and "[reason differs from reference]" not in str(rows[0]["port"]):
+        failures.append("changed-reason row not flagged: %r" % rows[0])
+
+    # one side only: the port does not declare the deprecated field at all -> no deprecation row, but a
+    # marker when nothing else in the run names that type
+    port_absent = {"Widget": {"fields": {"title": {}}, "fieldDeprecation": {"title": live}}}
+    rows, summary = run(object_ref, side(port_absent), True)
+    dep_rows = [r for r in rows if r["kind"] != DEPRECATION_MARKER_KIND]
+    if dep_rows:
+        failures.append("a member the port omits got a deprecation row: %r" % dep_rows)
+    if [r["case"] for r in rows if r["kind"] == DEPRECATION_MARKER_KIND] != ["type-absent:Widget"]:
+        failures.append("uncovered type did not get a marker row: %r" % rows)
+    marker = rows[-1]
+    if not str(marker["note"]).startswith("measurement gap:"):
+        failures.append("uncovered-type marker is not a measurement gap: %r" % marker)
+    if summary["classes"]["field"]["declaredOnOneSideOnly"] != 1:
+        failures.append("one-side-only member not tallied: %r" % summary["classes"]["field"])
+    if summary["classes"]["field"]["referenceDeprecated"] != 1:
+        failures.append("reference denominator lost the one-side-only member: %r" %
+                        summary["classes"]["field"])
+    # the same member, but another leg already filed the type -> no marker, no double-count
+    filed = [{"surface": "core/dto", "case": "Widget.gridPosition", "kind": "dto-field-missing",
+              "reference": "reference declares String", "port": "absent"}]
+    rows, summary = run(object_ref, side(port_absent), True, prior_rows=filed)
+    if rows:
+        failures.append("a type another leg already filed got a marker row: %r" % rows)
+    if summary["uncoveredTypeRows"] != 0:
+        failures.append("uncovered tally wrong for a filed type: %r" % summary)
+
+    # input fields take their own kind
+    input_ref = side({"Filter": {"kind": "INPUT_OBJECT", "inputFields": {"visibility": {}},
+                                 "inputFieldDeprecation": {"visibility": dep}}})
+    input_port = {"Filter": {"inputFields": {"visibility": {}},
+                             "inputFieldDeprecation": {"visibility": live}}}
+    rows, summary = run(input_ref, side(input_port), True)
+    if [r["kind"] for r in rows] != ["input-field-deprecated"]:
+        failures.append("input field emitted %r" % [r["kind"] for r in rows])
+    if rows and rows[0]["surface"] != "core/input-field":
+        failures.append("input-field row landed on surface %r" % rows[0]["surface"])
+
+    # root fields and arguments
+    root_ref = side({"Mutation": {"kind": "OBJECT",
+                                 "fields": {"uploadAppTarball": {"args": {"file": {}}}},
+                                 "fieldDeprecation": {"uploadAppTarball": dep}}},
+                    roots={"Mutation": {"uploadAppTarball": {"args": {"file": {}}}}},
+                    root_arg_depr={"Mutation": {"uploadAppTarball": {"file": dep}}})
+    root_port = side({"Mutation": {"kind": "OBJECT", "fields": {"uploadAppTarball": {"args": {"file": {}}}},
+                                   "fieldDeprecation": {"uploadAppTarball": live}}},
+                      roots={"Mutation": {"uploadAppTarball": {"args": {"file": {}}}}},
+                      root_arg_depr={"Mutation": {"uploadAppTarball": {"file": live}}})
+    rows, summary = run(root_ref, root_port, True)
+    got = sorted(r["kind"] for r in rows)
+    if got != ["argument-deprecated", "root-field-deprecated"]:
+        failures.append("root/argument classes emitted %r" % got)
+    for cls in ("rootField", "argument"):
+        if summary["classes"][cls]["rows"] != 1:
+            failures.append("%s class tallied %r" % (cls, summary["classes"][cls]))
+
+    # single-sided plane: rows fire from the reference flag and each class gets an unmeasurable marker
+    rows, summary = run(object_ref, side(object_port), False, plane="metadata")
+    if [r["kind"] for r in rows if r["kind"] != DEPRECATION_MARKER_KIND] != ["field-deprecated"]:
+        failures.append("single-sided field leg emitted %r" % [r["kind"] for r in rows])
+    if rows and "no deprecation column" not in str(rows[0]["port"]):
+        failures.append("single-sided row does not name the missing column: %r" % rows[0])
+    markers = [r for r in rows if r["kind"] == DEPRECATION_MARKER_KIND]
+    if [r["case"] for r in markers] != ["port-side-source:field"]:
+        failures.append("marker rows are %r, wanted one for the field class" % [r["case"] for r in markers])
+    if not str(markers[0]["note"]).startswith("measurement gap:"):
+        failures.append("marker note is not a measurement gap: %r" % markers[0]["note"])
+    if summary["markerRows"] != 1 or not summary["portSideFromSource"]:
+        failures.append("single-sided summary wrong: %r" % summary)
+    if rows and any(r["kind"] in ENUM_DEPRECATION_KINDS for r in rows):
+        failures.append("the deprecation leg emitted an enum kind")
+
+    for line in failures:
+        log("FAIL %s" % line)
+    if failures:
+        log("deprecation-selftest: %d check(s) failed" % len(failures))
+        return 1
+    log("deprecation-selftest: parity and one-side-only members emit nothing while a changed flag, a "
+        "changed reason, a root field, an argument and an input field each fire with their own kind; a "
+        "plane with no port deprecation column fires from the reference alone and adds a `measurement "
+        "gap` marker row; the deprecation kinds stay out of the enum kinds")
+    return 0
+
+
 def enum_coverage_blocks(cov):
     """The per-plane enum blocks out of an artifact's coverage, in whichever shape it stores them.
 
@@ -2584,6 +2993,19 @@ def coverage_log_lines(plane, block):
                      "value(s))" % (plane, enums["valueOrderMatches"], enums["compared"],
                                     enums["rowsEmitted"], enums["deprecationRows"],
                                     enums["deprecatedReferenceValues"]))
+    depr = block.get("deprecation")
+    if depr:
+        lines.append("  deprecation %s: %s | %d row(s) over %d reference-deprecated member(s), "
+                     "%d unmeasurable marker row(s), port half %s" % (
+                         plane,
+                         ", ".join("%s %d row(s) of %d scored/%d reference" % (
+                             cls, entry["rows"], entry["scored"], entry["referenceDeprecated"])
+                             for cls, entry in depr["classes"].items()),
+                         sum(entry["rows"] for entry in depr["classes"].values()),
+                         sum(entry["referenceDeprecated"] for entry in depr["classes"].values()),
+                         depr["markerRows"],
+                         "source registries (no introspection)" if depr["portSideFromSource"]
+                         else "introspected"))
     return lines
 
 
@@ -2596,6 +3018,8 @@ def main():
         return route_selftest()
     if "--enum-selftest" in sys.argv:
         return enum_selftest()
+    if "--deprecation-selftest" in sys.argv:
+        return deprecation_selftest()
     if "--differ-fidelity-selftest" in sys.argv:
         return fidelity_selftest()
     rows = []
@@ -3115,6 +3539,53 @@ def main():
             add("core/dto", "%s.%s" % (port_named, fname), "no such field on %s" % ref_named,
                 "declared by the port", line_for(None, fname, "dto-field-extra", "core"), "dto-field-extra")
 
+    log("  rows so far %d; scoring the @deprecated contract ..." % len(rows))
+    # ---- 4b. the @deprecated contract on every member class ------------------
+    # The reference flags deprecations on four classes beyond ENUM values, so each is scored against the
+    # port's own answer for the same member. The `/metadata` port half is its source registries (the plane
+    # refuses introspection); the core half is live introspection on both sides.
+    port_meta_types = OrderedDict()
+    for name in sorted(set(port_meta["typeRegistry"]) | set(port_meta["inputTypes"])):
+        port_meta_types[name] = {
+            "fields": (port_meta["typeRegistry"].get(name) or {}).get("fields") or {},
+            "inputFields": dict.fromkeys(port_meta["inputTypes"].get(name) or ()),
+        }
+
+    def metadata_depr_line(cls, tname, member, parent=None):
+        if cls in ("rootField", "argument"):
+            return metadata_op_line(port_meta, member) or ANCHORS["unknown_root"]
+        if cls == "inputField":
+            return port_line_for((port_meta.get("inputLines") or {}).get(tname), ANCHORS["registry"])
+        return port_line_for((port_meta.get("registryLines") or {}).get(tname), ANCHORS["registry"])
+
+    def core_depr_line(cls, tname, member, parent=None):
+        if cls == "rootField":
+            return ANCHORS["core_sdl"]
+        if cls == "argument":
+            return core_arg_line(member, parent)
+        return ANCHORS["core_deprecation"]
+
+    deprecation_summary = OrderedDict((plane, deprecation_contract_rows(
+        add, plane, ref, port, port_root_names, port_root_args, port_arg_depr, has_column, line_of,
+        prior_rows)) for
+        plane, ref, port, port_root_names, port_root_args, port_arg_depr, has_column, line_of,
+        prior_rows in (
+        ("metadata", ref_meta, port_meta_types, lambda kind: live_port_ops,
+         lambda kind, op: (live_port_ops.get(op) or {}).get("args") or {}, None, False,
+         metadata_depr_line, rows),
+        ("core", ref_core, port_core["types"],
+         lambda kind: port_core["roots"].get(kind, {}),
+         lambda kind, op: (port_core["roots"].get(kind, {}).get(op) or {}).get("args") or {},
+         port_core.get("rootArgDeprecation"), True, core_depr_line, rows),
+    ))
+    for plane, block in deprecation_summary.items():
+        log("  %s deprecation: %s (+%d unmeasurable marker row(s), %d naming a type no other leg "
+            "filed)" % (
+            plane, ", ".join("%s %d/%d (%d row(s))" % (
+                cls, block["classes"][cls]["rows"], block["classes"][cls]["referenceDeprecated"],
+                block["classes"][cls]["scored"]) for cls in DEPRECATION_CLASSES),
+            block["markerRows"], block["uncoveredTypeRows"]))
+
     log("  rows so far %d; running error battery ..." % len(rows))
     # ---- 5. error envelope battery -----------------------------------------
     battery_executed = run_error_battery(
@@ -3149,6 +3620,8 @@ def main():
     # special-case the whole key.
     for enum_plane, enum_block in enum_summary.items():
         coverage[enum_plane]["enumValues"] = enum_block
+    for depr_plane, depr_block in deprecation_summary.items():
+        coverage[depr_plane]["deprecation"] = depr_block
     # compute_coverage counts union entries out of the port's TYPE_REGISTRY snapshot, which is the
     # placeholder table; the union leg knows the reference's UNION set and the three reachability
     # classes, so it is the only place `validated` can be stated truthfully.
