@@ -166,20 +166,14 @@ async fn file_download(
     let Some(folder) = FileFolder::parse(&folder) else {
         return file_error(StatusCode::NOT_FOUND);
     };
+    if folder == FileFolder::RecordExport {
+        return record_export_request(state, &id, &parameters, headers).await;
+    }
     let file_id = match Uuid::parse_str(&id) {
         Ok(file_id) => file_id,
-        Err(_) if folder == FileFolder::RecordExport => {
-            return record_export_error(StatusCode::NOT_FOUND, "Export not found.");
-        }
         Err(_) => return file_error(StatusCode::NOT_FOUND),
     };
     let Some(token) = parameters.get("token") else {
-        if folder == FileFolder::RecordExport {
-            return record_export_error(
-                StatusCode::FORBIDDEN,
-                "Invalid or expired export download link.",
-            );
-        }
         return file_error(StatusCode::FORBIDDEN);
     };
     let payload = match state
@@ -188,12 +182,6 @@ async fn file_download(
         .await
     {
         Ok(payload) => payload,
-        Err(_) if folder == FileFolder::RecordExport => {
-            return record_export_error(
-                StatusCode::FORBIDDEN,
-                "Invalid or expired export download link.",
-            )
-        }
         Err(_) => return file_error(StatusCode::FORBIDDEN),
     };
     let Some(workspace_id) = payload
@@ -201,28 +189,13 @@ async fn file_download(
         .and_then(Value::as_str)
         .and_then(|value| Uuid::parse_str(value).ok())
     else {
-        if folder == FileFolder::RecordExport {
-            return record_export_error(
-                StatusCode::FORBIDDEN,
-                "Invalid or expired export download link.",
-            );
-        }
         return file_error(StatusCode::FORBIDDEN);
     };
     if payload.get("exp").and_then(Value::as_i64).is_none()
         || payload.get("fileId").and_then(Value::as_str) != Some(file_id.to_string().as_str())
         || payload.get("sub").and_then(Value::as_str) != Some(workspace_id.to_string().as_str())
     {
-        if folder == FileFolder::RecordExport {
-            return record_export_error(
-                StatusCode::FORBIDDEN,
-                "Invalid or expired export download link.",
-            );
-        }
         return file_error(StatusCode::FORBIDDEN);
-    }
-    if folder == FileFolder::RecordExport {
-        return record_export_download(state, file_id, headers, payload).await;
     }
     let record = match sqlx::query_as::<_, (i64, String, String, Uuid)>(
         "SELECT f.size, f.path, f.\"mimeType\", a.\"universalIdentifier\" \
@@ -392,12 +365,18 @@ impl Drop for RecordExportDownloadCleanup {
     }
 }
 
-async fn record_export_download(
+async fn record_export_request(
     state: AppState,
-    file_id: Uuid,
+    id: &str,
+    parameters: &HashMap<String, String>,
     headers: HeaderMap,
-    payload: Value,
 ) -> Response {
+    let refusal = || {
+        record_export_error(
+            StatusCode::FORBIDDEN,
+            "Invalid or expired export download link.",
+        )
+    };
     let mut parts = match Request::builder()
         .uri("/")
         .body(())
@@ -412,22 +391,48 @@ async fn record_export_download(
     let auth =
         match crate::auth::middleware::AuthContext::from_request_parts(&mut parts, &state).await {
             Ok(auth) => auth,
-            Err(error) => {
-                let status = if error.status == StatusCode::UNAUTHORIZED.as_u16() {
-                    StatusCode::FORBIDDEN
-                } else {
-                    StatusCode::from_u16(error.status).unwrap_or(StatusCode::FORBIDDEN)
-                };
-                return record_export_error(
-                    status,
-                    error
-                        .messages
-                        .first()
-                        .map(String::as_str)
-                        .unwrap_or("Sign in to download this export."),
-                );
-            }
+            Err(_) => return crate::app_billing::forbidden_resource(),
         };
+    let Some(token) = parameters.get("token") else {
+        return refusal();
+    };
+    let Ok(payload) = state
+        .jwt
+        .verify_typed_with_expiration(
+            token,
+            TokenType::File,
+            FileFolder::RecordExport.enforces_expiration(),
+        )
+        .await
+    else {
+        return refusal();
+    };
+    let Some(file_id) = Uuid::parse_str(id).ok() else {
+        return refusal();
+    };
+    let Some(workspace_id) = payload
+        .get("workspaceId")
+        .and_then(Value::as_str)
+        .and_then(|value| Uuid::parse_str(value).ok())
+    else {
+        return refusal();
+    };
+    if payload.get("exp").and_then(Value::as_i64).is_none()
+        || payload.get("fileId").and_then(Value::as_str) != Some(file_id.to_string().as_str())
+        || payload.get("sub").and_then(Value::as_str) != Some(workspace_id.to_string().as_str())
+    {
+        return refusal();
+    }
+    record_export_download(state, file_id, headers, payload, auth).await
+}
+
+async fn record_export_download(
+    state: AppState,
+    file_id: Uuid,
+    headers: HeaderMap,
+    payload: Value,
+    auth: crate::auth::middleware::AuthContext,
+) -> Response {
     if let Err(error) = crate::query::record_export::validate_export_download(
         &state, &auth, &payload, &headers, file_id,
     )
@@ -647,15 +652,14 @@ fn record_export_error(status: StatusCode, message: &str) -> Response {
         StatusCode::BAD_REQUEST => "Bad Request",
         _ => "Internal Server Error",
     };
-    (
+    crate::routes::provider_envelope::json_body(
         status,
-        axum::Json(serde_json::json!({
-            "statusCode": status.as_u16(),
-            "message": message,
-            "error": error,
-        })),
+        format!(
+            "{{\"message\":\"{}\",\"error\":\"{error}\",\"statusCode\":{}}}",
+            crate::routes::provider_envelope::escape_json_string(message),
+            status.as_u16(),
+        ),
     )
-        .into_response()
 }
 
 fn file_error(status: StatusCode) -> Response {
@@ -1320,5 +1324,151 @@ mod tests {
             None
         );
         std::fs::remove_dir_all(root).expect("removing fixture directories");
+    }
+    fn record_export_state() -> AppState {
+        let url = "postgres://postgres:postgres@127.0.0.1:5444/nudge_file_record_export_test";
+        let mut config = crate::query::runner::test_support::test_config(url.to_string());
+        config.redis_url = "redis://127.0.0.1:6399".to_string();
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy(url)
+            .expect("the lazy postgres pool");
+        let signing_keys = Arc::new(crate::auth::signing_keys::SigningKeyManager::new(
+            pool.clone(),
+            vec!["record-export-refusal-test-secret".to_string()],
+        ));
+        let jwt = Arc::new(crate::auth::jwt_service::JwtService::new(
+            "record-export-refusal-test-secret".to_string(),
+            signing_keys.clone(),
+        ));
+
+        AppState {
+            config: Arc::new(config),
+            core_pool: pool,
+            redis: redis::Client::open("redis://127.0.0.1:6399").expect("the test Redis client"),
+            signing_keys,
+            jwt,
+            metadata_cache: Arc::new(crate::metadata::cache::WorkspaceFlatMapsCache::new()),
+            permission_cache: Arc::new(crate::permissions::PermissionCache::new()),
+            event_streams: crate::events::EventStreamRegistry::default(),
+        }
+    }
+
+    async fn refusal_parts(response: Response) -> (StatusCode, String, String) {
+        let status = response.status();
+        let content_type = response
+            .headers()
+            .get(CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or_default()
+            .to_string();
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("the refusal body");
+
+        (
+            status,
+            content_type,
+            String::from_utf8(bytes.to_vec()).expect("utf-8 refusal body"),
+        )
+    }
+
+    async fn export_download(
+        uri: &str,
+        authorization: Option<&str>,
+    ) -> (StatusCode, String, String) {
+        use tower::ServiceExt;
+
+        let mut builder = Request::builder().uri(uri);
+
+        if let Some(value) = authorization {
+            builder = builder.header(axum::http::header::AUTHORIZATION, value);
+        }
+
+        let response = router()
+            .with_state(record_export_state())
+            .oneshot(
+                builder
+                    .body(Body::empty())
+                    .expect("the export download request"),
+            )
+            .await
+            .expect("the file router answers");
+
+        refusal_parts(response).await
+    }
+
+    #[tokio::test]
+    async fn the_export_link_refusal_is_the_reference_raw_writer_body() {
+        let (status, content_type, body) = refusal_parts(record_export_error(
+            StatusCode::FORBIDDEN,
+            "Invalid or expired export download link.",
+        ))
+        .await;
+
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(
+            content_type,
+            crate::routes::provider_envelope::JSON_CONTENT_TYPE
+        );
+        assert_eq!(
+            body,
+            r#"{"message":"Invalid or expired export download link.","error":"Forbidden","statusCode":403}"#
+        );
+        assert_eq!(body.len(), 91);
+    }
+
+    #[tokio::test]
+    async fn the_export_credential_is_required_before_the_link_token() {
+        let (status, content_type, body) = export_download(
+            "/file/record-export/20202020-ef5a-4822-9e08-cf6e4a4dcd6b",
+            None,
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(
+            content_type,
+            crate::routes::provider_envelope::JSON_CONTENT_TYPE
+        );
+        assert_eq!(
+            body,
+            r#"{"message":"Forbidden resource","error":"Forbidden","statusCode":403}"#
+        );
+        assert_eq!(body.len(), 69);
+    }
+
+    #[tokio::test]
+    async fn a_rejected_export_credential_is_the_reference_forbidden_resource() {
+        let (status, _, body) = export_download(
+            "/file/record-export/20202020-ef5a-4822-9e08-cf6e4a4dcd6b?token=not-a-token",
+            Some("Bearer garbage-not-a-jwt"),
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(
+            body,
+            r#"{"message":"Forbidden resource","error":"Forbidden","statusCode":403}"#
+        );
+        assert_eq!(body.len(), 69);
+    }
+
+    #[tokio::test]
+    async fn an_unparsable_export_identifier_never_answers_the_record_lookup_body() {
+        let (status, _, body) = export_download(
+            "/file/record-export/not-a-uuid",
+            Some("Bearer garbage-not-a-jwt"),
+        )
+        .await;
+
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert_eq!(
+            body,
+            r#"{"message":"Forbidden resource","error":"Forbidden","statusCode":403}"#
+        );
+        assert_ne!(
+            body,
+            r#"{"statusCode":404,"message":"Export not found.","error":"Not Found"}"#
+        );
     }
 }

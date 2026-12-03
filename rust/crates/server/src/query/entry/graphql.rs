@@ -9760,7 +9760,7 @@ mod tests {
             &workspace_schema,
             &runner_schema,
             &Method::POST,
-            &["companies", "batch"],
+            &["batch", "companies"],
             &HashMap::new(),
             json!({
                 "data": [
