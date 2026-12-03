@@ -1,0 +1,99 @@
+{
+  "reference": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "route": "/objects/people",
+    "theme": "light",
+    "headPosition": {
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "10"
+    }
+  },
+  "nudge": {
+    "origin": "http://127.0.0.1:3142",
+    "route": "/objects/people",
+    "theme": "light",
+    "headPosition": {
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "10"
+    }
+  },
+  "bodyBackground": {
+    "reference": "color(display-p3 0.945 0.945 0.945)",
+    "nudge": "rgb(252, 252, 252)"
+  },
+  "differenceCount": 9,
+  "byKind": {
+    "style": 6,
+    "structure": 1,
+    "text": 1,
+    "geometry": 1
+  },
+  "differences": [
+    {
+      "key": "gridShell",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "auto",
+      "nudge": "1340px"
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "position",
+      "reference": "relative",
+      "nudge": "absolute"
+    },
+    {
+      "key": "nameChip",
+      "kind": "structure",
+      "field": "tag",
+      "reference": "a._chip_i928o_1",
+      "nudge": "div.t-chip"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "text",
+      "field": "ownText",
+      "reference": "People",
+      "nudge": ""
+    },
+    {
+      "key": "recordCount",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 30.83,
+      "nudge": 12.81,
+      "delta": -18.02
+    },
+    {
+      "key": "recordCount",
+      "kind": "style",
+      "field": "display",
+      "reference": "flex",
+      "nudge": "block"
+    },
+    {
+      "key": "recordCount",
+      "kind": "style",
+      "field": "width",
+      "reference": "30.8281px",
+      "nudge": "12.8125px"
+    },
+    {
+      "key": "recordCount",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "center",
+      "nudge": "normal"
+    },
+    {
+      "key": "recordCount",
+      "kind": "style",
+      "field": "gap",
+      "reference": "4px",
+      "nudge": "normal"
+    }
+  ]
+}

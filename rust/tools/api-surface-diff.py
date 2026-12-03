@@ -2648,19 +2648,23 @@ def fidelity_selftest():
                             "the row points at an envelope writer that never ran" % (anchor, field))
     if error_field_anchor("http", pass_through, "metadata") != ANCHORS["status_gate"]:
         failures.append("the pass-through rule moved a status row off the status gate")
-    not_found = {"http": 200, "code": "NOT_FOUND", "subCode": "PAGE_LAYOUT_WIDGET_NOT_FOUND",
-                 "extensionKeys": ["code", "subCode", "userFriendlyMessage"],
-                 "userFriendlyMessage": "Page layout widget not found.",
-                 "httpExtension": None, "hasData": True, "message": "Page layout widget not found"}
+    # A constructed error whose three literals are each written on exactly one indexed line. The
+    # not-found family cannot be used here: its message is a `format!` template and its friendly
+    # string is the same literal the shared envelope writer carries, so `value_line` would cite a
+    # writer rather than the site that chose the value.
+    constructed = {"http": 200, "code": "BAD_USER_INPUT", "subCode": "INVALID_PAGE_LAYOUT_DATA",
+                   "extensionKeys": ["code", "subCode", "userFriendlyMessage"],
+                   "userFriendlyMessage": "Invalid page layout data.",
+                   "httpExtension": None, "hasData": True, "message": "Page layout name is required"}
     for field in ("message", "subCode", "userFriendlyMessage", "extensionKeys"):
-        anchor = error_field_anchor(field, not_found, "metadata")
+        anchor = error_field_anchor(field, constructed, "metadata")
         if not anchor or anchor == ANCHORS["error_envelope"]:
             failures.append("%s of a constructed error cites the shared envelope writer instead of the "
                             "line that wrote the value: %r" % (field, anchor))
-    if not_found["extensionKeys"] and error_field_anchor(
-            "extensionKeys", not_found, "metadata") != value_line(not_found["subCode"]):
+    if constructed["extensionKeys"] and error_field_anchor(
+            "extensionKeys", constructed, "metadata") != value_line(constructed["subCode"]):
         failures.append("the key-set row no longer cites the constructor that added the extra keys")
-    unfindable = dict(not_found, message="a wording no source line contains zzz")
+    unfindable = dict(constructed, message="a wording no source line contains zzz")
     if error_field_anchor("message", unfindable, "metadata") != ANCHORS["error_envelope"]:
         failures.append("a message with no source literal no longer falls back to the envelope anchor, "
                         "so the value lookup would be reporting an invented line")

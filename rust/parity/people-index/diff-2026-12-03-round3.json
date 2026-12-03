@@ -1,0 +1,371 @@
+{
+  "reference": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "route": "/objects/people",
+    "theme": "light",
+    "headPosition": {
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "10"
+    }
+  },
+  "nudge": {
+    "origin": "http://127.0.0.1:3142",
+    "route": "/objects/people",
+    "theme": "light",
+    "headPosition": {
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "10"
+    }
+  },
+  "bodyBackground": {
+    "reference": "color(display-p3 0.945 0.945 0.945)",
+    "nudge": "rgb(252, 252, 252)"
+  },
+  "differenceCount": 46,
+  "byKind": {
+    "geometry": 14,
+    "style": 28,
+    "structure": 2,
+    "text": 1,
+    "reference-missing": 1
+  },
+  "differences": [
+    {
+      "key": "gridShell",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1340,
+      "nudge": 1348,
+      "delta": 8
+    },
+    {
+      "key": "gridShell",
+      "kind": "style",
+      "field": "width",
+      "reference": "1340px",
+      "nudge": "1348px"
+    },
+    {
+      "key": "headRow",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1340,
+      "nudge": 1348,
+      "delta": 8
+    },
+    {
+      "key": "headRow",
+      "kind": "style",
+      "field": "width",
+      "reference": "1340px",
+      "nudge": "1348px"
+    },
+    {
+      "key": "headCellAddColumn",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellAddColumn",
+      "kind": "style",
+      "field": "borderRightColor",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellLastEmpty",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellLastEmpty",
+      "kind": "style",
+      "field": "borderRightColor",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "row0",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1332,
+      "nudge": 1300,
+      "delta": -32
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "position",
+      "reference": "relative",
+      "nudge": "absolute"
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "width",
+      "reference": "1332px",
+      "nudge": "1300px"
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "key": "nameChip",
+      "kind": "structure",
+      "field": "tag",
+      "reference": "a._chip_i928o_1",
+      "nudge": "div.t-chip"
+    },
+    {
+      "key": "addNewRow",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1340,
+      "nudge": 1348,
+      "delta": 8
+    },
+    {
+      "key": "addNewRow",
+      "kind": "style",
+      "field": "width",
+      "reference": "1340px",
+      "nudge": "1348px"
+    },
+    {
+      "key": "addNewCell",
+      "kind": "style",
+      "field": "backgroundColor",
+      "reference": "rgba(0, 0, 0, 0)",
+      "nudge": "color(display-p3 1 1 1)"
+    },
+    {
+      "key": "addNewIcon",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.4 0.4 0.4)",
+      "nudge": "color(display-p3 0.6 0.6 0.6)"
+    },
+    {
+      "key": "addNewIcon",
+      "kind": "style",
+      "field": "borderBottomColor",
+      "reference": "color(display-p3 0.4 0.4 0.4)",
+      "nudge": "color(display-p3 0.6 0.6 0.6)"
+    },
+    {
+      "key": "addNewIcon",
+      "kind": "style",
+      "field": "borderRightColor",
+      "reference": "color(display-p3 0.4 0.4 0.4)",
+      "nudge": "color(display-p3 0.6 0.6 0.6)"
+    },
+    {
+      "key": "footerRow",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1340,
+      "nudge": 1348,
+      "delta": 8
+    },
+    {
+      "key": "footerRow",
+      "kind": "style",
+      "field": "width",
+      "reference": "1340px",
+      "nudge": "1348px"
+    },
+    {
+      "key": "footerRow",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "key": "footerCellField1",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 471,
+      "nudge": 447,
+      "delta": -24
+    },
+    {
+      "key": "footerCellField2",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 621,
+      "nudge": 597,
+      "delta": -24
+    },
+    {
+      "key": "footerCellField3",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 771,
+      "nudge": 747,
+      "delta": -24
+    },
+    {
+      "key": "footerCellField4",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 921,
+      "nudge": 897,
+      "delta": -24
+    },
+    {
+      "key": "footerCellField5",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 1071,
+      "nudge": 1047,
+      "delta": -24
+    },
+    {
+      "key": "footerCellField6",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 1221,
+      "nudge": 1197,
+      "delta": -24
+    },
+    {
+      "key": "footerCellField7",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 1371,
+      "nudge": 1347,
+      "delta": -24
+    },
+    {
+      "key": "filterButton",
+      "kind": "style",
+      "field": "display",
+      "reference": "inline-flex",
+      "nudge": "flex"
+    },
+    {
+      "key": "optionsButton",
+      "kind": "style",
+      "field": "display",
+      "reference": "inline-flex",
+      "nudge": "flex"
+    },
+    {
+      "key": "viewChip",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "viewChip",
+      "kind": "style",
+      "field": "margin",
+      "reference": "0px 0px 0px 4px",
+      "nudge": "0px"
+    },
+    {
+      "key": "viewChip",
+      "kind": "style",
+      "field": "overflow",
+      "reference": "hidden",
+      "nudge": "visible"
+    },
+    {
+      "key": "viewChip",
+      "kind": "text",
+      "field": "ownText",
+      "reference": "",
+      "nudge": "All People"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 233,
+      "nudge": 253,
+      "delta": 20
+    },
+    {
+      "key": "titleHeading",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 63.11,
+      "nudge": 43.11,
+      "delta": -20
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "display",
+      "reference": "flex",
+      "nudge": "block"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "width",
+      "reference": "63.1094px",
+      "nudge": "43.1094px"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "center",
+      "nudge": "normal"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "gap",
+      "reference": "4px",
+      "nudge": "normal"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "structure",
+      "field": "tag",
+      "reference": "div.s9pz9l0",
+      "nudge": "h1."
+    },
+    {
+      "key": "titleIcon",
+      "kind": "style",
+      "field": "fontWeight",
+      "reference": "600",
+      "nudge": "400"
+    },
+    {
+      "key": "toolbarRow",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "key": "recordCount",
+      "kind": "reference-missing",
+      "reference": null,
+      "nudge": "span.view-picker-count @322.94,59.5 12.81x16"
+    }
+  ]
+}

@@ -1,0 +1,470 @@
+{
+  ".record-index-toolbar-button": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": "input , textarea , select , button",
+        "origin": "user-agent",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "margin-left:0em",
+          "display:inline-block"
+        ]
+      },
+      {
+        "sel": "button , input",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "font-weight:inherit"
+        ]
+      },
+      {
+        "sel": ".record-index-toolbar-button , .record-index-toolbar-actions .record-sort-popover > .t-popover-trigger",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:inline-flex",
+          "align-items:center",
+          "min-width:0",
+          "font-weight:var(--t-font-weight-regular)",
+          "display:inline-flex",
+          "align-items:center",
+          "min-width:0px",
+          "font-weight:var(--t-font-weight-regular)"
+        ]
+      },
+      {
+        "sel": ".record-index-toolbar button",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:inline-flex",
+          "display:inline-flex"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:400",
+      "align-items:center",
+      "display:inline-flex",
+      "margin-left:0px",
+      "max-width:none",
+      "min-width:0px",
+      "padding-right:8px",
+      "width:48.7656px"
+    ]
+  },
+  ".record-index-toolbar-actions": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": "div",
+        "origin": "user-agent",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:block"
+        ]
+      },
+      {
+        "sel": ".record-index-toolbar-actions",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:flex",
+          "font-weight:var(--t-font-weight-regular)",
+          "display:flex",
+          "font-weight:var(--t-font-weight-regular)"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:400",
+      "align-items:normal",
+      "display:flex",
+      "margin-left:0px",
+      "max-width:none",
+      "min-width:auto",
+      "padding-right:0px",
+      "width:161.906px"
+    ]
+  },
+  ".view-picker-trigger": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": "input , textarea , select , button",
+        "origin": "user-agent",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "margin-left:0em",
+          "display:inline-block"
+        ]
+      },
+      {
+        "sel": "button , input",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "font-weight:inherit"
+        ]
+      },
+      {
+        "sel": ".view-picker-trigger",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:flex",
+          "align-items:center",
+          "font-weight:500",
+          "display:flex",
+          "align-items:center",
+          "padding-right:6px",
+          "font-weight:500"
+        ]
+      },
+      {
+        "sel": ".view-picker-trigger",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "padding-right:8px"
+        ]
+      },
+      {
+        "sel": ".record-index-toolbar button",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:inline-flex",
+          "display:inline-flex"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:500",
+      "align-items:center",
+      "display:inline-flex",
+      "margin-left:0px",
+      "max-width:none",
+      "min-width:0px",
+      "padding-right:8px",
+      "width:124.75px"
+    ]
+  },
+  ".view-picker-name": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": ".view-picker-name",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "margin-left:var(--t-spacing-1)",
+          "min-width:0",
+          "overflow:hidden",
+          "margin-left:var(--t-spacing-1)",
+          "min-width:0px"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:500",
+      "align-items:normal",
+      "display:block",
+      "margin-left:4px",
+      "max-width:none",
+      "min-width:0px",
+      "padding-right:0px",
+      "width:61.9375px"
+    ]
+  },
+  ".record-table": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": "div",
+        "origin": "user-agent",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:block"
+        ]
+      },
+      {
+        "sel": ".record-table",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:flex",
+          "width:100%",
+          "display:flex",
+          "width:100%"
+        ]
+      },
+      {
+        "sel": ".record-index .record-table",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "width:100%",
+          "min-width:var(--record-min-width)",
+          "width:100%",
+          "min-width:var(--record-min-width)"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:400",
+      "align-items:normal",
+      "display:flex",
+      "margin-left:0px",
+      "max-width:none",
+      "min-width:1340px",
+      "padding-right:0px",
+      "width:1340px"
+    ]
+  },
+  ".record-table-head": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": "div",
+        "origin": "user-agent",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:block"
+        ]
+      },
+      {
+        "sel": ".record-table-head , .record-table-row , .record-table-add-new , .record-table-aggregates",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:grid",
+          "align-items:center",
+          "display:grid",
+          "align-items:center"
+        ]
+      },
+      {
+        "sel": ".record-table-head",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "align-items:normal",
+          "align-items:normal"
+        ]
+      },
+      {
+        "sel": ".record-table-head",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "font-weight:400",
+          "font-weight:400"
+        ]
+      },
+      {
+        "sel": ".record-index .record-table:not(.record-table-skeleton) > .record-table-head , .record-index .record-table:not(.record-table-skeleton) > .record-table-body > .record-table-row , .record-index .record-table-aggregates",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:flex",
+          "align-items:normal",
+          "display:flex",
+          "align-items:normal"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:400",
+      "align-items:normal",
+      "display:flex",
+      "margin-left:0px",
+      "max-width:none",
+      "min-width:auto",
+      "padding-right:0px",
+      "width:1340px"
+    ]
+  },
+  ".record-table-aggregates": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": "div",
+        "origin": "user-agent",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:block"
+        ]
+      },
+      {
+        "sel": ".record-table-head , .record-table-row , .record-table-add-new , .record-table-aggregates",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:grid",
+          "align-items:center",
+          "display:grid",
+          "align-items:center"
+        ]
+      },
+      {
+        "sel": ".record-table-aggregates",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "font-weight:400",
+          "font-weight:400"
+        ]
+      },
+      {
+        "sel": ".record-index .record-table:not(.record-table-skeleton) > .record-table-head , .record-index .record-table:not(.record-table-skeleton) > .record-table-body > .record-table-row , .record-index .record-table-aggregates",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:flex",
+          "align-items:normal",
+          "display:flex",
+          "align-items:normal"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:400",
+      "align-items:normal",
+      "display:flex",
+      "margin-left:0px",
+      "max-width:none",
+      "min-width:auto",
+      "padding-right:0px",
+      "width:1340px"
+    ]
+  },
+  ".record-table-aggregates > .cell-checkbox": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": "div",
+        "origin": "user-agent",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:block"
+        ]
+      },
+      {
+        "sel": ".record-table-aggregates > .cell-checkbox , .record-table-aggregates > .record-table-column-last-empty-column",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:flex",
+          "align-items:center",
+          "min-width:0",
+          "overflow:hidden",
+          "display:flex",
+          "align-items:center",
+          "min-width:0px",
+          "padding-right:8px"
+        ]
+      },
+      {
+        "sel": ".record-table-aggregates > .cell-checkbox",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "min-width:var(--record-table-first-column-left)",
+          "width:var(--record-table-first-column-left)",
+          "min-width:var(--record-table-first-column-left)",
+          "padding-right:0px",
+          "width:var(--record-table-first-column-left)"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:400",
+      "align-items:center",
+      "display:flex",
+      "margin-left:0px",
+      "max-width:none",
+      "min-width:40px",
+      "padding-right:0px",
+      "width:40px"
+    ]
+  },
+  ".record-title": {
+    "found": true,
+    "inline": [],
+    "matched": [
+      {
+        "sel": "div",
+        "origin": "user-agent",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:block"
+        ]
+      },
+      {
+        "sel": ".record-title",
+        "origin": "regular",
+        "sheetId": null,
+        "media": "",
+        "decl": [
+          "display:flex",
+          "align-items:center",
+          "min-width:0",
+          "font-weight:600",
+          "display:flex",
+          "align-items:center",
+          "min-width:0px",
+          "font-weight:600"
+        ]
+      }
+    ],
+    "computed": [
+      "font-weight:600",
+      "align-items:center",
+      "display:flex",
+      "margin-left:0px",
+      "max-width:none",
+      "min-width:0px",
+      "padding-right:0px",
+      "width:63.1094px"
+    ]
+  }
+}

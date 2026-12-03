@@ -293,12 +293,121 @@ try {
     const viewChipEl = [...qa('button,[role=button],div,span')].filter((n) => /^All/i.test((n.textContent ?? '').replace(/\\s+/g, ' ').trim()) && (n.textContent ?? '').length < 30 && n.getBoundingClientRect().width > 0).sort((a, b) => (a.textContent ?? '').length - (b.textContent ?? '').length)[0] ?? null;
     put('viewChip', viewChipEl);
     const headingCandidates = [...qa('h1,h2,div,span')].filter((n) => ownText(n) === ${JSON.stringify(OBJECT === 'people' ? 'People' : 'Companies')} && n.getBoundingClientRect().y < 48 && n.getBoundingClientRect().x > 200);
-    const headingEl = isNudge ? q(RULES.titleHeading) : headingCandidates[0] ?? null;
-    put('titleHeading', headingEl);
-    put('titleIcon', headingEl?.parentElement?.querySelector('svg') ?? headingEl?.previousElementSibling?.querySelector?.('svg') ?? null);
-    put('toolbarRow', isNudge ? q(RULES.toolbarActions) : filterBtn?.parentElement ?? null);
-    put('recordCount', isNudge ? q(RULES.recordCount) : null);
+    const headingTextEl = isNudge ? q(RULES.titleHeading) : headingCandidates[0] ?? null;
+    const titleWrapEl = [headingTextEl, headingTextEl?.parentElement]
+      .find((n) => n && getComputedStyle(n).display === 'flex' && n.querySelector('svg')) ?? headingTextEl;
+    put('titleHeading', titleWrapEl);
+    const titleIconEl = titleWrapEl?.querySelector('svg')
+      ?? headingTextEl?.parentElement?.querySelector('svg')
+      ?? headingTextEl?.previousElementSibling?.querySelector?.('svg')
+      ?? null;
+    put('titleIcon', titleIconEl);
+    const actionsScope = (btn) => {
+      let node = btn;
+      while (node) {
+        const labels = [...node.querySelectorAll('button')].map((b) => (b.textContent ?? '').trim().toLowerCase());
+        if (labels.filter((l) => /filter|sort|options|column/.test(l)).length >= 2) return node;
+        node = node.parentElement;
+      }
+      return btn?.parentElement ?? null;
+    };
+    put('toolbarRow', actionsScope(filterBtn) ?? (isNudge ? q(RULES.toolbarActions) : null));
+    const countSpan = (host) => host
+      ? [...host.querySelectorAll('span')].filter((n) => (n.textContent ?? '').trim().startsWith('·') && n.getBoundingClientRect().width > 0)
+          .sort((a, b) => (a.textContent ?? '').length - (b.textContent ?? '').length)[0] ?? null
+      : null;
+    const countEl = countSpan(viewChipEl?.parentElement ?? (isNudge ? q('.view-picker-trigger') : null));
+    put('recordCount', countEl);
     put('emptyState', isNudge ? q(RULES.emptyState) : null);
+
+    const ruleHits = (el) => {
+      if (!el) return [];
+      const props = ['display', 'position', 'z-index', 'width', 'min-width', 'flex-direction', 'align-items', 'color',
+        'font-weight', 'font-size', 'gap', 'margin', 'padding', 'overflow', 'background', 'right', 'top'];
+      const hits = [];
+      const visit = (rules, sheet, group) => {
+        if (!rules) return;
+        for (const rule of rules) {
+          if (rule.cssRules && rule.selectorText === undefined) {
+            visit(rule.cssRules, sheet, (group ? group + ' ' : '') + String(rule.conditionText || rule.name || rule.type));
+            continue;
+          }
+          if (!rule.selectorText || !rule.style) continue;
+          let matched = false;
+          try {
+            matched = el.matches(rule.selectorText);
+          } catch {
+            for (const part of rule.selectorText.split(',')) {
+              try { if (el.matches(part.trim())) { matched = true; break; } } catch {}
+            }
+          }
+          if (!matched) continue;
+          const decl = {};
+          for (const prop of props) {
+            const value = rule.style.getPropertyValue(prop);
+            if (value) decl[prop] = value;
+          }
+          if (Object.keys(decl).length > 0) {
+            hits.push({
+              sheet,
+              group: group || null,
+              sel: rule.selectorText.slice(0, 90),
+              decl,
+            });
+          }
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        let rules = null;
+        try { rules = sheet.cssRules; } catch { continue; }
+        visit(rules, String(sheet.href || 'inline').split('/').pop(), null);
+      }
+      return hits;
+    };
+    const dumpNode = (key, el) => {
+      dump[key] = el
+        ? {
+            tag: el.tagName.toLowerCase(),
+            cls: String(el.getAttribute('class') || '').slice(0, 90),
+            inlineStyle: el.getAttribute('style'),
+            html: el.outerHTML.slice(0, 320),
+            kids: [...el.children].map((c) => {
+              const r = c.getBoundingClientRect();
+              return c.tagName.toLowerCase() + '.' + String(c.getAttribute('class') || '').trim().split(/\s+/).slice(0, 3).join('.') +
+                ' @' + Math.round(r.x) + ',' + Math.round(r.y) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height);
+            }),
+            ancestors: (() => {
+              const up = [];
+              let node = el.parentElement;
+              while (node && up.length < 6) {
+                const cs = getComputedStyle(node);
+                const r = node.getBoundingClientRect();
+                up.push(node.tagName.toLowerCase() + '.' + String(node.getAttribute('class') || '').trim().split(/\s+/).slice(0, 3).join('.') +
+                  ' @' + Math.round(r.x) + ',' + Math.round(r.y) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) +
+                  ' ov=' + cs.overflowX + '/' + cs.overflowY + ' pad=' + cs.paddingLeft + ' ' + cs.paddingRight + ' box=' + cs.boxSizing + ' w=' + cs.width);
+                node = node.parentElement;
+              }
+              return up;
+            })(),
+            rules: ruleHits(el),
+          }
+        : { found: false };
+    };
+    const dump = {};
+    dumpNode('gridShell', q(RULES.gridShell));
+    dumpNode('headRow', headRowEl);
+    dumpNode('footerRow', isNudge ? q(RULES.footerRow) : document.querySelector('.footer-cell.record-table-column-field-0')?.parentElement ?? null);
+    dumpNode('filterButton', filterBtn);
+    dumpNode('toolbarRow', actionsScope(filterBtn));
+    dumpNode('nameChip', nameCell ? nameCell.querySelector('a[class*="_chip"], [class*="_chip"], .t-chip') : null);
+    dumpNode('nameCell', nameCell);
+    dumpNode('titleHeading', titleWrapEl);
+    dumpNode('viewChip', viewChipEl);
+    dumpNode('viewChipHost', viewChipEl?.parentElement ?? null);
+    dumpNode('recordCount', countEl);
+    dumpNode('titleIcon', titleIconEl);
+    dumpNode('row0', row0);
+    dumpNode('headCellField0', headCellAt(0));
 
     const tokens = {};
     const themed = document.querySelector('.light, .dark, [class*="theme"]') ?? document.documentElement;
@@ -324,6 +433,7 @@ try {
       headSticky: (() => { const s = getComputedStyle(headRowEl ?? document.body); return { position: s.position, top: s.top, zIndex: s.zIndex }; })(),
       gridVersion: 'index',
       nodes,
+      dump,
       tokens,
       bodyText: (document.body.innerText ?? '').replace(/\\s+/g, ' ').trim().slice(0, 2500),
     });
@@ -346,6 +456,37 @@ try {
   const missing = Object.entries(parsed.nodes).filter(([, v]) => !v.found).map(([k]) => k);
   console.log(`${TARGET} wrote ${OUT} nodes=${Object.keys(parsed.nodes).length} missing=${missing.length ? missing.join(',') : 'none'}`);
   console.log(`theme=${parsed.themeAttr} bodyBg=${parsed.bodyBackground} headPos=${parsed.headSticky.position}`);
+
+  if (process.env.INDEX_PROBE) {
+    const probeProps = ['display', 'width', 'min-width', 'max-width', 'align-items', 'overflow', 'margin-left', 'font-weight', 'padding-right'];
+    const { root } = await session.cdp('DOM.getDocument', { depth: -1 });
+    await session.cdp('CSS.enable');
+    const probe = {};
+    for (const sel of process.env.INDEX_PROBE.split(',')) {
+      const { nodeId } = await session.cdp('DOM.querySelector', { nodeId: root.nodeId, selector: sel });
+      if (!nodeId) { probe[sel] = { found: false }; continue; }
+      const m = await session.cdp('CSS.getMatchedStylesForNode', { nodeId });
+      const cs = await session.cdp('CSS.getComputedStyleForNode', { nodeId });
+      const keep = (props) => (props ?? [])
+        .filter((p) => p.name && p.value && probeProps.includes(p.name) && !p.disabled)
+        .map((p) => p.name + ':' + p.value + (p.important ? ' !important' : ''));
+      probe[sel] = {
+        found: true,
+        inline: keep(m.inlineStyle?.cssProperties),
+        matched: (m.matchedCSSRules ?? []).map((r) => ({
+          sel: (r.rule.selectorList?.selectors ?? []).map((s) => s.text).join(' , '),
+          origin: r.rule.origin,
+          sheetId: r.rule.style?.sheetId ?? null,
+          media: (r.rule.media ?? []).map((md) => md.mediaText).join(' and '),
+          decl: keep(r.rule.style.cssProperties),
+        })).filter((r) => r.decl.length > 0),
+        computed: keep(cs.computedStyle),
+      };
+    }
+    const probePath = OUT.replace(/\.json$/, '-probe.json');
+    writeFileSync(probePath, JSON.stringify(probe, null, 2));
+    console.log(`cascade probe -> ${probePath} selectors=${Object.keys(probe).length}`);
+  }
 
   if (process.env.INDEX_AGG_MENU === '1') {
     const cellSel = TARGET === 'nudge'

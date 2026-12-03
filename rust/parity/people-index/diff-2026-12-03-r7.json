@@ -1,0 +1,69 @@
+{
+  "reference": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "route": "/objects/people",
+    "theme": "light",
+    "headPosition": {
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "10"
+    }
+  },
+  "nudge": {
+    "origin": "http://127.0.0.1:3142",
+    "route": "/objects/people",
+    "theme": "light",
+    "headPosition": {
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "10"
+    }
+  },
+  "bodyBackground": {
+    "reference": "color(display-p3 0.945 0.945 0.945)",
+    "nudge": "rgb(252, 252, 252)"
+  },
+  "differenceCount": 5,
+  "byKind": {
+    "style": 2,
+    "structure": 1,
+    "text": 1,
+    "reference-missing": 1
+  },
+  "differences": [
+    {
+      "key": "gridShell",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "auto",
+      "nudge": "1340px"
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "position",
+      "reference": "relative",
+      "nudge": "absolute"
+    },
+    {
+      "key": "nameChip",
+      "kind": "structure",
+      "field": "tag",
+      "reference": "a._chip_i928o_1",
+      "nudge": "div.t-chip"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "text",
+      "field": "ownText",
+      "reference": "People",
+      "nudge": ""
+    },
+    {
+      "key": "recordCount",
+      "kind": "reference-missing",
+      "reference": null,
+      "nudge": "span.view-picker-count @322.94,59.5 12.81x16"
+    }
+  ]
+}
