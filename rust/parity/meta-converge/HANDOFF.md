@@ -144,7 +144,8 @@ deleted), the lane test DB `nudge_mc_lane_test` on postgres `:5444`, and the tok
 
 ## 7. What to take, and why the worktree is still here
 
-`feature/meta-converge-2` tip is `13e5c0a9`. Batch O merged the branch at `2b0d5f47` as `f6b70383`, so
+`feature/meta-converge-2` tip as of this writing is `13e5c0a9`, plus the docs commit that records it.
+Batch O merged the branch at `2b0d5f47` as `f6b70383`, so
 these commits are unlanded and **all of them are evidence, probes, or docs** — no `rust/crates/**` file:
 
 ```
