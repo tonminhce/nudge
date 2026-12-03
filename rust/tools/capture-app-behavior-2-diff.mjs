@@ -2,6 +2,7 @@
 // Turns the two-sided captures written by capture-app-behavior-2.mjs into numeric deltas.
 // Read-only over the capture tree: writes <scenario>/<scenario>-summary.txt, <scenario>/<scenario>-compare.json
 // and _INDEX.txt. Never touches product code.
+import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +51,51 @@ const num = (v) => {  if (v === undefined || v === null) return null;
 };
 
 const sideFile = (label, theme) => (label === 'port' ? 'port' : 'ref') + '-' + theme;
+
+// Ledger #262: a numeric pair only means something when both legs record when they were taken and which
+// checkout they were taken from. Without it a stale capture reads exactly like an improvement.
+const SKEW_LIMIT_S = 6 * 3600;
+
+function provOf(obj) {
+  const m = (obj && obj.meta) || {};
+  return { at: m.at ?? null, sha: m.sha ?? null, shaSource: m.shaSource ?? null, origin: m.origin ?? null, tool: m.tool ?? null };
+}
+
+let tipCache;
+function portTipSha() {
+  if (tipCache === undefined) {
+    let v = null;
+    try {
+      const out = execSync('git rev-parse --short=8 HEAD', { cwd: HERE, encoding: 'utf8' }).trim();
+      if (/^[0-9a-f]{7,8}$/.test(out)) v = out;
+    } catch (e) {
+      v = null;
+    }
+    tipCache = v;
+  }
+  return tipCache;
+}
+
+function provVerdict(ref, port) {
+  const tip = portTipSha();
+  const reasons = [];
+  if (!ref.at || !port.at || !port.sha) reasons.push('PROVENANCE_MISSING');
+  if (port.sha && tip && port.sha !== tip) reasons.push('STALE_PORT_SHA');
+  if (ref.sha && port.sha && ref.sha !== port.sha) reasons.push('LEG_SHA_DISAGREE');
+  const a = Date.parse(ref.at || '');
+  const b = Date.parse(port.at || '');
+  const skewS = Number.isFinite(a) && Number.isFinite(b) ? Math.round(Math.abs(b - a) / 1000) : null;
+  if (skewS !== null && skewS > SKEW_LIMIT_S) reasons.push('PAIR_SKEW');
+  let verdict = reasons[0] || 'UNVERIFIED';
+  if (!reasons.length && tip && port.sha === tip) verdict = 'FRESH';
+  return { ref, port, portTipSha: tip, skewS, reasons, verdict };
+}
+
+function provLine(p) {
+  const leg = (x) => `sha=${x.sha || '-'} at=${x.at || '-'} origin=${x.origin || '-'}`;
+  return `provenance: ref{${leg(p.ref)}} port{${leg(p.port)}} tip=${p.portTipSha || '-'} skew=${p.skewS ?? '-'}s verdict=${p.verdict}${p.verdict === 'FRESH' ? '' : ' (' + (p.reasons.join(',') || 'tip sha unavailable') + ')'}`;
+}
+
 
 function load(scenario, file) {
   const p = join(ROOT, scenario, file);
@@ -149,7 +195,7 @@ function sideBlock(scenario, side, theme) {
   const sum = load(scenario, `${side}-${theme}-dom-summary.json`);
   const tim = load(scenario, `${side}-${theme}-timing.json`);
   const wire = load(scenario, `${side}-${theme}-wire.json`);
-  const out = { side, theme, present: Boolean(sum), files: {} };
+  const out = { side, theme, present: Boolean(sum), files: {}, prov: provOf(sum) };
   for (const [k, v] of Object.entries({ sum, tim, wire })) out.files[k] = `${side}-${theme}-${k === 'sum' ? 'dom-summary' : k}.json`;
   if (!sum) return out;
   const rep = bestRep(sum.steps);
@@ -274,7 +320,7 @@ function focusBlock(scenario, side, theme) {
     outline: t.focus && t.focus.ring ? `${t.focus.ring.outlineWidth} ${t.focus.ring.outlineStyle} ${t.focus.ring.outlineColor}` : null,
     roving: t.roving ? { total: t.roving.total, zero: t.roving.zeroCount, minus1: t.roving.minusOneCount, active: t.roving.activeInRoot } : null,
   }));
-  return { side, theme, initial: rep.initialFocus ? `${rep.initialFocus.tag}.${rep.initialFocus.cls || ''}` : null, tableContract: rep.tableContract || null, landedUrl: rep.landedUrl || null, landedRoute: rep.landedRoute || null, steps };
+  return { side, theme, prov: provOf(trail), initial: rep.initialFocus ? `${rep.initialFocus.tag}.${rep.initialFocus.cls || ''}` : null, tableContract: rep.tableContract || null, landedUrl: rep.landedUrl || null, landedRoute: rep.landedRoute || null, steps };
 }
 
 function linesForFocus(scenario, theme) {
@@ -283,8 +329,12 @@ function linesForFocus(scenario, theme) {
   const L = [`# ${scenario} / ${theme} (keyboard trail)`];
   if (!ref || !port) {
     L.push(`Two-sided: ${ref ? 'reference captured' : 'BLOCKED: ref leg missing'} / ${port ? 'port captured' : 'BLOCKED: port leg missing'}`);
-    return { L, json: { scenario, theme, kind: 'focus', ref: Boolean(ref), port: Boolean(port) } };
+    const fMissing = provVerdict((ref && ref.prov) || {}, (port && port.prov) || {});
+    L.push(provLine(fMissing));
+    return { L, json: { scenario, theme, kind: 'focus', provenance: fMissing, ref: Boolean(ref), port: Boolean(port) } };
   }
+  const focusProv = provVerdict(ref.prov || {}, port.prov || {});
+  L.push(provLine(focusProv));
   const fr = load('focus', `ref-${theme}-dom-summary.json`) || {};
   const fp = load('focus', `port-${theme}-dom-summary.json`) || {};
   const focusRoute = fr.route || fp.route || '/objects/people';
@@ -343,6 +393,7 @@ function linesForFocus(scenario, theme) {
       scenario,
       theme,
       kind: 'focus',
+      provenance: focusProv,
       trailLength: { ref: ref.steps.length, port: port.steps.length },
       matchingHops: { tagMatch: sameTag, exact: sameExact, total: n },
       route: { expected: focusRoute, refOk: ref.landedRoute === focusRoute, portOk: port.landedRoute === focusRoute, refLandedUrls: [ref.landedUrl], portLandedUrls: [port.landedUrl] },
@@ -361,10 +412,14 @@ function linesFor(scenario, theme) {
   const L = [];
   L.push(`# ${scenario} / ${theme}`);
   L.push(`selector: ref=${ref.sel || 'MISSING'} | port=${port.sel || 'MISSING'}`);
+  const pairProv = provVerdict(ref.prov, port.prov);
+  L.push(provLine(pairProv));
   if (!ref.present || !port.present) {
     L.push('');
     L.push(`Two-sided: ${ref.present ? 'reference captured' : 'BLOCKED: reference leg missing (' + scenario + '/ref-' + theme + '-dom-summary.json)'} / ${port.present ? 'port captured' : 'BLOCKED: port leg missing (' + scenario + '/port-' + theme + '-dom-summary.json)'}`);
-    return { L, json: { scenario, theme, ref: { present: ref.present }, port: { present: port.present } } };
+    const pvMissing = provVerdict(ref.prov, port.prov);
+    L.push(provLine(pvMissing));
+    return { L, json: { scenario, theme, provenance: pvMissing, ref: { present: ref.present }, port: { present: port.present } } };
   }
 
   const ro = ref.opened;
@@ -396,7 +451,9 @@ function linesFor(scenario, theme) {
     }
     L.push('');
     L.push(`Two-sided: NO (${refOk ? 'reference ok' : 'reference blocked'} / ${portOk ? 'port ok' : 'port blocked'})`);
-    return { L, json: { scenario, theme, blocked: { ref: refOk ? null : 'overlay never resolved', port: portOk ? null : 'overlay never resolved' }, ref: { present: ref.present, resolved: refOk, waitDiag: ref.waitDiag, repError: ref.repError }, port: { present: port.present, resolved: portOk, waitDiag: port.waitDiag, repError: port.repError } } };
+    const pvBlocked = provVerdict(ref.prov, port.prov);
+    L.push(provLine(pvBlocked));
+    return { L, json: { scenario, theme, provenance: pvBlocked, blocked: { ref: refOk ? null : 'overlay never resolved', port: portOk ? null : 'overlay never resolved' }, ref: { present: ref.present, resolved: refOk, waitDiag: ref.waitDiag, repError: ref.repError }, port: { present: port.present, resolved: portOk, waitDiag: port.waitDiag, repError: port.repError } } };
   }
 
   L.push(`trigger: ref=${JSON.stringify(ref.trigger)} | port=${JSON.stringify(port.trigger)}`);
@@ -499,6 +556,7 @@ function linesFor(scenario, theme) {
     json: {
       scenario,
       theme,
+      provenance: pairProv,
       nodeCount: { ref: ro && ro.nodeCount, port: po && po.nodeCount },
       rect: { ref: ro && ro.rect, port: po && po.rect },
       attrs: at,
@@ -538,10 +596,15 @@ function main() {
   }
   const index = [];
   const all = [];
+  const provRows = [];
   for (const scenario of SCENARIOS) {
     const perScenario = [];
     for (const theme of THEMES) {
       const { L, json } = linesFor(scenario, theme);
+      const pv = json.provenance || null;
+      provRows.push(`${scenario}/${theme}: ${pv ? pv.verdict : 'NO-PROVENANCE-BLOCK'}`
+        + (pv && pv.verdict !== 'FRESH' ? ` (${(pv.reasons || []).join(',') || 'none'})` : '')
+        + (pv ? ` ref.sha=${(pv.ref || {}).sha || '-'} port.sha=${(pv.port || {}).sha || '-'} port.origin=${(pv.port || {}).origin || '-'} skew=${pv.skewS ?? '-'}s` : ''));
       writeFileSync(join(ROOT, scenario, `${scenario}-${theme}-summary.txt`), L.join('\n') + '\n');
       writeFileSync(join(ROOT, scenario, `${scenario}-${theme}-compare.json`), JSON.stringify(json, null, 2));
       all.push(json);
@@ -553,6 +616,22 @@ function main() {
   }
   writeFileSync(join(ROOT, '_INDEX.txt'), index.join('\n') + '\n');
   writeFileSync(join(ROOT, '_compare.json'), JSON.stringify(all, null, 2));
+  const verdicts = {};
+  for (const row of provRows) {
+    const v = row.split(': ')[1].split(' ')[0];
+    verdicts[v] = (verdicts[v] || 0) + 1;
+  }
+  writeFileSync(join(ROOT, '_PROVENANCE.txt'), [
+    `port tip at measure time: ${portTipSha() || 'UNRESOLVED (git rev-parse failed in this checkout)'}`,
+    'FRESH = the port leg is stamped with the checkout being measured; STALE_PORT_SHA = the capture predates this checkout;',
+    'PROVENANCE_MISSING = a leg carries no at/sha (the tool revision that did not stamp); PAIR_SKEW = legs taken more than',
+    `${SKEW_LIMIT_S / 3600}h apart; LEG_SHA_DISAGREE = the two legs came from different checkouts.`,
+    '',
+    ...provRows,
+    '',
+    `counts: ${Object.entries(verdicts).map(([k, v]) => `${k}=${v}`).join(' ')}`,
+  ].join('\n') + '\n');
+  process.stdout.write('provenance: ' + Object.entries(verdicts).map(([k, v]) => `${k}=${v}`).join(' ') + ` (tip ${portTipSha() || 'unresolved'})\n`);
   process.stdout.write('wrote ' + join(ROOT, '_INDEX.txt') + '\n');
   const stray = readdirSync(ROOT).filter((f) => !SCENARIOS.includes(basename(f, '.txt')) && !f.startsWith('_') && f !== 'README.md' && !f.endsWith('.md'));
   if (stray.length) process.stdout.write('note: capture dirs not in the scenario list: ' + stray.join(', ') + '\n');

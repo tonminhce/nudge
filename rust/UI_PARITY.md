@@ -10773,3 +10773,24 @@ Re-measured the three legs' evidence by reading the artifacts whole rather than 
   which this batch's merge contributed 361 paths), and the batch S sections were already at
   `:10544` and below. Six anchors inside them were stale and are patched above. This is the failure mode #262
   (stamp `measuredAt` + port sha into the artifacts) is meant to make self-evident.
+
+## #262 landed: every capture pair now reports its own provenance (2026-12-03, main tip `6d5a0136`)
+
+`rust/tools/capture-app-behavior-2.mjs:24` resolves the port sha from the checkout the tool runs in
+(`LANE_SHA` still overrides) and emits it with `shaSource` at `:1805`.
+`rust/tools/capture-app-behavior-2-diff.mjs:59-99` reads `meta.{at,sha,origin,tool}` per leg, compares the
+port leg against the tip being measured, and writes the verdict into every pair json, every
+`<scenario>-<theme>-summary.txt`, and a new `<root>/_PROVENANCE.txt` (`:624`). Verdicts:
+`PROVENANCE_MISSING` > `STALE_PORT_SHA` > `LEG_SHA_DISAGREE` > `PAIR_SKEW` (>6 h) > `FRESH`.
+
+Measured, browser-free, against copies of the tree (log `/tmp/prov-legs.log`): main's 12 pairs report
+`STALE_PORT_SHA=12` because they were stamped `8e3c7de9` while the tree is `6d5a0136`, and the style tally did
+not move (`420 compared / 328 same / 92 differing`), so the field is additive. The same artifacts flipped to
+`FRESH=12` after rewriting only the stamped sha, which is the control that shows the STALE verdict is a
+measurement and not a default.
+
+OPEN (blocks merging a pending re-capture): two command-menu pairs taken in the same UTC window disagree -
+main's `42/27/15` differing properties per theme (port origin `:3081`, `sha=8e3c7de9`) versus
+`29a57cf9`'s `42/34/8` (port origin `:3041`, `sha=None`). The branch set reports no build, so its apparent
+improvement cannot be attributed to a port change and it is **held, not merged**; see
+`rust/parity/provenance/PROVENANCE-262.md` for the re-capture acceptance conditions. #216(c)/(d) stay open.
