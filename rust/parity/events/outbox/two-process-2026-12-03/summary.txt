@@ -1,0 +1,14 @@
+date: 2026-12-02T21:46:49Z
+node A pid 36756 port 3061 holds the event stream
+node B pid 36776 port 3062 ran the mutations
+database nudge_bus_two_proc_36735, redis redis://127.0.0.1:6397/7
+frames naming the company created on node B that reached node A: 2
+event frames written to the node A subscriber: 4
+frames with at least one record event: 3, empty frames: 1
+frames carrying an updated company action (merge plane): 1
+upserted batches published on the channel: 2, upserted frames reaching the subscriber: 0
+redis state before the mutation: active streams seen by node B: 5ea9fba3-473c-580b-ba4d-06563e6ecae2 subscribers on the channel: EVENT_STREAM_CHANNEL:71960fdf-1334-4ba1-8163-23fa1496a092:5ea9fba3-473c-580b-ba4d-06563e6ecae2 1 
+redis state after the mutation: active streams seen by node B: 5ea9fba3-473c-580b-ba4d-06563e6ecae2 subscribers on the channel: EVENT_STREAM_CHANNEL:71960fdf-1334-4ba1-8163-23fa1496a092:5ea9fba3-473c-580b-ba4d-06563e6ecae2 1 
+redis MONITOR lines naming this channel: 6
+relay/metadata rotation warnings in node A log: 0
+relay/metadata rotation warnings in node B log: 0

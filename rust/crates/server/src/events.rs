@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 pub mod acl;
+pub mod bus;
 pub mod clock;
 pub mod constants;
 pub mod gate;

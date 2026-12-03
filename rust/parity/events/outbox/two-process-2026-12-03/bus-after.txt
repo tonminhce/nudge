@@ -1,0 +1,3 @@
+active streams seen by node B: 5ea9fba3-473c-580b-ba4d-06563e6ecae2
+subscribers on the channel: EVENT_STREAM_CHANNEL:71960fdf-1334-4ba1-8163-23fa1496a092:5ea9fba3-473c-580b-ba4d-06563e6ecae2
+1

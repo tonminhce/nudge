@@ -1,0 +1,14 @@
+[2m2026-12-02T21:46:32.267510Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m schema "public" already exists, skipping
+[2m2026-12-02T21:46:32.267768Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m extension "uuid-ossp" already exists, skipping
+[2m2026-12-02T21:46:32.267780Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m extension "unaccent" already exists, skipping
+[2m2026-12-02T21:46:32.267790Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m extension "citext" already exists, skipping
+[2m2026-12-02T21:46:32.430558Z[0m [32m INFO[0m [2mnudge_server::email::service[0m[2m:[0m email driver configured [3mdriver[0m[2m=[0m"LOGGER" [3mfrom_address[0m[2m=[0mnoreply@yourdomain.com [3msmtp_host[0m[2m=[0m"-"
+[2m2026-12-02T21:46:32.454296Z[0m [32m INFO[0m [2mnudge_server[0m[2m:[0m nudge server listening [3mport[0m[2m=[0m3061
+[2m2026-12-02T21:46:34.621888Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m identifier "messageChannelMessageAssociationMessageFolder_createdBySource_enum" will be truncated to "messageChannelMessageAssociationMessageFolder_createdBySource_e"
+[2m2026-12-02T21:46:34.622288Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m identifier "messageChannelMessageAssociationMessageFolder_updatedBySource_enum" will be truncated to "messageChannelMessageAssociationMessageFolder_updatedBySource_e"
+[2m2026-12-02T21:46:34.622941Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m identifier "messageChannelMessageAssociationMessageFolder_createdBySource_enum" will be truncated to "messageChannelMessageAssociationMessageFolder_createdBySource_e"
+[2m2026-12-02T21:46:34.622953Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m identifier "messageChannelMessageAssociationMessageFolder_createdBySource_enum" will be truncated to "messageChannelMessageAssociationMessageFolder_createdBySource_e"
+[2m2026-12-02T21:46:34.622966Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m identifier "messageChannelMessageAssociationMessageFolder_updatedBySource_enum" will be truncated to "messageChannelMessageAssociationMessageFolder_updatedBySource_e"
+[2m2026-12-02T21:46:34.622975Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m identifier "messageChannelMessageAssociationMessageFolder_updatedBySource_enum" will be truncated to "messageChannelMessageAssociationMessageFolder_updatedBySource_e"
+[2m2026-12-02T21:46:35.044254Z[0m [32m INFO[0m [2mnudge_server::standard_application[0m[2m:[0m standard application content seeded [3mworkspace_id[0m[2m=[0m71960fdf-1334-4ba1-8163-23fa1496a092 [3minserted[0m[2m=[0m839 [3mexisting[0m[2m=[0m0 [3mdeferred[0m[2m=[0m2 [3mrole_linked[0m[2m=[0mtrue
+[2m2026-12-02T21:46:49.794232Z[0m [32m INFO[0m [2mnudge_server[0m[2m:[0m shutdown signal received

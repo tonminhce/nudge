@@ -5,6 +5,7 @@ use std::collections::HashSet;
 use std::sync::Arc;
 use std::sync::Mutex;
 use std::sync::MutexGuard;
+use std::sync::OnceLock;
 
 use serde_json::json;
 use serde_json::Value;
@@ -151,6 +152,7 @@ impl RegisteredStream {
 pub struct EventStreamRegistry {
     streams: Arc<Mutex<HashMap<(Uuid, String), RegisteredStream>>>,
     clock: Arc<dyn EventStreamClock>,
+    event_bus: Arc<OnceLock<super::bus::FanOut>>,
 }
 
 #[derive(Debug, Clone)]
@@ -170,6 +172,7 @@ impl EventStreamRegistry {
         Self {
             streams: Arc::new(Mutex::new(HashMap::new())),
             clock: Arc::new(SystemClock),
+            event_bus: Arc::new(OnceLock::new()),
         }
     }
 
@@ -177,7 +180,16 @@ impl EventStreamRegistry {
         Self {
             streams: Arc::new(Mutex::new(HashMap::new())),
             clock,
+            event_bus: Arc::new(OnceLock::new()),
         }
+    }
+
+    pub(crate) fn fan_out(&self) -> Option<&super::bus::FanOut> {
+        self.event_bus.get()
+    }
+
+    pub(crate) fn attach_bus(&self, fan_out: super::bus::FanOut) -> bool {
+        self.event_bus.set(fan_out).is_ok()
     }
 
     pub fn ttl_refresh_is_due(now_ms: u64, last_refresh_at_ms: u64) -> bool {
@@ -400,67 +412,137 @@ impl EventStreamRegistry {
                 workflow_events,
             );
         }
-        let streams = self.locked();
         let (user_id, workspace_member_id) = actor_ids(actor);
-        for ((stream_workspace_id, event_stream_id), stream) in streams.iter() {
-            if *stream_workspace_id != workspace_id {
-                continue;
-            }
-            let hidden_names = stream.hidden_property_names(object_metadata_id, schema);
-            let hidden = hidden_names
-                .iter()
-                .map(String::as_str)
-                .collect::<HashSet<&str>>();
-            let readable = events
-                .iter()
-                .map(|event| {
-                    let readable = stream.record_masks.may_read_record(
-                        object_metadata_id,
-                        object_name_singular,
-                        action,
-                        &event.record_id,
-                        &event.properties,
-                        schema,
-                    );
-                    readable.then(|| mask_event_properties(&event.properties, &hidden))?
-                })
-                .collect::<Vec<_>>();
-            let record_events = events
-                .iter()
-                .zip(readable.iter())
-                .filter_map(|(event, readable)| {
-                    let readable = readable.as_ref()?;
-                    let properties: &Value = readable;
-                    let query_ids = stream
-                        .queries
-                        .iter()
-                        .filter(|(_, signature)| {
-                            signature.matches_record(
-                                action,
-                                object_name_singular,
-                                properties,
-                                schema,
-                            )
-                        })
-                        .map(|(query_id, _)| query_id.clone())
-                        .collect::<Vec<_>>();
-                    (!query_ids.is_empty()).then(|| RecordEvent {
-                        action,
-                        object_name_singular,
-                        record_id: &event.record_id,
-                        properties,
-                        query_ids,
-                        user_id: user_id.clone(),
-                        workspace_member_id: workspace_member_id.clone(),
-                    })
-                })
-                .collect::<Vec<_>>();
-            if record_events.is_empty() {
-                continue;
-            }
-            let payload = record_event_batch_payload(event_stream_id, record_events);
-            let _ = stream.sender.send(payload);
+        let event_stream_ids = self
+            .locked()
+            .iter()
+            .filter(|((stream_workspace_id, _), _)| *stream_workspace_id == workspace_id)
+            .map(|((_, event_stream_id), _)| event_stream_id.clone())
+            .collect::<Vec<_>>();
+        for event_stream_id in &event_stream_ids {
+            self.deliver_record_batch_to_stream(
+                workspace_id,
+                event_stream_id,
+                object_metadata_id,
+                action,
+                object_name_singular,
+                &events,
+                schema,
+                &user_id,
+                &workspace_member_id,
+            );
         }
+        if let Some(fan_out) = self.fan_out() {
+            fan_out.publish_record_batch(
+                workspace_id,
+                object_metadata_id,
+                action,
+                object_name_singular,
+                &events,
+                actor,
+            );
+        }
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "carries the same record batch the upstream per-stream publish receives"
+    )]
+    fn deliver_record_batch_to_stream(
+        &self,
+        workspace_id: Uuid,
+        event_stream_id: &str,
+        object_metadata_id: Uuid,
+        action: &str,
+        object_name_singular: &str,
+        events: &[RecordBroadcastEvent],
+        schema: &dyn SnapshotFilterSchema,
+        user_id: &Value,
+        workspace_member_id: &Value,
+    ) -> bool {
+        let mut streams = self.locked();
+        let Some(stream) = streams.get_mut(&(workspace_id, event_stream_id.to_string())) else {
+            return false;
+        };
+        let hidden_names = stream.hidden_property_names(object_metadata_id, schema);
+        let hidden = hidden_names
+            .iter()
+            .map(String::as_str)
+            .collect::<HashSet<&str>>();
+        let readable = events
+            .iter()
+            .map(|event| {
+                let readable = stream.record_masks.may_read_record(
+                    object_metadata_id,
+                    object_name_singular,
+                    action,
+                    &event.record_id,
+                    &event.properties,
+                    schema,
+                );
+                readable.then(|| mask_event_properties(&event.properties, &hidden))?
+            })
+            .collect::<Vec<_>>();
+        let record_events = events
+            .iter()
+            .zip(readable.iter())
+            .filter_map(|(event, readable)| {
+                let readable = readable.as_ref()?;
+                let properties: &Value = readable;
+                let query_ids = stream
+                    .queries
+                    .iter()
+                    .filter(|(_, signature)| {
+                        signature.matches_record(action, object_name_singular, properties, schema)
+                    })
+                    .map(|(query_id, _)| query_id.clone())
+                    .collect::<Vec<_>>();
+                (!query_ids.is_empty()).then(|| RecordEvent {
+                    action,
+                    object_name_singular,
+                    record_id: &event.record_id,
+                    properties,
+                    query_ids,
+                    user_id: user_id.clone(),
+                    workspace_member_id: workspace_member_id.clone(),
+                })
+            })
+            .collect::<Vec<_>>();
+        if record_events.is_empty() {
+            return false;
+        }
+        let payload = record_event_batch_payload(event_stream_id, record_events);
+        let _ = stream.sender.send(payload);
+        true
+    }
+
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "carries the same record batch the upstream per-stream publish receives"
+    )]
+    pub(crate) fn deliver_record_batch_from_bus(
+        &self,
+        workspace_id: Uuid,
+        event_stream_id: &str,
+        object_metadata_id: Uuid,
+        action: &str,
+        object_name_singular: &str,
+        events: &[RecordBroadcastEvent],
+        schema: &dyn SnapshotFilterSchema,
+        actor: Option<&ActorContext>,
+    ) -> bool {
+        let (user_id, workspace_member_id) = actor_ids(actor);
+        self.deliver_record_batch_to_stream(
+            workspace_id,
+            event_stream_id,
+            object_metadata_id,
+            action,
+            object_name_singular,
+            events,
+            schema,
+            &user_id,
+            &workspace_member_id,
+        )
     }
 
     pub fn publish_metadata(&self, batch: &MetadataEventBatch<'_>, acl: &PermissionFlagAcl) {
@@ -478,23 +560,61 @@ impl EventStreamRegistry {
             return;
         }
 
-        let streams = self.locked();
-        for ((stream_workspace_id, event_stream_id), stream) in streams.iter() {
-            if *stream_workspace_id != batch.workspace_id {
-                continue;
-            }
-            let is_scoped_to_its_user = stream.principal.is_scoped_to_its_user();
-            let user_workspace_id = stream.principal.user_workspace_id;
-            let delivered = resolved
-                .iter()
-                .filter(|event| event.may_reach(is_scoped_to_its_user, user_workspace_id, acl))
-                .collect::<Vec<_>>();
-            if delivered.is_empty() {
-                continue;
-            }
-            let payload = metadata_payload(event_stream_id, &delivered);
-            let _ = stream.sender.send(payload);
+        let event_stream_ids = self
+            .locked()
+            .iter()
+            .filter(|((stream_workspace_id, _), _)| *stream_workspace_id == batch.workspace_id)
+            .map(|((_, event_stream_id), _)| event_stream_id.clone())
+            .collect::<Vec<_>>();
+        for event_stream_id in &event_stream_ids {
+            self.deliver_metadata_to_stream(batch.workspace_id, event_stream_id, &resolved, acl);
         }
+        if let Some(fan_out) = self.fan_out() {
+            fan_out.publish_metadata_batch(batch);
+        }
+    }
+
+    fn deliver_metadata_to_stream(
+        &self,
+        workspace_id: Uuid,
+        event_stream_id: &str,
+        resolved: &[crate::events::gate::BroadcastEvent],
+        acl: &PermissionFlagAcl,
+    ) -> bool {
+        let streams = self.locked();
+        let Some(stream) = streams.get(&(workspace_id, event_stream_id.to_string())) else {
+            return false;
+        };
+        let is_scoped_to_its_user = stream.principal.is_scoped_to_its_user();
+        let user_workspace_id = stream.principal.user_workspace_id;
+        let delivered = resolved
+            .iter()
+            .filter(|event| event.may_reach(is_scoped_to_its_user, user_workspace_id, acl))
+            .collect::<Vec<_>>();
+        if delivered.is_empty() {
+            return false;
+        }
+        let payload = metadata_payload(event_stream_id, &delivered);
+        let _ = stream.sender.send(payload);
+        true
+    }
+
+    pub(crate) fn deliver_metadata_from_bus(
+        &self,
+        batch: &MetadataEventBatch<'_>,
+        event_stream_id: &str,
+        acl: &PermissionFlagAcl,
+    ) -> bool {
+        let resolved = resolve_broadcast_events_with_access_evictions(
+            batch.metadata_name,
+            &batch.events,
+            &batch.context,
+            batch.updated_collection_hash,
+        );
+        if resolved.is_empty() {
+            return false;
+        }
+        self.deliver_metadata_to_stream(batch.workspace_id, event_stream_id, &resolved, acl)
     }
 
     pub fn publish_queue_job(

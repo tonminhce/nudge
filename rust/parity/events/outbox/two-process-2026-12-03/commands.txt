@@ -1,0 +1,18 @@
+createdb --maintenance-db=postgres://postgres:postgres@127.0.0.1:5444/postgres nudge_bus_two_proc_36735
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_bus_two_proc_36735 -c 'CREATE EXTENSION IF NOT EXISTS "uuid-ossp"'
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_bus_two_proc_36735 -c 'CREATE EXTENSION IF NOT EXISTS "unaccent"'
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_bus_two_proc_36735 -c 'CREATE EXTENSION IF NOT EXISTS "citext"'
+APP_SECRET generated into a 0600 file, never written to the capture
+NODE_PORT=3061 SERVER_URL=http://127.0.0.1:3061 FRONTEND_URL=http://127.0.0.1:3061 PG_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5444/nudge_bus_two_proc_36735 REDIS_URL=redis://127.0.0.1:6397/7 APP_SECRET=<file 0600> SKIP_MIGRATIONS=false /tmp/nudge-event-delivery-bin/nudge-server >parity/events/outbox/two-process-2026-12-03/node-a.boot.log 2>&1 &
+NODE_PORT=3062 SERVER_URL=http://127.0.0.1:3061 FRONTEND_URL=http://127.0.0.1:3061 PG_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5444/nudge_bus_two_proc_36735 REDIS_URL=redis://127.0.0.1:6397/7 APP_SECRET=<file 0600> SKIP_MIGRATIONS=true /tmp/nudge-event-delivery-bin/nudge-server >parity/events/outbox/two-process-2026-12-03/node-b.boot.log 2>&1 &
+curl -s -X POST http://127.0.0.1:3061/auth/sign-up -d '{email,password,workspaceDisplayName,subdomain}' (response body kept in /tmp/nudge_bus_two_proc_36735 only)
+curl -sN --max-time 120 -X POST http://127.0.0.1:3061/metadata -H 'accept: text/event-stream' -d 'subscription { onEventSubscription(eventStreamId: "two-proc-1796247992") { eventStreamId } }' > parity/events/outbox/two-process-2026-12-03/subscriber-node-a.sse.txt &
+curl -s -X POST http://127.0.0.1:3061/metadata -d '{"query":"mutation { addQueryToEventStream(input: {eventStreamId: \"two-proc-1796247992\", queryId: \"bus-query\", operationSignature: {objectNameSingular: \"company\", variables: {}, fields: {id: true, name: true}}}) }"}'
+python3 - "two-proc-1796247992" -> uuid.uuid5(UUID('6ba7b810-9dad-11d1-80b4-00c04fd430c8'), event_stream_id)
+redis-cli -u redis://127.0.0.1:6397/7 SMEMBERS workspace:71960fdf-1334-4ba1-8163-23fa1496a092:activeStreams
+redis-cli -u redis://127.0.0.1:6397/7 PUBSUB NUMSUB EVENT_STREAM_CHANNEL:71960fdf-1334-4ba1-8163-23fa1496a092:5ea9fba3-473c-580b-ba4d-06563e6ecae2
+curl -s -X POST http://127.0.0.1:3062/graphql -d '{"query":"mutation { createCompany(data: {name: \"CrossProcessA1796247998\", domainName: {primaryLinkUrl: \"cross-process-a1796247998.test\"}}) { id name } }"}'
+curl -s -X POST http://127.0.0.1:3062/graphql -d '{"query":"mutation { createCompany(data: {name: \"CrossProcessB1796247998\", domainName: {primaryLinkUrl: \"cross-process-b1796247998.test\"}}) { id name } }"}'
+curl -s -X POST http://127.0.0.1:3062/graphql -d '{"query":"mutation { mergeCompanies(ids: [\"3bed0bbb-42a1-4c5f-818f-fa04c76cab66\", \"ee090270-c09f-415c-9b67-4829ee203b2e\"], conflictPriorityIndex: 0) { id name } }"}'
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_bus_two_proc_36735 -tAc 'SELECT status, count(*) FROM core.\"databaseEvent\" WHERE \"workspaceId\" = '71960fdf-1334-4ba1-8163-23fa1496a092' GROUP BY status'
+psql postgres://postgres:postgres@127.0.0.1:5444/nudge_bus_two_proc_36735 -tAc 'SELECT "eventName", status, count(*) FROM core."databaseEvent" WHERE "workspaceId" = 71960fdf-1334-4ba1-8163-23fa1496a092 GROUP BY 1,2'

@@ -170,6 +170,18 @@ impl<'a> MetadataBroadcastContext<'a> {
         self.morph_relation_heads = morph_relation_heads;
         self
     }
+
+    pub fn parent_views(&self) -> Option<&'a HashMap<String, Value>> {
+        self.parent_views
+    }
+
+    pub fn parent_workflows(&self) -> Option<&'a HashMap<String, Value>> {
+        self.parent_workflows
+    }
+
+    pub fn morph_relation_heads(&self) -> Option<&'a HashMap<String, Value>> {
+        self.morph_relation_heads
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]

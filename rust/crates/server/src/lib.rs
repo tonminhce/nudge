@@ -61,6 +61,8 @@ pub async fn run_api() -> anyhow::Result<()> {
     .await
     .context("the http server stopped with an error")?;
 
+    crate::events::outbox::shutdown_relay().await;
+
     Ok(())
 }
 
