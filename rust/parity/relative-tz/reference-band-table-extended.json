@@ -1,0 +1,1443 @@
+{
+ "measuredAt": "2026-12-03T12:32:40.000Z",
+ "source": "twenty-ref container /app/node_modules (date-fns 4.4.0, temporal-polyfill 0.3.0)",
+ "baseIso": "2026-12-03T11:18:17.975Z",
+ "zones": [
+  "UTC",
+  "Asia_Tokyo",
+  "Asia_Saigon",
+  "America_Los_Angeles"
+ ],
+ "labelApi": "formatDistance(target, base, { addSuffix: true, locale: en-US, includeSeconds: true })",
+ "fieldApi": "formatDistance(target, base, { addSuffix: true, locale: en-US }) - the fieldPath column",
+ "relativeFieldApi": "formatDateISOStringToRelativeDate.ts:6-61 re-implemented in the container with Temporal (temporal-polyfill) and the same date-fns, Temporal.Now replaced by the fixed baseIso so rows are reproducible",
+ "script": "/tmp/reltz-bands-extended.mjs (docker cp to twenty-ref:/tmp, run once per zone with -e TZ)",
+ "rowCount": 74,
+ "labelZoneDependentOffsets": [
+  "45d",
+  "60d"
+ ],
+ "relativeFieldDateZoneDependentOffsets": [
+  "30h",
+  "35h",
+  "36h",
+  "41h",
+  "41h59m",
+  "42h",
+  "52h",
+  "1d4h-cross"
+ ],
+ "fieldPathDiffersFromRelativeFieldDateUtc": [
+  "36h",
+  "41h",
+  "41h59m"
+ ],
+ "rows": [
+  {
+   "offset": "0s",
+   "offsetMillis": 0,
+   "targetIso": "2026-12-03T11:18:17.975Z",
+   "labelPath": "less than 5 seconds ago",
+   "fieldPath": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than 5 seconds ago",
+    "Asia_Tokyo": "less than 5 seconds ago",
+    "Asia_Saigon": "less than 5 seconds ago",
+    "America_Los_Angeles": "less than 5 seconds ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "offset": "1s",
+   "offsetMillis": 1000,
+   "targetIso": "2026-12-03T11:18:16.975Z",
+   "labelPath": "less than 5 seconds ago",
+   "fieldPath": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than 5 seconds ago",
+    "Asia_Tokyo": "less than 5 seconds ago",
+    "Asia_Saigon": "less than 5 seconds ago",
+    "America_Los_Angeles": "less than 5 seconds ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "offset": "4s",
+   "offsetMillis": 4000,
+   "targetIso": "2026-12-03T11:18:13.975Z",
+   "labelPath": "less than 5 seconds ago",
+   "fieldPath": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than 5 seconds ago",
+    "Asia_Tokyo": "less than 5 seconds ago",
+    "Asia_Saigon": "less than 5 seconds ago",
+    "America_Los_Angeles": "less than 5 seconds ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "offset": "5s",
+   "offsetMillis": 5000,
+   "targetIso": "2026-12-03T11:18:12.975Z",
+   "labelPath": "less than 10 seconds ago",
+   "fieldPath": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than 10 seconds ago",
+    "Asia_Tokyo": "less than 10 seconds ago",
+    "Asia_Saigon": "less than 10 seconds ago",
+    "America_Los_Angeles": "less than 10 seconds ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "offset": "9s",
+   "offsetMillis": 9000,
+   "targetIso": "2026-12-03T11:18:08.975Z",
+   "labelPath": "less than 10 seconds ago",
+   "fieldPath": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than 10 seconds ago",
+    "Asia_Tokyo": "less than 10 seconds ago",
+    "Asia_Saigon": "less than 10 seconds ago",
+    "America_Los_Angeles": "less than 10 seconds ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "offset": "10s",
+   "offsetMillis": 10000,
+   "targetIso": "2026-12-03T11:18:07.975Z",
+   "labelPath": "less than 20 seconds ago",
+   "fieldPath": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than 20 seconds ago",
+    "Asia_Tokyo": "less than 20 seconds ago",
+    "Asia_Saigon": "less than 20 seconds ago",
+    "America_Los_Angeles": "less than 20 seconds ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "offset": "19s",
+   "offsetMillis": 19000,
+   "targetIso": "2026-12-03T11:17:58.975Z",
+   "labelPath": "less than 20 seconds ago",
+   "fieldPath": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than 20 seconds ago",
+    "Asia_Tokyo": "less than 20 seconds ago",
+    "Asia_Saigon": "less than 20 seconds ago",
+    "America_Los_Angeles": "less than 20 seconds ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "offset": "20s",
+   "offsetMillis": 20000,
+   "targetIso": "2026-12-03T11:17:57.975Z",
+   "labelPath": "half a minute ago",
+   "fieldPath": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "half a minute ago",
+    "Asia_Tokyo": "half a minute ago",
+    "Asia_Saigon": "half a minute ago",
+    "America_Los_Angeles": "half a minute ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "offset": "30s",
+   "offsetMillis": 30000,
+   "targetIso": "2026-12-03T11:17:47.975Z",
+   "labelPath": "half a minute ago",
+   "fieldPath": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "half a minute ago",
+    "Asia_Tokyo": "half a minute ago",
+    "Asia_Saigon": "half a minute ago",
+    "America_Los_Angeles": "half a minute ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "offset": "39s",
+   "offsetMillis": 39000,
+   "targetIso": "2026-12-03T11:17:38.975Z",
+   "labelPath": "half a minute ago",
+   "fieldPath": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "half a minute ago",
+    "Asia_Tokyo": "half a minute ago",
+    "Asia_Saigon": "half a minute ago",
+    "America_Los_Angeles": "half a minute ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "offset": "40s",
+   "offsetMillis": 40000,
+   "targetIso": "2026-12-03T11:17:37.975Z",
+   "labelPath": "less than a minute ago",
+   "fieldPath": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "offset": "59s",
+   "offsetMillis": 59000,
+   "targetIso": "2026-12-03T11:17:18.975Z",
+   "labelPath": "less than a minute ago",
+   "fieldPath": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "offset": "60s",
+   "offsetMillis": 60000,
+   "targetIso": "2026-12-03T11:17:17.975Z",
+   "labelPath": "1 minute ago",
+   "fieldPath": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "offset": "89s",
+   "offsetMillis": 89000,
+   "targetIso": "2026-12-03T11:16:48.975Z",
+   "labelPath": "1 minute ago",
+   "fieldPath": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "offset": "90s",
+   "offsetMillis": 90000,
+   "targetIso": "2026-12-03T11:16:47.975Z",
+   "labelPath": "2 minutes ago",
+   "fieldPath": "2 minutes ago",
+   "labelPathByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "offset": "1m",
+   "offsetMillis": 60000,
+   "targetIso": "2026-12-03T11:17:17.975Z",
+   "labelPath": "1 minute ago",
+   "fieldPath": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "offset": "2m",
+   "offsetMillis": 120000,
+   "targetIso": "2026-12-03T11:16:17.975Z",
+   "labelPath": "2 minutes ago",
+   "fieldPath": "2 minutes ago",
+   "labelPathByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "offset": "44m",
+   "offsetMillis": 2640000,
+   "targetIso": "2026-12-03T10:34:17.975Z",
+   "labelPath": "44 minutes ago",
+   "fieldPath": "44 minutes ago",
+   "labelPathByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   }
+  },
+  {
+   "offset": "45m",
+   "offsetMillis": 2700000,
+   "targetIso": "2026-12-03T10:33:17.975Z",
+   "labelPath": "about 1 hour ago",
+   "fieldPath": "about 1 hour ago",
+   "labelPathByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "offset": "89m",
+   "offsetMillis": 5340000,
+   "targetIso": "2026-12-03T09:49:17.975Z",
+   "labelPath": "about 1 hour ago",
+   "fieldPath": "about 1 hour ago",
+   "labelPathByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "offset": "90m",
+   "offsetMillis": 5400000,
+   "targetIso": "2026-12-03T09:48:17.975Z",
+   "labelPath": "about 2 hours ago",
+   "fieldPath": "about 2 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   }
+  },
+  {
+   "offset": "1h",
+   "offsetMillis": 3600000,
+   "targetIso": "2026-12-03T10:18:17.975Z",
+   "labelPath": "about 1 hour ago",
+   "fieldPath": "about 1 hour ago",
+   "labelPathByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "offset": "5h",
+   "offsetMillis": 18000000,
+   "targetIso": "2026-12-03T06:18:17.975Z",
+   "labelPath": "about 5 hours ago",
+   "fieldPath": "about 5 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   }
+  },
+  {
+   "offset": "12h",
+   "offsetMillis": 43200000,
+   "targetIso": "2026-12-02T23:18:17.975Z",
+   "labelPath": "about 12 hours ago",
+   "fieldPath": "about 12 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   }
+  },
+  {
+   "offset": "20h",
+   "offsetMillis": 72000000,
+   "targetIso": "2026-12-02T15:18:17.975Z",
+   "labelPath": "about 20 hours ago",
+   "fieldPath": "about 20 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   }
+  },
+  {
+   "offset": "22h",
+   "offsetMillis": 79200000,
+   "targetIso": "2026-12-02T13:18:17.975Z",
+   "labelPath": "about 22 hours ago",
+   "fieldPath": "about 22 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   }
+  },
+  {
+   "offset": "23h",
+   "offsetMillis": 82800000,
+   "targetIso": "2026-12-02T12:18:17.975Z",
+   "labelPath": "about 23 hours ago",
+   "fieldPath": "about 23 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   }
+  },
+  {
+   "offset": "23h59m",
+   "offsetMillis": 86340000,
+   "targetIso": "2026-12-02T11:19:17.975Z",
+   "labelPath": "about 24 hours ago",
+   "fieldPath": "about 24 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   }
+  },
+  {
+   "offset": "24h",
+   "offsetMillis": 86400000,
+   "targetIso": "2026-12-02T11:18:17.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "offset": "25h",
+   "offsetMillis": 90000000,
+   "targetIso": "2026-12-02T10:18:17.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "offset": "30h",
+   "offsetMillis": 108000000,
+   "targetIso": "2026-12-02T05:18:17.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "35h",
+   "offsetMillis": 126000000,
+   "targetIso": "2026-12-02T00:18:17.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "36h",
+   "offsetMillis": 129600000,
+   "targetIso": "2026-12-01T23:18:17.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "41h",
+   "offsetMillis": 147600000,
+   "targetIso": "2026-12-01T18:18:17.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "41h59m",
+   "offsetMillis": 151140000,
+   "targetIso": "2026-12-01T17:19:17.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "42h",
+   "offsetMillis": 151200000,
+   "targetIso": "2026-12-01T17:18:17.975Z",
+   "labelPath": "2 days ago",
+   "fieldPath": "2 days ago",
+   "labelPathByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "47h59m",
+   "offsetMillis": 172740000,
+   "targetIso": "2026-12-01T11:19:17.975Z",
+   "labelPath": "2 days ago",
+   "fieldPath": "2 days ago",
+   "labelPathByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "48h",
+   "offsetMillis": 172800000,
+   "targetIso": "2026-12-01T11:18:17.975Z",
+   "labelPath": "2 days ago",
+   "fieldPath": "2 days ago",
+   "labelPathByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "52h",
+   "offsetMillis": 187200000,
+   "targetIso": "2026-12-01T07:18:17.975Z",
+   "labelPath": "2 days ago",
+   "fieldPath": "2 days ago",
+   "labelPathByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "offset": "72h",
+   "offsetMillis": 259200000,
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "labelPath": "3 days ago",
+   "fieldPath": "3 days ago",
+   "labelPathByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "offset": "3d",
+   "offsetMillis": 259200000,
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "labelPath": "3 days ago",
+   "fieldPath": "3 days ago",
+   "labelPathByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "offset": "5d",
+   "offsetMillis": 432000000,
+   "targetIso": "2026-11-28T11:18:17.975Z",
+   "labelPath": "5 days ago",
+   "fieldPath": "5 days ago",
+   "labelPathByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   }
+  },
+  {
+   "offset": "7d",
+   "offsetMillis": 604800000,
+   "targetIso": "2026-11-26T11:18:17.975Z",
+   "labelPath": "7 days ago",
+   "fieldPath": "7 days ago",
+   "labelPathByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   }
+  },
+  {
+   "offset": "13d",
+   "offsetMillis": 1123200000,
+   "targetIso": "2026-11-20T11:18:17.975Z",
+   "labelPath": "13 days ago",
+   "fieldPath": "13 days ago",
+   "labelPathByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   }
+  },
+  {
+   "offset": "20d",
+   "offsetMillis": 1728000000,
+   "targetIso": "2026-11-13T11:18:17.975Z",
+   "labelPath": "20 days ago",
+   "fieldPath": "20 days ago",
+   "labelPathByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   }
+  },
+  {
+   "offset": "25d",
+   "offsetMillis": 2160000000,
+   "targetIso": "2026-11-08T11:18:17.975Z",
+   "labelPath": "25 days ago",
+   "fieldPath": "25 days ago",
+   "labelPathByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   }
+  },
+  {
+   "offset": "28d",
+   "offsetMillis": 2419200000,
+   "targetIso": "2026-11-05T11:18:17.975Z",
+   "labelPath": "28 days ago",
+   "fieldPath": "28 days ago",
+   "labelPathByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   }
+  },
+  {
+   "offset": "29d",
+   "offsetMillis": 2505600000,
+   "targetIso": "2026-11-04T11:18:17.975Z",
+   "labelPath": "29 days ago",
+   "fieldPath": "29 days ago",
+   "labelPathByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   }
+  },
+  {
+   "offset": "30d",
+   "offsetMillis": 2592000000,
+   "targetIso": "2026-11-03T11:18:17.975Z",
+   "labelPath": "about 1 month ago",
+   "fieldPath": "about 1 month ago",
+   "labelPathByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "offset": "31d",
+   "offsetMillis": 2678400000,
+   "targetIso": "2026-11-02T11:18:17.975Z",
+   "labelPath": "about 1 month ago",
+   "fieldPath": "about 1 month ago",
+   "labelPathByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "offset": "45d",
+   "offsetMillis": 3888000000,
+   "targetIso": "2026-10-19T11:18:17.975Z",
+   "labelPath": "about 2 months ago",
+   "fieldPath": "about 2 months ago",
+   "labelPathByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   }
+  },
+  {
+   "offset": "59d",
+   "offsetMillis": 5097600000,
+   "targetIso": "2026-10-05T11:18:17.975Z",
+   "labelPath": "about 2 months ago",
+   "fieldPath": "about 2 months ago",
+   "labelPathByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   }
+  },
+  {
+   "offset": "60d",
+   "offsetMillis": 5184000000,
+   "targetIso": "2026-10-04T11:18:17.975Z",
+   "labelPath": "2 months ago",
+   "fieldPath": "2 months ago",
+   "labelPathByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "2 months ago"
+   }
+  },
+  {
+   "offset": "90d",
+   "offsetMillis": 7776000000,
+   "targetIso": "2026-09-04T11:18:17.975Z",
+   "labelPath": "3 months ago",
+   "fieldPath": "3 months ago",
+   "labelPathByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   }
+  },
+  {
+   "offset": "180d",
+   "offsetMillis": 15552000000,
+   "targetIso": "2026-06-06T11:18:17.975Z",
+   "labelPath": "6 months ago",
+   "fieldPath": "6 months ago",
+   "labelPathByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   }
+  },
+  {
+   "offset": "300d",
+   "offsetMillis": 25920000000,
+   "targetIso": "2026-02-06T11:18:17.975Z",
+   "labelPath": "10 months ago",
+   "fieldPath": "10 months ago",
+   "labelPathByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   }
+  },
+  {
+   "offset": "364d",
+   "offsetMillis": 31449600000,
+   "targetIso": "2025-12-04T11:18:17.975Z",
+   "labelPath": "12 months ago",
+   "fieldPath": "12 months ago",
+   "labelPathByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   }
+  },
+  {
+   "offset": "365d",
+   "offsetMillis": 31536000000,
+   "targetIso": "2025-12-03T11:18:17.975Z",
+   "labelPath": "about 1 year ago",
+   "fieldPath": "about 1 year ago",
+   "labelPathByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "offset": "400d",
+   "offsetMillis": 34560000000,
+   "targetIso": "2025-10-29T11:18:17.975Z",
+   "labelPath": "about 1 year ago",
+   "fieldPath": "about 1 year ago",
+   "labelPathByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "offset": "450d",
+   "offsetMillis": 38880000000,
+   "targetIso": "2025-09-09T11:18:17.975Z",
+   "labelPath": "about 1 year ago",
+   "fieldPath": "about 1 year ago",
+   "labelPathByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "offset": "480d",
+   "offsetMillis": 41472000000,
+   "targetIso": "2025-08-10T11:18:17.975Z",
+   "labelPath": "over 1 year ago",
+   "fieldPath": "over 1 year ago",
+   "labelPathByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   }
+  },
+  {
+   "offset": "550d",
+   "offsetMillis": 47520000000,
+   "targetIso": "2025-06-01T11:18:17.975Z",
+   "labelPath": "over 1 year ago",
+   "fieldPath": "over 1 year ago",
+   "labelPathByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   }
+  },
+  {
+   "offset": "650d",
+   "offsetMillis": 56160000000,
+   "targetIso": "2025-02-21T11:18:17.975Z",
+   "labelPath": "almost 2 years ago",
+   "fieldPath": "almost 2 years ago",
+   "labelPathByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   }
+  },
+  {
+   "offset": "700d",
+   "offsetMillis": 60480000000,
+   "targetIso": "2025-01-02T11:18:17.975Z",
+   "labelPath": "almost 2 years ago",
+   "fieldPath": "almost 2 years ago",
+   "labelPathByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   }
+  },
+  {
+   "offset": "750d",
+   "offsetMillis": 64800000000,
+   "targetIso": "2024-11-13T11:18:17.975Z",
+   "labelPath": "about 2 years ago",
+   "fieldPath": "about 2 years ago",
+   "labelPathByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "offset": "800d",
+   "offsetMillis": 69120000000,
+   "targetIso": "2024-09-24T11:18:17.975Z",
+   "labelPath": "about 2 years ago",
+   "fieldPath": "about 2 years ago",
+   "labelPathByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "offset": "900d",
+   "offsetMillis": 77760000000,
+   "targetIso": "2024-06-16T11:18:17.975Z",
+   "labelPath": "over 2 years ago",
+   "fieldPath": "over 2 years ago",
+   "labelPathByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   }
+  },
+  {
+   "offset": "1000d",
+   "offsetMillis": 86400000000,
+   "targetIso": "2024-03-08T11:18:17.975Z",
+   "labelPath": "over 2 years ago",
+   "fieldPath": "over 2 years ago",
+   "labelPathByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   }
+  },
+  {
+   "offset": "1100d",
+   "offsetMillis": 95040000000,
+   "targetIso": "2023-11-29T11:18:17.975Z",
+   "labelPath": "about 3 years ago",
+   "fieldPath": "about 3 years ago",
+   "labelPathByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   }
+  },
+  {
+   "offset": "1300d",
+   "offsetMillis": 112320000000,
+   "targetIso": "2023-05-13T11:18:17.975Z",
+   "labelPath": "over 3 years ago",
+   "fieldPath": "over 3 years ago",
+   "labelPathByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   }
+  },
+  {
+   "offset": "1500d",
+   "offsetMillis": 129600000000,
+   "targetIso": "2022-10-25T11:18:17.975Z",
+   "labelPath": "about 4 years ago",
+   "fieldPath": "about 4 years ago",
+   "labelPathByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   }
+  },
+  {
+   "offset": "2000d",
+   "offsetMillis": 172800000000,
+   "targetIso": "2021-06-12T11:18:17.975Z",
+   "labelPath": "over 5 years ago",
+   "fieldPath": "over 5 years ago",
+   "labelPathByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   }
+  },
+  {
+   "offset": "1d4h-cross",
+   "offsetMillis": 100800000,
+   "targetIso": "2026-12-02T07:18:17.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "offset": "23h59m59s",
+   "offsetMillis": 86399000,
+   "targetIso": "2026-12-02T11:18:18.975Z",
+   "labelPath": "1 day ago",
+   "fieldPath": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "relativeFieldDateByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  }
+ ]
+}

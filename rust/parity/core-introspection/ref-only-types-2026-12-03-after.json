@@ -1,0 +1,4427 @@
+{
+  "families": {
+    "composite_filter_input": {
+      "ActorFilterInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "source",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "ActorSourceEnumFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "workspaceMemberId",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "UUIDFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "name",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "context",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "RawJsonFilter",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "ActorFilterInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "AddressFilterInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "addressStreet1",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "addressStreet2",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "addressCity",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "addressPostcode",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "addressState",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "addressCountry",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "addressLat",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "BigFloatFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "addressLng",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "BigFloatFilter",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "AddressFilterInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "CurrencyFilterInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "amountMicros",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "BigFloatFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "currencyCode",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "CurrencyFilterInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "EmailsFilterInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "primaryEmail",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "additionalEmails",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "RawJsonFilter",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "EmailsFilterInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "FullNameFilterInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "firstName",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lastName",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "FullNameFilterInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "LinksFilterInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "primaryLinkLabel",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "primaryLinkUrl",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "secondaryLinks",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "RawJsonFilter",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "LinksFilterInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "PhonesFilterInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "primaryPhoneNumber",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "primaryPhoneCountryCode",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "primaryPhoneCallingCode",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "additionalPhones",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "RawJsonFilter",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "PhonesFilterInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "RichTextFilterInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": true,
+                    "name": "blocknote",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "markdown",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "tiptap",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "StringFilter",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "RichTextFilterInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      }
+    },
+    "cursor": {
+      "ConnectionCursor": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": null,
+                "interfaces": null,
+                "isOneOf": null,
+                "kind": "SCALAR",
+                "name": "ConnectionCursor",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "Cursor": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": null,
+                "interfaces": null,
+                "isOneOf": null,
+                "kind": "SCALAR",
+                "name": "Cursor",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      }
+    },
+    "enum_filter": {
+      "ActorSourceEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "ActorSourceEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "ActorSourceEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "ActorSourceEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "ActorSourceEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "ActorSourceEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "ActorSourceEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "ActorSourceEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "ActorSourceEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "ActorSourceEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "AgentChatThreadConversationTypeEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AgentChatThreadConversationTypeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AgentChatThreadConversationTypeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "AgentChatThreadConversationTypeEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "AgentChatThreadConversationTypeEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AgentChatThreadConversationTypeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AgentChatThreadConversationTypeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AgentChatThreadConversationTypeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AgentChatThreadConversationTypeEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "AgentChatThreadConversationTypeEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "AttachmentFileCategoryEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AttachmentFileCategoryEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AttachmentFileCategoryEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "AttachmentFileCategoryEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "AttachmentFileCategoryEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AttachmentFileCategoryEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AttachmentFileCategoryEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AttachmentFileCategoryEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "AttachmentFileCategoryEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "AttachmentFileCategoryEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "BlocklistScopeEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "BlocklistScopeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "BlocklistScopeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "BlocklistScopeEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "BlocklistScopeEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "BlocklistScopeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "BlocklistScopeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "BlocklistScopeEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "BlocklistScopeEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "BlocklistScopeEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "CalendarEventParticipantResponseStatusEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CalendarEventParticipantResponseStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CalendarEventParticipantResponseStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "CalendarEventParticipantResponseStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "CalendarEventParticipantResponseStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CalendarEventParticipantResponseStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CalendarEventParticipantResponseStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CalendarEventParticipantResponseStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CalendarEventParticipantResponseStatusEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "CalendarEventParticipantResponseStatusEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "CallRecordingRecordingRequestStatusEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingRecordingRequestStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingRecordingRequestStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "CallRecordingRecordingRequestStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "CallRecordingRecordingRequestStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingRecordingRequestStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingRecordingRequestStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingRecordingRequestStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingRecordingRequestStatusEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "CallRecordingRecordingRequestStatusEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "CallRecordingStatusEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "CallRecordingStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "CallRecordingStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "CallRecordingStatusEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "CallRecordingStatusEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "MessageCampaignStatusEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageCampaignStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageCampaignStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "MessageCampaignStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "MessageCampaignStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageCampaignStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageCampaignStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageCampaignStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageCampaignStatusEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageCampaignStatusEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "MessageChannelMessageAssociationDirectionEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageChannelMessageAssociationDirectionEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageChannelMessageAssociationDirectionEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "MessageChannelMessageAssociationDirectionEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "MessageChannelMessageAssociationDirectionEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageChannelMessageAssociationDirectionEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageChannelMessageAssociationDirectionEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageChannelMessageAssociationDirectionEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageChannelMessageAssociationDirectionEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageChannelMessageAssociationDirectionEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "MessageParticipantRoleEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageParticipantRoleEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageParticipantRoleEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "MessageParticipantRoleEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "MessageParticipantRoleEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageParticipantRoleEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageParticipantRoleEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageParticipantRoleEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "MessageParticipantRoleEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageParticipantRoleEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "OpportunityStageEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "OpportunityStageEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "OpportunityStageEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "OpportunityStageEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "OpportunityStageEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "OpportunityStageEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "OpportunityStageEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "OpportunityStageEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "OpportunityStageEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "OpportunityStageEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "TaskStatusEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "TaskStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "TaskStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "TaskStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "TaskStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "TaskStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "TaskStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "TaskStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "TaskStatusEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "TaskStatusEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "WorkflowRunStatusEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "WorkflowRunStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "WorkflowRunStatusEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkflowRunStatusEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "WorkflowRunStatusEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "WorkspaceMemberDateFormatEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberDateFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberDateFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "WorkspaceMemberDateFormatEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "WorkspaceMemberDateFormatEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberDateFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberDateFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberDateFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberDateFormatEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "WorkspaceMemberDateFormatEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "WorkspaceMemberNumberFormatEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberNumberFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberNumberFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "WorkspaceMemberNumberFormatEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "WorkspaceMemberNumberFormatEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberNumberFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberNumberFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberNumberFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberNumberFormatEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "WorkspaceMemberNumberFormatEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "WorkspaceMemberTimeFormatEnumFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberTimeFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberTimeFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "WorkspaceMemberTimeFormatEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsAny",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "ENUM",
+                        "name": "WorkspaceMemberTimeFormatEnum",
+                        "ofType": null
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberTimeFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberTimeFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberTimeFormatEnum",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "WorkspaceMemberTimeFormatEnum",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "WorkspaceMemberTimeFormatEnumFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      }
+    },
+    "morph_relation_input": {
+      "CampaignDeliveryConnectInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "where",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "CampaignDeliveryWhereUniqueInput",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "CampaignDeliveryConnectInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "where",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "CampaignDeliveryWhereUniqueInput",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "CampaignDeliveryConnectInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "CampaignDeliveryRelationInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "connect",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "CampaignDeliveryConnectInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "create",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "CampaignDeliveryCreateInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "disconnect",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "CampaignDeliveryRelationInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "connect",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "CampaignDeliveryConnectInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "create",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "CampaignDeliveryCreateInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "disconnect",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "CampaignDeliveryRelationInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "CampaignDeliveryWhereUniqueInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "id",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "ID",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "providerMessageId",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "CampaignDeliveryWhereUniqueInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "id",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "ID",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "providerMessageId",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "campaignId",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "UUID",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "personId",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "UUID",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "CampaignDeliveryWhereUniqueInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "MessageSuppressionConnectInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "where",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "MessageSuppressionWhereUniqueInput",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageSuppressionConnectInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "where",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "MessageSuppressionWhereUniqueInput",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageSuppressionConnectInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "MessageSuppressionRelationInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "connect",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "MessageSuppressionConnectInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "create",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "MessageSuppressionCreateInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "disconnect",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageSuppressionRelationInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "connect",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "MessageSuppressionConnectInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "create",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "MessageSuppressionCreateInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "disconnect",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageSuppressionRelationInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "MessageSuppressionWhereUniqueInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "id",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "ID",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageSuppressionWhereUniqueInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "id",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "ID",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "emailAddress",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "unsubscribeTopicId",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "UUID",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "MessageSuppressionWhereUniqueInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "ShortLinkConnectInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "where",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "ShortLinkWhereUniqueInput",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "ShortLinkConnectInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "where",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "ShortLinkWhereUniqueInput",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "ShortLinkConnectInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "ShortLinkRelationInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "connect",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "ShortLinkConnectInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "create",
+                    "type": {
+                      "kind": "OBJECT",
+                      "name": "ShortLinkCreateInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "disconnect",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "ShortLinkRelationInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "connect",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "ShortLinkConnectInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "create",
+                    "type": {
+                      "kind": "INPUT_OBJECT",
+                      "name": "ShortLinkCreateInput",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "disconnect",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "ShortLinkRelationInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "ShortLinkWhereUniqueInput": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "id",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "ID",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "templateAndResolvedUrlHash",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": [],
+                "isOneOf": null,
+                "kind": "INPUT_OBJECT",
+                "name": "ShortLinkWhereUniqueInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "id",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "ID",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "templateAndResolvedUrlHash",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "ShortLinkWhereUniqueInput",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      }
+    },
+    "scalar_filter": {
+      "ArrayFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "containsIlike",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "isEmptyArray",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "ArrayFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "BigFloatFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "BigFloat",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "BigFloat",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "BigFloat",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "BigFloat",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "BigFloat",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "BigFloat",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "BigFloat",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gtField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gteField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "ltField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lteField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "BigFloatFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "BooleanFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "BooleanFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "FloatFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Float",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Float",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Float",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "Float",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Float",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Float",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Float",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gtField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gteField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "ltField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lteField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "FloatFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "IntFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Int",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Int",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Int",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "Int",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Int",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Int",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "Int",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gtField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gteField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "ltField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lteField",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "IntFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "RawJsonFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "like",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "ilike",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "RawJsonFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "StringFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "eq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gt",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "gte",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "in",
+                    "type": {
+                      "kind": "LIST",
+                      "name": null,
+                      "ofType": {
+                        "kind": "NON_NULL",
+                        "name": null,
+                        "ofType": {
+                          "kind": "SCALAR",
+                          "name": "String",
+                          "ofType": null
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lt",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "lte",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "neq",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "startsWith",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "endsWith",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "like",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "ilike",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "regex",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "iregex",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  },
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "is",
+                    "type": {
+                      "kind": "ENUM",
+                      "name": "FilterIs",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "StringFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      },
+      "TSVectorFilter": {
+        "port": {
+          "body": {
+            "data": {
+              "__type": null
+            }
+          },
+          "status": 200
+        },
+        "reference": {
+          "body": {
+            "data": {
+              "__type": {
+                "enumValues": null,
+                "fields": null,
+                "inputFields": [
+                  {
+                    "defaultValue": null,
+                    "isDeprecated": false,
+                    "name": "search",
+                    "type": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                ],
+                "interfaces": null,
+                "isOneOf": false,
+                "kind": "INPUT_OBJECT",
+                "name": "TSVectorFilter",
+                "ofType": null,
+                "possibleTypes": null,
+                "specifiedByURL": null
+              }
+            }
+          },
+          "status": 200
+        }
+      }
+    }
+  },
+  "measuredAt": "2026-12-03T12:43:10.287927+00:00",
+  "portBase": "http://127.0.0.1:3091",
+  "portBuildLabel": "ci283-8f10f267",
+  "portGitSha": "8f10f267c725e7c2bf578088b245bbe86515f304",
+  "readsOnly": true,
+  "referenceBase": "http://127.0.0.1:3001",
+  "referenceHostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+}
