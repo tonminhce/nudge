@@ -11760,8 +11760,12 @@ fn enum_value_projection(
 }
 
 fn enum_suggestion(word: &str, enum_name: &str) -> String {
+    enum_suggestion_from(word, enum_values_of(enum_name))
+}
+
+pub(crate) fn enum_suggestion_from(word: &str, options: &[&str]) -> String {
     let threshold = word.chars().count() * 2 / 5 + 1;
-    let mut matches: Vec<(usize, &str)> = enum_values_of(enum_name)
+    let mut matches: Vec<(usize, &str)> = options
         .iter()
         .map(|option| (edit_distance(word, option, threshold), *option))
         .filter(|(distance, _)| *distance <= threshold)
