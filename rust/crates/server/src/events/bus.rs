@@ -13,6 +13,7 @@ use crate::events::constants::EVENT_STREAM_TTL_MS;
 use crate::events::gate::MetadataBroadcastContext;
 use crate::events::gate::MetadataBroadcastEvent;
 use crate::events::gate::MetadataEventType;
+use crate::events::payload::QueueJobEvent;
 use crate::events::registry::MetadataEventBatch;
 use crate::events::RecordBroadcastEvent;
 use crate::query::runner::actors::ActorSource;
@@ -115,11 +116,25 @@ fn metadata_message(node_id: &str, batch: &MetadataEventBatch<'_>) -> Value {
     })
 }
 
+fn queue_job_message(
+    node_id: &str,
+    workspace_id: Uuid,
+    user_workspace_id: Option<Uuid>,
+    event: &QueueJobEvent,
+) -> Value {
+    json!({
+        "kind": "queue-job",
+        "nodeId": node_id,
+        "workspaceId": workspace_id.to_string(),
+        "userWorkspaceId": user_workspace_id.map(|id| id.to_string()),
+        "job": event.to_json(),
+    })
+}
+
 pub(crate) struct FanOut {
     node_id: String,
     sender: mpsc::UnboundedSender<Value>,
 }
-
 impl FanOut {
     pub(crate) fn node_id(&self) -> &str {
         &self.node_id
@@ -151,6 +166,20 @@ impl FanOut {
 
     pub(crate) fn publish_metadata_batch(&self, batch: &MetadataEventBatch<'_>) {
         self.send(metadata_message(&self.node_id, batch));
+    }
+
+    pub(crate) fn publish_queue_job(
+        &self,
+        workspace_id: Uuid,
+        user_workspace_id: Option<Uuid>,
+        event: &QueueJobEvent,
+    ) {
+        self.send(queue_job_message(
+            &self.node_id,
+            workspace_id,
+            user_workspace_id,
+            event,
+        ));
     }
 }
 
@@ -362,8 +391,24 @@ async fn deliver(state: &AppState, event_stream_id: &str, message: &Value) {
     match message.get("kind").and_then(Value::as_str) {
         Some("record") => deliver_record(state, event_stream_id, message).await,
         Some("metadata") => deliver_metadata(state, event_stream_id, message).await,
+        Some("queue-job") => deliver_queue_job(state, event_stream_id, message),
         _ => {}
     }
+}
+
+fn deliver_queue_job(state: &AppState, event_stream_id: &str, message: &Value) {
+    let Some(workspace_id) = message_uuid(message, "workspaceId") else {
+        return;
+    };
+    let Some(event) = message.get("job").and_then(QueueJobEvent::from_json) else {
+        return;
+    };
+    state.event_streams.deliver_queue_job_from_bus(
+        workspace_id,
+        event_stream_id,
+        message_uuid(message, "userWorkspaceId"),
+        &event,
+    );
 }
 
 fn message_uuid(message: &Value, field: &str) -> Option<Uuid> {
@@ -812,6 +857,98 @@ mod tests {
             "the second node reads the same active set entry"
         );
 
+        crate::query::runner::test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_queue_job_published_on_another_node_reaches_the_owner_stream_only() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .ok()
+            .filter(|url| !url.trim().is_empty())
+        else {
+            eprintln!("skipping the cross node queue job test: NUDGE_TEST_DATABASE_URL is unset");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let Some(seeded) = crate::query::runner::test_support::seeded_workspace(&url).await else {
+            eprintln!("skipping the cross node queue job test: the lane workspace did not seed");
+            return;
+        };
+        let workspace_id = seeded.workspace_id;
+        let subscriber = seeded.state.clone();
+        let publisher = crate::state::AppState::connect(
+            &crate::query::runner::test_support::test_config(url.clone()),
+        )
+        .await
+        .expect("connecting the publishing node");
+        let owner = Uuid::new_v4();
+        let mut owner_auth = bus_auth(workspace_id);
+        owner_auth.user_workspace_id = Some(owner);
+        let mut stranger_auth = bus_auth(workspace_id);
+        stranger_auth.user_workspace_id = Some(Uuid::new_v4());
+        let owner_id = format!("bus-job-{}", Uuid::new_v4().simple());
+        let stranger_id = format!("bus-job-{}", Uuid::new_v4().simple());
+        let mut owner_stream = subscriber
+            .event_streams
+            .open(workspace_id, owner_id.clone(), &owner_auth)
+            .expect("opening the owner stream");
+        let mut stranger_stream = subscriber
+            .event_streams
+            .open(workspace_id, stranger_id.clone(), &stranger_auth)
+            .expect("opening the stranger stream");
+        let owner_bus = subscribe(&subscriber, workspace_id, &owner_id)
+            .await
+            .expect("subscribing the owner stream to the bus");
+        let stranger_bus = subscribe(&subscriber, workspace_id, &stranger_id)
+            .await
+            .expect("subscribing the stranger stream to the bus");
+        let job = QueueJobEvent {
+            job_id: Uuid::new_v4().to_string(),
+            state: crate::events::payload::QueueJobState::Completed,
+            attempts_made: 2,
+            failed_reason: None,
+            progress: Some(100),
+            enqueued_at: 1_700_000_000_000,
+            started_at: Some(1_700_000_001_000),
+            finished_at: Some(1_700_000_002_000),
+        };
+
+        publisher
+            .event_streams
+            .publish_queue_job(workspace_id, Some(owner), &job);
+
+        let frame = tokio::time::timeout(Duration::from_secs(30), owner_stream.recv())
+            .await
+            .expect("a job transitioned on the other node reaches the owner stream")
+            .expect("the owner event stream stays open");
+        assert_eq!(frame["eventStreamId"].as_str(), Some(owner_id.as_str()));
+        assert_eq!(
+            frame["queueJobEvents"][0]["jobId"].as_str(),
+            Some(job.job_id.as_str()),
+            "the crossed frame carries the job published on the other node"
+        );
+        assert_eq!(
+            frame["queueJobEvents"][0]["state"].as_str(),
+            Some("COMPLETED")
+        );
+        assert_eq!(frame["queueJobEvents"][0]["attemptsMade"].as_i64(), Some(2));
+        assert_eq!(frame["queueJobEvents"][0]["progress"].as_i64(), Some(100));
+        assert_eq!(
+            frame["objectRecordEventsWithQueryIds"].as_array(),
+            Some(&Vec::new())
+        );
+        assert_eq!(frame["metadataEvents"].as_array(), Some(&Vec::new()));
+        assert!(
+            tokio::time::timeout(Duration::from_secs(3), stranger_stream.recv())
+                .await
+                .is_err(),
+            "a user scoped job does not reach another user's stream on the other node"
+        );
+
+        drop(owner_bus);
+        drop(stranger_bus);
         crate::query::runner::test_support::drop_workspace(&seeded).await;
     }
 }

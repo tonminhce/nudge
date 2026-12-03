@@ -34,6 +34,12 @@ pub fn register_producers(state: &AppState, email_config: &EmailSendConfig) {
 pub async fn start(state: &AppState, email_config: &EmailSendConfig) -> RunningConsumers {
     let queue_worker = crate::queue::install(state.core_pool.clone());
 
+    queue_worker
+        .set_observer(Arc::new(
+            crate::events::queue_job::QueueJobEventObserver::new(state.event_streams.clone()),
+        ))
+        .await;
+
     if crate::email::worker::install(state.redis.clone(), email_config, true) {
         tracing::info!("email delivery worker installed");
     }
