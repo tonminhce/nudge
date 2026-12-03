@@ -1,0 +1,87 @@
+{
+  "capturedAtUtc": "2026-12-03T00:35Z",
+  "note": "live two-sided capture used by --differ-fidelity-selftest; bodies are the first 200 bytes as the differ sees them",
+  "reference": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+  },
+  "port": "http://127.0.0.1:3000",
+  "cases": [
+    {
+      "label": "signup-GET-old",
+      "side": "reference",
+      "method": "GET",
+      "http": 404,
+      "body": "{\"message\":\"Cannot GET /auth/sign-up\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "label": "signup-POST-new",
+      "side": "reference",
+      "method": "POST",
+      "http": 404,
+      "body": "{\"message\":\"Cannot POST /auth/sign-up\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "label": "cloudflare-GET-old",
+      "side": "reference",
+      "method": "GET",
+      "http": 404,
+      "body": "{\"message\":\"Cannot GET /webhooks/cloudflare\",\"error\":\"Not Found\",\"statusCode\":404}"
+    },
+    {
+      "label": "cloudflare-POST-new",
+      "side": "reference",
+      "method": "POST",
+      "http": 500,
+      "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}"
+    },
+    {
+      "label": "metadata-views",
+      "side": "port",
+      "method": "GET",
+      "http": 200,
+      "body": "{\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":\"01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4\",\"endCursor\":\"f61c6360-4fae-5f2e-9d66-db0adcda4c03\"},\"totalCount\":25,\"data\":[{\"id\":\"01a28cf"
+    },
+    {
+      "label": "metadata-objects",
+      "side": "port",
+      "method": "GET",
+      "http": 200,
+      "body": "{\"data\":{\"objects\":[{\"id\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"universalIdentifier\":\"41410724-723c-48ab-8312-9b85131b4d84\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"nameSingular\":\"mes"
+    },
+    {
+      "label": "metadata-views-id",
+      "side": "port",
+      "method": "GET",
+      "http": 404,
+      "body": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"View (id: 11111111-1111-1111-1111-111111111111) not found\"],\"code\":\"VIEW_NOT_FOUND\"}"
+    },
+    {
+      "label": "rest-apikeys-dual",
+      "side": "port",
+      "method": "GET",
+      "http": 200,
+      "body": "[]"
+    },
+    {
+      "label": "rest-ai-todo",
+      "side": "port",
+      "method": "GET",
+      "http": 400,
+      "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'ai' not found. eg: companies\"]}"
+    },
+    {
+      "label": "rest-fake-catchall",
+      "side": "port",
+      "method": "GET",
+      "http": 400,
+      "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object '__definitely_not_a_spec__' not found. eg: companies\"]}"
+    },
+    {
+      "label": "app-reg-claim",
+      "side": "port",
+      "method": "GET",
+      "http": 200,
+      "body": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-m"
+    }
+  ]
+}

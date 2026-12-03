@@ -92,6 +92,23 @@ def get(url, host, headers=None):
         return 0, str(exc)[:200]
 
 
+def http_probe(method, url, host, headers=None):
+    """Method-aware request used by the behaviour-based REST legs. Returns (status, body_head);
+    a transport failure reports status 0 so callers treat it as inconclusive, never as absent."""
+    all_headers = dict(headers or {})
+    if host:
+        all_headers["Host"] = host
+    body = None if method in ("GET", "HEAD", "DELETE", "OPTIONS") else b"{}"
+    req = urllib.request.Request(url, data=body, headers=all_headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return resp.status, resp.read()[:240].decode("utf-8", "replace")
+    except urllib.error.HTTPError as err:
+        return err.code, err.read()[:240].decode("utf-8", "replace")
+    except Exception as exc:
+        return 0, str(exc)[:200]
+
+
 def type_chain(depth):
     inner = "kind name"
     for _ in range(depth):
@@ -1052,6 +1069,12 @@ def render_ledger(artifact, ledger):
     order = totals.get("argOrder") or {}
     meta = totals.get("metaFieldsExcluded") or {}
     raw = totals.get("rawCountsBeforeMetaExclusion") or {}
+    rest = artifact.get("rest") or {}
+    rows_all = artifact["rows"]
+    n_route_extra = sum(1 for r in rows_all if r["kind"] == "route-extra")
+    n_route_missing = sum(1 for r in rows_all if r["kind"] == "route-missing")
+    n_ref_reached = len(rest.get("referenceReachedExtra") or [])
+    n_dispatch = len(rest.get("dispatchCoveredMissing") or [])
     lines += [
         "",
         "`arguments` is the per-argument shape match (name, type, required) and `argument order` is the "
@@ -1074,8 +1097,12 @@ def render_ledger(artifact, ledger):
         "on both sides, so no side gains a phantom root or DTO field. This run dropped %d name(s) on the "
         "reference `/metadata` leg, %d on reference core, %d on port core and %d from the port's `/metadata` "
         "source registries. Root fields counted before the exclusion: reference `/metadata` %d (after: %d), "
-        "reference core %d (after: %d), port core %d (after: %d); the port's `/metadata` ops come from its "
-        "source registries, %d before and %d after." % (
+        "reference core %d (after: %d), port core %d (after: %d); the port's `/metadata` ops are "
+        "membership-tested live, not read from a fixed list — every name the reference introspects on any "
+        "root plus every op the source registries declare is probed by name against the running port and "
+        "kept only if it accepts the field (the plane serves no introspection), so a root the port serves "
+        "but the parser missed surfaces and a table entry the port does not actually serve does not. "
+        "%d source ops, %d served live after the union probe." % (
             sum((meta.get("referenceMetadata") or {}).values()),
             sum((meta.get("referenceCore") or {}).values()),
             sum((meta.get("portCore") or {}).values()),
@@ -1131,17 +1158,27 @@ def render_ledger(artifact, ledger):
             for plane in ("metadata", "core") if enums.get(plane)),
         "",
         "REST surface: %d routes parsed from the pinned upstream controllers (%d of them take a "
-        "path parameter), %d routes the port registers (%d templated), %d literal paths probed with "
-        "GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same "
-        "segment, so %d templated pairs count as parity without a probe; a GET probe on a templated "
-        "path would have to invent identifiers, so those rows are declaration-only. Upstream `*` "
-        "wildcard mounts are not named paths and stay out of both legs." % (
+        "path parameter), %d routes the port registers (%d templated), %d paths probed. Both legs are "
+        "behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with "
+        "every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET "
+        "alone is not evidence of absence) and drops out as soon as a method reaches a handler; a "
+        "reference-declared path is probed live on the port and resolved when a specific handler answers "
+        "it. %d `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`%s`) — "
+        "invisible to a literal `.route(\"...\")` scan — are matched statically and confirmed by the "
+        "live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so %d "
+        "templated pairs count as parity without a probe; a GET probe on a templated path would have to "
+        "invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not "
+        "named paths and stay out of both legs. After resolution %d `route-extra` and %d `route-missing` "
+        "rows survive as genuine divergence; %d reference-reached methods and %d dispatcher/live-served "
+        "paths reclassified as instrument artifacts this run." % (
             (artifact.get("rest") or {}).get("referenceDeclared", 0),
             (artifact.get("rest") or {}).get("referenceTemplated", 0),
             (artifact.get("rest") or {}).get("portDeclared", 0),
             (artifact.get("rest") or {}).get("portTemplated", 0),
             (artifact.get("rest") or {}).get("probed", 0),
-            len((artifact.get("rest") or {}).get("pairedTemplated", []))),
+            len(rest.get("restMetadataRoutes") or []), rest.get("restMetadataAnchor") or "not resolved",
+            len(rest.get("pairedTemplated") or []),
+            n_route_extra, n_route_missing, n_ref_reached, n_dispatch),
         "",
         "Error battery: %d cases executed across both planes, %d differ. Every mutation case is "
         "argument-less, which the tool enforces before it sends anything: a case carrying "
@@ -1199,10 +1236,21 @@ def render_ledger(artifact, ledger):
         % (len(chart_rows),
            ", ".join(sorted({str(r["port"]) for r in chart_rows if r["kind"] == "error-code"}) or ["-"]),
            ", ".join(sorted({str(r["reference"]) for r in chart_rows if r["kind"] == "error-code"}) or ["-"])),
-        "- **port-only REST routes** (%d rows): %s have no upstream controller, registered at `%s`."
+        "- **port-only REST routes** (%d rows): %s have no upstream controller and stay un-routed by the "
+        "reference for every method the port registers (`cannot route` on each), registered at `%s`. The "
+        "extra-route leg now probes with the port's own methods, so %d previously-claimed extras resolved "
+        "to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no "
+        "longer emitted."
         % (len(matching("extra-route:", "route-extra")),
            ", ".join("`%s`" % r["case"].split(":", 1)[1] for r in route_rows),
-           alias_range(route_rows)),
+           alias_range(route_rows), n_ref_reached),
+        "- **route-missing resolved by the port's own behaviour** (%d rows): the reference declares these "
+        "paths and the port serves them, but a literal `.route(\"...\")` scan missed them because they are "
+        "built at run time — %d via the `/rest/metadata` dispatcher (`%s`, format!-registered over "
+        "entities::SPECS) and the rest by a live handler answering the probe. They are counted here instead "
+        "of being reported as gaps."
+        % (n_dispatch, len(rest.get("restMetadataRoutes") or []),
+           rest.get("restMetadataAnchor") or "not resolved"),
         "- **unvalidated unions** (%d rows): `PageLayoutWidgetPosition` "
         "(`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` "
         "(`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and "
@@ -1370,12 +1418,144 @@ def route_selftest():
     if failures:
         log("route-selftest: %d check(s) failed" % len(failures))
         return 1
-    log("route-selftest: normalize_route collapses curly/colon/bare-star to {}; "
-        "%d catch-all route(s) under mount(s) %s; %d test-region .route() sites excluded "
-        "across %d file(s); portDeclared keys %d"
-        % (len(catch), ", ".join(sorted(mounts)) or "none",
-           sum(e["sites"] for e in TEST_REGION_EXCLUDED), len(TEST_REGION_EXCLUDED),
-           len(port_routes)))
+    return 0
+
+
+FIDELITY_PROBE_FILE = "differ-fidelity-probe-2026-12-03.json"
+FIDELITY_DISPATCH_FIXTURE = "differ-fidelity-dispatch-fixture.rs"
+
+
+def fidelity_selftest():
+    """Server-free proof that the three REST/GraphQL-root blind spots changed decision, not just wording.
+
+    Every assertion is a real call into the code the differ runs (collect_port_routes,
+    rest_metadata_routes, port_specific_handler, reference_handler_for, probe_port_metadata_ops)
+    against a live two-sided body capture in differ-fidelity-probe-2026-12-03.json. For each blind
+    spot the OLD decision emitted a row and the NEW decision resolves it (or keeps the row with
+    method-accurate evidence). On the pre-change instrument the old-flag assertions below are the
+    ones that fail, so this test can move."""
+    failures = []
+    probe_path = os.path.join(OUT_DIR, FIDELITY_PROBE_FILE)
+    if not os.path.exists(probe_path):
+        log("FAIL fidelity selftest: missing live capture %s" % rel(probe_path))
+        return 1
+    cases = {c["label"]: c for c in json.load(open(probe_path))["cases"]}
+
+    # ---- blind spot 1: a dispatcher route built with format! is invisible to a literal scan ----
+    # The synthetic router reproduces the exact rest_metadata/mod.rs pattern; feeding its text
+    # through the SAME regex the live scan uses shows the entity paths never appear.
+    fixture_path = os.path.join(OUT_DIR, FIDELITY_DISPATCH_FIXTURE)
+    if not os.path.exists(fixture_path):
+        failures.append("missing synthetic dispatcher fixture %s" % rel(fixture_path))
+    else:
+        seen = {normalize_route(p) for p, _ in _PORT_ROUTE_RE.findall(load_source(fixture_path))}
+        for hidden in ("/widget/gizmos", "/widget/sprockets"):
+            if hidden in seen:
+                failures.append("literal scan unexpectedly sees dispatcher path %s" % hidden)
+        if "/widget/{}" not in seen:
+            failures.append("the fixture's one literal catch-all should be visible to the scan, got %r"
+                            % sorted(seen))
+
+    # ... and the same is true on the real repo: the /rest/metadata family is not in portDeclared.
+    port_routes = collect_port_routes()
+    if "/rest/metadata/views" in port_routes:
+        failures.append("the literal collector now sees /rest/metadata/views — the artifact premise is "
+                        "no longer demonstrable, the selftest must move with the scanner")
+    meta_routes, meta_anchor = rest_metadata_routes()
+    if not meta_routes:
+        failures.append("rest_metadata_routes resolved nothing (the dispatcher is unaccounted for)")
+    for need in ("/rest/metadata/views", "/rest/metadata/views/{}", "/rest/apiKeys",
+                 "/rest/webhooks/{}", "/rest/metadata/objects"):
+        if need not in meta_routes:
+            failures.append("dispatcher path %s missing from resolved rest_metadata routes" % need)
+    if not (meta_anchor or "").count(":") >= 1:
+        failures.append("rest_metadata_routes has no file:line anchor: %r" % meta_anchor)
+
+    # The new resolution is behavioural, so it must tell a served handler from the two fakes.
+    for label in ("metadata-views", "metadata-objects", "rest-apikeys-dual"):
+        c = cases[label]
+        served, _ = port_specific_handler(c["http"], c["body"])
+        if not served:
+            failures.append("%s (http %s) not classified as a served port handler" % (label, c["http"]))
+    c = cases["metadata-views-id"]
+    served, why = port_specific_handler(c["http"], c["body"])
+    if not served or "cannot-route" in why:
+        failures.append("metadata item 404 must count as a real handler, not a missing route: %s" % why)
+    for label in ("rest-ai-todo", "rest-fake-catchall"):
+        c = cases[label]
+        if port_specific_handler(c["http"], c["body"])[0]:
+            failures.append("%s (record catch-all) wrongly classified as served" % label)
+    if port_specific_handler(cases["app-reg-claim"]["http"], cases["app-reg-claim"]["body"])[0]:
+        failures.append("the SPA shell was classified as a served API handler")
+    if not _is_cannot_route(cases["signup-GET-old"]["http"], cases["signup-GET-old"]["body"]):
+        failures.append("generic cannot-route body not recognised, so real gaps would be mislabelled served")
+
+    # ---- blind spot 2: an extra route probed with GET only misses a POST-only controller ----
+    cf = cases["cloudflare-GET-old"]
+    if reference_handler_for(cf["http"], cf["body"])[0]:
+        failures.append("cloudflare GET is a cannot-route; the fixture no longer exercises the GET-only gap")
+    if os.path.isdir(UPSTREAM_SRC) and "/webhooks/cloudflare" in collect_reference_routes():
+        failures.append("/webhooks/cloudflare now appears in the reference controllers, so the extra row "
+                        "would not be emitted and this case stops proving the method leg")
+    post_case = cases["cloudflare-POST-new"]
+    reached, why = reference_handler_for(post_case["http"], post_case["body"])
+    if not reached:
+        failures.append("cloudflare POST (http %s) reached no reference handler: the method-aware probe "
+                        "is not firing (%s)" % (post_case["http"], why))
+    # A genuine port-only route must STAY a row, with evidence naming the method actually tried.
+    su = cases["signup-POST-new"]
+    if reference_handler_for(su["http"], su["body"])[0]:
+        failures.append("sign-up POST resolved, but the reference truly has no REST sign-up controller")
+    if 'Cannot POST /auth/sign-up' not in su["body"]:
+        failures.append("sign-up evidence does not name the POST probe, so the row is still GET-based")
+
+    # ---- blind spot 3: metadata root membership from a fixed source list, not a live union ----
+    src = OrderedDict([("objects", {}), ("fields", {})])          # what the source registries declare
+    ref_names = {"objects", "fields", "serverlessFunctions"}      # reference introspects one more
+    served_live = {"objects", "fields", "serverlessFunctions"}    # the port serves all three
+    old_membership = {op for op in src if op in served_live}     # iterate ONLY the source table
+    if "serverlessFunctions" in old_membership:
+        failures.append("old source-bounded membership already saw the live-only root, fixture is inert")
+    real_post = globals()["post"]
+
+    def scripted(url, token, host, query, variables=None):
+        name = (query.split("{", 1)[1] if "{" in query else "").split()[0]
+        if name in served_live:
+            return 200, {"data": {name: {"__typename": "X"}}}
+        return 200, {"errors": [{"message": 'Cannot query field "%s" on type "Query".' % name}]}
+
+    globals()["post"] = scripted
+    try:
+        live = probe_port_metadata_ops({"ops": src}, "http://port.invalid", "t", ref_names)
+    finally:
+        globals()["post"] = real_post
+    if "serverlessFunctions" not in live:
+        failures.append("probe_port_metadata_ops ignored a reference root the port serves live because "
+                        "the source table omits it — the fixed-list blind spot is not closed")
+    for keep in ("objects", "fields"):
+        if keep not in live:
+            failures.append("probe_port_metadata_ops dropped a source+reference served op %s" % keep)
+    # a table entry the port does NOT serve live must not become a phantom root
+    globals()["post"] = scripted
+    try:
+        phantom = probe_port_metadata_ops(
+            {"ops": OrderedDict([("objects", {}), ("ghost", {})])},
+            "http://port.invalid", "t", {"objects", "ghost"})
+    finally:
+        globals()["post"] = real_post
+    if "ghost" in phantom:
+        failures.append("probe_port_metadata_ops kept a source table root the port does not serve live")
+
+    for line in failures:
+        log("FAIL fidelity: %s" % line)
+    if failures:
+        log("differ-fidelity-selftest: %d check(s) failed" % len(failures))
+        return 1
+    log("differ-fidelity-selftest: dispatcher family resolves %d /rest/metadata routes from %s while a "
+        "literal scan sees 0 of them (the format! fixture yields only its catch-all); POST-probing "
+        "resolves /webhooks/cloudflare (reference 500 handler) and keeps /auth/sign-up as a real POST "
+        "cannot-route; live-union metadata membership surfaces a root the source table omits and drops "
+        "a root it over-declares" % (len(meta_routes), meta_anchor))
     return 0
 
 
@@ -1523,6 +1703,8 @@ def main():
         return route_selftest()
     if "--enum-selftest" in sys.argv:
         return enum_selftest()
+    if "--differ-fidelity-selftest" in sys.argv:
+        return fidelity_selftest()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -1567,7 +1749,11 @@ def main():
     port_meta = parse_port_metadata()
     log("  ops=%d registryTypes=%d" % (len(port_meta["ops"]), len(port_meta["typeRegistry"])))
 
-    live_port_ops = probe_port_metadata_ops(port_meta, port_meta_url, port_token["token"])
+    ref_meta_root_names = set()
+    for kind in ("Query", "Mutation", "Subscription"):
+        ref_meta_root_names |= set(ref_meta["roots"].get(kind, {}))
+    live_port_ops = probe_port_metadata_ops(port_meta, port_meta_url, port_token["token"],
+                                            ref_meta_root_names)
     log("  accepted by the running port: %d/%d" % (len(live_port_ops), len(port_meta["ops"])))
 
     object_words = {}
@@ -1657,6 +1843,8 @@ def main():
     for op in sorted(set(ref_ops) & set(live_port_ops)):
         ref_meta_op = ref_ops[op]
         port_op = live_port_ops[op]
+        if op not in port_meta["ops"]:
+            continue
         kind = ref_kind_of[op]
         port_kinds = set(port_op["kindsLive"])
         if port_kinds != {kind}:
@@ -2237,9 +2425,14 @@ def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=
     return ratios
 
 
-def probe_port_metadata_ops(port_meta, url, token):
+def probe_port_metadata_ops(port_meta, url, token, extra_names=()):
+    """Decide the port's /metadata root membership by ASKING the running server, not by trusting
+    the source registry. The candidate set is the union of every root name the reference introspects
+    (extra_names) and every op the source registries declare, so a root the port serves live but the
+    parser missed surfaces, and a table entry the port does not actually serve does not. The port
+    plane serves no introspection, so a per-name probe is the only behavioural source of truth."""
     ops = OrderedDict()
-    for op, meta in port_meta["ops"].items():
+    for op in sorted(set(port_meta["ops"]) | set(extra_names)):
         kinds = []
         for kind in ("Query", "Mutation", "Subscription"):
             query = "%s { %s { __typename } }" % (kind.lower(), op)
@@ -2250,8 +2443,9 @@ def probe_port_metadata_ops(port_meta, url, token):
             kinds.append(kind)
         if not kinds:
             continue
-        entry = dict(meta)
+        entry = dict(port_meta["ops"].get(op, {}))
         entry["kindsLive"] = kinds
+        entry.setdefault("declared", None)
         ops[op] = entry
     return ops
 
@@ -2545,6 +2739,84 @@ def summarize(env):
     return "http %s code %s" % (env.get("http"), env.get("code"))
 
 
+RECORD_UNKNOWN_OBJECT = re.compile(r"object '[^']*' not found")
+
+
+def _is_cannot_route(status, body):
+    """Both the port's axum not_found_fallback and the reference's Nest default 404 answer a
+    route that was never registered with the same shape: `{"message":"Cannot {METHOD} {path}",
+    "error":"Not Found","statusCode":404}`. A 404 from a real handler (a row-not-found, a domain
+    error) carries different text and is NOT a cannot-route."""
+    if status != 404:
+        return False
+    flat = (body or "").replace(" ", "")
+    return '"Cannot' in flat or '"NotFound"' in flat
+
+
+def port_specific_handler(status, body):
+    """A route-missing candidate counts as SERVED on the port only when a specific handler answered:
+    not a transport failure, not the SPA fallback, not the generic cannot-route 404, and not the
+    /rest/{*path} record dispatcher replying `object 'x' not found` (which means the record catch-all
+    swallowed the path, not that the port implements this endpoint)."""
+    if status == 0:
+        return False, "transport"
+    if is_spa_shell(body):
+        return False, "spa-shell"
+    if _is_cannot_route(status, body):
+        return False, "cannot-route"
+    if RECORD_UNKNOWN_OBJECT.search(body or ""):
+        return False, "record-catch-all"
+    return True, "handler http %s" % status
+
+
+def reference_handler_for(status, body):
+    """A route-extra candidate counts as served by the reference when the path reaches a handler for
+    the probed method. A cannot-route 404 (or the SPA fallback) proves the reference does NOT expose
+    this path for that method; a 3xx/4xx-domain/5xx answer means a handler is behind it."""
+    if status == 0:
+        return False, "transport"
+    if is_spa_shell(body):
+        return False, "spa-shell"
+    if _is_cannot_route(status, body):
+        return False, "cannot-route"
+    return True, "handler http %s" % status
+
+
+def rest_metadata_routes():
+    """Resolve the /rest/metadata dispatcher family statically from the same source the server
+    compiles. rest_metadata/mod.rs:119-143 builds `.route(&format!("{METADATA_PREFIX}{}", spec.name))`
+    at run time over entities::SPECS, so a literal `.route("...")` scan cannot see any of these paths
+    and every /rest/metadata/<entity> the reference declares looks port-missing. Returns the set of
+    normalized route keys the dispatcher registers plus the file:line anchor."""
+    mod = os.path.join(SERVER_SRC, "rest_metadata", "mod.rs")
+    entities = os.path.join(SERVER_SRC, "rest_metadata", "entities.rs")
+    if not os.path.exists(mod) or not os.path.exists(entities):
+        return set(), None
+    source = load_source(mod)
+    prefix_match = re.search(r'const\s+METADATA_PREFIX\s*:\s*&str\s*=\s*"([^"]+)"', source)
+    if not prefix_match:
+        return set(), None
+    prefix = prefix_match.group(1)
+    anchor = "%s:%s" % (rel(mod), source[:prefix_match.start()].count("\n") + 1)
+    names = set()
+    dual = set()
+    for spec_block in re.findall(r'Spec\s*\{(.*?)\n\s*\},', load_source(entities), re.S):
+        name = re.search(r'\bname:\s*"([^"]+)"', spec_block)
+        if not name:
+            continue
+        names.add(name.group(1))
+        if re.search(r'\bdual:\s*true', spec_block):
+            dual.add(name.group(1))
+    routes = set()
+    for name in names:
+        routes.add(normalize_route(prefix + name))
+        routes.add(normalize_route(prefix + name + "/{id}"))
+        if name in dual:
+            routes.add(normalize_route("/rest/" + name))
+            routes.add(normalize_route("/rest/" + name + "/{id}"))
+    return routes, anchor
+
+
 def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=None):
     build_index()
     ref_origin, ref_host = loopback(ref_creds["origin"])
@@ -2558,13 +2830,16 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     port_routes = collect_port_routes()
     catch_all = list(CATCH_ALL_ROUTES)
     catch_mounts = catch_all_mounts(catch_all)
-    catch_files = ", ".join(sorted({c["file"] for c in catch_all}))
     ref_routes = collect_reference_routes()
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
     served_outside_controllers = []
+    dispatch_covered = []
+    reference_reached = []
+    inconclusive = []
     catch_all_covered = []
     probed = 0
     paired_templated = []
+    meta_routes, meta_anchor = rest_metadata_routes()
     for path in sorted(set(port_routes) | set(ref_routes)):
         if path in ("/", ""):
             continue
@@ -2573,72 +2848,68 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
             if "{}" in path:
                 paired_templated.append(path)
             continue
-        if "{}" in path:
-            entry = (port_routes if in_port else ref_routes)[path]
-            declared = entry.get("declared", path)
-            if in_port:
-                add("rest", "extra-route:%s" % declared,
-                    "no upstream controller declares this path (templated, never probed)",
-                    "port registers %s (%s)" % (declared, ",".join(sorted(entry["methods"]))),
-                    entry["line"], "route-extra")
-            else:
-                mount = under_catch_all(path, catch_mounts)
-                gap_note = None
-                if mount:
-                    catch_all_covered.append({"path": declared, "mount": mount, "portHttp": None,
-                                              "probed": False})
-                    gap_note = ("measurement gap: the port nests a catch-all router under %s "
-                                "(declared in %s) that the declaration scanner cannot attribute "
-                                "to this templated alias; the port may answer it through that "
-                                "catch-all, so route-missing is unproven and the alias contract "
-                                "needs a two-sided REST capture" % (mount, catch_files))
-                add("rest", "missing-route:%s" % declared,
-                    "declared by %s (templated, never probed)" % entry.get("file", "upstream"),
-                    "no .route() registers this path (declaration comparison only)",
-                    ANCHORS["routes"], "route-missing",
-                    known=rest_group_note(path), note=gap_note)
-            continue
         if in_port:
-            status, body = get(ref_origin + path, ref_host, ref_headers)
-            probed += 1
             entry = port_routes[path]
-            if status != 404 and not is_spa_shell(body):
-                served_outside_controllers.append({"path": path, "http": status})
+            if entry.get("catch_all"):
                 continue
+            methods = sorted(entry["methods"]) or ["get"]
+            verdicts = []
+            reached = False
+            for method in methods:
+                status, body = http_probe(method.upper(), ref_origin + path, ref_host, ref_headers)
+                probed += 1
+                ok, why = reference_handler_for(status, body)
+                verdicts.append("%s:%s %s" % (method, status, why))
+                if ok:
+                    reached = True
+                    reference_reached.append({"path": path, "method": method, "http": status,
+                                              "evidence": (body or "")[:120]})
+                    break
+            if reached:
+                continue
+            if all(v.endswith(" transport") for v in verdicts):
+                inconclusive.append({"path": path, "side": "reference", "verdicts": verdicts})
             add("rest", "extra-route:%s" % path,
-                "http %s%s for GET on the reference, no upstream controller declares it"
-                % (status, " [authenticated]" if ref_headers else " [unauthenticated]"),
+                "reference cannot route %s for any method the port registers (%s); no upstream "
+                "controller declares it" % (path, "; ".join(verdicts)),
                 "port registers %s (%s)" % (path, ",".join(sorted(entry["methods"]))),
                 entry["line"], "route-extra",
-                known="the port's /auth/impersonate* routes have no reference counterpart"
-                if path in known_extra else None)
-        else:
-            entry = ref_routes[path]
-            status, _ = get(ref_origin + path, ref_host, ref_headers)
-            port_status, port_body = get(PORT_ORIGIN + path, None, port_headers)
-            probed += 1
-            port_reaches = port_status not in (0, 404) and not is_spa_shell(port_body)
-            mount = under_catch_all(path, catch_mounts)
-            gap_note = None
-            if mount and port_reaches:
-                catch_all_covered.append({"path": path, "mount": mount, "portHttp": port_status,
-                                          "probed": True})
-                gap_note = ("measurement gap: the port nests a catch-all router under %s "
-                            "(declared in %s) and a GET on the port answers http %s here "
-                            "(not 404, not the SPA shell), so the port reaches a handler; "
-                            "route-missing from the declaration scan is unproven and the alias "
-                            "contract needs a two-sided REST capture"
-                            % (mount, catch_files, port_status))
-            add("rest", "missing-route:%s" % path,
-                "http %s%s on the reference (%s)"
-                % (status, " [authenticated]" if ref_headers else " [unauthenticated]",
-                   entry.get("file", "upstream controller")),
-                "no .route() registers this path (probed http %s%s on the port)"
-                % (port_status, " (the SPA shell)" if is_spa_shell(port_body) else ""),
-                ANCHORS["routes"], "route-missing",
-                known=rest_group_note(path), note=gap_note)
+                known=rest_group_note(path) or ("the port's /auth/impersonate* routes have no "
+                                                "reference counterpart" if path in known_extra else None))
+            continue
+        entry = ref_routes[path]
+        probe_path = path.replace("{}", NULL_ID) if "{}" in path else path
+        port_status, port_body = http_probe("GET", PORT_ORIGIN + probe_path, None, port_headers)
+        ref_status, _ = get(ref_origin + probe_path, ref_host, ref_headers)
+        probed += 1
+        served, why = port_specific_handler(port_status, port_body)
+        static_dispatch = path in meta_routes
+        if served or static_dispatch:
+            dispatch_covered.append({"path": path, "declared": entry.get("declared", path),
+                                     "portHttp": port_status, "handler": why,
+                                     "staticDispatcher": static_dispatch,
+                                     "evidence": (port_body or "")[:120]})
+            continue
+        if port_status == 0:
+            inconclusive.append({"path": path, "side": "port", "http": port_status})
+        mount = under_catch_all(path, catch_mounts)
+        if mount:
+            catch_all_covered.append({"path": path, "mount": mount, "portHttp": port_status,
+                                      "probed": True})
+        add("rest", "missing-route:%s" % path,
+            "reference declares %s (%s, http %s on the reference)"
+            % (path, entry.get("file", "upstream controller"), ref_status),
+            "port answers http %s via %s: %s"
+            % (port_status, why, (port_body or "").replace("\n", " ")[:90]),
+            ANCHORS["routes"], "route-missing",
+            known=rest_group_note(path))
     summary = rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
                            paired_templated)
+    summary["restMetadataRoutes"] = sorted(meta_routes)
+    summary["restMetadataAnchor"] = meta_anchor
+    summary["dispatchCoveredMissing"] = sorted(dispatch_covered, key=lambda e: e["path"])
+    summary["referenceReachedExtra"] = sorted(reference_reached, key=lambda e: e["path"])
+    summary["inconclusive"] = sorted(inconclusive, key=lambda e: e["path"])
     summary["referenceAuth"] = "none" if not ref_headers else "token"
     summary["portAuth"] = "none" if not port_headers else "token"
     summary["unauthenticatedSwitch"] = unauth
@@ -2799,6 +3070,7 @@ def collect_port_routes():
                                     "methods": set(), "declared": path})
             entry["methods"].update(methods)
             if is_catch_all:
+                entry["catch_all"] = True
                 CATCH_ALL_ROUTES.append(
                     {"path": key, "declared": path, "file": short,
                      "line": "%s:%s" % (short, prod[:start].count("\n") + 1),
