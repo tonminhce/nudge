@@ -3472,8 +3472,13 @@ Artifact set: `rust/parity/backend/api-surface-diff-2026-12-03-envelope-tip.{jso
   `object-metadata/dtos/create-object.input.ts:72`), so the reserved-field seeding is only visible by
   creating objects. The provisioning numbers are in
   `id-seed-provisioning-2026-12-03-envelope-tip.json` (9 rows with `name`, 8 without, one `id` each,
-  caller-supplied `id` refused); the tests that pin the same hazards live in `d78ce011`, which is not an
-  ancestor of `main` (only `origin/feature/obj-field-salvage`).
+  caller-supplied `id` refused); the same two hazards are already pinned on `main` by
+  `crates/server/src/metadata/api/service.rs:3101`
+  (`a_skip_name_field_object_seeds_one_id_row_at_the_label_identifier`) and `:3174`
+  (`an_id_field_the_caller_already_created_is_not_seeded_again`). Measured 2026-12-03 against
+  `main@62f73541`: `d78ce011` is not an ancestor of `main`, but
+  `git diff main d78ce011 -- crates/server/src/metadata/api/service.rs` is empty, so the pins landed
+  with the id seed and `origin/feature/obj-field-salvage` carries only an older copy of this file.
 - **Stale line numbers in the `enum-rich-types` note above.** `graphql.rs:4751-4806`/`5001` are
   `4888` (fall-through `_ => scalar_type(graphql_scalar_name(...))`) and `5073`/`4099` on `bfb4a5e2`;
   the described cause still holds.
