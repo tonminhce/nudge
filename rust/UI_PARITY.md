@@ -10239,3 +10239,29 @@ non-UUID `id` behaves like the reference's opaque string, keys the partial-data 
 instead of a literal root-name list, and uses upstream's `to update`/`to destroy` messages; landing both
 copies would revert those three behaviours. What the parked branch still carries alone is the
 `commandMenuItems` caller work behind #233.
+
+## Retained-DB invariant: sibling suites grow `core."workspace"`, so a "flat universe" claim is scoped to one module (2026-12-03, measured by the emailing lane on the post-batch-P rebase)
+
+The emailing lane re-ran its twice-run determinism leg on the rebased tip and the universe was flat for
+its own module but not for the whole filtered run:
+
+| leg | filter | universe before | after |
+| --- | --- | --- | --- |
+| 1 | `routes::rest_clusters::emailing` only | `mv=25\|slc=15\|topic=42\|ws=88` | identical |
+| 2 | `routes::rest_clusters workspace_migrations standard_objects` | `ws=88` | `ws=104` |
+
+The +16 rows are not the emailing writer. `query/runner/test_support.rs:235-243` — `drop_workspace` —
+issues only `DROP SCHEMA "<name>" CASCADE`; it never deletes the `core."workspace"` row that seeding
+created. So on a **retained** harness database (`nudge_workspace_test_<pid>`, kept by default here), every
+suite that seeds-and-drops a workspace leaves the core row behind, and any assertion of the form "the
+universe is unchanged across the run" is only true for the module under test.
+
+Consequences to carry into other lanes:
+- A before/after row-count check must be taken around **one** module's filter, or must name which tables it
+  expects to move. Claiming global flatness from a single-module measurement is an overstatement.
+- Any test that derives a bound from the workspace population (the stale-run recovery bound on
+  `feature/wf-recovery-universe`, `workflow/repository.rs`) reads a number that grows with how many
+  sibling suites ran earlier on that DB. A bound that happens to hold on a fresh DB and a bound derived from
+  the measured universe are different claims — the second is the one that survives a retained DB.
+- The batch Q/P harness legs report `passed=3239 failed=0` on their own retained DBs; those numbers are
+  reproducible on a fresh DB, but a per-test row assertion inside them is not necessarily.
