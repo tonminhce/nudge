@@ -59,7 +59,17 @@ fn view_types_for(operation_name: &str) -> Value {
 
     Value::Array(types)
 }
-const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
+const COMMAND_MENU_ITEMS_OPERATION: &str = "FindManyCommandMenuItems";
+const COMMAND_MENU_ITEMS_QUERY: &str = concat!(
+    "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } ",
+    "fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId ",
+    "coreWorkflowVersionId workflowVersionId frontComponentId ",
+    "frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel ",
+    "position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } ",
+    "hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType ",
+    "availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId ",
+    "pageLayoutId isActive __typename }",
+);
 const GROUP_COUNT_CONCURRENCY: usize = 4;
 const RELATION_GROUP_LABEL_BATCH_SIZE: usize = 50;
 pub const KANBAN_RECORDS_PER_GROUP: usize = 10;
@@ -245,6 +255,12 @@ async fn fetch_record_metadata(token: &str) -> Result<RecordMetadata, String> {
     })
 }
 
+fn command_menu_request_options(token: &str) -> RequestOptions {
+    RequestOptions::new(Endpoint::Metadata)
+        .operation_name(COMMAND_MENU_ITEMS_OPERATION)
+        .bearer_token(token)
+}
+
 pub async fn load_command_menu_items(
     token: &str,
 ) -> Result<Vec<front_core::metadata_store::CommandMenuItem>, String> {
@@ -252,7 +268,7 @@ pub async fn load_command_menu_items(
         .execute_data(
             &crate::app::server_url(),
             COMMAND_MENU_ITEMS_QUERY,
-            RequestOptions::new(Endpoint::Metadata).bearer_token(token),
+            command_menu_request_options(token),
         )
         .await
         .map_err(|error| error.to_string())?;
@@ -1677,6 +1693,82 @@ mod tests {
                     "the client no longer sends {legacy_root}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn the_command_menu_document_matches_the_reference_root_and_selection() {
+        let options = command_menu_request_options("token");
+        assert_eq!(options.endpoint.path(), "/metadata");
+        assert_eq!(
+            options.operation_name.as_deref(),
+            Some("FindManyCommandMenuItems")
+        );
+        assert_eq!(COMMAND_MENU_ITEMS_OPERATION, "FindManyCommandMenuItems");
+        assert!(
+            COMMAND_MENU_ITEMS_QUERY
+                .starts_with("query FindManyCommandMenuItems { commandMenuItems { "),
+            "the root must be the reference's argless list root"
+        );
+        assert!(
+            COMMAND_MENU_ITEMS_QUERY
+                .contains("commandMenuItems { ...CommandMenuItemFields __typename } }"),
+            "the shell reads the items through the CommandMenuItemFields fragment"
+        );
+
+        for rejected in [
+            "paging",
+            "filter",
+            "edges",
+            "node",
+            "totalCount",
+            "pageInfo",
+            "isSystemSideEffect",
+        ] {
+            assert!(
+                !COMMAND_MENU_ITEMS_QUERY.contains(rejected),
+                "the reference rejects {rejected} on this root"
+            );
+        }
+
+        assert!(
+            COMMAND_MENU_ITEMS_QUERY.contains(
+                "payload { ... on PathCommandMenuItemPayload { path __typename } __typename }"
+            ),
+            "payload must carry the reference's union fragment"
+        );
+        assert!(
+            COMMAND_MENU_ITEMS_QUERY.contains("frontComponent { id name isHeadless __typename }"),
+            "the shell selects the frontComponent relation"
+        );
+
+        for field in [
+            "id",
+            "universalIdentifier",
+            "applicationId",
+            "coreWorkflowVersionId",
+            "workflowVersionId",
+            "frontComponentId",
+            "engineComponentKey",
+            "label",
+            "icon",
+            "shortLabel",
+            "position",
+            "isPinned",
+            "hotKeys",
+            "conditionalAvailabilityExpression",
+            "conditionalPinnedExpression",
+            "availabilityType",
+            "availabilityObjectMetadataId",
+            "availabilityCoreObjectName",
+            "navigationTargetObjectMetadataId",
+            "pageLayoutId",
+            "isActive",
+        ] {
+            assert!(
+                COMMAND_MENU_ITEMS_QUERY.contains(field),
+                "the reference's CommandMenuItemFields selects {field}"
+            );
         }
     }
 

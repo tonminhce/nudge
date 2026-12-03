@@ -1,0 +1,12 @@
+checkUserExists                http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "checkUserExists" on type "Query".
+currentUser                    http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "currentUser" on type "Query".
+getRoles                       http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "getRoles" on type "Query".
+backupCodeStatus               http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "twoFactorAuthenticationBackupCodeStatus" on type "
+recoveryStatus                 http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "twoFactorAuthenticationRecoveryStatus" on type "Qu
+inviteHashValid                http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "checkWorkspaceInviteHashIsValid" on type "Query".
+workspaceFromInviteHash        http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "findWorkspaceFromInviteHash" on type "Query".
+currentWorkspace               http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "currentWorkspace" on type "Query".
+apiKeys                        http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "apiKeys" on type "Query".
+findWorkspaceInvitations       http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "findWorkspaceInvitations" on type "Query".
+publicWorkspaceDataByDomain    http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "getPublicWorkspaceDataByDomain" on type "Query".
+NONEXISTENT_probe              http=200 codes=['GRAPHQL_VALIDATION_FAILED'] msg=Cannot query field "authRolesProbeThatDoesNotExist" on type "Query".

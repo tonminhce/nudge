@@ -1,0 +1,41 @@
+read: 22 distinct ops
+   AggregatePeople                  via /graphql           legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light
+   AggregateProbes                  via /graphql           legs=modal/dark,modal/light,toast/dark,toast/light
+   CheckUserExists                  via /metadata          legs=modal/dark,modal/light,toast/dark,toast/light
+   FindAllRecordFormPageLayouts     via /metadata          legs=modal/dark,modal/light
+   FindAllRecordPageLayouts         via /metadata          legs=modal/dark,modal/light
+   FindAllViews                     via /metadata          legs=modal/dark,modal/light
+   FindFieldsWidgetViews            via /metadata          legs=modal/dark,modal/light
+   FindManyApplications             via /metadata          legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+   FindManyCommandMenuItems         via /metadata          legs=modal/dark,modal/light
+   FindManyFrontComponents          via /metadata          legs=modal/dark,modal/light
+   FindManyLogicFunctions           via /metadata          legs=modal/dark,modal/light
+   FindManyNavigationMenuItems      via /metadata          legs=modal/dark,modal/light
+   FindManyPeople                   via /graphql           legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light
+   FindManyProbes                   via /graphql           legs=modal/dark,modal/light,toast/dark,toast/light
+   FindMinimalMetadata              via /metadata          legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+   FindOnePerson                    via /graphql           legs=focus/dark,focus/light,side-panel/dark,side-panel/light
+   FindOneWorkspaceMember           via /graphql           legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+   FindTableWidgetViews             via /metadata          legs=modal/dark,modal/light
+   GetCurrentUser                   via /metadata          legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+   GetPublicWorkspaceDataByDomain   via /metadata          legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+   MyConnectedAccounts              via /metadata          legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+   ObjectMetadataItems              via /metadata          legs=modal/dark,modal/light
+auth-flow: 3 distinct ops
+   EmailPasswordResetLink           via /metadata          legs=toast/dark,toast/light
+   GetLoginTokenFromCredentials     via /metadata          legs=modal/dark,modal/light,toast/dark,toast/light
+   getAuthTokensFromLoginToken      via /metadata          legs=modal/dark,modal/light,toast/dark,toast/light
+telemetry/stream: 4 distinct ops
+   AddQueryToEventStream            via /metadata          legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+   OnEventSubscription              via /metadata          legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+   RemoveQueryFromEventStream       via /metadata          legs=focus/dark,focus/light,side-panel/dark,side-panel/light,toast/light
+   TrackAnalytics                   via /metadata          legs=drag/dark,drag/light,focus/dark,focus/light,modal/dark,modal/light,side-panel/dark,side-panel/light,toast/dark,toast/light
+OTHER (must be empty): 0 distinct ops
+
+drag column order (must be identical after the Escape-cancel drag):
+  _raw/ref-dark-capture.json   rep0 unchanged=True
+  _raw/ref-dark-capture.json   rep1 unchanged=True
+  _raw/ref-light-capture.json  rep0 unchanged=True
+  _raw/ref-light-capture.json  rep1 unchanged=True
+
+VERDICT: clean — no op outside read/telemetry/auth-flow, column order unchanged

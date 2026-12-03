@@ -49,6 +49,8 @@ const num = (v) => {  if (v === undefined || v === null) return null;
   return m ? Number(m[0]) : null;
 };
 
+const sideFile = (label, theme) => (label === 'port' ? 'port' : 'ref') + '-' + theme;
+
 function load(scenario, file) {
   const p = join(ROOT, scenario, file);
   if (!existsSync(p)) return null;
@@ -79,20 +81,33 @@ function classifyOp(op) {
   return 'candidate-write';
 }
 
+const UNITLESS_PROPS = new Set(['z-index', 'opacity', 'font-weight', 'order', 'flex-grow', 'flex-shrink', 'zoom']);
+// A unitless property must never be reported with a px suffix.
+const deltaText = (prop, d) => (d === null || d === undefined ? '' : ` delta=${d}${UNITLESS_PROPS.has(prop) ? '' : 'px'}`);
+
 // Nodes are only comparable across sides when they carry the same visible text: hashed class names differ by construction.
+// The tag is tried first but is not required - Twenty renders a label in a div where the port renders a span, and that
+// difference belongs in the report as a finding, not as a lost pairing.
 function matchNodes(refNodes, portNodes) {
-  const portByLabel = new Map();
+  const used = new Set();
+  const portByTagText = new Map();
+  const portByText = new Map();
   for (const n of portNodes || []) {
-    const k = n.text ? `${n.tag}|${n.text}` : null;
-    if (!k) continue;
-    if (!portByLabel.has(k)) portByLabel.set(k, n);
+    const t = n.text || '';
+    if (!t) continue;
+    const tk = `${n.tag}|${t}`;
+    if (!portByTagText.has(tk)) portByTagText.set(tk, n);
+    if (!portByText.has(t)) portByText.set(t, n);
   }
   const pairs = [];
   for (const n of refNodes || []) {
-    const k = n.text ? `${n.tag}|${n.text}` : null;
-    if (!k) continue;
-    const m = portByLabel.get(k);
-    if (!m) continue;
+    const t = n.text || '';
+    if (!t) continue;
+    const exact = portByTagText.get(`${n.tag}|${t}`);
+    const loose = exact ? null : portByText.get(t);
+    const m = exact || loose;
+    if (!m || used.has(m)) continue;
+    used.add(m);
     let diff = 0;
     let checked = 0;
     const props = [];
@@ -109,7 +124,7 @@ function matchNodes(refNodes, portNodes) {
         props.push({ prop: p, ref: a, port: b, deltaPx: na !== null && nb !== null ? r2(nb - na) : null });
       }
     }
-    pairs.push({ label: n.text.slice(0, 24), tag: n.tag, refCls: n.cls, portCls: m.cls, checked, diff, props: props.slice(0, 10), rectDelta: n.rect && m.rect ? { x: r2(m.rect.x - n.rect.x), y: r2(m.rect.y - n.rect.y), w: r2(m.rect.w - n.rect.w), h: r2(m.rect.h - n.rect.h) } : null });
+    pairs.push({ label: t.slice(0, 24), refTag: n.tag, portTag: m.tag, tagMatches: Boolean(exact), refCls: n.cls, portCls: m.cls, checked, diff, props: props.slice(0, 10), rectDelta: n.rect && m.rect ? { x: r2(m.rect.x - n.rect.x), y: r2(m.rect.y - n.rect.y), w: r2(m.rect.w - n.rect.w), h: r2(m.rect.h - n.rect.h) } : null });
   }
   return pairs;
 }
@@ -139,8 +154,14 @@ function sideBlock(scenario, side, theme) {
   if (!sum) return out;
   const rep = bestRep(sum.steps);
   out.rep = rep ? rep.rep : null;
+  out.repError = rep ? rep.error || null : null;
   out.trigger = rep ? rep.trigger : null;
   out.appearedMs = rep ? rep.appearedMs : null;
+  out.settle = rep ? rep.settle || null : null;
+  out.waitDiag = rep ? rep.waitDiag || null : null;
+  out.firstDetectedMs = rep ? rep.firstDetectedMs ?? null : null;
+  out.settleGateMs = rep ? rep.settleGateMs ?? null : null;
+  out.triggerMs = rep ? rep.triggerMs ?? null : null;
   out.closeHow = rep ? rep.closeHow : null;
   out.topNode = rep ? rep.topNode || null : null;
   out.newNodeCount = rep ? rep.newNodeCount ?? ((rep.newNodes || []).length) : null;
@@ -151,6 +172,7 @@ function sideBlock(scenario, side, theme) {
   out.routeOk = sum.routeOk !== false;
   out.landedUrls = sum.landedUrls || null;
   out.offRoute = sum.offRoute || null;
+  out.capSources = [...new Set((sum.steps || []).map((s) => s.capSource).filter(Boolean))];
   for (const label of ['opened', 'closing', 'closed']) {
     const st = firstStep(rep, label);
     out[label] = st ? { found: st.found, nodeCount: st.nodeCount, rect: st.rect, attrs: st.attrs, style: st.style, focus: st.focus ? { tag: st.focus.tag, cls: st.focus.cls, attrs: st.focus.attrs, insideOverlay: st.focus.insideOverlay, ring: st.focus.ring } : null, transition: st.transition } : null;
@@ -264,21 +286,27 @@ function linesForFocus(scenario, theme) {
   const focusOff = (u) => (u === focusRoute ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(u)}`);
   L.push(`landed url: expected=${focusRoute} ref=${focusOff(ref.landedRoute)} port=${focusOff(port.landedRoute)}`);
   const n = Math.max(ref.steps.length, port.steps.length);
-  let same = 0;
+  let sameTag = 0;
+  let sameExact = 0;
   const rows = [];
   for (let i = 0; i < n; i += 1) {
     const a = ref.steps[i];
     const b = port.steps[i];
     const an = a ? `${a.step || `tab${i + 1}`}:${a.tag}${a.cls ? '.' + a.cls : ''}` : '-';
     const bn = b ? `${b.step || `tab${i + 1}`}:${b.tag}${b.cls ? '.' + b.cls : ''}` : '-';
-    if (an === bn) same += 1;
-    rows.push({ hop: i + 1, ref: an, port: bn, match: an === bn });
-    L.push(`${i + 1}. ref=${an} | port=${bn}${an === bn ? '' : '   <-- DIFFERENT FOCUS TARGET'}`);
+    // Equality on the whole string can never hold: the reference build hashes its class names.
+    // Same tag at the same hop is the claim the evidence can actually support.
+    const tagMatch = Boolean(a && b && a.tag === b.tag && (a.step || `tab${i + 1}`) === (b.step || `tab${i + 1}`));
+    if (tagMatch) sameTag += 1;
+    if (an === bn) sameExact += 1;
+    rows.push({ hop: i + 1, ref: an, port: bn, tagMatch, exactMatch: an === bn });
+    L.push(`${i + 1}. ref=${an} | port=${bn}${tagMatch ? '' : '   <-- DIFFERENT ELEMENT TYPE AT THIS HOP'}`);
   }
   L.push('');
   L.push(`initial focus: ref=${ref.initial} port=${port.initial}`);
   L.push(`trail length: ref=${ref.steps.length} port=${port.steps.length} delta=${port.steps.length - ref.steps.length}`);
-  L.push(`matching hops: ${same}/${n}`);
+  L.push(`same element type at the same hop: ${sameTag}/${n}`);
+  L.push(`identical tag+class at the same hop: ${sameExact}/${n} (0 is expected: the reference classes are hashed)`);
   L.push('');
   L.push('table contract (what each side exposes to keyboard a11y):');
   const tc = ['roleRows', 'roleCells', 'grid', 'tabbable', 'tabbableMinus1', 'dragHandles', 'rows', 'cells'];
@@ -310,12 +338,12 @@ function linesForFocus(scenario, theme) {
       theme,
       kind: 'focus',
       trailLength: { ref: ref.steps.length, port: port.steps.length },
-      matchingHops: same,
+      matchingHops: { tagMatch: sameTag, exact: sameExact, total: n },
+      route: { expected: focusRoute, refOk: ref.landedRoute === focusRoute, portOk: port.landedRoute === focusRoute, refLandedUrls: [ref.landedUrl], portLandedUrls: [port.landedUrl] },
       totalHops: n,
       initial: { ref: ref.initial, port: port.initial },
       rows,
       tableContract: { ref: ref.tableContract, port: port.tableContract },
-      route: { expected: focusRoute, refOk: ref.landedRoute === focusRoute, portOk: port.landedRoute === focusRoute, refLandedUrls: [ref.landedUrl], portLandedUrls: [port.landedUrl] },
     },
   };
 }
@@ -335,9 +363,40 @@ function linesFor(scenario, theme) {
 
   const ro = ref.opened;
   const po = port.opened;
+  // A leg that produced files but never resolved the overlay is not a capture: report it as blocked
+  // instead of diffing an empty subtree, and show the page state recorded at the time.
+  const refOk = Boolean(ro && ro.found);
+  const portOk = Boolean(po && po.found);
+  if (!refOk || !portOk) {
+    L.push('');
+    for (const [label, blk, ok] of [['reference', ref, refOk], ['port', port, portOk]]) {
+      if (ok) {
+        L.push(`${label}: captured (${scenario}/${label === 'port' ? 'port' : 'ref'}-${theme}-dom-summary.json)`);
+        continue;
+      }
+      L.push(`${label}: BLOCKED: overlay ${JSON.stringify(blk.sel)} never resolved (${scenario}/${sideFile(label, theme)}-dom-summary.json)`);
+      const repErr = blk.repError;
+      if (repErr) L.push(`  rep error: ${repErr}`);
+      const wd = blk.waitDiag;
+      if (wd) {
+        L.push(`  page path at failure: ${wd.path}`);
+        L.push(`  overlay-ish roots present: ${JSON.stringify(wd.regions)}`);
+        L.push(`  inputs: ${JSON.stringify(wd.inputs)}`);
+        L.push(`  controls: ${JSON.stringify(wd.buttons)}`);
+        L.push(`  body text: ${JSON.stringify(wd.bodyText)}`);
+      } else {
+        L.push('  no waitDiag recorded for this rep (the leg predates the diagnostic, or the trigger itself errored)');
+      }
+    }
+    L.push('');
+    L.push(`Two-sided: NO (${refOk ? 'reference ok' : 'reference blocked'} / ${portOk ? 'port ok' : 'port blocked'})`);
+    return { L, json: { scenario, theme, blocked: { ref: refOk ? null : 'overlay never resolved', port: portOk ? null : 'overlay never resolved' }, ref: { present: ref.present, resolved: refOk, waitDiag: ref.waitDiag, repError: ref.repError }, port: { present: port.present, resolved: portOk, waitDiag: port.waitDiag, repError: port.repError } } };
+  }
+
   L.push(`trigger: ref=${JSON.stringify(ref.trigger)} | port=${JSON.stringify(port.trigger)}`);
   L.push(`closed by: ref=${JSON.stringify(ref.closeHow)} | port=${JSON.stringify(port.closeHow)}`);
   L.push(`landed url: expected=${ref.route || port.route || '-'} ref=${ref.routeOk ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(ref.offRoute)}`} port=${port.routeOk ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(port.offRoute)}`}`);
+  if (ref.capSources.length || port.capSources.length) L.push(`overlay resolved from: ref=${JSON.stringify(ref.capSources)} port=${JSON.stringify(port.capSources)} (fallback = the pinned selector missed and the panel was found structurally)`);
   L.push('');
   L.push('## Node / geometry (opened step)');
   const nc = [ro && ro.nodeCount, po && po.nodeCount];
@@ -347,10 +406,14 @@ function linesFor(scenario, theme) {
     const b = po && po.rect ? po.rect[key] : null;
     L.push(`rect.${key}: ref=${a ?? '-'} port=${b ?? '-'} delta=${a !== null && b !== null ? r2(b - a) : '-'}px ${a !== null && b !== null ? worse(a, b, 'px') : ''}`.trim());
   }
+  if (ref.settle || port.settle) L.push(`snapshot taken once the box and its subtree stopped changing: ref=${ref.settle ? `${ref.settle.settledMs}ms stable=${ref.settle.stable} nodes=${ref.settle.nodes ?? '-'}` : '-'} port=${port.settle ? `${port.settle.settledMs}ms stable=${port.settle.stable} nodes=${port.settle.nodes ?? '-'}` : '-'}`);
   if (ref.topNode || port.topNode) {
     L.push(`drag ghost: ref=${ref.topNode ? `${ref.topNode.tag}.${ref.topNode.cls} ${ref.topNode.rect.w}x${ref.topNode.rect.h} @${ref.topNode.rect.x},${ref.topNode.rect.y} z=${ref.topNode.z} op=${ref.topNode.op}` : '-'} port=${port.topNode ? `${port.topNode.tag}.${port.topNode.cls} ${port.topNode.rect.w}x${port.topNode.rect.h} @${port.topNode.rect.x},${port.topNode.rect.y} z=${port.topNode.z} op=${port.topNode.op}` : '-'}`);
+    // The mechanism is the finding: a newly inserted portal clone and an in-place restyle are different implementations.
+    L.push(`ghost mechanism: ref=${ref.topNode ? (ref.topNode.isNew ? 'NEW node inserted (tier ' + ref.topNode.tier + ')' : 'EXISTING node restyled in place (tier ' + ref.topNode.tier + ', moved=' + ref.topNode.moved + 'px)') : '-'} | port=${port.topNode ? (port.topNode.isNew ? 'NEW node inserted (tier ' + port.topNode.tier + ')' : 'EXISTING node restyled in place (tier ' + port.topNode.tier + ', moved=' + port.topNode.moved + 'px)') : '-'}`);
     L.push(`new overlay candidates seen: ref=${ref.newNodeCount ?? '-'} port=${port.newNodeCount ?? '-'}`);
-    L.push(`read-only check (column order before == after): ref=${JSON.stringify(ref.headerOrderBefore)} -> ${JSON.stringify(ref.headerOrderAfter)} ${JSON.stringify(ref.headerOrderBefore) === JSON.stringify(ref.headerOrderAfter) ? 'UNCHANGED' : 'CHANGED'} | port=${JSON.stringify(port.headerOrderBefore)} -> ${JSON.stringify(port.headerOrderAfter)} ${JSON.stringify(port.headerOrderBefore) === JSON.stringify(port.headerOrderAfter) ? 'UNCHANGED' : 'CHANGED'}`);
+    L.push(`read-only check (column order before == after): ref=${JSON.stringify(ref.headerOrderBefore)} -> ${JSON.stringify(ref.headerOrderAfter)} ${JSON.stringify(ref.headerOrderBefore) === JSON.stringify(ref.headerOrderAfter) ? 'UNCHANGED' : 'CHANGED'} | port=${JSON.stringify(port.headerOrderBefore)} -> ${JSON.stringify(port.headerOrderAfter)} ${JSON.stringify(port.headerOrderAfter) === JSON.stringify(port.headerOrderBefore) ? 'UNCHANGED' : 'CHANGED'}`);
+    L.push(`ghost first observable at: ref=${ref.firstDetectedMs ?? '-'}ms after the drag input sequence ended (harness settle gate ${ref.settleGateMs ?? '-'}ms, drag input dispatched over ${ref.triggerMs ?? '-'}ms) | port=${port.firstDetectedMs ?? '-'}ms (gate ${port.settleGateMs ?? '-'}ms, input ${port.triggerMs ?? '-'}ms)`);
   }
   L.push('');
   L.push('## Subtree shape (dom-opened)');
@@ -371,15 +434,16 @@ function linesFor(scenario, theme) {
   L.push('## Computed style (opened root)');
   const st = diffStyle(ro, po);
   L.push(`compared ${st.compared} decision properties, ${st.same} agree, ${st.differing.length} differ`);
-  for (const row of st.differing) L.push(`- ${row.prop}: ref="${row.ref}" port="${row.port}"${row.deltaPx !== null ? ` delta=${row.deltaPx}px` : ''}`);
+  for (const row of st.differing) L.push(`- ${row.prop}: ref="${row.ref}" port="${row.port}"${deltaText(row.prop, row.deltaPx)}`);
   L.push('');
   L.push('## Per-node style diff (nodes paired by visible text)');
   const pairs = matchNodes(ref.nodes, port.nodes);
   const identical = pairs.filter((p) => p.diff === 0).length;
-  L.push(`paired nodes: ${pairs.length} (ref subtree ${ref.nodes.length}, port subtree ${port.nodes.length}); ${identical} fully agree on the ${KEY_PROPS.length} decision properties`);
+  const tagMismatch = pairs.filter((p) => !p.tagMatches).length;
+  L.push(`paired nodes: ${pairs.length} (ref subtree ${ref.nodes.length}, port subtree ${port.nodes.length}); ${identical} fully agree on the ${KEY_PROPS.length} decision properties; ${tagMismatch} paired across a different tag`);
   for (const p of pairs.slice(0, 14)) {
-    L.push(`- "${p.label}" <${p.tag}> ref.${(p.refCls || '').split(/\s+/)[0] || '-'} vs port.${(p.portCls || '').split(/\s+/)[0] || '-'}: ${p.diff}/${p.checked} props differ${p.rectDelta && (p.rectDelta.x || p.rectDelta.y || p.rectDelta.w || p.rectDelta.h) ? ` | rect dx=${p.rectDelta.x} dy=${p.rectDelta.y} dw=${p.rectDelta.w} dh=${p.rectDelta.h}` : ''}`);
-    for (const d of p.props.slice(0, 6)) L.push(`    ${d.prop}: ref="${d.ref}" port="${d.port}"${d.deltaPx !== null ? ` delta=${d.deltaPx}px` : ''}`);
+    L.push(`- "${p.label}" <${p.refTag}${p.tagMatches ? '' : ' vs <' + p.portTag}> ref.${(p.refCls || '').split(/\s+/)[0] || '-'} vs port.${(p.portCls || '').split(/\s+/)[0] || '-'}: ${p.diff}/${p.checked} props differ${p.rectDelta && (p.rectDelta.x || p.rectDelta.y || p.rectDelta.w || p.rectDelta.h) ? ` | rect dx=${p.rectDelta.x} dy=${p.rectDelta.y} dw=${p.rectDelta.w} dh=${p.rectDelta.h}` : ''}`);
+    for (const d of p.props.slice(0, 6)) L.push(`    ${d.prop}: ref="${d.ref}" port="${d.port}"${deltaText(d.prop, d.deltaPx)}`);
   }
   L.push('');
   L.push('## Timing');
@@ -389,7 +453,7 @@ function linesFor(scenario, theme) {
   const exit = ['ref', 'port'].map((s) => ((s === 'ref' ? rt : pt).exit || {}).lastVisualChangeMs);
   const gone = ['ref', 'port'].map((s) => ((s === 'ref' ? rt : pt).exit || {}).goneMs);
   const sample = ['ref', 'port'].map((s) => ((s === 'ref' ? rt : pt).open || {}).sampleIntervalMedianMs);
-  L.push(`appeared (trigger -> overlay measurable): ref=${ref.appearedMs ?? '-'}ms port=${port.appearedMs ?? '-'}ms`);
+  L.push(`appeared (trigger -> overlay measurable): ref=${ref.appearedMs ?? '-'}ms port=${port.appearedMs ?? '-'}ms${ref.firstDetectedMs != null || port.firstDetectedMs != null ? ` (first detection tick: ref=${ref.firstDetectedMs ?? '-'}ms port=${port.firstDetectedMs ?? '-'}ms; the drag leg keeps polling to a ${ref.settleGateMs ?? '-'}ms/${port.settleGateMs ?? '-'}ms settle gate, so appearedMs is detection latency, not render latency)` : ''}`);
   L.push(`enter (first->last visual change): ref=${enter[0] ?? '-'}ms port=${enter[1] ?? '-'}ms delta=${enter[0] != null && enter[1] != null ? r2(enter[1] - enter[0]) : '-'}ms ${enter[0] != null && enter[1] != null ? worse(enter[0], enter[1], 'ms') : ''}`);
   L.push(`exit (last visual change after close): ref=${exit[0] ?? '-'}ms port=${exit[1] ?? '-'}ms delta=${exit[0] != null && exit[1] != null ? r2(exit[1] - exit[0]) : '-'}ms ${exit[0] != null && exit[1] != null ? worse(exit[0], exit[1], 'ms') : ''}`);
   L.push(`node removed from DOM at: ref=${gone[0] ?? '-'}ms port=${gone[1] ?? '-'}ms (0 = unmounted immediately, null = still mounted when the wait ended)`);
@@ -399,10 +463,13 @@ function linesFor(scenario, theme) {
   L.push(`style events: ref=${JSON.stringify((rt.open || {}).styleEventNames || [])} port=${JSON.stringify((pt.open || {}).styleEventNames || [])}`);
   L.push('');
   L.push('## Focus on open');
-  const fdesc = (o) => (o && o.focus ? `${o.focus.tag}.${o.focus.cls || ''} (insideOverlay=${JSON.stringify(o.focus.insideOverlay)}, outline=${o.focus.ring ? o.focus.ring.outlineWidth + ' ' + o.focus.ring.outlineStyle : '-'})` : '-');
+  const fdesc = (o) => (o && o.focus ? `${o.focus.tag}.${o.focus.cls || ''}${o.focus.kind ? ` <${o.focus.kind}>` : ''} (insideOverlay=${JSON.stringify(o.focus.insideOverlay)}, outline=${o.focus.ring ? o.focus.ring.outlineWidth + ' ' + o.focus.ring.outlineStyle : '-'})` : '-');
   L.push(`ref focus target: ${fdesc(ro)}`);
   L.push(`port focus target: ${fdesc(po)}`);
-  L.push(`same focus target: ${ro && ro.focus && po && po.focus ? (ro.focus.tag === po.focus.tag && ro.focus.cls === po.focus.cls ? 'YES' : 'NO') : 'unknown'}`);
+  const kind = (o) => (o && o.focus ? o.focus.kind || o.focus.tag : null);
+  const sameKind = ro && ro.focus && po && po.focus ? (kind(ro) === kind(po) ? 'YES' : 'NO') : 'unknown';
+  L.push(`same focused control kind: ${sameKind}${kind(ro) ? ` (ref=${kind(ro)} port=${kind(po)})` : ''}`);
+  if (kind(ro) && kind(ro) === kind(po)) L.push('  note: class strings differ because the reference build is hashed; not a parity signal');
   L.push('');
   L.push('## Wire');
   L.push(`ref requests=${ref.wireCount} ops=${JSON.stringify(ref.wireOps.slice(0, 12))}`);
@@ -442,6 +509,10 @@ function linesFor(scenario, theme) {
         portOk: port.routeOk,
         refLandedUrls: ref.landedUrls,
         portLandedUrls: port.landedUrls,
+        refOffRoute: ref.offRoute,
+        portOffRoute: port.offRoute,
+        refCapSources: ref.capSources,
+        portCapSources: port.capSources,
       },
     },
   };

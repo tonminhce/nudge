@@ -1,0 +1,122 @@
+{
+  "meta": {
+    "side": "ref",
+    "theme": "light",
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T06:41:42.549Z",
+    "tool": "capture-app-behavior-2.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "side-panel",
+  "timing": [
+    {
+      "rep": 0,
+      "open": {
+        "appearedMs": 27,
+        "firstDomMutationMs": 23.3,
+        "lastDomMutationMs": 495.8,
+        "firstStyleEventMs": 43.8,
+        "lastStyleEventMs": 445.1,
+        "firstVisualChangeMs": 213.5,
+        "lastVisualChangeMs": 498.2,
+        "enterWindowMs": 284.7,
+        "sampleCount": 148,
+        "sampleIntervalMedianMs": 5.2,
+        "sampleIntervalMaxMs": 84.5,
+        "mutationCount": 53,
+        "styleEventCount": 7,
+        "styleEventNames": [
+          "animationstart:animated-container-animatedContainerFadeIn-c1xchbee",
+          "transitionrun:width",
+          "animationend:animated-container-animatedContainerFadeIn-c1xchbee",
+          "animationstart:_skeletonShimmer_17v1i_1",
+          "transitionend:width"
+        ]
+      },
+      "exit": {
+        "goneMs": 20,
+        "closingState": {
+          "m": true,
+          "w": 7,
+          "op": "1",
+          "disp": "block",
+          "anim": 1
+        },
+        "firstDomMutationMs": 9.3,
+        "lastDomMutationMs": 127.4,
+        "firstStyleEventMs": 26.3,
+        "lastStyleEventMs": 26.3,
+        "firstVisualChangeMs": 12,
+        "lastVisualChangeMs": 293.3,
+        "enterWindowMs": 281.3,
+        "sampleCount": 52,
+        "sampleIntervalMedianMs": 5.9,
+        "sampleIntervalMaxMs": 14.8,
+        "mutationCount": 3,
+        "styleEventCount": 1,
+        "styleEventNames": [
+          "transitionrun:width"
+        ]
+      },
+      "trail": null
+    },
+    {
+      "rep": 1,
+      "open": {
+        "appearedMs": 27,
+        "firstDomMutationMs": 14.8,
+        "lastDomMutationMs": 432.7,
+        "firstStyleEventMs": 39.3,
+        "lastStyleEventMs": 391.3,
+        "firstVisualChangeMs": 153,
+        "lastVisualChangeMs": 434.6,
+        "enterWindowMs": 281.6,
+        "sampleCount": 95,
+        "sampleIntervalMedianMs": 6,
+        "sampleIntervalMaxMs": 72.7,
+        "mutationCount": 53,
+        "styleEventCount": 7,
+        "styleEventNames": [
+          "animationstart:animated-container-animatedContainerFadeIn-c1xchbee",
+          "transitionrun:width",
+          "animationstart:_skeletonShimmer_17v1i_1",
+          "animationend:animated-container-animatedContainerFadeIn-c1xchbee",
+          "transitionend:width"
+        ]
+      },
+      "exit": {
+        "goneMs": 268,
+        "closingState": {
+          "m": true,
+          "w": 355,
+          "op": "1",
+          "disp": "block",
+          "anim": 1
+        },
+        "firstDomMutationMs": 8.9,
+        "lastDomMutationMs": 318.7,
+        "firstStyleEventMs": 22.1,
+        "lastStyleEventMs": 303.3,
+        "firstVisualChangeMs": 9.9,
+        "lastVisualChangeMs": 303.9,
+        "enterWindowMs": 294,
+        "sampleCount": 56,
+        "sampleIntervalMedianMs": 5.9,
+        "sampleIntervalMaxMs": 12.6,
+        "mutationCount": 12,
+        "styleEventCount": 2,
+        "styleEventNames": [
+          "transitionrun:width",
+          "transitionend:width"
+        ]
+      },
+      "trail": null
+    }
+  ]
+}

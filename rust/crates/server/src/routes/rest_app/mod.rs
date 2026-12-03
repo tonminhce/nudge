@@ -1,6 +1,7 @@
 pub mod ai_front_components;
 pub mod application_registration_claim;
 pub mod front_components;
+pub mod open_api;
 pub mod sdk_client;
 
 use axum::extract::Request;
@@ -53,6 +54,8 @@ pub fn routes() -> Router<AppState> {
             "/rest/front-component-shared-dependencies/{application_id}/{cache_key}",
             any(front_components::shared_dependencies_route),
         )
+        .route("/rest/open-api/core", any(open_api::core_route))
+        .route("/rest/open-api/metadata", any(open_api::metadata_route))
         .route(
             "/rest/ai-front-components/drafts/{draft_id}",
             any(ai_front_components::draft_route),

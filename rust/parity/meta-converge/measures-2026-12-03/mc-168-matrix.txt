@@ -1,0 +1,20 @@
+=== View
+  ref accepted(probed) 7 | TYPE_REGISTRY 37 | SCALAR_FIELD_TYPES 24 | port DTO 29
+  ref-accepted, DTO missing : ['isSystemSideEffect', 'workspaceId']
+  ref-accepted, TYPE_REGISTRY missing: []
+  ref-accepted, SCALAR_FIELD_TYPES missing: []
+  ref-rejected, in TYPE_REGISTRY: []
+  ref-rejected, in SCALAR_FIELD_TYPES: []
+  ref-rejected, in port DTO: ['overrides']
+  DTO keys not in TYPE_REGISTRY: ['applicationUniversalIdentifier', 'overrides']
+  TYPE_REGISTRY vs SCALAR_FIELD_TYPES asymmetry: ['calendarLayout', 'isCustom', 'kanbanAggregateOperation', 'key', 'openRecordIn', 'type', 'viewFieldGroups', 'viewFields', 'viewFilterGroups', 'viewFilters', 'viewGroups', 'viewSorts', 'visibility']
+=== ViewField
+  ref accepted(probed) 19 | TYPE_REGISTRY 19 | SCALAR_FIELD_TYPES 17 | port DTO 11
+  ref-accepted, DTO missing : ['applicationId', 'createdAt', 'deletedAt', 'isOverridden', 'isSystemSideEffect', 'universalIdentifier', 'updatedAt', 'workspaceId']
+  ref-accepted, TYPE_REGISTRY missing: []
+  ref-accepted, SCALAR_FIELD_TYPES missing: ['aggregateOperation', 'isOverridden']
+  ref-rejected, in TYPE_REGISTRY: []
+  ref-rejected, in SCALAR_FIELD_TYPES: []
+  ref-rejected, in port DTO: []
+  DTO keys not in TYPE_REGISTRY: []
+  TYPE_REGISTRY vs SCALAR_FIELD_TYPES asymmetry: ['aggregateOperation', 'isOverridden']

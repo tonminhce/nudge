@@ -1,0 +1,41 @@
+{
+ "probes": {
+  "metadata": {
+   "http": 200,
+   "data": null,
+   "errors": [
+    {
+     "message": "Token has expired.",
+     "path": null,
+     "ext": {
+      "userFriendlyMessage": {
+       "id": "z+7x/s",
+       "message": "You must be authenticated to perform this action."
+      },
+      "subCode": "UNAUTHENTICATED",
+      "code": "UNAUTHENTICATED"
+     }
+    }
+   ]
+  },
+  "core": {
+   "http": 200,
+   "data": null,
+   "errors": [
+    {
+     "message": "Token has expired.",
+     "path": null,
+     "ext": {
+      "userFriendlyMessage": {
+       "id": "z+7x/s",
+       "message": "You must be authenticated to perform this action."
+      },
+      "subCode": "UNAUTHENTICATED",
+      "code": "UNAUTHENTICATED"
+     }
+    }
+   ]
+  }
+ },
+ "note": "mutation sent with no input argument so it is invalid by construction; nothing can be written"
+}

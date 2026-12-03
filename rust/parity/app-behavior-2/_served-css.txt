@@ -1,0 +1,67 @@
+# served port bundle vs this worktree source
+captured: 2026-12-03T06:31:36Z
+worktree HEAD: ddded2bd (branched from main cc3329bd; main now 9faa4920)
+
+$ ps -o lstart=,command= -p 21317
+Thu Dec  3 06:15:07 2026     /tmp/nudge-target-envelope/debug/nudge-server
+
+served stylesheet links from curl -s http://127.0.0.1:3000/objects/people:
+  href="/tokens-light-0ab56bd2c4605c93.css"
+  href="/tokens-dark-181bf8dd5d6dcb26.css"
+  href="/style-bb163d81b29c2648.css"
+  href="/command-menu-669671262c227b59.css"
+  href="/drawer-tabs-778990016dbc63ba.css"
+  href="/settings-leaf-6e6bbd5e952a2409.css"
+  href="/parity-cells-a689ddc40fd196a3.css"
+  href="/record-table-9480d8b02446e72f.css"
+  href="/empty-states-b25b6bf552e21db2.css"
+  href="/primitives-caf4fedd424dbdba.css"
+  href="/animations-190b7fefa469e1cf.css"
+  href="/icon-states-f9382a6e97248521.css"
+  href="/show-page-c0b6d47a7a3e9620.css"
+  href="/record-board-761767672c5fc418.css"
+  href="/record-filters-0862cab7abe398a6.css"
+  href="/create-form-55171437d09c603f.css"
+  href="/dashboard-28a264daf8e85e3d.css"
+  href="/record-skeleton-b561b5252059060b.css"
+  href="/record-aggregate-b0650d7e642bb171.css"
+  href="/record-kanban-header-9b48c3b2ef163779.css"
+
+served /primitives-*.css, .t-popover-content rule:
+  .t-popover-content {
+    position: absolute;
+    z-index: var(--t-last-layer-z-index);
+    display: flex;
+    box-sizing: border-box;
+    min-width: 200px;
+
+this worktree rust/crates/front-app/assets/primitives.css, same selector:
+  .t-popover-content {
+    display: flex;
+    box-sizing: border-box;
+    min-width: 200px;
+
+served /style-bb163d81b29c2648.css:132 also styles the same selector, later in the cascade:
+  .t-popover-content { position: absolute; z-index: 40; inset-block-start: calc(100% + 6px); inset-inline-start: 0; min-width: 224px; ... }
+  worktree counterpart rust/crates/front-app/assets/style.css:132 has the same selector
+  but WITHOUT position/z-index:
+    .t-popover-content { min-width: 224px; padding: 4px; border: 1px solid var(--t-color-gray5);
+      border-radius: 6px; background: var(--t-background-primary); box-shadow: var(--t-box-shadow-strong); }
+
+ref scan (reproduce from the repo root):
+  for r in $(git for-each-ref --format='%(refname:short)' refs/heads refs/remotes); do
+    git show "$r:rust/crates/front-app/assets/primitives.css" 2>/dev/null \
+      | awk '/^\.t-popover-content \{/{f=1} f&&/z-index/{print} f&&/\}/{f=0}' | sed "s|^|MATCH $r :: |"
+  done
+  refs scanned: 215 (refs/heads + refs/remotes)
+  matches for "z-index" inside .t-popover-content in primitives.css: 0
+  same scan for the literal ".t-popover-content { position: absolute; z-index: 40" in style.css: 0
+
+Conclusion: the two declarations that decide where the port popover renders
+(position + stacking) exist only in the bundle served by the running nudge-server
+(pid 21317, started Thu Dec 3 06:15:07 2026, exe /tmp/nudge-target-envelope/debug/nudge-server).
+No checkout in this repository reproduces them, so port-side computed-style values for
+.t-popover-content are cited against the served stylesheet content above, not against a
+worktree file:line. The running binary's build input directory no longer exists on disk:
+  ls -d /tmp/nudge-target-envelope -> No such file or directory
+  find /tmp/nudge-target-envelope -name 'primitives*.css' -> (no output, path absent)

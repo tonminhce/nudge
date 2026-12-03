@@ -1,0 +1,14 @@
+HTTP/1.1 403 Forbidden
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 91
+ETag: W/"5b-9v5sO6E0btCOosn5Mkps8XhvbZY"
+Date: Thu, 03 Dec 2026 05:38:54 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"message":"Invalid or expired export download link.","error":"Forbidden","statusCode":403}

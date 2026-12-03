@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "side": "port",
+    "theme": "dark",
+    "origin": "http://127.0.0.1:3000",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T06:37:34.002Z",
+    "tool": "capture-app-behavior-2.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "focus",
+  "sel": null,
+  "steps": [
+    {
+      "rep": 0,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 579,
+        "reauth": "none"
+      },
+      "steps": []
+    },
+    {
+      "rep": 1,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 876,
+        "reauth": "none"
+      },
+      "steps": []
+    }
+  ]
+}

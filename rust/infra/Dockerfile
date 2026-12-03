@@ -13,6 +13,7 @@ RUN apt-get update \
     && chown nudge:nudge /var/lib/nudge-storage \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /build/target/release/nudge-server /usr/local/bin/nudge-server
+COPY --from=build /build/target/release/nudge-worker /usr/local/bin/nudge-worker
 USER nudge
 ENV NODE_PORT=3000
 ENV STORAGE_LOCAL_PATH=/var/lib/nudge-storage

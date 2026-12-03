@@ -1378,16 +1378,36 @@ pub const CHECK_USER_EXISTS_FIELD: &str = "checkUserExists";
 pub const GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD: &str = "getLoginTokenFromCredentials";
 pub const TRACK_ANALYTICS_FIELD: &str = "trackAnalytics";
 
+pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
+    CHECK_USER_EXISTS_FIELD,
+    "checkWorkspaceInviteHashIsValid",
+    "emailPasswordResetLink",
+    "findWorkspaceFromInviteHash",
+    GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD,
+    "getAuthTokensFromOTP",
+    "getAuthTokensFromSSOExchangeToken",
+    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+    "getAuthorizationUrlForSSO",
+    GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD,
+    "renewToken",
+    SIGN_IN_FIELD,
+    "signOut",
+    "signUp",
+    "signUpInWorkspace",
+    "updatePasswordViaResetToken",
+    "validatePasswordResetToken",
+    "verifyEmailAndGetLoginToken",
+    "verifyEmailAndGetWorkspaceAgnosticToken",
+];
+
 pub fn is_public_metadata_root_field(name: &str) -> bool {
-    matches!(
-        name,
-        PUBLIC_WORKSPACE_DATA_FIELD
-            | SIGN_IN_FIELD
-            | GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD
-            | CHECK_USER_EXISTS_FIELD
-            | GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD
-            | TRACK_ANALYTICS_FIELD
-    )
+    PUBLIC_AUTH_ROOT_FIELDS.contains(&name)
+        || matches!(name, PUBLIC_WORKSPACE_DATA_FIELD | TRACK_ANALYTICS_FIELD)
+}
+
+fn anonymous_stub_answer(name: &str) -> Option<Value> {
+    let root = super::service::stub_root(name)?;
+    Some(super::service::stub_root_value(root.return_type))
 }
 
 pub async fn dispatch_public(
@@ -1406,10 +1426,12 @@ pub async fn dispatch_public(
             get_login_token_from_credentials(state, selection, variables).await
         }
         TRACK_ANALYTICS_FIELD => track_analytics(state, selection, variables).await,
-        _ => Err(GraphQlError::validation(format!(
-            "Cannot query field \"{}\" on type.",
-            selection.name
-        ))),
+        name => match anonymous_stub_answer(name) {
+            Some(node) => Ok(node),
+            None => Err(GraphQlError::validation(format!(
+                "Cannot query field \"{name}\" on type."
+            ))),
+        },
     };
 
     match result {
@@ -2413,7 +2435,12 @@ const VIEW_FIELD_COLUMNS: &str = concat!(
     "\"isCanonical\" AS is_canonical, ",
     "\"aggregateOperation\"::text AS aggregate_operation, ",
     "\"viewFieldGroupId\" AS view_field_group_id, ",
-    "\"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id"
+    "\"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id, ",
+    "\"universalIdentifier\" AS universal_identifier, ",
+    "\"applicationId\" AS application_id, \"workspaceId\" AS workspace_id, ",
+    "\"isSystemSideEffect\" AS is_system_side_effect, overrides, ",
+    "\"createdAt\" AS created_at, \"updatedAt\" AS updated_at, ",
+    "\"deletedAt\" AS deleted_at"
 );
 
 const VIEW_FILTER_COLUMNS: &str = concat!(
@@ -5019,6 +5046,18 @@ mod tests {
             aggregate_operation: Some("SUM".to_string()),
             view_field_group_id: None,
             relation_target_field_metadata_id: None,
+            universal_identifier: uuid::Uuid::from_u128(2),
+            application_id: uuid::Uuid::from_u128(6),
+            workspace_id: uuid::Uuid::from_u128(7),
+            is_system_side_effect: true,
+            overrides: None,
+            created_at: chrono::DateTime::parse_from_rfc3339("2026-01-02T03:04:05Z")
+                .unwrap()
+                .with_timezone(&chrono::Utc),
+            updated_at: chrono::DateTime::parse_from_rfc3339("2026-01-02T03:04:06Z")
+                .unwrap()
+                .with_timezone(&chrono::Utc),
+            deleted_at: None,
         });
         let node_selection = |name: &str| FieldSelection {
             alias: None,

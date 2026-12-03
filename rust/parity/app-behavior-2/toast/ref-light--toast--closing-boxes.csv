@@ -1,0 +1,20 @@
+i,parent,depth,tag,cls,role,tabindex,aria_label,x,y,w,h
+0,-1,0,div,"_root_1q2cc_1","region",,"Notifications",1132,834,296,54
+1,0,1,div,"_item_1q2cc_20","",,"",1132,834,296,54
+2,1,2,div,"_itemContent_1q2cc_47","",,"",1132,834,296,54
+3,2,3,div,"_root_181ka_1","status",,"",1132,842,296,46
+4,3,4,div,"_progress_181ka_19","",,"",1132,842,296,46
+5,4,5,div,"_countdown_1vuo8_1","",,"",1132,842,0,46
+6,3,4,div,"_header_181ka_30","",,"",1140,850,280,30
+7,6,5,div,"_icon_181ka_45","",,"",1140,857,16,16
+8,7,6,svg,"tabler-icon tabler-icon-square-rounded-check","",,"Success",1140,857,16,16
+9,8,7,path,"","",,"",1146,863.67,4,2.67
+10,8,7,path,"","",,"",1142,859,12,12
+11,6,5,div,"_message_181ka_40","",,"",1164,850,224,30
+12,6,5,div,"_actions_181ka_50","",,"",1396,853,24,24
+13,12,6,button,"_button_1tycy_1 _closeButton_181ka_76","",0,"Close",1396,853,24,24
+14,13,7,span,"_content_1tycy_208","",,"",1401,858,14,14
+15,14,8,span,"_icon_1tycy_223","",,"",1401,858,14,14
+16,15,9,svg,"tabler-icon tabler-icon-x","",,"",1401,858,14,14
+17,16,10,path,"","",,"",1404.5,861.5,7,7
+18,16,10,path,"","",,"",1404.5,861.5,7,7

@@ -1,0 +1,24 @@
+# concurrent capture driver observed on the same servers
+sampled: 2026-12-03T06:35:05Z
+
+$ ps -o lstart=,pid=,command= -p 37872
+Thu Dec  3 13:27:09 2026     37872 node rust/tools/capture-app-behavior-2.mjs --mode capture --side ref --theme light --scenarios command-menu,modal,side-panel,drag,focus,toast --reps 5
+
+$ lsof -a -d cwd -p 37872 -Fn | grep ^n
+n/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/app-behavior-recap
+
+that worktree branch tip:
+0ca00eaf
+feature/app-behavior-recapture
+
+its copy of the tool vs mine:
+86748 /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/app-behavior-recap/rust/tools/capture-app-behavior-2.mjs
+88276 /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/app-behavior/rust/tools/capture-app-behavior-2.mjs
+
+my chain at the same instant:
+Thu Dec  3 13:32:50 2026     47043 node rust/tools/capture-app-behavior-2.mjs --mode capture --side ref --theme dark --reps 2
+
+Effect: both drivers send input to the same reference container (twenty-ref) and the same
+nudge-server :3000 at the same time, so wall-clock timings and async node counts from either
+lane may reflect contention from the other. Node-count/geometry deltas are taken from
+settle-stable snapshots; the ms columns are marked contention-affected in summary.txt.

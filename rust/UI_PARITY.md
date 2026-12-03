@@ -9318,6 +9318,125 @@ by measurement alone — it needs the consumer wired and then a two-sided captur
 actually resumes. That seam belongs with #151/#166 (queue producers and per-consumer namespace),
 not with the action-type census.
 
+### Stale workflow-run recovery: the sweep universe and the reference contract (2026-12-03, branch `feature/wf-recovery-universe`, source commit `b882bf1e`) (spliced from `rust/parity/core-workflows/LEDGER-ROWS.md` on branch tip `d8f3bf78`)
+
+Provenance: rows 1-9 below describe branch `feature/wf-recovery-universe`, which is **not on main yet**
+(batch P candidate; the test-target change at `workflow/repository.rs:760-797` and its legs are lane-side,
+not gate evidence). The nine OPEN rows are contract findings against the vendored upstream tree and hold
+regardless of where this branch lands.
+
+What this slice changes, one file, test module only:
+`rust/crates/server/src/workflow/repository.rs:760-797`.
+`only_a_stale_open_run_is_offered_for_recovery` guarded its keyset walk with the literal
+`assert!(pages < 1_000)` while the retained harness database held 2,193 rows matching the sweep's own
+predicate (`"databaseSchema" IS NOT NULL AND "activationStatus"::text IN ('CREATED','ACTIVE')`;
+2,197 when this branch's legs started). The ceiling is now derived from the universe the query reports
+— `provisioned_workspace_ids(pool, None, i64::MAX)` at `:760`, `while pages <= universe` at `:772`,
+`assert_eq!(pages, universe, ...)` at `:786`, `assert_eq!(walked, all_workspaces, ...)` at `:792` — and
+both failure messages name the page count, the row count, the predicate text and `current_database()`.
+The guard is tighter than the one it replaces: a walk that terminates early now fails too. No
+assertion was deleted and no bound was relaxed. The rejected alternative is recorded so nobody retries
+it: an upper **id** bound excludes nothing because workspace ids are `Uuid::new_v4()`
+(`rust/crates/server/src/auth/workspace_membership.rs:96`), so a concurrent insert lands below any
+captured maximum.
+
+Reproduction of the non-vacuity proof: `bash rust/parity/core-workflows/flip-wf-recovery.sh` inserts one
+character into the product predicate at `repository.rs:415` (`id > $2` to `id >= $2`), which stops the
+cursor advancing, and restores byte-exact by `cmp`; the script exits `FLIP_NOT_APPLIED` rather than
+reporting a false green. Markers `FLIP_RED_RC` / `ARM_RESTORED` /
+`FLIP_GREEN_RC`, contract in `rust/parity/core-workflows/WF-RECOVERY-UNIVERSE-2026-12-03.md`.
+
+Lane legs on this tree (`/tmp/wf-fix-legs.log`, one log per leg under `/tmp/wf-leg-*.log`), run after the
+branch was rebased onto main `4996db01`: `FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC_used_1=0`, `TEST_RC_used_2=0`,
+`TEST_RC_workflow_used=0` (269 tests), `TEST_RC_fresh_1=0`, `TEST_RC_fresh_2=0`, `TEST_RC_203wf=0`,
+`TEST_RC_wf_fresh_1=0`, `TEST_RC_wf_fresh_2=0`, `FLIP_LEG=0` carrying `FLIP_RED_RC=101` then
+`FLIP_GREEN_RC=0`. All of them run with `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0` against
+`CARGO_TARGET_DIR=/tmp/nudge-target-core-workflows`, so they are **lane legs, not gate evidence** — the
+artifact profile differs from the canonical gate build. The retained-database case passed twice at 2,197
+and 2,198 provisioned rows, and the `workflow::` slice pushed that database to 2,246 in a single run, which
+is the accumulation the fix now absorbs. The canonical `test-workspace.sh` leg for this branch belongs to
+the batch P gate run.
+
+Vacuity caveat for anyone re-running these legs: `seeded_workflow_workspace` bails with `?` on
+`test_redis_url()` (`rust/crates/server/src/workflow/test_support.rs:33`), which returns `None` for an
+unset **or blank** `TEST_REDIS_URL` unless `NUDGE_REQUIRE_REDIS_TESTS` is set
+(`rust/crates/server/src/test_support.rs:4-18`). Without that env a filtered `workflow::` leg reports ok
+for tests that never ran. The legs here set `NUDGE_REQUIRE_REDIS_TESTS=1` and stamp a
+`MATCHED <marker>=<n>` line read from the log's own `running N tests`, so a 0-match leg is labelled
+`VACUOUS` instead of passing.
+
+OPEN rows, all measured against the upstream tree
+(`/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0/packages/twenty-server/src/modules/workflow/workflow-runner/workflow-run-queue/`),
+none of them closable by a port-side run alone:
+
+1. **The sweep is not partitioned and enumerates a different universe.** Reference runs a `*/10 * * * *`
+   cron (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:29`) over `NUMBER_OF_PARTITIONS = 10`
+   (`:32`), one partition per tick taken from a cached counter (`:67`, `:140-153`), and its workspace
+   list is `activationStatus: ACTIVE` only, ordered by `id ASC` (`:59-65`, `:68-70`). The port sweeps
+   **every** workspace with `activationStatus IN ('CREATED','ACTIVE')` every 60 s in pages of 500
+   (`rust/crates/server/src/workflow/dispatcher.rs:50` interval, `:51` 500 workspaces per tick, `:49` 50
+   runs per page, `:626-681` the walk, `:636` the listing call) — so it also sweeps
+   not-yet-active tenants and its per-tick cost grows with the workspace count, which is exactly the
+   accumulation this test guards.
+2. **The port enqueues, the reference probes first.** The reference batches its partition
+   (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:74-84`), then runs four existence probes per
+   workspace (`checkAndEnqueue` `:106-138`, probes `:155-208`) and enqueues a job on `workflowQueue` only
+   when at least one matches (`:125`). The port calls `reconcile_stale_runs` for every workspace on every
+   tick with no existence check first (walk `rust/crates/server/src/workflow/dispatcher.rs:653-676`, call
+   at `:661`).
+3. **Two predicate branches are missing.** Reference: `"status"::text = 'NOT_STARTED' OR ("status" =
+   'ENQUEUED' AND ("enqueuedAt" < $threshold OR "enqueuedAt" IS NULL))`
+   (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:160`, mirrored in
+   `utils/get-staled-runs-find-options.util.ts:11-29`). Port: `status = ENQUEUED AND "endedAt" IS NULL AND
+   "enqueuedAt" < now() - make_interval(secs => $2)` (`rust/crates/server/src/workflow/repository.rs:387-394`)
+   — no `NOT_STARTED` branch even though the constant exists (`workflow/runner/status.rs:6`), and the
+   strict comparison drops rows with `enqueuedAt IS NULL`. A run in either of those states is never
+   recovered. The upstream comments scope how much this matters: `NOT_STARTED` is kept for "old rows and
+   dev seeding" and is compared as text because workspaces that ran the dropped 2.61 command lack the enum
+   value (`utils/get-staled-runs-find-options.util.ts:9-10`) — so the missing branch is a legacy-row gap,
+   not a live-state gap, and no capture proves either side's reachability.
+4. **Threshold differs 30x.** `WORKFLOW_RUN_STALE_AFTER_SECONDS = 120`
+   (`rust/crates/server/src/workflow/dispatcher.rs:48`) versus
+   `STALED_RUNS_THRESHOLD_MS = 60 * 60 * 1000`
+   (`constants/staled-runs-threshold.ts:1`). No capture exists of which one the reference's
+   operator-visible behaviour depends on; needs a two-sided run before either side is called correct.
+5. **The stuck classes are absent.** Reference separates `STUCK_RUNNING_RUNS_THRESHOLD_MS`
+   (`constants/stuck-running-runs-threshold.ts:1`) and `STUCK_STOPPING_RUNS_THRESHOLD_MS`
+   (`constants/stuck-stopping-runs-threshold.ts:1`), both also `60 * 60 * 1000`, probes four classes
+   before enqueuing (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:107-119`, methods `:155-208`) and
+   its worker runs three handlers (`jobs/workflow-handle-staled-runs.job.ts:22-32`): staled → re-enqueue,
+   stuck-stopping → `status = STOPPED` (`workspace-services/workflow-handle-staled-runs.workspace-service.ts:141`),
+   stuck-running → flagged in cache and re-checked on every sweep, with the outcome derived from the step
+   states (`:155-254`, `:257-302`) and a false-positive log when the run self-recovers (`:198-200`).
+   `grep -rni stuck rust/crates` returns 0 hits: the port has one class, ENQUEUED-too-long → re-enqueue
+   (`reconcile_stale_runs` at `rust/crates/server/src/workflow/dispatcher.rs:539`, claim at `:573`).
+6. **No retention job.** Reference has a `workflow-clean-workflow-runs` cron with
+   `RUNS_TO_CLEAN_THRESHOLD_DAYS = 14` (`constants/runs-to-clean-threshold.ts:1`) and
+   `NUMBER_OF_WORKFLOW_RUNS_TO_KEEP = 1000` (`constants/number-of-workflow-runs-to-keep.ts:1`), itself
+   partitioned 10 ways (`cron/jobs/workflow-clean-workflow-runs.cron.job.ts:34`). The port's only
+   counterpart is the UI lower-bound flag `isRunCountLowerBound` over `RUNS_TO_KEEP = 1000`
+   (`rust/crates/server/src/workflow/core_list.rs:24`, `:1104`) — nothing deletes or archives runs.
+7. **Residual of this slice's own fix.** `assert_eq!(pages, universe)` compares a listing at `:760` with a
+   walk at `:772`, so a writer that provisions a workspace between the two makes the test red. Within the
+   canonical harness that cannot happen (`--test-threads=1`, one process, `DB_TEST_LOCK`), but rows grew
+   2,193 → 2,197 across this lane's own runs because several lanes share `nudge_cw_test_main`. A fully
+   deterministic universe needs the sweep predicate scoped to a marker the fixture sets, which would
+   change the SQL `dispatcher.rs:636` depends on — deliberately not done here.
+8. **No in-flight dedupe.** Before touching anything, the reference reads the live queue
+   (`messageQueueService.getInFlightJobs<RunWorkflowJobData>()` → `buildInFlightWorkflowRunIds`) and
+   skips every staled run that still has an in-flight job
+   (`workspace-services/workflow-handle-staled-runs.workspace-service.ts:69-74`, helper in
+   `utils/build-in-flight-workflow-run-ids.util.ts`). `grep -rni -E 'in_flight|inflight' rust/crates/server/src/workflow`
+   returns 0 hits, so a port run whose job is merely slow — not lost — is enqueued a second time. That
+   is a duplicate-execution path, and it is invisible to the harness unless a test asserts on it.
+9. **The claim is weaker than the reference's.** The reference claims each lost run with a conditional
+   update that re-applies the full staled predicate plus the id batch
+   (`...workspace-service.ts:95-105`, and its own comment at `:85`: "a run goes to the sweep whose
+   conditional update claims it first"), setting both `status` and `enqueuedAt`. The port's claim is
+   `UPDATE {table} SET "enqueuedAt" = now() WHERE id = $1 AND "endedAt" IS NULL`
+   (`rust/crates/server/src/workflow/repository.rs:353-355`) — no status re-check, so two overlapping
+   sweeps (or a sweep and a completing worker) can both claim the same run and enqueue it twice.
+
 ### Ledger state written during the batch L gate
 
 Gate leg is still running when this is written: the script (pid 45697, `bash
@@ -9355,6 +9474,17 @@ not parity divergences — the tool was written by the lane and needs adjustment
 the reference's actual DOM. The port side already has captures for all six behaviors,
 so the two clean reference legs (side-panel, add-column-dialog) now have two-sided
 data available for comparison.
+
+**SUPERSEDED by the 07:15Z re-capture (see "Two-sided app-behavior captures, five scenarios" below).**
+All four unresolved selectors now resolve on the reference: `toast-inapp` via the e-mail + Continue +
+Forgot-password path on `/welcome`, `drag-column` via `[aria-roledescription="draggable"]`, `focus-cursor`
+via the 15-hop Tab trail, `command-menu` after Cmd+K. Those rows were tool gaps, and closing them changed
+the parity verdicts — this paragraph may no longer be quoted as "tool noise, nothing diverging".
+Two further corrections from the same lane: the settle figures in the block above (134-156 ms,
+239-278 ms) measure `present→stable`, while the new rows measure `first→last visual change`
+(modal 174.8 ms, side panel 269-284.7 ms), so any row quoting a timing must name its metric; and the
+reference origin is the one used here, `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` — the
+`ws-17jjf9u2rgf2cjn2k3r5m7t8b` host that appears in lane briefs serves no workspace.
 
 The standing rule is "never declare parity without two-sided capture". With 2 of 6
 behaviors now having clean two-sided data, the count moves from 1 (command menu
@@ -9711,3 +9841,278 @@ reference file; `rust/parity/app-behavior-2/_recon/*.json` carry `meta`, `people
   :1165) in the same rep, otherwise emit the row as UNPROVEN.
 - The command-menu / side-panel / add-column-dialog timings that do exist are single-sided and may
   not be quoted as parity numbers in any report until the opposite side is captured.
+
+
+## People-index DOM pair audit (2026-12-03, tree `9be12a93`) — evidence VALID, deltas partially UNLEDGERED
+
+`rust/parity/people-index/diff-after.json` passes the capture-validity rule that failed the auth-flow
+and app-behavior blocks: both sides name the same route (`/objects/people`), the pair set is 51 named
+DOM nodes, each row carries a computed-style leg, and the census is real — **390 differences**
+(309 style, 36 aria, 34 structure, 8 geometry, 2 text, 1 reference-missing). `diff-before.json`
+(427) and `diff-main-vs-reference-2026-12-02.json` (427) are the same instrument on earlier trees.
+
+`grep -c flexDirection rust/UI_PARITY.md` = 0 and `grep -c 'people-index/diff-after'` = 0, so the
+layout-family rows below were never written up. Open tasks (all measured, none yet ledgered):
+
+**`gridShell`** (5 rows)
+  - `display` style: reference `flex` vs port `block`
+  - `minWidth` style: reference `auto` vs port `1340px`
+  - `flexDirection` style: reference `column` vs port `row`
+  - `role` aria: reference `None` vs port `table`
+  - `aria-label` aria: reference `None` vs port `Records`
+
+**`headCellCheckbox`** (18 rows)
+  - `display` style: reference `block` vs port `flex`
+  - `position` style: reference `sticky` vs port `relative`
+  - `zIndex` style: reference `14` vs port `auto`
+  - `left` style: reference `12px` vs port `0px`
+  - `minWidth` style: reference `28px` vs port `auto`
+  - `alignItems` style: reference `normal` vs port `center`
+  - `justifyContent` style: reference `normal` vs port `center`
+  - `gap` style: reference `normal` vs port `4px`
+  - `padding` style: reference `0px` vs port `1px 0px 0px`
+  - (9 more rows on this node)
+
+**`footerCellText`** (16 rows)
+  - `y` geometry: reference `186` vs port `192`
+  - `w` geometry: reference `209` vs port `183`
+  - `h` geometry: reference `32` vs port `20`
+  - `position` style: reference `relative` vs port `static`
+  - `zIndex` style: reference `1` vs port `auto`
+  - `top` style: reference `0px` vs port `auto`
+  - `left` style: reference `0px` vs port `auto`
+  - `width` style: reference `209px` vs port `183px`
+  - `height` style: reference `32px` vs port `20px`
+  - (7 more rows on this node)
+
+**`headCellDrag`** (13 rows)
+  - `position` style: reference `sticky` vs port `static`
+  - `zIndex` style: reference `14` vs port `auto`
+  - `left` style: reference `0px` vs port `auto`
+  - `minWidth` style: reference `12px` vs port `auto`
+  - `color` style: reference `color(display-p3 0.2 0.2 0.2)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `borderBottomWidth` style: reference `1px` vs port `0px`
+  - `borderBottomColor` style: reference `color(display-p3 1 1 1)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `borderRightColor` style: reference `color(display-p3 0.2 0.2 0.2)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `opacity` style: reference `1` vs port `0`
+  - (4 more rows on this node)
+
+**`footerCellField7`** (13 rows)
+  - `display` style: reference `block` vs port `flex`
+  - `position` style: reference `sticky` vs port `relative`
+  - `zIndex` style: reference `8` vs port `auto`
+  - `top` style: reference `auto` vs port `0px`
+  - `left` style: reference `auto` vs port `0px`
+  - `minWidth` style: reference `150px` vs port `0px`
+  - `alignItems` style: reference `normal` vs port `center`
+  - `gap` style: reference `normal` vs port `4px`
+  - `fontWeight` style: reference `400` vs port `500`
+  - (4 more rows on this node)
+
+**Structure family (34 rows, first 8)**
+  - `headCellDrag` tag: reference `div.header-cell.record-table-column-drag` vs port `span.cell-drag`
+  - `headCellCheckbox` tag: reference `div.header-cell.record-table-column-chec` vs port `span.cell-checkbox`
+  - `headCellField0` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField1` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField2` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField3` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField4` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField5` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+
+The `gridShell` family is the highest-signal group: the port lays the grid shell out as
+`display: block` + `flexDirection: row` + `minWidth: 1340px` where the reference is
+`display: flex` + `flexDirection: column` + `minWidth: auto`, and the port puts
+`role="table"` on the same node the reference leaves without a role. The `headPosition` pair shows the
+reference header band is `position: sticky` while the port answers `position: relative` — the sticky
+band is claimed CLOSED at `rust/UI_PARITY.md:3719` (item 5) and `:3313`, which contradicts this
+capture; that row RE-OPENS unless the capture is from a tree before the fix landed (`capturedAt` in
+the artifact is 2026-12-02, tree `da1faacb`-era), so the first step is a re-run on the current main.
+
+### Open tasks
+- Re-run `rust/tools/*people-index*` capture on the post-batch-N build, then re-attribute each of the
+  390 rows: sticky/`flexDirection`/`role` rows that reproduce are product fixes, rows that vanish are
+  historical. Until then the people-index section may not be quoted as parity evidence.
+- Land the grid-shell layout delta (`display`/`flexDirection`/`minWidth`) and the `role="table"`
+  aria delta as one lane task against the record-table shell; both are node-pair measured here.
+
+## Batch N gate verdict (2026-12-03, tip 7c03b237)
+
+Measured from the canonical gate log; each rc was echoed into the log by the leg itself. The fmt and
+clippy legs ran on the batch N merge tree `450375f3`; the crates have not moved since, only parity
+documents and the harness's own EXIT trap. The harness leg ran on `7c03b237`.
+
+- `cargo fmt --all --check` -> `FMT_RC=0`
+- `cargo clippy -j 2 --workspace --all-targets -- -D warnings` -> `CLIPPY_RC=0`
+- `bash rust/tools/test-workspace.sh` -> `HARNESS_RC=0` (passed=3174 failed=0)
+- `origin/main` after the fast-forward push: e603131e
+
+Two earlier harness markers on this batch are NOT results and are recorded here so nobody reads them
+as one: the first attempt was stopped by the supervising wrapper's wall-clock cap while it was still
+compiling the test target (`Finished dev profile in 5m 08s` then no `test result:` line at all), and
+the second attempt exited 1 in the database pre-flight because its wrapper exported a PATH without
+`/usr/local/bin` and `/opt/homebrew/bin`. Both runs tested nothing.
+
+Evidence blocks invalidated in this batch and therefore still OPEN: the app-auth DOM pair set
+(22 of 24 pairs compare different pages and the computed-style leg is empty) and the app-behavior
+set (0 of 6 behaviors have a two-sided pair; the port fixture has no record row and no landed URL is
+captured). The app-behavior artifacts merged in this batch are pilot captures, not parity evidence.
+
+## Batch O gate verdict (2026-12-03, tip 4996db01)
+
+Four lanes merged into main off batch N `450375f3`, each merged at the tip measured when the
+merge ran (not the tip planned):
+
+- `73f7be06` feature/billing-divergences `2e4a1cec` — `app_billing/{charge,credits,mod,test_support}.rs`
+- `f6b70383` feature/meta-converge-2 `2b0d5f47` — `metadata/api/{handlers,page_layout_position,selection,service,views}.rs`
+- `a4857555` feature/deprecation-leg `d0b0cacc` — differ/tools + parity docs, no Rust
+- `758ed690` feature/app-behavior-captures `3fc620f7` — captures + parity docs, no Rust
+
+Gate legs on this tree: `FMT_RC=0` and `CLIPPY_RC=0` measured by /tmp/batchO5.log, `HARNESS_RC=0`
+with passed=3191 failed=0 measured by /tmp/batchO6.log. Batch N's own harness leg was green separately
+(passed=3174 failed=0 on tree `7c03b237`).
+
+Two fixes were needed after the merges, both on main, both attributable to a lane that never
+compiled its own test target:
+
+- `88e9809d` — `crates/server/src/app_billing/credits.rs` used `LimitSpec` at :762/:811/:840 with no
+  import (3x E0422 in the `db_tests` module). The billing lane ran `cargo check` on the LIB only.
+- `4996db01` — rustfmt collapse of the `viewFields` assertion the meta-converge merge reflowed.
+
+Invalidated markers, do not read these as verdicts: `/tmp/batchO4.log` holds `FMT_RC=1` and
+`CLIPPY_RC=101` from the pre-fix tree `758ed690`, plus an earlier `HARNESS_RC=1` written by a
+pre-flight PATH failure. `/tmp/batchO5.log` holds `HARNESS_RC=skipped_disk` — an environment
+event, not a test result.
+
+`/tmp/billing-ledger.patch` was NOT applied: `git apply --reverse --check` returns rc=0, so all 29
+rows it adds are already on disk. The chain's `BILLING_PATCH_REJECTED` line was a false alarm.
+
+## Two-sided app-behavior captures, five scenarios (2026-12-03 ~07:15Z, branch `feature/app-behavior-captures`, artifacts on main via `758ed690`)
+
+Supersedes the batch N audit above and the invalidated batch O artifact set. Tool: `rust/tools/capture-app-behavior-2.mjs`
+(88,841 B on main). Matrix: 5 scenarios x 2 themes x 2 sides, reps=2, all legs rc=0, every leg `found=2/2`.
+Artifacts: `rust/parity/app-behavior-2/{modal,toast,side-panel,drag,focus}/{port,ref}-*.json` plus `*-compare.json`
+and the lane record `rust/parity/app-behavior-2/LANE-216-2026-12-03.md`. Reference legs are read-only: 22 read ops, 3 auth
+ops, 4 telemetry, 0 writes, column order unchanged (`_readonly-audit.txt`, `_audit_reference_readonly.py`).
+
+1. **modal / add-column popover** — two-sided (light+dark). Frame agrees exactly: 200x256 @ x=1232 both sides
+   (`record-table.css:463-471`; ref y=120 vs port y=127, a 7 px drop). Port root is `position: fixed` with
+   `z-index: 2147483647` + inline inset, reference root is `position: static; z-index: auto` inside its positioner — a
+   mechanism difference, not a geometry one. Port option labels are all exactly 143 px wide where the reference
+   shrink-wraps 28-143 px (`record-table.css:554-560`); ref `max-height: 775px` / `overflow: auto` vs port
+   `max-height: none` / `overflow: visible`, with the pixel probe showing neither side paints outside the frame
+   (`_pixel-probe-modal-{light,dark}.txt`). `opacity 0.15s ease-out` identical; enter/exit within 12-16 ms.
+2. **toast** — two-sided (light+dark), strongest agreement: 19=19 nodes, rect 296x54 @ (1132,834) identical to 0 px,
+   identical tag histogram, identical style-event sequence including the same `_toastCountdown_1vuo8_1` keyframes
+   (`animations.css:54`, `style.css:163`). Enter Δ1.3-2.5 ms (port later), exit Δ7.7 ms dark / 22.4 ms light (ref later).
+   Deltas: port z-index 2147483647 (`style.css:157` + `tokens-{light,dark}.css:74`) vs reference 10002; port toast root
+   carries `tabindex="-1"` (`toast.rs:142-145`), reference does not.
+3. **side-panel** — two-sided (light+dark). Settled frame agrees exactly: 400x900 @ (1040,0) both sides
+   (`front-app/src/side_panel.rs:9`, `:632-639`); root transition `width 0.3s ease` identical (`style.css:597`).
+   Deltas: port subtree 266 nodes vs reference 60; port enter/exit 4-40 ms later; the reference plays
+   `animatedContainerFadeIn` and `_skeletonShimmer_17v1i_1` during open and the port plays neither. This row supersedes
+   any earlier row quoting -17 px / -79 px or an un-settled 134-156 ms reference settle.
+4. **drag** — two-sided (light+dark). Ghost geometry agrees exactly at the final sampled position: 150x33 @ (483,88),
+   z-index 2147483647, opacity 0.6 both sides. Mechanism differs and is the divergence: the reference (dnd-kit)
+   restyles the header cell in place plus an overlay `div.s5e6ds0`; the port inserts a dedicated
+   `div.record-column-drag-clone` (`record-table.css:362-369`, created `front-app/src/record_index.rs:1068`, handle attr
+   `aria-roledescription="draggable"` at `:1316`). Ghost first observable 20/17 ms (ref) vs 14/15 ms (port).
+5. **focus** — two-sided (light+dark). Equal-length 15-hop trails with 7-8 structurally diverging hops (logo anchor vs
+   div; drawer link vs popover trigger; modal hops 10-13; panel hops 14-15). Port modal-open focus target is
+   theme-dependent (input in light, popover trigger in dark). A11y contract deltas: port exposes role=grid rows/cells
+   4/12 where the reference exposes none; tabbable 44 vs 26 and tabbable-minus-1 3 vs 55; dragHandles 8 vs 7; the
+   reference maintains a roving set inside the add-column popover (zero=1, minus1=16) and the port maintains none
+   (`front-app/src/layout.rs:408` is the shell roving setter, not the popover); focus ring at trail stop 2 is
+   2 px solid vs 1 px auto.
+
+### Ceilings on this evidence, stated as measured
+
+- The port modal placement declarations (`position: fixed`, `z-index: 2147483647`, the four `[data-placement^=...]` rules)
+  exist only in the stylesheet the running server serves, not in any of the 215 local refs; the binary build dir
+  `/tmp/nudge-target-envelope` is gone, so attribution stops at `_served-css.txt` / `_served-vs-worktree-css.diff`.
+  record-table.css, animations.css and both token files are byte-identical to what is served, so the other four rows keep
+  worktree line numbers.
+- The ms columns are upper bounds: a second driver (`feature/app-behavior-recapture`, pids 37872/57456) ran reps=5 legs
+  against the same containers during this matrix (`_concurrent-driver.txt`). Geometry and node counts are settle-gated.
+- Reference class-level style attribution is impossible by design (hashed class names); pairing is by visible text.
+- **Still OPEN for #216**: main's tool records `meta.origin` and a single `url: location.href` (`:434`) but no per-rep
+  landed URL, so a rep that silently measured a redirected page is still not rejected by the instrument. That guard exists
+  only on `feature/app-behavior-recapture` (`landedUrl`, `landedRoute`, `landedUrlAfterClose`, and an `offRoute` reject list),
+  which is #244's deliverable. Until it lands these five rows are two-sided but not route-proved.
+
+### Tool ownership decision (coordination)
+
+Two lanes carried divergent copies of the same paths: main / `feature/app-behavior-captures` at 88,841 + 30,462 B, and
+`feature/app-behavior-recapture` at 86,748 + 26,193 B. `git merge-tree --write-tree main feature/app-behavior-recapture`
+answers rc=1 with add/add conflicts on both tools and on `rust/parity/app-behavior-2/_recon/*.json`. Decision: the
+captures lane is done (its artifacts are on main) and the recapture lane owns `rust/tools/capture-app-behavior-2*.mjs`
+going forward; its landing path is main's file as the base with only the landed-url/route-shape increments re-applied, not
+a wholesale overwrite of the 88 KB version, then a re-run of its own captures on the merged instrument.
+# rest-route-missing rows and the REST auth census (2026-12-03, branch `feature/rest-routes`, tip `23ce7aaf`, NOT YET ON MAIN) — the `rest-route-missing` group (batch M count: 4)
+
+Ledger group as committed: `rust/parity/backend/api-surface-diff-2026-12-03-batchM-ledger.md:33`
+(`| rest | route-missing | rest-route-missing | reference declares /file … | 4 |`). The differ writes a
+per-row JSON next to that file, but `api-surface-diff-2026-12-03-batchM.json` is not in any ref on this
+repo (`git log --all --diff-filter=A -- <path>` returns nothing), so the table below is the row detail for
+these four paths and the md line is the ledger citation. `MEASUREMENTS.md` carries the request/response
+pairs; `probes/segment-order-2026-12-03.json` carries the dispatcher-ordering corroboration.
+
+Status vocabulary, applied strictly: `CLOSED` only after a post-change capture from a build of this branch
+shows the authed leg answering the reference's status and top-level keys. `RESIDUAL` means the port will
+stay different by design or the difference belongs to another plane. `HAND-OFF` means the fix lives in a
+file this lane may not edit.
+
+| path | disposition now | what the branch changes | condition to close |
+| --- | --- | --- | --- |
+| `/file` | RESIDUAL (intentional, permanent) | nothing — no handler added | never; the reference's own `@Controller('file')` base has no handler and both sides answer the identical 67-byte `Cannot GET /file` 404. Belongs to #253 (differ must not harvest handler-less base paths) |
+| `/rest/ai/generate-text` | HAND-OFF + RESIDUAL | nothing in `query/entry/**` | closes when #251 lands the reference's validation order (arity → trailing UUIDv4 → object name) in `rust/crates/server/src/query/entry/rest.rs`. The upstream surface is `POST`-only, so no `GET` handler belongs here |
+| `/rest/open-api/core` | IMPLEMENTED, PENDING RE-MEASURE | alias registered at `rust/crates/server/src/routes/rest_app/mod.rs:57`, handler `open_api.rs::core_route` | authed `GET /rest/open-api/core` on a build of this branch returns 200 `application/json; charset=utf-8` with top-level keys `openapi, info, servers, components, security, externalDocs, paths`; unauthed returns the 403 `statusCode, messages, error` refusal |
+| `/rest/open-api/metadata` | IMPLEMENTED, PENDING RE-MEASURE | alias registered at `rust/crates/server/src/routes/rest_app/mod.rs:58`, handler `open_api.rs::metadata_route` | same two legs on `/rest/open-api/metadata` |
+
+### What the alias work does *not* claim
+
+The reference's authenticated OpenAPI legs are 894,909 B (`core`) and 76,935 B (`metadata`); the port will
+serve its ~5 KB document on the alias. That size gap is the pre-existing `/open-api/core` divergence and it
+follows authentication, not path — see the correction section in `MEASUREMENTS.md`. The two alias rows close
+on *routing* only: before the change the authed alias leg fell through to the record dispatcher (400
+`object 'open-api' not found. eg: companies`); after it, the alias answers the discovery document the public
+path answers. Closing the size gap means emitting a Nest-scale document from
+`routes/discovery/open_api.rs::base_schema`, which is a different slice.
+
+### Reference-side corroboration captured 2026-12-03 (live, read-only)
+
+| leg | result |
+| --- | --- |
+| authed `GET /rest/open-api/core` | 200, 894,909 B (declared `Content-Length` 894,909), `application/json; charset=utf-8`, `openapi` 3.1.1, keys `openapi, info, servers, components, security, externalDocs, paths, webhooks, tags` |
+| authed `GET /open-api/core` | 200, same 894,909 B, same keys, **different sha256 prefix** (`5fb9694d…` vs `9dbadbfb…`) — one document size, not one stable byte stream, so the alias/core pair can only be compared on length and key set |
+| authed `GET /rest/open-api/metadata` vs `/open-api/metadata` | both 200, 76,935 B, and the **same sha256 prefix `e0c25db2f2d55fd5`** — the metadata alias is provably the same handler as the public path |
+| unauth `GET /rest/open-api/{core,metadata}` | 403, 92 B, chunked (no `Content-Length`), bare `application/json`, keys `statusCode, messages, error`, both aliases sha `c7d104c0a77c9bb8` |
+| people/companies `totalCount` around the battery | 1 → 1 and 2 → 2, so nothing persisted |
+
+## Batch P gate verdict (2026-12-03, tip 89fd74fe)
+
+Nine lanes merged onto post-batch-O main (`f20855b1` + the `61a9e22d` ledger splice + `352d6a79`), each at
+the tip the merge actually applied:
+
+- `e9e23af1` feature/instr-anchors `4bc85f81` — differ error anchors + the re-derived expired-token probe, `rust/tools/api-surface-diff.py` +211, no Rust
+- `c45d745c` feature/wf-mount `ae46d675` — the WAIT-contract captures, no Rust
+- `4b7238b0` feature/cmd-menu-callers `d016f094` — the argless `/metadata` document + `CommandMenuItemFields` fragment
+- `02df9bb4` feature/rest-routes `14096433` — `/rest/open-api/{core,metadata}` aliases, the 41-row cluster census
+- `d00a3326` feature/wf-boot `865a1cef` — the worker entrypoint, Dockerfile + prod compose
+- `1f2243e0` feature/auth-capture `6a61cf50` — the #243 re-capture set
+- `0b094ffe` feature/meta-converge-2 `4d11cd2c` — the post-batch-O stub-responder half
+- `bbe79488` feature/wf-recovery-universe `93227a10` — the universe-derived sweep bound replacing `pages < 1_000`; merged with `-X ours` and `rust/UI_PARITY.md` restored to main's copy so the same block is not spliced twice
+- `bd128537` feature/emailing-capture `0c0fd5b3` — #164 on the corrected premise (ClickHouse `messageView`/`shortLinkClick`, mirrored), migration `20260101000700_core_campaign_engagement.sql`, tip includes `0c0fd5b3`, which deletes the rows its db_tests write
+
+Excluded from this batch, with the reason measured rather than assumed: `feature/md-error-envelope` is held
+by #246 until #233's caller regression is visible to the harness (`test_support.rs:160` bypasses
+`selection::validate`); `feature/workflow-wake` has an empty `git diff main HEAD -- workflow/` because
+batch N `450375f3` landed the identical block; `feature/app-behavior-recapture` answers `merge-tree` rc=1
+with four add/add conflicts on the capture tools — the landed-URL guard is being re-applied onto main's
+88 KB tool as an increment, not as an overwrite.
+
+Ledger work in this batch: `61a9e22d` spliced the three deferred row sets (the nine stale-run recovery
+contract rows, the five two-sided app-behavior scenarios, the `rest-route-missing` dispositions) and
+annotated the superseded "selector issues in the tool" paragraph instead of deleting it.
+
+Gate legs on this tree: `FMT_RC` and `CLIPPY_RC` from `/tmp/batchP-gate.log`, harness passed=3239 failed= with
+`HARNESS_RC=0`. Batch O's own leg was green separately (passed=3191 failed=0 on tree `4996db01`).

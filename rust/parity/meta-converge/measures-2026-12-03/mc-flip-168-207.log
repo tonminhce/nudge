@@ -1,0 +1,82 @@
+=== F1 union_typename_derivation ===
+F1_APPLIED=1
+EDIT_DIRTY=1
+TEST_RC=101
+running 7 tests
+test metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 2363 filtered out; finished in 2.43s
+---- metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match stdout ----
+
+thread 'metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match' (36910614) panicked at crates/server/src/metadata/api/service.rs:3827:9:
+assertion `left == right` failed: the member name comes from the discriminator, so the stored node keeps no __typename
+  left: Object {"__typename": Null, "configurationType": String("BAR_CHART"), "layout": String("VERTICAL"), "url": String("https://leaked.invalid")}
+ right: Object {"__typename": String("BarChartConfiguration"), "configurationType": String("BAR_CHART"), "layout": String("VERTICAL")}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match
+DIRTY_AFTER_RESTORE=0
+=== F2 typename_answer_arm ===
+F2_APPLIED=1
+EDIT_DIRTY=1
+TEST_RC=101
+running 7 tests
+test metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 2363 filtered out; finished in 1.11s
+---- metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match stdout ----
+
+thread 'metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match' (36915637) panicked at crates/server/src/metadata/api/service.rs:3827:9:
+assertion `left == right` failed: the member name comes from the discriminator, so the stored node keeps no __typename
+  left: Object {"__typename": Null, "configurationType": String("BAR_CHART"), "layout": String("VERTICAL")}
+ right: Object {"__typename": String("BarChartConfiguration"), "configurationType": String("BAR_CHART"), "layout": String("VERTICAL")}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::service::db_tests::project_skips_member_fragments_the_union_typename_does_not_match
+DIRTY_AFTER_RESTORE=0
+=== F3 viewfield_reference_keys ===
+F3_APPLIED=1
+EDIT_DIRTY=1
+TEST_RC=101
+running 7 tests
+test metadata::api::service::db_tests::the_view_and_view_field_nodes_answer_the_reference_workspace_keys ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 2363 filtered out; finished in 0.87s
+---- metadata::api::service::db_tests::the_view_and_view_field_nodes_answer_the_reference_workspace_keys stdout ----
+
+thread 'metadata::api::service::db_tests::the_view_and_view_field_nodes_answer_the_reference_workspace_keys' (36919469) panicked at crates/server/src/metadata/api/service.rs:7931:9:
+assertion `left == right` failed
+  left: Null
+ right: "c61ae8e5-3527-479b-b3e9-e078138b4cd1"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::service::db_tests::the_view_and_view_field_nodes_answer_the_reference_workspace_keys
+DIRTY_AFTER_RESTORE=0
+=== F4 viewfield_scalar_rows ===
+F4_APPLIED=1
+EDIT_DIRTY=1
+TEST_RC=101
+running 7 tests
+test metadata::api::selection::tests::the_view_field_keys_the_reference_answers_report_their_measured_types ... FAILED
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 2363 filtered out; finished in 0.90s
+---- metadata::api::selection::tests::the_view_field_keys_the_reference_answers_report_their_measured_types stdout ----
+
+thread 'metadata::api::selection::tests::the_view_field_keys_the_reference_answers_report_their_measured_types' (36923746) panicked at crates/server/src/metadata/api/selection.rs:15688:9:
+assertion `left == right` failed
+  left: []
+ right: ["Field \"isOverridden\" must not have a selection since type \"Boolean\" has no subfields."]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::the_view_field_keys_the_reference_answers_report_their_measured_types
+DIRTY_AFTER_RESTORE=0
+=== FLIPS_RESTORED: final green leg ===
+EDIT_DIRTY=0
+TEST_RC=0
+running 7 tests
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 2363 filtered out; finished in 1.01s
+DONE=1

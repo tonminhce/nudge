@@ -1,0 +1,18 @@
+date=2026-12-03T06:52:55Z
+port=3091 redis=redis://127.0.0.1:6379/13 database=nudge_wf_boot_97017 schema=workspace_d21psjqxywwyp794q5wtxqid9
+worker mount lines:
+[2m2026-12-03T06:52:48.798520Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m workflow trigger dispatcher installed
+[2m2026-12-03T06:52:48.798615Z[0m [32m INFO[0m [2mnudge_server[0m[2m:[0m nudge worker consuming [3mqueues[0m[2m=[0m["email-queue", "webhook-queue"]
+server dispatch line:
+2026-12-03T06:52:51.002566Z  INFO nudge_server::workflow::dispatcher: workflow runs opened for the event batch workspace_id=dc8be024-7d93-4970-856b-d4ee3d98747d event="company.created" triggers_listening=1 events_matching=1 runs_created=1 runs_reused=0 jobs_enqueued=1 WORKFLOW_DISPATCH_EVENT="Workflow Trigger Dispatch"
+status transitions observed:
+RUNNING wake_rows=1
+rc:
+legA_RC=SKIPPED
+legB_RC=SKIPPED
+build_rc=SKIPPED
+legA_RC=0
+wake_row_armed_by_the_engine=1
+run_resumed_to_completion=1
+final_run_status=COMPLETED
+legB_RC=0

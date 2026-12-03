@@ -1,0 +1,296 @@
+[
+ {
+  "side": "reference",
+  "plane": "metadata",
+  "case": "differ-case",
+  "query": "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "data": {
+    "__typename": "Query",
+    "objects": {
+     "edges": [
+      {
+       "node": {
+        "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "side": "reference",
+  "plane": "metadata",
+  "case": "typename-last",
+  "query": "query{ objects(paging:{first:1}){ edges{ node{ id } } } __typename }",
+  "http": 200,
+  "body": {
+   "data": {
+    "objects": {
+     "edges": [
+      {
+       "node": {
+        "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+       }
+      }
+     ]
+    },
+    "__typename": "Query"
+   }
+  }
+ },
+ {
+  "side": "reference",
+  "plane": "metadata",
+  "case": "typename-aliased",
+  "query": "query{ t: __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "data": {
+    "t": "Query",
+    "objects": {
+     "edges": [
+      {
+       "node": {
+        "id": "fd6d81f2-32a9-4684-894d-e61e3293a37b"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "side": "reference",
+  "plane": "metadata",
+  "case": "typename-alone",
+  "query": "query{ __typename }",
+  "http": 200,
+  "body": {
+   "data": {
+    "__typename": "Query"
+   }
+  }
+ },
+ {
+  "side": "reference",
+  "plane": "metadata",
+  "case": "typename-beside-currentUser",
+  "query": "query{ __typename currentUser{ id } }",
+  "http": 200,
+  "body": {
+   "data": {
+    "__typename": "Query",
+    "currentUser": {
+     "id": "3e5f045f-5166-4c5d-afd8-5f87807f52a5"
+    }
+   }
+  }
+ },
+ {
+  "side": "reference",
+  "plane": "metadata",
+  "case": "typename-with-argument",
+  "query": "query{ __typename(x:1) objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Unknown argument \"x\" on field \"Query.__typename\".",
+     "locations": [
+      {
+       "line": 1,
+       "column": 19
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "side": "reference",
+  "plane": "metadata",
+  "case": "typename-with-selection",
+  "query": "query{ __typename{ bogus } objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Field \"__typename\" must not have a selection since type \"String!\" has no subfields.",
+     "locations": [
+      {
+       "line": 1,
+       "column": 18
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "side": "reference",
+  "plane": "core",
+  "case": "core-differ-case",
+  "query": "query{ __typename people(first:1){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "This query cannot be executed as a single request. Please split it into separate queries.",
+     "extensions": {
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "side": "port",
+  "plane": "metadata",
+  "case": "differ-case",
+  "query": "query{ __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "data": {
+    "objects": {
+     "edges": [
+      {
+       "node": {
+        "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+       }
+      }
+     ]
+    },
+    "__typename": "Query"
+   }
+  }
+ },
+ {
+  "side": "port",
+  "plane": "metadata",
+  "case": "typename-last",
+  "query": "query{ objects(paging:{first:1}){ edges{ node{ id } } } __typename }",
+  "http": 200,
+  "body": {
+   "data": {
+    "objects": {
+     "edges": [
+      {
+       "node": {
+        "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+       }
+      }
+     ]
+    },
+    "__typename": "Query"
+   }
+  }
+ },
+ {
+  "side": "port",
+  "plane": "metadata",
+  "case": "typename-aliased",
+  "query": "query{ t: __typename objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "data": {
+    "objects": {
+     "edges": [
+      {
+       "node": {
+        "id": "f84a804b-5647-4f30-89c8-0edd13b995ab"
+       }
+      }
+     ]
+    },
+    "t": "Query"
+   }
+  }
+ },
+ {
+  "side": "port",
+  "plane": "metadata",
+  "case": "typename-alone",
+  "query": "query{ __typename }",
+  "http": 200,
+  "body": {
+   "data": {
+    "__typename": "Query"
+   }
+  }
+ },
+ {
+  "side": "port",
+  "plane": "metadata",
+  "case": "typename-beside-currentUser",
+  "query": "query{ __typename currentUser{ id } }",
+  "http": 200,
+  "body": {
+   "data": {
+    "currentUser": {
+     "id": "e0b86d82-abdf-41cb-81b5-e09f2cb30ed6"
+    },
+    "__typename": "Query"
+   }
+  }
+ },
+ {
+  "side": "port",
+  "plane": "metadata",
+  "case": "typename-with-argument",
+  "query": "query{ __typename(x:1) objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Unknown argument \"x\" on field \"Query.__typename\".",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "side": "port",
+  "plane": "metadata",
+  "case": "typename-with-selection",
+  "query": "query{ __typename{ bogus } objects(paging:{first:1}){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Field \"__typename\" must not have a selection since type \"String!\" has no subfields.",
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "side": "port",
+  "plane": "core",
+  "case": "core-differ-case",
+  "query": "query{ __typename people(first:1){ edges{ node{ id } } } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "This query cannot be executed as a single request. Please split it into separate queries.",
+     "extensions": {
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ]
+  }
+ }
+]

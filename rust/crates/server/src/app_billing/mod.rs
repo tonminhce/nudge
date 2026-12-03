@@ -24,6 +24,8 @@ use crate::state::AppState;
 pub const APP_BILLING_THROTTLE_LIMIT: u64 = 1_000;
 pub const APP_BILLING_THROTTLE_TTL_MS: u64 = 60_000;
 pub const IS_BILLING_ENABLED_ENV: &str = "IS_BILLING_ENABLED";
+pub const IS_CONFIG_VARIABLES_IN_DB_ENABLED_ENV: &str = "IS_CONFIG_VARIABLES_IN_DB_ENABLED";
+pub const CONFIG_VARIABLE_TYPE: &str = "CONFIG_VARIABLE";
 
 pub const FORBIDDEN_RESOURCE: &str = "Forbidden resource";
 pub const PRINCIPAL_REFUSED: &str = "This endpoint is not available to this caller";
@@ -52,8 +54,61 @@ pub enum Guard {
     Application(Principal),
 }
 
-pub(crate) fn billing_enabled() -> bool {
-    env_flag_or(IS_BILLING_ENABLED_ENV, false)
+pub(crate) fn config_from_db_enabled() -> bool {
+    env_flag_or(IS_CONFIG_VARIABLES_IN_DB_ENABLED_ENV, true)
+}
+
+pub(crate) fn config_bool(value: &Value) -> Option<bool> {
+    match value {
+        Value::Bool(flag) => Some(*flag),
+        Value::Number(number) => number.as_f64().map(|number| number != 0.0),
+        Value::String(text) => {
+            let lowered = text.to_lowercase();
+            if matches!(lowered.as_str(), "true" | "on" | "yes" | "1") {
+                Some(true)
+            } else if matches!(lowered.as_str(), "false" | "off" | "no" | "0") {
+                Some(false)
+            } else {
+                None
+            }
+        }
+        _ => None,
+    }
+}
+
+pub(crate) async fn config_value(state: &AppState, key: &str) -> Option<Value> {
+    if !config_from_db_enabled() {
+        return None;
+    }
+
+    let row = sqlx::query_scalar::<_, Option<Value>>(
+        "SELECT value FROM core.\"keyValuePair\" \
+         WHERE type::text = $2 AND key = $1 AND \"userId\" IS NULL AND \"workspaceId\" IS NULL",
+    )
+    .bind(key)
+    .bind(CONFIG_VARIABLE_TYPE)
+    .fetch_optional(&state.core_pool)
+    .await
+    .ok()??;
+
+    row
+}
+
+pub(crate) fn resolve_config_flag(from_database: Option<Value>, from_environment: bool) -> bool {
+    match from_database.as_ref().and_then(config_bool) {
+        Some(flag) => flag,
+        None => from_environment,
+    }
+}
+
+pub(crate) async fn billing_enabled(state: &AppState) -> bool {
+    let from_database = if config_from_db_enabled() {
+        config_value(state, IS_BILLING_ENABLED_ENV).await
+    } else {
+        None
+    };
+
+    resolve_config_flag(from_database, env_flag_or(IS_BILLING_ENABLED_ENV, false))
 }
 
 pub(crate) async fn guard(state: &AppState, parts: &mut Parts) -> Guard {
@@ -452,5 +507,39 @@ mod tests {
     fn an_unparsable_body_is_a_null_document() {
         assert_eq!(json_document(b"not json"), Value::Null);
         assert_eq!(json_document(b"{}"), json!({}));
+    }
+
+    #[test]
+    fn the_config_boolean_decoder_matches_the_reference_transformer() {
+        assert_eq!(config_bool(&json!(true)), Some(true));
+        assert_eq!(config_bool(&json!(false)), Some(false));
+        assert_eq!(config_bool(&json!(1)), Some(true));
+        assert_eq!(config_bool(&json!(0)), Some(false));
+        assert_eq!(config_bool(&json!(-2.5)), Some(true));
+        assert_eq!(config_bool(&json!("true")), Some(true));
+        assert_eq!(config_bool(&json!("ON")), Some(true));
+        assert_eq!(config_bool(&json!("Yes")), Some(true));
+        assert_eq!(config_bool(&json!("1")), Some(true));
+        assert_eq!(config_bool(&json!("false")), Some(false));
+        assert_eq!(config_bool(&json!("OFF")), Some(false));
+        assert_eq!(config_bool(&json!("No")), Some(false));
+        assert_eq!(config_bool(&json!("0")), Some(false));
+        assert_eq!(config_bool(&json!("garbage")), None);
+        assert_eq!(config_bool(&json!("")), None);
+        assert_eq!(config_bool(&Value::Null), None);
+        assert_eq!(config_bool(&json!({})), None);
+        assert_eq!(config_bool(&json!([])), None);
+    }
+
+    #[test]
+    fn a_config_row_that_does_not_decode_leaves_the_environment_in_charge() {
+        assert!(resolve_config_flag(Some(json!(true)), false));
+        assert!(!resolve_config_flag(Some(json!(false)), true));
+        assert!(!resolve_config_flag(Some(json!("garbage")), false));
+        assert!(resolve_config_flag(Some(json!("garbage")), true));
+        assert!(resolve_config_flag(Some(Value::Null), true));
+        assert!(!resolve_config_flag(Some(Value::Null), false));
+        assert!(resolve_config_flag(None, true));
+        assert!(!resolve_config_flag(None, false));
     }
 }

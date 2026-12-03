@@ -1,0 +1,4 @@
+FMT_RC=1
+CLIPPY_RC=0
+BUILD_RC=0
+-rwxr-xr-x  1 tonminh-mac  wheel  110677344 Dec  3 14:05 /tmp/nudge-target-meta-converge/debug/nudge-server

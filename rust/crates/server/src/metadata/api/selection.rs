@@ -3823,6 +3823,7 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("View", "universalIdentifier", "UUID!"),
     ("View", "updatedAt", "DateTime!"),
     ("View", "workspaceId", "UUID!"),
+    ("ViewField", "aggregateOperation", "AggregateOperations"),
     ("ViewField", "applicationId", "UUID!"),
     ("ViewField", "createdAt", "DateTime!"),
     ("ViewField", "deletedAt", "DateTime"),
@@ -3830,6 +3831,7 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("ViewField", "id", "UUID!"),
     ("ViewField", "isActive", "Boolean!"),
     ("ViewField", "isCanonical", "Boolean!"),
+    ("ViewField", "isOverridden", "Boolean"),
     ("ViewField", "isSystemSideEffect", "Boolean!"),
     ("ViewField", "isVisible", "Boolean!"),
     ("ViewField", "position", "Float!"),
@@ -15676,6 +15678,43 @@ mod tests {
         );
         assert_eq!(
             messages("query{ currentUser { email } }", json!({})),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn the_view_field_keys_the_reference_answers_report_their_measured_types() {
+        let view_id = "11111111-1111-1111-1111-111111111111";
+
+        assert_eq!(
+            messages(
+                &format!("query{{ getViewFields(viewId:\"{view_id}\"){{ isOverridden{{ x }} }} }}"),
+                json!({})
+            ),
+            vec![
+                "Field \"isOverridden\" must not have a selection since type \"Boolean\" has no subfields."
+            ]
+        );
+        assert_eq!(
+            messages(
+                &format!(
+                    "query{{ getViewFields(viewId:\"{view_id}\"){{ aggregateOperation{{ x }} }} }}"
+                ),
+                json!({})
+            ),
+            vec![
+                "Field \"aggregateOperation\" must not have a selection since type \"AggregateOperations\" has no subfields."
+            ]
+        );
+        assert_eq!(
+            messages(
+                &format!(
+                    "query{{ getViewFields(viewId:\"{view_id}\"){{ id isOverridden \
+                     aggregateOperation workspaceId applicationId universalIdentifier \
+                     isSystemSideEffect createdAt updatedAt deletedAt }} }}"
+                ),
+                json!({})
+            ),
             Vec::<String>::new()
         );
     }

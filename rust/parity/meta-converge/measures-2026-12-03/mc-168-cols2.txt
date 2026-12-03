@@ -1,0 +1,19 @@
+core.view
+core.viewField
+core view applicationId uuid
+core view createdAt timestamp with time zone
+core view deletedAt timestamp with time zone
+core view id uuid
+core view isSystemSideEffect boolean
+core view universalIdentifier uuid
+core view updatedAt timestamp with time zone
+core view workspaceId uuid
+core viewField applicationId uuid
+core viewField createdAt timestamp with time zone
+core viewField deletedAt timestamp with time zone
+core viewField id uuid
+core viewField isSystemSideEffect boolean
+core viewField universalIdentifier uuid
+core viewField updatedAt timestamp with time zone
+core viewField workspaceId uuid
+RC=0

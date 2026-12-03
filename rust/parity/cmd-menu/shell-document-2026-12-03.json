@@ -1,0 +1,69 @@
+{
+  "document": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
+  "sides": {
+    "reference": {
+      "status": 200,
+      "errors": null,
+      "rowCount": 1,
+      "rowKeys": [
+        "__typename",
+        "applicationId",
+        "availabilityCoreObjectName",
+        "availabilityObjectMetadataId",
+        "availabilityType",
+        "conditionalAvailabilityExpression",
+        "conditionalPinnedExpression",
+        "coreWorkflowVersionId",
+        "engineComponentKey",
+        "frontComponent",
+        "frontComponentId",
+        "hotKeys",
+        "icon",
+        "id",
+        "isActive",
+        "isPinned",
+        "label",
+        "navigationTargetObjectMetadataId",
+        "pageLayoutId",
+        "payload",
+        "position",
+        "shortLabel",
+        "universalIdentifier",
+        "workflowVersionId"
+      ],
+      "firstRow": {
+        "id": "2f0c5f8b-e7bc-4ba5-80b6-2574075cbc7d",
+        "universalIdentifier": null,
+        "applicationId": "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+        "coreWorkflowVersionId": null,
+        "workflowVersionId": null,
+        "frontComponentId": null,
+        "frontComponent": null,
+        "engineComponentKey": "NAVIGATION",
+        "label": "Go to Probes",
+        "icon": "",
+        "shortLabel": "Probes",
+        "position": 0,
+        "isPinned": false,
+        "payload": null,
+        "hotKeys": null,
+        "conditionalAvailabilityExpression": "targetObjectReadPermissions.probe",
+        "conditionalPinnedExpression": null,
+        "availabilityType": "GLOBAL",
+        "availabilityObjectMetadataId": null,
+        "availabilityCoreObjectName": null,
+        "navigationTargetObjectMetadataId": "bbf1f80d-8042-4328-a986-8454ac75f6ee",
+        "pageLayoutId": null,
+        "isActive": true,
+        "__typename": "CommandMenuItem"
+      }
+    },
+    "port": {
+      "status": 200,
+      "errors": null,
+      "rowCount": 0,
+      "rowKeys": [],
+      "firstRow": null
+    }
+  }
+}

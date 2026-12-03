@@ -1,0 +1,39 @@
+Non-vacuity proof for the #241 workflow stale-run recovery fix
+lane: feature/wf-recovery-universe, tree rebased onto main 4996db01
+command: bash rust/parity/core-workflows/flip-wf-recovery.sh
+database: nudge_cw_test_main (rows 2246 -> 2248 across the two legs)
+env: CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0 NUDGE_REQUIRE_REDIS_TESTS=1
+     CARGO_TARGET_DIR=/tmp/nudge-target-core-workflows
+     TEST_REDIS_URL=redis://127.0.0.1:6379/9 TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15
+This is a lane leg, not gate evidence.
+
+--- flip applied (repository.rs:415, "id > $2" -> "id >= $2") ---
+
+SNAPSHOT_MD5=ad47959ba8e487b1c9e19e612426bc1f
+FLIP_LINES=1
+FLIP_RED_RC=101
+FLIP_RED_MATCHED=1
+running 1 test
+test workflow::repository::db_tests::only_a_stale_open_run_is_offered_for_recovery ... FAILED
+thread 'workflow::repository::db_tests::only_a_stale_open_run_is_offered_for_recovery' (37009559) panicked at crates/server/src/workflow/repository.rs:786:9:
+assertion `left == right` failed: the workspace walk must terminate on its own cursor: 2248 single-row pages for 2247 rows matching "databaseSchema" IS NOT NULL AND "activationStatus" IN ('CREATED', 'ACTIVE') in core.workspace of database nudge_cw_test_main
+  left: 2248
+ right: 2247
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2401 filtered out; finished in 1.84s
+
+The weakened keyset predicate returns the same row for every page, so the cursor stops advancing, the walk
+runs one page longer than the universe, and the derived guard reports it. The message names the page count,
+the row count, the predicate and the database, which is what a reader needs to tell a real defect from a
+reused test database.
+
+--- restore + green ---
+
+ARM_RESTORED=0 RESTORE_MD5=ad47959ba8e487b1c9e19e612426bc1f
+FLIP_GREEN_RC=0
+FLIP_GREEN_MATCHED=1
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2401 filtered out; finished in 1.52s
+
+`cmp` of the restored file against the snapshot returned 0 and the md5 matches the branch blob
+byte-for-byte, so the working tree carries no residue of the experiment: `git status --porcelain` in the
+lane worktree is empty after the leg.
