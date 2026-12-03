@@ -10146,3 +10146,31 @@ annotated the superseded "selector issues in the tool" paragraph instead of dele
 
 Gate legs on this tree: `FMT_RC` and `CLIPPY_RC` from `/tmp/batchP-gate.log`, harness passed=3239 failed= with
 `HARNESS_RC=0`. Batch O's own leg was green separately (passed=3191 failed=0 on tree `4996db01`).
+
+## Batch Q gate verdict (2026-12-03, tip 9ff62b12)
+
+Legs merged, each measured before the merge (per-lane // counts and the post-merge
+ guard are in the gate log): `feature/app-behavior-captures` (the #216 route-proof audit plus the
+served-CSS provenance attribution), `feature/core-workflows` (the `schema.rs` registration handoff it
+declined to land), `feature/emailing-capture` (the #164 unsubscribe/engagement cluster restated as a
+source-derived evidence ceiling), `feature/rest-routes` (39 parity artifacts for #250-#254; its only
+`rust/crates` hunk is the `open_api.rs` url-literal wrap that main already carries as `89fd74fe`, so the
+merge is net-zero on code), and `feature/wf-recovery-universe` (retires the "not on main yet" provenance at
+the stale-run recovery block; main's `workflow/repository.rs` md5 was verified equal to the branch's
+assertion before merging).
+
+Excluded with measurements, not judgement: `feature/chat-surface` (its tip grew from 0 to 5 `rust/crates`
+files — `pages/chat.rs`, `chat.css`, `app.rs`, `pages.rs`, `index.html` — on a merge-base `e7f18a6f` that is
+110 commits behind main, and two of those are shared registration files, so it needs its owner to rebase
+onto `eb1ae633` and run its own legs before a batch can gate it), `feature/workflow-wake`
+(`git diff main <lane> -- rust/crates` = 397 insertions / 7,584 deletions across 23 files, so the branch is
+strictly behind main and a merge is a revert machine) and `feature/md-error-envelope` (12 commits, 4 files
+under `metadata/api/**`, whose exclusive owner is the live meta-converge session; #233 is withdrawn —
+upstream has no core-plane `commandMenuItems` — and the remaining blocker is a fixture that actually reaches
+`selection::validate`, since `metadata/api/test_support.rs:160` never calls it).
+
+Gate legs on this tree: `cargo fmt --all --check` rc=0, `cargo clippy -j 2 --workspace
+--all-targets -- -D warnings` rc=0, `bash rust/tools/test-workspace.sh` rc=0 with passed=3239 failed=.
+Net code applied by this batch versus `6f0e20b7`: 0 `rust/crates` files (none).
+Differ re-measure rc=deferred: differ deferred to a hand leg with OUT_DIR/UI_PARITY_MD pointing at /tmp against the corrected 103-row baseline (the earlier
+78/56 figure came from the pre-fix instrument).
