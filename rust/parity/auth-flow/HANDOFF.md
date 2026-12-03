@@ -76,54 +76,107 @@ route for the landing page), because `onboarding_status`
 `resolve_onboarding_status` at `:86-109`) derives `COMPLETED` for this fixture
 from `core."workspace"."activationStatus" = 'CREATED'` with no pending step variable.
 
-## main's `nudge-server` does not compile, so the re-capture above is blocked
+## The `nudge-server` build break was this branch's own wake slice, not main
 
-With `e54e3d83` (batch M) merged into this branch, `cargo build -j 2 -p nudge-server` fails in
-the lib with four errors, none in a file this lane touches:
+The earlier note in this section blamed batch M. That attribution was wrong, and the correction
+matters for the merge: `cargo fmt --all --check` measured against `main` at `fbb499cc` is clean
+(0 diffs), and every one of the 39 diffs this branch carried sat in
+`crates/server/src/workflow/{actions/exec,pending_wake_up,queue,repository,wake}.rs` — files this
+branch edits. Nothing was inherited.
 
-- `crates/server/src/workflow/dispatcher.rs:480` and `:549` — `E0063 missing field
-  awaited_step_output in initializer of WorkflowRunJobData`. The field exists at
-  `crates/server/src/workflow/queue.rs:125` (`Option<AwaitedStepOutput>`, serde-defaulted), and
-  `wake.rs:433` sets it, so the two dispatcher initializers simply need `awaited_step_output: None,`.
-- `crates/server/src/workflow/actions/exec.rs:1173` — `E0277 the trait bound i64:
-  TryFrom<f64> is not satisfied` inside
-  `number.as_f64().map(f64::trunc).and_then(|value| i64::try_from(value).ok())`. Float→int
-  `TryFrom` is not stable, so the truncation needs an explicit finite check, e.g.
-  `number.as_f64().and_then(|value| (value.is_finite() && value.abs() < 9.223_372_036_854_775_807.0).then(|| value.trunc() as i64))`.
+The RESUME plan described `feature/auth-flow-pages` as front-end only. It is not: the branch
+carries the workflow wake/pending-wake-up server code (`crates/server/src/workflow/wake.rs`,
+`crates/server/src/workflow/pending_wake_up.rs`, the wake half of
+`crates/server/src/workflow/queue.rs`, and the `executor`/`dispatcher` wiring), so #208, #220 and
+#222 all ride on this branch landing. The four compile errors were in that code:
 
-Until those land, no lane can build a post-`e9de35a6` server, so the `currentUser` status read
-stays unavailable to every capture on this branch and the step rows keep the port-side
-"renders content" evidence described above.
+- `crates/server/src/workflow/dispatcher.rs:495` and `:565` — `E0063 missing field
+  awaited_step_output in initializer of WorkflowRunJobData`. Both initializers start a cold run,
+  so `None` is the value that keeps `queue_job_id()` equal to `workflow_run_id`
+  (`crates/server/src/workflow/queue.rs:133`), which is the invariant the dispatcher tests
+  assert; the wake path is the one that must differ, and it is keyed `<runId>:wake:<wakeUpId>`.
+- `crates/server/src/workflow/actions/exec.rs:1166` `js_date_to_epoch_ms` — `E0277 the trait
+  bound i64: TryFrom<f64> is not satisfied`; float→int `TryFrom` is not stable. Twenty's own
+  contract is the `Date` range: `delay.workflow-action.ts:127` produces
+  `new Date(Date.now() + delayInMs).toISOString()`, and a `Date` past ±8.64e15 ms is `Invalid
+  Date`. The port now filters to finite values within `JS_DATE_MAX_EPOCH_MS`
+  (`crates/server/src/workflow/actions/exec.rs:1164`) and truncates the sub-millisecond part, so
+  non-integral input keeps its `Math.trunc` answer and out-of-range, non-finite and unparseable
+  input keeps answering `None`.
+- The lib-test target then failed on three items in the same slice: a missing
+  `RUN_STATUS_COMPLETED` import and an `Option<i64>`/`i64` mismatch in
+  `crates/server/src/workflow/pending_wake_up.rs`, and the two `WorkflowRunJobData` initializers
+  in `crates/server/src/workflow/queue.rs:740/751/805`.
 
-Attribution: the broken lines come from two commits that say they were not gated —
-`f24b860d WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not
-gate-verified, not for direct merge)` (dispatcher initializers, also the source of the 47
-`cargo fmt --all --check` diffs in `crates/server/**` that every lane now inherits) and
-`78d15d23 WIP snapshot 2026-12-03: preserve uncommitted lane work before worktree reclaim
-(not gate-verified, not for direct merge)` (the `exec.rs` conversion). Both are ancestors of
-`main` at `e54e3d83`.
+Open, unchanged by all of the above: the `currentUser` status read still needs a
+post-`e9de35a6` lane binary before the step rows can be re-captured two-sided.
 
-## Frontend files this lane may not touch
+## The wake pipeline on this branch, and what it does not yet cover
 
-2a. **`pages/utility.rs` still carries the onboarding gate this lane replaced.** This lane
-repointed `/workspace-activation`, `/create/profile`, `/sync/emails`, `/invite-team`,
-`/book-call` and `/plan-required` at `auth_pages`, so the gate component `OnboardingStepGate`
-(`rust/crates/front-app/src/pages/utility.rs:124-156`), its rule `step_gate_target`
-(`:44-49`) and the document it queries, `ONBOARDING_STATUS_DOCUMENT` (`:20-21`), have no
-production caller — a wasm `cargo build -p nudge-front-app` prints three `never used`
-warnings for them (`utility.rs:20`, `:44`, and the component's unread `step` field at
-`:124`), and with the package's `--all-targets -- -D warnings` leg they are ERRORS: on a
-bin-only crate an unused `pub` item is dead code for the non-test targets, so
-`cargo clippy -j 2 -p nudge-front-app --all-targets -- -D warnings` fails on exactly these
-three (the `step_gate_releases_only_users_past_the_step` test at `:257-283` keeps the rule
-alive for the TEST target only). **This lane's clippy leg is therefore red until someone
-lands the deletion below**, because this lane cannot edit the file. `GatedStep` (`:26-42`) must stay:
-`rust/crates/front-app/src/auth_pages/steps.rs:11` imports it and `:145-153` reads its
-`status_token` table, which is where the step pages get their status tokens.
-`onboarding_status_of` (`:67-72`) and `HOME_TARGET` (`:16`) also stay — `auth_pages` imports
-both. Needed: delete `OnboardingStepGate`, `step_gate_target`, `ONBOARDING_STATUS_DOCUMENT`
-and that test, plus whichever `use` lines they alone require (`:3` `use_navigate` stays —
-`HomePage`, `InboxRedirect` and `PageLayoutGate` still call it).
+Wiring (all in files this lane owns):
+
+- `crates/server/src/workflow/executor.rs:144` cancels a run's wake-ups when the run reaches a
+  terminal status, and `:205` arms the wait of a step that returns a `wait`.
+- `crates/server/src/workflow/dispatcher.rs:278` schedules the wake-ups that match a record
+  event from inside `dispatch_record_events`, and `:705-706` spawns the wake-job consumer and the
+  overdue sweeper when the dispatcher is installed with `consume = true`.
+- `crates/server/src/workflow/wake.rs:455` `drain_workflow_wake_queue` claims up to
+  `WORKFLOW_WAKE_CLAIMS_PER_TICK` (`:54`) wake jobs per tick, resolves each through
+  `resolve_wake_job` (`:250`) and applies the outcome (`:490`); the sweeper
+  (`crates/server/src/workflow/wake.rs:574`) requeues wake-ups whose `resumeAt` is more than
+  `OVERDUE_GRACE_INTERVAL` in the past under the dedup id `overdue-pending-wake-up-<wakeUpId>`,
+  every `WORKFLOW_WAKE_SWEEP_INTERVAL_SECONDS` (`:55`).
+- The resume job is the run job with `awaited_step_output` set
+  (`crates/server/src/workflow/wake.rs:407-415`), so a resumed run is keyed apart from a cold run
+  of the same id.
+
+Proven by `crates/server/src/workflow/wake.rs:608` `mod db_tests` (three tests, gated on
+`NUDGE_TEST_DATABASE_URL` and the isolated redis, so they are skipped — not passed — without the
+harness env): a TIME wait enqueues a wake job that the consumer resolves into a run job carrying
+`{"success": true}`; the overdue sweeper requeues a wake job the consumer then resolves; and a
+`person.updated` record event schedules the matching EVENT wake-up, whose resolved wait result
+carries the readable record.
+
+Not covered, and deliberately removed rather than left as uncalled code, because every upstream
+caller lives outside this lane's files:
+
+- the ANSWER condition's payload seam. Upstream writes it from the agent runner
+  (`packages/twenty-server/src/modules/ai-agent-execution/services/agent-runner.service.ts:694`,
+  `:910`, `:1271`) and reads the matching wake-up in
+  `packages/twenty-server/src/modules/ai-agent-execution/pending-wake-up/services/pending-wake-up.service.ts:233-246`;
+  the port has neither caller. Removed names, in case the AI lane wants them:
+  `RESUME_PENDING_WAKE_UP_JOB_NAME`, `find_answer_wake_up`, `update_wake_up_payload`,
+  `wake_up_step_payload`, `iso_from_millis` and the four `WAKE_OUTCOME_*` constants
+  (all from `crates/server/src/workflow/pending_wake_up.rs`). `reschedule_answer_wait`
+  (`crates/server/src/workflow/wake.rs:420`) is the ANSWER leg that does have a caller — it
+  rearms an unanswered wait until its expiry — and it is the only reason
+  `WakeDispatch::Rescheduled` exists.
+- the message-queue side of `ResumePendingWakeUpJob`. Upstream routes it in
+  `packages/twenty-server/src/modules/message-queue/distribution/...` and
+  `queue/**`, which two other lanes own now; the port's wake queue is Redis-only and self-contained.
+- the `pendingWakeUp` rows written by the AI plane. Those owners are entitlement-gated on the
+  reference (`aiAgentsCount`), so no wake-up of a non-`WORKFLOW_STEP` owner can be captured
+  two-sided here; `sweep_overdue_wake_ups` skips any row whose `ownerType` is not
+  `WORKFLOW_STEP` (`crates/server/src/workflow/wake.rs:581`).
+
+
+## Frontend residuals and hand-offs
+
+2a. **`pages/utility.rs` no longer carries the onboarding gate this lane replaced.** The earlier
+note in this section said the lane could not edit the file; batch M assigned `front-app/**` to
+this lane, so the deletion landed here. `OnboardingStepGate`, its rule `step_gate_target`, the
+document it queried (`ONBOARDING_STATUS_DOCUMENT`), the pending view it rendered (`UtilityPending`)
+and the `step_gate_releases_only_users_past_the_step` test are gone from
+`rust/crates/front-app/src/pages/utility.rs`. Nothing was lost: that component was never mounted
+by any route, and its release rule was wrong — it sent a user to `HOME_TARGET` on *any* status
+mismatch, while the live gate is
+`rust/crates/front-app/src/auth_pages/steps.rs:179-192` `onboarding_route_target`, which sends a
+user past the current step through `step_status_target` and only a `COMPLETED` user home. That
+rule is pinned by the tests at `steps.rs:1335-1347`. `GatedStep` (`utility.rs:22-38`) stays —
+`steps.rs:11` imports it and `:149-152` reads its `status_token` table, which is where the step
+pages get their tokens. `onboarding_status_of` (`:56`) and `HOME_TARGET` (`:14`) also stay;
+`auth_pages` imports both. The `use_navigate` import stays for `HomePage`, `InboxRedirect` and
+`PageLayoutGate`.
 
 2b. **The step pages cannot be verified two-sided yet.** `currentUser` answers
 `onboardingStatus` (`rust/crates/server/src/metadata/api/handlers.rs:2248`, root at `:2291`)

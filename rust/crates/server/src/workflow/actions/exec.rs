@@ -1161,6 +1161,8 @@ pub const DELAY_DURATION_TYPE: &str = "DURATION";
 pub const WAIT_CALLBACK_TYPE: &str = "CALLBACK";
 pub const WAIT_TIME_TYPE: &str = "TIME";
 
+const JS_DATE_MAX_EPOCH_MS: f64 = 8_640_000_000_000_000.0;
+
 pub fn js_date_to_epoch_ms(value: &Value) -> Option<i64> {
     match value {
         Value::String(raw) => match DateTime::parse_from_rfc3339(raw.as_str()) {
@@ -1169,9 +1171,11 @@ pub fn js_date_to_epoch_ms(value: &Value) -> Option<i64> {
                 .ok()
                 .map(|date| date.and_time(NaiveTime::MIN).and_utc().timestamp_millis()),
         },
-        Value::Number(number) => number.as_f64().map(f64::trunc).and_then(|value| {
-            i64::try_from(value).ok()
-        }),
+        Value::Number(number) => number
+            .as_f64()
+            .filter(|value| value.is_finite() && value.abs() <= JS_DATE_MAX_EPOCH_MS)
+            .map(f64::trunc)
+            .map(|value| value as i64),
         _ => None,
     }
 }
@@ -1198,7 +1202,7 @@ pub fn delay_action_output(
         DELAY_SCHEDULED_DATE_TYPE => {
             let scheduled = input.get("scheduledDateTime");
 
-            if !scheduled.is_some_and(|value| json_is_truthy(value)) {
+            if !scheduled.is_some_and(json_is_truthy) {
                 return Err(WorkflowStepExecutorError::invalid_step_input(
                     DELAY_SCHEDULED_DATE_REQUIRED_MESSAGE,
                 ));
@@ -1218,8 +1222,7 @@ pub fn delay_action_output(
                 ));
             }
 
-            compute_workflow_duration_in_ms(duration.unwrap_or(&Value::Null))?
-                .trunc() as i64
+            compute_workflow_duration_in_ms(duration.unwrap_or(&Value::Null))?.trunc() as i64
         }
         _ => {
             return Err(WorkflowStepExecutorError::invalid_step_input(

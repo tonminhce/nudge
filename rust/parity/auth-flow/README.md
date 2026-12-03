@@ -15,6 +15,12 @@ writes the table below and `diff-detail.md`.
 seeded before navigation, `guest` = no session. A route is only comparable when both
 sides have the same pair; `OPEN` rows have no pair to diff and must not be read as done.
 
+Scope note: this branch is not front-end only. Alongside the twelve routes it carries the
+workflow wake / `pendingWakeUp` server slice under `rust/crates/server/src/workflow/`
+(`wake.rs`, `pending_wake_up.rs`, the wake half of `queue.rs`, plus the `executor` and
+`dispatcher` wiring), so tasks #208, #220 and #222 all land or fail with this branch. That
+slice and the ceiling on what it can prove are written up in `HANDOFF.md`.
+
 <!-- diff table starts here -->
 
 | route | pair | reference nodes | port nodes | style deltas | verdict |
@@ -59,8 +65,11 @@ different in kind:
   `COMPLETED` branch of `rust/crates/front-app/src/auth_pages/steps.rs:179-190` never
   fired here. A signed-in capture therefore shows step content where the
   reference shows its landing route. The rule is ported and unit-pinned; it is not
-  live-verifiable on this branch yet, because the merged main does not compile its server
-  (`HANDOFF.md`, "main's `nudge-server` does not compile"), so no post-fix binary exists.
+  live-verifiable on this branch yet, because the lane server binary has not been rebuilt
+  from a post-`e9de35a6` tree. The build break that used to block that rebuild was this
+  branch's own workflow wake code, not main: main compiles and measures fmt-clean at
+  `fbb499cc`. See `HANDOFF.md`, "The `nudge-server` build break was this branch's own wake
+  slice, not main".
 
 The pairs that do overlap:
 

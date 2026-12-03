@@ -484,7 +484,8 @@ pub async fn load_workflow_run(
     .await
     .map_err(|error| WorkflowError::Database(error.to_string()))?;
 
-    let Some((id, status, state, step_logs, started_at, ended_at, version_id, application_id)) = row
+    let Some((id, status, state, step_logs, started_at, ended_at, version_id, application_id)) =
+        row
     else {
         return Ok(None);
     };

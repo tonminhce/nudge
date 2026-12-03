@@ -5,22 +5,19 @@ use uuid::Uuid;
 
 use crate::workflow::actions::exec::WAIT_CALLBACK_TYPE;
 use crate::workflow::runner::machine::RunMachine;
-use crate::workflow::runner::status::{RUN_STATUS_RUNNING, STEP_STATUS_PENDING, STEP_STATUS_RUNNING};
+use crate::workflow::runner::status::{
+    RUN_STATUS_RUNNING, STEP_STATUS_PENDING, STEP_STATUS_RUNNING,
+};
 
 pub const OWNER_TYPE_WORKFLOW_STEP: &str = "WORKFLOW_STEP";
 pub const PENDING_WAKE_UP_RETRY_BASE_DELAY_MS: u64 = 2_000;
 pub const PENDING_WAKE_UP_RETRY_MAX_DELAY_MS: u64 = 60_000;
-pub const RESUME_PENDING_WAKE_UP_JOB_NAME: &str = "ResumePendingWakeUpJob";
 pub const RECORD_READ_MAX_ATTEMPTS: u32 = 8;
 pub const OVERDUE_GRACE_INTERVAL: &str = "5 minutes";
 pub const OVERDUE_WAKE_UPS_BATCH_SIZE: i64 = 1_000;
 pub const WAKE_CONDITION_TIME: &str = "TIME";
 pub const WAKE_CONDITION_EVENT: &str = "EVENT";
 pub const WAKE_CONDITION_ANSWER: &str = "ANSWER";
-pub const WAKE_OUTCOME_TIME_ELAPSED: &str = "TIME_ELAPSED";
-pub const WAKE_OUTCOME_EVENT_RECEIVED: &str = "EVENT_RECEIVED";
-pub const WAKE_OUTCOME_EXPIRED: &str = "EXPIRED";
-pub const WAKE_OUTCOME_ANSWERED: &str = "ANSWERED";
 
 const PENDING_WAKE_UP_COLUMNS: &str = "id, \"ownerType\", \"ownerId\", \"ownerKey\", condition, \
     \"eventName\", \"resumeAt\", payload";
@@ -56,7 +53,9 @@ impl PendingWakeUpRow {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum WakeCondition {
-    Time { resume_at: String },
+    Time {
+        resume_at: String,
+    },
     Event {
         event_name: String,
         record_id: Option<String>,
@@ -79,10 +78,7 @@ impl WakeCondition {
                     String::from("type"),
                     Value::String(String::from(WAKE_CONDITION_TIME)),
                 );
-                condition.insert(
-                    String::from("resumeAt"),
-                    Value::String(resume_at.clone()),
-                );
+                condition.insert(String::from("resumeAt"), Value::String(resume_at.clone()));
             }
             Self::Event {
                 event_name,
@@ -94,16 +90,10 @@ impl WakeCondition {
                     String::from("type"),
                     Value::String(String::from(WAKE_CONDITION_EVENT)),
                 );
-                condition.insert(
-                    String::from("eventName"),
-                    Value::String(event_name.clone()),
-                );
+                condition.insert(String::from("eventName"), Value::String(event_name.clone()));
 
                 if let Some(record_id) = record_id {
-                    condition.insert(
-                        String::from("recordId"),
-                        Value::String(record_id.clone()),
-                    );
+                    condition.insert(String::from("recordId"), Value::String(record_id.clone()));
                 }
 
                 if let Some(updated_fields) = updated_fields {
@@ -119,10 +109,7 @@ impl WakeCondition {
                 }
 
                 if let Some(expires_at) = expires_at {
-                    condition.insert(
-                        String::from("expiresAt"),
-                        Value::String(expires_at.clone()),
-                    );
+                    condition.insert(String::from("expiresAt"), Value::String(expires_at.clone()));
                 }
             }
             Self::Answer {
@@ -133,10 +120,7 @@ impl WakeCondition {
                     String::from("type"),
                     Value::String(String::from(WAKE_CONDITION_ANSWER)),
                 );
-                condition.insert(
-                    String::from("threadId"),
-                    Value::String(thread_id.clone()),
-                );
+                condition.insert(String::from("threadId"), Value::String(thread_id.clone()));
 
                 if let Some(tool_call_id) = tool_call_id {
                     condition.insert(
@@ -188,9 +172,7 @@ impl WakeCondition {
     pub fn resume_at_ms(&self) -> Option<i64> {
         match self {
             Self::Time { resume_at } => parse_js_date_ms(resume_at),
-            Self::Event { expires_at, .. } => {
-                expires_at.as_deref().and_then(parse_js_date_ms)
-            }
+            Self::Event { expires_at, .. } => expires_at.as_deref().and_then(parse_js_date_ms),
             Self::Answer { .. } => None,
         }
     }
@@ -265,10 +247,9 @@ pub enum WakeAnswer {
 impl WakeAnswer {
     pub fn to_json(&self) -> Value {
         match self {
-            Self::Result(result) => Value::Object(Map::from_iter([(
-                String::from("result"),
-                result.clone(),
-            )])),
+            Self::Result(result) => {
+                Value::Object(Map::from_iter([(String::from("result"), result.clone())]))
+            }
             Self::Error(error) => Value::Object(Map::from_iter([(
                 String::from("error"),
                 Value::String(error.clone()),
@@ -341,14 +322,11 @@ pub fn parse_js_date_ms(raw: &str) -> Option<i64> {
         Ok(parsed) => Some(parsed.timestamp_millis()),
         Err(_) => chrono::NaiveDate::parse_from_str(raw, "%Y-%m-%d")
             .ok()
-            .map(|date| date.and_time(chrono::NaiveTime::MIN).and_utc().timestamp_millis()),
-    }
-}
-
-pub fn iso_from_millis(epoch_ms: i64) -> String {
-    match DateTime::<Utc>::from_timestamp_millis(epoch_ms) {
-        Some(value) => value.to_rfc3339_opts(SecondsFormat::Millis, true),
-        None => String::from("Invalid Date"),
+            .map(|date| {
+                date.and_time(chrono::NaiveTime::MIN)
+                    .and_utc()
+                    .timestamp_millis()
+            }),
     }
 }
 
@@ -362,15 +340,15 @@ pub fn event_property<'a>(event: &'a Value, key: &str) -> Option<&'a Value> {
 pub fn build_pending_wake_up_event(event_name: &str, event: &Value) -> WakeEvent {
     let after = event_property(event, "after");
     let before = event_property(event, "before");
-    let updated_fields = event_property(event, "updatedFields").and_then(Value::as_array).map(
-        |fields| {
+    let updated_fields = event_property(event, "updatedFields")
+        .and_then(Value::as_array)
+        .map(|fields| {
             fields
                 .iter()
                 .filter_map(Value::as_str)
                 .map(String::from)
                 .collect::<Vec<String>>()
-        },
-    );
+        });
 
     WakeEvent {
         event_name: event_name.to_string(),
@@ -391,15 +369,13 @@ pub fn build_pending_wake_up_event(event_name: &str, event: &Value) -> WakeEvent
     }
 }
 
-pub fn restrict_event_to_readable_record(
-    event: &WakeEvent,
-    readable_record: &Value,
-) -> WakeEvent {
+pub fn restrict_event_to_readable_record(event: &WakeEvent, readable_record: &Value) -> WakeEvent {
     let readable_field_names = readable_record
         .as_object()
         .map(|record| record.keys().cloned().collect::<Vec<String>>())
         .unwrap_or_default();
-    let is_readable_field = |field_name: &str| readable_field_names.iter().any(|name| name == field_name);
+    let is_readable_field =
+        |field_name: &str| readable_field_names.iter().any(|name| name == field_name);
 
     WakeEvent {
         event_name: event.event_name.clone(),
@@ -426,7 +402,8 @@ pub fn restrict_event_to_readable_record(
     }
 }
 
-pub fn does_event_match(condition: &WakeCondition, event: &Value) -> bool {    let WakeCondition::Event {
+pub fn does_event_match(condition: &WakeCondition, event: &Value) -> bool {
+    let WakeCondition::Event {
         record_id,
         updated_fields,
         ..
@@ -537,24 +514,8 @@ pub fn owner_state_of(machine: &RunMachine, step_id: &str) -> OwnerWaitingState 
     }
 }
 
-pub fn wake_up_step_payload(step: &Value) -> Value {
-    Value::Object(Map::from_iter([
-        (
-            String::from("id"),
-            step.get("id").cloned().unwrap_or(Value::Null),
-        ),
-        (
-            String::from("name"),
-            step.get("name").cloned().unwrap_or(Value::Null),
-        ),
-        (
-            String::from("type"),
-            step.get("type").cloned().unwrap_or(Value::Null),
-        ),
-    ]))
-}
-
-fn map_row(row: PendingWakeUpRowTuple) -> PendingWakeUpRow {    let (id, owner_type, owner_id, owner_key, condition, event_name, resume_at, payload) = row;
+fn map_row(row: PendingWakeUpRowTuple) -> PendingWakeUpRow {
+    let (id, owner_type, owner_id, owner_key, condition, event_name, resume_at, payload) = row;
 
     PendingWakeUpRow {
         id,
@@ -579,7 +540,7 @@ pub async fn arm_wake_up(
     let wake_up_id = Uuid::new_v4();
     let resume_at = condition
         .resume_at_ms()
-        .and_then(|millis| DateTime::<Utc>::from_timestamp_millis(millis));
+        .and_then(DateTime::<Utc>::from_timestamp_millis);
     let event_name = condition
         .event_name()
         .map(|event_name| event_name.to_string());
@@ -686,12 +647,13 @@ pub async fn cancel_step_waits(
 ) -> Result<Vec<PendingWakeUpRow>, String> {
     let sql = format!(
         "DELETE FROM core.\"pendingWakeUp\" WHERE \"ownerType\" = $1 AND \"ownerId\" = $2 \
-         AND \"ownerKey\" = $3 RETURNING {PENDING_WAKE_UP_COLUMNS}"
+         AND \"ownerKey\" = $3 AND \"workspaceId\" = $4 RETURNING {PENDING_WAKE_UP_COLUMNS}"
     );
     let rows = sqlx::query_as::<_, PendingWakeUpRowTuple>(sqlx::AssertSqlSafe(sql))
         .bind(OWNER_TYPE_WORKFLOW_STEP)
         .bind(owner_id)
         .bind(owner_key)
+        .bind(workspace_id)
         .fetch_all(pool)
         .await
         .map_err(|error| error.to_string())?;
@@ -705,10 +667,12 @@ pub async fn cancel_run_waits(
     owner_id: Uuid,
 ) -> Result<usize, String> {
     let result = sqlx::query(
-        "DELETE FROM core.\"pendingWakeUp\" WHERE \"ownerType\" = $1 AND \"ownerId\" = $2",
+        "DELETE FROM core.\"pendingWakeUp\" WHERE \"ownerType\" = $1 AND \"ownerId\" = $2 \
+         AND \"workspaceId\" = $3",
     )
     .bind(OWNER_TYPE_WORKFLOW_STEP)
     .bind(owner_id)
+    .bind(workspace_id)
     .execute(pool)
     .await
     .map_err(|error| error.to_string())?;
@@ -733,58 +697,6 @@ pub async fn find_event_wake_ups(
         .map_err(|error| error.to_string())?;
 
     Ok(rows.into_iter().map(map_row).collect())
-}
-
-pub async fn find_answer_wake_up(
-    pool: &PgPool,
-    workspace_id: Uuid,
-    thread_id: &str,
-    tool_call_id: &str,
-) -> Result<Option<PendingWakeUpRow>, String> {
-    let condition = Value::Object(Map::from_iter([
-        (
-            String::from("type"),
-            Value::String(String::from(WAKE_CONDITION_ANSWER)),
-        ),
-        (
-            String::from("threadId"),
-            Value::String(thread_id.to_string()),
-        ),
-    ]));
-    let sql = format!(
-        "SELECT {PENDING_WAKE_UP_COLUMNS} FROM core.\"pendingWakeUp\" \
-         WHERE \"workspaceId\" = $1 AND condition @> $2::jsonb \
-         AND COALESCE(condition ->> 'toolCallId', $3) = $3 LIMIT 1"
-    );
-    let row = sqlx::query_as::<_, PendingWakeUpRowTuple>(sqlx::AssertSqlSafe(sql))
-        .bind(workspace_id)
-        .bind(condition.to_string())
-        .bind(tool_call_id)
-        .fetch_optional(pool)
-        .await
-        .map_err(|error| error.to_string())?;
-
-    Ok(row.map(map_row))
-}
-
-pub async fn update_wake_up_payload(
-    pool: &PgPool,
-    workspace_id: Uuid,
-    wake_up_id: Uuid,
-    payload: &Value,
-) -> Result<bool, String> {
-    let row = sqlx::query_as::<_, (Uuid,)>(
-        "UPDATE core.\"pendingWakeUp\" SET payload = $1::jsonb \
-         WHERE id = $2 AND \"workspaceId\" = $3 RETURNING id",
-    )
-    .bind(payload.to_string())
-    .bind(wake_up_id)
-    .bind(workspace_id)
-    .fetch_optional(pool)
-    .await
-    .map_err(|error| error.to_string())?;
-
-    Ok(row.is_some())
 }
 
 pub async fn find_overdue_wake_ups(
@@ -823,6 +735,7 @@ pub fn wake_up_is_overdue(row: &PendingWakeUpRow, now_ms: i64) -> bool {
 mod tests {
     use super::*;
 
+    use crate::workflow::runner::status::RUN_STATUS_COMPLETED;
     use crate::workflow::runner::status::STEP_STATUS_SUCCESS as STEP_STATUS_SUCCESS_NAME;
     use serde_json::json;
 
@@ -907,7 +820,8 @@ mod tests {
             None
         );
         assert_eq!(
-            WakeCondition::from_wait(&json!({ "type": "TIME", "resumeAt": "later" })).map(|c| matches!(c, WakeCondition::Time { .. })),
+            WakeCondition::from_wait(&json!({ "type": "TIME", "resumeAt": "later" }))
+                .map(|c| matches!(c, WakeCondition::Time { .. })),
             Some(true)
         );
     }
@@ -919,9 +833,11 @@ mod tests {
                 resume_at: String::from("2026-12-03T10:00:00.000Z")
             }
             .resume_at_ms(),
-            DateTime::parse_from_rfc3339("2026-12-03T10:00:00.000Z")
-                .expect("a date")
-                .timestamp_millis()
+            Some(
+                DateTime::parse_from_rfc3339("2026-12-03T10:00:00.000Z")
+                    .expect("a date")
+                    .timestamp_millis()
+            )
         );
         assert_eq!(
             WakeCondition::Event {
@@ -1002,7 +918,10 @@ mod tests {
             expires_at: None,
         };
 
-        assert!(does_event_match(&unfiltered, &json!({ "recordId": "record-1" })));
+        assert!(does_event_match(
+            &unfiltered,
+            &json!({ "recordId": "record-1" })
+        ));
     }
 
     #[test]
@@ -1186,7 +1105,10 @@ mod tests {
         );
         assert_eq!(
             owner_state_of(
-                &machine_with_step(RUN_STATUS_RUNNING, Some(json!({ "status": STEP_STATUS_SUCCESS_NAME }))),
+                &machine_with_step(
+                    RUN_STATUS_RUNNING,
+                    Some(json!({ "status": STEP_STATUS_SUCCESS_NAME }))
+                ),
                 "step-1"
             ),
             OwnerWaitingState::Gone
@@ -1206,7 +1128,10 @@ mod tests {
             expires_at: None,
         };
 
-        assert!(does_event_match(&condition, &json!({ "recordId": "anything" })));
+        assert!(does_event_match(
+            &condition,
+            &json!({ "recordId": "anything" })
+        ));
     }
 
     #[test]
@@ -1239,6 +1164,5 @@ mod tests {
                     .timestamp_millis()
             )
         );
-        assert_eq!(iso_from_millis(0), String::from("1970-01-01T00:00:00.000Z"));
     }
 }
