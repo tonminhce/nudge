@@ -1,0 +1,157 @@
+[
+ {
+  "query": "query{ findOneApplication(id:\"00000000-0000-4000-8000-000000000001\"){ __typename } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Application with id 00000000-0000-4000-8000-000000000001 or universalIdentifier undefined not found",
+     "extensions": {
+      "subCode": "APPLICATION_NOT_FOUND",
+      "userFriendlyMessage": "Application not found.",
+      "code": "NOT_FOUND"
+     }
+    }
+   ],
+   "data": null
+  }
+ },
+ {
+  "query": "query{ findOneApplication(applicationId:\"00000000-0000-4000-8000-000000000001\"){ __typename } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Unknown argument \"applicationId\" on field \"Query.findOneApplication\".",
+     "locations": [
+      {
+       "line": 1,
+       "column": 27
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "query": "query{ findOneApplication(universalIdentifier:\"00000000-0000-4000-8000-000000000001\"){ __typename } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Application with id undefined or universalIdentifier 00000000-0000-4000-8000-000000000001 not found",
+     "extensions": {
+      "subCode": "APPLICATION_NOT_FOUND",
+      "userFriendlyMessage": "Application not found.",
+      "code": "NOT_FOUND"
+     }
+    }
+   ],
+   "data": null
+  }
+ },
+ {
+  "query": "query{ findOneApplication(applicationUniversalIdentifier:\"00000000-0000-4000-8000-000000000001\"){ __typename } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Unknown argument \"applicationUniversalIdentifier\" on field \"Query.findOneApplication\". Did you mean \"universalIdentifier\"?",
+     "locations": [
+      {
+       "line": 1,
+       "column": 27
+      }
+     ],
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     }
+    }
+   ]
+  }
+ },
+ {
+  "query": "query{ findOneApplication{ __typename } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "applicationId or applicationUniversalIdentifier is required unless the caller is an application",
+     "extensions": {
+      "subCode": "INVALID_INPUT",
+      "userFriendlyMessage": "Invalid input provided.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ],
+   "data": null
+  }
+ },
+ {
+  "query": "query{ findClaimableApplicationRegistration{ __typename } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "Provide exactly one of sourcePackage or universalIdentifier",
+     "extensions": {
+      "subCode": "INVALID_INPUT",
+      "userFriendlyMessage": "Invalid input for application registration.",
+      "code": "BAD_USER_INPUT"
+     }
+    }
+   ],
+   "data": {
+    "findClaimableApplicationRegistration": null
+   }
+  }
+ },
+ {
+  "query": "query{ findClaimableApplicationRegistration(sourcePackage:\"@scope/pkg\"){ __typename } }",
+  "http": 200,
+  "body": {
+   "data": {
+    "findClaimableApplicationRegistration": null
+   }
+  }
+ },
+ {
+  "query": "query{ findClaimableApplicationRegistration(universalIdentifier:\"@scope/pkg\"){ __typename } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "universalIdentifier must be a UUID",
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": {
+    "findClaimableApplicationRegistration": null
+   }
+  }
+ },
+ {
+  "query": "query{ findClaimableApplicationRegistration(sourcePackage:\"@scope/pkg\",universalIdentifier:\"@scope/pkg\"){ __typename } }",
+  "http": 200,
+  "body": {
+   "errors": [
+    {
+     "message": "universalIdentifier must be a UUID",
+     "extensions": {
+      "code": "BAD_USER_INPUT",
+      "userFriendlyMessage": "An error occurred."
+     }
+    }
+   ],
+   "data": {
+    "findClaimableApplicationRegistration": null
+   }
+  }
+ }
+]

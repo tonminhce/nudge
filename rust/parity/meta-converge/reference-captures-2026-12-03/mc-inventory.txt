@@ -1,0 +1,15 @@
+STUB_ROOTS rows: 349
+ARG_SPECS sets parsed: 471
+names named in a dispatch arm ahead of the stub catch-all: 136
+stub-answered rows: 340 | reachable with no arguments: 87 (Query 61 / Mutation 25 / Subscription 1)
+  Query default shapes: ["[]", "null", "{\"__typename\": \"AgentChatOpenThreadsSummary\"}", "{\"__typename\": \"AiSystemPromptPreview\"}", "{\"__typename\": \"Application\"}", "{\"__typename\": \"BillingPartnerCode\"}", "{\"__typename\": \"BillingSession\"}", "{\"__typename\": \"ChatStreamCatchupChunks\"}", "{\"__typename\": \"GettingStartedProgress\"}", "{\"__typename\": \"PublicWorkspaceData\"}", "{\"__typename\": \"TwoFactorAuthenticationBackupCodeStatus\"}", "{\"__typename\": \"UsageAnalytics\"}"]
+  Mutation default shapes: ["0", "false", "null", "{\"__typename\": \"AiChatAssistantProfile\"}", "{\"__typename\": \"AuthToken\"}", "{\"__typename\": \"BillingEndTrialPeriod\"}", "{\"__typename\": \"BillingPaymentIntent\"}", "{\"__typename\": \"BillingUpdate\"}", "{\"__typename\": \"EnterpriseLicenseInfoDTO\"}", "{\"__typename\": \"InitiateTwoFactorAuthenticationProvisioning\"}", "{\"__typename\": \"OnboardingStepNavigation\"}", "{\"__typename\": \"SignUp\"}"]
+  Subscription default shapes: ["{\"__typename\": \"AgentChatEvent\"}"]
+roots carrying an ARG_DEFAULTS entry: 6
+  agentRuns                        Query        answered by stub catch-all defaults={"limit": "100"}
+  exportApplication                Query        answered by stub catch-all defaults={"shouldIncludeDependencies": "false", "shouldIncludeLogicFunctionSources": "false", "shouldIncludePublicAssets": "false", "shouldIncludeSourceDependencies": "false", "shouldIncludeSourceFiles": "false"}
+  checkoutSession                  Mutation     answered by stub catch-all defaults={"requirePaymentMethod": "true"}
+  completeBookCallOnboardingStep   Mutation     answered by stub catch-all defaults={"hasBookedCall": "false", "isAutoSkipped": "false"}
+  createSubscriptionPaymentIntent  Mutation     answered by stub catch-all defaults={"requirePaymentMethod": "true"}
+  skipSyncEmailOnboardingStep      Mutation     answered by stub catch-all defaults={"isAutoSkipped": "false"}
+wrote /tmp/mc-stub-inventory.json

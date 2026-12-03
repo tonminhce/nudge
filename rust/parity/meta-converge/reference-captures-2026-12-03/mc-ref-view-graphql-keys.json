@@ -1,0 +1,29 @@
+{
+ "accepted": [
+  "id",
+  "workspaceId",
+  "isSystemSideEffect",
+  "objectMetadataId",
+  "universalIdentifier",
+  "createdAt",
+  "updatedAt"
+ ],
+ "rejected": [
+  "objectMetadataUniversalIdentifier",
+  "viewFieldIds",
+  "viewFieldGroupIds",
+  "viewFilterIds",
+  "viewGroupIds",
+  "viewFilterGroupIds",
+  "viewSortIds",
+  "viewSortUniversalIdentifiers",
+  "navigationMenuItemIds",
+  "navigationMenuItemUniversalIdentifiers",
+  "viewFieldUniversalIdentifiers",
+  "viewFieldGroupUniversalIdentifiers",
+  "viewFilterUniversalIdentifiers",
+  "viewGroupUniversalIdentifiers",
+  "viewFilterGroupUniversalIdentifiers",
+  "overrides"
+ ]
+}
