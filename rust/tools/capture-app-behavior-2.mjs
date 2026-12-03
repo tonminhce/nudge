@@ -1073,7 +1073,24 @@ async function triggerCommandMenu() {
     tried.push({ mods, n });
     if (n > before) return { ok: true, how: mods === 4 ? 'meta+k' : 'ctrl+k', before, tried };
   }
-  return { ok: false, how: 'no-panel', before, tried, url: await hrefNow() };
+  // The reference styles with hashed emotion classes and its chord listener needs page focus, so
+  // fall back to the semantic trigger the app itself renders and record which one opened the panel.
+  const clicked = await ev(`(() => {
+    const rx = /^(search|command menu|open command menu)/i;
+    const cands = [...document.querySelectorAll('button,a,[role=button],[aria-label]')]
+      .filter((el) => rx.test((el.getAttribute('aria-label') || '') + ' ' + (el.innerText || '').replace(/\\s+/g, ' ').trim()))
+      .filter((el) => el.querySelectorAll('*').length <= 6);
+    const el = cands[0];
+    if (!el) return null;
+    el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect();
+    el.click();
+    return JSON.stringify({ label: ((el.getAttribute('aria-label') || '') + ' ' + (el.innerText || '')).replace(/\\s+/g, ' ').trim().slice(0, 40), x: Math.round(r.x), y: Math.round(r.y) });
+  })()`);
+  await delay(300);
+  const n = await count();
+  if (n > before) return { ok: true, how: 'trigger-click', before, tried, clicked, n };
+  return { ok: false, how: 'no-panel', before, tried, clicked, n, url: await hrefNow() };
 }
 async function triggerAddColumn() {
   const up = await waitForSel(ADD_COLUMN_SEL, 15000);
