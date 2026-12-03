@@ -111,11 +111,11 @@ pub(crate) fn bad_request(message: &str) -> Response {
     nest_exception(StatusCode::BAD_REQUEST, message, "Bad Request")
 }
 
-pub(crate) fn admit(guard: Guard) -> Result<Principal, Response> {
+pub(crate) fn admit(guard: Guard) -> Result<Principal, Box<Response>> {
     match guard {
-        Guard::Anonymous => Err(forbidden_resource()),
-        Guard::PrincipalRefused => Err(principal_refused()),
-        Guard::RequiresApplicationToken => Err(application_token_required()),
+        Guard::Anonymous => Err(Box::new(forbidden_resource())),
+        Guard::PrincipalRefused => Err(Box::new(principal_refused())),
+        Guard::RequiresApplicationToken => Err(Box::new(application_token_required())),
         Guard::Application(principal) => Ok(principal),
     }
 }
@@ -401,15 +401,15 @@ mod tests {
         };
 
         assert_eq!(
-            body_of(admit(Guard::Anonymous).expect_err("anonymous denial")).await,
+            body_of(*admit(Guard::Anonymous).expect_err("anonymous denial")).await,
             body_of(forbidden_resource()).await
         );
         assert_eq!(
-            body_of(admit(Guard::PrincipalRefused).expect_err("principal denial")).await,
+            body_of(*admit(Guard::PrincipalRefused).expect_err("principal denial")).await,
             body_of(principal_refused()).await
         );
         assert_eq!(
-            body_of(admit(Guard::RequiresApplicationToken).expect_err("unbound principal denial"))
+            body_of(*admit(Guard::RequiresApplicationToken).expect_err("unbound principal denial"))
                 .await,
             body_of(application_token_required()).await
         );

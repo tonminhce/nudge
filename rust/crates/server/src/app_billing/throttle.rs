@@ -51,12 +51,12 @@ pub(crate) async fn throttle_or_throw(
     workspace_id: Uuid,
     application_id: Uuid,
     bucket: &str,
-) -> Result<(), Response> {
+) -> Result<(), Box<Response>> {
     let key = throttled_cache_key(&throttle_key(workspace_id, application_id, bucket));
     let configs = bucket_configs_json(&bucket_configs());
     let mut connection = match state.redis.get_multiplexed_async_connection().await {
         Ok(connection) => connection,
-        Err(error) => return Err(script_failure(&error.to_string())),
+        Err(error) => return Err(Box::new(script_failure(&error.to_string()))),
     };
     let outcome = match try_consume_token_buckets(
         &mut connection,
@@ -68,17 +68,17 @@ pub(crate) async fn throttle_or_throw(
     .await
     {
         Ok(outcome) => outcome,
-        Err(error) => return Err(script_failure(&error.to_string())),
+        Err(error) => return Err(Box::new(script_failure(&error.to_string()))),
     };
 
     if outcome.admitted() && outcome.admitted_count == TOKENS_PER_REQUEST {
         return Ok(());
     }
 
-    Err(json_response(
+    Err(Box::new(json_response(
         StatusCode::INTERNAL_SERVER_ERROR,
         &json!(limit_reached_message()),
-    ))
+    )))
 }
 
 #[cfg(test)]
@@ -232,7 +232,7 @@ mod redis_tests {
         let key = throttle_key(workspace_id, application_id, CREDITS_BUCKET);
         seed_bucket(&state, &key, "0").await;
 
-        let denial = throttle_or_throw(&state, workspace_id, application_id, CREDITS_BUCKET)
+        let denial = *throttle_or_throw(&state, workspace_id, application_id, CREDITS_BUCKET)
             .await
             .expect_err("an emptied bucket refuses");
 

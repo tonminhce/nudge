@@ -1,0 +1,12 @@
+HTTP/1.1 403 Forbidden
+content-type: application/json; charset=utf-8
+vary: Origin
+etag: W/"45-MZJWZc+Y+RUbHpnhz2B2Vipii24"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+x-powered-by: Express
+content-length: 69
+date: Thu, 03 Dec 2026 02:35:41 GMT
+
+{"message":"Forbidden resource","error":"Forbidden","statusCode":403}

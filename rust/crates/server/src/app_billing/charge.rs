@@ -101,7 +101,7 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
     )
     .await
     {
-        return denial;
+        return *denial;
     }
 
     let operations = billable_operations(
@@ -112,7 +112,7 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
     .await;
     let operation_type = match resolve_operation(&charge, operations.as_ref()) {
         Ok(operation_type) => operation_type,
-        Err(denial) => return denial,
+        Err(denial) => return *denial,
     };
     let attributed = attributed_user_workspace_id(&state, &principal, &charge).await;
     let spenders = usage_spenders(&principal, attributed);
@@ -293,7 +293,7 @@ fn known_operation(name: &str) -> Option<&'static str> {
 pub(crate) fn resolve_operation(
     charge: &Charge,
     operations: Option<&Value>,
-) -> Result<&'static str, Response> {
+) -> Result<&'static str, Box<Response>> {
     let Some(operation) = charge.operation.as_deref() else {
         return Ok(charge
             .operation_type
@@ -306,21 +306,21 @@ pub(crate) fn resolve_operation(
         .and_then(|operations| operations.get(operation))
         .filter(|entry| !entry.is_null())
     else {
-        return Err(bad_request(&format!(
+        return Err(Box::new(bad_request(&format!(
             "Application declares no billable operation named \"{operation}\"."
-        )));
+        ))));
     };
 
     match entry.get("operationType") {
         None | Some(Value::Null) => Ok(DEFAULT_APP_USAGE_OPERATION_TYPE),
         Some(Value::String(declared)) => known_operation(declared).ok_or_else(|| {
-            bad_request(&format!(
+            Box::new(bad_request(&format!(
                 "Billable operation \"{operation}\" declares an unknown operationType."
-            ))
+            )))
         }),
-        Some(_) => Err(bad_request(&format!(
+        Some(_) => Err(Box::new(bad_request(&format!(
             "Billable operation \"{operation}\" declares an unknown operationType."
-        ))),
+        )))),
     }
 }
 
@@ -346,16 +346,14 @@ pub(crate) async fn billable_operations(
     workspace_id: Uuid,
     application_id: Uuid,
 ) -> Option<Value> {
-    let Some(row) = sqlx::query(
+    let row = sqlx::query(
         "SELECT billing FROM core.application WHERE id = $1 AND \"workspaceId\" = $2 AND \"deletedAt\" IS NULL",
     )
     .bind(application_id)
     .bind(workspace_id)
     .fetch_optional(pool)
     .await
-    .ok()? else {
-        return None;
-    };
+    .ok()??;
 
     row.try_get::<Value, _>("billing")
         .ok()?
@@ -730,13 +728,13 @@ mod tests {
             "WEB_SEARCH"
         );
 
-        for name in ["missing", "absent"] {
+        for name in ["missing", "absent", "__proto__", "constructor"] {
             let undeclared = Charge {
                 operation: Some(name.to_string()),
                 ..charge.clone()
             };
-            let denial = match resolve_operation(&undeclared, Some(&operations)) {
-                Ok(_) => panic!("{name} is not declared"),
+            let denial = *match resolve_operation(&undeclared, Some(&operations)) {
+                Ok(_) => panic!("{name} is not an own key of the manifest"),
                 Err(denial) => denial,
             };
 
@@ -748,7 +746,7 @@ mod tests {
                 operation: Some(name.to_string()),
                 ..charge.clone()
             };
-            let denial = match resolve_operation(&unknown, Some(&operations)) {
+            let denial = *match resolve_operation(&unknown, Some(&operations)) {
                 Ok(_) => panic!("{name} declares a usable operationType"),
                 Err(denial) => denial,
             };
@@ -907,7 +905,7 @@ mod db_tests {
 
         assert_eq!(undeclared.status(), StatusCode::BAD_REQUEST);
         assert_eq!(
-            denial_message(undeclared).await,
+            denial_message(*undeclared).await,
             "Application declares no billable operation named \"untitled\"."
         );
     }

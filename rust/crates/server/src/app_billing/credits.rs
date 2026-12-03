@@ -67,7 +67,7 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
 
     let principal = match admit(guard(&state, &mut parts).await) {
         Ok(principal) => principal,
-        Err(denial) => return denial,
+        Err(denial) => return *denial,
     };
 
     if let Err(denial) = throttle_or_throw(
@@ -78,7 +78,7 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
     )
     .await
     {
-        return denial;
+        return *denial;
     }
 
     let refusal = find_usage_refusal(
@@ -223,7 +223,7 @@ pub fn calendar_day_period(now: DateTime<Utc>) -> (DateTime<Utc>, DateTime<Utc>)
 pub fn calendar_month_period(now: DateTime<Utc>) -> (DateTime<Utc>, DateTime<Utc>) {
     let (year, month) = (now.year(), now.month());
     let first = |year: i32, month: u32| {
-        chrono::NaiveDate::from_ymd_opt(year, month, 1).and_then(|date| utc_midnight(date))
+        chrono::NaiveDate::from_ymd_opt(year, month, 1).and_then(utc_midnight)
     };
     let start = first(year, month).unwrap_or(now);
     let end = if month == 12 {
