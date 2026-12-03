@@ -3698,3 +3698,30 @@ Artifact set: `rust/parity/backend/api-surface-diff-2026-12-03-envelope-tip.{jso
   `4888` (fall-through `_ => scalar_type(graphql_scalar_name(...))`) and `5073`/`4099` on `bfb4a5e2`;
   the described cause still holds.
 
+
+### Popover anchor settle fix merged, and the Filter CTA architecture divergence it exposed (2026-12-03)
+
+`feature/popover-anchor` (tip `1f4b99eb`, branched from `ba78dde8`) merged on `main` as `3f2c7e53`.
+The lane ran a full canonical gate on its own base: `cargo fmt --all --check` rc 0, workspace clippy
+rc 0, `cargo clippy -j 2 -p nudge-front-ui --target wasm32-unknown-unknown --all-targets` clean for
+`popover.rs` (its 3 errors are pre-existing `toast.rs`/`overlay_support.rs` on main), and
+`bash rust/tools/test-workspace.sh` at **2674 passed / 0 failed / 1 ignored**. fmt on the merged tree
+re-measured here at rc 0; the harness leg rides the batch K gate.
+
+Root cause it fixed: `position_popup` measured the content box on the same frame it mounted, before
+the width constraint applied, so a transient 335px box got baked into an `align=end` placement and
+anchored 15.14px left of the reference. The fix is in the shared trio, not Sort-specific:
+`front-ui/src/components/popover.rs:240` `position_popup_once`, `:273` `POPUP_SETTLE_FRAMES = 8`,
+`:276` `settle_popup` (re-positions only while the measured content rect still moves), `:298`
+`position_popup` = once + settle (so menu/select/tooltip all get it), `:454-475` the `Popover`
+ResizeObserver wired at `:515` and disconnected at `:554`/`:576`. Evidence:
+`rust/parity/popover/popover-anchor-{port-before,port-after,port-after-forced-race,reference}.json`;
+the forced-race pair (inject `width:335px !important`, then remove) is the deterministic proof because
+the normal path sometimes wins the race.
+
+**OPEN divergence, measured while it worked:** the reference's toolbar **Filter** opens a *floating*
+popup - `rust/parity/popover/popover-anchor-filter-reference.json` records a node at `x: 997`,
+`y: 87.5`, `w: 322`, `h: 674.28` - while the port renders an inline filter bar
+(`front-app/src/record_index.rs:4087`) and the same step on the port yields `"popups": []`
+(`rust/parity/popover/popover-anchor-filters-port-after.json:11`). That is a component-architecture
+difference, not a positioning race, and it is tracked as task #202.
