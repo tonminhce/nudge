@@ -5534,3 +5534,67 @@ without it. The gate script now builds the same isolation the canonical harness 
 against `postgres://postgres:postgres@127.0.0.1:5444/postgres`, a `redis-server` on a free port from
 6385 up, metadata redis on `:6380/15`, plus `NUDGE_REQUIRE_REDIS_TESTS=1` and `--test-threads=1` - and
 still never binds port 3040 or runs `rust/tools/test-workspace.sh` (`/tmp/rd/gate-db.sh`).
+
+## #287: a dispatch answer only clears when it matches the reference (54bd584d)
+
+The defect was measured on the published seeded artifact this branch now carries
+(`rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json`): `rest.dispatchCoveredMissing`
+held 32 paths, 30 of them `staticDispatcher` entries from the `/rest/metadata` entity list and 2 answered
+by a live handler - `/rest/ai/generate-text` at `400 {"statusCode":400,"error":"BadRequestException",
+"messages":["'generate-text' is not a valid UUID"]}` and `/rest/dashboards/{}/duplicate` at `400` with a
+`Query path '/rest/dashboards/…'` refusal - while the whole artifact carried exactly one `route-missing`
+row. The bucket asked the port alone whether something answered, so a path the record dispatcher
+swallowed was indistinguishable from a path the port implements. The artifact also stored no reference
+half for those paths, which is why the false clear could not be seen after the fact.
+
+The rule now lives in four pieces. `envelope_shape` (`api-surface-diff.py:4665`) walks a body head with a
+container stack so it reports the top-level keys only - a brace inside a string value moves nothing, and
+an unterminated root is reported as partial rather than guessed. `dispatch_clear_verdict` (`:4712`)
+requires the same status class, an identical code for an error pair, and equal visible top-level key sets;
+it returns `(clears, axis, detail)` with `refShape`/`portShape`/`refHttp`/`portHttp`/`refPartial`/
+`portPartial` so the artifact carries both halves of the comparison, not just the port's.
+`dispatch_clear_control` (`:4754`) probes the untouched sibling `/rest/companies` the same way, and
+`dispatch_clear_outcome` (`:4766`) is the two-input truth table the loop applies at `:4869`: a path
+reaches `dispatchCoveredMissing` (`:4910`) only when its own answer matched and the control matched,
+otherwise it falls through to the existing `route-missing` row with the axis quoted in the port-side
+text, and the same record lands in the new `dispatchGapMissing` bucket (`:4911`). The ledger reads all
+three back (`:1659-1660`, `dispatchControl`) and the old "they are counted here instead of being reported
+as gaps" sentence is gone: the clearing rule and the control's state are now stated in the markdown, plus
+a bullet naming the re-opened paths.
+
+Truncation decided the shape of that rule and it was found from the artifact, not assumed. The probes
+read 200 and 240 bytes (`get` at `:114`, `http_probe` at `:128`) while that same run recorded the
+`/rest/companies` control at 1,917 bytes on the reference and 1,864 on the port - both sides truncate,
+and both still open with `{"data":{"companies":[`. An earlier cut of the rule vetoed any partial head,
+which would have voided the control and turned all 32 cleared paths into rows on a fixture artefact. So a
+2xx pair may clear on its visible keys with `refPartial`/`portPartial` recorded, and an error pair may not:
+error bodies are small enough that a refusal truncated before its root closes is not evidence of the same
+refusal (`:4744-4747`).
+
+`python3 rust/tools/api-surface-diff.py --dispatch-clear-selftest` is server-free and green
+(`DISPATCH_CLEAR_SELFTEST_RC=0`, `PYCOMPILE_RC=0`, `/tmp/rd/dispatch-clear-selftest.log`): 7 unmatched
+pairs must stay rows - the measured `/rest/ai/generate-text` pair, a same-400 `message`-vs-`messages`
+envelope delta, a 404-vs-400 pair, an html-vs-json pair, a 200 pair whose closed side carries a key the
+other head never reaches, and a truncated error head - and 5 pairs must clear, including the verbatim
+control heads from the published artifact and a 201-vs-200 success pair. `--route-selftest`,
+`--batch-route-selftest` and `--differ-fidelity-selftest` stay `RC=0` on the same file. Non-vacuity is
+eight mutants, each restored before the next (`/tmp/rd/mut-287.sh`,
+`/tmp/rd/dispatch-clear-mutants.log`, `RESTORED_IDENTICAL=True`, all four selftests back to 0): removing
+every guard (the pre-#287 behaviour) gives `M1_rc=1` with 15 failures; ignoring the key-set comparison
+gives `M2_rc=1`; replacing the truth table's conjunction with `True` gives `M3_rc=1` on all three
+non-`(True, True)` rows; demanding an exact status even for successes gives `M4_rc=1` including "a success
+pair one step apart in code failed to clear"; deleting the gap bullet gives `M5_rc=1`; dropping
+`dispatch_control_note` from the ledger text gives `M5b_rc=1`; counting nested keys as top-level gives
+`M6_rc=1`; allowing a truncated error head to clear gives `M7_rc=1`; and letting 404 and 400 agree gives
+`M8_rc=1`. The boundary that remains: `dispatch_clear_control` performs live GETs, so the selftest pins
+the control *pair* as a fixture and the truth table, not the probe itself - the wiring is evidenced at
+`:4805` and in the artifact key.
+
+The live consequence is not measured yet. The reference is not running (`/usr/sbin/lsof -nP -iTCP:3001
+-sTCP:LISTEN` returned nothing at 2026-12-03T13:52:06Z), and the seeded runner's ports belong to the
+integrator, so the expectation is recorded instead: on the next re-measure `dispatchCoveredMissing`
+should drop by at least the two handler-answered paths if their reference answers differ, and
+`/rest/ai/generate-text` should reappear as a `route-missing` row whose port text names the #251
+last-segment cause. The `/rest/ai/*` family still rides #215. No Rust file changed in `54bd584d`, so the
+gate stamped above (`FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC=0`, "test result: ok. 215 passed; 0 failed; 0
+ignored; 0 measured; 2341 filtered out") still describes this tree; the next Rust change re-runs it.
