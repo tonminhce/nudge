@@ -2971,4 +2971,157 @@ mod tests {
             blocks[0]
         );
     }
+
+    fn custom_target_morph_fixture_schema() -> WorkspaceSchema {
+        let workspace_id = uuid::Uuid::new_v4();
+        let note_target_id = uuid::Uuid::new_v4();
+        let probe_id = uuid::Uuid::new_v4();
+        let morph_id = uuid::Uuid::new_v4();
+        let many_to_one = || json!({"relationType": "MANY_TO_ONE"});
+        let mut fields = Vec::new();
+
+        for (name, field_type, target) in [
+            ("target", FieldMetadataType::MorphRelation, None),
+            (
+                "targetProbe",
+                FieldMetadataType::MorphRelation,
+                Some(probe_id),
+            ),
+            ("probePlain", FieldMetadataType::Relation, Some(probe_id)),
+        ] {
+            let mut field = field_named(name, field_type, false);
+            field.id = uuid::Uuid::new_v4();
+            field.object_metadata_id = note_target_id;
+            field.workspace_id = workspace_id;
+            field.settings = Some(many_to_one());
+            field.relation_target_object_metadata_id = target;
+            if name == "target" {
+                field.universal_identifier = morph_id.to_string();
+                field.morph_id = Some(morph_id);
+            } else if name == "targetProbe" {
+                field.morph_id = Some(morph_id);
+            }
+            fields.push(field);
+        }
+
+        let mut probe_name = field_named("name", FieldMetadataType::Text, false);
+        probe_name.id = uuid::Uuid::new_v4();
+        probe_name.object_metadata_id = probe_id;
+        probe_name.workspace_id = workspace_id;
+        let probe_fields = [probe_name];
+
+        let objects = [
+            (
+                note_target_id,
+                "noteTarget",
+                "noteTargets",
+                fields
+                    .iter()
+                    .map(|field| field.id.to_string())
+                    .collect::<Vec<_>>(),
+            ),
+            (
+                probe_id,
+                "probe",
+                "probes",
+                probe_fields
+                    .iter()
+                    .map(|field| field.id.to_string())
+                    .collect::<Vec<_>>(),
+            ),
+        ];
+
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in fields.iter().chain(probe_fields.iter()) {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        for (object_id, name_singular, name_plural, field_ids) in objects {
+            let object = FlatObjectMetadata {
+                id: object_id,
+                workspace_id,
+                universal_identifier: format!("acs-{name_singular}"),
+                name_singular: String::from(name_singular),
+                name_plural: String::from(name_plural),
+                field_ids,
+                ..FlatObjectMetadata::default()
+            };
+            maps.object_metadata_maps.add(
+                object.id.to_string(),
+                object.clone(),
+                object.universal_identifier.clone(),
+                workspace_id.to_string(),
+            );
+        }
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn a_morph_child_over_a_custom_object_carries_the_target_probe_aggregate_family() {
+        let schema = custom_target_morph_fixture_schema();
+        let fields = schema.fields("noteTarget");
+        let field = |name: &str| {
+            fields
+                .iter()
+                .find(|candidate| candidate.name == name)
+                .unwrap_or_else(|| panic!("{name} is missing from the fixture"))
+        };
+
+        assert_eq!(
+            core_relation_field_kind(field("targetProbe")),
+            CoreRelationFieldKind::MorphChild,
+            "a relation to a custom object sharing the target head is a morph child"
+        );
+        assert_eq!(
+            core_relation_field_kind(field("probePlain")),
+            CoreRelationFieldKind::RelationColumn,
+            "a plain relation to the custom object stays a column"
+        );
+
+        let names = group_by_aggregate_output_fields(fields)
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect::<Vec<_>>();
+        for operation in [
+            "countUniqueValues",
+            "countEmpty",
+            "countNotEmpty",
+            "percentageEmpty",
+            "percentageNotEmpty",
+        ] {
+            assert!(
+                names.contains(&format!("{operation}TargetProbe")),
+                "the inverse morph child over the custom object keeps {operation}: {names:?}"
+            );
+            assert!(
+                !names.contains(&format!("{operation}ProbePlain")),
+                "a plain relation to the custom object keeps no {operation}: {names:?}"
+            );
+        }
+
+        let sdl = schema.sdl();
+        for header in [
+            "type NoteTargetConnection {\n",
+            "type NoteTargetGroupByConnection {\n",
+        ] {
+            let block = object_sdl_block(&sdl, header);
+            assert!(
+                block.contains("  countEmptyTargetProbe: Int\n"),
+                "{header} lost countEmptyTargetProbe: {block}"
+            );
+            assert!(
+                block.contains("  percentageNotEmptyTargetProbe: Float\n"),
+                "{header} lost percentageNotEmptyTargetProbe: {block}"
+            );
+            assert!(
+                !block.contains("countEmptyProbePlain"),
+                "{header} gained aggregates for a plain relation: {block}"
+            );
+        }
+    }
 }
