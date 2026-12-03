@@ -16186,11 +16186,18 @@ mod tests {
                 .collect::<Vec<&str>>();
             let squashed_source = squashed(&source);
             let mut cursor = 0usize;
-            for piece in pieces.iter() {
+            for (index, piece) in pieces.iter().enumerate() {
                 let text = squashed(piece);
                 let offset = squashed_source[cursor..].find(&text).unwrap_or_else(|| {
                     panic!("{file}::{name} no longer sends the inventoried piece: {piece}")
                 });
+                if index > 0 {
+                    let gap = &squashed_source[cursor..cursor + offset];
+                    assert!(
+                        gap.chars().all(|c| matches!(c, '"' | ',' | '(')),
+                        "{file}::{name} pieces are not adjacent source literals: {gap:?}"
+                    );
+                }
                 cursor += offset + text.len();
             }
             assert_eq!(
@@ -16213,12 +16220,7 @@ mod tests {
                 })
                 .collect::<Vec<String>>();
             let key = format!("{file}::{name}");
-            let expected: &[&str] =
-                if key == "crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY" {
-                    &["Cannot query field \"edges\" on type \"CommandMenuItem\"."]
-                } else {
-                    &[]
-                };
+            let expected: &[&str] = &[];
 
             assert_eq!(selection_errors(query), expected, "{key} selection layer");
             assert!(

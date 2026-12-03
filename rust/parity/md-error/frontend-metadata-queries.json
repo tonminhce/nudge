@@ -369,19 +369,6 @@
    "rule": "function-body"
   },
   {
-   "const": "COMMAND_MENU_ITEMS_QUERY",
-   "distance": 58,
-   "endpoint": "Metadata",
-   "file": "crates/front-app/src/records.rs",
-   "kind": "query",
-   "pieces": [
-    "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
-   ],
-   "query": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }",
-   "root": "commandMenuItems",
-   "rule": "function-body"
-  },
-  {
    "const": "UPDATE_VIEW_MUTATION",
    "distance": 42,
    "endpoint": "Metadata",
@@ -522,6 +509,26 @@
    ],
    "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
    "root": "destroyView",
+   "rule": "helper-call"
+  },
+  {
+   "const": "COMMAND_MENU_ITEMS_QUERY",
+   "distance": 38,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } ",
+    "fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId ",
+    "coreWorkflowVersionId workflowVersionId frontComponentId ",
+    "frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel ",
+    "position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } ",
+    "hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType ",
+    "availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId ",
+    "pageLayoutId isActive __typename }"
+   ],
+   "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
+   "root": "commandMenuItems",
    "rule": "helper-call"
   },
   {
@@ -1129,19 +1136,6 @@
    "rule": "function-body"
   },
   {
-   "const": "COMMAND_MENU_ITEMS_QUERY",
-   "distance": 58,
-   "endpoint": "Metadata",
-   "file": "crates/front-app/src/records.rs",
-   "kind": "query",
-   "pieces": [
-    "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"
-   ],
-   "query": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }",
-   "root": "commandMenuItems",
-   "rule": "function-body"
-  },
-  {
    "const": "UPDATE_VIEW_MUTATION",
    "distance": 42,
    "endpoint": "Metadata",
@@ -1282,6 +1276,26 @@
    ],
    "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
    "root": "destroyView",
+   "rule": "helper-call"
+  },
+  {
+   "const": "COMMAND_MENU_ITEMS_QUERY",
+   "distance": 38,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } ",
+    "fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId ",
+    "coreWorkflowVersionId workflowVersionId frontComponentId ",
+    "frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel ",
+    "position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } ",
+    "hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType ",
+    "availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId ",
+    "pageLayoutId isActive __typename }"
+   ],
+   "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
+   "root": "commandMenuItems",
    "rule": "helper-call"
   },
   {

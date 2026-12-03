@@ -173,31 +173,43 @@ branch has since moved to `ece97c7b`/`d016f094`, and `git diff --stat 47d5a228 d
 two commits against `rust/parity/cmd-menu/LEDGER-ROWS.md`, `REPORT-2026-12-03.md` and `flip-233.sh` only
 — no source line, so the document pinned here is still the one that lane sends. It
 is pinned in this lane by `the_command_menu_read_the_cmd_menu_lane_sends_validates`
-(`metadata/api/selection.rs:16246`), and every other metadata-plane document the frontend emits is
+(`metadata/api/selection.rs:16248`), and every other metadata-plane document the frontend emits is
 pinned by `every_metadata_query_the_frontend_emits_meets_the_selection_validator`
 (`metadata/api/selection.rs:16105`), which reads
 `rust/parity/md-error/frontend-metadata-queries.json` (50 rows, 42 roots on the merged tree, up from
 40/33 because main's auth-pages documents are `concat!`-built and the inventory tool now reads those) and calls
 `selection::validate` directly rather than through `test_support::run` (`metadata/api/test_support.rs:160`).
-So #233 owns no part of the merge condition any more; it only has to land its own branch for the
-frontend to stop sending the rejected shape.
+Batch P then merged that lane: `47d5a228` is an ancestor of main `89fd74fe`, the inventory row for
+`records.rs::COMMAND_MENU_ITEMS_QUERY` went from 1 literal piece to 8 (`git diff` on the regenerated JSON
+shows it as the only changed row out of 62), and the per-row expectation in the test collapsed to an empty
+message vector for every row — the frontend now emits only documents this validator accepts. So #233 owns
+no part of this branch's merge condition, and its caller half is landed. That same merge is why the guard grew
+an adjacency rule: once `records.rs::COMMAND_MENU_ITEMS_QUERY` became an 8-piece `concat!`, deleting a token
+from the tail of one piece left that piece a valid prefix of the source literal, so the ordered cursor scan
+alone could no longer see the tamper. The pieces must now be separated by `"`, `,` and `(` only
+(`metadata/api/selection.rs:16196`), which is what the `TAMPER_PIECE` red run measures.
 
-Two rows this lane measured and did not take:
+Three rows this lane measured and did not take:
 
 1. **argument arity on `commandMenuItems`.** The port accepts `paging`/`filter` where the reference
    emits `Unknown argument "paging" on field "Query.commandMenuItems".` and the same for `filter`
    (`validate_arguments` returns early for a root with no `ARG_SPECS` entry, `selection.rs:12245-12251`;
    wording built at `:12257-12260`). One line closes it — `("commandMenuItems", &[]),` beside the other zero-arg
    metadata roots (`selection.rs:5223-5230`). It was left off because it changes a contract a live
-   caller uses: the service-layer command-menu tests drive the root through `run_query`
+   caller uses — and that reason is now half gone: after batch P no shipped frontend caller sends the
+   arguments, so what stands between this row and the one-line fix is the service-layer sweep only. The
+   lane did not take it because the caller landed while the batch P gate was already running
+   (`/tmp/rest-routes-gate.sh`), so no leg could be measured for it in this turn. The remaining hazards are
+   the service-layer command-menu tests, which drive the root through `run_query`
    (`metadata/api/service.rs:5560`, `:5651`, `:5696`, `:5789`, `:5843`, `:5916`, `:5936`), which never
-   reaches `selection::validate`, so a red gate would not catch a caller that still sends the
-   arguments, and the differ battery gains three messages for the root. Whoever takes it should sweep
+   reaches `selection::validate`, so those tests keep passing whichever way the table goes and the gate
+   cannot show whether another caller still sends the arguments; the differ battery gains three messages
+   for the root. Whoever takes it should sweep
    `Endpoint::Metadata` senders first (`python3 rust/parity/md-error/frontend-metadata-queries.py`).
 2. **`getRoles` bypasses the validator.** It is the only metadata root the frontend reads that is in
    neither `ROOT_FIELDS` nor `ARG_SPECS`, so the router skips `selection::validate` for
    `rust/crates/front-app/src/settings.rs` `ROLES_QUERY` entirely; the test pins that exception set at
-   `metadata/api/selection.rs:16234-16242` so adding or dropping a root from the tables shows up as a red
+   `metadata/api/selection.rs:16236-16244` so adding or dropping a root from the tables shows up as a red
    run. Registering the root is meta-converge's (#168 owns the `/metadata` view/role read paths).
 3. **selection errors carry no `locations`.** For the same rejected document the reference emits
    `locations: [{line: 1, column: 26}]` (and `:50`, `:64`) on each `GRAPHQL_VALIDATION_FAILED` error
@@ -240,14 +252,14 @@ reaches `mod db_tests`. That is the same class as `metadata/api/test_support.rs:
 that never compiled the code path the app uses.
 
 
-## H8 — two batch O ledger sentences this lane now has evidence against (apply at merge)
+## H8 — the `rust/UI_PARITY.md` rows batch P's merges made stale (apply at merge)
 
 The lane edits no line of `rust/UI_PARITY.md`, so these are recorded as ledger rows for the batch owner.
-Both quotes are verbatim from `git show main:rust/UI_PARITY.md` and carry the same line numbers on main
-`4996db01` and on the current main `f20855b1` (whose only delta over `4996db01` is the 29-line
-`## Batch O gate verdict (2026-12-03, tip 4996db01)` stamp at `rust/UI_PARITY.md:9830`, one file, no Rust).
+All quotes are verbatim from `git show main:rust/UI_PARITY.md` on the batch P main `89fd74fe`; the two
+`#227`/`#233` sentences sat at `:9576-9578`/`:9579-9582` on main `4996db01` and moved to `:9706-9708` /
+`:9709-9712` when batch P appended its own blocks (the batch O verdict stamp is at `:9960`).
 
-### H8.1 — main:9576-9578, "#227 … has never been compiled"
+### H8.1 — main:9706-9708, "#227 … has never been compiled"
 
 > `metadata/api/**` belongs to the meta-converge lane, which also carries the salvaged `#227` public-auth
 > slice as `8618cab7` (from `feature/md-error-envelope@17c93cc7`). That slice has never been compiled:
@@ -255,9 +267,9 @@ Both quotes are verbatim from `git show main:rust/UI_PARITY.md` and carry the sa
 
 The visibility question has a file:line answer on this tree: `pub const STUB_ROOTS` is declared at
 `rust/crates/server/src/metadata/api/service.rs:11828`, `pub fn stub_root` at `:13576` and `pub fn
-stub_root_value` at `:13580`, and the slice is built by two legs whose markers live in
-`/tmp/mderr-m6-legs.log` — `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` (compiles the
-test target, so it reaches the `mod tests` that consume the helpers) and
+stub_root_value` at `:13580`, and the slice is built by the two legs recorded in the commands table of
+`rust/parity/md-error/FRONT-QUERY-ACCEPTANCE.md` — `cargo clippy -j 2 -p nudge-server --all-targets --
+-D warnings` (compiles the test target, so it reaches the `mod tests` that consume the helpers) and
 `cargo test -j 2 -p nudge-server --lib -- metadata::api`. The consumers are
 `metadata/api/handlers.rs:5181` `the_anonymous_metadata_roots_are_the_upstream_public_endpoint_guard_set`,
 which asserts `PUBLIC_AUTH_ROOT_FIELDS` (declared `handlers.rs:1381`) equals the upstream
@@ -277,7 +289,7 @@ parity once `#154`/`#196` land. Suggested replacement:
 > implementation, so they have no two-sided behaviour capture until `#154`/`#196` land. No parity is
 > claimed for them.
 
-### H8.2 — main:9579-9582, the `#233` blocker framing
+### H8.2 — main:9709-9712, the `#233` blocker framing
 
 > `#233` (front-app command-menu read → `Application.commandMenuItems`, `records.rs:62` + `:251-256`) is a
 > merge BLOCKER for `feature/md-error-envelope`, not a follow-up: the port's current request shape is
@@ -293,25 +305,46 @@ The premise is wrong as written and the harness blindness is now covered — bot
   Upstream declares `@Query(() => [CommandMenuItemDTO])` with no GraphQL args
   (`command-menu-item.resolver.ts:142-149`), and the captured reference payload is a list, not a
   connection (`rust/parity/ui/reference-command-menu-items.json`, `payload-type` → shape `list`).
-- The caller moved: `feature/cmd-menu-callers` `47d5a228` rewrites `rust/crates/front-app/src/records.rs:63-71`
-  as the argless list root plus a named `CommandMenuItemFields` fragment, and that document is accepted by
-  both sides (`python3 rust/parity/md-error/probe-cmd-menu-read.py 3112 feature/cmd-menu-callers`, output
-  quoted in FRONT-QUERY-ACCEPTANCE.md; `/tmp/mderr-cmdmenu-m6.txt`).
+- The caller moved and has since **landed**: `47d5a228` is an ancestor of the batch P main `89fd74fe`, where
+  `rust/crates/front-app/src/records.rs:63-71` holds the argless list root plus a named
+  `CommandMenuItemFields` fragment, issued through `RequestOptions::new(Endpoint::Metadata)` at `:259` with
+  the document at `:270`. That document is accepted by both sides
+  (`python3 rust/parity/md-error/probe-cmd-menu-read.py 3112`, output quoted in FRONT-QUERY-ACCEPTANCE.md).
 - The `metadata/api/test_support.rs:160` blind spot is closed by a test that calls `selection::validate` through
   `graphql::parse_request` + `select_operation` instead:
   `metadata/api/selection.rs:16105` `every_metadata_query_the_frontend_emits_meets_the_selection_validator`
   over `rust/parity/md-error/frontend-metadata-queries.json` (50 metadata rows, 42 roots), pinned
-  non-vacuously by the two red runs recorded in FRONT-QUERY-ACCEPTANCE.md.
+  non-vacuously by the three red runs recorded in FRONT-QUERY-ACCEPTANCE.md.
 
-`#233` therefore still has to land its own branch for the shipped frontend to stop sending the rejected
-shape, but it owns no part of the merge condition. Suggested replacement:
+So the blocker framing is retired twice over: the shape it warned about is no longer shipped, and the gap
+that hid it is now a test. What genuinely remains open for `#233` is the root's own contract, not the
+caller — the port still accepts `paging`/`filter` where the reference emits `Unknown argument …` (H6 row 1),
+and main's ledger records the list-vs-connection disagreement at its `:5426-5428` and `:5507-5512`.
+Suggested replacement:
 
-> `#233` (front-app command-menu read → root-level argless `commandMenuItems` list, not
-> `Application.commandMenuItems`; `command-menu-item.resolver.ts:142-149`) remains an open task: main still
-> ships the rejected connection-shaped document at `rust/crates/front-app/src/records.rs:62`, so the live
-> server would refuse it. It is no longer a merge BLOCKER for `feature/md-error-envelope`: the branch's
-> `metadata/api/selection.rs:16105` test reads every metadata-plane document the frontend emits and drives
-> it through `selection::validate` directly, which is the gap `metadata/api/test_support.rs:160` left.
-> `feature/cmd-menu-callers` `47d5a228` supplies the accepted shape and is pinned by
-> `metadata/api/selection.rs:16246`.
+> `#233` is no longer a merge BLOCKER for `feature/md-error-envelope` and its caller work has landed: main
+> `89fd74fe` carries `47d5a228`, so `rust/crates/front-app/src/records.rs:63-71` sends the reference's
+> argless `commandMenuItems` list document over `Endpoint::Metadata` (`:259`, `:270`), not
+> `Application.commandMenuItems` (`command-menu-item.resolver.ts:142-149`). The `metadata/api/test_support.rs:160`
+> blind spot that made the collision invisible is closed by `metadata/api/selection.rs:16105`, which drives
+> every metadata-plane document the frontend emits through `selection::validate` directly. `#233` stays OPEN
+> as a contract row for the root itself: the port accepts `paging`/`filter` the reference does not declare,
+> and its list and connection roots still disagree on the field set.
+
+### H8.3 — four `records.rs:62` citations that point at a document main no longer ships
+
+`git show main:rust/UI_PARITY.md` still describes the rejected connection-shaped query at
+`crates/front-app/src/records.rs:62` in four places: `:2841-2844` (`commandMenuItems(paging:filter:)` args
+`(records.rs:62)`), `:3952-3953` ("otherwise the app's own query (`front-app/src/records.rs:62`, sent to
+`Endpoint::Metadata` at `:251-258`) starts failing validation on `edges`"), `:5426-5428` ("the port's
+client query (`crates/front-app/src/records.rs:62`) uses `paging`/`filter`/`edges` … rejected by the
+reference on two counts") and `:5509` ("the port's client query (`records.rs:62`) and its metadata root
+disagree in three places"). On the batch P tree, `records.rs:62` is
+`const COMMAND_MENU_ITEMS_OPERATION: &str = "FindManyCommandMenuItems";`, the document is the `concat!` at
+`:63-71`, and the request is built at `:259`/`:270`; the caller's own client-side pins sit at `:1709-1769`.
+Only the divergence claims that are about the **root** survive the move — the `paging`/`filter` arity hole
+and the list-vs-connection field-set gap — so these four rows need re-pointing from "the app's query is
+rejected" to "the root accepts arguments the reference does not declare". The lane measured the surviving
+half live: `probe-cmd-menu-read.py` shows the shipped document passing validation on both engines while a
+single invented field is rejected identically.
 

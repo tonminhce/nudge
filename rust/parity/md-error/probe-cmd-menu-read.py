@@ -3,10 +3,10 @@
 usage: python3 rust/parity/md-error/probe-cmd-menu-read.py [port] [branch]
 
 Reads the `COMMAND_MENU_ITEMS_QUERY` literal out of `rust/crates/front-app/src/records.rs` **as that
-branch holds it** (default `feature/cmd-menu-callers`, the #233 lane), not from the working tree, because
-this lane may not edit `front-app`. The document is the argless `commandMenuItems` list root plus a named
-`CommandMenuItemFields` fragment; the second request inserts one invented field. Both are posted to the
-lane server on `port` (default 3112) and to the read-only reference on `:3001`.
+branch holds it** (default `main`, which carries the #233 lane's `47d5a228`), not from the working tree,
+because this lane may not edit `front-app`. The document is the argless `commandMenuItems` list root plus
+a named `CommandMenuItemFields` fragment; the second request inserts one invented field. Both are posted to
+the lane server on `port` (default 3112) and to the read-only reference on `:3001`.
 
 Requests are anonymous: both engines run validation before the credential guard, so a document that passes
 the selection layer stops at the guard and no resolver can write to the reference. The pair is two-sided
@@ -65,7 +65,7 @@ def post(url, host, query):
 
 def main():
     port = sys.argv[1] if len(sys.argv) > 1 else "3112"
-    branch = sys.argv[2] if len(sys.argv) > 2 else "feature/cmd-menu-callers"
+    branch = sys.argv[2] if len(sys.argv) > 2 else "main"
     doc = document(branch)
     if BOGUS_ANCHOR not in doc:
         raise SystemExit(f"{BOGUS_ANCHOR!r} is not in the {branch} field list, update the bogus insert")
