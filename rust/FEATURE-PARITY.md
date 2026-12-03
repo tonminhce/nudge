@@ -5645,3 +5645,27 @@ entry, the SDL line and the two pins here; (3) repoint the three `RequestOptions
 the upload flow in a browser plus `build-frontend.sh` and a wasm-clippy leg, since step 3 is
 `cfg(target_arch = "wasm32")` code the host lint cannot see. Steps 2 and 3 are this lane's and the
 frontend's; step 1 is not, so #289 stays open pending the metadata handlers rather than being half-landed.
+
+## Flip legs re-run on the folded tree (measured 2026-12-03, lane `feature/core-introspection`, tree `bd826627`)
+
+The lane merged `origin/main` at `bd826627`, so the tree now carries batch W's `cd88fb8b` **and**
+`8cfadf7a`; `git diff 4a80b5ad bd826627 -- '*.rs'` is empty, the merge moved only
+`rust/tools/gate-batch.sh`. Re-run over `/tmp/ci2823-bd.sh` with the merged tree clean at start
+(`CLEAN_START_RC=0`) and a freshly created harness DB (`DB_READY=0`): `FMT_RC=0`,
+`GREEN_282_UNIT_RC=0`, `GREEN_282_LIVE_RC=0`, `GREEN_283_RC=0` (1 passed, 0.75s), `GREEN_DIR_RC=0`
+(2 passed), then each flip — `NEUTERED_282` gives `RED_282_UNIT_RC=101` and `RED_282_LIVE_RC=101`
+(0 passed / 1 failed each, the live half naming `the live people(first) envelope diverged:
+{"data":{"people":{"edges":[]}}}`), `EMPTIED_DIRECTIVES` gives `RED_DIR_RC=101` (1 passed / 1 failed),
+the corrected three-push deletion `DELETED_RELATION_PUSHES lines=5345..5356` gives `RED_283_RC=101`
+(0 passed / 1 failed), and the source came back byte-identical each time (`RESTORE_282_RC=0`,
+`RESTORE_DIR_RC=0`, `SRC_RESTORED_RC=0`). Crate legs: `MODULE_RC=0` (138 passed / 0 failed / 11.44s)
+and `CLIPPY_RC=0`.
+
+**One attempt was discarded as an environment event, and it is worth recording why.** The first pass of
+the same script reported `GREEN_282_LIVE_RC=101` and `MODULE_RC=101` with 122 passed / 16 failed in
+0.07s. There was no guard failure in it: `/tmp/ci288-w.sh` ends with
+`dropdb … nudge_ci288_test`, and this script reused that database name without creating it, so every
+DB-backed leg died in `runner/test_support.rs:95` on
+`database "nudge_ci288_test" does not exist`. A green marker missing and a red marker appearing from a
+dropped fixture look identical to real verdicts in the log tail — the fix was the `DB_READY` stamp above,
+not a change to any assertion.
