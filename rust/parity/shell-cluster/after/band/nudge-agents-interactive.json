@@ -1,0 +1,298 @@
+[
+ {
+  "tag": "a",
+  "text": "Nudge",
+  "href": "/objects/people",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "Search⌘ K",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Notifications",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Toggle theme",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Sign out probe",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "MMy Workspace",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 9.5,
+   "width": 149.3,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 162,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Collapse sidebar",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 188,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Home",
+  "aria": "Home",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 53.5,
+   "width": 68.7,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Settings",
+  "aria": "Settings",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 78.7,
+   "y": 53.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Edit navigation",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 186,
+   "y": 98,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Companies",
+  "href": "/objects/companies",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 126,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Dashboards",
+  "href": "/objects/dashboards",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 156,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Notes",
+  "href": "/objects/notes",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 186,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Opportunities",
+  "href": "/objects/opportunities",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 216,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "People",
+  "href": "/objects/people",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 246,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Tasks",
+  "href": "/objects/tasks",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 276,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Create",
+  "aria": "Create Agent",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1286.6,
+   "y": 11.5,
+   "width": 77.4,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Filter",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1372,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Command Menu",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1404,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Add an Agent",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 770.8,
+   "y": 554.5,
+   "width": 120.4,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "",
+  "aria": "Home",
+  "href": "/getting-started",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ }
+]

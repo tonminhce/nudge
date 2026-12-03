@@ -13,6 +13,7 @@ mod queue;
 mod rest_metadata;
 mod routes;
 mod secure_http;
+pub mod skill;
 mod standard_application;
 mod standard_objects;
 mod state;
