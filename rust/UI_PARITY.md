@@ -9826,3 +9826,32 @@ Evidence blocks invalidated in this batch and therefore still OPEN: the app-auth
 (22 of 24 pairs compare different pages and the computed-style leg is empty) and the app-behavior
 set (0 of 6 behaviors have a two-sided pair; the port fixture has no record row and no landed URL is
 captured). The app-behavior artifacts merged in this batch are pilot captures, not parity evidence.
+
+## Batch O gate verdict (2026-12-03, tip 4996db01)
+
+Four lanes merged into main off batch N `450375f3`, each merged at the tip measured when the
+merge ran (not the tip planned):
+
+- `73f7be06` feature/billing-divergences `2e4a1cec` — `app_billing/{charge,credits,mod,test_support}.rs`
+- `f6b70383` feature/meta-converge-2 `2b0d5f47` — `metadata/api/{handlers,page_layout_position,selection,service,views}.rs`
+- `a4857555` feature/deprecation-leg `d0b0cacc` — differ/tools + parity docs, no Rust
+- `758ed690` feature/app-behavior-captures `3fc620f7` — captures + parity docs, no Rust
+
+Gate legs on this tree: `FMT_RC=0` and `CLIPPY_RC=0` measured by /tmp/batchO5.log, `HARNESS_RC=0`
+with passed=3191 failed=0 measured by /tmp/batchO6.log. Batch N's own harness leg was green separately
+(passed=3174 failed=0 on tree `7c03b237`).
+
+Two fixes were needed after the merges, both on main, both attributable to a lane that never
+compiled its own test target:
+
+- `88e9809d` — `crates/server/src/app_billing/credits.rs` used `LimitSpec` at :762/:811/:840 with no
+  import (3x E0422 in the `db_tests` module). The billing lane ran `cargo check` on the LIB only.
+- `4996db01` — rustfmt collapse of the `viewFields` assertion the meta-converge merge reflowed.
+
+Invalidated markers, do not read these as verdicts: `/tmp/batchO4.log` holds `FMT_RC=1` and
+`CLIPPY_RC=101` from the pre-fix tree `758ed690`, plus an earlier `HARNESS_RC=1` written by a
+pre-flight PATH failure. `/tmp/batchO5.log` holds `HARNESS_RC=skipped_disk` — an environment
+event, not a test result.
+
+`/tmp/billing-ledger.patch` was NOT applied: `git apply --reverse --check` returns rc=0, so all 29
+rows it adds are already on disk. The chain's `BILLING_PATCH_REJECTED` line was a false alarm.
