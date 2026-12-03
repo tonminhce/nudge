@@ -4,16 +4,17 @@
 set -u
 cd "$(dirname "$0")/../.." || exit 2
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/nudge-target-cmd-menu}
-SRC=rust/crates/front-app/src/records.rs
+SRC=crates/front-app/src/records.rs
 BAK=/tmp/cmd-menu-records-flip.bak
-cp "$SRC" "$BAK"
+test -f "$SRC" || exit 2
+cp "$SRC" "$BAK" || exit 2
 restore() { cp "$BAK" "$SRC"; }
 trap restore EXIT
 
 run() {
   cargo test -j 2 -p nudge-front-app --bins -- command_menu > "$1" 2>&1
   echo "$2_RC=$?"
-  grep -c 'the_command_menu_document_matches_the_reference_root_and_selection' "$1"
+  grep -E 'the_command_menu_document_matches_the_reference_root_and_selection \.+ (ok|FAILED)' "$1" | head -2
 }
 
 python3 - "$SRC" <<'PY'
