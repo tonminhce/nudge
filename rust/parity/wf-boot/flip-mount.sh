@@ -13,8 +13,8 @@ dispatcher="$root/rust/crates/server/src/workflow/dispatcher.rs"
 compose="$root/rust/infra/docker-compose.prod.yml"
 log=/tmp/wf-boot-flip.log
 
-if [ ! -e /tmp/gate-batchN-done ]; then
-  printf 'cargo is gated: /tmp/gate-batchN-done missing\n'
+if [ ! -e /tmp/gate-batchN-done ] && [ ! -e /tmp/gate-batchO5-done ]; then
+  printf 'cargo is gated: neither /tmp/gate-batchN-done nor /tmp/gate-batchO5-done exists\n'
   exit 3
 fi
 
@@ -26,6 +26,10 @@ run_leg() {
   local count
   count="$(grep -o 'running [0-9]* tests' "$log" | head -1)"
   printf '%s_RC=%s %s\n' "$label" "$rc" "${count:-NO_TESTS_MATCHED}"
+  if [ "$rc" -ne 0 ]; then
+    printf '%s_RED_TESTS=' "$label"
+    sed -n '/^failures:$/,/^$/p' "$log" | grep -E '^    consumers::tests::' | tr -d ' ' | paste -sd, -
+  fi
 }
 
 for file in "$consumers" "$dispatcher" "$compose"; do
@@ -37,17 +41,17 @@ run_leg BASELINE
 
 sed -i '' 's/install_workflow_trigger_dispatcher(state.clone(), true)/install_workflow_trigger_dispatcher(state.clone(), false)/' "$consumers"
 printf 'FLIP1 '
-run_leg FLIP1
+run_leg FLIP1_RED
 cp "$consumers.wf-boot-bak" "$consumers"
 
 sed -i '' '/tokio::spawn(run_workflow_wake_job_consumer(wake_state.clone()));/d' "$dispatcher"
 printf 'FLIP2 '
-run_leg FLIP2
+run_leg FLIP2_RED
 cp "$dispatcher.wf-boot-bak" "$dispatcher"
 
 sed -i '' '/entrypoint: \["nudge-worker"\]/d' "$compose"
 printf 'FLIP3 '
-run_leg FLIP3
+run_leg FLIP3_RED
 cp "$compose.wf-boot-bak" "$compose"
 
 for file in "$consumers" "$dispatcher" "$compose"; do
@@ -57,4 +61,4 @@ done
 printf 'RESTORED_DIFF_LINES=%s\n' \
   "$(cd "$root" && git diff --numstat -- rust/crates/server/src/consumers.rs rust/crates/server/src/workflow/dispatcher.rs rust/infra/docker-compose.prod.yml | wc -l | tr -d ' ')"
 printf 'GREEN '
-run_leg FLIP
+run_leg FLIP_GREEN
