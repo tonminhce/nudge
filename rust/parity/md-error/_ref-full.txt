@@ -1,0 +1,44 @@
+command-menu-bare
+  msg: Field "commandMenuItems" of type "[CommandMenuItem!]!" must have a selection of subfields. Did you mean "commandMenuItems { ... }"?
+  path: '' keys: ['code'] http: 200 code: 'GRAPHQL_VALIDATION_FAILED' sub: None friendly: None hasData: False
+  rawkeys: ['errors']
+command-menu-field-on-union
+  msg: Cannot query field "path" on type "CommandMenuItemPayload". Did you mean to use an inline fragment on "PathCommandMenuItemPayload"?
+  path: '' keys: ['code'] http: 200 code: 'GRAPHQL_VALIDATION_FAILED' sub: None friendly: None hasData: False
+  rawkeys: ['errors']
+command-menu-root
+  msg: 
+  path: '' keys: [] http: 200 code: None sub: None friendly: None hasData: True
+  rawkeys: ['data']
+union-name-condition:CommandMenuItemPayload
+  msg: 
+  path: '' keys: [] http: 200 code: None sub: None friendly: None hasData: True
+  rawkeys: ['data']
+union-name-condition:PageLayoutWidgetPosition
+  msg: Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found
+  path: '' keys: ['code', 'userFriendlyMessage'] http: 200 code: 'NOT_FOUND' sub: None friendly: 'An error occurred.' hasData: False
+  rawkeys: ['data', 'errors']
+union-name-condition:WidgetConfiguration
+  msg: Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found
+  path: '' keys: ['code', 'userFriendlyMessage'] http: 200 code: 'NOT_FOUND' sub: None friendly: 'An error occurred.' hasData: False
+  rawkeys: ['data', 'errors']
+union-real-member-condition:CommandMenuItemPayload
+  msg: Cannot query field "x" on type "PathCommandMenuItemPayload".
+  path: '' keys: ['code'] http: 200 code: 'GRAPHQL_VALIDATION_FAILED' sub: None friendly: None hasData: False
+  rawkeys: ['errors']
+union-real-member-condition:PageLayoutWidgetPosition
+  msg: Cannot query field "x" on type "PageLayoutWidgetGridPosition".
+  path: '' keys: ['code'] http: 200 code: 'GRAPHQL_VALIDATION_FAILED' sub: None friendly: None hasData: False
+  rawkeys: ['errors']
+union-unknown-type-condition:CommandMenuItemPayload
+  msg: Unknown type "Nope". Did you mean "Role"?
+  path: '' keys: ['code'] http: 200 code: 'GRAPHQL_VALIDATION_FAILED' sub: None friendly: None hasData: False
+  rawkeys: ['errors']
+union-unknown-type-condition:PageLayoutWidgetPosition
+  msg: Unknown type "Nope". Did you mean "Role"?
+  path: '' keys: ['code'] http: 200 code: 'GRAPHQL_VALIDATION_FAILED' sub: None friendly: None hasData: False
+  rawkeys: ['errors']
+widget-only
+  msg: Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found
+  path: '' keys: ['code', 'userFriendlyMessage'] http: 200 code: 'NOT_FOUND' sub: None friendly: 'An error occurred.' hasData: False
+  rawkeys: ['data', 'errors']

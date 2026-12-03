@@ -1,0 +1,38 @@
+1435:    battery = cov.get("errorBattery") or {}
+1436:    guard = battery.get("writeGuard") or {}
+1442:                  " This run's guard is UNPROVEN: the count read returned no value on %s, so the battery "
+1550:        "Error battery: %d cases executed across both planes, %d differ. Every mutation case is "
+1553:        "reference. The battery also snapshots the person count on both sides before and after, so "
+1556:        % (battery.get("casesExecuted"), battery.get("casesWithAnyDifference"),
+2263:    # ---- the battery guard must refuse a run that silently loses a union case ----
+2276:        failures.append("the battery guard refuses its own complete case list, so no run can execute")
+2277:    for drop in ("union-name-condition:", "union-unknown-type-condition:",
+2278:                 "union-real-member-condition:"):
+2285:                if c["name"] == "union-name-condition:CommandMenuItemPayload:metadata" else c
+2293:                        "mutation, so the read-only reference could be written by the battery")
+2399:        "OBJECT_FIELD_TYPES triples, with the battery guard refusing a run that loses any of the %d "
+2405:        "OBJECT_FIELD_TYPES triples, with the battery guard refusing a run that loses any of the %d "
+2911:                note="the battery case `union-name-condition:%s` probes this path live and records "
+3118:    log("  rows so far %d; running error battery ..." % len(rows))
+3119:    # ---- 5. error envelope battery -----------------------------------------
+3120:    battery_executed = run_error_battery(
+3124:    log("error battery cases executed: %d" % battery_executed)
+3165:        "casesExecuted": battery_executed,
+3293:            log("error battery: %d cases differ" % block["casesWithAnyDifference"])
+3304:        log("INTEGRITY: the battery wrote rows into the reference - the capture taken after "
+3308:        log("INTEGRITY: the battery wrote rows into the port fixture (port counts "
+3514:        cases.append(("union-unknown-type-condition:%s" % union_name,
+3516:        cases.append(("union-real-member-condition:%s" % union_name,
+3518:        cases.append(("union-name-condition:%s" % union_name,
+3542:                "refusing to run the battery: mutation case %s carries arguments, so the "
+3545:    # so a battery that quietly drops one must not run: the static leg's no-row result would then be
+3552:                "refusing to run the battery: the harness lost union case %s, so the union's "
+3556:                "refusing to run the battery: union case %s queries %r instead of the pinned %r"
+3558:        if label.startswith("union-name-condition:") and "__typename" not in query:
+3560:                "refusing to run the battery: union case %s no longer selects __typename under the "
+3571:def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port_core_url,
+3692:        if case["name"].startswith("union-name-condition:"):
+3743:                "people totalCount readable before and after the battery",
+3748:                     "cannot show the battery persisted nothing"
+3755:            "people totalCount %s before the battery" % before,
+3756:            "people totalCount %s after the battery" % after,

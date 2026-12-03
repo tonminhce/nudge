@@ -1,0 +1,49 @@
+rust/crates/server/src/metadata/api/selection.rs:12533:pub fn is_validated_root(field: &str) -> bool {
+rust/crates/server/src/metadata/api.rs:308:    if selection::is_validated_root(&selected.field.name) {
+=== api.rs:290-330
+                &parts.headers,
+                json!({ "errors": error_values(errors) }),
+            );
+        }
+    }
+
+    if typename_root {
+        return graphql_json_response(
+            StatusCode::OK,
+            &parts.headers,
+            json!({
+                "data": {
+                    selected.field.response_key(): selection::root_type_name(selected.kind)
+                }
+            }),
+        );
+    }
+
+    if selection::is_validated_root(&selected.field.name) {
+        let mut outcome = selection::validate(
+            &selected.field,
+            selected.kind,
+            &raw_query,
+            &execution_request.variables,
+            &selected.arg_lits,
+        );
+        if !outcome.errors.is_empty()
+            && !outcome.coerce
+            && !(rules_reject_variables(&rules)
+                && outcome
+                    .errors
+                    .iter()
+                    .all(registry_reports_variable_coercion))
+        {
+            if !has_bearer_token(&parts.headers) {
+                selection::hide_suggestions(&mut outcome.errors);
+            }
+
+            return graphql_json_response(
+                StatusCode::OK,
+                &parts.headers,
+                error_payload(&outcome.errors),
+            );
+        }
+
+        if let Some(rejection) = variable_coercion_rejection(&rules, &parts.headers) {

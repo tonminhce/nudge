@@ -1,0 +1,57 @@
+def error_field_anchor(field, port_env, plane):
+    """Cite the code that chose the port's answer for one error-envelope field.
+
+    `errors.rs` writes every envelope the same way, so its line cannot tell a reader which construction
+    site picked the value the row compares; the literal wins when the source carries it. Where the port
+    raised no error at all the divergence is the admission, so those rows belong to the validator rather
+    than to a writer that never ran.
+    """
+    if port_env.get("code") is None and not port_env.get("message") \
+            and field in ("code", "subCode", "extensionKeys", "userFriendlyMessage", "message",
+                          "hasData"):
+        return ANCHORS["validator"]
+    if field == "http":
+        return line_for(None, None, "error-http", plane)
+    if field == "code":
+        return error_code_lines().get(str(port_env.get("code"))) \
+            or line_for(None, None, "error-code", plane)
+    if field in ("message", "subCode", "userFriendlyMessage"):
+        found = value_line(port_env.get(field))
+        if found:
+            return found
+        if field == "message":
+            return line_for(None, message_needle(port_env.get("message") or ""),
+                            "error-message", plane)
+        if field == "userFriendlyMessage":
+            return _INDEX["lit"].get("userFriendlyMessage") \
+                or line_for(None, None, "error-userFriendlyMessage", plane)
+        return line_for(None, None, "error-subCode", plane)
+    if field == "extensionKeys":
+        for key in ("subCode", "userFriendlyMessage"):
+            if key in (port_env.get("extensionKeys") or []):
+def value_line(value):
+    """Find the Rust line that writes a string literal the port answered with.
+
+    The token index only maps identifier-shaped literals, so a message or a reason with spaces has no
+    entry there and an error row falls back to `errors.rs`, which formats every envelope identically and
+    cannot say which construction site chose the value. Whole-literal matching answers that.
+    """
+    build_index()
+    if not isinstance(value, str) or not value:
+        return None
+    cache = _INDEX.setdefault("valueLines", {})
+    if value in cache:
+        return cache[value]
+    needle = '"%s"' % value
+    hit = None
+    for path in INDEX_FILES:
+        try:
+            source = load_source(path)
+        except OSError:
+            continue
+        for lineno, line in enumerate(source.splitlines(), start=1):
+            if needle in line:
+                hit = "%s:%s" % (rel(path), lineno)
+                break
+        if hit:
+            break

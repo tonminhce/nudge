@@ -1,0 +1,19 @@
+INDEX_FILES = []
+for _glob in ("metadata/api/*.rs", "metadata/*.rs", "query/entry/*.rs", "query/**/*.rs",
+              "auth/*.rs", "routes/*.rs", "standard_objects/*.rs", "permissions/*.rs"):
+    INDEX_FILES.extend(sorted(glob.glob(os.path.join(SERVER_SRC, _glob))))
+
+_LITERALS = re.compile(r'"([A-Za-z_][A-Za-z0-9_]{2,})"')
+_IDENTS = re.compile(r"\b([A-Z][A-Za-z0-9_]{3,})\b")
+ANCHORS = {}
+_INDEX = {"lit": {}, "ident": {}, "built": False}
+
+
+def build_index():
+    if _INDEX["built"]:
+        return
+    for path in INDEX_FILES:
+        try:
+            source = load_source(path)
+        except OSError:
+            continue

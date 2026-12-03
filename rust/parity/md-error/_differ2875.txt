@@ -1,0 +1,60 @@
+2871:     for tname, ref_members in ref_unions.items():
+2872:         entry = port_meta["typeRegistry"].get(tname)
+2873:         if tname in port_meta.get("unionRegistry", {}):
+2874:             port_members = [m for m, _fields in port_meta["unionRegistry"][tname]]
+2875:             line = line_for(port_meta["unionRegistryLines"].get(tname), tname, "union", "metadata")
+2876:             table = "UNION_REGISTRY"
+2877:         elif entry:
+2878:             port_members = [
+2879:                 c[0] if isinstance(c, (list, tuple)) else c for c in entry.get("children") or []
+2880:             ]
+2881:             line = line_for(port_meta["registryLines"].get(tname), tname, "union", "metadata")
+2882:             table = "TYPE_REGISTRY"
+2883:         else:
+2884:             port_members = []
+2885:             line = ANCHORS["registry"]
+2886:             table = None
+2887:         member_verdict = union_verdict(ref_members, port_members, table)
+2888:         if member_verdict is not None:
+2889:             kind, port_says = member_verdict
+2890:             add("metadata/dto", "union:%s" % tname,
+2891:                 "reference declares UNION with possibleTypes %s" % ",".join(ref_members),
+2892:                 port_says, line, kind,
+2893:                 known="the union types whose selections are still unvalidated")
+2894:         owners = sorted({owner for owner, _f in union_fields.get(tname, [])})
+2895:         candidate_roots = sorted({
+2896:             op for owner in owners for op in roots_by_return.get(owner, [])})
+2897:         # The reachability classes describe the table `validate_selection` actually consults, so a
+2898:         # union only named by the TYPE_REGISTRY placeholder gets its membership row and nothing else.
+2899:         declared_table = table if table == "UNION_REGISTRY" else None
+2900:         unvalidated_roots = [op for op in candidate_roots if op not in port_validated_roots]
+2901:         root_verdict = union_root_verdict(declared_table, len(port_members), owners, candidate_roots,
+2902:                                           unvalidated_roots)
+2903:         if root_verdict is not None:
+2904:             kind, port_says = root_verdict
+2905:             add("metadata/dto", "union-root:%s" % tname,
+2906:                 "reference reaches the union through %s, whose owner type(s) %s are returned by "
+2907:                 "root(s) %s" % (",".join("%s.%s" % pair for pair in union_fields[tname]),
+2908:                                 ",".join(owners), ",".join(candidate_roots)),
+2909:                 port_says, ANCHORS["unknown_root"], kind,
+2910:                 known="unions declared in the port's union table whose roots are never validated",
+2911:                 note="the battery case `union-name-condition:%s` probes this path live and records "
+2912:                      "each side's message under `errorBattery.unionNameConditions`" % tname)
+2913:         unpinned = ["%s.%s" % pair for pair in union_fields.get(tname, [])
+2914:                     if pair not in pinned_pairs]
+2915:         union_leg[tname] = {
+2916:             "table": table,
+2917:             "declaredMembers": len(port_members),
+2918:             "referenceMembers": len(ref_members),
+2919:             "unionTypedFields": ["%s.%s" % pair for pair in union_fields.get(tname, [])],
+2920:             "withoutLeafPin": unpinned,
+2921:             "rootsReachingUnion": candidate_roots,
+2922:             "unvalidatedRoots": unvalidated_roots,
+2923:         }
+2924:         leaf_verdict = union_leaf_verdict(declared_table, tname, unpinned)
+2925:         if leaf_verdict is not None:
+2926:             kind, port_says = leaf_verdict
+2927:             add("metadata/dto", "union-leaf:%s" % tname,
+2928:                 "reference rejects a bare selection on %s with \"must have a selection of subfields\""
+2929:                 % ", ".join(unpinned),
+2930:                 port_says, ANCHORS["object_field_types"], kind,

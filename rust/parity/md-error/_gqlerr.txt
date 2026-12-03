@@ -1,0 +1,90 @@
+import { type MessageDescriptor } from '@lingui/core';
+import {
+  type ASTNode,
+  GraphQLError,
+  type GraphQLFormattedError,
+  type Source,
+  type SourceLocation,
+} from 'graphql';
+
+import { CustomException } from 'src/utils/custom-exception';
+
+declare module 'graphql' {
+  export interface GraphQLErrorExtensions {
+    exception?: {
+      code?: string;
+      stackTrace?: ReadonlyArray<string>;
+    };
+  }
+}
+
+export enum ErrorCode {
+  GRAPHQL_PARSE_FAILED = 'GRAPHQL_PARSE_FAILED',
+  GRAPHQL_VALIDATION_FAILED = 'GRAPHQL_VALIDATION_FAILED',
+  UNAUTHENTICATED = 'UNAUTHENTICATED',
+  FORBIDDEN = 'FORBIDDEN',
+  PERSISTED_QUERY_NOT_FOUND = 'PERSISTED_QUERY_NOT_FOUND',
+  PERSISTED_QUERY_NOT_SUPPORTED = 'PERSISTED_QUERY_NOT_SUPPORTED',
+  BAD_USER_INPUT = 'BAD_USER_INPUT',
+  NOT_FOUND = 'NOT_FOUND',
+  METHOD_NOT_ALLOWED = 'METHOD_NOT_ALLOWED',
+  CONFLICT = 'CONFLICT',
+  TIMEOUT = 'TIMEOUT',
+  INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR',
+  METADATA_VALIDATION_FAILED = 'METADATA_VALIDATION_FAILED',
+  APPLICATION_INSTALLATION_FAILED = 'APPLICATION_INSTALLATION_FAILED',
+  RATE_LIMITED = 'RATE_LIMITED',
+  QUOTA_EXHAUSTED = 'QUOTA_EXHAUSTED',
+}
+
+type RestrictedGraphQLErrorExtensions = {
+  userFriendlyMessage?: MessageDescriptor;
+  subCode?: string;
+};
+
+export class BaseGraphQLError extends GraphQLError {
+  // oxlint-disable-next-line typescript/no-explicit-any
+  public extensions: Record<string, any>;
+  override readonly name!: string;
+  readonly locations: ReadonlyArray<SourceLocation> | undefined;
+  readonly path: ReadonlyArray<string | number> | undefined;
+  readonly source: Source | undefined;
+  readonly positions: ReadonlyArray<number> | undefined;
+  readonly nodes: ReadonlyArray<ASTNode> | undefined;
+  public originalError: Error | undefined;
+
+  // oxlint-disable-next-line typescript/no-explicit-any
+  [key: string]: any;
+  constructor(
+    exceptionOrMessage: string | CustomException,
+    code?: string,
+    // oxlint-disable-next-line typescript/no-explicit-any
+    extensions?: Record<string, any>,
+  ) {
+    if (exceptionOrMessage instanceof CustomException) {
+      const exception = exceptionOrMessage;
+
+      super(exception.message);
+
+      this.extensions = {
+        subCode: exception.code,
+        userFriendlyMessage: exception.userFriendlyMessage,
+        code,
+      };
+    } else {
+      const message = exceptionOrMessage;
+
+      super(message);
+
+      if (extensions?.extensions) {
+        throw new Error(
+          'Pass extensions directly as the third argument of the ApolloError constructor: `new ' +
+            'ApolloError(message, code, {myExt: value})`, not `new ApolloError(message, code, ' +
+            '{extensions: {myExt: value}})`',
+        );
+      }
+
+      this.extensions = { ...extensions, code };
+    }
+
+    // if no name provided, use the default. defineProperty ensures that it stays non-enumerable

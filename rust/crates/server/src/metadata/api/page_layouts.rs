@@ -213,11 +213,21 @@ fn tab_not_found() -> GraphQlError {
     }))
 }
 
-fn widget_not_found() -> GraphQlError {
-    GraphQlError::not_found("Page layout widget not found").with_extensions(json!({
-        "subCode": "PAGE_LAYOUT_WIDGET_NOT_FOUND",
-        "userFriendlyMessage": "Page layout widget not found.",
-    }))
+fn widget_id(value: &Value) -> Option<Uuid> {
+    Uuid::parse_str(text_of(value).trim()).ok()
+}
+
+fn widget_not_found(requested: &Value) -> GraphQlError {
+    GraphQlError::not_found(format!(
+        "Page layout widget with ID \"{}\" not found",
+        text_of(requested).trim()
+    ))
+    .with_user_friendly_message("An error occurred.")
+}
+
+fn widget_to_destroy_not_found() -> GraphQlError {
+    GraphQlError::not_found("Page layout widget to destroy not found")
+        .with_user_friendly_message("An error occurred.")
 }
 
 fn invalid_layout_data(message: impl Into<String>) -> GraphQlError {
@@ -508,11 +518,14 @@ async fn get_page_layout_widgets(ctx: &OperationContext<'_>) -> Result<Value, Gr
 }
 
 async fn get_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = widget_id(&requested) else {
+        return Err(widget_not_found(&requested));
+    };
     let pool = &ctx.state.core_pool;
     let widget = fetch_widget(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(widget_not_found)?;
+        .ok_or_else(|| widget_not_found(&requested))?;
     Ok(page_layout_widget_dto(&widget))
 }
 
@@ -767,11 +780,14 @@ async fn destroy_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, Gr
 
 async fn destroy_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = widget_id(&requested) else {
+        return Err(widget_to_destroy_not_found());
+    };
     let pool = &ctx.state.core_pool;
     let existing = fetch_widget(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(widget_not_found)?;
+        .ok_or_else(widget_to_destroy_not_found)?;
     sqlx::query("DELETE FROM core.\"pageLayoutWidget\" WHERE id = $1 AND \"workspaceId\" = $2")
         .bind(id)
         .bind(ctx.workspace_id)
@@ -978,17 +994,20 @@ async fn apply_widget_update(
 
     fetch_widget(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(widget_not_found)
+        .ok_or_else(|| widget_not_found(&argument(ctx, "id")))
 }
 
 async fn update_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = widget_id(&requested) else {
+        return Err(widget_not_found(&requested));
+    };
     let input = input_of(ctx);
     let pool = &ctx.state.core_pool;
     let existing = fetch_widget(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(widget_not_found)?;
+        .ok_or_else(|| widget_not_found(&requested))?;
     let updated = apply_widget_update(ctx, id, &input, &existing).await?;
     let node = page_layout_widget_dto(&updated);
     publish_metadata_event(
@@ -1344,7 +1363,84 @@ async fn update_page_layout_with_tabs_and_widgets(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::metadata::api::errors::BAD_USER_INPUT;
+    use crate::metadata::api::errors::{BAD_USER_INPUT, NOT_FOUND};
+
+    #[test]
+    fn widget_not_found_carries_the_reference_envelope() {
+        let error = widget_not_found(&json!("11111111-1111-1111-1111-111111111111"));
+
+        assert_eq!(
+            error.message,
+            "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found"
+        );
+        assert_eq!(error.code, NOT_FOUND);
+
+        let payload = error.to_json();
+
+        assert_eq!(payload["extensions"]["subCode"], Value::Null);
+        assert_eq!(payload["extensions"]["code"], NOT_FOUND);
+        assert_eq!(
+            payload["extensions"]["userFriendlyMessage"],
+            "An error occurred."
+        );
+
+        let mut keys: Vec<&str> = payload["extensions"]
+            .as_object()
+            .expect("extensions must be an object")
+            .keys()
+            .map(|key| key.as_str())
+            .collect();
+        keys.sort_unstable();
+        assert_eq!(keys, ["code", "userFriendlyMessage"]);
+    }
+
+    #[test]
+    fn widget_id_stays_an_opaque_string_like_the_reference() {
+        assert_eq!(
+            widget_id(&json!("11111111-1111-1111-1111-111111111111")),
+            Some(Uuid::parse_str("11111111-1111-1111-1111-111111111111").expect("uuid"))
+        );
+        for requested in [json!("not-a-uuid"), json!("abc"), json!(null), json!(42)] {
+            assert_eq!(widget_id(&requested), None, "{requested}");
+        }
+        assert_eq!(
+            widget_not_found(&json!("not-a-uuid")).message,
+            "Page layout widget with ID \"not-a-uuid\" not found"
+        );
+    }
+
+    #[test]
+    fn widget_not_found_echoes_the_requested_id_the_reference_does() {
+        assert_eq!(
+            widget_not_found(&json!("  11111111-1111-1111-1111-111111111111  ")).message,
+            "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found"
+        );
+        assert_eq!(
+            widget_not_found(&json!(null)).message,
+            "Page layout widget with ID \"null\" not found"
+        );
+    }
+
+    #[test]
+    fn destroy_widget_not_found_uses_the_reference_destroy_message() {
+        let error = widget_to_destroy_not_found();
+
+        assert_eq!(error.message, "Page layout widget to destroy not found");
+        assert_eq!(error.code, NOT_FOUND);
+
+        let payload = error.to_json();
+
+        assert_eq!(payload["extensions"]["subCode"], Value::Null);
+
+        let mut keys: Vec<&str> = payload["extensions"]
+            .as_object()
+            .expect("extensions must be an object")
+            .keys()
+            .map(|key| key.as_str())
+            .collect();
+        keys.sort_unstable();
+        assert_eq!(keys, ["code", "userFriendlyMessage"]);
+    }
 
     #[test]
     fn widget_configuration_rejects_the_cases_the_reference_rejects() {

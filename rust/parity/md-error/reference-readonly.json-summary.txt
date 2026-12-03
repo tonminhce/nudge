@@ -1,0 +1,33 @@
+reference-readonly -> rust/parity/md-error/reference-readonly.json
+union-name-condition:PageLayoutWidgetPosition        http=200 code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False
+                                                     msg=Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found | friendly=An error occurred. | path=
+union-name-condition:WidgetConfiguration             http=200 code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False
+                                                     msg=Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found | friendly=An error occurred. | path=
+union-unknown-type-condition:PageLayoutWidgetPosition http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Unknown type "Nope". Did you mean "Role"? | friendly=None | path=
+union-real-member-condition:PageLayoutWidgetPosition http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Cannot query field "x" on type "PageLayoutWidgetGridPosition". | friendly=None | path=
+widget-only                                          http=200 code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False
+                                                     msg=Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found | friendly=An error occurred. | path=
+union-unknown-type-condition:CommandMenuItemPayload  http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Unknown type "Nope". Did you mean "Role"? | friendly=None | path=
+union-real-member-condition:CommandMenuItemPayload   http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Cannot query field "x" on type "PathCommandMenuItemPayload". | friendly=None | path=
+union-name-condition:CommandMenuItemPayload          http=200 code=None sub=None keys= hasData=True
+                                                     msg= | friendly=None | path=
+command-menu-root                                    http=200 code=None sub=None keys= hasData=True
+                                                     msg= | friendly=None | path=
+command-menu-bare                                    http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Field "commandMenuItems" of type "[CommandMenuItem!]!" must have a selection of subfields. Did you mean "commandMenuItem | friendly=None | path=
+command-menu-field-on-union                          http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Cannot query field "path" on type "CommandMenuItemPayload". Did you mean to use an inline fragment on "PathCommandMenuIt | friendly=None | path=
+command-menu-edges                                   http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Unknown argument "paging" on field "Query.commandMenuItems". | friendly=None | path=
+command-menu-inline-fragment                         http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Unknown argument "paging" on field "Query.commandMenuItems". | friendly=None | path=
+command-menu-args                                    http=200 code=None sub=None keys= hasData=True
+                                                     msg= | friendly=None | path=
+leaf-bare-position                                   http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Field "position" of type "PageLayoutWidgetPosition" must have a selection of subfields. Did you mean "position { ... }"? | friendly=None | path=
+leaf-bare-configuration                              http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                                                     msg=Field "configuration" of type "WidgetConfiguration!" must have a selection of subfields. Did you mean "configuration { . | friendly=None | path=

@@ -1,0 +1,96 @@
+{
+ "bare-id": {
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "extensionKeys": [
+   "code"
+  ],
+  "hasData": false,
+  "http": 200,
+  "keys": [
+   "errors"
+  ],
+  "message": "Field \"getPageLayoutWidget\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+  "subCode": null,
+  "userFriendlyMessage": null
+ },
+ "malformed-id": {
+  "code": "NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "hasData": false,
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "message": "Page layout widget with ID \"not-a-uuid\" not found",
+  "subCode": null,
+  "userFriendlyMessage": "An error occurred."
+ },
+ "malformed-layout": {
+  "code": "NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "hasData": true,
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "message": "Page layout with ID \"not-a-uuid\" not found",
+  "subCode": null,
+  "userFriendlyMessage": "An error occurred."
+ },
+ "malformed-tab": {
+  "code": "NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "hasData": false,
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "message": "Page layout tab with ID \"not-a-uuid\" not found",
+  "subCode": null,
+  "userFriendlyMessage": "An error occurred."
+ },
+ "nil-id": {
+  "code": "NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "hasData": false,
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "message": "Page layout widget with ID \"00000000-0000-4000-8000-000000000001\" not found",
+  "subCode": null,
+  "userFriendlyMessage": "An error occurred."
+ },
+ "short-id": {
+  "code": "NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "hasData": false,
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "message": "Page layout widget with ID \"abc\" not found",
+  "subCode": null,
+  "userFriendlyMessage": "An error occurred."
+ }
+}

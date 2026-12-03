@@ -3031,6 +3031,7 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "[IframeMediaPermission!]",
     ),
     ("PageLayoutWidget", "configuration", "WidgetConfiguration!"),
+    ("PageLayoutWidget", "position", "PageLayoutWidgetPosition"),
     ("PieChartData", "data", "[PieChartDataItem!]!"),
     (
         "PublicImapSmtpCaldavConnectionParameters",
@@ -4018,6 +4019,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("getPageLayoutTabs", "PageLayoutTab"),
     ("getPageLayoutWidget", "PageLayoutWidget"),
     ("getPageLayoutWidgets", "PageLayoutWidget"),
+    ("commandMenuItems", "CommandMenuItem"),
     ("createPageLayout", "PageLayout"),
     ("createPageLayoutTab", "PageLayoutTab"),
     ("createPageLayoutWidget", "PageLayoutWidget"),
@@ -4605,6 +4607,7 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("getPageLayoutTabs", "[PageLayoutTab!]!"),
     ("getPageLayoutWidget", "PageLayoutWidget!"),
     ("getPageLayoutWidgets", "[PageLayoutWidget!]!"),
+    ("commandMenuItems", "[CommandMenuItem!]!"),
     ("createPageLayout", "PageLayout!"),
     ("createPageLayoutTab", "PageLayoutTab!"),
     ("createPageLayoutWidget", "PageLayoutWidget!"),
@@ -12746,9 +12749,9 @@ mod tests {
         assert!(is_validated_root("deleteWebhook"));
         assert!(is_validated_root("destroyView"));
         assert!(is_validated_root("upsertPermissionFlags"));
+        assert!(is_validated_root("commandMenuItems"));
         assert!(!is_validated_root("views"));
         assert!(!is_validated_root("viewFields"));
-        assert!(!is_validated_root("commandMenuItems"));
     }
 
     #[test]
@@ -15938,6 +15941,94 @@ mod tests {
                 json!({})
             ),
             vec!["Fragment cannot be spread here as objects of type \"CommandMenuItemPayload\" can never be of type \"CommandMenuItem\"."]
+        );
+    }
+
+    #[test]
+    fn the_command_menu_items_root_validates_selections_like_the_reference() {
+        assert_eq!(
+            messages(
+                "query{ commandMenuItems{ payload { ... on Nope { x } } } }",
+                json!({})
+            ),
+            vec!["Unknown type \"Nope\". Did you mean \"Role\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ commandMenuItems{ payload { ... on PathCommandMenuItemPayload { x } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"x\" on type \"PathCommandMenuItemPayload\"."]
+        );
+        assert_eq!(
+            messages(
+                "query{ commandMenuItems{ payload { path } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"path\" on type \"CommandMenuItemPayload\". Did you mean to use an inline fragment on \"PathCommandMenuItemPayload\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ commandMenuItems{ payload { __typename } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            messages("query{ commandMenuItems{ id label } }", json!({})),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            messages("query{ commandMenuItems }", json!({})),
+            vec!["Field \"commandMenuItems\" of type \"[CommandMenuItem!]!\" must have a selection of subfields. Did you mean \"commandMenuItems { ... }\"?"]
+        );
+    }
+
+    #[test]
+    fn the_command_menu_items_rejections_carry_only_the_code_extension() {
+        for query in [
+            "query{ commandMenuItems{ payload { ... on Nope { x } } } }",
+            "query{ commandMenuItems{ payload { ... on PathCommandMenuItemPayload { x } } } }",
+        ] {
+            let (codes, coerce) = codes_and_coercion(query, json!({}));
+            assert_eq!(codes, [GRAPHQL_VALIDATION_FAILED], "{query}");
+            assert!(!coerce, "{query}");
+
+            let envelope = outcome_of(query, json!({}))
+                .errors
+                .first()
+                .unwrap_or_else(|| panic!("{query} must be rejected"))
+                .to_json();
+            assert_eq!(envelope["extensions"]["code"], GRAPHQL_VALIDATION_FAILED);
+            assert_eq!(envelope["extensions"]["subCode"], Value::Null);
+            assert_eq!(envelope["extensions"]["userFriendlyMessage"], Value::Null);
+
+            let mut keys: Vec<&str> = envelope["extensions"]
+                .as_object()
+                .expect("extensions must be an object")
+                .keys()
+                .map(|key| key.as_str())
+                .collect();
+            keys.sort_unstable();
+            assert_eq!(keys, ["code"], "{query}");
+        }
+    }
+
+    #[test]
+    fn a_bare_position_selection_reports_the_reference_leaf_rule() {
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position } } }",
+                json!({})
+            ),
+            vec!["Field \"position\" of type \"PageLayoutWidgetPosition\" must have a selection of subfields. Did you mean \"position { ... }\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ __typename } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
         );
     }
 }

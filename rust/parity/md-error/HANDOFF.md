@@ -1,0 +1,108 @@
+# md-error lane — handoffs and measured residuals
+
+Scope of the lane: the 16 `metadata/error` rows listed in `errrows.txt` (worktree root) plus the
+union leaf/un-root rows they hang on. Files the lane may edit are
+`metadata/api/page_layouts.rs`, `metadata/api/errors.rs`, `metadata/api/selection.rs`. Everything
+below either needs a file another lane owns, or is a divergence this lane measured but did not
+change; each item names the evidence and the exact line to start from.
+
+## H1 — the differ's error-anchor self-check now points at literals this lane removed
+
+`rust/tools/api-surface-diff.py:2358-2369` builds a `not_found` fixture whose anchor assertions
+require whole-literal hits inside `INDEX_FILES`:
+
+- `"subCode": "PAGE_LAYOUT_WIDGET_NOT_FOUND"` — after this lane the literal survives only in
+  `rust/crates/server/src/rest_metadata/mod.rs:1527` and
+  `rust/crates/server/src/rest_metadata/entities.rs:665`, and `INDEX_FILES`
+  (`api-surface-diff.py:1472-1475`) globs `metadata/api/*.rs`, `metadata/*.rs`, `query/**`, `auth/*`,
+  `routes/*`, `standard_objects/*`, `permissions/*` — `rest_metadata` is not in that list.
+- `"message": "Page layout widget not found"` — the message is now
+  `format!("Page layout widget with ID \"{}\" not found", …)` at
+  `rust/crates/server/src/metadata/api/page_layouts.rs:219-222`, so no source line contains the old
+  exact literal.
+
+`value_line()` (`api-surface-diff.py`, the `valueLines` cache) returns `None` for both, so
+`error_field_anchor("subCode"/"message"/"extensionKeys", not_found, "metadata")` falls back to the
+shared envelope anchor and the self-check appends
+`%s of a constructed error cites the shared envelope writer …`, which makes the differ refuse the
+run. The fixture needs the new envelope: code `NOT_FOUND`, no `subCode`, keys
+`["code","userFriendlyMessage"]`, `userFriendlyMessage: "An error occurred."`, and a message literal
+that exists in a tabled file. Owner: the differ lane (`api-surface-diff.py` is outside this lane).
+
+Reproduce: `python3 rust/tools/api-surface-diff.py --self-check-only` (or any full run) on this
+branch and read the `failures` block.
+
+## H2 — `getPageLayout` / `getPageLayoutTab` still answer the wrong not-found envelope
+
+Measured live on the read-only reference on 2026-12-03 with
+`rust/parity/md-error/probe-malformed.py /tmp/ref-token-creds.json`, output
+`rust/parity/md-error/reference-malformed-id.json` + `_malformed.txt`:
+
+| probe | reference answer |
+| --- | --- |
+| `getPageLayoutTab(id:"not-a-uuid"){ id }` | `NOT_FOUND`, `Page layout tab with ID "not-a-uuid" not found`, keys `code,userFriendlyMessage`, friendly `An error occurred.`, `data: null` |
+| `getPageLayout(id:"not-a-uuid"){ id }` | `NOT_FOUND`, `Page layout with ID "not-a-uuid" not found`, keys `code,userFriendlyMessage`, friendly `An error occurred.`, `data` present |
+
+The port instead answers `invalid_input("id must be a valid UUID")` for a non-UUID id
+(`page_layouts.rs:189-194`, called at `:476`, `:499`, `:731`, `:757`, `:812`, `:865`, `:1195`) and,
+when the id parses but the row is absent,
+`layout_not_found` / `tab_not_found` (`page_layouts.rs:200-215`) emit a flat message plus a
+`subCode`. Upstream gives both roots the same treatment the widget now has:
+`page-layout.exception.ts:53` and `page-layout-tab.exception.ts:53` build
+`` `Page layout with ID "${value}" not found` `` /
+`` `Page layout tab with ID "${value}" not found` ``, and
+`page-layout-graphql-api-exception-handler.util.ts:30` and `:45` rethrow them as
+`new NotFoundError(error.message)`; the string branch of `BaseGraphQLError`
+(`graphql-errors.util.ts:87`) sets `extensions = { ...extensions, code }`, so no `subCode` survives.
+
+Two things this lane did not resolve and a fixer must:
+1. `getPageLayout` returns `data` alongside the error while `getPageLayoutTab` returns `data: null`
+   — the difference lives in the resolver/writer, not in the helper, and needs its own capture.
+2. The `id` arguments are declared `String!` by the port
+   (`selection.rs:5236`, `:5270`, `:5298` for the widget roots), so a UUID-shaped parse gate contradicts
+   the port's own argument contract for the layout/tab roots too.
+
+## H3 — the `INVALID_*` widget/tab/layout envelopes carry a subCode upstream never sends
+
+`page_layouts.rs:196-198` (`invalid_input`) and `:247-251` (`invalid_widget_data`) attach
+`subCode`; the existing pin is `page_layouts.rs:1450`
+(`assert_eq!(error.extensions["subCode"], "INVALID_PAGE_LAYOUT_WIDGET_DATA", …)`). Upstream maps
+those codes through `UserInputError(error.message, { userFriendlyMessage: error.userFriendlyMessage })`
+(`page-layout-graphql-api-exception-handler.util.ts:33-35`, `:47-49`, `:61-63`), and only the
+CustomException-object branch of `BaseGraphQLError` (`graphql-errors.util.ts:69-70`) writes
+`subCode`, so a string-message `UserInputError` yields keys `code,userFriendlyMessage` and keeps the
+exception's own friendly text (`page-layout-widget.exception.ts:26-29`), not
+`An error occurred.`.
+
+This lane left it alone because it cannot be proven two-sided: every message in that family surfaces
+only from `createPageLayoutWidget` / `updatePageLayoutWidget` / `destroyPageLayoutWidget`, and the
+reference is read-only for this migration, so no capture exists for it. Closing it needs a writable
+fixture and a decision on the pin at `:1450`.
+
+## H4 — `commandMenuItems` argument contract on the metadata plane
+
+The reference rejects `paging` on this root (measured, `reference-readonly.json` case
+`command-menu-edges`): `Unknown argument "paging" on field "Query.commandMenuItems".`
+(`GRAPHQL_VALIDATION_FAILED`, keys `code`), while
+`query{ commandMenuItems{ payload { __typename } } }` and
+`query{ commandMenuItem(id:"…"){ id label } }` are accepted.
+
+The port accepts `paging` because `validate_arguments` returns early for a root with no `ARG_SPECS`
+entry (`selection.rs:12240-12246`); adding `("commandMenuItems", &[])` would reject it, but every
+caller currently sends `paging`:
+`rust/crates/front-app/src/records.rs:62`,
+`rust/crates/server/src/metadata/api/service.rs:5474`, `:5565`, `:5610`, `:5703`, `:5737`, `:5757`,
+`:5782`, `:5830`, `:5850`, `:5896`, `:5920`,
+`rust/crates/server/src/metadata/api/collections.rs:1446`,
+`rust/crates/server/src/metadata/api.rs:1025`. Those files belong to other lanes, so this lane made
+the root validated for selection checking only and left the argument set untouched.
+
+## H5 — `union-leaf` rows for the other flattened unions
+
+`selection.rs` now carries `("PageLayoutWidget","position","PageLayoutWidgetPosition")` (added next
+to the `configuration` triple at `:3033-3034`), which is the triple the differ's pinned-pairs leg
+looks for (`api-surface-diff.py:2864-2905`, `union_leaf_verdict` at `:1125-1136`). Any union that
+still shows `union-field-without-leaf-pin` needs the same one-line triple for its owner field; the
+member-selection behaviour itself already routes through `UNION_REGISTRY`
+(`selection.rs:2620+`). `PageLayoutWidget.gridPosition` → `GridPosition` is not such a case: the
+reference does not declare `GridPosition` as a union (`reference-introspection.json`).

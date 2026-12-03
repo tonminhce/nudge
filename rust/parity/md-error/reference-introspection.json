@@ -1,0 +1,4179 @@
+{
+ "data": {
+  "pw": {
+   "name": "PageLayoutWidget",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "id",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "universalIdentifier",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "isSystemSideEffect",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "applicationId",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "pageLayoutTabId",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "title",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "type",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "WidgetType",
+       "kind": "ENUM",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "objectMetadataId",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "position",
+     "type": {
+      "name": "PageLayoutWidgetPosition",
+      "kind": "UNION",
+      "ofType": null
+     }
+    },
+    {
+     "name": "configuration",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "WidgetConfiguration",
+       "kind": "UNION",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "conditionalDisplay",
+     "type": {
+      "name": "JSON",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "conditionalAvailabilityExpression",
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "createdAt",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "updatedAt",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "isActive",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "deletedAt",
+     "type": {
+      "name": "DateTime",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "applicationName",
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "applicationGrantedIframeMediaPermissions",
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "IframeMediaPermission",
+        "kind": "OBJECT"
+       }
+      }
+     }
+    }
+   ]
+  },
+  "cmi": {
+   "name": "CommandMenuItem",
+   "kind": "OBJECT",
+   "fields": [
+    {
+     "name": "id",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UUID",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "workflowVersionId",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "coreWorkflowVersionId",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "frontComponentId",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "frontComponent",
+     "type": {
+      "name": "FrontComponent",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "engineComponentKey",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "EngineComponentKey",
+       "kind": "ENUM",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "label",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "icon",
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "shortLabel",
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "position",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Float",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "isPinned",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "availabilityType",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "CommandMenuItemAvailabilityType",
+       "kind": "ENUM",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "payload",
+     "type": {
+      "name": "CommandMenuItemPayload",
+      "kind": "UNION",
+      "ofType": null
+     }
+    },
+    {
+     "name": "hotKeys",
+     "type": {
+      "name": null,
+      "kind": "LIST",
+      "ofType": {
+       "name": null,
+       "kind": "NON_NULL",
+       "ofType": {
+        "name": "String",
+        "kind": "SCALAR"
+       }
+      }
+     }
+    },
+    {
+     "name": "conditionalAvailabilityExpression",
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "conditionalPinnedExpression",
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "availabilityObjectMetadataId",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "availabilityCoreObjectName",
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "navigationTargetObjectMetadataId",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "pageLayoutId",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "universalIdentifier",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "applicationId",
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "isActive",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "createdAt",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "updatedAt",
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "DateTime",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    }
+   ]
+  },
+  "payload": {
+   "name": "CommandMenuItemPayload",
+   "kind": "UNION",
+   "possibleTypes": [
+    {
+     "name": "PathCommandMenuItemPayload"
+    },
+    {
+     "name": "ObjectMetadataCommandMenuItemPayload"
+    }
+   ]
+  },
+  "position": {
+   "name": "PageLayoutWidgetPosition",
+   "kind": "UNION",
+   "possibleTypes": [
+    {
+     "name": "PageLayoutWidgetGridPosition"
+    },
+    {
+     "name": "PageLayoutWidgetVerticalListPosition"
+    },
+    {
+     "name": "PageLayoutWidgetCanvasPosition"
+    }
+   ]
+  },
+  "query": {
+   "name": "Query",
+   "fields": [
+    {
+     "name": "applicationSdkClientChecksums",
+     "args": [
+      {
+       "name": "applicationId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "SdkClientChecksums",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "isApplicationStopped",
+     "args": [
+      {
+       "name": "applicationUniversalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Boolean",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getPageLayoutWidgets",
+     "args": [
+      {
+       "name": "pageLayoutTabId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getPageLayoutWidget",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "PageLayoutWidget",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getPageLayoutTabs",
+     "args": [
+      {
+       "name": "pageLayoutId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getPageLayoutTab",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "PageLayoutTab",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getPageLayouts",
+     "args": [
+      {
+       "name": "objectMetadataId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "pageLayoutType",
+       "type": {
+        "name": "PageLayoutType",
+        "kind": "ENUM",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getPageLayout",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "PageLayout",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getViews",
+     "args": [
+      {
+       "name": "objectMetadataId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "viewTypes",
+       "type": {
+        "name": null,
+        "kind": "LIST",
+        "ofType": {
+         "name": null,
+         "kind": "NON_NULL"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getView",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "View",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getViewFields",
+     "args": [
+      {
+       "name": "viewId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getViewField",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "ViewField",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getViewFieldGroups",
+     "args": [
+      {
+       "name": "viewId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getViewFieldGroup",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "ViewFieldGroup",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "recordSharing",
+     "args": [
+      {
+       "name": "target",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "RecordTargetInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "RecordSharingDTO",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "apiKeys",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getApiKeyRoles",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "apiKey",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "GetApiKeyInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "ApiKey",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "currentUserApplicationAuthorizations",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "workspaceApplicationAuthorizations",
+     "args": [
+      {
+       "name": "applicationId",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "workspaceApplicationConnectedMemberCounts",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "currentUserSessions",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "enterprisePortalSession",
+     "args": [
+      {
+       "name": "returnUrlPath",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "enterpriseCheckoutSession",
+     "args": [
+      {
+       "name": "billingInterval",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "enterpriseSubscriptionStatus",
+     "args": [],
+     "type": {
+      "name": "EnterpriseSubscriptionStatusDTO",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getUsageAnalytics",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": "UsageAnalyticsInput",
+        "kind": "INPUT_OBJECT",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UsageAnalytics",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "billingPortalSession",
+     "args": [
+      {
+       "name": "returnUrlPath",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "forPaymentMethodUpdate",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "BillingSession",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "billingPartnerCode",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "BillingPartnerCode",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "billingPlans",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getResourceCreditUsage",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "usageLimits",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "usageQuotasWithConsumption",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "usageQuotaDefinitions",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "UsageQuotaDefinitions",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "usageQuotaScopeConsumption",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UsageQuotaScopeInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "UsageQuotaScopeConsumption",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getViewFilterGroups",
+     "args": [
+      {
+       "name": "viewId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getViewFilterGroup",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "ViewFilterGroup",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getViewFilters",
+     "args": [
+      {
+       "name": "viewId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getViewFilter",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "ViewFilter",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getInviteSuggestions",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "applicationConnectionProviders",
+     "args": [
+      {
+       "name": "applicationId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "findWorkspaceInvitations",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "gettingStartedProgress",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "GettingStartedProgress",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findManyMarketplaceApps",
+     "args": [
+      {
+       "name": "universalIdentifiers",
+       "type": {
+        "name": null,
+        "kind": "LIST",
+        "ofType": {
+         "name": null,
+         "kind": "NON_NULL"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "findMarketplaceAppDetail",
+     "args": [
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "MarketplaceAppDetail",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "publicMarketplaceApps",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "publicMarketplaceAppDetail",
+     "args": [
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "MarketplaceAppDetail",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findApplicationRegistrationByUniversalIdentifier",
+     "args": [
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "ApplicationRegistration",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "findManyApplicationRegistrations",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "findOneApplicationRegistration",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ApplicationRegistration",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findApplicationRegistrationStats",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "periodStart",
+       "type": {
+        "name": "DateTime",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "periodEnd",
+       "type": {
+        "name": "DateTime",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ApplicationRegistrationStats",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findApplicationRegistrationVariables",
+     "args": [
+      {
+       "name": "applicationRegistrationId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "applicationRegistrationTarballUrl",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "findClaimableApplicationRegistration",
+     "args": [
+      {
+       "name": "sourcePackage",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": "ClaimableApplicationRegistration",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "githubClaimAuthorizationUrl",
+     "args": [
+      {
+       "name": "applicationRegistrationId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "myConnectedAccounts",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "applicationConnectedAccounts",
+     "args": [
+      {
+       "name": "applicationId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getApprovedAccessDomains",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "frontComponents",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "frontComponent",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "FrontComponent",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "myUserApplicationVariables",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "navigationMenuItems",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "navigationMenuItem",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "NavigationMenuItem",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "findManyAgents",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "findOneAgent",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "AgentIdInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Agent",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getToolIndex",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getToolInputSchema",
+     "args": [
+      {
+       "name": "toolName",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "JSON",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "previewMessageCampaignAudience",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "PreviewMessageCampaignAudienceInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "CampaignAudiencePreviewDTO",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "previewMessageCampaignSend",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "PreviewMessageCampaignSendInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "PreviewMessageCampaignSendOutputDTO",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "messageSuppressions",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "FindMessageSuppressionsInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "MessageSuppressionList",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "unsubscribeTopics",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "myMessageChannels",
+     "args": [
+      {
+       "name": "connectedAccountId",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "appMessageChannels",
+     "args": [
+      {
+       "name": "filter",
+       "type": {
+        "name": "ListAppMessageChannelsInput",
+        "kind": "INPUT_OBJECT",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "appMessageFolders",
+     "args": [
+      {
+       "name": "filter",
+       "type": {
+        "name": "ListAppMessageFoldersInput",
+        "kind": "INPUT_OBJECT",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getEmailingDomains",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "validationRules",
+     "args": [
+      {
+       "name": "objectMetadataId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "validationRulesReadingField",
+     "args": [
+      {
+       "name": "fieldMetadataId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "fields",
+     "args": [
+      {
+       "name": "paging",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "CursorPaging",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      },
+      {
+       "name": "filter",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "FieldFilter",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "FieldConnection",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "field",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Field",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getViewGroups",
+     "args": [
+      {
+       "name": "viewId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getViewGroup",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "ViewGroup",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "objects",
+     "args": [
+      {
+       "name": "paging",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "CursorPaging",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      },
+      {
+       "name": "filter",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "ObjectFilter",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ObjectConnection",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "object",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Object",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "objectRecordCounts",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "mostlyEmptyFieldMetadataIds",
+     "args": [
+      {
+       "name": "objectMetadataId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getRoles",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getRole",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Role",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "accessGroupPropagationProgress",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AccessGroupPropagationProgress",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "webhooks",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "webhook",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "Webhook",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getViewSorts",
+     "args": [
+      {
+       "name": "viewId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getViewSort",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "ViewSort",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "skills",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "skill",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "Skill",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "findOneLogicFunction",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "LogicFunctionIdInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "LogicFunction",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findManyLogicFunctions",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getAvailablePackages",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "LogicFunctionIdInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "JSON",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getLogicFunctionSourceCode",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "LogicFunctionIdInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "String",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    },
+    {
+     "name": "commandMenuItems",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "commandMenuItem",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "CommandMenuItem",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "myMessageFolders",
+     "args": [
+      {
+       "name": "messageChannelId",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "myCalendarChannels",
+     "args": [
+      {
+       "name": "connectedAccountId",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "calendarChannels",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "mcpServers",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "mcpServer",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "McpServer",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getPermissionFlags",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "minimalMetadata",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "MinimalMetadata",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "myApplicationPreferences",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "appKeyValue",
+     "args": [
+      {
+       "name": "key",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "scope",
+       "type": {
+        "name": "AppKeyValueScope",
+        "kind": "ENUM",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": "AppKeyValue",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getJobs",
+     "args": [
+      {
+       "name": "jobIds",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": null,
+         "kind": "LIST"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "appConnections",
+     "args": [
+      {
+       "name": "filter",
+       "type": {
+        "name": "ListAppConnectionsInput",
+        "kind": "INPUT_OBJECT",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "appConnection",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "ID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AppConnection",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findWorkspaceAiStats",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "WorkspaceAiStats",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "aiChatUsage",
+     "args": [],
+     "type": {
+      "name": "AiChatUsage",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "aiChatUserCreditsUsage",
+     "args": [],
+     "type": {
+      "name": "AiChatUserCreditsUsage",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "chatThread",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AgentChatThread",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getAiSystemPromptPreview",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AiSystemPromptPreview",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "chatMessages",
+     "args": [
+      {
+       "name": "threadId",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "agentUniversalIdentifier",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "threadKey",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "chatStreamCatchupChunks",
+     "args": [
+      {
+       "name": "threadId",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "agentUniversalIdentifier",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "threadKey",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ChatStreamCatchupChunks",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "agentChatChannelThreadIds",
+     "args": [
+      {
+       "name": "channelId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "status",
+       "type": {
+        "name": "AgentChatChannelThreadStatus",
+        "kind": "ENUM",
+        "ofType": null
+       }
+      },
+      {
+       "name": "assignment",
+       "type": {
+        "name": "AgentChatChannelAssignmentFilter",
+        "kind": "ENUM",
+        "ofType": null
+       }
+      },
+      {
+       "name": "filter",
+       "type": {
+        "name": "AgentChatChannelThreadFilter",
+        "kind": "ENUM",
+        "ofType": null
+       }
+      },
+      {
+       "name": "first",
+       "type": {
+        "name": "Int",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "after",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AgentChatChannelThreadIds",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "agentChatChannelSummaries",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "agentChatChannels",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "agentChatChannelRoles",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "agentChatOpenThreadsSummary",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AgentChatOpenThreadsSummary",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "agentRuns",
+     "args": [
+      {
+       "name": "agentId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "limit",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "Int",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "agentRunSummaries",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "agentRunInsights",
+     "args": [
+      {
+       "name": "agentId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "timeZone",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "AgentRunInsights",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "relatedRecordPaths",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "timelineActivityTypes",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "metadataTranslations",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "MetadataTranslationsInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "recordPermissions",
+     "args": [
+      {
+       "name": "targets",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": null,
+         "kind": "LIST"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "checkUserExists",
+     "args": [
+      {
+       "name": "email",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "captchaToken",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "CheckUserExist",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "checkWorkspaceInviteHashIsValid",
+     "args": [
+      {
+       "name": "inviteHash",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "WorkspaceInviteHashValid",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findWorkspaceFromInviteHash",
+     "args": [
+      {
+       "name": "inviteHash",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "WorkspaceFromInviteHash",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "checkWorkspaceSubdomainAvailability",
+     "args": [
+      {
+       "name": "subdomain",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "SubdomainAvailabilityDTO",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getWorkspaceCreationDefaults",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "WorkspaceCreationDefaultsDTO",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "validatePasswordResetToken",
+     "args": [
+      {
+       "name": "passwordResetToken",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ValidatePasswordResetToken",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findApplicationRegistrationByClientId",
+     "args": [
+      {
+       "name": "clientId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "PublicApplicationRegistration",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "twoFactorAuthenticationBackupCodeStatus",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TwoFactorAuthenticationBackupCodeStatus",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "twoFactorAuthenticationRecoveryStatus",
+     "args": [
+      {
+       "name": "userId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "TwoFactorAuthenticationRecoveryStatus",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "currentUser",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "User",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "currentWorkspace",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Workspace",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getPublicWorkspaceDataByDomain",
+     "args": [
+      {
+       "name": "origin",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "PublicWorkspaceData",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getPublicWorkspaceDataById",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "PublicWorkspaceDataSummary",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findUpgradeApplicationJobStatus",
+     "args": [
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "jobId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": "JobStatus",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "findManyApplications",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "findOneApplication",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": "UUID",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "Application",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findInstallApplicationJobStatus",
+     "args": [
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "jobId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": "JobStatus",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "findUninstallApplicationJobStatus",
+     "args": [
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "jobId",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": "JobStatus",
+      "kind": "OBJECT",
+      "ofType": null
+     }
+    },
+    {
+     "name": "getSSOIdentityProviders",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "eventLogs",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "EventLogQueryInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "EventLogQueryResult",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getConnectedImapSmtpCaldavAccount",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ConnectedImapSmtpCaldavAccount",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "getAutoCompleteAddress",
+     "args": [
+      {
+       "name": "address",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "token",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "country",
+       "type": {
+        "name": "String",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "isFieldCity",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "getAddressDetails",
+     "args": [
+      {
+       "name": "placeId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "token",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "PlaceDetailsResult",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "gettingStartedWorkflowPreviews",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "findManyPublicDomains",
+     "args": [],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": null,
+       "kind": "LIST",
+       "ofType": {
+        "name": null,
+        "kind": "NON_NULL"
+       }
+      }
+     }
+    },
+    {
+     "name": "exportApplication",
+     "args": [
+      {
+       "name": "universalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "shouldIncludeDependencies",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "shouldIncludeSourceFiles",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "shouldIncludeSourceDependencies",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "shouldIncludeLogicFunctionSources",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "shouldIncludePublicAssets",
+       "type": {
+        "name": "Boolean",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ApplicationExport",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "applicationCoreGraphqlSchema",
+     "args": [
+      {
+       "name": "applicationUniversalIdentifier",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "String",
+       "kind": "SCALAR",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "findApplicationRegistrationMonitoring",
+     "args": [
+      {
+       "name": "id",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "String",
+         "kind": "SCALAR"
+        }
+       }
+      },
+      {
+       "name": "periodStart",
+       "type": {
+        "name": "DateTime",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      },
+      {
+       "name": "periodEnd",
+       "type": {
+        "name": "DateTime",
+        "kind": "SCALAR",
+        "ofType": null
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "ApplicationMonitoring",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "pieChartData",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "PieChartDataInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "PieChartData",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "lineChartData",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "LineChartDataInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "LineChartData",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "barChartData",
+     "args": [
+      {
+       "name": "input",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "BarChartDataInput",
+         "kind": "INPUT_OBJECT"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": null,
+      "kind": "NON_NULL",
+      "ofType": {
+       "name": "BarChartData",
+       "kind": "OBJECT",
+       "ofType": null
+      }
+     }
+    },
+    {
+     "name": "callRecordingIdForCalendarEvent",
+     "args": [
+      {
+       "name": "calendarEventId",
+       "type": {
+        "name": null,
+        "kind": "NON_NULL",
+        "ofType": {
+         "name": "UUID",
+         "kind": "SCALAR"
+        }
+       }
+      }
+     ],
+     "type": {
+      "name": "UUID",
+      "kind": "SCALAR",
+      "ofType": null
+     }
+    }
+   ]
+  }
+ }
+}

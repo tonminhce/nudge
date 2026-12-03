@@ -1,0 +1,10 @@
+PageLayoutWidget.position: PageLayoutWidgetPosition
+PageLayoutWidget.configuration: WidgetConfiguration!
+CommandMenuItem.position: Float!
+CommandMenuItem.payload: CommandMenuItemPayload
+CommandMenuItemPayload kind=UNION possible=PathCommandMenuItemPayload,ObjectMetadataCommandMenuItemPayload
+PageLayoutWidgetPosition kind=UNION possible=PageLayoutWidgetGridPosition,PageLayoutWidgetVerticalListPosition,PageLayoutWidgetCanvasPosition
+Query fields mentioning commandMenu: 2
+  getPageLayoutWidget(id:String!): PageLayoutWidget!
+  commandMenuItems(): [?!]!
+errors: null

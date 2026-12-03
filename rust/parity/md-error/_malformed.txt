@@ -1,0 +1,12 @@
+bare-id              http=200 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False
+                      msg=Field "getPageLayoutWidget" argument "id" of type "String!" is required, but it was not provided. | friendly=None
+malformed-id         http=200 code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False
+                      msg=Page layout widget with ID "not-a-uuid" not found | friendly=An error occurred.
+malformed-layout     http=200 code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=True
+                      msg=Page layout with ID "not-a-uuid" not found | friendly=An error occurred.
+malformed-tab        http=200 code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False
+                      msg=Page layout tab with ID "not-a-uuid" not found | friendly=An error occurred.
+nil-id               http=200 code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False
+                      msg=Page layout widget with ID "00000000-0000-4000-8000-000000000001" not found | friendly=An error occurred.
+short-id             http=200 code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False
+                      msg=Page layout widget with ID "abc" not found | friendly=An error occurred.

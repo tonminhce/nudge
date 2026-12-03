@@ -1,0 +1,42 @@
+Diff in /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/server/src/metadata/api/page_layouts.rs:1369:
+         assert_eq!(payload["extensions"]["subCode"], Value::Null);
+         assert_eq!(payload["extensions"]["code"], NOT_FOUND);
+         assert_eq!(
+[31m-            payload["extensions"]["userFriendlyMessage"], "An error occurred."
+(B[m[32m+            payload["extensions"]["userFriendlyMessage"],
+(B[m[32m+            "An error occurred."
+(B[m         );
+ 
+         let mut keys: Vec<&str> = payload["extensions"]
+Diff in /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/server/src/metadata/api/page_layouts.rs:1385:
+     #[test]
+     fn widget_not_found_echoes_the_requested_id_the_reference_does() {
+         assert_eq!(
+[31m-            widget_not_found(&json!(
+(B[m[31m-                "  11111111-1111-1111-1111-111111111111  "
+(B[m[31m-            ))
+(B[m[31m-            .message,
+(B[m[32m+            widget_not_found(&json!("  11111111-1111-1111-1111-111111111111  ")).message,
+(B[m             "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found"
+         );
+         assert_eq!(
+Diff in /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/server/src/metadata/api/selection.rs:15975:
+             Vec::<String>::new()
+         );
+         assert_eq!(
+[31m-            messages(
+(B[m[31m-                "query{ commandMenuItems{ id label } }",
+(B[m[31m-                json!({})
+(B[m[31m-            ),
+(B[m[32m+            messages("query{ commandMenuItems{ id label } }", json!({})),
+(B[m             Vec::<String>::new()
+         );
+         assert_eq!(
+FMT_RC=1
+    Checking nudge-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/core)
+    Checking nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/front-ui)
+    Checking nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/server)
+    Checking nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/front-core)
+    Checking nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/front-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 47.46s
+CLIPPY_RC=0

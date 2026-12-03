@@ -1,0 +1,3 @@
+CommandMenuItem fields (25): applicationId availabilityCoreObjectName availabilityObjectMetadataId availabilityType conditionalAvailabilityExpression conditionalPinnedExpression coreWorkflowVersionId createdAt engineComponentKey frontComponent frontComponentId hotKeys icon id isActive isPinned label navigationTargetObjectMetadataId pageLayoutId payload position shortLabel universalIdentifier updatedAt workflowVersionId
+commandMenuItems args=[] type=[?!]!
+commandMenuItem args=['id'] type=CommandMenuItem

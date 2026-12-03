@@ -1,0 +1,50 @@
+1118-            "%s declares %d member(s), but %s reach the owner type(s) %s without a ROOT_FIELDS or "
+1119-            "ARG_SPECS entry, so is_validated_root rejects them and the declaration validates nothing "
+1120-            "on those paths%s" % (
+1121-                table, member_count, ",".join(unvalidated_roots), ",".join(owners),
+1122-                "; it is effective on %s" % ",".join(validated) if validated else ""))
+1123-
+1124-
+1125-def union_leaf_verdict(table, union_name, unpinned):
+1126-    """Decide the leaf-rule reachability of one reference UNION.
+1127-
+1128-    The reference rejects a bare selection on a union-typed field with "must have a selection of
+1129-    subfields". The port only emits that message when OBJECT_FIELD_TYPES carries an
+1130-    (owner, field, typeText) triple naming the union: UNION_REGISTRY membership covers inline
+1131-    fragments, not the leaf rule. `unpinned` is the subset of the reference's fields typed with this
+1132-    union that the port has no triple for, so an empty list is parity and emits nothing.
+1133-    """
+1134-    if table is None or not unpinned:
+1135-        return None
+1136:    return ("union-field-without-leaf-pin",
+--
+1641-           ", ".join("`%s`" % r["case"].split(":", 1)[1] for r in route_rows[:6])
+1642-           + (" (+%d more)" % (len(route_rows) - 6) if len(route_rows) > 6 else ""),
+1643-           n_ref_reached),
+1644-        "- **route-missing resolved by the port's own behaviour** (%d rows): the reference declares these "
+1645-        "paths and the port serves them, but a literal `.route(\"...\")` scan missed them because they are "
+1646-        "built at run time — %d via the `/rest/metadata` dispatcher (`%s`, format!-registered over "
+1647-        "entities::SPECS) and the rest by a live handler answering the probe. They are counted here instead "
+1648-        "of being reported as gaps."
+1649-        % (n_dispatch, len(rest.get("restMetadataRoutes") or []),
+1650-           rest.get("restMetadataAnchor") or "not resolved"),
+1651-        "- **union fidelity classes** (%d rows): %s. The leg reads `UNION_REGISTRY` before "
+1652-        "`TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's "
+1653-        "`TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone "
+1654-        "reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: "
+1655-        "`union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row "
+1656-        "names the members actually declared and the ones left unvalidated), `union-absent` (neither table "
+1657-        "names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` "
+1658-        "row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and "
+1659:        "`union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` "
+--
+2230-        failures.append("a union whose every reaching root is in ROOT_FIELDS/ARG_SPECS read as "
+2231-                        "unreachable, so the class could not distinguish a registered root")
+2232-    if union_root_verdict("UNION_REGISTRY", 2, ["Owner"], [], []) is not None:
+2233-        failures.append("no evidence of a root reaching the union was reported as unreachable")
+2234-    if union_root_verdict(None, 0, ["Owner"], ["r1"], ["r1"]) is not None:
+2235-        failures.append("an absent union is already reported by the membership class, so the "
+2236-                        "reachability class must not duplicate it")
+2237-    unreachable = union_root_verdict(
+2238-        "UNION_REGISTRY", 2, ["CommandMenuItem"],
+2239-        ["commandMenuItem", "commandMenuItems"], ["commandMenuItems"])

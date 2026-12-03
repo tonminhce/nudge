@@ -1,0 +1,62 @@
+        self
+    }
+
+    pub fn with_sub_code(mut self, sub_code: &str) -> Self {
+        if !self.extensions.is_object() {
+            self.extensions = json!({});
+        }
+
+        if let Some(object) = self.extensions.as_object_mut() {
+            object.insert("subCode".to_string(), json!(sub_code));
+        }
+
+        self
+    }
+
+    pub fn with_user_friendly_message(mut self, message: &str) -> Self {
+        if !self.extensions.is_object() {
+            self.extensions = json!({});
+        }
+
+        if let Some(object) = self.extensions.as_object_mut() {
+            object.insert("userFriendlyMessage".to_string(), json!(message));
+        }
+
+        self
+    }
+        Self {
+            message: message.into(),
+            code: METADATA_VALIDATION_FAILED,
+            extensions,
+            locations: None,
+        }
+    }
+
+    pub fn runner(error: &RunnerError) -> Self {
+        let message = error.message.clone();
+
+        match error.code {
+            "DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS" => {
+                Self::conflict(message).with_sub_code(error.code)
+            }
+            "EXECUTION_FAILED" => Self::new(message, APPLICATION_INSTALLATION_FAILED),
+            _ => Self::new(message, INTERNAL_SERVER_ERROR),
+        }
+    }
+
+    pub fn to_json(&self) -> Value {
+        let mut extensions = match self.extensions.clone() {
+            Value::Object(object) => object,
+            _ => serde_json::Map::new(),
+        };
+
+        let code = self.code.to_string();
+
+        extensions.insert("code".to_string(), json!(code));
+
+        let mut payload = serde_json::Map::new();
+
+        payload.insert("message".to_string(), json!(self.message));
+
+        if let Some(locations) = &self.locations {
+            payload.insert("locations".to_string(), Value::clone(locations));

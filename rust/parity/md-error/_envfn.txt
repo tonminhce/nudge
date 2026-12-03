@@ -1,0 +1,22 @@
+def envelope(status, body):
+    errors = body.get("errors") or []
+    first = errors[0] if errors else {}
+    ext = first.get("extensions") or {}
+    return {
+        "http": status,
+        "code": ext.get("code"),
+        "subCode": ext.get("subCode"),
+        "message": (first.get("message") or ""),
+        "extensionKeys": sorted(ext.keys()),
+        "userFriendlyMessage": (ext.get("userFriendlyMessage") or {}).get("message")
+        if isinstance(ext.get("userFriendlyMessage"), dict) else ext.get("userFriendlyMessage"),
+        "httpExtension": ext.get("http"),
+        "path": "/".join(str(x) for x in (first.get("path") or [])),
+        "hasData": bool(body.get("data")),
+        "keys": sorted(body.keys()),
+    }
+
+
+CASE_FIELDS = {
+    "metadata": ("objects", "{ objects(paging: { first: 1 }) { edges { node { id } } } }"),
+    "core": ("findManyPeople", "query($first:Int){ findManyPeople(paging:{first:$first}){ id } }"),

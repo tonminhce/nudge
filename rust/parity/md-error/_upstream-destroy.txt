@@ -1,0 +1,103 @@
+  async update({
+    id,
+    workspaceId,
+    updateData,
+  }: {
+    id: string;
+    workspaceId: string;
+    updateData: UpdatePageLayoutWidgetInput;
+  }): Promise<PageLayoutWidgetDTO> {
+    const existingFlatPageLayoutWidgetMaps =
+      await this.getFlatPageLayoutWidgetMaps(workspaceId);
+
+    const existingWidget = this.getExistingWidgetOrThrow(
+      id,
+      existingFlatPageLayoutWidgetMaps,
+    );
+
+    const [
+      {
+        flatObjectMetadataMaps: existingFlatObjectMetadataMaps,
+        flatFieldMetadataMaps: existingFlatFieldMetadataMaps,
+        flatFrontComponentMaps: existingFlatFrontComponentMaps,
+        flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
+        flatViewMaps: existingFlatViewMaps,
+        flatPageLayoutTabMaps: existingFlatPageLayoutTabMaps,
+      },
+      { workspaceCustomFlatApplication },
+=== destroy 569,600
+  async destroy({
+    id,
+    workspaceId,
+  }: {
+    id: string;
+    workspaceId: string;
+  }): Promise<boolean> {
+    const existingFlatPageLayoutWidgetMaps =
+      await this.getFlatPageLayoutWidgetMaps(workspaceId);
+
+    const flatPageLayoutWidgetToDestroy =
+      fromDestroyPageLayoutWidgetInputToFlatPageLayoutWidgetOrThrow({
+        destroyPageLayoutWidgetInput: { id },
+        flatPageLayoutWidgetMaps: existingFlatPageLayoutWidgetMaps,
+      });
+
+    await this.validateAndRunWidgetMigration({
+      workspaceId,
+      operations: {
+        flatEntityToCreate: [],
+        flatEntityToUpdate: [],
+        flatEntityToDelete: [flatPageLayoutWidgetToDestroy],
+      },
+      errorMessage:
+        'Multiple validation errors occurred while destroying page layout widget',
+    });
+
+    await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByWidgetId({
+      widgetId: id,
+      workspaceId,
+      updatedAt: new Date(),
+    });
+=== flat destroy util
+import { t } from '@lingui/core/macro';
+import {
+  extractAndSanitizeObjectStringFields,
+  isDefined,
+} from 'twenty-shared/utils';
+
+import { type FlatPageLayoutWidgetMaps } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget-maps.type';
+import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
+import { type DestroyPageLayoutWidgetInput } from 'src/engine/metadata-modules/page-layout-widget/dtos/inputs/destroy-page-layout-widget.input';
+import {
+  PageLayoutWidgetException,
+  PageLayoutWidgetExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
+
+export const fromDestroyPageLayoutWidgetInputToFlatPageLayoutWidgetOrThrow = ({
+  destroyPageLayoutWidgetInput,
+  flatPageLayoutWidgetMaps,
+}: {
+  destroyPageLayoutWidgetInput: DestroyPageLayoutWidgetInput;
+  flatPageLayoutWidgetMaps: FlatPageLayoutWidgetMaps;
+}): FlatPageLayoutWidget => {
+  const { id: pageLayoutWidgetId } = extractAndSanitizeObjectStringFields(
+    destroyPageLayoutWidgetInput,
+    ['id'],
+  );
+
+  const existingFlatPageLayoutWidgetToDestroy =
+    findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: pageLayoutWidgetId,
+      flatEntityMaps: flatPageLayoutWidgetMaps,
+    });
+
+  if (!isDefined(existingFlatPageLayoutWidgetToDestroy)) {
+    throw new PageLayoutWidgetException(
+      t`Page layout widget to destroy not found`,
+      PageLayoutWidgetExceptionCode.PAGE_LAYOUT_WIDGET_NOT_FOUND,
+    );
+  }
+
+  return existingFlatPageLayoutWidgetToDestroy;
+};
