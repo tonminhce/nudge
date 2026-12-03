@@ -9309,3 +9309,31 @@ uncommitted paths — `app-billing` 10, `differ-fidelity` 11, `error-code-transp
 `rest-app-routes` 5 (that one is the #215 module itself, deliberately uncommitted) — so none of them
 is removable yet.
 
+
+### Task #216 reference leg, measured on main@7b3a494c (2026-12-03 03:10Z)
+
+Ran the five missing reference legs against `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`
+with the tooling from `feature/app-behavior` (now on main at `a93e0d2b`). The leg
+produced 7 artifacts under `rust/parity/app-behavior/reference/2026-12-03/`: one JSON
+(150 KB, 5326 lines) and six PNGs (83-140 KB each). Two behaviors resolved cleanly
+with five successful repetitions each:
+
+- **side-panel**: present 5/5, settle 134-156ms (median 138ms, sd 7.65ms), removed
+  257-330ms (median 277ms, sd 24.36ms), rectW 400px (constant).
+- **add-column-dialog**: present 5/5, settle 239-278ms (median 268ms, sd 15.74ms),
+  removed 135-163ms (median 156ms, sd 9.96ms), rectW 200px (constant).
+
+Four behaviors did not resolve their selectors on the reference: `command-menu`
+(CMD_SEL did not match after Cmd+K), `toast-inapp` (the more-options trigger did not
+fire), `focus-cursor` (the Search button selector did not match), and `drag-column`
+(the column header selector did not match). These are selector issues in the tool,
+not parity divergences — the tool was written by the lane and needs adjustment for
+the reference's actual DOM. The port side already has captures for all six behaviors,
+so the two clean reference legs (side-panel, add-column-dialog) now have two-sided
+data available for comparison.
+
+The standing rule is "never declare parity without two-sided capture". With 2 of 6
+behaviors now having clean two-sided data, the count moves from 1 (command menu
+smoke) to 2. The other 4 need selector fixes in `rust/parity/app-behavior/tools/capture.mjs`
+before they can be compared. The tool is now on main, so the fixes can be made
+directly without merging another branch.
