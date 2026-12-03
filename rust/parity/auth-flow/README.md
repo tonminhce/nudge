@@ -73,10 +73,11 @@ parity. The pairs that do overlap in content:
 In the guest rows both sides are unauthenticated. Six of the twelve routes are
 `/welcome` on both sides, and the ~1,240 vs ~75 node gap is the mass of the reference's
 own sign-in page, not a difference between these routes — it belongs to the sign-in
-surface. The exception is the four step routes: the reference sends a guest to
-`/welcome` (`usePageChangeEffectNavigateLocation.ts:100-108`) while the port's
-`OnboardingStepGate` returns before navigating when the stored token is empty
-(`rust/crates/front-app/src/pages/utility.rs:131-133`) and leaves the spinner on screen.
+surface. The four step routes now match there: with no stored token `AuthPage` shows the
+sign-in card and a late effect navigates to `/welcome`
+(`rust/crates/front-app/src/auth_pages.rs`, `no_session_pending`), which is where the
+reference's own status rules send a guest
+(`packages/twenty-front/src/modules/app/hooks/usePageChangeEffectNavigateLocation.ts:100-108`).
 
 ## What the reference can and cannot show
 
