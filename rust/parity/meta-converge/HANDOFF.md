@@ -144,16 +144,16 @@ deleted), the lane test DB `nudge_mc_lane_test` on postgres `:5444`, and the tok
 
 ## 7. What to take, and why the worktree is still here
 
-`feature/meta-converge-2` tip is `c3ff5035`. Batch O merged the branch at `2b0d5f47` as `f6b70383`, so
-six commits are unlanded and **all of them are evidence, probes, or docs** — no `rust/crates/**` file:
+`feature/meta-converge-2` tip is `13e5c0a9`. Batch O merged the branch at `2b0d5f47` as `f6b70383`, so
+these commits are unlanded and **all of them are evidence, probes, or docs** — no `rust/crates/**` file:
 
 ```
-196f0573  ce76b892  db9dff41  a109abfc  7fe7a2c4  c3ff5035
+196f0573  ce76b892  db9dff41  a109abfc  7fe7a2c4  c3ff5035  13e5c0a9
 ```
 
 `a109abfc` is the only one with a source line in it, and that line is the `cargo fmt` collapse main
 already made in `4996db01`; the cherry-pick lands its docs half and the source half resolves empty.
-Taking the tip as one diff (`git diff 2b0d5f47..c3ff5035 -- rust/parity/meta-converge`) is equivalent.
+Taking the tip as one diff (`git diff 2b0d5f47..13e5c0a9 -- rust/parity/meta-converge`) is equivalent.
 
 The worktree stays until that lands, per the standing clean-up rule: removing it now would strand the
 unmerged artefacts, and a batch gate is in flight. After the docs commit is on main, the worktree, the
