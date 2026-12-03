@@ -1,0 +1,38 @@
+{
+ "side": "ref",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "theme": "light",
+ "width": 1440,
+ "height": 900,
+ "mode": "live",
+ "routes": {
+  "/chat": {
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+   "landedPath": "/chat",
+   "nodeCount": 239,
+   "visibleCount": 215,
+   "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+  },
+  "/inbox": {
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+   "landedPath": "/chat",
+   "nodeCount": 239,
+   "visibleCount": 215,
+   "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+  },
+  "/chat/thread-not-a-uuid": {
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/thread-not-a-uuid",
+   "landedPath": "/chat/thread-not-a-uuid",
+   "nodeCount": 239,
+   "visibleCount": 215,
+   "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+  },
+  "/chat/00000000-0000-4000-8000-000000000000": {
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+   "landedPath": "/chat/00000000-0000-4000-8000-000000000000",
+   "nodeCount": 137,
+   "visibleCount": 119,
+   "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nUntitled"
+  }
+ }
+}
