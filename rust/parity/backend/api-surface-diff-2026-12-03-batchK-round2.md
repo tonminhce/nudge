@@ -22,7 +22,8 @@ carries neither the credential-less leg nor the single-decorator route read.
 | --- | --- | --- | --- | --- | --- |
 | `da1faacb` baseline | pre-round-2 | 163 | 66 | 163 | — |
 | batch K round 1 | pre-round-2 | 88 | 50 | 50 | 38 |
-| **batch K round 2** | **`c761c1e2`** | **76** | **49** | **76** | **0** |
+| batch K round 2 | `c761c1e2` | 76 | 49 | 76 | 0 |
+| **batch K round 3** | **`56da1ffe` (§13)** | **73** | **46** | **73** | **0** |
 
 Round 2 moved the row count down by 12 and the group count by 1 while moving `apiDivergences` **up** by
 26 — because the class that was previously "unmeasurable" is now measured. The total is not comparable to
@@ -47,6 +48,9 @@ because of a port change. 40 shared rows had their **reference-side** evidence t
 `reference cannot route <path> for any method the port registers` — the round-2 leg probes every method
 instead of only GET, so the wording became a claim the probe can actually support.
 `portFileLine` drift round 1 → round 2: **0** rows (the 7 lines that drifted in round 1 were batch K code).
+
+Both `union-*` families in the table above are the `c761c1e2` reading; §13 shows them at 0 with the
+`56da1ffe` instrument, so no union row should be carried into the batch K verdict.
 
 ## 4. `route-missing` 39 → 15 (24 fewer rows, all instrument-side)
 
@@ -108,15 +112,16 @@ signs `sha256(secret + workspaceId + "ACCESS")` with `sub = workspaceId`, so all
 (`:2982`) but the mint succeeds, so the case runs on the shared signature-failure text. The 11 rows credited
 to the environment in round 1 stay closed-as-unmeasured, not closed-as-parity. This is task **#219**.
 
-**7.2 The two GraphQL blind spots survive.** `grep -c CORE_ROOT_FIELDS rust/tools/api-surface-diff.py` →
+**7.2 The two GraphQL blind spots survived the `c761c1e2` instrument** — the union half of this is now
+superseded by §13. `grep -c CORE_ROOT_FIELDS rust/tools/api-surface-diff.py` →
 **0** at `c761c1e2`, so the core plane still comes from live introspection only and `coreWorkflows`
-(`query/entry/graphql.rs:3576`, arm at `:3614`) stays unmeasured — task **#218**. The union leg still parses
-`TYPE_REGISTRY` only (`UNION_REGISTRY` does not appear in the file), `UNION_PROBE_ROOTS` (`:937`) still lists
-two roots, and the generated prose at `:1410` still says `CommandMenuItemPayload` "is absent from
-`rust/crates/server/src` entirely" while `UNVALIDATED_UNIONS` (`:936`) lists it and it is declared at
-`metadata/api/selection.rs:2621` — task **#217**. So the surviving `union-absent` row is instrument text, not
-a product gap; the same file still nests enum coverage at `coverage.enumValues.<surface>` rather than
-`coverage.<surface>.enumValues`.
+(`query/entry/graphql.rs:3576`, arm at `:3614`) stays unmeasured — task **#218**. The union leg at that
+revision parsed `TYPE_REGISTRY` only (`UNION_REGISTRY` does not appear in the file), `UNION_PROBE_ROOTS`
+(`:937`) listed two roots, and the generated prose at `:1410` said `CommandMenuItemPayload` "is absent from
+`rust/crates/server/src` entirely" while `UNVALIDATED_UNIONS` (`:936`) listed it and it is declared at
+`metadata/api/selection.rs:2621` — task **#217**, closed on main by `56da1ffe` four minutes after this
+capture and re-measured in §13. The same file still nests enum coverage at `coverage.enumValues.<surface>`
+rather than `coverage.<surface>.enumValues`.
 
 **7.3 A row is a routing answer, not a behaviour answer.** `route-missing` now proves the reference declares
 a controller and the port has none behind the `/rest` catch-all; it does not prove the response shape either
@@ -179,3 +184,42 @@ missing batch L content, not a deletion request — the same shape as the `featu
 the round-1 commits `0ce10066` / `a7e1f1b4` are already in main, so a normal 3-way merge moves only the
 round-2 artifacts). `origin/feature/re-measure-batchK` still points at the pre-rebase `7e5d7819`; its content
 is in main and it does not need merging.
+
+## 13. Round 3 on the same tree, four minutes later (`56da1ffe`) — use these numbers
+
+`56da1ffe` landed on main at 09:09:39 (+162/−30, `rust/tools/api-surface-diff.py` only), four minutes after
+the round-2 capture. The batch K tree was re-measured with it the same way: same 08:06 binary (md5
+`9b6dfb3781273ca61147d5a002984190`), same `:3010` runner-owned instance, `RUNNER_RC=0`, both in-runner
+selftests green, and `rust/UI_PARITY.md` untouched (`UI_PARITY ledger synced:
+parity/backend/api-surface-diff-2026-12-03-batchK-round3-ui-parity-block.md`). Artifacts:
+`api-surface-diff-2026-12-03-batchK-round3.json` / `-ledger.md` / `-ui-parity-block.md`.
+
+**73 rows / 46 groups / 76 → 73 API divergences / 0 gap-classified REST paths.** Determinism: 9 permutations
+of 73 rows produced byte-identical ledger text and group json.
+
+| surface / kind | round 2 | round 3 | why |
+| --- | --- | --- | --- |
+| metadata/dto / union-unvalidated | 2 | **0** | the leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` (`rust/tools/api-surface-diff.py:650`) — a union's `TYPE_REGISTRY` tuple carries an empty member list by construction |
+| metadata/dto / union-absent | 1 | **0** | `UNION_PROBE_ROOTS` gained `CommandMenuItemPayload` (`:979-986`, root `commandMenuItems`, member `PathCommandMenuItemPayload`) |
+| rest / route-extra, route-missing, framing, core op-extra, metadata introspection | 37 / 15 / 14 / 6 / 1 | 37 / 15 / 14 / 6 / 1 | identical, and 0 shared rows changed text |
+
+`rest` scalars are unchanged (`probed` 84, `referenceDeclared` 101, `portDeclared` 94, `pairedCount` 55,
+`portOnlyCount` 38, `referenceOnlyCount` 46) and the framing leg is the same 51 comparisons with 14 divergent
+and 37 clean, so `56da1ffe` moved only the union reading on this tree. **Task #217 is therefore closed, and
+the three union rows round 1 and round 2 carried were instrument blindness against
+`rust/crates/server/src/metadata/api/selection.rs:2621`, not product gaps.** #218 and #219 stay open and were
+re-checked against main's copy rather than my base: `CORE_ROOT_FIELDS` still has 0 hits in the tool, and
+`mint_expired_token` (`:2934`) still signs `sub = workspaceId` with
+`key = sha256(secret + workspaceId + "ACCESS")`, so the battery's 42/0 still never reaches the expiry branch.
+
+The round-3 ledger also states the limits worth carrying into the batch K verdict: **19** reference paths
+already live under the reference's own wildcard mounts, so a `route-missing` row means "the port's handler
+refused the probe", not "the route is unreachable"; **0** paths were inconclusive zero-body answers; the 30
+`/rest/metadata/*` paths the server builds with `format!` are resolved from
+`rust/crates/server/src/rest_metadata/mod.rs:54` and confirmed by live probe.
+
+One caveat on reproduction: main's `rust/crates/server/src` is **10 files over batch K** (the whole `skill/**`
+module plus `lib.rs`), so a batch L reading must run with `REPO_ROOT` on the batch L tree and a batch L
+binary. This run took only the tool file (`git checkout main -- rust/tools/api-surface-diff.py
+rust/tools/differ-fidelity-run.sh`, left uncommitted so the branch stays artifacts-only) and kept `REPO_ROOT`
+on batch K — which is why 73/46 is the batch K number and not a batch L one.
