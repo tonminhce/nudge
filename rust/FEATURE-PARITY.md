@@ -4956,6 +4956,20 @@ source-anchored contract with the envelope question corrected above. Measured on
 `CODE` and `LOGIC_FUNCTION`, and both are now ported, so #269's carve-out and #159's residual collapse into the
 single `MCP_TOOL` row above.
 
+**Non-vacuity is measured per arm, on two trees.** `rust/parity/workflow-steps-2/flip.sh <TYPE> <test>` deletes one
+dispatch arm from `live.rs`, runs `cargo test -j 2 -p nudge-server --lib workflow::actions` before and after the
+deletion, and restores through its traps. `LOGIC_FUNCTION` on lane tip `18df3bb7` (`/tmp/wf2-hold-then-legs.log`, `130 passed; 1 failed; 2416 filtered out`
+red and `131 passed; 0 failed` green) and again on the batch W tree (`8cfadf7a`, branch tip `5d2ed590`,
+`/tmp/wf2-8cf-legs.log`, `130 passed; 1 failed; 2419 filtered out` red and `131 passed; 0 failed` green) reads
+`FLIP_RED_RC[LOGIC_FUNCTION]=101` naming
+`a_live_logic_function_step_refuses_at_the_disabled_driver ... FAILED`, then
+`FLIP_GREEN_RC[LOGIC_FUNCTION]=0` with the same pin `ok`,
+`RESTORED_DIFF_LINES[LOGIC_FUNCTION]=0 identical_to_pre_flip=yes`. `CREATE_CALENDAR_EVENT`, `CLASSIFY`, `AI_AGENT`
+and `CODE` carry the same marker shape in `/tmp/wf2-merged-legs.log`, each `LEG[<TYPE>]_RC=0`. One merged-tree
+attempt at `48ed460d` scored `FLIP_VERDICT[LOGIC_FUNCTION]=SUSPECT red_ok=0 green_ok=0` because the volume filled
+mid-run — its red log had no `test result:` line at all, so that attempt measured nothing, and the restore failure
+that left the arm cut is why `flip.sh` now keeps the backup and aborts instead of scoring a stale log.
+
 ## #271 — the label path now reproduces the reference band table; the census scores the shipped Rust, not a mirror (measured 2026-12-03, lane `feature/relative-tz-2`, base `17e5b1cc`)
 
 Main's row above counts 15 divergent offsets of 37 and asks for a band rewrite. This section
