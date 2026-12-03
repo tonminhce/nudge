@@ -8828,3 +8828,37 @@ Still open, unchanged by this commit: the generated region at
 [rust/UI_PARITY.md:6371-6468](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/UI_PARITY.md#L6371)
 (163 rows / 66 groups) describes `da1faacb`, not `origin/main`. #213 owns the re-baseline, and it now has
 to re-run the differ against a server built from the current tree with the artifact default in place.
+
+### #214 is now committed, but not yet proven (2026-12-03 ~08:35 +0700)
+
+The section above recorded the `core_list.rs` validation slice as **uncommitted**; the lane has since
+committed it as `abc453ff` "Align the coreWorkflows validation wording with the live reference"
+(08:31:22 +0700, local branch only — `merge-base --is-ancestor abc453ff main` = FALSE). The three symbols
+the sweep listed as missing are now on the branch and still absent from main: `OPERANDS_REQUIRING_VALUE`,
+`render_literal`, `enum_value_missing` (one file each). `/tmp/salvage-core-workflows-code.patch` is no
+longer the only copy of that work.
+
+The branch's real scope is **2 files**, measured against its own merge-base `0380dff7`
+(`git diff --name-only 0380dff7 abc453ff`):
+
+- `rust/crates/server/src/workflow/core_list.rs` — reference-wording argument validation, +517 vs main.
+  Main has not touched this file since the base (0 commits), so it is checkoutable verbatim.
+- `rust/crates/server/src/metadata/api/selection.rs` — a 4-line additive refactor that lifts the
+  did-you-mean helper into `pub(crate) fn enum_suggestion_from(word, options)` so the validation code can
+  pass an arbitrary option list ([selection.rs:11762](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/metadata/api/selection.rs#L11762)).
+  **Not checkoutable**: main moved this file after the base (`7f4ad531`, union members), so landing it
+  means applying the one hunk (`git diff 0380dff7 abc453ff -- … | git apply -3`). Measured non-overlapping:
+  `7f4ad531` edits `:225/:2615/:2942/:15766`, the lane hunk sits at `~11746`.
+
+Verification gap, stated rather than assumed: the lane's own leg `/tmp/cw-lib-full.log` (88 KB, 08:31)
+reached 972 `... ok` and never printed a `test result:` summary — and it contains **0** lines for
+`workflow::core_list`, so the tests for the code this commit adds have not been observed passing. Its 4
+reds are all `metadata::api::service::db_tests::…current_user…` (4 fixtures unrelated to this diff) and
+are still unattributed — main-side/env versus lane-side needs one measured run on the merged tree. The
+lane is still live (`/tmp/nudge-target-core-workflows/debug/nudge-server`, pid 82687, ~26 min), so this is
+a work-in-progress log, not a verdict.
+
+Salvaged before this note: the lane's untracked `rust/parity/workflow-roots/` evidence (29 files, incl.
+`2026-12-03-argument-surface-probes.json` and `2026-12-03-diff.json`) copied to
+`/tmp/salvage-core-workflows-evidence-2/`. Batch L takes `abc453ff` only after the `workflow::core_list`
+tests and those 4 reds are measured on the merged tree.
