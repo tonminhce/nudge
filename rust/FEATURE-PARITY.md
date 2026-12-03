@@ -1129,11 +1129,14 @@ Owner: ai-agents lane produced the instrument, artifacts, `src/ai/` module and
 
 ### AI runtime roots and the grant model (2026-12-03)
 
-Lane `feature/ai-runtime` (branched from `main` at `1b7acb6f`, 12 commits
-`b5ebcd4b`→`2e49f3f3`). `git diff --name-only main...HEAD` touches only
+Lane `feature/ai-runtime` (branched from `main` at `1b7acb6f`). The lane's first
+commit, `16786b8b` "Capture the live reference AI wire contract and the 22-case
+read-only runtime probe battery", is already on `main` (it is the merge-base), so
+13 commits are pending integration: `b5ebcd4b`→`a81bac77`.
+`git diff --name-only main...HEAD` touches only
 `rust/crates/server/src/ai/**` (14 files), `rust/parity/ai/**` (9 files: the four
 upstream contract digests, the answer probes, the instrument re-run artifacts and
-the handover patch) and
+the handover patch), `rust/FEATURE-PARITY.md` (this section, append-only) and
 `rust/crates/server/src/metadata/api.rs` — the last one is outside the owned
 paths and is recorded as a deviation below. `metadata/api/handlers.rs`,
 `main.rs`, `query/**`, `workflow/**`, `routes/**`, `front-**` and
@@ -1160,8 +1163,12 @@ lines captured by `rust/tools/ai-agent-parity.py` into
 "Registration pending" means the resolver is complete on this branch but
 `/metadata` still answers it through `metadata/api/handlers.rs:253`'s stub
 fall-through, because that file is forbidden here. The eight mutation arms are
-delivered as `rust/parity/ai/registration-patch-2.txt` (`git apply --check` rc=0
-re-verified on `2e49f3f3`); `ai/mod.rs:20` already dispatches all ten names.
+delivered as `rust/parity/ai/registration-patch-2.txt`, re-checked twice on
+`a81bac77`: `git apply --check` against this branch's `handlers.rs` answers rc=0,
+and `patch -p1 --dry-run` against **current** `main`'s `handlers.rs`
+(`main`@`5d7ad215`, 6131 lines, the same `chatThread`/stub-fall-through context
+block) also answers rc=0 — so the seam has not drifted while `main` advanced.
+`ai/mod.rs:20` already dispatches all ten names.
 
 **The grant model replaced the owner-or-participant approximation.**
 `ai/access.rs::thread_grant_verdict` is the reference's
@@ -1297,15 +1304,19 @@ registered `/metadata` surface — the eight roots in the handover patch and the
 core-plane `answerToolCall` arm are not reachable there. Their contract is pinned
 by upstream source and by the harness tests above.
 
-Gates run from `.worktrees/ai-runtime/rust` with
+Gates run from `.worktrees/ai-runtime/rust` on the tree at `a81bac77` (Rust sources
+identical to `2e49f3f3`; only the ledger and the patch note moved afterwards) with
 `CARGO_TARGET_DIR=/tmp/nudge-ai-runtime-target`,
 `NUDGE_TEST_DATABASE_URL=postgres://tonminh-mac@127.0.0.1:5444/nudge_ai_lane_test`,
 `TEST_REDIS_URL=redis://127.0.0.1:6397/9`,
 `TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15`:
 `cargo fmt --all --check` rc=0;
 `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` rc=0;
-`cargo test -j 2 -p nudge-server --bins -- ai:: --test-threads=1` → 193 passed, 0
-failed (`--bins`, not the brief's `--lib`: `nudge-server` has no lib target).
+`cargo test -j 2 -p nudge-server --bins -- ai:: --test-threads=1` → "193 passed;
+0 failed; 0 ignored; 0 measured; 1641 filtered out; finished in 18.71s", rc=0
+(`--bins`, not the brief's `--lib`: `nudge-server` has no lib target).
+`git status --short` is empty and `rust/target` is left in place; no other
+worktree was touched.
 
 ## F. Platform and operations
 
