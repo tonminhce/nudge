@@ -5,9 +5,10 @@ Lane `feature/workflow-wake` (tasks #220, #222). The block was carried from
 
 ## The lifecycle of a waiting step
 
-1. **An action suspends.** `DELAY` and `WAIT_FOR_EVENT` answer
-   `ActionOutput::suspended(wait)` with a wait payload (`actions/exec.rs:1251`,
-   `actions/exec.rs:1266` for the time branch, `actions/exec.rs:1791` for the event branch).
+1. **An action suspends.** Three builders answer `ActionOutput::suspended(wait)`:
+   `delay_action_output` (`actions/exec.rs:1183`, the `resumeAt` is stamped at `:1246-1251`),
+   `wait_for_event_action_output` (`actions/exec.rs:1724-1791`), and `form_action_output`
+   (`actions/exec.rs:1258-1266`), whose wait carries `type: "CALLBACK"`.
    `ActionOutput::wait` is the field the rest of the pipeline keys on
    (`runner/machine.rs:69`).
 2. **The run state records the wait.** `ActionOutput::step_info_patch` writes
@@ -15,7 +16,7 @@ Lane `feature/workflow-wake` (tasks #220, #222). The block was carried from
    (`runner/machine.rs:126-137`). A step is therefore *waiting* when its stepInfo is
    `PENDING` and carries a `wait` payload; a `PENDING` stepInfo **with an error** means the
    step is waiting on its own retry, not on a wake-up — that is the distinction
-   `owner_state_of` encodes (`pending_wake_up.rs:497-538`).
+   `owner_state_of` encodes (`pending_wake_up.rs:493-538`).
 3. **The driver arms the wake-up.** After the step write, `drive()` calls
    `writer.arm_step_wait(machine, step_id, output)` when `output.wait.is_some()`
    (`runner/execute.rs:337-343`). The trait method defaults to a no-op
