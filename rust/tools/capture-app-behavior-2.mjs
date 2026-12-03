@@ -142,6 +142,9 @@ function installHelpers() {
     const flat = [];
     const index = new Map();
     const walk = (el, parentIdx, depth) => {
+      // The overlay can detach between the presence probe and the serialize pass, and the children
+      // list is live, so a missing node must end the walk instead of throwing away the whole rep.
+      if (!el || !el.getBoundingClientRect) return;
       if (flat.length >= limit) return;
       const idx = flat.length;
       const r = el.getBoundingClientRect();
@@ -1434,13 +1437,13 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
     appearedMs = await waitForSel(cfg.sel, name === 'toast' ? 12000 : 6000);
     if (appearedMs === null) {
       // Record why the overlay never showed, so a failed leg is evidence rather than a silent 0.
-      r.waitDiag = JSON.parse(await ev(`(() => ({
+      r.waitDiag = JSON.parse(await ev(`JSON.stringify((() => ({
         path: location.pathname,
         regions: [...document.querySelectorAll('[role=region],[role=alert],[role=status],[role=dialog]')].map((e) => (e.getAttribute('aria-label') || e.getAttribute('role') || '') + ':' + Math.round(e.getBoundingClientRect().height)),
         buttons: [...document.querySelectorAll('button,a')].map((b) => (b.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 24)).filter(Boolean).slice(0, 20),
         inputs: [...document.querySelectorAll('input')].map((i) => (i.placeholder || i.type || '') + '=' + String(i.value || '').slice(0, 30)).slice(0, 8),
         bodyText: (document.body.innerText || '').replace(/\\s+/g, ' ').slice(0, 400),
-      }))()`));
+      }))())`));
     }
     const tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagCapture(${JSON.stringify(cfg.sel)}))`));
     r.tagged = tagged;
