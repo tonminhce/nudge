@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: row;
   flex: 1 1 auto;
+  height: 100%;
   min-width: 0;
 }
 .chat-column {
@@ -10,7 +11,9 @@
   flex-direction: column;
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
   background-color: var(--t-background-primary);
+  box-shadow: rgba(0, 0, 0, 0.004) -4px 4px 4px 0px;
   overflow-y: hidden;
 }
 .chat-header-band {
@@ -26,8 +29,10 @@
   grid-template-columns: auto 1fr;
   align-items: center;
   column-gap: 8px;
+  box-sizing: border-box;
   padding: 0 12px;
   min-height: 48px;
+  border-bottom: 1px solid var(--t-border-color-medium);
   background-color: var(--t-background-secondary);
 }
 .chat-title-cell {
@@ -49,11 +54,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  height: 24px;
   padding: 0 5px;
   border-radius: 16px;
+  overflow: hidden;
 }
 .chat-thread-title-text {
   display: block;
+  color: var(--t-font-color-tertiary);
 }
 .chat-actions {
   display: flex;
@@ -63,16 +71,21 @@
 }
 .chat-side-panel-slot {
   display: block;
-  min-height: 0;
 }
 .chat-actions-portal {
   display: flex;
   gap: 8px;
   position: absolute;
-  top: 0;
-  left: calc(100% + 8px);
+  top: -9999px;
+  left: 100%;
+  visibility: hidden;
 }
 .chat-actions-stack {
+  display: block;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.chat-actions-stack-inner {
   display: block;
 }
 .chat-actions-tabs {
@@ -84,6 +97,7 @@
   flex-direction: row-reverse;
   gap: 8px;
   max-width: 100%;
+  overflow: hidden;
 }
 .chat-icon-button {
   display: flex;
@@ -93,7 +107,6 @@
   box-sizing: border-box;
   width: 24px;
   height: 24px;
-  max-width: 100%;
   padding: 0;
   border: 1px solid var(--t-background-transparent-light);
   border-radius: 16px;
@@ -113,13 +126,15 @@
   border-color: transparent;
   background-color: transparent;
 }
-.chat-icon-button--send {
+.chat-icon-button.chat-icon-button--send {
+  opacity: 1;
   border-radius: 50%;
+  corner-shape: round;
   background-color: var(--t-background-quaternary);
   color: var(--t-font-color-tertiary);
   cursor: default;
 }
-.chat-icon-button--tier {
+.chat-icon-button.chat-icon-button--tier {
   width: 42px;
   padding: 0 8px;
   border-color: transparent;
@@ -169,21 +184,22 @@
 .chat-scroll {
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto;
-  min-height: 0;
+  flex: 1 1 auto;
   background-color: var(--t-background-primary);
 }
 .chat-thread-body {
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
+  justify-content: start;
   flex: 1 1 auto;
   min-height: 0;
+  overflow: hidden;
 }
 .chat-thread-record {
   display: block;
   flex: 1 1 auto;
   min-height: 0;
+  overflow-y: auto;
   background-color: var(--t-background-primary);
 }
 .chat-spacer-top {
@@ -212,7 +228,6 @@
   flex-direction: column;
   justify-content: flex-end;
   flex: 1 1 auto;
-  min-height: 0;
   width: 100%;
   max-width: 768px;
 }
@@ -237,11 +252,18 @@
   position: absolute;
   inset: 0;
   display: block;
+}
+.chat-avatar-body,
+.chat-avatar-anim {
   width: 40px;
   height: 40px;
 }
 .chat-avatar-body {
   background-color: var(--assistant-avatar-body-color);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   -webkit-mask-image: url("data:image/svg+xml,%3csvg%20preserveAspectRatio='none'%20overflow='visible'%20style='display:%20block;'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20id='Agent%20avatar/.Dots%20body'%3e%3cpath%20id='Body'%20d='M12%200C18.6274%200%2024%205.37258%2024%2012C24%2018.6274%2018.6274%2024%2012%2024C5.37258%2024%200%2018.6274%200%2012C0%205.37258%205.37258%200%2012%200Z'%20fill='%23E6EDFE'/%3e%3c/g%3e%3c/svg%3e");
   mask-image: url("data:image/svg+xml,%3csvg%20preserveAspectRatio='none'%20overflow='visible'%20style='display:%20block;'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20id='Agent%20avatar/.Dots%20body'%3e%3cpath%20id='Body'%20d='M12%200C18.6274%200%2024%205.37258%2024%2012C24%2018.6274%2018.6274%2024%2012%2024C5.37258%2024%200%2018.6274%200%2012C0%205.37258%205.37258%200%2012%200Z'%20fill='%23E6EDFE'/%3e%3c/g%3e%3c/svg%3e");
 }
@@ -256,6 +278,10 @@
   width: 40px;
   height: 40px;
   background-color: var(--assistant-avatar-face-color);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   -webkit-mask-image: url("data:image/svg+xml,%3csvg%20preserveAspectRatio='none'%20overflow='visible'%20style='display:%20block;'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20id='Agent%20avatar/.Dots%20face%20(static)'%3e%3cpath%20id='Left%20eye'%20d='M9%208.88C9.20486%208.88%209.40772%208.92035%209.59699%208.99875C9.78625%209.07714%209.95823%209.19205%2010.1031%209.33691C10.2479%209.48177%2010.3629%209.65375%2010.4413%209.84301C10.5196%2010.0323%2010.56%2010.2351%2010.56%2010.44V13.56C10.56%2013.7649%2010.5196%2013.9677%2010.4413%2014.157C10.3629%2014.3463%2010.2479%2014.5182%2010.1031%2014.6631C9.95823%2014.8079%209.78625%2014.9229%209.59699%2015.0013C9.40772%2015.0796%209.20486%2015.12%209%2015.12C8.58626%2015.12%208.18947%2014.9556%207.89691%2014.6631C7.60436%2014.3705%207.44%2013.9737%207.44%2013.56V10.44C7.44%2010.0263%207.60436%209.62947%207.89691%209.33691C8.18947%209.04436%208.58626%208.88%209%208.88Z'%20fill='%233A5CCC'/%3e%3cpath%20id='Right%20eye'%20d='M15%208.88C15.4137%208.88%2015.8105%209.04436%2016.1031%209.33691C16.3956%209.62947%2016.56%2010.0263%2016.56%2010.44V13.56C16.56%2013.9737%2016.3956%2014.3705%2016.1031%2014.6631C15.8105%2014.9556%2015.4137%2015.12%2015%2015.12C14.5863%2015.12%2014.1895%2014.9556%2013.8969%2014.6631C13.6044%2014.3705%2013.44%2013.9737%2013.44%2013.56V10.44C13.44%2010.0263%2013.6044%209.62947%2013.8969%209.33691C14.1895%209.04436%2014.5863%208.88%2015%208.88Z'%20fill='%233A5CCC'/%3e%3c/g%3e%3c/svg%3e");
   mask-image: url("data:image/svg+xml,%3csvg%20preserveAspectRatio='none'%20overflow='visible'%20style='display:%20block;'%20width='24'%20height='24'%20viewBox='0%200%2024%2024'%20fill='none'%20xmlns='http://www.w3.org/2000/svg'%3e%3cg%20id='Agent%20avatar/.Dots%20face%20(static)'%3e%3cpath%20id='Left%20eye'%20d='M9%208.88C9.20486%208.88%209.40772%208.92035%209.59699%208.99875C9.78625%209.07714%209.95823%209.19205%2010.1031%209.33691C10.2479%209.48177%2010.3629%209.65375%2010.4413%209.84301C10.5196%2010.0323%2010.56%2010.2351%2010.56%2010.44V13.56C10.56%2013.7649%2010.5196%2013.9677%2010.4413%2014.157C10.3629%2014.3463%2010.2479%2014.5182%2010.1031%2014.6631C9.95823%2014.8079%209.78625%2014.9229%209.59699%2015.0013C9.40772%2015.0796%209.20486%2015.12%209%2015.12C8.58626%2015.12%208.18947%2014.9556%207.89691%2014.6631C7.60436%2014.3705%207.44%2013.9737%207.44%2013.56V10.44C7.44%2010.0263%207.60436%209.62947%207.89691%209.33691C8.18947%209.04436%208.58626%208.88%209%208.88Z'%20fill='%233A5CCC'/%3e%3cpath%20id='Right%20eye'%20d='M15%208.88C15.4137%208.88%2015.8105%209.04436%2016.1031%209.33691C16.3956%209.62947%2016.56%2010.0263%2016.56%2010.44V13.56C16.56%2013.9737%2016.3956%2014.3705%2016.1031%2014.6631C15.8105%2014.9556%2015.4137%2015.12%2015%2015.12C14.5863%2015.12%2014.1895%2014.9556%2013.8969%2014.6631C13.6044%2014.3705%2013.44%2013.9737%2013.44%2013.56V10.44C13.44%2010.0263%2013.6044%209.62947%2013.8969%209.33691C14.1895%209.04436%2014.5863%208.88%2015%208.88Z'%20fill='%233A5CCC'/%3e%3c/g%3e%3c/svg%3e");
 }
@@ -279,6 +305,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   box-sizing: border-box;
   max-width: 100%;
   height: 32px;
@@ -298,6 +325,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
+  font-family: Inter;
   box-sizing: border-box;
   width: 100%;
   min-height: 40px;
@@ -309,6 +337,9 @@
   font-weight: 500;
   line-height: 19.5px;
 }
+.dark .chat-column {
+  box-shadow: rgba(0, 0, 0, 0.03) -4px 4px 4px 0px;
+}
 .dark .chat-banner {
   background-color: var(--t-background-transparent-danger);
 }
@@ -316,6 +347,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .chat-banner-icon {
@@ -329,6 +361,7 @@
 }
 .chat-banner-text {
   display: block;
+  flex: 1 1 auto;
   min-width: 0;
 }
 .chat-banner-label {
@@ -362,6 +395,7 @@
 .chat-composer-editor .tiptap {
   display: block;
   min-height: 24px;
+  overflow-y: auto;
   font-size: 13px;
   line-height: 16px;
   outline: none;
@@ -395,6 +429,7 @@
 }
 .chat-file-input {
   display: none;
+  font: revert;
 }
 .chat-ring {
   display: flex;
@@ -407,7 +442,7 @@
 }
 .chat-ring-track {
   display: flex;
-  align-items: center;
+  transform: rotate(-90deg);
   width: 16px;
   height: 16px;
 }
@@ -419,7 +454,7 @@
   stroke-width: 2;
 }
 .chat-ring .chat-ring-track-circle {
-  stroke: var(--t-border-color-medium);
+  stroke: color-mix(in srgb, var(--t-border-color-strong) 50%, var(--t-background-quaternary) 50%);
 }
 .chat-ring .chat-ring-indicator {
   stroke: var(--progress-ring-color);
@@ -428,6 +463,8 @@
 }
 .chat-ring-sr {
   position: fixed;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;

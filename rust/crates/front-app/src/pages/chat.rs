@@ -476,7 +476,7 @@ pub fn ChatThreadView() -> impl IntoView {
                     <ChatHeaderActions>
                         <div class="chat-actions-portal"></div>
                         <div class="chat-actions-stack">
-                            <div class="chat-actions-stack">
+                            <div class="chat-actions-stack-inner">
                                 <div class="chat-actions-tabs">
                                     <div class="chat-avatar-strip"></div>
                                 </div>
@@ -720,7 +720,22 @@ mod tests {
             "gap: 24px;",
             "gap: 2px;",
             "mask-image: url(\"data:image/svg+xml",
+            "mask-size: 100% 100%;",
+            "mask-repeat: no-repeat;",
             "line-height: 19.5px;",
+            "height: 100%;",
+            "box-shadow: rgba(0, 0, 0, 0.004) -4px 4px 4px 0px;",
+            "box-shadow: rgba(0, 0, 0, 0.03) -4px 4px 4px 0px;",
+            ".chat-icon-button.chat-icon-button--send {",
+            "opacity: 0.5;",
+            "top: -9999px;",
+            "font-family: Inter;",
+            "justify-content: start;",
+            "overflow-y: auto;",
+            "border-bottom: 1px solid var(--t-border-color-medium);",
+            "transform: rotate(-90deg);",
+            "stroke: color-mix(in srgb, var(--t-border-color-strong) 50%, var(--t-background-quaternary) 50%);",
+            "corner-shape: round;",
         ] {
             assert!(css.contains(rule), "missing chat.css rule {rule}");
         }
