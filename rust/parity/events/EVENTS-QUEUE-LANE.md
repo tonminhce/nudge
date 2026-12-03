@@ -227,9 +227,13 @@ corrections to the first are mine to report, not to land:
   (`crates/server/src/metadata/api.rs:872`), used by the AI chat subscription at `:903-933` — so the
   metadata path has an in-repo precedent to reuse rather than a new mechanism to invent.
 - `JobInput::with_broadcast_to` has zero production call sites (see #151).
+- `QueueJobEvent`'s three timestamp fields are `Option<String>` in the port's own SSE decoder, which
+  cannot parse the frame this lane captured (see #151); shipped as
+  `HANDOVER-sse-queue-job-frame-types.patch`.
 - The port's `/metadata` endpoint answers introspection with "GraphQL introspection has been
-  disabled", the reference's does not — recorded in `port-queue-job-frames.json` under
-  `referenceAndPortIntrospection`, and a row for the API-surface differ rather than this lane.
+  disabled", the reference's does not — recorded in `port-queue-job-frames.json` under `portTypes`
+  (`JobStatus` → `exists: false`, `GRAPHQL_VALIDATION_FAILED`), and a row for the API-surface differ
+  rather than this lane.
 - 30 metadata names are unreachable for broadcast until their entity's mutation surface exists (the
   census tables above).
 
