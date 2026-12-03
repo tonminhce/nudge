@@ -1,8 +1,10 @@
 use std::collections::HashMap;
 
+use chrono::{DateTime, SecondsFormat, Utc};
 use serde_json::{json, Map, Value};
 
 use crate::query::runner::QUERY_MAX_RECORDS;
+use crate::validation::values::js_to_number;
 use crate::workflow::runner::machine::{ActionOutput, RunMachine};
 use crate::workflow::variable::resolve::resolve_input;
 use crate::workflow::variable::value::js_to_string;
@@ -1551,4 +1553,256 @@ pub fn email_action_output(output: &EmailToolOutput) -> ActionOutput {
 
 fn read_string(value: Option<&Value>) -> Option<String> {
     value.and_then(Value::as_str).map(str::to_string)
+}
+
+pub const WAIT_NOT_A_WAIT_ACTION: &str = "Step is not a wait for event action";
+pub const WAIT_UNRESOLVED_RECORD_MESSAGE: &str = "The record to wait for resolved to no record";
+pub const DURATION_NON_NEGATIVE_MESSAGE: &str = "Duration must be made of non-negative numbers";
+pub const DURATION_ONE_YEAR_MESSAGE: &str = "Duration cannot exceed one year";
+pub const WAIT_EVENT_SUFFIXES: [&str; 4] = ["created", "updated", "deleted", "upserted"];
+pub const DURATION_PART_KEYS: [&str; 4] = ["days", "hours", "minutes", "seconds"];
+pub const MAX_DURATION_IN_MS: f64 = 31_536_000_000.0;
+pub const INVALID_JS_DATE: &str = "Invalid Date";
+
+pub fn is_wait_event_name(event_name: &str) -> bool {
+    let Some((object_name, event_suffix)) = event_name.split_once('.') else {
+        return false;
+    };
+
+    if !WAIT_EVENT_SUFFIXES.contains(&event_suffix) {
+        return false;
+    }
+
+    let mut characters = object_name.chars();
+
+    characters
+        .next()
+        .is_some_and(|first| first.is_ascii_lowercase())
+        && characters.all(|character| character.is_ascii_alphanumeric())
+}
+
+pub fn js_number_or_zero(value: Option<&Value>) -> f64 {
+    match value {
+        Some(value) if json_is_truthy(value) => js_to_number(value),
+        _ => 0.0,
+    }
+}
+
+pub fn iso_from_epoch_ms(epoch_ms: i64) -> String {
+    match DateTime::<Utc>::from_timestamp_millis(epoch_ms) {
+        Some(value) => value.to_rfc3339_opts(SecondsFormat::Millis, true),
+        None => String::from(INVALID_JS_DATE),
+    }
+}
+
+pub fn compute_workflow_duration_in_ms(duration: &Value) -> Result<f64, WorkflowStepExecutorError> {
+    let parts = DURATION_PART_KEYS.map(|key| js_number_or_zero(duration.get(key)));
+
+    if parts.iter().any(|part| !part.is_finite() || *part < 0.0) {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            DURATION_NON_NEGATIVE_MESSAGE,
+        ));
+    }
+
+    let duration_in_ms =
+        (((parts[0] * 24.0 + parts[1]) * 60.0 + parts[2]) * 60.0 + parts[3]) * 1000.0;
+
+    if duration_in_ms > MAX_DURATION_IN_MS {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            DURATION_ONE_YEAR_MESSAGE,
+        ));
+    }
+
+    Ok(duration_in_ms)
+}
+
+pub fn wait_for_event_action_output(
+    step: &Value,
+    context: &Value,
+    now_ms: i64,
+) -> Result<ActionOutput, WorkflowStepExecutorError> {
+    if step_type_of(step) != Some(WorkflowActionType::WaitForEvent) {
+        return Err(WorkflowStepExecutorError::new(
+            WAIT_NOT_A_WAIT_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let raw = step_settings_input(step).cloned().unwrap_or(Value::Null);
+    let input = resolve_step_input(step, context);
+    let declared_record = is_non_empty_string(raw.get("recordId"));
+    let resolved_record = is_non_empty_string(input.get("recordId"));
+
+    if declared_record && !resolved_record {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            WAIT_UNRESOLVED_RECORD_MESSAGE,
+        ));
+    }
+
+    let event_name = match input.get("eventName") {
+        Some(value) => js_to_string(value),
+        None => String::from("undefined"),
+    };
+
+    if !is_wait_event_name(&event_name) {
+        return Err(WorkflowStepExecutorError::invalid_step_input(format!(
+            "Invalid event to wait for: \"{event_name}\""
+        )));
+    }
+
+    let mut wait = Map::new();
+
+    wait.insert(String::from("type"), Value::String(String::from("EVENT")));
+    wait.insert(String::from("eventName"), Value::String(event_name));
+
+    if let Some(record_id) = input
+        .get("recordId")
+        .filter(|value| is_non_empty_string(Some(value)))
+    {
+        wait.insert(String::from("recordId"), record_id.clone());
+    }
+
+    if let Some(fields) = input
+        .get("updatedFields")
+        .filter(|value| value.as_array().is_some_and(|fields| !fields.is_empty()))
+    {
+        wait.insert(String::from("updatedFields"), fields.clone());
+    }
+
+    let timeout_in_ms = match input.get("timeout") {
+        Some(value) if !value.is_null() => compute_workflow_duration_in_ms(value)?,
+        _ => 0.0,
+    };
+
+    if timeout_in_ms > 0.0 {
+        let expires_at_ms = now_ms.saturating_add(timeout_in_ms.trunc() as i64);
+
+        wait.insert(
+            String::from("expiresAt"),
+            Value::String(iso_from_epoch_ms(expires_at_ms)),
+        );
+    }
+
+    Ok(ActionOutput::suspended(Value::Object(wait)))
+}
+
+pub const PICK_NOT_A_PICK_ACTION: &str = "Step is not a pick record action";
+pub const PICK_INVALID_INPUT_MESSAGE: &str = "Pick record action received invalid input";
+pub const PICK_NO_CANDIDATES_MESSAGE: &str = "Pick record action has no candidate records";
+pub const PICK_RECORDS_NOT_FOUND_MESSAGE: &str =
+    "Pick record action could not find any of the candidate records";
+pub const PICK_MISSING_LOAD_BALANCE_MESSAGE: &str =
+    "Pick record action is missing its load balancing configuration";
+pub const PICK_FAILED_TO_COUNT_MESSAGE: &str = "Pick record action failed to count related records";
+pub const ROUND_ROBIN_STRATEGY: &str = "ROUND_ROBIN";
+pub const LOAD_BALANCED_STRATEGY: &str = "LOAD_BALANCED";
+pub const ROUND_ROBIN_CURSOR_TTL_SECONDS: i64 = 7_776_000;
+pub const ROUND_ROBIN_CURSOR_KEY_PREFIX: &str = "nudge:module:workflow:pick-record:round-robin";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PickRecordLoadBalance {
+    pub object_name_singular: Option<String>,
+    pub field_name: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct PickRecordRequest {
+    pub object_name: String,
+    pub record_ids: Vec<Value>,
+    pub strategy: Option<String>,
+    pub load_balance: Option<PickRecordLoadBalance>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PickRecordPlan {
+    Request(PickRecordRequest),
+    StepError(&'static str),
+}
+
+pub fn pick_record_plan(
+    step: &Value,
+    context: &Value,
+) -> Result<PickRecordPlan, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::PickRecord {
+        return Err(WorkflowStepExecutorError::new(
+            PICK_NOT_A_PICK_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let input = resolve_step_input(step, context);
+    let object_name = input
+        .get("objectName")
+        .filter(|value| is_non_empty_string(Some(value)))
+        .and_then(Value::as_str);
+    let record_ids = input.get("recordIds").and_then(Value::as_array);
+    let (object_name, record_ids) = match (object_name, record_ids) {
+        (Some(object_name), Some(record_ids)) => (object_name, record_ids),
+        _ => return Ok(PickRecordPlan::StepError(PICK_INVALID_INPUT_MESSAGE)),
+    };
+
+    if record_ids.is_empty() {
+        return Ok(PickRecordPlan::StepError(PICK_NO_CANDIDATES_MESSAGE));
+    }
+
+    let record_ids = record_ids.to_vec();
+    let load_balance = input
+        .get("loadBalance")
+        .filter(|value| !value.is_null())
+        .map(|value| PickRecordLoadBalance {
+            object_name_singular: read_string(value.get("objectNameSingular")),
+            field_name: read_string(value.get("fieldName")),
+        });
+
+    Ok(PickRecordPlan::Request(PickRecordRequest {
+        object_name: object_name.to_string(),
+        record_ids,
+        strategy: read_string(input.get("strategy")),
+        load_balance,
+    }))
+}
+
+pub fn record_id_text(record: &Value) -> String {
+    match record.get("id") {
+        Some(value) => js_to_string(value),
+        None => String::from("undefined"),
+    }
+}
+
+pub fn order_records_by_id(records: Vec<Value>) -> Vec<Value> {
+    let mut ordered = records;
+
+    ordered.sort_by_cached_key(record_id_text);
+    ordered
+}
+
+pub fn least_loaded_index(candidate_ids: &[String], count_by_id: &HashMap<String, f64>) -> usize {
+    let Some((first, rest)) = candidate_ids.split_first() else {
+        return 0;
+    };
+
+    let mut least_loaded_index = 0_usize;
+    let mut least_loaded_count = count_by_id.get(first).copied().unwrap_or(0.0);
+
+    for (offset, candidate_id) in rest.iter().enumerate() {
+        let candidate_count = count_by_id.get(candidate_id).copied().unwrap_or(0.0);
+
+        if candidate_count < least_loaded_count {
+            least_loaded_index = offset + 1;
+            least_loaded_count = candidate_count;
+        }
+    }
+
+    least_loaded_index
+}
+
+pub fn round_robin_index(next_cursor: i64, candidate_count: usize) -> usize {
+    (next_cursor - 1).rem_euclid(candidate_count as i64) as usize
 }
