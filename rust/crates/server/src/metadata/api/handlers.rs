@@ -60,6 +60,7 @@ use super::views::view_field_group_dto;
 use super::views::view_group_dto;
 use crate::auth::error::AuthError;
 use crate::auth::error::AuthResult;
+use crate::auth::error::AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE;
 use crate::auth::middleware::AuthContext;
 use crate::events::gate::{MetadataBroadcastEvent, MetadataEventType};
 use crate::events::record::RecordEventMask;
@@ -1384,12 +1385,16 @@ pub const GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD: &str = "getAuthTokensFromLogin
 pub const CHECK_USER_EXISTS_FIELD: &str = "checkUserExists";
 pub const GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD: &str = "getLoginTokenFromCredentials";
 pub const TRACK_ANALYTICS_FIELD: &str = "trackAnalytics";
+pub const CHECK_WORKSPACE_INVITE_HASH_IS_VALID_FIELD: &str = "checkWorkspaceInviteHashIsValid";
+pub const FIND_WORKSPACE_FROM_INVITE_HASH_FIELD: &str = "findWorkspaceFromInviteHash";
+pub const SIGN_OUT_FIELD: &str = "signOut";
+const MIN_INVITE_HASH_LENGTH: usize = 10;
 
 pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     CHECK_USER_EXISTS_FIELD,
-    "checkWorkspaceInviteHashIsValid",
+    CHECK_WORKSPACE_INVITE_HASH_IS_VALID_FIELD,
     "emailPasswordResetLink",
-    "findWorkspaceFromInviteHash",
+    FIND_WORKSPACE_FROM_INVITE_HASH_FIELD,
     GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD,
     "getAuthTokensFromOTP",
     "getAuthTokensFromSSOExchangeToken",
@@ -1398,7 +1403,7 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD,
     "renewToken",
     SIGN_IN_FIELD,
-    "signOut",
+    SIGN_OUT_FIELD,
     "signUp",
     "signUpInWorkspace",
     "updatePasswordViaResetToken",
@@ -1433,6 +1438,13 @@ pub async fn dispatch_public(
             get_login_token_from_credentials(state, selection, variables).await
         }
         TRACK_ANALYTICS_FIELD => track_analytics(state, selection, variables).await,
+        CHECK_WORKSPACE_INVITE_HASH_IS_VALID_FIELD => {
+            check_workspace_invite_hash_is_valid(state, selection, variables).await
+        }
+        FIND_WORKSPACE_FROM_INVITE_HASH_FIELD => {
+            find_workspace_from_invite_hash(state, selection, variables).await
+        }
+        SIGN_OUT_FIELD => sign_out(state, selection, variables).await,
         name => match anonymous_stub_answer(name) {
             Some(node) => Ok(node),
             None => Err(GraphQlError::validation(format!(
@@ -1529,7 +1541,7 @@ async fn public_workspace_data(
             signer
                 .signed_url(file_id, workspace_id)
                 .await
-                .map_err(|error| GraphQlError::from_auth_error(&error))?
+                .map_err(|error| auth_graphql_error(&error))?
         }
         None => String::new(),
     };
@@ -1553,13 +1565,66 @@ fn public_argument_text(
         .map(str::to_string)
 }
 
+fn auth_friendly_message(code: &str) -> &'static str {
+    match code {
+        "USER_NOT_FOUND" => "User not found.",
+        "USER_WORKSPACE_NOT_FOUND" => "User workspace not found.",
+        "EMAIL_NOT_VERIFIED" => "Email is not verified.",
+        "WORKSPACE_NOT_FOUND" => "Workspace not found.",
+        "WORKSPACE_SUSPENDED" => "This workspace is suspended. Choose a plan to reactivate it.",
+        "APPLICATION_NOT_FOUND" => "Application not found.",
+        "INVALID_INPUT" => "Invalid input provided.",
+        "FORBIDDEN_EXCEPTION" | "IDENTITY_ASSERTION_REQUIRED" => {
+            "You do not have permission to perform this action."
+        }
+        "INSUFFICIENT_SCOPES" => "Insufficient permissions.",
+        "UNAUTHENTICATED"
+        | "SESSION_SUPERSEDED"
+        | "APPLICATION_REFRESH_TOKEN_INVALID_OR_EXPIRED" => {
+            AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE
+        }
+        "OAUTH_ACCESS_DENIED" => "OAuth access was denied.",
+        "SSO_AUTH_FAILED" => "Single sign-on authentication failed.",
+        "USE_SSO_AUTH" => "Please use single sign-on to authenticate.",
+        "SIGNUP_DISABLED" => "Sign up is disabled.",
+        "GOOGLE_API_AUTH_DISABLED" => "Google API authentication is disabled.",
+        "MICROSOFT_API_AUTH_DISABLED" => "Microsoft API authentication is disabled.",
+        "MISSING_ENVIRONMENT_VARIABLE" => "A required configuration is missing.",
+        "TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED" => {
+            "Two-factor authentication setup is required."
+        }
+        "TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED" => {
+            "Two-factor authentication verification is required."
+        }
+        "USER_ALREADY_EXISTS" => "A user with this email already exists.",
+        "ENTERPRISE_VALIDITY_TOKEN_NOT_VALID" => "Enterprise validity token is not valid.",
+        _ => "An error occurred.",
+    }
+}
+
 fn auth_graphql_error(error: &AuthError) -> GraphQlError {
     if error.code == "EMAIL_NOT_VERIFIED" {
         return GraphQlError::forbidden(error.messages.first().cloned().unwrap_or_default())
-            .with_sub_code("EMAIL_NOT_VERIFIED");
+            .with_sub_code("EMAIL_NOT_VERIFIED")
+            .with_user_friendly_message(auth_friendly_message("EMAIL_NOT_VERIFIED"));
     }
 
-    GraphQlError::from_auth_error(error)
+    let mut mapped = GraphQlError::from_auth_error(error);
+    let rendered = mapped
+        .extensions
+        .get("userFriendlyMessage")
+        .and_then(Value::as_object)
+        .and_then(|object| object.get("message"))
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+
+    if let Some(message) = rendered {
+        mapped = mapped.with_user_friendly_message(&message);
+    } else if mapped.extensions.get("userFriendlyMessage").is_none() {
+        mapped = mapped.with_user_friendly_message(auth_friendly_message(error.code));
+    }
+
+    mapped
 }
 
 fn auth_token_node(token: String, expires_in_secs: u64) -> Value {
@@ -1593,7 +1658,7 @@ async fn sign_in(
         .filter(|value| !value.is_empty())
         .ok_or_else(|| GraphQlError::user_input("password is required"))?;
     let email = crate::auth::service::normalize_email(&email)
-        .map_err(|error| GraphQlError::from_auth_error(&error))?;
+        .map_err(|error| auth_graphql_error(&error))?;
 
     let user: Option<(Uuid, Option<String>, bool)> = sqlx::query_as(
         "SELECT id, \"passwordHash\", \"isEmailVerified\" FROM core.\"user\" \
@@ -1604,9 +1669,8 @@ async fn sign_in(
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
 
-    let (user_id, password_hash, is_email_verified) = user.ok_or_else(|| {
-        GraphQlError::from_auth_error(&AuthError::user_not_found("User not found"))
-    })?;
+    let (user_id, password_hash, is_email_verified) =
+        user.ok_or_else(|| auth_graphql_error(&AuthError::user_not_found("User not found")))?;
 
     let workspaces: Vec<(Uuid, Option<String>, bool)> = sqlx::query_as(
         "SELECT w.id, w.\"displayName\", w.\"isPasswordAuthEnabled\" \
@@ -1660,7 +1724,7 @@ async fn sign_in(
         crate::auth::tokens::AuthProvider::Password,
     )
     .await
-    .map_err(|error| GraphQlError::from_auth_error(&error))?;
+    .map_err(|error| auth_graphql_error(&error))?;
 
     let refresh_token = crate::auth::tokens::issue_refresh_token(
         state,
@@ -1670,7 +1734,7 @@ async fn sign_in(
         crate::auth::jwt_service::TokenType::WorkspaceAgnostic,
     )
     .await
-    .map_err(|error| GraphQlError::from_auth_error(&error))?;
+    .map_err(|error| auth_graphql_error(&error))?;
 
     Ok(json!({
         "tokens": token_pair_node(
@@ -1747,6 +1811,106 @@ async fn get_auth_tokens_from_login_token(
     }))
 }
 
+fn invite_hash_argument(
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<String, GraphQlError> {
+    let invite_hash =
+        public_argument_text(selection, variables, "inviteHash").ok_or_else(|| {
+            GraphQlError::user_input("inviteHash should not be empty")
+                .with_user_friendly_message("An error occurred.")
+        })?;
+
+    if invite_hash.chars().count() < MIN_INVITE_HASH_LENGTH {
+        return Err(GraphQlError::user_input(format!(
+            "inviteHash must be longer than or equal to {MIN_INVITE_HASH_LENGTH} characters"
+        ))
+        .with_user_friendly_message("An error occurred."));
+    }
+
+    Ok(invite_hash)
+}
+
+async fn check_workspace_invite_hash_is_valid(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let invite_hash = invite_hash_argument(selection, variables)?;
+    let is_valid: bool = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM core.\"workspace\" \
+         WHERE \"inviteHash\" = $1 AND \"deletedAt\" IS NULL)",
+    )
+    .bind(&invite_hash)
+    .fetch_one(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    Ok(json!({
+        "__typename": "WorkspaceInviteHashValid",
+        "isValid": is_valid,
+    }))
+}
+
+async fn find_workspace_from_invite_hash(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let invite_hash = invite_hash_argument(selection, variables)?;
+    let row: Option<(Uuid, String, Option<Uuid>, bool)> = sqlx::query_as(
+        "SELECT id, \"displayName\", \"logoFileId\", \"allowImpersonation\" FROM core.\"workspace\" \
+         WHERE \"inviteHash\" = $1 AND \"deletedAt\" IS NULL",
+    )
+    .bind(&invite_hash)
+    .fetch_optional(&state.core_pool)
+    .await
+    .map_err(|error| GraphQlError::internal(error.to_string()))?;
+
+    let Some((workspace_id, display_name, logo_file_id, allow_impersonation)) = row else {
+        return Err(GraphQlError::user_input("Workspace does not exist")
+            .with_sub_code("INVALID_INPUT")
+            .with_user_friendly_message("Workspace does not exist."));
+    };
+    let logo = match logo_file_id {
+        Some(file_id) => {
+            let signer = FileUrlSigner::new(
+                state.jwt.clone(),
+                state.config.server_url.clone(),
+                state.config.file_token_expires_in_secs,
+            );
+            signer
+                .signed_url(file_id, workspace_id)
+                .await
+                .map_err(|error| auth_graphql_error(&error))?
+        }
+        None => String::new(),
+    };
+
+    Ok(json!({
+        "__typename": "WorkspaceFromInviteHash",
+        "id": workspace_id,
+        "displayName": display_name,
+        "logo": logo,
+        "allowImpersonation": allow_impersonation,
+    }))
+}
+
+async fn sign_out(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let refresh_token = public_argument_text(selection, variables, "refreshToken")
+        .filter(|value| !value.is_empty());
+
+    crate::auth::session::sign_out(state, None, refresh_token.as_deref())
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!(true))
+}
+
 async fn check_user_exists(
     state: &AppState,
     selection: &FieldSelection,
@@ -1756,7 +1920,7 @@ async fn check_user_exists(
         .filter(|value| !value.trim().is_empty())
         .ok_or_else(|| GraphQlError::user_input("email is required"))?;
     let email = crate::auth::service::normalize_email(&email)
-        .map_err(|error| GraphQlError::from_auth_error(&error))?;
+        .map_err(|error| auth_graphql_error(&error))?;
     let user: Option<(Uuid, bool)> = sqlx::query_as(
         "SELECT id, \"isEmailVerified\" FROM core.\"user\" \
          WHERE email = $1 AND \"deletedAt\" IS NULL",
@@ -1804,7 +1968,7 @@ async fn get_login_token_from_credentials(
     let origin = public_argument_text(selection, variables, "origin")
         .ok_or_else(|| GraphQlError::user_input("origin is required"))?;
     let email = crate::auth::service::normalize_email(&email)
-        .map_err(|error| GraphQlError::from_auth_error(&error))?;
+        .map_err(|error| auth_graphql_error(&error))?;
 
     let workspace_id = super::collections::workspace_id_from_origin(&state.core_pool, &origin)
         .await
@@ -6251,5 +6415,213 @@ mod tests {
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[test]
+    fn the_metadata_plane_renders_the_auth_friendly_message_as_a_string() {
+        let error = super::auth_graphql_error(&crate::auth::error::AuthError::unauthenticated(
+            "Token invalid.",
+        ));
+
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("You must be authenticated to perform this action."),
+            "the metadata plane sends the rendered string while the core plane keeps the \
+             translation object (rust/parity/meta-converge/auth-roots-227/friendly-shape-core-vs-metadata.json)"
+        );
+        assert!(
+            error.extensions["userFriendlyMessage"].is_string(),
+            "the friendly extension must not leak the {{id, message}} object: {:?}",
+            error.extensions
+        );
+    }
+
+    #[tokio::test]
+    async fn the_invite_hash_roots_answer_the_lookup_rather_than_a_stub_node() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the invite hash test state");
+
+        let (email, _, workspace_id, _, _) = seed_sign_in_workspace(&state.core_pool).await;
+        let invite_hash = format!("invite-{}", Uuid::new_v4().simple());
+        sqlx::query(
+            "UPDATE core.\"workspace\" SET \"inviteHash\" = $1, \"allowImpersonation\" = true \
+             WHERE id = $2",
+        )
+        .bind(&invite_hash)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("pointing the fixture workspace at a known invite hash");
+
+        let unknown = selected_root(
+            r#"query unknown { checkWorkspaceInviteHashIsValid(inviteHash: "no-such-hash-xyz") { isValid } }"#,
+        );
+        let payload = dispatch_public(&state, &unknown.field, &json!({})).await;
+        assert!(
+            payload.errors.is_empty(),
+            "an unknown hash is a valid question, not an error: {:?}",
+            payload.errors
+        );
+        assert_eq!(
+            payload.data.expect("the root answers data")["checkWorkspaceInviteHashIsValid"]
+                ["isValid"],
+            json!(false),
+            "the reference answers a decided boolean for a hash with no workspace"
+        );
+
+        let known = selected_root(&format!(
+            r#"query known {{ checkWorkspaceInviteHashIsValid(inviteHash: "{invite_hash}") {{ isValid }} }}"#
+        ));
+        let payload = dispatch_public(&state, &known.field, &json!({})).await;
+        assert_eq!(
+            payload.data.expect("the root answers data")["checkWorkspaceInviteHashIsValid"]
+                ["isValid"],
+            json!(true),
+            "the seeded workspace's own hash is valid, which no stub node can answer"
+        );
+
+        let found = selected_root(&format!(
+            r#"query found {{ findWorkspaceFromInviteHash(inviteHash: "{invite_hash}") {{ id displayName logo allowImpersonation }} }}"#
+        ));
+        let payload = dispatch_public(&state, &found.field, &json!({})).await;
+        assert!(
+            payload.errors.is_empty(),
+            "the fixture workspace resolves: {:?}",
+            payload.errors
+        );
+        assert_eq!(
+            payload.data.expect("the root answers data")["findWorkspaceFromInviteHash"],
+            json!({
+                "id": workspace_id.to_string(),
+                "displayName": "Sign In Test",
+                "logo": "",
+                "allowImpersonation": true,
+            }),
+            "the node carries the workspace fields the reference selects, not stub nulls"
+        );
+
+        let missing = selected_root(
+            r#"query missing { findWorkspaceFromInviteHash(inviteHash: "no-such-hash-xyz") { id } }"#,
+        );
+        let payload = dispatch_public(&state, &missing.field, &json!({})).await;
+        assert!(
+            payload.data.is_none(),
+            "the reference nullifies the non-null root's data: {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("an unknown invite hash errors like the reference");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+        assert_eq!(error.message, "Workspace does not exist");
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("Workspace does not exist.")
+        );
+        assert_eq!(error.extensions["subCode"], json!("INVALID_INPUT"));
+
+        let short = selected_root(
+            r#"query short { findWorkspaceFromInviteHash(inviteHash: "short") { id } }"#,
+        );
+        let payload = dispatch_public(&state, &short.field, &json!({})).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a short invite hash is rejected before the lookup");
+        assert_eq!(error.code, "BAD_USER_INPUT");
+        assert_eq!(
+            error.message,
+            "inviteHash must be longer than or equal to 10 characters"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred.")
+        );
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the class-validator rejection carries no subCode on the reference: {:?}",
+            error.extensions
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn sign_out_answers_the_reference_constant_rather_than_a_stub_false() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the sign-out test state");
+
+        let selected = selected_root("mutation sign_out { signOut }");
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+        assert!(
+            payload.errors.is_empty(),
+            "signing out anonymously is not an error: {:?}",
+            payload.errors
+        );
+        assert_eq!(
+            payload.data.expect("the root answers data")["signOut"],
+            json!(true),
+            "upstream returns true from the try/finally path even with no session to revoke"
+        );
+    }
+
+    #[test]
+    fn the_auth_friendly_table_carries_the_upstream_descriptor_strings() {
+        assert_eq!(
+            super::auth_friendly_message("USER_NOT_FOUND"),
+            "User not found."
+        );
+        assert_eq!(
+            super::auth_friendly_message("FORBIDDEN_EXCEPTION"),
+            "You do not have permission to perform this action."
+        );
+        assert_eq!(
+            super::auth_friendly_message("SIGNUP_DISABLED"),
+            "Sign up is disabled."
+        );
+        assert_eq!(
+            super::auth_friendly_message("INVALID_INPUT"),
+            "Invalid input provided."
+        );
+        assert_eq!(
+            super::auth_friendly_message("CLIENT_NOT_FOUND"),
+            "An error occurred."
+        );
+    }
+
+    #[test]
+    fn an_auth_code_without_a_friendly_message_publishes_the_rendered_string() {
+        let mapped = super::auth_graphql_error(&crate::auth::error::AuthError::user_not_found(
+            "User not found",
+        ));
+
+        assert_eq!(mapped.extensions["subCode"], json!("USER_NOT_FOUND"));
+        assert_eq!(
+            mapped.extensions["userFriendlyMessage"],
+            json!("User not found."),
+            "the metadata plane renders the message descriptor rather than publishing the object"
+        );
+        assert!(mapped.extensions["userFriendlyMessage"].is_string());
     }
 }

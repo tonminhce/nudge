@@ -4010,6 +4010,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("frontComponents", "FrontComponent"),
     ("findManyLogicFunctions", "LogicFunction"),
     ("navigationMenuItems", "NavigationMenuItem"),
+    ("commandMenuItems", "CommandMenuItem"),
     ("minimalMetadata", "MinimalMetadata"),
     ("checkUserExists", "CheckUserExist"),
     ("currentUser", "User"),
@@ -4645,6 +4646,7 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("minimalMetadata", "MinimalMetadata!"),
     ("myConnectedAccounts", "[ConnectedAccountPublicDTO!]!"),
     ("navigationMenuItems", "[NavigationMenuItem!]!"),
+    ("commandMenuItems", "[CommandMenuItem!]!"),
     ("barChartData", "BarChartData!"),
     ("pieChartData", "PieChartData!"),
     ("lineChartData", "LineChartData!"),
@@ -5223,6 +5225,7 @@ const ARG_SPECS: &[ArgSet] = &[
     ("myConnectedAccounts", &[]),
     ("frontComponents", &[]),
     ("navigationMenuItems", &[]),
+    ("commandMenuItems", &[]),
     ("findManyLogicFunctions", &[]),
     ("minimalMetadata", &[]),
     ("findManyApplications", &[]),
@@ -12758,7 +12761,51 @@ mod tests {
         assert!(is_validated_root("upsertPermissionFlags"));
         assert!(!is_validated_root("views"));
         assert!(!is_validated_root("viewFields"));
-        assert!(!is_validated_root("commandMenuItems"));
+        assert!(is_validated_root("commandMenuItems"));
+    }
+
+    #[test]
+    fn the_live_command_menu_document_passes_the_selection_validator() {
+        let document = concat!(
+            "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } ",
+            "fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId ",
+            "coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless ",
+            "__typename } engineComponentKey label icon shortLabel position isPinned payload { ",
+            "... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys ",
+            "conditionalAvailabilityExpression conditionalPinnedExpression availabilityType ",
+            "availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId ",
+            "pageLayoutId isActive __typename }",
+        );
+        let (codes, coerce) = probe(document, json!({}));
+        assert!(
+            codes.is_empty(),
+            "the front-app document must validate: {codes:?}"
+        );
+        assert!(!coerce);
+    }
+
+    #[test]
+    fn a_subfield_the_reference_command_menu_type_lacks_is_rejected_on_the_root() {
+        assert_eq!(
+            messages("query{ commandMenuItems { bogusZzz } }", json!({})),
+            vec!["Cannot query field \"bogusZzz\" on type \"CommandMenuItem\"."]
+        );
+    }
+
+    #[test]
+    fn the_command_menu_root_rejects_the_legacy_connection_caller() {
+        assert_eq!(
+            messages(
+                "query{ commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label } } totalCount } }",
+                json!({})
+            ),
+            vec![
+                "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+                "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
+                "Cannot query field \"edges\" on type \"CommandMenuItem\".",
+                "Cannot query field \"totalCount\" on type \"CommandMenuItem\".",
+            ]
+        );
     }
 
     #[test]
@@ -14709,6 +14756,7 @@ mod tests {
                 &[][..],
             ),
             ("navigationMenuItems", "[NavigationMenuItem!]!", &[][..]),
+            ("commandMenuItems", "[CommandMenuItem!]!", &[][..]),
             ("currentUserSessions", "[UserSession!]!", &[][..]),
             (
                 "checkUserExists",
