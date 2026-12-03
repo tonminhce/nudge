@@ -59,7 +59,15 @@ fn view_types_for(operation_name: &str) -> Value {
 
     Value::Array(types)
 }
-const COMMAND_MENU_ITEMS_QUERY: &str = r#"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }"#;
+const COMMAND_MENU_ITEMS_OPERATION: &str = "FindManyCommandMenuItems";
+const COMMAND_MENU_ITEMS_QUERY: &str = concat!(
+    "query FindManyCommandMenuItems { commandMenuItems { id label shortLabel icon isPinned ",
+    "availabilityType availabilityObjectMetadataId availabilityCoreObjectName ",
+    "engineComponentKey hotKeys position isActive frontComponentId workflowVersionId ",
+    "coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId ",
+    "conditionalAvailabilityExpression payload { ... on PathCommandMenuItemPayload { path ",
+    "__typename } __typename } } }",
+);
 const GROUP_COUNT_CONCURRENCY: usize = 4;
 const RELATION_GROUP_LABEL_BATCH_SIZE: usize = 50;
 pub const KANBAN_RECORDS_PER_GROUP: usize = 10;
@@ -252,7 +260,9 @@ pub async fn load_command_menu_items(
         .execute_data(
             &crate::app::server_url(),
             COMMAND_MENU_ITEMS_QUERY,
-            RequestOptions::new(Endpoint::Metadata).bearer_token(token),
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name(COMMAND_MENU_ITEMS_OPERATION)
+                .bearer_token(token),
         )
         .await
         .map_err(|error| error.to_string())?;
@@ -1677,6 +1687,64 @@ mod tests {
                     "the client no longer sends {legacy_root}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn the_command_menu_document_matches_the_reference_root_and_selection() {
+        assert_eq!(COMMAND_MENU_ITEMS_OPERATION, "FindManyCommandMenuItems");
+        assert!(
+            COMMAND_MENU_ITEMS_QUERY
+                .starts_with("query FindManyCommandMenuItems { commandMenuItems { "),
+            "the root must be the reference's argless list root"
+        );
+
+        for rejected in [
+            "paging",
+            "filter",
+            "edges",
+            "node",
+            "totalCount",
+            "pageInfo",
+            "isSystemSideEffect",
+        ] {
+            assert!(
+                !COMMAND_MENU_ITEMS_QUERY.contains(rejected),
+                "the reference rejects {rejected} on this root"
+            );
+        }
+
+        assert!(
+            COMMAND_MENU_ITEMS_QUERY.contains(
+                "payload { ... on PathCommandMenuItemPayload { path __typename } __typename }"
+            ),
+            "payload must carry the reference's union fragment"
+        );
+
+        for field in [
+            "id",
+            "label",
+            "shortLabel",
+            "icon",
+            "isPinned",
+            "availabilityType",
+            "availabilityObjectMetadataId",
+            "availabilityCoreObjectName",
+            "engineComponentKey",
+            "hotKeys",
+            "position",
+            "isActive",
+            "frontComponentId",
+            "workflowVersionId",
+            "coreWorkflowVersionId",
+            "navigationTargetObjectMetadataId",
+            "pageLayoutId",
+            "conditionalAvailabilityExpression",
+        ] {
+            assert!(
+                COMMAND_MENU_ITEMS_QUERY.contains(field),
+                "the menu consumes {field}"
+            );
         }
     }
 
