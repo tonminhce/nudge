@@ -14,6 +14,7 @@ use front_ui::components::Popover;
 use front_ui::components::Tooltip;
 use front_ui::components::TooltipSide;
 use front_ui::components::{PopoverKind, PopoverPlacement};
+use front_ui::components::{Toast, ToastTone, ToastViewport};
 use front_ui::icons::color::object_icon_color;
 use front_ui::icons::color::FONT_SECONDARY;
 use front_ui::icons::color::FONT_TERTIARY;
@@ -52,6 +53,8 @@ use crate::auth::ThemeToggle;
 use crate::head::PageHead;
 use crate::records::WorkspaceMetadata;
 use crate::side_panel::RoutedRecordSidePanel;
+
+pub type ToastEntry = (u32, String, ToastTone);
 
 const LOGO_LIGHT: &str = include_str!("../assets/nudge-logo-light.svg");
 const LOGO_DARK: &str = include_str!("../assets/nudge-logo-dark.svg");
@@ -881,6 +884,8 @@ pub fn WorkspaceLayout() -> impl IntoView {
     let access = expect_context::<WorkspaceAccess>();
     let command_menu_open = expect_context::<RwSignal<bool>>();
     let theme = expect_context::<RwSignal<Scheme>>();
+    let toasts = RwSignal::new(Vec::<ToastEntry>::new());
+    provide_context(toasts);
     let navigate = use_navigate();
     let url = use_url();
     let is_settings_tab = Memo::new(move |_| {
@@ -888,6 +893,15 @@ pub fn WorkspaceLayout() -> impl IntoView {
         drawer_tab_matches_path(&path) == "settings"
     });
     let is_home_tab = Memo::new(move |_| !is_settings_tab.get());
+    let is_bare_view = Memo::new(move |_| {
+        let path = url.with(|url| url.path().to_string());
+        is_settings_tab.get() || path.starts_with("/workflows") || path.starts_with("/agents")
+    });
+    let is_record_band = Memo::new(move |_| {
+        let path = url.with(|url| url.path().to_string());
+        path.strip_prefix("/objects/")
+            .is_some_and(|rest| !rest.is_empty() && !rest.contains('/'))
+    });
     let active_nav_path = Memo::new(move |_| url.with(|url| url.path().to_string()));
     let drawer_collapsed = drawer_is_collapsed_signal();
     let navigate_for_home = navigate.clone();
@@ -991,7 +1005,8 @@ pub fn WorkspaceLayout() -> impl IntoView {
             <div
                 class="workspace-shell"
                 class:is-rail=move || drawer_collapsed.get()
-                class:is-settings-view=move || is_settings_tab.get()
+                class:is-bare-view=move || is_bare_view.get()
+                class:is-record-band=move || is_record_band.get()
             >
                 <header class="app-header">
                     <div class="header-brand">
@@ -1104,6 +1119,29 @@ pub fn WorkspaceLayout() -> impl IntoView {
                 </aside>
                 <main class="workspace-main"><Outlet /></main>
                 <RoutedRecordSidePanel />
+                <ToastViewport>
+                    {move || {
+                        toasts
+                            .get()
+                            .into_iter()
+                            .map(|(id, title, tone)| {
+                                view! {
+                                    <Toast
+                                        title=title
+                                        tone=tone
+                                        duration=6000
+                                        on_dismiss=move |_| {
+                                            toasts
+                                                .update(|items| {
+                                                    items.retain(|(current, _, _)| *current != id)
+                                                });
+                                        }
+                                    />
+                                }
+                            })
+                            .collect::<Vec<_>>()
+                    }}
+                </ToastViewport>
                 <div class="mobile-nav-bar">
                     <nav class="mobile-nav-pill">
                         <A href="/getting-started" attr:class="mobile-nav-button" attr:aria-label="Home">

@@ -1849,6 +1849,23 @@ mod tests {
     }
 
     #[test]
+    fn the_index_filter_control_is_emitted_as_a_header_action_not_gated_by_state() {
+        Owner::default().with(|| {
+            crate::head::PageHead::new().provide();
+            let actions = view! {
+                <>
+                    <CoreIndexFilterButton />
+                    <CoreIndexSidePanelButton />
+                </>
+            }
+            .into_view()
+            .to_html();
+            assert!(actions.contains("aria-label=\"Filter\""), "{actions}");
+            assert!(actions.contains("core-index-button"), "{actions}");
+        });
+    }
+
+    #[test]
     fn an_unnamed_workflow_renders_the_untitled_crumb_in_the_tertiary_colour() {
         let html = Owner::default().with(|| {
             crate::head::PageHead::new().provide();
