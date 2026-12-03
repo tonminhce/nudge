@@ -79,8 +79,15 @@ set -a
 . "$ENV_FILE"
 set +a
 
-"$BIN" > "/tmp/measure-ledger-seed-$$.log" 2>&1 &
+SEED_LOG="/tmp/measure-ledger-seed-$$.log"
+NODE_PORT="$SEED_PORT" \
+SERVER_URL="http://127.0.0.1:$SEED_PORT" \
+FRONTEND_URL="http://localhost:$SEED_PORT" \
+NUDGE_FRONTEND_DIST="$DIST" \
+SKIP_MIGRATIONS=true \
+"$BIN" > "$SEED_LOG" 2>&1 &
 SEED_PID=$!
+say "SEED_BIND=node_port=$SEED_PORT env_node_port=$(grep -oE '^NODE_PORT=.*' "$ENV_FILE" | tail -1)"
 trap 'kill "$SEED_PID" 2>/dev/null || true' EXIT INT TERM
 
 ready=0
@@ -95,7 +102,7 @@ for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
   fi
   sleep 2
 done
-[ "$ready" = 1 ] || { say "SEED_READY=0"; exit 1; }
+[ "$ready" = 1 ] || { say "SEED_READY=0"; tail -12 "$SEED_LOG" >> "$LOG"; exit 1; }
 say "SEED_READY=1 SEED_PID=$SEED_PID SEED_PORT=$SEED_PORT"
 
 NUDGE_PORT_ORIGIN="http://localhost:$SEED_PORT" \

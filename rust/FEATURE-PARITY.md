@@ -4774,3 +4774,37 @@ compile error.
    acceptance target and 43 is the ref-only count to plan against.
 4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
    leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
+
+## Batch V re-measure: two rows closed for real, one row closed by the instrument (#287, measured 2026-12-03, main `1b2daa0c`)
+
+Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 groups, **0 rows added**. Runner
+`sh rust/tools/measure-batch-ledger.sh`, run log `/tmp/measure-ledger-125958.log`, artifacts
+`rust/parity/backend/api-surface-diff-2026-12-03-1b2daa0c-seeded.{json,md}`.
+
+- Closed by the port: both `rest-batch-segment-order` rows (`batch-route:GET /rest/batch/companies`
+  and `batch-route:GET /rest/companies/batch`), i.e. #280. The differ's batch leg anchors at
+  `rust/crates/server/src/query/entry/rest.rs:1656` (was `:378`) and now carries a neutral control leg
+  on `/rest/companies` (`restBatchRoute.control.axis = null`), so a fixture difference voids the
+  verdict instead of manufacturing a close.
+- Re-opened as #287 — the third dropped row is not parity. `missing-route:/rest/ai/generate-text`
+  moved out of `rest.catchAllCoveredMissing` (old entry
+  `{"mount":"/rest","portHttp":400,"probed":true}`) into `rest.dispatchCoveredMissing` (new entry
+  `{"handler":"handler http 400","evidence":"{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}","staticDispatcher":false}`),
+  and the generated line "route-missing resolved by the port's own behaviour" went 31 → 32. The port
+  answers only because the record dispatcher reads `ai` as an object plural and `generate-text` as a
+  record identifier; the reference has a real AI REST route there. Two defects, one per side:
+  1. Instrument: the REST leg clears a reference-declared path as soon as any port handler answers,
+     without comparing that answer to the reference's status and envelope for the same method. The
+     same-status-refusal rule commit `100d9de3` added for the batch leg was never applied to the
+     dispatcher-clearing bucket (`rust/tools/api-surface-diff.py`, `dispatch_covered` → the summary
+     written at `:4648`, read back at `:1659`). Until this leg lands, read 138 as one row optimistic.
+  2. Port: the `/rest/ai/*` route family does not exist, so the catch-all record mount shadows it.
+     Rides #215 rather than being a new row family.
+- Why the first re-measure failed, recorded so the next batch does not repeat it: the runner sourced
+  `/tmp/nudge-server.env`, which pins `NODE_PORT=3000`, launched the seed instance with that value,
+  and only checked that :3027 was free. The seed died on `Error: binding 0.0.0.0:3000 / Address
+  already in use`, and the run reported `SEED_READY=0` with no reason. The runner now sets
+  `NODE_PORT`/`SERVER_URL`/`FRONTEND_URL`/`NUDGE_FRONTEND_DIST`/`SKIP_MIGRATIONS` for the seed leg the
+  way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
+  env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
+  answers, so a port collision is self-evident instead of looking like a stale build.
