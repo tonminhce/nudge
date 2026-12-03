@@ -2307,6 +2307,19 @@ with a real leg: the query arm above, and `metadata/api.rs:379` →
 tracked as one task: #196, owned by the lane that holds `handlers.rs` and
 `service.rs` in this batch.
 
+**Evidence ceiling on the AI plane (two open rows).** First, `rust/parity/ai/`
+contains no DOM capture at all (a `find` for png/html in that directory answers
+empty), so the two CLOSED rows above are wire-level closures: the chat/run/answer
+roots are source-pinned plus harness-DB assertions, and no AI chat surface has a
+reference-vs-port DOM, computed-style or pixel pair. The only AI wire+DOM pair in
+the repo is the settings AI leaf (`rust/parity/settings/leaf/*-settings-ai.*`,
+merged by the settings lane, plus `mcpServers` in
+`rust/parity/settings/server-data/aiport-settings-ai.json`). Second, the port
+runs a turn inline at `ai/step_loop.rs:488` while the reference enqueues a stream
+job, so the timing/queueing behaviour of a run is not yet compared. Both rows stay
+OPEN until a two-sided browser capture exists; the entitlement gate on `:3001`
+(3 of 48 AI roots resolve) limits what a live diff can prove about the others.
+
 **The grant model replaced the owner-or-participant approximation.**
 `ai/access.rs::thread_grant_verdict` is the reference's
 `assertOperationAllowedForCallerOrThrow` (`ai-chat/services/agent-chat-sharing.service.ts:167,173`):
