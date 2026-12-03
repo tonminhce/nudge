@@ -8583,3 +8583,73 @@ Measured:
     `rust/crates/front-app/src/layout.rs:998-1001` with `rust/crates/front-app/assets/style.css:305-307`,
     outside this lane.
 
+## Batch I gate verdict (2026-12-03, tree `5d7ad215`)
+
+Five lanes merged, one conflict per ledger file, both resolved as content-preserving unions checked
+against the merge base (base 3247 / HEAD 3429 / theirs 3298 → 3480 lines after the marker strip, so
+nothing was dropped): `1aaf9513` `feature/workflow-steps`, `3832dc64` `feature/view-copy-parity`,
+`49bc50ce` `feature/event-delivery`, `5bba6946` `feature/fe-stub-pages`, `5d7ad215` `feature/re-measure`
+(docs and artifacts only — that last merge carries **zero `.rs`**, verified with
+`git diff --name-only 5bba6946 5d7ad215`).
+
+Landed code, measured by `git diff --stat b6e0d2bf 5d7ad215 -- rust/crates` (20 files, +6894/−138):
+
+- view duplication — `crates/front-app/src/records.rs` +512: `filter_groups_in_creation_order` (`:1378`)
+  and its call site (`:1450`), the emitted-contract artifact pin
+  (`:1821`, which reads `rust/parity/view-copy/port-emitted-operations.json` and goes red if a key is
+  deleted), `a_copied_filter_keeps_the_group_it_was_recreated_with` (`:2570`);
+  `crates/front-core/src/metadata_store.rs` +26 for `RecordViewFilterGroup` and `view_filter_groups`.
+- event delivery — `crates/server/src/events/bus.rs` +817 (new: `EVENT_STREAM_CHANNEL` `:23`, the uuid-v5
+  channel naming at `:29`, `active_streams_key` `:39`), `events/outbox.rs` +434, `events/registry.rs` +264,
+  and the wiring in `crates/server/src/consumers.rs`: `install_relay` inside `register_producers` (`:31`),
+  `shutdown_relay` inside `shutdown` (`:107`). This closes #156 and #157.
+- frontend stub routes — `pages/core_index.rs` +2034, `pages/onboarding.rs` +1089, `pages/utility.rs` +348,
+  declared at `pages.rs:48-49`, mounted through `app.rs`.
+- workflow steps — `workflow/actions/exec.rs` +254 (`unsupported_action` now at `:1164`), `live.rs` +709,
+  `tests.rs` +463.
+
+Canonical gate on the merged tree:
+
+| leg | result |
+|---|---|
+| `cargo fmt --all --check` | `FMT_RC=0` |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `CLIPPY_RC=0` in `/tmp/bi-clippy.txt`; genuine — the log shows `Checking` all five crates (`front-ui`, `front-core`, `front-app`, `nudge-core`, `nudge-server`) before `Finished in 1m 09s` |
+| `bash rust/tools/test-workspace.sh` | `HARNESS_RC=0`, log `/tmp/bi-harness.log`, runner `/tmp/bi-gate-harness.sh` |
+
+**2,750 passed / 0 failed** across `LEGS=11` `test result:` legs, on isolated database
+`nudge_workspace_test_190` with metadata redis `redis://127.0.0.1:6380/15` (that var is exported by the
+runner; without it the collection-token db_tests go red in ~0.5s, which is env, not regression).
+`STALE_PATH_LINES=0`, so no test binary came from a removed worktree — the harness deliberately ran
+against main's own `rust/target` rather than a cloned one. Zero `FAILED` or `panicked` lines in the log.
++71 passed tests over batch H's 2,679, all from the four code lanes' new fixtures and pins; no assertion
+was loosened to get there.
+
+**Not yet measured: the row count.** The last full-surface capture on the ledger is batch H's
+`api-surface-diff-2026-12-03-batchH-seeded.json` (99 rows / 61 groups, tree `c49c71d8`). Batch I has no
+re-measure of its own, so no claim about movement is made here. The re-baseline belongs to the
+`feature/differ-fidelity` lane (tracker #187) because 78 of those 99 rows are suspect for instrument
+reasons, not product reasons: `rest_metadata/mod.rs:54` mounts the `/rest/metadata/` plane through a
+dispatcher prefix the differ's literal `.route("…")` scan cannot see, and its reference legs probe with
+GET only, so a POST-only NestJS controller reads as an absent endpoint. Until that instrument is
+behaviour-based, a REST count is a lower bound.
+
+Carried open by the lanes that landed in this batch (each already written up in place):
+
+- `rust/FEATURE-PARITY.md:3382-3429` — the seven workflow-engine rows: no `workflowStepWait` persistence
+  so an armed `WAIT_FOR_EVENT` can never resume, `delay_action_output` / `form_action_output`
+  (`exec.rs:1152`, `:1158`) returning `success({})` beside a wait, epoch-millisecond `resumeAt` against
+  the reference's ISO-8601 plus a ignored `delayType`, `assertActionTypeEnabled` declared with no caller,
+  and the four action types blocked on a chat-write path, a calendar composer and an LLM provider.
+- `rust/UI_PARITY.md:8249` (clusters 1–2), `:8377` (cluster 3), `:8500` (cluster 4) — the frontend rows,
+  headed by the missing `coreWorkflows` roots (#186, in flight), the absent `agents` root on `/metadata`,
+  the 48px shell band, the unconditional `Filter` button over an empty card
+  (`pages/core_index.rs:823` from `:975`/`:1133`), no `ToastContext` provider in `layout.rs`, and the
+  `/not-found` page that is not the reference's (982 nodes vs 155).
+- `rust/parity/view-copy/COMPARISON.md:152-178` — the child documents select 5/12 and 4/9 of the
+  reference fragments, upstream duplicates live record-state atoms while the port duplicates persisted
+  rows, and the browser-level duplicate-and-compare was not performed.
+- `rust/parity/events/outbox/README.md:70-119` — the delivery rows still unproven two-sided.
+- `d78ce011` (the `skipNameField` hazard pins, +153 in `metadata/api/service.rs`) is **not** in this tree;
+  it exists only on `origin/feature/obj-field-salvage` and lands in batch K, after the core-workflows
+  lane's `service.rs` work merges.
+
