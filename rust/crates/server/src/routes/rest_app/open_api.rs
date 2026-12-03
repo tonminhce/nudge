@@ -37,7 +37,6 @@ mod tests {
     use axum::body::Body;
     use axum::http::header::CONTENT_TYPE;
     use axum::http::StatusCode;
-    use axum::routing::any;
     use axum::Router;
     use http_body_util::BodyExt;
     use serde_json::Value;
@@ -99,9 +98,7 @@ mod tests {
     }
 
     fn app() -> Router {
-        Router::new()
-            .route("/rest/open-api/core", any(core_route))
-            .route("/rest/open-api/metadata", any(metadata_route))
+        crate::routes::rest_app::routes()
             .layer(axum::middleware::from_fn(json_content_charset))
             .with_state(test_state())
     }
