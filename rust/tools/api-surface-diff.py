@@ -1169,8 +1169,9 @@ def render_ledger(artifact, ledger):
         "templated pairs count as parity without a probe; a GET probe on a templated path would have to "
         "invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not "
         "named paths and stay out of both legs. After resolution %d `route-extra` and %d `route-missing` "
-        "rows survive as genuine divergence; %d reference-reached methods and %d dispatcher/live-served "
-        "paths reclassified as instrument artifacts this run." % (
+        "rows survive as genuine divergence; %d extras cleared because a reference handler answered the "
+        "port's own method, and %d paths cleared as dispatcher/live-served, i.e. instrument artifacts "
+        "rather than gaps." % (
             (artifact.get("rest") or {}).get("referenceDeclared", 0),
             (artifact.get("rest") or {}).get("referenceTemplated", 0),
             (artifact.get("rest") or {}).get("portDeclared", 0),
@@ -1238,9 +1239,9 @@ def render_ledger(artifact, ledger):
            ", ".join(sorted({str(r["reference"]) for r in chart_rows if r["kind"] == "error-code"}) or ["-"])),
         "- **port-only REST routes** (%d rows): %s have no upstream controller and stay un-routed by the "
         "reference for every method the port registers (`cannot route` on each), registered at `%s`. The "
-        "extra-route leg now probes with the port's own methods, so %d previously-claimed extras resolved "
-        "to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no "
-        "longer emitted."
+        "extra-route leg now probes with the port's own methods, so the %d path(s) previously claimed as "
+        "extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to "
+        "GET) and are no longer emitted."
         % (len(matching("extra-route:", "route-extra")),
            ", ".join("`%s`" % r["case"].split(":", 1)[1] for r in route_rows),
            alias_range(route_rows), n_ref_reached),
@@ -1508,6 +1509,23 @@ def fidelity_selftest():
         failures.append("sign-up POST resolved, but the reference truly has no REST sign-up controller")
     if 'Cannot POST /auth/sign-up' not in su["body"]:
         failures.append("sign-up evidence does not name the POST probe, so the row is still GET-based")
+    # The trap this leg created for itself: bodyless answers prove nothing. The reference's CORS layer
+    # 204s on EVERY path and an unroutable HEAD 404s with no bytes, so accepting either would resolve
+    # rows (including /auth/sign-up) that the instrument never measured.
+    for label in ("cloudflare-OPTIONS-bodyless", "cloudflare-HEAD-bodyless",
+                  "signup-OPTIONS-bodyless", "madeup-OPTIONS-bodyless"):
+        c = cases[label]
+        ok, why = reference_handler_for(c["http"], c["body"])
+        if ok or why != "bodyless-no-evidence":
+            failures.append("%s (http %s, empty body) classified as %s instead of bodyless-no-evidence"
+                            % (label, c["http"], why))
+    if port_specific_handler(cases["cloudflare-HEAD-bodyless"]["http"],
+                            cases["cloudflare-HEAD-bodyless"]["body"])[0]:
+        failures.append("a bodyless 404 HEAD was classified as a served port handler")
+    # A real cannot-route that DOES carry a body stays distinguishable from the bodyless 204.
+    mk = cases["madeup-POST-new"]
+    if reference_handler_for(mk["http"], mk["body"])[0] or not _is_cannot_route(mk["http"], mk["body"]):
+        failures.append("a genuine cannot-route POST 404 stopped being recognised as such")
 
     # ---- blind spot 3: metadata root membership from a fixed source list, not a live union ----
     src = OrderedDict([("objects", {}), ("fields", {})])          # what the source registries declare
@@ -2753,13 +2771,24 @@ def _is_cannot_route(status, body):
     return '"Cannot' in flat or '"NotFound"' in flat
 
 
+def _is_bodyless(status, body):
+    """A response with no bytes carries no evidence either way. Measured on the reference: its CORS
+    layer answers EVERY path - including a made-up one - with `204` and an empty body, and an unroutable
+    `HEAD` answers `404` with an empty body. Treating either as a reached handler would silently resolve
+    rows the instrument never proved. A real handler always answers with a body (an empty collection is
+    `[]`, not nothing), so a bodyless answer is reported as inconclusive instead of served."""
+    return status != 0 and not (body or "").strip()
+
+
 def port_specific_handler(status, body):
     """A route-missing candidate counts as SERVED on the port only when a specific handler answered:
-    not a transport failure, not the SPA fallback, not the generic cannot-route 404, and not the
-    /rest/{*path} record dispatcher replying `object 'x' not found` (which means the record catch-all
-    swallowed the path, not that the port implements this endpoint)."""
+    not a transport failure, not the SPA fallback, not the generic cannot-route 404, not a bodyless
+    answer, and not the /rest/{*path} record dispatcher replying `object 'x' not found` (which means the
+    record catch-all swallowed the path, not that the port implements this endpoint)."""
     if status == 0:
         return False, "transport"
+    if _is_bodyless(status, body):
+        return False, "bodyless-no-evidence"
     if is_spa_shell(body):
         return False, "spa-shell"
     if _is_cannot_route(status, body):
@@ -2771,10 +2800,13 @@ def port_specific_handler(status, body):
 
 def reference_handler_for(status, body):
     """A route-extra candidate counts as served by the reference when the path reaches a handler for
-    the probed method. A cannot-route 404 (or the SPA fallback) proves the reference does NOT expose
-    this path for that method; a 3xx/4xx-domain/5xx answer means a handler is behind it."""
+    the probed method. A cannot-route 404, the SPA fallback, or a bodyless answer (the CORS preflight
+    204 and an unroutable HEAD 404 both send no bytes on any path) proves nothing; a status that
+    carries a real payload means a handler is behind it."""
     if status == 0:
         return False, "transport"
+    if _is_bodyless(status, body):
+        return False, "bodyless-no-evidence"
     if is_spa_shell(body):
         return False, "spa-shell"
     if _is_cannot_route(status, body):
@@ -2855,11 +2887,14 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
             methods = sorted(entry["methods"]) or ["get"]
             verdicts = []
             reached = False
+            bodyless = 0
             for method in methods:
                 status, body = http_probe(method.upper(), ref_origin + path, ref_host, ref_headers)
                 probed += 1
                 ok, why = reference_handler_for(status, body)
                 verdicts.append("%s:%s %s" % (method, status, why))
+                if why == "bodyless-no-evidence":
+                    bodyless += 1
                 if ok:
                     reached = True
                     reference_reached.append({"path": path, "method": method, "http": status,
@@ -2869,6 +2904,11 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
                 continue
             if all(v.endswith(" transport") for v in verdicts):
                 inconclusive.append({"path": path, "side": "reference", "verdicts": verdicts})
+                continue
+            if bodyless == len(verdicts):
+                inconclusive.append({"path": path, "side": "reference",
+                                     "verdicts": verdicts,
+                                     "why": "every method answered without a body"})
             add("rest", "extra-route:%s" % path,
                 "reference cannot route %s for any method the port registers (%s); no upstream "
                 "controller declares it" % (path, "; ".join(verdicts)),
