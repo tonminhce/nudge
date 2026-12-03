@@ -40,6 +40,7 @@ use crate::metadata::api::graphql::OperationKind;
 use crate::metadata::api::graphql::SelectedOperation;
 #[cfg(test)]
 use crate::metadata::api::service::load_flat_maps;
+use crate::metadata::api::service::OperationContext;
 use crate::metadata::flat::FieldMetadataType;
 use crate::metadata::names::camel_case;
 use crate::metadata::names::compute_composite_column_name;
@@ -339,7 +340,17 @@ async fn execute_graphql(
                 );
             }
 
-            match core_operation(&state, workspace_id, schema, maps, &auth, &selected.field).await {
+            match core_operation(
+                &state,
+                workspace_id,
+                schema,
+                maps,
+                &auth,
+                &selected,
+                &execution_request.variables,
+            )
+            .await
+            {
                 Ok(value) => data_response(&parts.headers, selected.field.response_key(), value),
                 Err(error) => error_response_for_key(
                     &parts.headers,
@@ -3570,13 +3581,14 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
     Map::from_iter([(key.to_string(), value)])
 }
 
-const CORE_ROOT_FIELDS: [&str; 7] = [
+const CORE_ROOT_FIELDS: [&str; 8] = [
     "currentWorkspace",
     "recordPermissions",
     "coreWorkflows",
     "createFileUpload",
     "completeFileUpload",
     "abortFileUpload",
+    "answerToolCall",
     "__typename",
 ];
 
@@ -3584,12 +3596,16 @@ pub(crate) fn core_root_field(name: &str) -> bool {
     CORE_ROOT_FIELDS.contains(&name)
 }
 
-fn cannot_query_core_field(field: &FieldSelection, kind: OperationKind) -> GraphQlError {
-    let type_name = match kind {
+fn core_type_name(kind: OperationKind) -> &'static str {
+    match kind {
         OperationKind::Query => "Query",
         OperationKind::Mutation => "Mutation",
         OperationKind::Subscription => "Subscription",
-    };
+    }
+}
+
+fn cannot_query_core_field(field: &FieldSelection, kind: OperationKind) -> GraphQlError {
+    let type_name = core_type_name(kind);
 
     GraphQlError::validation(format!(
         "Cannot query field \"{}\" on type \"{type_name}\".",
@@ -3598,14 +3614,23 @@ fn cannot_query_core_field(field: &FieldSelection, kind: OperationKind) -> Graph
     .with_location(field.line, field.column)
 }
 
-async fn core_operation(
+pub(crate) async fn core_operation(
     state: &AppState,
     workspace_id: Uuid,
     schema: &WorkspaceSchema,
     maps: &crate::metadata::flat::FlatWorkspaceMaps,
     auth: &AuthContext,
-    field: &FieldSelection,
+    selected: &SelectedOperation,
+    variables: &Value,
 ) -> Result<Value, GraphQlError> {
+    let field = &selected.field;
+    let is_query = selected.kind == OperationKind::Query;
+    let operation_kind = if is_query {
+        OperationKind::Query
+    } else {
+        OperationKind::Mutation
+    };
+
     match field.name.as_str() {
         "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
         "recordPermissions" => {
@@ -3649,8 +3674,19 @@ async fn core_operation(
             )
             .await
         }
-        "__typename" => Ok(Value::String(String::from("Query"))),
-        _ => Err(cannot_query_core_field(field, OperationKind::Query)),
+        "answerToolCall" if !is_query => {
+            crate::ai::dispatch(&OperationContext {
+                state,
+                workspace_id,
+                auth: Some(auth),
+                selection: field,
+                variables,
+                is_query,
+            })
+            .await
+        }
+        "__typename" => Ok(Value::String(String::from(core_type_name(operation_kind)))),
+        _ => Err(cannot_query_core_field(field, operation_kind)),
     }
 }
 
@@ -5616,6 +5652,34 @@ mod tests {
         }
     }
 
+    fn core_selected(field: &FieldSelection, kind: OperationKind) -> SelectedOperation {
+        SelectedOperation {
+            kind,
+            field: field.clone(),
+            arg_lits: Vec::new(),
+        }
+    }
+
+    async fn core_query(
+        state: &AppState,
+        workspace_id: Uuid,
+        schema: &WorkspaceSchema,
+        maps: &crate::metadata::flat::FlatWorkspaceMaps,
+        auth: &AuthContext,
+        field: &FieldSelection,
+    ) -> Result<Value, GraphQlError> {
+        core_operation(
+            state,
+            workspace_id,
+            schema,
+            maps,
+            auth,
+            &core_selected(field, OperationKind::Query),
+            &Value::Null,
+        )
+        .await
+    }
+
     fn core_field(name: &str, arguments: &[(&str, Value)]) -> FieldSelection {
         core_field_with_selection(name, arguments, &[])
     }
@@ -5735,7 +5799,7 @@ mod tests {
                 ("fieldMetadataId", json!(Uuid::new_v4().to_string())),
             ],
         );
-        let create_error = core_operation(
+        let create_error = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -5749,7 +5813,7 @@ mod tests {
             "completeFileUpload",
             &[("fileId", json!(Uuid::new_v4().to_string()))],
         );
-        let complete_error = core_operation(
+        let complete_error = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -5763,7 +5827,7 @@ mod tests {
             "abortFileUpload",
             &[("fileId", json!(Uuid::new_v4().to_string()))],
         );
-        let abort_error = core_operation(
+        let abort_error = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -5918,7 +5982,7 @@ mod tests {
         let scoped = tarball_caller(&seeded.state, seeded.workspace_id, role_id, "local").await;
         let oauth_only =
             tarball_caller(&seeded.state, seeded.workspace_id, role_id, "oauth-only").await;
-        let denied = core_operation(
+        let denied = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -5934,7 +5998,7 @@ mod tests {
             denied.message, "Entity performing the request does not have permission",
             "expected the tarball upload rule to deny, not the application role lookup"
         );
-        let picture = core_operation(
+        let picture = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -5945,7 +6009,7 @@ mod tests {
         .await
         .expect("the same scoped application keeps every other file folder");
         assert!(picture["fileId"].is_string());
-        let allowed = core_operation(
+        let allowed = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -6148,7 +6212,7 @@ mod tests {
         let schema = WorkspaceSchema::build(&maps);
 
         for file_id in [pending, temporary] {
-            let cancelled = core_operation(
+            let cancelled = core_query(
                 &seeded.state,
                 seeded.workspace_id,
                 &schema,
@@ -6169,7 +6233,7 @@ mod tests {
             );
         }
 
-        let attached_error = core_operation(
+        let attached_error = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -6192,7 +6256,7 @@ mod tests {
             1
         );
 
-        let foreign = core_operation(
+        let foreign = core_query(
             &seeded.state,
             Uuid::new_v4(),
             &schema,
@@ -6298,7 +6362,7 @@ mod tests {
             .expect("workspace maps");
         let schema = WorkspaceSchema::build(&maps);
 
-        let created = core_operation(
+        let created = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -6334,7 +6398,7 @@ mod tests {
             "creation records the principal that declared the upload"
         );
 
-        let refused = core_operation(
+        let refused = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -6356,7 +6420,7 @@ mod tests {
             1
         );
 
-        let cancelled = core_operation(
+        let cancelled = core_query(
             &seeded.state,
             seeded.workspace_id,
             &schema,
@@ -10447,12 +10511,59 @@ mod tests {
                 "createFileUpload",
                 "completeFileUpload",
                 "abortFileUpload",
+                "answerToolCall",
                 "__typename",
             ]
         );
         assert!(core_root_field("currentWorkspace"));
+        assert!(core_root_field("answerToolCall"));
         assert!(!core_root_field("findManyPeople"));
         assert!(!core_root_field("destroyPerson"));
         assert!(!core_root_field("bogusRootZzz"));
+        for sibling in [
+            "createChatThread",
+            "openDirectMessage",
+            "sendChatMessage",
+            "retryChatMessage",
+            "stopAgentChatStream",
+            "runAgent",
+            "generate",
+            "stopGenerate",
+        ] {
+            assert!(
+                !core_root_field(sibling),
+                "{sibling} is a metadata-plane root and the reference rejects it on core"
+            );
+        }
+    }
+
+    #[test]
+    fn the_core_plane_keeps_the_answer_root_out_of_the_introspection_specs() {
+        let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
+        let names = specs
+            .iter()
+            .filter_map(|spec| spec["name"].as_str())
+            .collect::<Vec<_>>();
+        let mutation = specs
+            .iter()
+            .find(|spec| spec["name"] == "Mutation")
+            .expect("Mutation type");
+        let fields = mutation["fields"]
+            .as_array()
+            .expect("mutation fields")
+            .iter()
+            .filter_map(|entry| entry["name"].as_str())
+            .collect::<Vec<_>>();
+
+        assert!(
+            !fields.contains(&"answerToolCall"),
+            "the reference answers answerToolCall on core /graphql while __type(Mutation) omits it"
+        );
+        for type_name in ["AnswerToolCallInput", "AnswerToolCallResult"] {
+            assert!(
+                !names.contains(&type_name),
+                "{type_name} stays out of the introspected types, matching __type returning null"
+            );
+        }
     }
 }

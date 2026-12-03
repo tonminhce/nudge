@@ -1,0 +1,122 @@
+{
+ "build": "main as served by :3000",
+ "cases": {
+  "baseline-answer-root-on-core": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\"."
+    }
+   ],
+   "http": 200,
+   "query": "mutation { answerToolCall { streamId } }"
+  },
+  "baseline-chat-sibling-on-core": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"createChatThread\" on type \"Mutation\"."
+    }
+   ],
+   "http": 200,
+   "query": "mutation { createChatThread { id } }"
+  },
+  "baseline-mutation-typename": {
+   "data": {
+    "__typename": "Query"
+   },
+   "errors": [],
+   "http": 200,
+   "query": "mutation { __typename }"
+  },
+  "baseline-query-typename": {
+   "data": {
+    "__typename": "Query"
+   },
+   "errors": [],
+   "http": 200,
+   "query": "query { __typename }"
+  },
+  "baseline-stop-sibling-on-core": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"stopAgentChatStream\" on type \"Mutation\"."
+    }
+   ],
+   "http": 200,
+   "query": "mutation { stopAgentChatStream(threadId: \"00000000-0000-0000-0000-000000000000\") { id } }"
+  },
+  "baseline-upload-root-on-core": {
+   "data": {
+    "abortFileUpload": null
+   },
+   "errors": [
+    {
+     "code": "NOT_FOUND",
+     "locations": null,
+     "message": "File not found: 00000000-0000-0000-0000-000000000000"
+    }
+   ],
+   "http": 200,
+   "query": "mutation { abortFileUpload(fileId: \"00000000-0000-0000-0000-000000000000\") }"
+  }
+ },
+ "counts": {
+  "agentChatThreads": {
+   "errors": [],
+   "http": 200,
+   "totalCount": 0
+  },
+  "agentMessages": {
+   "errors": [],
+   "http": 200,
+   "totalCount": 0
+  },
+  "agentTurns": {
+   "errors": [],
+   "http": 200,
+   "totalCount": 0
+  }
+ },
+ "countsAfter": {
+  "agentChatThreads": {
+   "errors": [],
+   "http": 200,
+   "totalCount": 0
+  },
+  "agentMessages": {
+   "errors": [],
+   "http": 200,
+   "totalCount": 0
+  },
+  "agentTurns": {
+   "errors": [],
+   "http": 200,
+   "totalCount": 0
+  }
+ },
+ "origin": "http://127.0.0.1:3000",
+ "side": "port"
+}

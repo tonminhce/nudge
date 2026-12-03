@@ -1,0 +1,162 @@
+{
+ "counts": {
+  "body": {
+   "data": {
+    "agentChatThreads": {
+     "totalCount": 0
+    },
+    "agentMessages": {
+     "totalCount": 0
+    },
+    "agentTurns": {
+     "totalCount": 0
+    }
+   }
+  },
+  "http": 200
+ },
+ "countsAfter": {
+  "body": {
+   "data": {
+    "agentChatThreads": {
+     "totalCount": 0
+    },
+    "agentMessages": {
+     "totalCount": 0
+    },
+    "agentTurns": {
+     "totalCount": 0
+    }
+   }
+  },
+  "http": 200
+ },
+ "origin": "http://127.0.0.1:3001",
+ "planes": {
+  "graphql": {
+   "abortFileUpload": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"abortFileUpload\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "answerToolCall": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"answerToolCall\" of type \"AnswerToolCallResult!\" must have a selection of subfields. Did you mean \"answe",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "completeFileUpload": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"completeFileUpload\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "createChatThread": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"createChatThread\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "createFileUpload": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"createFileUpload\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "generate": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"generate\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "openDirectMessage": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"openDirectMessage\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "retryChatMessage": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"retryChatMessage\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "runAgent": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"runAgent\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "sendChatMessage": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"sendChatMessage\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "stopAgentChatStream": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"stopAgentChatStream\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "stopGenerate": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"stopGenerate\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   }
+  },
+  "metadata": {
+   "abortFileUpload": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"abortFileUpload\" on type \"Mutation\". Did you mean \"createFileUpload\" or \"completeFileUploa",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "answerToolCall": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Cannot query field \"answerToolCall\" on type \"Mutation\".",
+    "http": 200,
+    "state": "ABSENT"
+   },
+   "completeFileUpload": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"completeFileUpload\" of type \"FileWithSignedUrl!\" must have a selection of subfields. Did you mean \"comp",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "createChatThread": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"createChatThread\" of type \"AgentChatThread!\" must have a selection of subfields. Did you mean \"createCh",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "createFileUpload": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"createFileUpload\" of type \"FileUploadTarget!\" must have a selection of subfields. Did you mean \"createF",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "generate": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"generate\" of type \"GenerateResult!\" must have a selection of subfields. Did you mean \"generate { ... }\"",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "openDirectMessage": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"openDirectMessage\" argument \"workspaceMemberId\" of type \"UUID!\" is required, but it was not provided.",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "retryChatMessage": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"retryChatMessage\" of type \"SendChatMessageResult!\" must have a selection of subfields. Did you mean \"re",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "runAgent": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"runAgent\" of type \"RunAgentResult!\" must have a selection of subfields. Did you mean \"runAgent { ... }\"",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "sendChatMessage": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"sendChatMessage\" of type \"SendChatMessageResult!\" must have a selection of subfields. Did you mean \"sen",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "stopAgentChatStream": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"stopAgentChatStream\" argument \"threadId\" of type \"UUID!\" is required, but it was not provided.",
+    "http": 200,
+    "state": "PRESENT"
+   },
+   "stopGenerate": {
+    "detail": "GRAPHQL_VALIDATION_FAILED | Field \"stopGenerate\" argument \"input\" of type \"StopGenerateInput!\" is required, but it was not provided.",
+    "http": 200,
+    "state": "PRESENT"
+   }
+  }
+ },
+ "side": "reference"
+}
