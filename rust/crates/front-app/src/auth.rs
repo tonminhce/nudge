@@ -4,6 +4,7 @@ use front_core::client::Endpoint;
 use front_core::client::ErrorAction;
 use front_core::client::GraphQLClient;
 use front_core::client::RequestOptions;
+use front_core::date_format::set_user_timezone;
 use front_ui::components::avatar::{get_avatar_initial, Avatar, AvatarShape, AvatarSize};
 use front_ui::components::{Toast, ToastTone, ToastViewport};
 use front_ui::icons::Icon;
@@ -491,12 +492,27 @@ async fn current_user_request(token: &str) -> Result<serde_json::Value, ClientEr
     Ok(response)
 }
 
-fn current_user_from_response(response: &serde_json::Value) -> Result<serde_json::Value, String> {
-    response
+pub(crate) fn current_user_from_response(
+    response: &serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let user = response
         .get("currentUser")
         .filter(|user| user.is_object())
         .cloned()
-        .ok_or_else(|| "Current user was not returned".to_string())
+        .ok_or_else(|| "Current user was not returned".to_string())?;
+
+    apply_workspace_member_timezone(&user);
+
+    Ok(user)
+}
+
+pub(crate) fn apply_workspace_member_timezone(user: &serde_json::Value) {
+    if let Some(member) = user
+        .get("workspaceMember")
+        .filter(|member| member.is_object())
+    {
+        set_user_timezone(member.get("timeZone").and_then(|zone| zone.as_str()));
+    }
 }
 
 fn is_valid_email(email: &str) -> bool {
@@ -510,6 +526,7 @@ fn is_valid_email(email: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use super::apply_workspace_member_timezone;
     use super::auth_mode;
     use super::current_user_from_response;
     use super::is_valid_email;
@@ -537,6 +554,77 @@ mod tests {
         .expect("current user");
         assert_eq!(user["firstName"], "Ada");
         assert!(current_user_from_response(&serde_json::json!({"currentUser": null})).is_err());
+    }
+
+    #[test]
+    fn the_current_user_member_zone_reaches_the_formatter() {
+        apply_workspace_member_timezone(&serde_json::json!({
+            "workspaceMember": {"id": "member-1", "timeZone": "Asia/Tokyo"}
+        }));
+        assert_eq!(
+            front_core::date_format::user_timezone().as_deref(),
+            Some("Asia/Tokyo")
+        );
+    }
+
+    #[test]
+    fn the_current_user_fetch_applies_the_member_zone() {
+        let user = current_user_from_response(&serde_json::json!({
+            "currentUser": {"id": "user-1", "workspaceMember": {"id": "member-1", "timeZone": "Asia/Saigon"}}
+        }))
+        .expect("current user");
+        assert_eq!(user["workspaceMember"]["timeZone"], "Asia/Saigon");
+        assert_eq!(
+            front_core::date_format::user_timezone().as_deref(),
+            Some("Asia/Saigon")
+        );
+    }
+
+    #[test]
+    fn a_system_member_zone_leaves_the_browser_zone_in_charge() {
+        apply_workspace_member_timezone(&serde_json::json!({
+            "workspaceMember": {"id": "member-1", "timeZone": "America/Los_Angeles"}
+        }));
+        apply_workspace_member_timezone(&serde_json::json!({
+            "workspaceMember": {"id": "member-1", "timeZone": "system"}
+        }));
+        assert_eq!(front_core::date_format::user_timezone(), None);
+        assert_eq!(
+            front_core::date_format::GridTimezone::viewer(),
+            front_core::date_format::GridTimezone::OffsetMinutes(0)
+        );
+    }
+
+    #[test]
+    fn an_empty_member_zone_behaves_like_system() {
+        apply_workspace_member_timezone(&serde_json::json!({
+            "workspaceMember": {"id": "member-1", "timeZone": "Europe/Paris"}
+        }));
+        apply_workspace_member_timezone(&serde_json::json!({
+            "workspaceMember": {"id": "member-1", "timeZone": ""}
+        }));
+        assert_eq!(front_core::date_format::user_timezone(), None);
+    }
+
+    #[test]
+    fn a_user_without_a_member_record_keeps_the_resolved_zone() {
+        apply_workspace_member_timezone(&serde_json::json!({
+            "workspaceMember": {"id": "member-1", "timeZone": "Asia/Tokyo"}
+        }));
+        apply_workspace_member_timezone(
+            &serde_json::json!({"id": "user-1", "email": "ada@example.com"}),
+        );
+        assert_eq!(
+            front_core::date_format::user_timezone().as_deref(),
+            Some("Asia/Tokyo")
+        );
+        apply_workspace_member_timezone(
+            &serde_json::json!({"id": "user-1", "workspaceMember": null}),
+        );
+        assert_eq!(
+            front_core::date_format::user_timezone().as_deref(),
+            Some("Asia/Tokyo")
+        );
     }
 
     #[test]
