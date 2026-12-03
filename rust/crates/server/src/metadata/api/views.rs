@@ -89,6 +89,9 @@ pub(super) const VIEW_NODE_COLUMNS: &str = concat!(
     "\"isActive\" AS is_active, \"universalIdentifier\" AS universal_identifier, ",
     "\"applicationId\" AS application_id, \"createdAt\" AS created_at, ",
     "\"updatedAt\" AS updated_at, \"createdByUserWorkspaceId\" AS created_by_user_workspace_id, ",
+    "\"workspaceId\" AS workspace_id, ",
+    "\"isSystemSideEffect\" AS is_system_side_effect, ",
+    "\"deletedAt\" AS deleted_at, ",
     "\"overrides\", ",
     "(SELECT application.\"universalIdentifier\" FROM core.\"application\" application ",
     "WHERE application.\"id\" = core.view.\"applicationId\") ",
@@ -105,7 +108,12 @@ const VIEW_FIELD_NODE_COLUMNS: &str = concat!(
     "\"isCanonical\" AS is_canonical, ",
     "\"aggregateOperation\"::text AS aggregate_operation, ",
     "\"viewFieldGroupId\" AS view_field_group_id, ",
-    "\"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id"
+    "\"relationTargetFieldMetadataId\" AS relation_target_field_metadata_id, ",
+    "\"universalIdentifier\" AS universal_identifier, ",
+    "\"applicationId\" AS application_id, \"workspaceId\" AS workspace_id, ",
+    "\"isSystemSideEffect\" AS is_system_side_effect, overrides, ",
+    "\"createdAt\" AS created_at, \"updatedAt\" AS updated_at, ",
+    "\"deletedAt\" AS deleted_at"
 );
 
 const VIEW_FILTER_NODE_COLUMNS: &str = concat!(
@@ -150,6 +158,9 @@ pub(super) struct ViewNodeRow {
     universal_identifier: Uuid,
     application_id: Uuid,
     created_by_user_workspace_id: Option<Uuid>,
+    workspace_id: Uuid,
+    is_system_side_effect: bool,
+    deleted_at: Option<DateTime<Utc>>,
     overrides: Option<Value>,
     application_universal_identifier: Option<Uuid>,
     created_at: DateTime<Utc>,
@@ -198,6 +209,9 @@ pub(super) fn view_node_dto(view: &ViewNodeRow) -> Value {
         "applicationId": view.application_id.to_string(),
         "applicationUniversalIdentifier": uuid_text(view.application_universal_identifier),
         "createdByUserWorkspaceId": uuid_text(view.created_by_user_workspace_id),
+        "workspaceId": view.workspace_id.to_string(),
+        "isSystemSideEffect": view.is_system_side_effect,
+        "deletedAt": view.deleted_at.map(format_timestamp),
         "overrides": view.overrides,
         "createdAt": format_timestamp(view.created_at),
         "updatedAt": format_timestamp(view.updated_at),

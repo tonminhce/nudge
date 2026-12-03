@@ -1,0 +1,74 @@
+[
+ {
+  "field": "isOverridden",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"isOverridden\" must not have a selection since type \"Boolean\" has no subfields."
+ },
+ {
+  "field": "aggregateOperation",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"aggregateOperation\" must not have a selection since type \"AggregateOperations\" has no subfields."
+ },
+ {
+  "field": "isActive",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"isActive\" must not have a selection since type \"Boolean!\" has no subfields."
+ },
+ {
+  "field": "isVisible",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"isVisible\" must not have a selection since type \"Boolean!\" has no subfields."
+ },
+ {
+  "field": "position",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"position\" must not have a selection since type \"Float!\" has no subfields."
+ },
+ {
+  "field": "size",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"size\" must not have a selection since type \"Float!\" has no subfields."
+ },
+ {
+  "field": "workspaceId",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"workspaceId\" must not have a selection since type \"UUID!\" has no subfields."
+ },
+ {
+  "field": "createdAt",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"createdAt\" must not have a selection since type \"DateTime!\" has no subfields."
+ },
+ {
+  "field": "deletedAt",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"deletedAt\" must not have a selection since type \"DateTime\" has no subfields."
+ },
+ {
+  "field": "isCanonical",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"isCanonical\" must not have a selection since type \"Boolean!\" has no subfields."
+ },
+ {
+  "field": "isSystemSideEffect",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"isSystemSideEffect\" must not have a selection since type \"Boolean!\" has no subfields."
+ },
+ {
+  "field": "universalIdentifier",
+  "http": 200,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "message": "Field \"universalIdentifier\" must not have a selection since type \"UUID!\" has no subfields."
+ }
+]
