@@ -9318,12 +9318,16 @@ by measurement alone — it needs the consumer wired and then a two-sided captur
 actually resumes. That seam belongs with #151/#166 (queue producers and per-consumer namespace),
 not with the action-type census.
 
-### Stale workflow-run recovery: the sweep universe and the reference contract (2026-12-03, branch `feature/wf-recovery-universe`, source commit `b882bf1e`) (spliced from `rust/parity/core-workflows/LEDGER-ROWS.md` on branch tip `d8f3bf78`)
+### Stale workflow-run recovery: the sweep universe and the reference contract (2026-12-03, branch `feature/wf-recovery-universe`, source commit `b882bf1e`)
 
-Provenance: rows 1-9 below describe branch `feature/wf-recovery-universe`, which is **not on main yet**
-(batch P candidate; the test-target change at `workflow/repository.rs:760-797` and its legs are lane-side,
-not gate evidence). The nine OPEN rows are contract findings against the vendored upstream tree and hold
-regardless of where this branch lands.
+Provenance: the branch merged at `bbe79488`, so `workflow/repository.rs:760-797` carries the
+universe-derived bound on main (`rust/crates/server/src/workflow/repository.rs`, md5
+`ad47959ba8e487b1c9e19e612426bc1f`) and the block below is main's copy, not a lane insert. The legs
+recorded here are lane legs, not gate evidence: they ran with `CARGO_INCREMENTAL=0
+CARGO_PROFILE_DEV_DEBUG=0` against a lane-private target directory, and no canonical
+`rust/tools/test-workspace.sh` leg has run on a tree containing this change — the batch P gate stopped at
+its fmt leg on another lane's file, so the harness verdict for this tree is still outstanding. The nine
+OPEN rows below are contract findings against the vendored upstream tree and stay open regardless.
 
 What this slice changes, one file, test module only:
 `rust/crates/server/src/workflow/repository.rs:760-797`.

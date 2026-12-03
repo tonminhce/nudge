@@ -1,10 +1,11 @@
 # Workflow stale-run recovery: the workspace universe and the reference sweep (2026-12-03)
 
-Branch `feature/wf-recovery-universe`, worktree `.worktrees/wf-recovery`, base main `2c2d3354`.
-Nothing here is pushed. Every number below came from an instrument run on this tree; the rc markers
-are read from the log the leg wrote, never from a wrapper exit status.
+Branch `feature/wf-recovery-universe`, worktree `.worktrees/wf-recovery`, started off main `2c2d3354`,
+re-based onto `4996db01` before the legs ran, merged into main as `bbe79488` during batch P. Nothing here
+is pushed. Every number below came from an instrument run on this tree; the rc markers are read from the
+log the leg wrote, never from a wrapper exit status.
 
-## The defect that was closed
+## The defect the slice addresses
 
 `workflow::repository::db_tests::only_a_stale_open_run_is_offered_for_recovery` walked
 `provisioned_workspace_ids` (repository.rs:406) one row per page and then asserted
@@ -57,7 +58,9 @@ sides report `running 1 test`, and `git status --porcelain` in the worktree is e
 
 ## Legs
 
-Run on the rebased tree (merge-base `4996db01` = main tip), one leg at a time through the leg helper
+Run on the rebased tree (merge-base `4996db01`, main's tip at the time; main is `bd128537` after batch P,
+whose other lanes changed source under this test — the legs have not been re-run on that tree because
+cargo belongs to the gate while a chain is in flight), one leg at a time through the leg helper
 (`/tmp/wf-leg.sh`, index `/tmp/wf-fix-legs.log`, one log per leg at `/tmp/wf-leg-<label>.log`). Every rc
 below is read from the marker the leg wrote into that index, never from a wrapper exit status, and every
 test leg carries a `MATCHED <marker>=<n>` line parsed from its own `running N tests` output.
@@ -181,6 +184,9 @@ spins a second server — the retained-database property is proven at the test l
 
 ## Ledger rows
 
-The open tasks this investigation produced live in `rust/parity/core-workflows/LEDGER-ROWS.md`, not in
-`rust/UI_PARITY.md`: the automated batch chain appends its own block to that file and then applies a
-staged patch against it, so a concurrent hand-append would collide. Nine rows, none claimed closed.
+The open tasks this investigation produced were written to `rust/parity/core-workflows/LEDGER-ROWS.md`
+rather than straight into `rust/UI_PARITY.md`, because the batch chain appends its own block to that file
+and stages a patch against it, so a hand-append made while the chain is in flight collides. Nine rows, none
+claimed closed. `61a9e22d` spliced the block into `rust/UI_PARITY.md` on main from the branch tip
+`d8f3bf78`, and batch P merged this branch as `bbe79488` keeping main's copy of that file, so the ledger now
+exists once on main; later edits go to main's copy, with `LEDGER-ROWS.md` held byte-equal to it.
