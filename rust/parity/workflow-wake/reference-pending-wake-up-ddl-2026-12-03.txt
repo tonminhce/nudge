@@ -1,0 +1,28 @@
+# reference core.pendingWakeUp, read-only capture 2026-12-03
+# source: docker exec infra-db-1 psql -d twenty_ref (SELECT only, never a write)
+
+## columns (name|type|nullable)
+workspaceId|uuid|NO
+id|uuid|NO
+ownerType|character varying|NO
+ownerId|uuid|NO
+ownerKey|character varying|NO
+condition|jsonb|NO
+eventName|character varying|YES
+resumeAt|timestamp with time zone|YES
+createdAt|timestamp with time zone|NO
+payload|jsonb|YES
+
+## constraints
+FK_15bba3e321919925d62262a14a2|FOREIGN KEY ("workspaceId") REFERENCES core.workspace(id) ON DELETE CASCADE
+PK_cbc9e34921b29ba23534bc3a2e5|PRIMARY KEY (id)
+UQ_PENDING_WAKE_UP_OWNER|UNIQUE ("ownerType", "ownerId", "ownerKey")
+
+## indexes
+PK_cbc9e34921b29ba23534bc3a2e5|CREATE UNIQUE INDEX "PK_cbc9e34921b29ba23534bc3a2e5" ON core."pendingWakeUp" USING btree (id)
+UQ_PENDING_WAKE_UP_OWNER|CREATE UNIQUE INDEX "UQ_PENDING_WAKE_UP_OWNER" ON core."pendingWakeUp" USING btree ("ownerType", "ownerId", "ownerKey")
+IDX_PENDING_WAKE_UP_RESUME_AT|CREATE INDEX "IDX_PENDING_WAKE_UP_RESUME_AT" ON core."pendingWakeUp" USING btree ("resumeAt")
+IDX_PENDING_WAKE_UP_WORKSPACE_EVENT_NAME|CREATE INDEX "IDX_PENDING_WAKE_UP_WORKSPACE_EVENT_NAME" ON core."pendingWakeUp" USING btree ("workspaceId", "eventName")
+
+## row count
+0
