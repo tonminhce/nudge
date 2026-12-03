@@ -1,0 +1,1650 @@
+{
+  "meta": {
+    "side": "ref",
+    "theme": "light",
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "at": "2026-12-03T04:46:52.072Z"
+  },
+  "peopleRows": [],
+  "people": {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "pathname": "/objects/people",
+    "scheme": "light|color(display-p3 0.945 0.945 0.945)",
+    "focus": {
+      "tag": "body",
+      "attrs": {},
+      "cls": "",
+      "text": "",
+      "insideOverlay": null,
+      "ring": {
+        "outlineWidth": "3px",
+        "outlineStyle": "none",
+        "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+        "outlineOffset": "0px",
+        "boxShadow": "none"
+      },
+      "transition": "all / 0s / ease",
+      "chain": []
+    },
+    "lsKeys": [
+      "isPendingServerSignOutState",
+      "authSessionGeneration",
+      "lastAuthenticatedMethodState",
+      "persistedColorSchemeState",
+      "currentWorkspaceMemberState",
+      "lastVisitedViewPerObjectMetadataItemState",
+      "persistedUiScaleStepState",
+      "nudge.theme",
+      "isCookieAuthActiveState",
+      "themeMode",
+      "currentUserState",
+      "currentUserWorkspaceState",
+      "currentWorkspaceState"
+    ],
+    "lsAuthKeys": [
+      "authSessionGeneration",
+      "lastAuthenticatedMethodState",
+      "currentWorkspaceMemberState",
+      "nudge.theme",
+      "isCookieAuthActiveState",
+      "themeMode",
+      "currentUserWorkspaceState",
+      "currentWorkspaceState"
+    ],
+    "cookieNames": [
+      "analyticsCookie"
+    ],
+    "overlays": [
+      {
+        "sel": "[role=\"dialog\"]",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": ".t-dialog-popup",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": "[data-side-panel]",
+        "total": 1,
+        "visible": 0
+      },
+      {
+        "sel": ".record-side-panel",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": ".command-menu-panel",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": "[data-dropdown-content]",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": "[aria-modal=\"true\"]",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": ".t-toast-viewport",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": "[aria-label=\"Notifications\"]",
+        "total": 1,
+        "visible": 0
+      }
+    ],
+    "dragTargets": [
+      {
+        "tag": "a",
+        "cls": "navigation-drawer-item ssah544",
+        "role": null,
+        "roledesc": null,
+        "draggable": "false",
+        "tabindex": null,
+        "text": "People",
+        "cursor": "pointer",
+        "rect": {
+          "x": 8,
+          "y": 126,
+          "w": 204,
+          "h": 28
+        }
+      },
+      {
+        "tag": "a",
+        "cls": "navigation-drawer-item ssah544",
+        "role": null,
+        "roledesc": null,
+        "draggable": "false",
+        "tabindex": null,
+        "text": "Probes",
+        "cursor": "pointer",
+        "rect": {
+          "x": 8,
+          "y": 196,
+          "w": 204,
+          "h": 28
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "EmailsContact's Emails",
+        "cursor": "grab",
+        "rect": {
+          "x": 471,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "Created byThe creator of",
+        "cursor": "grab",
+        "rect": {
+          "x": 621,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "CompanyContact's company",
+        "cursor": "grab",
+        "rect": {
+          "x": 771,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "PhonesContact's phone nu",
+        "cursor": "grab",
+        "rect": {
+          "x": 921,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "Creation dateCreation da",
+        "cursor": "grab",
+        "rect": {
+          "x": 1071,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "Job TitleContact's job t",
+        "cursor": "grab",
+        "rect": {
+          "x": 1221,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "LinkedinContact's Linked",
+        "cursor": "grab",
+        "rect": {
+          "x": 1371,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s1f5mhhy",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "",
+        "cursor": "grab",
+        "rect": {
+          "x": 221,
+          "y": 121,
+          "w": 12,
+          "h": 32
+        }
+      }
+    ],
+    "triggers": [
+      {
+        "tag": "div",
+        "label": "MMy Workspace",
+        "testid": null,
+        "cls": "s1jucczu",
+        "rect": {
+          "x": 8,
+          "y": 9.5,
+          "w": 154,
+          "h": 28
+        }
+      },
+      {
+        "tag": "div",
+        "label": "MMy Workspace",
+        "testid": "workspace-dropdown",
+        "cls": "sifyr2q",
+        "rect": {
+          "x": 8,
+          "y": 9.5,
+          "w": 149.33,
+          "h": 28
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Search",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 162,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Collapse sidebar",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 188,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Navigation modes",
+        "testid": null,
+        "cls": "s1359mz0",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "w": 220,
+          "h": 40
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Home",
+        "testid": null,
+        "cls": "s1uu8zwp",
+        "rect": {
+          "x": 8,
+          "y": 53.5,
+          "w": 68.72,
+          "h": 28
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Settings",
+        "testid": null,
+        "cls": "s1uu8zwp",
+        "rect": {
+          "x": 78.72,
+          "y": 53.5,
+          "w": 28,
+          "h": 28
+        }
+      },
+      {
+        "tag": "a",
+        "label": "People",
+        "testid": null,
+        "cls": "navigation-drawer-item",
+        "rect": {
+          "x": 8,
+          "y": 126,
+          "w": 204,
+          "h": 28
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Edit navigation",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 186,
+          "y": 168,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "a",
+        "label": "Probes",
+        "testid": null,
+        "cls": "navigation-drawer-item",
+        "rect": {
+          "x": 8,
+          "y": 196,
+          "w": 204,
+          "h": 28
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Resize navigation drawer",
+        "testid": null,
+        "cls": "_area_y24an_1",
+        "rect": {
+          "x": 216,
+          "y": 0,
+          "w": 8,
+          "h": 900
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Command Menu",
+        "testid": "page-header-side-panel-button",
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 1404,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "All People· 1",
+        "testid": null,
+        "cls": "s1cjc50x",
+        "rect": {
+          "x": 233,
+          "y": 55.5,
+          "w": 128.77,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Filter",
+        "testid": null,
+        "cls": "s1cjc50x",
+        "rect": {
+          "x": 1270.09,
+          "y": 55.5,
+          "w": 48.77,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Filter",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 1270.09,
+          "y": 55.5,
+          "w": 48.77,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Sort",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 1320.86,
+          "y": 55.5,
+          "w": 43.5,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Options",
+        "testid": null,
+        "cls": "s1cjc50x",
+        "rect": {
+          "x": 1366.36,
+          "y": 55.5,
+          "w": 65.64,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Options",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 1366.36,
+          "y": 55.5,
+          "w": 65.64,
+          "h": 24
+        }
+      },
+      {
+        "tag": "span",
+        "label": "Select all rows",
+        "testid": null,
+        "cls": "_root_xrjjl_1",
+        "rect": {
+          "x": 233,
+          "y": 91.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "NameContact's name",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 261,
+          "y": 88,
+          "w": 209,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "EmailsContact's Emails",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 471,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "EmailsContact's Emails",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 471,
+          "y": 88,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Created byThe creator of the record",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 621,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Created byThe creator of the record",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 621,
+          "y": 88,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "CompanyContact's company",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 771,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "CompanyContact's company",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 771,
+          "y": 88,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "PhonesContact's phone numbers",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 921,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "PhonesContact's phone numbers",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 921,
+          "y": 88,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Creation dateCreation date",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 1071,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Creation dateCreation date",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 1071,
+          "y": 88,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Job TitleContact's job title",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 1221,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Job TitleContact's job title",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 1221,
+          "y": 88,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "LinkedinContact's Linkedin account",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 1371,
+          "y": 88,
+          "w": 149,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "LinkedinContact's Linkedin account",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 1371,
+          "y": 88,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Add column",
+        "testid": null,
+        "cls": "s153snif",
+        "rect": {
+          "x": 1521,
+          "y": 88,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "BBob Diaz- 5 days ago",
+        "testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "cls": "slojy2m",
+        "rect": {
+          "x": 221,
+          "y": 121,
+          "w": 1332,
+          "h": 33
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "s1f5mhhy",
+        "rect": {
+          "x": 221,
+          "y": 121,
+          "w": 12,
+          "h": 32
+        }
+      },
+      {
+        "tag": "span",
+        "label": "Select row",
+        "testid": null,
+        "cls": "_root_xrjjl_1",
+        "rect": {
+          "x": 233,
+          "y": 125,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "BBob Diaz",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 261,
+          "y": 121,
+          "w": 209,
+          "h": 32
+        }
+      },
+      {
+        "tag": "a",
+        "label": "BBob Diaz",
+        "testid": null,
+        "cls": "_chip_i928o_1",
+        "rect": {
+          "x": 269,
+          "y": 127,
+          "w": 80.94,
+          "h": 20
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 471,
+          "y": 121,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "-",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 621,
+          "y": 121,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 771,
+          "y": 121,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 921,
+          "y": 121,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "5 days ago",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 1071,
+          "y": 121,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 1221,
+          "y": 121,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 1371,
+          "y": 121,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Calculate",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 261,
+          "y": 186,
+          "w": 209,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Unique of Emails0",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 471,
+          "y": 186,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 621,
+          "y": 186,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 771,
+          "y": 186,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Empty of Phones100%",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 921,
+          "y": 186,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Earliest of Creation date5 days ago",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 1071,
+          "y": 186,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 1221,
+          "y": 186,
+          "w": 149,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 1371,
+          "y": 186,
+          "w": 149,
+          "h": 32
+        }
+      }
+    ],
+    "table": {
+      "gridRole": null,
+      "gridActive": null,
+      "rowCount": 0,
+      "rowSample": [],
+      "cellTabindexes": []
+    },
+    "firstRowCells": []
+  },
+  "welcome": {
+    "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+    "pathname": "/objects/probes",
+    "scheme": "light|color(display-p3 0.945 0.945 0.945)",
+    "focus": {
+      "tag": "body",
+      "attrs": {},
+      "cls": "",
+      "text": "",
+      "insideOverlay": null,
+      "ring": {
+        "outlineWidth": "3px",
+        "outlineStyle": "none",
+        "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+        "outlineOffset": "0px",
+        "boxShadow": "none"
+      },
+      "transition": "all / 0s / ease",
+      "chain": []
+    },
+    "lsKeys": [
+      "isPendingServerSignOutState",
+      "authSessionGeneration",
+      "lastAuthenticatedMethodState",
+      "persistedColorSchemeState",
+      "currentWorkspaceMemberState",
+      "lastVisitedViewPerObjectMetadataItemState",
+      "persistedUiScaleStepState",
+      "nudge.theme",
+      "isCookieAuthActiveState",
+      "themeMode",
+      "currentUserState",
+      "currentUserWorkspaceState",
+      "currentWorkspaceState"
+    ],
+    "lsAuthKeys": [
+      "authSessionGeneration",
+      "lastAuthenticatedMethodState",
+      "currentWorkspaceMemberState",
+      "nudge.theme",
+      "isCookieAuthActiveState",
+      "themeMode",
+      "currentUserWorkspaceState",
+      "currentWorkspaceState"
+    ],
+    "cookieNames": [
+      "analyticsCookie"
+    ],
+    "overlays": [
+      {
+        "sel": "[role=\"dialog\"]",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": ".t-dialog-popup",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": "[data-side-panel]",
+        "total": 1,
+        "visible": 0
+      },
+      {
+        "sel": ".record-side-panel",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": ".command-menu-panel",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": "[data-dropdown-content]",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": "[aria-modal=\"true\"]",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": ".t-toast-viewport",
+        "total": 0,
+        "visible": 0
+      },
+      {
+        "sel": "[aria-label=\"Notifications\"]",
+        "total": 1,
+        "visible": 0
+      }
+    ],
+    "dragTargets": [
+      {
+        "tag": "a",
+        "cls": "navigation-drawer-item ssah544",
+        "role": null,
+        "roledesc": null,
+        "draggable": "false",
+        "tabindex": null,
+        "text": "Probes",
+        "cursor": "pointer",
+        "rect": {
+          "x": 8,
+          "y": 126,
+          "w": 204,
+          "h": 28
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "Creation dateCreation da",
+        "cursor": "grab",
+        "rect": {
+          "x": 441,
+          "y": 88,
+          "w": 179,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "Created byThe creator of",
+        "cursor": "grab",
+        "rect": {
+          "x": 621,
+          "y": 88,
+          "w": 179,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "Last updateLast time the",
+        "cursor": "grab",
+        "rect": {
+          "x": 801,
+          "y": 88,
+          "w": 179,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s15hjodz",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "Updated byThe workspace ",
+        "cursor": "grab",
+        "rect": {
+          "x": 981,
+          "y": 88,
+          "w": 179,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "cls": "s1f5mhhy",
+        "role": "button",
+        "roledesc": "draggable",
+        "draggable": null,
+        "tabindex": "0",
+        "text": "",
+        "cursor": "grab",
+        "rect": {
+          "x": 221,
+          "y": 121,
+          "w": 12,
+          "h": 32
+        }
+      }
+    ],
+    "triggers": [
+      {
+        "tag": "div",
+        "label": "MMy Workspace",
+        "testid": null,
+        "cls": "s1jucczu",
+        "rect": {
+          "x": 8,
+          "y": 9.5,
+          "w": 154,
+          "h": 28
+        }
+      },
+      {
+        "tag": "div",
+        "label": "MMy Workspace",
+        "testid": "workspace-dropdown",
+        "cls": "sifyr2q",
+        "rect": {
+          "x": 8,
+          "y": 9.5,
+          "w": 149.33,
+          "h": 28
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Search",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 162,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Collapse sidebar",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 188,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Navigation modes",
+        "testid": null,
+        "cls": "s1359mz0",
+        "rect": {
+          "x": 0,
+          "y": 48,
+          "w": 220,
+          "h": 40
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Home",
+        "testid": null,
+        "cls": "s1uu8zwp",
+        "rect": {
+          "x": 8,
+          "y": 53.5,
+          "w": 68.72,
+          "h": 28
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Settings",
+        "testid": null,
+        "cls": "s1uu8zwp",
+        "rect": {
+          "x": 78.72,
+          "y": 53.5,
+          "w": 28,
+          "h": 28
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Edit navigation",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 186,
+          "y": 98,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "a",
+        "label": "Probes",
+        "testid": null,
+        "cls": "navigation-drawer-item",
+        "rect": {
+          "x": 8,
+          "y": 126,
+          "w": 204,
+          "h": 28
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Resize navigation drawer",
+        "testid": null,
+        "cls": "_area_y24an_1",
+        "rect": {
+          "x": 216,
+          "y": 0,
+          "w": 8,
+          "h": 900
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Command Menu",
+        "testid": "page-header-side-panel-button",
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 1404,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "All Probes· 1",
+        "testid": null,
+        "cls": "s1cjc50x",
+        "rect": {
+          "x": 233,
+          "y": 55.5,
+          "w": 129.72,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Filter",
+        "testid": null,
+        "cls": "s1cjc50x",
+        "rect": {
+          "x": 1270.09,
+          "y": 55.5,
+          "w": 48.77,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Filter",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 1270.09,
+          "y": 55.5,
+          "w": 48.77,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Sort",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 1320.86,
+          "y": 55.5,
+          "w": 43.5,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Options",
+        "testid": null,
+        "cls": "s1cjc50x",
+        "rect": {
+          "x": 1366.36,
+          "y": 55.5,
+          "w": 65.64,
+          "h": 24
+        }
+      },
+      {
+        "tag": "button",
+        "label": "Options",
+        "testid": null,
+        "cls": "_button_1tycy_1",
+        "rect": {
+          "x": 1366.36,
+          "y": 55.5,
+          "w": 65.64,
+          "h": 24
+        }
+      },
+      {
+        "tag": "span",
+        "label": "Select all rows",
+        "testid": null,
+        "cls": "_root_xrjjl_1",
+        "rect": {
+          "x": 233,
+          "y": 91.5,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "NameName",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 261,
+          "y": 88,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Creation dateCreation date",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 441,
+          "y": 88,
+          "w": 179,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Creation dateCreation date",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 441,
+          "y": 88,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Created byThe creator of the record",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 621,
+          "y": 88,
+          "w": 179,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Created byThe creator of the record",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 621,
+          "y": 88,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Last updateLast time the record was change",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 801,
+          "y": 88,
+          "w": 179,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Last updateLast time the record was change",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 801,
+          "y": 88,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Updated byThe workspace member who last up",
+        "testid": null,
+        "cls": "s15hjodz",
+        "rect": {
+          "x": 981,
+          "y": 88,
+          "w": 179,
+          "h": 31
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Updated byThe workspace member who last up",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 981,
+          "y": 88,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Add column",
+        "testid": null,
+        "cls": "s153snif",
+        "rect": {
+          "x": 1161,
+          "y": 88,
+          "w": 32,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "FfgasdfsdDec 2, 2026 3:47 PMPParity ProbeD",
+        "testid": "row-id-0ea25fc9-1957-4db4-ba9e-07ea246b1f6b",
+        "cls": "slojy2m",
+        "rect": {
+          "x": 221,
+          "y": 121,
+          "w": 1213,
+          "h": 33
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "s1f5mhhy",
+        "rect": {
+          "x": 221,
+          "y": 121,
+          "w": 12,
+          "h": 32
+        }
+      },
+      {
+        "tag": "span",
+        "label": "Select row",
+        "testid": null,
+        "cls": "_root_xrjjl_1",
+        "rect": {
+          "x": 233,
+          "y": 125,
+          "w": 24,
+          "h": 24
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Ffgasdfsd",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 261,
+          "y": 121,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "a",
+        "label": "Ffgasdfsd",
+        "testid": null,
+        "cls": "_chip_i928o_1",
+        "rect": {
+          "x": 269,
+          "y": 127,
+          "w": 79.88,
+          "h": 20
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Dec 2, 2026 3:47 PM",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 441,
+          "y": 121,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "PParity Probe",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 621,
+          "y": 121,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Dec 2, 2026 3:47 PM",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 801,
+          "y": 121,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "PParity Probe",
+        "testid": "editable-cell-display-mode",
+        "cls": "record-table-cell-display",
+        "rect": {
+          "x": 981,
+          "y": 121,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "Calculate",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 261,
+          "y": 186,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 441,
+          "y": 186,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 621,
+          "y": 186,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 801,
+          "y": 186,
+          "w": 179,
+          "h": 32
+        }
+      },
+      {
+        "tag": "div",
+        "label": "",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 981,
+          "y": 186,
+          "w": 179,
+          "h": 32
+        }
+      }
+    ],
+    "table": {
+      "gridRole": null,
+      "gridActive": null,
+      "rowCount": 0,
+      "rowSample": [],
+      "cellTabindexes": []
+    },
+    "firstRowCells": []
+  }
+}

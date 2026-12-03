@@ -1,0 +1,2407 @@
+{
+  "meta": {
+    "side": "ref",
+    "theme": "light",
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T06:41:42.538Z",
+    "tool": "capture-app-behavior-2.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "modal",
+  "wire": [
+    {
+      "rep": 0,
+      "phases": [
+        {
+          "label": "open:start",
+          "from": 1796279983025,
+          "to": 1796279983026
+        },
+        {
+          "label": "open:recorded",
+          "from": 1796279983026,
+          "to": 1796279983512
+        },
+        {
+          "label": "open:window",
+          "from": 1796279983028,
+          "to": 1796279983513
+        },
+        {
+          "label": "open:start",
+          "from": 1796279983512,
+          "to": 1796279983513
+        },
+        {
+          "label": "close:recorded",
+          "from": 1796279983513,
+          "to": 1796279983733
+        },
+        {
+          "label": "close:window",
+          "from": 1796279983513,
+          "to": 1796279983733
+        }
+      ],
+      "entries": [
+        {
+          "method": "GET",
+          "path": "/assets/metadataStoreState-CGi0t9Mb.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 3057,
+          "respTopKeys": null,
+          "respSnippet": "import{t as f}from\"./isDefined-FM3yQ4TQ.js\";import{t as p}from\"./logError-DhWz8OF-.js\";import{t as w}from\"./createAtomFamilyState-DjaxFuBa.js\";function l(r){return new Promise((e,a)=>{r.oncomplete=r.onsuccess=()=>e(r.result),r.onabort=r.onerror=()=>a(r.error)})}function h(r,e){let a;const n=()=>{if(a)return a;const o=indexedDB.open(r);return o.onupgradeneeded=()=>o.result.createObjectStore(e),a=l(o),a.then(c=>{c.onclose=()=>a=void 0},()=>{}),a};return(o,c)=>n().then(d=>c(d.transaction(e,o).objectStore(e)))}var v;function y(){return v||(v=h(\"keyval-store\",\"keyval\")),v}function A(r,e,a=y()){return a(\"readwrite\",n=>(n.put(e,r),l(n.transaction)))}function I(r,e=y()){return e(\"readwrite\",a=>(a.de",
+          "phase": null,
+          "wall": 1796279953279
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-LOQsFiPQ.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 181956,
+          "respTopKeys": null,
+          "respSnippet": "import{n as T,r as Ya}from\"./rolldown-runtime-CfSZB2vO.js\";var Wr,Zr,Ja=T((()=>{Wr=\"16.14.2\",Zr=Object.freeze({major:16,minor:14,patch:2,preReleaseTag:null})}));function F(e,t){if(!e)throw new Error(t)}var pe=T((()=>{}));function Ee(e){return typeof e?.then==\"function\"}var xi=T((()=>{}));function Te(e){return typeof e==\"object\"&&e!==null}var Ge=T((()=>{}));function Z(e,t){if(!e)throw new Error(t??\"Unexpected invariant triggered.\")}var ce=T((()=>{}));function vn(e,t){let n=0,i=1;for(const r of e.body.matchAll(es)){if(typeof r.index==\"number\"||Z(!1),r.index>=t)break;n=r.index+r[0].length,i+=1}return{line:i,column:t+1-n}}var es,ji=T((()=>{ce(),es=/\\r\\n|[\\n\\r]/g}));function ts(e){return Pi(e.sou",
+          "phase": null,
+          "wall": 1796279953281
+        },
+        {
+          "method": "GET",
+          "path": "/assets/metadata-label-placeholder-dcD4vkE1.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 496,
+          "respTopKeys": null,
+          "respSnippet": "import{t as o}from\"./isDefined-FM3yQ4TQ.js\";import{t as c}from\"./capitalize-B7GXOKKC.js\";var i=/\\{(\\w+)\\}/g,m=(a,e)=>o(e)?a.replace(i,(l,r)=>{let b=e[r];return o(b)?String(b):l}):a,n=[\"objectLabel\",\"objectLabelSingular\",\"objectLabelPlural\",\"objectIcon\"],j=a=>`{${a}}`,s=Object.fromEntries(n.map(a=>[a,j(a)])),t=a=>o(a)?c(a):void 0,L=({label:a,labelSingular:e,labelPlural:l,icon:r})=>({objectLabel:t(a),objectLabelSingular:t(e),objectLabelPlural:t(l),objectIcon:r??void 0});export{m as n,L as t};\n",
+          "phase": null,
+          "wall": 1796279953283
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-get-typename.util-2UIvsriZ.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 307,
+          "respTopKeys": null,
+          "respSnippet": "import{o}from\"./rolldown-runtime-CfSZB2vO.js\";import{t}from\"./capitalize-B7GXOKKC.js\";import{t as e}from\"./lodash.camelcase-Cboyv66I.js\";var s=o(e(),1),r=a=>t((0,s.default)(a)),c=a=>r(a),p=a=>`${r(a)}Connection`,v=a=>`${r(a)}Edge`,_=a=>`${r(a)}GroupByConnection`;export{r as a,c as i,p as n,v as r,_ as t};\n",
+          "phase": null,
+          "wall": 1796279953284
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-DfayLY72.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 585872,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"mutation\",name:{kind:\"Name\",value:\"ResetTimelineActivityType\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"resetTimelineActivityType\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"id\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"id\"}},{kind:\"Field\",name:{kind:\"Name\",value:\"label\"}},{kind:\"",
+          "phase": null,
+          "wall": 1796279953285
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-CuxFRfdk.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 33661,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"query\",name:{kind:\"Name\",value:\"GetMessageThreadChannel\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"getMessageThreadChannel\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"messageThreadId\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"type\"}},{kind:\"Field\",name:{k",
+          "phase": null,
+          "wall": 1796279953285
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetPublicWorkspaceDataByDomain"
+          ],
+          "reqBytes": 805,
+          "reqSnippet": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n       ",
+          "respLen": 499,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"logo\":\"\",\"displayName\":\"My Workspace\",\"workspaceUrls\":{\"subdomainUrl\":\"http://localhost:3001/\",\"customUrl\":null,\"__typename\":\"WorkspaceUrls\"},\"authProviders\":{\"sso\":[],\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"__typename\":\"AuthProviders\"},\"authBypassProviders\":{\"google\":false,\"password\":false,\"microsoft\":false,\"__typename\":\"AuthBypassProviders\"},\"__typename\":\"PublicWorkspaceData\"}}}",
+          "phase": null,
+          "wall": 1796279955351
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "TrackAnalytics"
+          ],
+          "reqBytes": 688,
+          "reqSnippet": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Sign in or Create an account\",\"properties\":{\"pathname\":\"/welcome\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigo",
+          "respLen": 69,
+          "respTopKeys": [
+            "trackAnalytics"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}}",
+          "phase": null,
+          "wall": 1796279955850
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "CheckUserExists"
+          ],
+          "reqBytes": 318,
+          "reqSnippet": "{\"operationName\":\"CheckUserExists\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\"},\"query\":\"query CheckUserExists($email: String!, $captchaToken: String) {\\n  checkUserExists(email: $email, captchaToken: $captchaToken) {\\n    exists\\n    availableWorkspacesCount\\n    isEmailVerified\\n    __typename\\n  }\\n}\"}",
+          "respLen": 127,
+          "respTopKeys": [
+            "checkUserExists"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"checkUserExists\":{\"exists\":true,\"availableWorkspacesCount\":1,\"isEmailVerified\":false,\"__typename\":\"CheckUserExist\"}}}",
+          "phase": null,
+          "wall": 1796279959272
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetLoginTokenFromCredentials"
+          ],
+          "reqBytes": 645,
+          "reqSnippet": "{\"operationName\":\"GetLoginTokenFromCredentials\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\",\"password\":\"Parity-7dbb68da9b28\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\\n  getLoginTokenFromCredentials(\\n    email: $email\\n    password: $passw",
+          "respLen": 630,
+          "respTopKeys": [
+            "getLoginTokenFromCredentials"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getLoginTokenFromCredentials\":{\"loginToken\":{\"token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjgwNDI4M2NjLWMxOWMtNDU3ZC04ODgyLWQ4YmQ4N2M4NmY4MSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiJhZDJmMmM1OS1kZmYwLTQxM2EtOTM2NS02YmE0YTFmZjI0YzAiLCJpYXQiOjE3OTYyNzk5NjEsImV4cCI6MTc5NjI4MDg2MX0.6KXFlbMS_BYEq8eo333FTHhhMGjrxjEHk46DVfIfkJ0XKiANOXvPqVyC-DLxKtxZgLjNdDBFF2uHCa6iJ7C81g\",\"expiresAt\":\"2026-12-03T06:54:21.855Z\",\"__typename\":\"AuthToken\"},\"__typename\":\"LoginToken\"}}}",
+          "phase": null,
+          "wall": 1796279961672
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "getAuthTokensFromLoginToken"
+          ],
+          "reqBytes": 1171,
+          "reqSnippet": "{\"operationName\":\"getAuthTokensFromLoginToken\",\"variables\":{\"loginToken\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjgwNDI4M2NjLWMxOWMtNDU3ZC04ODgyLWQ4YmQ4N2M4NmY4MSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiJhZDJmMmM1OS1kZmYwLTQxM2EtOTM2NS02YmE0Y",
+          "respLen": 1560,
+          "respTopKeys": [
+            "getAuthTokensFromLoginToken"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getAuthTokensFromLoginToken\":{\"tokens\":{\"accessOrWorkspaceAgnosticToken\":{\"token\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjgwNDI4M2NjLWMxOWMtNDU3ZC04ODgyLWQ4YmQ4N2M4NmY4MSJ9.eyJzdWIiOiJhZjBhYTk0OS1hMjUzLTQyODAtYmU3My0yMGI5YjY1NTE2MWMiLCJ1c2VySWQiOiJhZjBhYTk0OS1hMjUzLTQyODAtYmU3My0yMGI5YjY1NTE2MWMiLCJ3b3Jrc3BhY2VJZCI6IjE0NmUyNWZlLWI3Y2EtNGUwZC04ZTU5LTJjNTFlNjNkMjdlMiIsIndvcmtzcGFjZU1lbWJlcklkIjoiYjdiZjhhYjYtYzc4Zi00YzhiLWFlNGYtOTBlMGZkMzY2MDgzIiwidXNlcldvcmtzcGFjZUlkIjoiOGRhMjhiOTMtYzFjMy00NGU2LTgzZDctYmIyMTFjMjg3ZDM3IiwidHlwZSI6IkFDQ0VTUyIsImF1dGhQcm92aWRlciI6InBhc3N3b3JkIiwiaXNJbXBlcnNvbmF0aW5nIjpmYWxzZSwiaWF0IjoxNzk2Mjc5OTYxLCJleHAiOjE3OTYyODE3NjF9.2K43TQ--gudCVsKFgpiDxg69i",
+          "phase": null,
+          "wall": 1796279961874
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetCurrentUser"
+          ],
+          "reqBytes": 7834,
+          "reqSnippet": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  da",
+          "respLen": 19948,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"firstName\":\"\",\"lastName\":\"\",\"email\":\"parity-probe-55ec671a@refhq.test\",\"hasPassword\":true,\"canAccessFullAdminPanel\":false,\"canImpersonate\":false,\"supportUserHash\":null,\"onboardingStatus\":\"COMPLETED\",\"previousOnboardingStatus\":\"PROFILE_CREATION\",\"isWorkspaceCreator\":false,\"workspaceMember\":{\"id\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"name\":{\"firstName\":\"Parity\",\"lastName\":\"Probe\",\"__typename\":\"FullName\"},\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"userEmail\":\"parity-probe-55ec671a@refhq.test\",\"userId\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"userWorkspaceId\":\"8da28b93-",
+          "phase": null,
+          "wall": 1796279961979
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "MyConnectedAccounts"
+          ],
+          "reqBytes": 795,
+          "reqSnippet": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameter",
+          "respLen": 35,
+          "respTopKeys": [
+            "myConnectedAccounts"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"myConnectedAccounts\":[]}}",
+          "phase": null,
+          "wall": 1796279962168
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindMinimalMetadata"
+          ],
+          "reqBytes": 515,
+          "reqSnippet": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\",
+          "respLen": 19081,
+          "respTopKeys": [
+            "minimalMetadata"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"minimalMetadata\":{\"objectMetadataItems\":[{\"id\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"nameSingular\":\"probe\",\"namePlural\":\"probes\",\"labelSingular\":\"Probe\",\"labelPlural\":\"Probes\",\"icon\":null,\"isActive\":true,\"isSystem\":false,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"ccb5ffef-220a-459a-bc6e-acd1515ec8b2\",\"nameSingular\":\"agentChatThread\",\"namePlural\":\"agentChatThreads\",\"labelSingular\":\"Chat\",\"labelPlural\":\"Chats\",\"icon\":\"IconMessage\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"3a86b8b8-365a-4ce5-a95f-cf1b95f9cc5e\",\"nameSingular\":\"agentChatThreadParticipant\",\"namePlural\":\"agentChatThreadParticipants\",\"labelSingular\":\"",
+          "phase": null,
+          "wall": 1796279962168
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyApplications"
+          ],
+          "reqBytes": 413,
+          "reqSnippet": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typen",
+          "respLen": 653,
+          "respTopKeys": [
+            "findManyApplications"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"findManyApplications\":[{\"id\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"name\":\"Standard\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"20202020-64aa-4b6f-b003-9c74b97cee20\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"},{\"id\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Custom\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"}]}}",
+          "phase": null,
+          "wall": 1796279962168
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "ObjectMetadataItems"
+          ],
+          "reqBytes": 2665,
+          "reqSnippet": "{\"operationName\":\"ObjectMetadataItems\",\"variables\":{},\"query\":\"fragment ObjectMetadataFields on Object {\\n  id\\n  universalIdentifier\\n  nameSingular\\n  namePlural\\n  labelSingular\\n  labelPlural\\n  color\\n  description\\n  icon\\n  isRemote\\n  isActive\\n  isSystem\\n  isAuditLogged\\n  isUIEditable\\n  isUICreatable\\n  createdAt\\n  updatedAt\\n  labelIdentifierFieldMetadataId\\n  imageIdentifierFieldMet",
+          "respLen": 643397,
+          "respTopKeys": [
+            "objects"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"universalIdentifier\":\"20202020-6736-4337-b5c4-8b39fae325a5\",\"nameSingular\":\"timelineActivity\",\"namePlural\":\"timelineActivities\",\"labelSingular\":\"Timeline Activity\",\"labelPlural\":\"Timeline Activities\",\"color\":\"\",\"description\":\"Aggregated / filtered event to be displayed on the timeline\",\"icon\":\"IconTimelineEvent\",\"isRemote\":false,\"isActive\":true,\"isSystem\":true,\"isAuditLogged\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\",\"labelIdentifierFieldMetadataId\":\"cee3a282-a339-4f2b-9f25-cbfa70c6a0ae\",\"imageIdentifierFieldMetadataId\":null,\"ap",
+          "phase": null,
+          "wall": 1796279962219
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindAllViews"
+          ],
+          "reqBytes": 2433,
+          "reqSnippet": "{\"operationName\":\"FindAllViews\",\"variables\":{\"viewTypes\":[\"TABLE\",\"KANBAN\",\"CALENDAR\",\"LIST\"]},\"query\":\"query FindAllViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggr",
+          "respLen": 91064,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"148d2140-bd38-58e1-8796-da4dc40bf457\",\"name\":\"All Blocklists\",\"objectMetadataId\":\"0f3b9cef-ce48-4432-841f-eb50f95252b1\",\"type\":\"TABLE\",\"key\":\"INDEX\",\"icon\":\"IconTable\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"universalIdentifier\":\"2ee",
+          "phase": null,
+          "wall": 1796279962220
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindFieldsWidgetViews"
+          ],
+          "reqBytes": 2432,
+          "reqSnippet": "{\"operationName\":\"FindFieldsWidgetViews\",\"variables\":{\"viewTypes\":[\"FIELDS_WIDGET\"]},\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggre",
+          "respLen": 2630,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"7dd189d2-5d31-4159-9840-2098f4f5649d\",\"name\":\"Probe Record Page Fields\",\"objectMetadataId\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"type\":\"FIELDS_WIDGET\",\"key\":null,\"icon\":\"IconList\",\"position\":0,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"applicationId\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"universalId",
+          "phase": null,
+          "wall": 1796279962220
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindTableWidgetViews"
+          ],
+          "reqBytes": 2477,
+          "reqSnippet": "{\"operationName\":\"FindTableWidgetViews\",\"variables\":{\"viewTypes\":[\"TABLE_WIDGET\",\"KANBAN_WIDGET\",\"LIST_WIDGET\",\"CALENDAR_WIDGET\"]},\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTarge",
+          "respLen": 24,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getViews\":[]}}",
+          "phase": null,
+          "wall": 1796279962220
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindAllRecordPageLayouts"
+          ],
+          "reqBytes": 6860,
+          "reqSnippet": "{\"operationName\":\"FindAllRecordPageLayouts\",\"variables\":{},\"query\":\"query FindAllRecordPageLayouts {\\n  getPageLayouts(pageLayoutType: RECORD_PAGE) {\\n    ...PageLayoutFragment\\n    __typename\\n  }\\n}\\n\\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  type\\n  objectMetadataId\\n  createdAt\\n  updatedAt\\n  isActi",
+          "respLen": 7144,
+          "respTopKeys": [
+            "getPageLayouts"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getPageLayouts\":[{\"id\":\"044284c2-2604-45e2-a433-7e9b291f1ca7\",\"applicationId\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Default Probe Layout\",\"objectMetadataId\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"type\":\"RECORD_PAGE\",\"universalIdentifier\":\"06b01d46-d160-51b8-b84f-f9bb0efaadda\",\"isSystemSideEffect\":true,\"isFirstTabPinned\":true,\"defaultTabToFocusOnMobileAndSidePanelId\":null,\"createdAt\":\"2026-12-01T09:32:26.711Z\",\"updatedAt\":\"2026-12-01T09:32:26.711Z\",\"tabs\":[{\"id\":\"d93e75b8-67c7-4977-a901-900f8c65c9a3\",\"applicationId\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"universalIdentifier\":\"dff492ab-7f33-5962-ae7a-0d675c88cc27\",\"isSystemSideEffect\":true,\"title\":\"Home\",\"icon\":\"IconHome\",",
+          "phase": null,
+          "wall": 1796279962220
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindAllRecordFormPageLayouts"
+          ],
+          "reqBytes": 6868,
+          "reqSnippet": "{\"operationName\":\"FindAllRecordFormPageLayouts\",\"variables\":{},\"query\":\"query FindAllRecordFormPageLayouts {\\n  getPageLayouts(pageLayoutType: RECORD_FORM) {\\n    ...PageLayoutFragment\\n    __typename\\n  }\\n}\\n\\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  type\\n  objectMetadataId\\n  createdAt\\n  updatedAt\\n",
+          "respLen": 1866,
+          "respTopKeys": [
+            "getPageLayouts"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getPageLayouts\":[{\"id\":\"fd29b588-194b-4e2a-a5bf-eb4ec6590008\",\"applicationId\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Creation Form\",\"objectMetadataId\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"type\":\"RECORD_FORM\",\"universalIdentifier\":\"b926013d-74c8-5ce4-82e9-7e5b513b4b1c\",\"isSystemSideEffect\":true,\"isFirstTabPinned\":true,\"defaultTabToFocusOnMobileAndSidePanelId\":null,\"createdAt\":\"2026-12-01T09:32:26.712Z\",\"updatedAt\":\"2026-12-01T09:32:26.712Z\",\"tabs\":[{\"id\":\"c5b5aca4-115f-4a75-bed7-789f64cfd936\",\"applicationId\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"universalIdentifier\":\"e8b6c96f-2615-52bb-a749-cad246f71188\",\"isSystemSideEffect\":true,\"title\":\"Fields\",\"icon\":\"IconList\",\"posi",
+          "phase": null,
+          "wall": 1796279962221
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyLogicFunctions"
+          ],
+          "reqBytes": 562,
+          "reqSnippet": "{\"operationName\":\"FindManyLogicFunctions\",\"variables\":{},\"query\":\"query FindManyLogicFunctions {\\n  findManyLogicFunctions {\\n    ...LogicFunctionFields\\n    __typename\\n  }\\n}\\n\\nfragment LogicFunctionFields on LogicFunction {\\n  id\\n  name\\n  description\\n  runtime\\n  timeoutSeconds\\n  executionMode\\n  sourceHandlerPath\\n  handlerName\\n  cronTriggerSettings\\n  databaseEventTriggerSettings\\n  htt",
+          "respLen": 38,
+          "respTopKeys": [
+            "findManyLogicFunctions"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"findManyLogicFunctions\":[]}}",
+          "phase": null,
+          "wall": 1796279962221
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyNavigationMenuItems"
+          ],
+          "reqBytes": 786,
+          "reqSnippet": "{\"operationName\":\"FindManyNavigationMenuItems\",\"variables\":{},\"query\":\"query FindManyNavigationMenuItems {\\n  navigationMenuItems {\\n    ...NavigationMenuItemQueryFields\\n    __typename\\n  }\\n}\\n\\nfragment NavigationMenuItemFields on NavigationMenuItem {\\n  id\\n  type\\n  userWorkspaceId\\n  targetRecordId\\n  targetObjectMetadataId\\n  viewId\\n  parentId\\n  name\\n  link\\n  nativePageKey\\n  builtInSec",
+          "respLen": 635,
+          "respTopKeys": [
+            "navigationMenuItems"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"navigationMenuItems\":[{\"id\":\"ba30913d-92ad-4594-a309-eca1f847ac9a\",\"type\":\"OBJECT\",\"userWorkspaceId\":null,\"targetRecordId\":null,\"targetObjectMetadataId\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"viewId\":null,\"parentId\":null,\"name\":null,\"link\":null,\"nativePageKey\":null,\"builtInSectionKey\":null,\"icon\":null,\"color\":null,\"pageLayoutId\":null,\"agentChatChannelId\":null,\"workflowId\":null,\"agentId\":null,\"position\":0,\"applicationId\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"isActive\":true,\"createdAt\":\"2026-12-01T09:32:26.692Z\",\"updatedAt\":\"2026-12-01T09:32:26.692Z\",\"__typename\":\"NavigationMenuItem\",\"targetRecordIdentifier\":null}]}}",
+          "phase": null,
+          "wall": 1796279962221
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyCommandMenuItems"
+          ],
+          "reqBytes": 851,
+          "reqSnippet": "{\"operationName\":\"FindManyCommandMenuItems\",\"variables\":{},\"query\":\"query FindManyCommandMenuItems {\\n  commandMenuItems {\\n    ...CommandMenuItemFields\\n    __typename\\n  }\\n}\\n\\nfragment CommandMenuItemFields on CommandMenuItem {\\n  id\\n  universalIdentifier\\n  applicationId\\n  coreWorkflowVersionId\\n  workflowVersionId\\n  frontComponentId\\n  frontComponent {\\n    id\\n    name\\n    isHeadless\\n ",
+          "respLen": 754,
+          "respTopKeys": [
+            "commandMenuItems"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"commandMenuItems\":[{\"id\":\"2f0c5f8b-e7bc-4ba5-80b6-2574075cbc7d\",\"universalIdentifier\":null,\"applicationId\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"coreWorkflowVersionId\":null,\"workflowVersionId\":null,\"frontComponentId\":null,\"frontComponent\":null,\"engineComponentKey\":\"NAVIGATION\",\"label\":\"Go to Probes\",\"icon\":\"\",\"shortLabel\":\"Probes\",\"position\":0,\"isPinned\":false,\"payload\":null,\"hotKeys\":null,\"conditionalAvailabilityExpression\":\"targetObjectReadPermissions.probe\",\"conditionalPinnedExpression\":null,\"availabilityType\":\"GLOBAL\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"navigationTargetObjectMetadataId\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"pageLayoutId\":n",
+          "phase": null,
+          "wall": 1796279962221
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyFrontComponents"
+          ],
+          "reqBytes": 528,
+          "reqSnippet": "{\"operationName\":\"FindManyFrontComponents\",\"variables\":{},\"query\":\"query FindManyFrontComponents {\\n  frontComponents {\\n    id\\n    name\\n    applicationId\\n    builtComponentChecksum\\n    builtComponentPath\\n    componentName\\n    createdAt\\n    description\\n    isHeadless\\n    widgetAvailability {\\n      pageLayoutType\\n      objectMetadataId\\n      __typename\\n    }\\n    sourceComponentPath\\n ",
+          "respLen": 31,
+          "respTopKeys": [
+            "frontComponents"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"frontComponents\":[]}}",
+          "phase": null,
+          "wall": 1796279962221
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "OnEventSubscription"
+          ],
+          "reqBytes": 901,
+          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n  ",
+          "respLen": null,
+          "respSnippet": null,
+          "phase": null,
+          "wall": 1796279962751
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 459,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1ac38d45-db2a-4770-babd-3568d4b6534a\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscri",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279962885
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 367,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1ac38d45-db2a-4770-babd-3568d4b6534a\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279962908
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregateProbes"
+          ],
+          "reqBytes": 191,
+          "reqSnippet": "{\"operationName\":\"AggregateProbes\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateProbes($filter: ProbeFilterInput) {\\n  probes(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 67,
+          "respTopKeys": [
+            "probes"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"probes\":{\"totalCount\":1,\"__typename\":\"ProbeConnection\"}}}",
+          "phase": null,
+          "wall": 1796279963129
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyProbes"
+          ],
+          "reqBytes": 1180,
+          "reqSnippet": "{\"operationName\":\"FindManyProbes\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyProbes($filter: ProbeFilterInput, $orderBy: [ProbeOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  probes(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      node",
+          "respLen": 1085,
+          "respTopKeys": [
+            "probes"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"probes\":{\"edges\":[{\"node\":{\"__typename\":\"Probe\",\"createdAt\":\"2026-12-02T08:47:56.433Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"name\":\"Parity Probe\",\"context\":{\"provider\":null,\"applicationId\":null,\"__typename\":\"ActorContext\"},\"__typename\":\"Actor\"},\"deletedAt\":null,\"id\":\"0ea25fc9-1957-4db4-ba9e-07ea246b1f6b\",\"name\":\"fgasdfsd\",\"position\":0,\"updatedAt\":\"2026-12-02T08:47:56.433Z\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"name\":\"Parity Probe\",\"context\":{\"provider\":null,\"applicationId\":null,\"__typename\":\"ActorContext\"},\"__typename\":\"Actor\"}},\"cursor\":\"eyJwb3NpdGlvbiI6MCwiaWQiOiIwZWEyNWZjOS0",
+          "phase": null,
+          "wall": 1796279963129
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 398,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1ac38d45-db2a-4770-babd-3568d4b6534a\",\"queryId\":\"record-table-empty-probe\",\"operationSignature\":{\"objectNameSingular\":\"probe\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279963129
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindOneWorkspaceMember"
+          ],
+          "reqBytes": 2552,
+          "reqSnippet": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            ",
+          "respLen": 1418,
+          "respTopKeys": [
+            "workspaceMember"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"workspaceMember\":{\"__typename\":\"WorkspaceMember\",\"accountOwnerForCompanies\":{\"edges\":[],\"__typename\":\"CompanyConnection\"},\"agentChatThreadParticipants\":{\"edges\":[],\"__typename\":\"AgentChatThreadParticipantConnection\"},\"agentMessageReactions\":{\"edges\":[],\"__typename\":\"AgentMessageReactionConnection\"},\"agentMessages\":{\"edges\":[],\"__typename\":\"AgentMessageConnection\"},\"assignedTasks\":{\"edges\":[],\"__typename\":\"TaskConnection\"},\"avatarUrl\":\"\",\"blocklist\":{\"edges\":[],\"__typename\":\"BlocklistConnection\"},\"calendarStartDay\":7,\"colorScheme\":\"System\",\"createdAt\":\"2026-11-30T13:58:34.102Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null,\"__typename\":\"Actor",
+          "phase": null,
+          "wall": 1796279963283
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 404,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"1ac38d45-db2a-4770-babd-3568d4b6534a\",\"queryId\":\"record-table-virtualized-probe\",\"operationSignature\":{\"objectNameSingular\":\"probe\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279963290
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "TrackAnalytics"
+          ],
+          "reqBytes": 680,
+          "reqSnippet": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/probes\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sess",
+          "respLen": 69,
+          "respTopKeys": [
+            "trackAnalytics"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}}",
+          "phase": null,
+          "wall": 1796279963300
+        },
+        {
+          "method": "GET",
+          "path": "/assets/metadataStoreState-CGi0t9Mb.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 3057,
+          "respTopKeys": null,
+          "respSnippet": "import{t as f}from\"./isDefined-FM3yQ4TQ.js\";import{t as p}from\"./logError-DhWz8OF-.js\";import{t as w}from\"./createAtomFamilyState-DjaxFuBa.js\";function l(r){return new Promise((e,a)=>{r.oncomplete=r.onsuccess=()=>e(r.result),r.onabort=r.onerror=()=>a(r.error)})}function h(r,e){let a;const n=()=>{if(a)return a;const o=indexedDB.open(r);return o.onupgradeneeded=()=>o.result.createObjectStore(e),a=l(o),a.then(c=>{c.onclose=()=>a=void 0},()=>{}),a};return(o,c)=>n().then(d=>c(d.transaction(e,o).objectStore(e)))}var v;function y(){return v||(v=h(\"keyval-store\",\"keyval\")),v}function A(r,e,a=y()){return a(\"readwrite\",n=>(n.put(e,r),l(n.transaction)))}function I(r,e=y()){return e(\"readwrite\",a=>(a.de",
+          "phase": null,
+          "wall": 1796279965998
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-LOQsFiPQ.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 181956,
+          "respTopKeys": null,
+          "respSnippet": "import{n as T,r as Ya}from\"./rolldown-runtime-CfSZB2vO.js\";var Wr,Zr,Ja=T((()=>{Wr=\"16.14.2\",Zr=Object.freeze({major:16,minor:14,patch:2,preReleaseTag:null})}));function F(e,t){if(!e)throw new Error(t)}var pe=T((()=>{}));function Ee(e){return typeof e?.then==\"function\"}var xi=T((()=>{}));function Te(e){return typeof e==\"object\"&&e!==null}var Ge=T((()=>{}));function Z(e,t){if(!e)throw new Error(t??\"Unexpected invariant triggered.\")}var ce=T((()=>{}));function vn(e,t){let n=0,i=1;for(const r of e.body.matchAll(es)){if(typeof r.index==\"number\"||Z(!1),r.index>=t)break;n=r.index+r[0].length,i+=1}return{line:i,column:t+1-n}}var es,ji=T((()=>{ce(),es=/\\r\\n|[\\n\\r]/g}));function ts(e){return Pi(e.sou",
+          "phase": null,
+          "wall": 1796279966001
+        },
+        {
+          "method": "GET",
+          "path": "/assets/metadata-label-placeholder-dcD4vkE1.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 496,
+          "respTopKeys": null,
+          "respSnippet": "import{t as o}from\"./isDefined-FM3yQ4TQ.js\";import{t as c}from\"./capitalize-B7GXOKKC.js\";var i=/\\{(\\w+)\\}/g,m=(a,e)=>o(e)?a.replace(i,(l,r)=>{let b=e[r];return o(b)?String(b):l}):a,n=[\"objectLabel\",\"objectLabelSingular\",\"objectLabelPlural\",\"objectIcon\"],j=a=>`{${a}}`,s=Object.fromEntries(n.map(a=>[a,j(a)])),t=a=>o(a)?c(a):void 0,L=({label:a,labelSingular:e,labelPlural:l,icon:r})=>({objectLabel:t(a),objectLabelSingular:t(e),objectLabelPlural:t(l),objectIcon:r??void 0});export{m as n,L as t};\n",
+          "phase": null,
+          "wall": 1796279966007
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-get-typename.util-2UIvsriZ.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 307,
+          "respTopKeys": null,
+          "respSnippet": "import{o}from\"./rolldown-runtime-CfSZB2vO.js\";import{t}from\"./capitalize-B7GXOKKC.js\";import{t as e}from\"./lodash.camelcase-Cboyv66I.js\";var s=o(e(),1),r=a=>t((0,s.default)(a)),c=a=>r(a),p=a=>`${r(a)}Connection`,v=a=>`${r(a)}Edge`,_=a=>`${r(a)}GroupByConnection`;export{r as a,c as i,p as n,v as r,_ as t};\n",
+          "phase": null,
+          "wall": 1796279966011
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-DfayLY72.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 585872,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"mutation\",name:{kind:\"Name\",value:\"ResetTimelineActivityType\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"resetTimelineActivityType\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"id\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"id\"}},{kind:\"Field\",name:{kind:\"Name\",value:\"label\"}},{kind:\"",
+          "phase": null,
+          "wall": 1796279966013
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-CuxFRfdk.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 33661,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"query\",name:{kind:\"Name\",value:\"GetMessageThreadChannel\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"getMessageThreadChannel\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"messageThreadId\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"type\"}},{kind:\"Field\",name:{k",
+          "phase": null,
+          "wall": 1796279966015
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "OnEventSubscription"
+          ],
+          "reqBytes": 901,
+          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n  ",
+          "respLen": null,
+          "respSnippet": null,
+          "phase": null,
+          "wall": 1796279968884
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetCurrentUser"
+          ],
+          "reqBytes": 7834,
+          "reqSnippet": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  da",
+          "respLen": 19948,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"firstName\":\"\",\"lastName\":\"\",\"email\":\"parity-probe-55ec671a@refhq.test\",\"hasPassword\":true,\"canAccessFullAdminPanel\":false,\"canImpersonate\":false,\"supportUserHash\":null,\"onboardingStatus\":\"COMPLETED\",\"previousOnboardingStatus\":\"PROFILE_CREATION\",\"isWorkspaceCreator\":false,\"workspaceMember\":{\"id\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"name\":{\"firstName\":\"Parity\",\"lastName\":\"Probe\",\"__typename\":\"FullName\"},\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"userEmail\":\"parity-probe-55ec671a@refhq.test\",\"userId\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"userWorkspaceId\":\"8da28b93-",
+          "phase": null,
+          "wall": 1796279968895
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindMinimalMetadata"
+          ],
+          "reqBytes": 515,
+          "reqSnippet": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\",
+          "respLen": 19081,
+          "respTopKeys": [
+            "minimalMetadata"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"minimalMetadata\":{\"objectMetadataItems\":[{\"id\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"nameSingular\":\"probe\",\"namePlural\":\"probes\",\"labelSingular\":\"Probe\",\"labelPlural\":\"Probes\",\"icon\":null,\"isActive\":true,\"isSystem\":false,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"ccb5ffef-220a-459a-bc6e-acd1515ec8b2\",\"nameSingular\":\"agentChatThread\",\"namePlural\":\"agentChatThreads\",\"labelSingular\":\"Chat\",\"labelPlural\":\"Chats\",\"icon\":\"IconMessage\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"3a86b8b8-365a-4ce5-a95f-cf1b95f9cc5e\",\"nameSingular\":\"agentChatThreadParticipant\",\"namePlural\":\"agentChatThreadParticipants\",\"labelSingular\":\"",
+          "phase": null,
+          "wall": 1796279968896
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetPublicWorkspaceDataByDomain"
+          ],
+          "reqBytes": 805,
+          "reqSnippet": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n       ",
+          "respLen": 499,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"logo\":\"\",\"displayName\":\"My Workspace\",\"workspaceUrls\":{\"subdomainUrl\":\"http://localhost:3001/\",\"customUrl\":null,\"__typename\":\"WorkspaceUrls\"},\"authProviders\":{\"sso\":[],\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"__typename\":\"AuthProviders\"},\"authBypassProviders\":{\"google\":false,\"password\":false,\"microsoft\":false,\"__typename\":\"AuthBypassProviders\"},\"__typename\":\"PublicWorkspaceData\"}}}",
+          "phase": null,
+          "wall": 1796279968896
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyApplications"
+          ],
+          "reqBytes": 413,
+          "reqSnippet": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typen",
+          "respLen": 653,
+          "respTopKeys": [
+            "findManyApplications"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"findManyApplications\":[{\"id\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"name\":\"Standard\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"20202020-64aa-4b6f-b003-9c74b97cee20\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"},{\"id\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Custom\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"}]}}",
+          "phase": null,
+          "wall": 1796279968897
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "MyConnectedAccounts"
+          ],
+          "reqBytes": 795,
+          "reqSnippet": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameter",
+          "respLen": 35,
+          "respTopKeys": [
+            "myConnectedAccounts"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"myConnectedAccounts\":[]}}",
+          "phase": null,
+          "wall": 1796279968897
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "TrackAnalytics"
+          ],
+          "reqBytes": 680,
+          "reqSnippet": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/people\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sess",
+          "respLen": 69,
+          "respTopKeys": [
+            "trackAnalytics"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}}",
+          "phase": null,
+          "wall": 1796279969090
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 192,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 68,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279969264
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 2112,
+          "reqSnippet": "{\"operationName\":\"FindManyPeople\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  people(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      no",
+          "respLen": 1291,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"__typename\":\"Person\",\"avatarFile\":null,\"company\":null,\"companyId\":null,\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{\"provider\":null,\"applicationId\":null,\"__typename\":\"ActorContext\"},\"__typename\":\"Actor\"},\"deletedAt\":null,\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[],\"__typename\":\"Emails\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"jobTitle\":\"\",\"linkedinLink\":{\"primaryLinkUrl\":\"\",\"primaryLinkLabel\":\"\",\"secondaryLinks\":[],\"__typename\":\"Links\"},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\",\"__typename\":\"FullName\"},\"phones\":{\"primaryPhoneNumber\":\"\",\"",
+          "phase": null,
+          "wall": 1796279969265
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 459,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"796ee28f-c3d3-46a9-b295-13a3e90db90e\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscri",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279969563
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindOneWorkspaceMember"
+          ],
+          "reqBytes": 2552,
+          "reqSnippet": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            ",
+          "respLen": 1418,
+          "respTopKeys": [
+            "workspaceMember"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"workspaceMember\":{\"__typename\":\"WorkspaceMember\",\"accountOwnerForCompanies\":{\"edges\":[],\"__typename\":\"CompanyConnection\"},\"agentChatThreadParticipants\":{\"edges\":[],\"__typename\":\"AgentChatThreadParticipantConnection\"},\"agentMessageReactions\":{\"edges\":[],\"__typename\":\"AgentMessageReactionConnection\"},\"agentMessages\":{\"edges\":[],\"__typename\":\"AgentMessageConnection\"},\"assignedTasks\":{\"edges\":[],\"__typename\":\"TaskConnection\"},\"avatarUrl\":\"\",\"blocklist\":{\"edges\":[],\"__typename\":\"BlocklistConnection\"},\"calendarStartDay\":7,\"colorScheme\":\"System\",\"createdAt\":\"2026-11-30T13:58:34.102Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null,\"__typename\":\"Actor",
+          "phase": null,
+          "wall": 1796279969624
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 205,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    countUniqueValuesEmails\\n    __typename\\n  }\\n}\"}",
+          "respLen": 81,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"countUniqueValuesEmails\":0,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279969624
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 203,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+          "respLen": 79,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279969624
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 194,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    minCreatedAt\\n    __typename\\n  }\\n}\"}",
+          "respLen": 95,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"minCreatedAt\":\"2026-11-28T16:44:12.635Z\",\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279969624
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 367,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"796ee28f-c3d3-46a9-b295-13a3e90db90e\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279969649
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 192,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 68,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279969696
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 203,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+          "respLen": 79,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279969699
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 205,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    countUniqueValuesEmails\\n    __typename\\n  }\\n}\"}",
+          "respLen": 81,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"countUniqueValuesEmails\":0,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279969740
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 400,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"796ee28f-c3d3-46a9-b295-13a3e90db90e\",\"queryId\":\"record-table-empty-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279969800
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 406,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"796ee28f-c3d3-46a9-b295-13a3e90db90e\",\"queryId\":\"record-table-virtualized-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279969816
+        },
+        {
+          "method": "GET",
+          "path": "/assets/metadataStoreState-CGi0t9Mb.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 3057,
+          "respTopKeys": null,
+          "respSnippet": "import{t as f}from\"./isDefined-FM3yQ4TQ.js\";import{t as p}from\"./logError-DhWz8OF-.js\";import{t as w}from\"./createAtomFamilyState-DjaxFuBa.js\";function l(r){return new Promise((e,a)=>{r.oncomplete=r.onsuccess=()=>e(r.result),r.onabort=r.onerror=()=>a(r.error)})}function h(r,e){let a;const n=()=>{if(a)return a;const o=indexedDB.open(r);return o.onupgradeneeded=()=>o.result.createObjectStore(e),a=l(o),a.then(c=>{c.onclose=()=>a=void 0},()=>{}),a};return(o,c)=>n().then(d=>c(d.transaction(e,o).objectStore(e)))}var v;function y(){return v||(v=h(\"keyval-store\",\"keyval\")),v}function A(r,e,a=y()){return a(\"readwrite\",n=>(n.put(e,r),l(n.transaction)))}function I(r,e=y()){return e(\"readwrite\",a=>(a.de",
+          "phase": null,
+          "wall": 1796279972411
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-LOQsFiPQ.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 181956,
+          "respTopKeys": null,
+          "respSnippet": "import{n as T,r as Ya}from\"./rolldown-runtime-CfSZB2vO.js\";var Wr,Zr,Ja=T((()=>{Wr=\"16.14.2\",Zr=Object.freeze({major:16,minor:14,patch:2,preReleaseTag:null})}));function F(e,t){if(!e)throw new Error(t)}var pe=T((()=>{}));function Ee(e){return typeof e?.then==\"function\"}var xi=T((()=>{}));function Te(e){return typeof e==\"object\"&&e!==null}var Ge=T((()=>{}));function Z(e,t){if(!e)throw new Error(t??\"Unexpected invariant triggered.\")}var ce=T((()=>{}));function vn(e,t){let n=0,i=1;for(const r of e.body.matchAll(es)){if(typeof r.index==\"number\"||Z(!1),r.index>=t)break;n=r.index+r[0].length,i+=1}return{line:i,column:t+1-n}}var es,ji=T((()=>{ce(),es=/\\r\\n|[\\n\\r]/g}));function ts(e){return Pi(e.sou",
+          "phase": null,
+          "wall": 1796279972417
+        },
+        {
+          "method": "GET",
+          "path": "/assets/metadata-label-placeholder-dcD4vkE1.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 496,
+          "respTopKeys": null,
+          "respSnippet": "import{t as o}from\"./isDefined-FM3yQ4TQ.js\";import{t as c}from\"./capitalize-B7GXOKKC.js\";var i=/\\{(\\w+)\\}/g,m=(a,e)=>o(e)?a.replace(i,(l,r)=>{let b=e[r];return o(b)?String(b):l}):a,n=[\"objectLabel\",\"objectLabelSingular\",\"objectLabelPlural\",\"objectIcon\"],j=a=>`{${a}}`,s=Object.fromEntries(n.map(a=>[a,j(a)])),t=a=>o(a)?c(a):void 0,L=({label:a,labelSingular:e,labelPlural:l,icon:r})=>({objectLabel:t(a),objectLabelSingular:t(e),objectLabelPlural:t(l),objectIcon:r??void 0});export{m as n,L as t};\n",
+          "phase": null,
+          "wall": 1796279972425
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-get-typename.util-2UIvsriZ.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 307,
+          "respTopKeys": null,
+          "respSnippet": "import{o}from\"./rolldown-runtime-CfSZB2vO.js\";import{t}from\"./capitalize-B7GXOKKC.js\";import{t as e}from\"./lodash.camelcase-Cboyv66I.js\";var s=o(e(),1),r=a=>t((0,s.default)(a)),c=a=>r(a),p=a=>`${r(a)}Connection`,v=a=>`${r(a)}Edge`,_=a=>`${r(a)}GroupByConnection`;export{r as a,c as i,p as n,v as r,_ as t};\n",
+          "phase": null,
+          "wall": 1796279972432
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-DfayLY72.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 585872,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"mutation\",name:{kind:\"Name\",value:\"ResetTimelineActivityType\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"resetTimelineActivityType\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"id\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"id\"}},{kind:\"Field\",name:{kind:\"Name\",value:\"label\"}},{kind:\"",
+          "phase": null,
+          "wall": 1796279972433
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-CuxFRfdk.js",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 33661,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"query\",name:{kind:\"Name\",value:\"GetMessageThreadChannel\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"getMessageThreadChannel\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"messageThreadId\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"type\"}},{kind:\"Field\",name:{k",
+          "phase": null,
+          "wall": 1796279972438
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "OnEventSubscription"
+          ],
+          "reqBytes": 901,
+          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n  ",
+          "respLen": null,
+          "respSnippet": null,
+          "phase": null,
+          "wall": 1796279976130
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetCurrentUser"
+          ],
+          "reqBytes": 7834,
+          "reqSnippet": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  da",
+          "respLen": 19948,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"firstName\":\"\",\"lastName\":\"\",\"email\":\"parity-probe-55ec671a@refhq.test\",\"hasPassword\":true,\"canAccessFullAdminPanel\":false,\"canImpersonate\":false,\"supportUserHash\":null,\"onboardingStatus\":\"COMPLETED\",\"previousOnboardingStatus\":\"PROFILE_CREATION\",\"isWorkspaceCreator\":false,\"workspaceMember\":{\"id\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"name\":{\"firstName\":\"Parity\",\"lastName\":\"Probe\",\"__typename\":\"FullName\"},\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"userEmail\":\"parity-probe-55ec671a@refhq.test\",\"userId\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"userWorkspaceId\":\"8da28b93-",
+          "phase": null,
+          "wall": 1796279976140
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindMinimalMetadata"
+          ],
+          "reqBytes": 515,
+          "reqSnippet": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\",
+          "respLen": 19081,
+          "respTopKeys": [
+            "minimalMetadata"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"minimalMetadata\":{\"objectMetadataItems\":[{\"id\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"nameSingular\":\"probe\",\"namePlural\":\"probes\",\"labelSingular\":\"Probe\",\"labelPlural\":\"Probes\",\"icon\":null,\"isActive\":true,\"isSystem\":false,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"ccb5ffef-220a-459a-bc6e-acd1515ec8b2\",\"nameSingular\":\"agentChatThread\",\"namePlural\":\"agentChatThreads\",\"labelSingular\":\"Chat\",\"labelPlural\":\"Chats\",\"icon\":\"IconMessage\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"3a86b8b8-365a-4ce5-a95f-cf1b95f9cc5e\",\"nameSingular\":\"agentChatThreadParticipant\",\"namePlural\":\"agentChatThreadParticipants\",\"labelSingular\":\"",
+          "phase": null,
+          "wall": 1796279976140
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetPublicWorkspaceDataByDomain"
+          ],
+          "reqBytes": 805,
+          "reqSnippet": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n       ",
+          "respLen": 499,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"logo\":\"\",\"displayName\":\"My Workspace\",\"workspaceUrls\":{\"subdomainUrl\":\"http://localhost:3001/\",\"customUrl\":null,\"__typename\":\"WorkspaceUrls\"},\"authProviders\":{\"sso\":[],\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"__typename\":\"AuthProviders\"},\"authBypassProviders\":{\"google\":false,\"password\":false,\"microsoft\":false,\"__typename\":\"AuthBypassProviders\"},\"__typename\":\"PublicWorkspaceData\"}}}",
+          "phase": null,
+          "wall": 1796279976140
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyApplications"
+          ],
+          "reqBytes": 413,
+          "reqSnippet": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typen",
+          "respLen": 653,
+          "respTopKeys": [
+            "findManyApplications"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"findManyApplications\":[{\"id\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"name\":\"Standard\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"20202020-64aa-4b6f-b003-9c74b97cee20\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"},{\"id\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Custom\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"}]}}",
+          "phase": null,
+          "wall": 1796279976140
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "MyConnectedAccounts"
+          ],
+          "reqBytes": 795,
+          "reqSnippet": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameter",
+          "respLen": 35,
+          "respTopKeys": [
+            "myConnectedAccounts"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"myConnectedAccounts\":[]}}",
+          "phase": null,
+          "wall": 1796279976141
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "TrackAnalytics"
+          ],
+          "reqBytes": 680,
+          "reqSnippet": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/people\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sess",
+          "respLen": 69,
+          "respTopKeys": [
+            "trackAnalytics"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}}",
+          "phase": null,
+          "wall": 1796279976363
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 192,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 68,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279976486
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 2112,
+          "reqSnippet": "{\"operationName\":\"FindManyPeople\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  people(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      no",
+          "respLen": 1291,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"__typename\":\"Person\",\"avatarFile\":null,\"company\":null,\"companyId\":null,\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{\"provider\":null,\"applicationId\":null,\"__typename\":\"ActorContext\"},\"__typename\":\"Actor\"},\"deletedAt\":null,\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[],\"__typename\":\"Emails\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"jobTitle\":\"\",\"linkedinLink\":{\"primaryLinkUrl\":\"\",\"primaryLinkLabel\":\"\",\"secondaryLinks\":[],\"__typename\":\"Links\"},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\",\"__typename\":\"FullName\"},\"phones\":{\"primaryPhoneNumber\":\"\",\"",
+          "phase": null,
+          "wall": 1796279976487
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 459,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c179d824-49c1-4f73-b8ce-0dcaeabfcf5d\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscri",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279976534
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 367,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c179d824-49c1-4f73-b8ce-0dcaeabfcf5d\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279976787
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindOneWorkspaceMember"
+          ],
+          "reqBytes": 2552,
+          "reqSnippet": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            ",
+          "respLen": 1418,
+          "respTopKeys": [
+            "workspaceMember"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"workspaceMember\":{\"__typename\":\"WorkspaceMember\",\"accountOwnerForCompanies\":{\"edges\":[],\"__typename\":\"CompanyConnection\"},\"agentChatThreadParticipants\":{\"edges\":[],\"__typename\":\"AgentChatThreadParticipantConnection\"},\"agentMessageReactions\":{\"edges\":[],\"__typename\":\"AgentMessageReactionConnection\"},\"agentMessages\":{\"edges\":[],\"__typename\":\"AgentMessageConnection\"},\"assignedTasks\":{\"edges\":[],\"__typename\":\"TaskConnection\"},\"avatarUrl\":\"\",\"blocklist\":{\"edges\":[],\"__typename\":\"BlocklistConnection\"},\"calendarStartDay\":7,\"colorScheme\":\"System\",\"createdAt\":\"2026-11-30T13:58:34.102Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null,\"__typename\":\"Actor",
+          "phase": null,
+          "wall": 1796279976833
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 205,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    countUniqueValuesEmails\\n    __typename\\n  }\\n}\"}",
+          "respLen": 81,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"countUniqueValuesEmails\":0,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279976833
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 203,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+          "respLen": 79,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279976833
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 194,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    minCreatedAt\\n    __typename\\n  }\\n}\"}",
+          "respLen": 95,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"minCreatedAt\":\"2026-11-28T16:44:12.635Z\",\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279976833
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 400,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c179d824-49c1-4f73-b8ce-0dcaeabfcf5d\",\"queryId\":\"record-table-empty-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279976871
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 192,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 68,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279976899
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 203,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+          "respLen": 79,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279976903
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 205,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    countUniqueValuesEmails\\n    __typename\\n  }\\n}\"}",
+          "respLen": 81,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"countUniqueValuesEmails\":0,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279976957
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 406,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"c179d824-49c1-4f73-b8ce-0dcaeabfcf5d\",\"queryId\":\"record-table-virtualized-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279977029
+        },
+        {
+          "method": "GET",
+          "path": "/assets/metadataStoreState-CGi0t9Mb.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 3057,
+          "respTopKeys": null,
+          "respSnippet": "import{t as f}from\"./isDefined-FM3yQ4TQ.js\";import{t as p}from\"./logError-DhWz8OF-.js\";import{t as w}from\"./createAtomFamilyState-DjaxFuBa.js\";function l(r){return new Promise((e,a)=>{r.oncomplete=r.onsuccess=()=>e(r.result),r.onabort=r.onerror=()=>a(r.error)})}function h(r,e){let a;const n=()=>{if(a)return a;const o=indexedDB.open(r);return o.onupgradeneeded=()=>o.result.createObjectStore(e),a=l(o),a.then(c=>{c.onclose=()=>a=void 0},()=>{}),a};return(o,c)=>n().then(d=>c(d.transaction(e,o).objectStore(e)))}var v;function y(){return v||(v=h(\"keyval-store\",\"keyval\")),v}function A(r,e,a=y()){return a(\"readwrite\",n=>(n.put(e,r),l(n.transaction)))}function I(r,e=y()){return e(\"readwrite\",a=>(a.de",
+          "phase": null,
+          "wall": 1796279978530
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-LOQsFiPQ.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 181956,
+          "respTopKeys": null,
+          "respSnippet": "import{n as T,r as Ya}from\"./rolldown-runtime-CfSZB2vO.js\";var Wr,Zr,Ja=T((()=>{Wr=\"16.14.2\",Zr=Object.freeze({major:16,minor:14,patch:2,preReleaseTag:null})}));function F(e,t){if(!e)throw new Error(t)}var pe=T((()=>{}));function Ee(e){return typeof e?.then==\"function\"}var xi=T((()=>{}));function Te(e){return typeof e==\"object\"&&e!==null}var Ge=T((()=>{}));function Z(e,t){if(!e)throw new Error(t??\"Unexpected invariant triggered.\")}var ce=T((()=>{}));function vn(e,t){let n=0,i=1;for(const r of e.body.matchAll(es)){if(typeof r.index==\"number\"||Z(!1),r.index>=t)break;n=r.index+r[0].length,i+=1}return{line:i,column:t+1-n}}var es,ji=T((()=>{ce(),es=/\\r\\n|[\\n\\r]/g}));function ts(e){return Pi(e.sou",
+          "phase": null,
+          "wall": 1796279978536
+        },
+        {
+          "method": "GET",
+          "path": "/assets/metadata-label-placeholder-dcD4vkE1.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 496,
+          "respTopKeys": null,
+          "respSnippet": "import{t as o}from\"./isDefined-FM3yQ4TQ.js\";import{t as c}from\"./capitalize-B7GXOKKC.js\";var i=/\\{(\\w+)\\}/g,m=(a,e)=>o(e)?a.replace(i,(l,r)=>{let b=e[r];return o(b)?String(b):l}):a,n=[\"objectLabel\",\"objectLabelSingular\",\"objectLabelPlural\",\"objectIcon\"],j=a=>`{${a}}`,s=Object.fromEntries(n.map(a=>[a,j(a)])),t=a=>o(a)?c(a):void 0,L=({label:a,labelSingular:e,labelPlural:l,icon:r})=>({objectLabel:t(a),objectLabelSingular:t(e),objectLabelPlural:t(l),objectIcon:r??void 0});export{m as n,L as t};\n",
+          "phase": null,
+          "wall": 1796279978546
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-get-typename.util-2UIvsriZ.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 307,
+          "respTopKeys": null,
+          "respSnippet": "import{o}from\"./rolldown-runtime-CfSZB2vO.js\";import{t}from\"./capitalize-B7GXOKKC.js\";import{t as e}from\"./lodash.camelcase-Cboyv66I.js\";var s=o(e(),1),r=a=>t((0,s.default)(a)),c=a=>r(a),p=a=>`${r(a)}Connection`,v=a=>`${r(a)}Edge`,_=a=>`${r(a)}GroupByConnection`;export{r as a,c as i,p as n,v as r,_ as t};\n",
+          "phase": null,
+          "wall": 1796279978548
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-DfayLY72.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 585872,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"mutation\",name:{kind:\"Name\",value:\"ResetTimelineActivityType\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"resetTimelineActivityType\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"id\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"id\"}},{kind:\"Field\",name:{kind:\"Name\",value:\"label\"}},{kind:\"",
+          "phase": null,
+          "wall": 1796279978549
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-CuxFRfdk.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 33661,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"query\",name:{kind:\"Name\",value:\"GetMessageThreadChannel\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"getMessageThreadChannel\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"messageThreadId\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"type\"}},{kind:\"Field\",name:{k",
+          "phase": null,
+          "wall": 1796279978554
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "OnEventSubscription"
+          ],
+          "reqBytes": 901,
+          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n  ",
+          "respLen": null,
+          "respSnippet": null,
+          "phase": null,
+          "wall": 1796279981072
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetCurrentUser"
+          ],
+          "reqBytes": 7834,
+          "reqSnippet": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  da",
+          "respLen": 19948,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"firstName\":\"\",\"lastName\":\"\",\"email\":\"parity-probe-55ec671a@refhq.test\",\"hasPassword\":true,\"canAccessFullAdminPanel\":false,\"canImpersonate\":false,\"supportUserHash\":null,\"onboardingStatus\":\"COMPLETED\",\"previousOnboardingStatus\":\"PROFILE_CREATION\",\"isWorkspaceCreator\":false,\"workspaceMember\":{\"id\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"name\":{\"firstName\":\"Parity\",\"lastName\":\"Probe\",\"__typename\":\"FullName\"},\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"userEmail\":\"parity-probe-55ec671a@refhq.test\",\"userId\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"userWorkspaceId\":\"8da28b93-",
+          "phase": null,
+          "wall": 1796279981083
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindMinimalMetadata"
+          ],
+          "reqBytes": 515,
+          "reqSnippet": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\",
+          "respLen": 19081,
+          "respTopKeys": [
+            "minimalMetadata"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"minimalMetadata\":{\"objectMetadataItems\":[{\"id\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"nameSingular\":\"probe\",\"namePlural\":\"probes\",\"labelSingular\":\"Probe\",\"labelPlural\":\"Probes\",\"icon\":null,\"isActive\":true,\"isSystem\":false,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"ccb5ffef-220a-459a-bc6e-acd1515ec8b2\",\"nameSingular\":\"agentChatThread\",\"namePlural\":\"agentChatThreads\",\"labelSingular\":\"Chat\",\"labelPlural\":\"Chats\",\"icon\":\"IconMessage\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"3a86b8b8-365a-4ce5-a95f-cf1b95f9cc5e\",\"nameSingular\":\"agentChatThreadParticipant\",\"namePlural\":\"agentChatThreadParticipants\",\"labelSingular\":\"",
+          "phase": null,
+          "wall": 1796279981084
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetPublicWorkspaceDataByDomain"
+          ],
+          "reqBytes": 805,
+          "reqSnippet": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n       ",
+          "respLen": 499,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"logo\":\"\",\"displayName\":\"My Workspace\",\"workspaceUrls\":{\"subdomainUrl\":\"http://localhost:3001/\",\"customUrl\":null,\"__typename\":\"WorkspaceUrls\"},\"authProviders\":{\"sso\":[],\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"__typename\":\"AuthProviders\"},\"authBypassProviders\":{\"google\":false,\"password\":false,\"microsoft\":false,\"__typename\":\"AuthBypassProviders\"},\"__typename\":\"PublicWorkspaceData\"}}}",
+          "phase": null,
+          "wall": 1796279981084
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyApplications"
+          ],
+          "reqBytes": 413,
+          "reqSnippet": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typen",
+          "respLen": 653,
+          "respTopKeys": [
+            "findManyApplications"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"findManyApplications\":[{\"id\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"name\":\"Standard\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"20202020-64aa-4b6f-b003-9c74b97cee20\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"},{\"id\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Custom\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"}]}}",
+          "phase": null,
+          "wall": 1796279981085
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "MyConnectedAccounts"
+          ],
+          "reqBytes": 795,
+          "reqSnippet": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameter",
+          "respLen": 35,
+          "respTopKeys": [
+            "myConnectedAccounts"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"myConnectedAccounts\":[]}}",
+          "phase": null,
+          "wall": 1796279981085
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "TrackAnalytics"
+          ],
+          "reqBytes": 680,
+          "reqSnippet": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/people\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sess",
+          "respLen": 69,
+          "respTopKeys": [
+            "trackAnalytics"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}}",
+          "phase": null,
+          "wall": 1796279981277
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 192,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 68,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279981467
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 2112,
+          "reqSnippet": "{\"operationName\":\"FindManyPeople\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  people(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      no",
+          "respLen": 1291,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"__typename\":\"Person\",\"avatarFile\":null,\"company\":null,\"companyId\":null,\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{\"provider\":null,\"applicationId\":null,\"__typename\":\"ActorContext\"},\"__typename\":\"Actor\"},\"deletedAt\":null,\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[],\"__typename\":\"Emails\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"jobTitle\":\"\",\"linkedinLink\":{\"primaryLinkUrl\":\"\",\"primaryLinkLabel\":\"\",\"secondaryLinks\":[],\"__typename\":\"Links\"},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\",\"__typename\":\"FullName\"},\"phones\":{\"primaryPhoneNumber\":\"\",\"",
+          "phase": null,
+          "wall": 1796279981468
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 459,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"603239f1-4fb8-40a4-bf16-59e39575b7b1\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscri",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279981683
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindOneWorkspaceMember"
+          ],
+          "reqBytes": 2552,
+          "reqSnippet": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            ",
+          "respLen": 1418,
+          "respTopKeys": [
+            "workspaceMember"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"workspaceMember\":{\"__typename\":\"WorkspaceMember\",\"accountOwnerForCompanies\":{\"edges\":[],\"__typename\":\"CompanyConnection\"},\"agentChatThreadParticipants\":{\"edges\":[],\"__typename\":\"AgentChatThreadParticipantConnection\"},\"agentMessageReactions\":{\"edges\":[],\"__typename\":\"AgentMessageReactionConnection\"},\"agentMessages\":{\"edges\":[],\"__typename\":\"AgentMessageConnection\"},\"assignedTasks\":{\"edges\":[],\"__typename\":\"TaskConnection\"},\"avatarUrl\":\"\",\"blocklist\":{\"edges\":[],\"__typename\":\"BlocklistConnection\"},\"calendarStartDay\":7,\"colorScheme\":\"System\",\"createdAt\":\"2026-11-30T13:58:34.102Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null,\"__typename\":\"Actor",
+          "phase": null,
+          "wall": 1796279981733
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 205,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    countUniqueValuesEmails\\n    __typename\\n  }\\n}\"}",
+          "respLen": 81,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"countUniqueValuesEmails\":0,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279981733
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 203,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+          "respLen": 79,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279981733
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 194,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    minCreatedAt\\n    __typename\\n  }\\n}\"}",
+          "respLen": 95,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"minCreatedAt\":\"2026-11-28T16:44:12.635Z\",\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279981734
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 367,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"603239f1-4fb8-40a4-bf16-59e39575b7b1\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279981756
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 192,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 68,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279981791
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 205,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    countUniqueValuesEmails\\n    __typename\\n  }\\n}\"}",
+          "respLen": 81,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"countUniqueValuesEmails\":0,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279981796
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 203,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+          "respLen": 79,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279981811
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 400,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"603239f1-4fb8-40a4-bf16-59e39575b7b1\",\"queryId\":\"record-table-empty-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279981855
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 406,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"603239f1-4fb8-40a4-bf16-59e39575b7b1\",\"queryId\":\"record-table-virtualized-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279981877
+        }
+      ]
+    },
+    {
+      "rep": 1,
+      "phases": [
+        {
+          "label": "open:start",
+          "from": 1796279989203,
+          "to": 1796279989204
+        },
+        {
+          "label": "open:recorded",
+          "from": 1796279989204,
+          "to": 1796279989470
+        },
+        {
+          "label": "open:window",
+          "from": 1796279989205,
+          "to": 1796279989470
+        },
+        {
+          "label": "open:start",
+          "from": 1796279989469,
+          "to": 1796279989470
+        },
+        {
+          "label": "close:recorded",
+          "from": 1796279989470,
+          "to": 1796279989652
+        },
+        {
+          "label": "close:window",
+          "from": 1796279989471,
+          "to": 1796279989653
+        }
+      ],
+      "entries": [
+        {
+          "method": "GET",
+          "path": "/assets/metadataStoreState-CGi0t9Mb.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 3057,
+          "respTopKeys": null,
+          "respSnippet": "import{t as f}from\"./isDefined-FM3yQ4TQ.js\";import{t as p}from\"./logError-DhWz8OF-.js\";import{t as w}from\"./createAtomFamilyState-DjaxFuBa.js\";function l(r){return new Promise((e,a)=>{r.oncomplete=r.onsuccess=()=>e(r.result),r.onabort=r.onerror=()=>a(r.error)})}function h(r,e){let a;const n=()=>{if(a)return a;const o=indexedDB.open(r);return o.onupgradeneeded=()=>o.result.createObjectStore(e),a=l(o),a.then(c=>{c.onclose=()=>a=void 0},()=>{}),a};return(o,c)=>n().then(d=>c(d.transaction(e,o).objectStore(e)))}var v;function y(){return v||(v=h(\"keyval-store\",\"keyval\")),v}function A(r,e,a=y()){return a(\"readwrite\",n=>(n.put(e,r),l(n.transaction)))}function I(r,e=y()){return e(\"readwrite\",a=>(a.de",
+          "phase": null,
+          "wall": 1796279984609
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-LOQsFiPQ.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 181956,
+          "respTopKeys": null,
+          "respSnippet": "import{n as T,r as Ya}from\"./rolldown-runtime-CfSZB2vO.js\";var Wr,Zr,Ja=T((()=>{Wr=\"16.14.2\",Zr=Object.freeze({major:16,minor:14,patch:2,preReleaseTag:null})}));function F(e,t){if(!e)throw new Error(t)}var pe=T((()=>{}));function Ee(e){return typeof e?.then==\"function\"}var xi=T((()=>{}));function Te(e){return typeof e==\"object\"&&e!==null}var Ge=T((()=>{}));function Z(e,t){if(!e)throw new Error(t??\"Unexpected invariant triggered.\")}var ce=T((()=>{}));function vn(e,t){let n=0,i=1;for(const r of e.body.matchAll(es)){if(typeof r.index==\"number\"||Z(!1),r.index>=t)break;n=r.index+r[0].length,i+=1}return{line:i,column:t+1-n}}var es,ji=T((()=>{ce(),es=/\\r\\n|[\\n\\r]/g}));function ts(e){return Pi(e.sou",
+          "phase": null,
+          "wall": 1796279984614
+        },
+        {
+          "method": "GET",
+          "path": "/assets/metadata-label-placeholder-dcD4vkE1.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 496,
+          "respTopKeys": null,
+          "respSnippet": "import{t as o}from\"./isDefined-FM3yQ4TQ.js\";import{t as c}from\"./capitalize-B7GXOKKC.js\";var i=/\\{(\\w+)\\}/g,m=(a,e)=>o(e)?a.replace(i,(l,r)=>{let b=e[r];return o(b)?String(b):l}):a,n=[\"objectLabel\",\"objectLabelSingular\",\"objectLabelPlural\",\"objectIcon\"],j=a=>`{${a}}`,s=Object.fromEntries(n.map(a=>[a,j(a)])),t=a=>o(a)?c(a):void 0,L=({label:a,labelSingular:e,labelPlural:l,icon:r})=>({objectLabel:t(a),objectLabelSingular:t(e),objectLabelPlural:t(l),objectIcon:r??void 0});export{m as n,L as t};\n",
+          "phase": null,
+          "wall": 1796279984622
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-get-typename.util-2UIvsriZ.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 307,
+          "respTopKeys": null,
+          "respSnippet": "import{o}from\"./rolldown-runtime-CfSZB2vO.js\";import{t}from\"./capitalize-B7GXOKKC.js\";import{t as e}from\"./lodash.camelcase-Cboyv66I.js\";var s=o(e(),1),r=a=>t((0,s.default)(a)),c=a=>r(a),p=a=>`${r(a)}Connection`,v=a=>`${r(a)}Edge`,_=a=>`${r(a)}GroupByConnection`;export{r as a,c as i,p as n,v as r,_ as t};\n",
+          "phase": null,
+          "wall": 1796279984624
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-DfayLY72.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 585872,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"mutation\",name:{kind:\"Name\",value:\"ResetTimelineActivityType\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"resetTimelineActivityType\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"id\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"id\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"id\"}},{kind:\"Field\",name:{kind:\"Name\",value:\"label\"}},{kind:\"",
+          "phase": null,
+          "wall": 1796279984625
+        },
+        {
+          "method": "GET",
+          "path": "/assets/graphql-CuxFRfdk.js",
+          "status": 304,
+          "ops": [],
+          "reqBytes": 0,
+          "reqSnippet": null,
+          "respLen": 33661,
+          "respTopKeys": null,
+          "respSnippet": "var e={kind:\"Document\",definitions:[{kind:\"OperationDefinition\",operation:\"query\",name:{kind:\"Name\",value:\"GetMessageThreadChannel\"},variableDefinitions:[{kind:\"VariableDefinition\",variable:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}},type:{kind:\"NonNullType\",type:{kind:\"NamedType\",name:{kind:\"Name\",value:\"UUID\"}}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"getMessageThreadChannel\"},arguments:[{kind:\"Argument\",name:{kind:\"Name\",value:\"messageThreadId\"},value:{kind:\"Variable\",name:{kind:\"Name\",value:\"messageThreadId\"}}}],selectionSet:{kind:\"SelectionSet\",selections:[{kind:\"Field\",name:{kind:\"Name\",value:\"type\"}},{kind:\"Field\",name:{k",
+          "phase": null,
+          "wall": 1796279984628
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "OnEventSubscription"
+          ],
+          "reqBytes": 901,
+          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n  ",
+          "respLen": null,
+          "respSnippet": null,
+          "phase": null,
+          "wall": 1796279987330
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetCurrentUser"
+          ],
+          "reqBytes": 7834,
+          "reqSnippet": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  da",
+          "respLen": 19948,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"firstName\":\"\",\"lastName\":\"\",\"email\":\"parity-probe-55ec671a@refhq.test\",\"hasPassword\":true,\"canAccessFullAdminPanel\":false,\"canImpersonate\":false,\"supportUserHash\":null,\"onboardingStatus\":\"COMPLETED\",\"previousOnboardingStatus\":\"PROFILE_CREATION\",\"isWorkspaceCreator\":false,\"workspaceMember\":{\"id\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\",\"name\":{\"firstName\":\"Parity\",\"lastName\":\"Probe\",\"__typename\":\"FullName\"},\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"userEmail\":\"parity-probe-55ec671a@refhq.test\",\"userId\":\"af0aa949-a253-4280-be73-20b9b655161c\",\"userWorkspaceId\":\"8da28b93-",
+          "phase": null,
+          "wall": 1796279987341
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindMinimalMetadata"
+          ],
+          "reqBytes": 515,
+          "reqSnippet": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\",
+          "respLen": 19081,
+          "respTopKeys": [
+            "minimalMetadata"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"minimalMetadata\":{\"objectMetadataItems\":[{\"id\":\"bbf1f80d-8042-4328-a986-8454ac75f6ee\",\"nameSingular\":\"probe\",\"namePlural\":\"probes\",\"labelSingular\":\"Probe\",\"labelPlural\":\"Probes\",\"icon\":null,\"isActive\":true,\"isSystem\":false,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"ccb5ffef-220a-459a-bc6e-acd1515ec8b2\",\"nameSingular\":\"agentChatThread\",\"namePlural\":\"agentChatThreads\",\"labelSingular\":\"Chat\",\"labelPlural\":\"Chats\",\"icon\":\"IconMessage\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"__typename\":\"MinimalObjectMetadata\"},{\"id\":\"3a86b8b8-365a-4ce5-a95f-cf1b95f9cc5e\",\"nameSingular\":\"agentChatThreadParticipant\",\"namePlural\":\"agentChatThreadParticipants\",\"labelSingular\":\"",
+          "phase": null,
+          "wall": 1796279987341
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetPublicWorkspaceDataByDomain"
+          ],
+          "reqBytes": 805,
+          "reqSnippet": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n       ",
+          "respLen": 499,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"logo\":\"\",\"displayName\":\"My Workspace\",\"workspaceUrls\":{\"subdomainUrl\":\"http://localhost:3001/\",\"customUrl\":null,\"__typename\":\"WorkspaceUrls\"},\"authProviders\":{\"sso\":[],\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"__typename\":\"AuthProviders\"},\"authBypassProviders\":{\"google\":false,\"password\":false,\"microsoft\":false,\"__typename\":\"AuthBypassProviders\"},\"__typename\":\"PublicWorkspaceData\"}}}",
+          "phase": null,
+          "wall": 1796279987341
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyApplications"
+          ],
+          "reqBytes": 413,
+          "reqSnippet": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typen",
+          "respLen": 653,
+          "respTopKeys": [
+            "findManyApplications"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"findManyApplications\":[{\"id\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"name\":\"Standard\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"20202020-64aa-4b6f-b003-9c74b97cee20\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"},{\"id\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"name\":\"Custom\",\"description\":null,\"logoUrl\":null,\"version\":\"1.0.1\",\"universalIdentifier\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"applicationRegistrationId\":null,\"applicationRegistration\":null,\"requestedRoleId\":null,\"grantRoleId\":null,\"__typename\":\"Application\"}]}}",
+          "phase": null,
+          "wall": 1796279987342
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "MyConnectedAccounts"
+          ],
+          "reqBytes": 795,
+          "reqSnippet": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameter",
+          "respLen": 35,
+          "respTopKeys": [
+            "myConnectedAccounts"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"myConnectedAccounts\":[]}}",
+          "phase": null,
+          "wall": 1796279987342
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "TrackAnalytics"
+          ],
+          "reqBytes": 680,
+          "reqSnippet": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/people\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sess",
+          "respLen": 69,
+          "respTopKeys": [
+            "trackAnalytics"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"trackAnalytics\":{\"success\":true,\"__typename\":\"Analytics\"}}}",
+          "phase": null,
+          "wall": 1796279987576
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 192,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 68,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279987683
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 2112,
+          "reqSnippet": "{\"operationName\":\"FindManyPeople\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  people(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      no",
+          "respLen": 1291,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"__typename\":\"Person\",\"avatarFile\":null,\"company\":null,\"companyId\":null,\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{\"provider\":null,\"applicationId\":null,\"__typename\":\"ActorContext\"},\"__typename\":\"Actor\"},\"deletedAt\":null,\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[],\"__typename\":\"Emails\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"jobTitle\":\"\",\"linkedinLink\":{\"primaryLinkUrl\":\"\",\"primaryLinkLabel\":\"\",\"secondaryLinks\":[],\"__typename\":\"Links\"},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\",\"__typename\":\"FullName\"},\"phones\":{\"primaryPhoneNumber\":\"\",\"",
+          "phase": null,
+          "wall": 1796279987684
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 459,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b36280aa-6ede-49c0-9e76-bafa53776c20\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscri",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279987757
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 367,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b36280aa-6ede-49c0-9e76-bafa53776c20\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279988059
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindOneWorkspaceMember"
+          ],
+          "reqBytes": 2552,
+          "reqSnippet": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            ",
+          "respLen": 1418,
+          "respTopKeys": [
+            "workspaceMember"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"workspaceMember\":{\"__typename\":\"WorkspaceMember\",\"accountOwnerForCompanies\":{\"edges\":[],\"__typename\":\"CompanyConnection\"},\"agentChatThreadParticipants\":{\"edges\":[],\"__typename\":\"AgentChatThreadParticipantConnection\"},\"agentMessageReactions\":{\"edges\":[],\"__typename\":\"AgentMessageReactionConnection\"},\"agentMessages\":{\"edges\":[],\"__typename\":\"AgentMessageConnection\"},\"assignedTasks\":{\"edges\":[],\"__typename\":\"TaskConnection\"},\"avatarUrl\":\"\",\"blocklist\":{\"edges\":[],\"__typename\":\"BlocklistConnection\"},\"calendarStartDay\":7,\"colorScheme\":\"System\",\"createdAt\":\"2026-11-30T13:58:34.102Z\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null,\"__typename\":\"Actor",
+          "phase": null,
+          "wall": 1796279988129
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 205,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    countUniqueValuesEmails\\n    __typename\\n  }\\n}\"}",
+          "respLen": 81,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"countUniqueValuesEmails\":0,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279988129
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 203,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+          "respLen": 79,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279988129
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 194,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    minCreatedAt\\n    __typename\\n  }\\n}\"}",
+          "respLen": 95,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"minCreatedAt\":\"2026-11-28T16:44:12.635Z\",\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279988129
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 400,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b36280aa-6ede-49c0-9e76-bafa53776c20\",\"queryId\":\"record-table-empty-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279988150
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 192,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}",
+          "respLen": 68,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279988216
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 203,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    percentageEmptyPhones\\n    __typename\\n  }\\n}\"}",
+          "respLen": 79,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"percentageEmptyPhones\":1,\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279988226
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 194,
+          "reqSnippet": "{\"operationName\":\"AggregatePeople\",\"variables\":{\"filter\":{}},\"query\":\"query AggregatePeople($filter: PersonFilterInput) {\\n  people(filter: $filter) {\\n    minCreatedAt\\n    __typename\\n  }\\n}\"}",
+          "respLen": 95,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"people\":{\"minCreatedAt\":\"2026-11-28T16:44:12.635Z\",\"__typename\":\"PersonConnection\"}}}",
+          "phase": null,
+          "wall": 1796279988235
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 406,
+          "reqSnippet": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"b36280aa-6ede-49c0-9e76-bafa53776c20\",\"queryId\":\"record-table-virtualized-person\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input",
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
+          "phase": null,
+          "wall": 1796279988283
+        }
+      ]
+    }
+  ]
+}

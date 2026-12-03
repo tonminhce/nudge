@@ -1,0 +1,97 @@
+{
+  "scenario": "toast",
+  "theme": "dark",
+  "nodeCount": {
+    "ref": 19,
+    "port": 19
+  },
+  "rect": {
+    "ref": {
+      "x": 1132,
+      "y": 834,
+      "w": 296,
+      "h": 54
+    },
+    "port": {
+      "x": 1132,
+      "y": 834,
+      "w": 296,
+      "h": 54
+    }
+  },
+  "attrs": [
+    {
+      "attr": "tabindex",
+      "ref": null,
+      "port": "-1"
+    }
+  ],
+  "style": {
+    "compared": 42,
+    "same": 41,
+    "differing": [
+      {
+        "prop": "z-index",
+        "ref": "10002",
+        "port": "2147483647",
+        "deltaPx": 2147473645
+      }
+    ]
+  },
+  "timing": {
+    "enterMs": {
+      "ref": 517.6,
+      "port": 520.1,
+      "delta": 2.5
+    },
+    "exitMs": {
+      "ref": 506.5,
+      "port": 514.2,
+      "delta": 7.7
+    },
+    "sampleMedianMs": {
+      "ref": 6.1,
+      "port": 5.9
+    },
+    "transition": {
+      "ref": "all / 0s / ease",
+      "port": "all / 0s / ease"
+    }
+  },
+  "wire": {
+    "refOps": [
+      "GetCurrentUser",
+      "GetPublicWorkspaceDataByDomain",
+      "MyConnectedAccounts",
+      "FindMinimalMetadata",
+      "FindManyApplications",
+      "AddQueryToEventStream",
+      "AggregateProbes",
+      "FindManyProbes",
+      "TrackAnalytics",
+      "CheckUserExists",
+      "EmailPasswordResetLink",
+      "GetLoginTokenFromCredentials",
+      "getAuthTokensFromLoginToken",
+      "OnEventSubscription",
+      "FindOneWorkspaceMember"
+    ],
+    "portOps": [
+      "PublicWorkspaceData",
+      "GetPublicWorkspaceDataByDomain",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindManyPeople",
+      "AggregatePeople",
+      "OnEventSubscription",
+      "AddQueryToEventStream"
+    ],
+    "refMutations": [],
+    "portMutations": []
+  },
+  "topNode": {
+    "ref": null,
+    "port": null
+  }
+}

@@ -1,0 +1,106 @@
+# unified diff: the frontend bundle served by the running nudge-server on :3000 vs this
+# worktree's rust/crates/front-app/assets. "-" lines = served bundle, "+" lines = worktree.
+# left side fetched with:  curl -s http://127.0.0.1:3000/<name>-<hash>.css
+# captured 2026-12-03, server pid 21317 (started Thu Dec  3 06:15:07 2026)
+
+## servedprimitives-caf4fedd424dbdba.css  <->  rust/crates/front-app/assets/primitives.css   hunks=3 changed_lines=33
+--- served:servedprimitives-caf4fedd424dbdba.css
++++ worktree:rust/crates/front-app/assets/primitives.css
+@@ -125,5 +125,10 @@
+ 
++.t-popover-positioner {
++  position: absolute;
++  top: 0;
++  left: 0;
++  z-index: 2147480000;
++}
++
+ .t-popover-content {
+-  position: absolute;
+-  z-index: var(--t-last-layer-z-index);
+   display: flex;
+@@ -153,6 +158,2 @@
+   transition-timing-function: ease-in;
+-}
+-
+-.t-popover-content[data-state="closed"] {
+-  pointer-events: none;
+ }
+@@ -329,22 +330,2 @@
+ 
+-.t-popover-content[data-placement^="top"] {
+-  inset-block-end: calc(100% + 8px);
+-  inset-inline-start: 0;
+-}
+-
+-.t-popover-content[data-placement^="bottom"] {
+-  inset-block-start: calc(100% + 8px);
+-  inset-inline-start: 0;
+-}
+-
+-.t-popover-content[data-placement^="left"] {
+-  inset-inline-end: calc(100% + 8px);
+-  inset-block-start: 0;
+-}
+-
+-.t-popover-content[data-placement^="right"] {
+-  inset-inline-start: calc(100% + 8px);
+-  inset-block-start: 0;
+-}
+-
+ .view-picker .t-menu-root {
+
+## servedstyle-bb163d81b29c2648.css  <->  rust/crates/front-app/assets/style.css   hunks=3 changed_lines=17
+--- served:servedstyle-bb163d81b29c2648.css
++++ worktree:rust/crates/front-app/assets/style.css
+@@ -131,3 +131,3 @@
+ .t-popover-trigger { border: 0; background: transparent; }
+-.t-popover-content { position: absolute; z-index: 40; inset-block-start: calc(100% + 6px); inset-inline-start: 0; min-width: 224px; padding: 4px; border: 1px solid var(--t-color-gray5); border-radius: 6px; background: var(--t-background-primary); box-shadow: var(--t-box-shadow-strong); }
++.t-popover-content { min-width: 224px; padding: 4px; border: 1px solid var(--t-color-gray5); border-radius: 6px; background: var(--t-background-primary); box-shadow: var(--t-box-shadow-strong); }
+ .t-collapsible { min-width: 180px; }
+@@ -308,3 +308,3 @@
+ .header-divider { width: 1px; height: 20px; background: var(--t-color-gray5); }
+-.workspace-switcher { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; font-weight: 500; }
++.workspace-switcher { display: flex; align-items: center; gap: 8px; border: 0; background: transparent; }
+ .workspace-avatar, .user-avatar { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 50%; background: var(--t-background-tertiary); font-size: 11px; font-weight: 600; }
+@@ -499,4 +499,13 @@
+ .settings-nav-logout { cursor: pointer; }
+-.stub-page, .not-found, .app-loading { display: grid; min-height: 100%; place-content: center; justify-items: center; gap: 12px; padding: 32px; }
+-.stub-page p, .not-found a { color: var(--t-font-color-secondary); }
++.stub-page, .app-loading { display: grid; min-height: 100%; place-content: center; justify-items: center; gap: 12px; padding: 32px; }
++.stub-page p { color: var(--t-font-color-secondary); }
++.not-found-overlay { position: fixed; inset: 0; z-index: var(--t-last-layer-z-index); display: flex; flex-direction: column; align-items: center; justify-content: center; background: color(display-p3 0 0 0 / 0.4); }
++.not-found-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; color: var(--t-font-color-primary); }
++.not-found-placeholder { position: relative; display: flex; width: 245px; height: 220px; align-items: center; justify-content: center; }
++.not-found-placeholder-bg { max-height: 220px; max-width: 245px; }
++.not-found-placeholder-moving { position: absolute; max-height: 170px; max-width: 185px; }
++.not-found-text { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
++.not-found-title { color: var(--t-font-color-primary); font-size: 20px; font-weight: var(--t-font-weight-semi-bold); line-height: 1.5; }
++.not-found-description { color: var(--t-font-color-tertiary); font-size: 11px; font-weight: var(--t-font-weight-regular); line-height: 1.1; }
++.not-found-action { display: inline-flex; width: 200px; height: 32px; align-items: center; justify-content: center; padding: 0 var(--t-spacing-3); border: 1px solid var(--t-background-transparent-strong); border-radius: var(--t-border-radius-lg); background: var(--t-font-color-primary); box-shadow: var(--t-box-shadow-strong); color: var(--t-background-primary); font-size: var(--t-font-size-md); font-weight: var(--t-font-weight-semi-bold); }
+ 
+
+## servedrecord-table-9480d8b02446e72f.css  <->  rust/crates/front-app/assets/record-table.css   hunks=0 changed_lines=0
+
+## servedanimations-190b7fefa469e1cf.css  <->  rust/crates/front-app/assets/animations.css   hunks=0 changed_lines=0
+
+## servedtokens-light-0ab56bd2c4605c93.css  <->  rust/crates/front-app/assets/tokens-light.css   hunks=0 changed_lines=0
+
+## servedtokens-dark-181bf8dd5d6dcb26.css  <->  rust/crates/front-app/assets/tokens-dark.css   hunks=0 changed_lines=0
+
+## Scope of the divergence
+record-table.css, animations.css, tokens-light.css and tokens-dark.css are byte-identical to
+what :3000 serves, so the drag-ghost rules (record-table.css:362-369), the toast rules
+(style.css:157-173 / animations.css:54) and the z-index token (tokens-*.css:74) are citable
+against worktree line numbers.
+
+primitives.css and style.css are NOT: every difference sits on the .t-popover-content
+selector chain (position, z-index, the four [data-placement^=...] rules) plus two unrelated
+style.css rules (.workspace-switcher font-weight, the .not-found-* block). That is exactly
+the rule chain that places the modal the "modal" scenario measures.
+
+Consequence for the modal rows: the port-side computed values (position, z-index, offset)
+describe the bundle the running server emits, which no local ref reproduces. They are real
+measurements of what a user of :3000 sees, but they cannot be pinned to a file:line in any
+branch, so a modal parity row cannot name a source location for the port side until the
+served bundle is rebuilt from a known ref.

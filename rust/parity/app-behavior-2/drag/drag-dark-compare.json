@@ -1,0 +1,196 @@
+{
+  "scenario": "drag",
+  "theme": "dark",
+  "nodeCount": {
+    "ref": 13,
+    "port": 42
+  },
+  "rect": {
+    "ref": {
+      "x": 471,
+      "y": 88,
+      "w": 150,
+      "h": 33
+    },
+    "port": {
+      "x": 483,
+      "y": 88,
+      "w": 150,
+      "h": 33
+    }
+  },
+  "attrs": [],
+  "style": {
+    "compared": 42,
+    "same": 31,
+    "differing": [
+      {
+        "prop": "position",
+        "ref": "relative",
+        "port": "fixed",
+        "deltaPx": null
+      },
+      {
+        "prop": "z-index",
+        "ref": "auto",
+        "port": "2147483647",
+        "deltaPx": null
+      },
+      {
+        "prop": "inset",
+        "ref": "0px",
+        "port": "88px 819px 779px 471px",
+        "deltaPx": 88
+      },
+      {
+        "prop": "top",
+        "ref": "0px",
+        "port": "88px",
+        "deltaPx": 88
+      },
+      {
+        "prop": "right",
+        "ref": "0px",
+        "port": "819px",
+        "deltaPx": 819
+      },
+      {
+        "prop": "bottom",
+        "ref": "0px",
+        "port": "779px",
+        "deltaPx": 779
+      },
+      {
+        "prop": "left",
+        "ref": "0px",
+        "port": "471px",
+        "deltaPx": 471
+      },
+      {
+        "prop": "min-width",
+        "ref": "auto",
+        "port": "0px",
+        "deltaPx": null
+      },
+      {
+        "prop": "opacity",
+        "ref": "1",
+        "port": "0.6",
+        "deltaPx": -0.4
+      },
+      {
+        "prop": "transition-property",
+        "ref": "none",
+        "port": "all",
+        "deltaPx": null
+      },
+      {
+        "prop": "pointer-events",
+        "ref": "auto",
+        "port": "none",
+        "deltaPx": null
+      }
+    ]
+  },
+  "timing": {
+    "enterMs": {
+      "ref": 0,
+      "port": 0,
+      "delta": 0
+    },
+    "exitMs": {
+      "ref": null,
+      "port": 5,
+      "delta": null
+    },
+    "sampleMedianMs": {
+      "ref": 6,
+      "port": 5.9
+    },
+    "transition": {
+      "ref": "none / 0s / ease",
+      "port": "all / 0s / ease"
+    }
+  },
+  "wire": {
+    "refOps": [
+      "OnEventSubscription",
+      "GetCurrentUser",
+      "FindMinimalMetadata",
+      "GetPublicWorkspaceDataByDomain",
+      "FindManyApplications",
+      "MyConnectedAccounts",
+      "TrackAnalytics",
+      "AggregatePeople",
+      "FindManyPeople",
+      "AddQueryToEventStream",
+      "FindOneWorkspaceMember"
+    ],
+    "portOps": [
+      "PublicWorkspaceData",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindManyPeople",
+      "AggregatePeople",
+      "OnEventSubscription",
+      "AddQueryToEventStream"
+    ],
+    "refMutations": [],
+    "portMutations": []
+  },
+  "topNode": {
+    "ref": {
+      "tag": "div",
+      "cls": "s5e6ds0",
+      "role": null,
+      "text": "Email",
+      "rect": {
+        "x": 483,
+        "y": 88,
+        "w": 150,
+        "h": 33
+      },
+      "pos": "fixed",
+      "z": "2147483647",
+      "op": "0.6",
+      "transform": "none",
+      "shadow": "none",
+      "area": 4950,
+      "kids": 12,
+      "isNew": false,
+      "moved": 12,
+      "styleChanged": true,
+      "dragish": 0,
+      "hintHit": 1,
+      "tier": 2,
+      "rank": "top"
+    },
+    "port": {
+      "tag": "div",
+      "cls": "record-column-drag-clone",
+      "role": null,
+      "text": "Email",
+      "rect": {
+        "x": 483,
+        "y": 88,
+        "w": 150,
+        "h": 33
+      },
+      "pos": "fixed",
+      "z": "2147483647",
+      "op": "0.6",
+      "transform": "none",
+      "shadow": "none",
+      "area": 4950,
+      "kids": 41,
+      "isNew": true,
+      "moved": 0,
+      "styleChanged": false,
+      "dragish": 1,
+      "hintHit": 1,
+      "tier": 6,
+      "rank": "top"
+    }
+  }
+}
