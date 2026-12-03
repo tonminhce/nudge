@@ -1,0 +1,359 @@
+{
+ "side": "port",
+ "route": "authorize",
+ "requestedUrl": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+ "mounted": true,
+ "capture": {
+  "requested": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+  "viewport": {
+   "width": 1440,
+   "height": 900
+  },
+  "settledNodeCount": 51
+ },
+ "dom": {
+  "finalUrl": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+  "title": "Nudge",
+  "nodeCount": 51,
+  "text": "",
+  "elements": [
+   {
+    "index": 0,
+    "depth": 0,
+    "tag": "body",
+    "cls": "",
+    "type": null,
+    "role": null,
+    "placeholder": null,
+    "disabled": false,
+    "text": "",
+    "box": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 900
+    },
+    "style": {
+     "display": "block",
+     "position": "static",
+     "flexDirection": "row",
+     "alignItems": "normal",
+     "justifyContent": "normal",
+     "gap": "normal",
+     "width": "1440px",
+     "height": "900px",
+     "maxWidth": "none",
+     "minWidth": "320px",
+     "padding": "0px",
+     "margin": "0px",
+     "border": "0px none color(display-p3 0.2 0.2 0.2)",
+     "borderRadius": "0px",
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "color(display-p3 0.945 0.945 0.945)",
+     "background": "color(display-p3 0.945 0.945 0.945) none repeat scroll 0% 0% / auto padding-box border-box",
+     "boxShadow": "none",
+     "opacity": "1",
+     "fontFamily": "Inter, sans-serif",
+     "fontSize": "13px",
+     "fontWeight": "400",
+     "lineHeight": "normal",
+     "letterSpacing": "normal",
+     "textAlign": "start",
+     "textTransform": "none",
+     "cursor": "auto",
+     "pointerEvents": "auto",
+     "overflow": "visible",
+     "transition": "all",
+     "transitionDuration": "0s"
+    }
+   },
+   {
+    "index": 1,
+    "depth": 1,
+    "tag": "div",
+    "cls": "",
+    "type": null,
+    "role": null,
+    "placeholder": null,
+    "disabled": false,
+    "text": "",
+    "box": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 900
+    },
+    "style": {
+     "display": "block",
+     "position": "static",
+     "flexDirection": "row",
+     "alignItems": "normal",
+     "justifyContent": "normal",
+     "gap": "normal",
+     "width": "1440px",
+     "height": "900px",
+     "maxWidth": "none",
+     "minWidth": "0px",
+     "padding": "0px",
+     "margin": "0px",
+     "border": "0px none color(display-p3 0.2 0.2 0.2)",
+     "borderRadius": "0px",
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+     "boxShadow": "none",
+     "opacity": "1",
+     "fontFamily": "Inter, sans-serif",
+     "fontSize": "13px",
+     "fontWeight": "400",
+     "lineHeight": "normal",
+     "letterSpacing": "normal",
+     "textAlign": "start",
+     "textTransform": "none",
+     "cursor": "auto",
+     "pointerEvents": "auto",
+     "overflow": "visible",
+     "transition": "all",
+     "transitionDuration": "0s"
+    }
+   },
+   {
+    "index": 2,
+    "depth": 2,
+    "tag": "div",
+    "cls": "authorize-page",
+    "type": null,
+    "role": null,
+    "placeholder": null,
+    "disabled": false,
+    "text": "",
+    "box": {
+     "x": 0,
+     "y": 0,
+     "w": 1440,
+     "h": 900
+    },
+    "style": {
+     "display": "flex",
+     "position": "relative",
+     "flexDirection": "column",
+     "alignItems": "normal",
+     "justifyContent": "normal",
+     "gap": "normal",
+     "width": "1440px",
+     "height": "900px",
+     "maxWidth": "none",
+     "minWidth": "0px",
+     "padding": "0px",
+     "margin": "0px",
+     "border": "0px none color(display-p3 0.2 0.2 0.2)",
+     "borderRadius": "0px",
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "color(display-p3 0.988 0.988 0.988)",
+     "background": "color(display-p3 0.988 0.988 0.988) none repeat scroll 0% 0% / auto padding-box border-box",
+     "boxShadow": "none",
+     "opacity": "1",
+     "fontFamily": "Inter, sans-serif",
+     "fontSize": "13px",
+     "fontWeight": "400",
+     "lineHeight": "normal",
+     "letterSpacing": "normal",
+     "textAlign": "start",
+     "textTransform": "none",
+     "cursor": "auto",
+     "pointerEvents": "auto",
+     "overflow": "visible",
+     "transition": "all",
+     "transitionDuration": "0s"
+    }
+   }
+  ],
+  "animations": [],
+  "rootClass": "",
+  "bodyBackground": "color(display-p3 0.945 0.945 0.945)",
+  "bodyFont": "Inter, sans-serif"
+ },
+ "surface": {
+  "document": {
+   "title": "Nudge",
+   "url": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+   "scrollWidth": 1440,
+   "scrollHeight": 900,
+   "bodyBackground": "color(display-p3 0.945 0.945 0.945)",
+   "bodyFont": "Inter, sans-serif"
+  },
+  "selectors": {
+   "body": {
+    "found": true,
+    "matchCount": 1,
+    "tag": "BODY",
+    "text": "You need to enable JavaScript to run this app. window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-2610da8d7fbf300e.js'; const wasm = await init({ module_or_path: '/nudge-front-app-267bc3759cf44685_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
+    "attributes": {},
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "width": 1440,
+     "height": 900,
+     "right": 0,
+     "bottom": 0
+    },
+    "style": {
+     "display": "block",
+     "position": "static",
+     "inset": "auto",
+     "top": "auto",
+     "right": "auto",
+     "bottom": "auto",
+     "left": "auto",
+     "zIndex": "auto",
+     "flexDirection": "row",
+     "flexWrap": "nowrap",
+     "alignItems": "normal",
+     "alignSelf": "auto",
+     "justifyContent": "normal",
+     "gap": "normal",
+     "gridTemplateColumns": "none",
+     "gridTemplateRows": "none",
+     "width": "1440px",
+     "height": "900px",
+     "minWidth": "320px",
+     "minHeight": "900px",
+     "maxWidth": "none",
+     "maxHeight": "none",
+     "margin": "0px",
+     "padding": "0px",
+     "border": "0px none color(display-p3 0.2 0.2 0.2)",
+     "borderRadius": "0px",
+     "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "background": "color(display-p3 0.945 0.945 0.945) none repeat scroll 0% 0% / auto padding-box border-box",
+     "backgroundColor": "color(display-p3 0.945 0.945 0.945)",
+     "backgroundImage": "none",
+     "boxShadow": "none",
+     "opacity": "1",
+     "fontFamily": "Inter, sans-serif",
+     "fontSize": "13px",
+     "fontWeight": "400",
+     "fontStyle": "normal",
+     "lineHeight": "normal",
+     "letterSpacing": "normal",
+     "textAlign": "start",
+     "textDecoration": "none",
+     "textTransform": "none",
+     "whiteSpace": "normal",
+     "overflow": "visible",
+     "overflowX": "visible",
+     "overflowY": "visible",
+     "transform": "none",
+     "transition": "all",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "animationDelay": "0s",
+     "animationFillMode": "none",
+     "animationPlayState": "running"
+    },
+    "children": [
+     {
+      "tag": "NOSCRIPT",
+      "text": "You need to enable JavaScript to run this app.",
+      "rect": {
+       "x": 0,
+       "y": 0,
+       "width": 0,
+       "height": 0,
+       "right": 1440,
+       "bottom": 900
+      }
+     },
+     {
+      "tag": "DIV",
+      "text": "",
+      "rect": {
+       "x": 0,
+       "y": 0,
+       "width": 1440,
+       "height": 900,
+       "right": 0,
+       "bottom": 0
+      }
+     },
+     {
+      "tag": "SCRIPT",
+      "text": "window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start());",
+      "rect": {
+       "x": 0,
+       "y": 0,
+       "width": 0,
+       "height": 0,
+       "right": 1440,
+       "bottom": 900
+      }
+     },
+     {
+      "tag": "SCRIPT",
+      "text": "import init, * as bindings from '/nudge-front-app-2610da8d7fbf300e.js'; const wasm = await init({ module_or_path: '/nudge-front-app-267bc3759cf44685_bg.wasm' })",
+      "rect": {
+       "x": 0,
+       "y": 0,
+       "width": 0,
+       "height": 0,
+       "right": 1440,
+       "bottom": 900
+      }
+     },
+     {
+      "tag": "DIV",
+      "text": "",
+      "rect": {
+       "x": 0,
+       "y": 900,
+       "width": 1440,
+       "height": 0,
+       "right": 0,
+       "bottom": 0
+      }
+     }
+    ],
+    "svg": null,
+    "animations": []
+   },
+   "main": {
+    "found": false,
+    "matchCount": 0
+   },
+   "heading": {
+    "found": false,
+    "matchCount": 0
+   },
+   "subheading": {
+    "found": false,
+    "matchCount": 0
+   },
+   "text": {
+    "found": false,
+    "matchCount": 0
+   },
+   "form": {
+    "found": false,
+    "matchCount": 0
+   },
+   "field": {
+    "found": false,
+    "matchCount": 0
+   },
+   "button": {
+    "found": false,
+    "matchCount": 0
+   },
+   "link": {
+    "found": false,
+    "matchCount": 0
+   },
+   "label": {
+    "found": false,
+    "matchCount": 0
+   }
+  }
+ }
+}

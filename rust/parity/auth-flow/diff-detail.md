@@ -1,0 +1,538 @@
+### /verify-email (authed)
+- landed: reference `/objects/probes` · port `/verify-email`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+- reference-only node: 6|div|there is an issue with your token. please try ag
+- port-only node: 7|div|email verification failed
+- port-only node: 6|div|we encountered an issue verifying
+- port-only node: 7|span|nobody@example.invalid
+- port-only node: 8|span|try with another email
+- port-only node: 8|span|resend email
+- port-only node: 8|div|invalid email verification token
+### /verify-email (guest)
+- landed: reference `/verify-email` · port `/verify-email`
+- reference-only node: 6|div|there is an issue with your token. please try ag
+- port-only node: 8|div|invalid email verification token
+### /reset-password/:token (authed)
+- landed: reference `/objects/probes` · port `/objects/people`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+- reference-only node: 6|div|you do not have permission to perform this actio
+- port-only node: 5|span|search
+- port-only node: 5|kbd|⌘ k
+- port-only node: 9|span|f
+- port-only node: 8|span|fk scalar proof
+- port-only node: 6|span|home
+- port-only node: 6|div|opened
+- port-only node: 7|span|people
+- port-only node: 7|span|workspace
+- port-only node: 7|span|companies
+- port-only node: 7|span|dashboards
+- port-only node: 7|span|notes
+- port-only node: 7|span|opportunities
+- port-only node: 7|span|probes
+- port-only node: 7|span|tasks
+- port-only node: 7|h1|people
+- port-only node: 8|span|all people
+- port-only node: 8|span|· 1
+- port-only node: 8|span|filter
+- port-only node: 8|span|options
+- port-only node: 10|span|name
+- port-only node: 10|span|emails
+- port-only node: 10|span|created by
+- port-only node: 10|span|company
+- port-only node: 10|span|phones
+- port-only node: 10|span|creation date
+- port-only node: 10|span|job title
+- port-only node: 10|span|linkedin
+- port-only node: 13|span|b
+- port-only node: 12|span|bob diaz
+- port-only node: 13|span|-
+- port-only node: 11|span|5 days ago
+- port-only node: 9|span|add new
+- port-only node: 8|span|calculate
+- port-only node: 9|span|unique of emails
+- port-only node: 9|span|0
+- port-only node: 9|span|empty of phones
+- port-only node: 9|span|100%
+- port-only node: 9|span|earliest of creation date
+- port-only node: 9|span|5 days ago
+### /reset-password/:token (guest)
+- landed: reference `/welcome` · port `/welcome`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- reference-only node: 6|div|you do not have permission to perform this actio
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
+### /invite/:hash (authed)
+- landed: reference `/objects/probes` · port `/invite/a9bc3907-146c-49a8-9815-0d394308934c`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
+### /invite/:hash (guest)
+- landed: reference `/invite/2cd863e7-a152-442a-b94d-aec2930bc819` · port `/invite/a9bc3907-146c-49a8-9815-0d394308934c`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|join my workspace team
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
+### /workspace-activation (authed)
+- landed: reference `/objects/probes` · port `/workspace-activation`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+- port-only node: 3|h1|activate workspace
+- port-only node: 3|p|this route is reserved by the nudge-compatible a
+### /workspace-activation (guest)
+- landed: reference `/welcome` · port `/workspace-activation`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 3|h1|activate workspace
+- port-only node: 3|p|this route is reserved by the nudge-compatible a
+### /create/profile (authed)
+- landed: reference `/objects/probes` · port `/create/profile`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+- port-only node: 3|h1|create profile
+- port-only node: 3|p|this route is reserved by the nudge-compatible a
+### /create/profile (guest)
+- landed: reference `/welcome` · port `/create/profile`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 3|h1|create profile
+- port-only node: 3|p|this route is reserved by the nudge-compatible a
+### /sync/emails (authed)
+- landed: reference `/objects/probes` · port `/sync/emails`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+### /sync/emails (guest)
+- landed: reference `/welcome` · port `/sync/emails`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+### /invite-team (authed)
+- landed: reference `/objects/probes` · port `/invite-team`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+### /invite-team (guest)
+- landed: reference `/welcome` · port `/invite-team`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+### /book-call (authed)
+- landed: reference `/objects/probes` · port `/book-call`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+### /book-call (guest)
+- landed: reference `/welcome` · port `/book-call`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+### /plan-required (authed)
+- landed: reference `/objects/probes` · port `/plan-required`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+### /plan-required (guest)
+- landed: reference `/welcome` · port `/plan-required`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+### /authorize (authed)
+- landed: reference `/authorize` · port `/authorize`
+- reference-only node: 10|span|m
+- reference-only node: 6|h2|connect twenty cli to my workspace
+- reference-only node: 7|div|registered with twenty as the official twenty cl
+- reference-only node: 7|p|twenty cli would like to:
+- reference-only node: 9|span|access your workspace data
+- reference-only node: 9|span|read your profile
+- reference-only node: 6|p|after you connect, you will be redirected to
+- reference-only node: 7|span|connect.example.invalid
+- reference-only node: 9|span|cancel
+- reference-only node: 9|span|authorize
+### /authorize (guest)
+- landed: reference `/welcome` · port `/welcome`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
+### /getting-started (authed)
+- landed: reference `/objects/probes` · port `/getting-started`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|home
+- reference-only node: 15|div|probes
+- reference-only node: 19|div|all probes
+- reference-only node: 18|span|· 1
+- reference-only node: 19|span|filter
+- reference-only node: 18|span|sort
+- reference-only node: 19|span|options
+- port-only node: 5|span|search
+- port-only node: 5|kbd|⌘ k
+- port-only node: 9|span|f
+- port-only node: 8|span|fk scalar proof
+- port-only node: 6|span|home
+- port-only node: 7|span|workspace
+- port-only node: 7|span|companies
+- port-only node: 7|span|dashboards
+- port-only node: 7|span|notes
+- port-only node: 7|span|opportunities
+- port-only node: 7|span|people
+- port-only node: 7|span|probes
+- port-only node: 7|span|tasks
+- port-only node: 5|h1|getting started
+- port-only node: 5|p|this route is reserved by the nudge-compatible a
+### /getting-started (guest)
+- landed: reference `/welcome` · port `/welcome`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service
+### /dpa (authed)
+- landed: reference `/settings/legal/dpa` · port `/settings/profile`
+- reference-only node: 13|span|m
+- reference-only node: 14|div|my workspace
+- reference-only node: 13|span|settings
+- reference-only node: 16|div|user
+- reference-only node: 22|span|profile
+- reference-only node: 22|span|experience
+- reference-only node: 16|div|workspace
+- reference-only node: 22|span|general
+- reference-only node: 22|span|data model
+- reference-only node: 22|span|layout
+- reference-only node: 22|span|members
+- reference-only node: 22|span|developers
+- reference-only node: 22|span|apps
+- reference-only node: 22|span|ai
+- reference-only node: 22|span|communication
+- reference-only node: 16|div|other
+- reference-only node: 22|span|community
+- reference-only node: 22|span|documentation
+- reference-only node: 22|span|logout
+- reference-only node: 13|span|logs
+- reference-only node: 17|a|workspace
+- reference-only node: 17|span|/
+- reference-only node: 17|span|legal
+- reference-only node: 16|div|data processing agreement
+- reference-only node: 16|span|generate dpa
+- reference-only node: 17|div|not a valid agreement — self-hosted deployment. 
+- reference-only node: 17|h2|data processing agreement
+- reference-only node: 17|div|no copy has been generated yet. this is the agre
+- reference-only node: 16|h1|twenty data processing agreement (dpa)
+- reference-only node: 16|div|last updated: august 2026
+- reference-only node: 16|p|this data processing agreement (“dpa”) is incorp
+- reference-only node: 16|p|this dpa applies to all personal data processing
+- reference-only node: 16|p|1. definitions
+- reference-only node: 16|p|“personal data” means any information relating t
+- reference-only node: 16|p|“processing” means any operation or set of opera
+- reference-only node: 16|p|“controller” means the entity that determines th
+- reference-only node: 16|p|“processor” means the entity that processes pers
+- reference-only node: 16|p|“customer personal data” means any personal data
+- reference-only node: 16|p|“data protection laws” means all data protection
+- reference-only node: 16|p|“sub-processor” means any third party (including
+- reference-only node: 16|p|“standard contractual clauses” or “sccs” means t
+- reference-only node: 16|p|“uk addendum” means the uk international data tr
+- reference-only node: 16|p|“customer instruction” or “instructions” means t
+- reference-only node: 16|p|“personal data breach” means a confirmed breach 
+- reference-only node: 16|p|any other capitalized term used in this dpa shal
+- reference-only node: 16|p|2. details of processing
+- reference-only node: 16|p|purpose of processing: twenty shall process cust
+- reference-only node: 16|p|nature of processing: twenty provides a cloud-ba
+- reference-only node: 16|p|categories of data subjects: because customer co
+- reference-only node: 16|p|individuals about whom customer stores informati
+- reference-only node: 16|p|employees, agents, advisors, freelancers, or con
+- reference-only node: 16|p|other individuals whose personal data is entered
+- reference-only node: 16|p|twenty does not determine or limit the categorie
+- reference-only node: 16|p|categories of personal data: customer personal d
+- reference-only node: 16|p|contact details (e.g. full name, email address, 
+- reference-only node: 16|p|business information and relationship details (e
+- reference-only node: 16|p|communication records and correspondence (e.g. e
+- reference-only node: 16|p|sales and transaction data (e.g. records of orde
+- reference-only node: 16|p|any other personal information customer or its u
+- reference-only node: 16|p|twenty does not require or intend to collect any
+- reference-only node: 16|p|duration of processing: twenty will process cust
+- reference-only node: 16|p|3. customer (controller) obligations
+- reference-only node: 16|p|3.1 compliance with laws: customer shall be resp
+- reference-only node: 16|p|3.2 lawfulness and purpose limitation: customer 
+- reference-only node: 16|p|3.3 instructions: the parties agree that the agr
+- reference-only node: 16|p|3.4 data subject and regulator interactions: cus
+- reference-only node: 16|p|3.5 email and marketing use: if customer uses th
+- reference-only node: 16|p|(in summary, customer as controller is responsib
+- reference-only node: 16|p|4. twenty (processor) obligations
+- reference-only node: 16|p|as processor of customer personal data, twenty a
+- reference-only node: 16|p|4.1 processing on documented instructions: twent
+- reference-only node: 16|p|4.2 personnel confidentiality: twenty will ensur
+- reference-only node: 16|p|4.3 security measures: twenty shall implement an
+- reference-only node: 16|p|4.4 sub-processor management: twenty will only e
+- reference-only node: 16|p|4.5 assistance with data subject requests: takin
+- reference-only node: 16|p|4.6 notification of personal data breach: in the
+- reference-only node: 16|p|4.7 data protection impact assessments: upon cus
+- reference-only node: 16|p|4.8 cooperation with authorities: twenty will co
+- reference-only node: 16|p|4.9 retention, return and deletion: upon termina
+- reference-only node: 16|p|4.10 purpose limitation: twenty will not “sell” 
+- reference-only node: 16|p|4.11 government and law enforcement requests: if
+- reference-only node: 16|p|(the above commitments of twenty, as processor, 
+- reference-only node: 16|p|5. data subject rights and requests
+- reference-only node: 16|p|customer is responsible for responding to any da
+- reference-only node: 16|p|customer shall be responsible for reviewing the 
+- reference-only node: 16|p|6. sub-processors
+- reference-only node: 16|p|6.1 authorized sub-processors. customer provides
+- reference-only node: 16|p|6.2 notice and objection rights. twenty will not
+- reference-only node: 16|p|6.3 sub-processor agreements. twenty will enter 
+- reference-only node: 16|p|6.4 international transfers by sub-processors: t
+- reference-only node: 16|p|6.5 liability for sub-processors: twenty shall r
+- reference-only node: 16|p|(in summary, twenty uses a few trusted sub-proce
+- reference-only node: 16|p|7. international data transfers
+- reference-only node: 16|p|7.1 data hosting and localization: twenty offers
+- reference-only node: 16|p|7.2 european data transfers (eea and uk): to the
+- reference-only node: 16|p|eu transfers: for personal data transfers from t
+- reference-only node: 16|p|uk transfers: for personal data transfers subjec
+- reference-only node: 16|p|swiss transfers: for personal data transfers sub
+- reference-only node: 16|p|7.3 transfers from brazil: for transfers of pers
+- reference-only node: 16|p|7.4 other transfer mechanisms: in addition to th
+- reference-only node: 16|p|7.5 disclosure of sccs: if customer’s jurisdicti
+- reference-only node: 16|p|(in summary, customer personal data may be proce
+- reference-only node: 16|p|8. security measures
+- reference-only node: 16|p|twenty is committed to protecting the security, 
+- reference-only node: 16|p|access control: access to customer personal data
+- reference-only node: 16|p|encryption: all customer personal data transmitt
+- reference-only node: 16|p|physical security: twenty’s production systems a
+- reference-only node: 16|p|network security & system integrity: twenty empl
+- reference-only node: 16|p|monitoring & logging: twenty maintains audit log
+- reference-only node: 16|p|data resilience and backup: twenty performs regu
+- reference-only node: 16|p|vulnerability management: twenty regularly updat
+- reference-only node: 16|p|organizational and personnel security: twenty’s 
+- reference-only node: 16|p|incident management: twenty has an incident resp
+- reference-only node: 16|p|regular audits and assessments: twenty periodica
+- reference-only node: 16|p|(additional details about twenty’s security meas
+- reference-only node: 16|p|9. audit rights and compliance
+- reference-only node: 16|p|customer has the right to verify twenty’s compli
+- reference-only node: 16|p|9.1 documentation and trust resources: upon cust
+- reference-only node: 16|p|9.2 customer audits: if the provided documentati
+- reference-only node: 16|p|9.3 limitations: customer is responsible for all
+- reference-only node: 16|p|9.4 remediation: if an audit reveals any materia
+- reference-only node: 16|p|9.5 regulators: notwithstanding the foregoing, i
+- reference-only node: 16|p|(in summary, twenty will help verify its complia
+- reference-only node: 16|p|10. return and deletion of data
+- reference-only node: 16|p|as described in section 4.9, upon termination or
+- reference-only node: 16|p|if customer does not make an election (return or
+- reference-only node: 16|p|customer is advised that certain residual data m
+- reference-only node: 16|p|if applicable law requires further retention of 
+- reference-only node: 16|p|retrieval during term: during the term of the ag
+- reference-only node: 16|p|this section survives the termination of the agr
+- reference-only node: 16|p|11. additional provisions for california and oth
+- reference-only node: 16|p|california (ccpa/cpra): in addition to and consi
+- reference-only node: 16|p|brazil (lgpd): twenty agrees that with respect t
+- reference-only node: 16|p|swiss dpa: with regard to personal data subject 
+- reference-only node: 16|p|other jurisdictions: if and to the extent data p
+- reference-only node: 16|p|(the above provisions ensure that this dpa satis
+- reference-only node: 16|p|12. limitation of liability
+- reference-only node: 16|p|12.1 liability cap: the parties agree that any l
+- reference-only node: 16|p|12.2 liability between the parties: as between c
+- reference-only node: 16|p|12.3 no third-party beneficiaries: this dpa is f
+- reference-only node: 16|p|(in summary, each party’s liability under this d
+- reference-only node: 16|p|13. general provisions
+- reference-only node: 16|p|13.1 governing law: this dpa is governed by the 
+- reference-only node: 16|p|13.2 order of precedence: with regard to the sub
+- reference-only node: 16|p|13.3 changes to data protection requirements: th
+- reference-only node: 16|p|13.4 invalidity and severability: if any provisi
+- reference-only node: 16|p|13.5 entire agreement; conflict: this dpa (inclu
+- reference-only node: 16|p|13.6 signatures and execution: the parties agree
+- reference-only node: 16|p|13.7 contact and data protection officer: custom
+- reference-only node: 16|p|13.8 survival: provisions of this dpa that by th
+- reference-only node: 16|p|annex a – details of processing (summary)
+- reference-only node: 16|p|this annex provides a summary of key processing 
+- reference-only node: 16|p|data exporter (controller): customer, as identif
+- reference-only node: 16|p|data importer (processor): twenty.com pbc, a pub
+- reference-only node: 16|p|eu affiliate: twenty.com sas, a société par acti
+- reference-only node: 16|p|subject matter of processing: the subject matter
+- reference-only node: 16|p|duration of processing: for the duration of the 
+- reference-only node: 16|p|nature and purpose of processing: see section 2 
+- reference-only node: 16|p|types of personal data processed: any personal d
+- reference-only node: 16|p|categories of data subjects: as detailed in sect
+- reference-only node: 16|p|frequency of transfer: continuous/on-going basis
+- reference-only node: 16|p|data retention: twenty will retain customer pers
+- reference-only node: 16|p|sub-processors: the current sub-processors are l
+- reference-only node: 16|p|technical and organizational measures: see secti
+- reference-only node: 16|p|cross-border transfers: twenty.com pbc is the pr
+- reference-only node: 16|p|contact points: for customer: the contact inform
+- reference-only node: 16|p|(end of annex a. this annex may be considered th
+- reference-only node: 16|p|annex b – summary of technical and organizationa
+- reference-only node: 16|p|(referencing article 32 gdpr and annex ii of scc
+- reference-only node: 16|p|organizational security: twenty has appointed pe
+- reference-only node: 16|p|access controls:
+- reference-only node: 16|p|physical access: data hosting is with aws in sec
+- reference-only node: 16|p|system access: unique user ids are required for 
+- reference-only node: 16|p|data access: within the application, data is seg
+- reference-only node: 16|p|encryption:
+- reference-only node: 16|p|in transit: tls encryption (https with strong ci
+- reference-only node: 16|p|at rest: personal data in databases and storage 
+- reference-only node: 16|p|network security & isolation: twenty uses virtua
+- reference-only node: 16|p|monitoring & incident management: twenty employs
+- reference-only node: 16|p|malware and endpoint security: servers are harde
+- reference-only node: 16|p|data backup and recovery: databases are backed u
+- reference-only node: 16|p|software development security: twenty follows se
+- reference-only node: 16|p|audit and compliance: twenty maintains a soc 2 t
+- reference-only node: 16|p|sub-processor security: twenty conducts due dili
+- reference-only node: 16|p|(this annex b is a high-level summary; more deta
+- reference-only node: 16|p|annex c – list of sub-processors
+- reference-only node: 16|p|this annex lists the sub-processors engaged by t
+- reference-only node: 16|p|amazon web services (https://aws.amazon.com) — p
+- reference-only node: 16|p|anthropic (https://www.anthropic.com) — processi
+- reference-only node: 16|p|azure (https://azure.microsoft.com) — processing
+- reference-only node: 16|p|clickhouse (https://clickhouse.com/) — processin
+- reference-only node: 16|p|cloudflare (https://www.cloudflare.com) — proces
+- reference-only node: 16|p|google cloud platform (https://cloud.google.com)
+- reference-only node: 16|p|mistral — processing location(s): . mistral ai p
+- reference-only node: 16|p|openai (https://openai.com) — processing locatio
+- reference-only node: 16|p|sentry (https://sentry.io) — processing location
+- reference-only node: 16|p|typesafe (https://typesafe.ai) — processing loca
+- reference-only node: 16|p|by using or signing the agreement, each party ac
+- port-only node: 9|span|f
+- port-only node: 8|span|fk scalar proof
+- port-only node: 6|span|settings
+- port-only node: 7|span|workspace
+- port-only node: 7|span|companies
+- port-only node: 7|span|dashboards
+- port-only node: 7|span|notes
+- port-only node: 7|span|opportunities
+- port-only node: 7|span|people
+- port-only node: 7|span|probes
+- port-only node: 7|span|tasks
+- port-only node: 7|div|user
+- port-only node: 8|span|profile
+- port-only node: 8|span|experience
+- port-only node: 7|div|other
+- port-only node: 8|span|community
+- port-only node: 7|a|documentation
+- port-only node: 7|button|logout
+- port-only node: 8|a|user
+- port-only node: 8|span|/
+- port-only node: 7|h1|profile
+- port-only node: 7|div|unable to load settings access: graphql returned
+- port-only node: 7|p|profile information is unavailable.
+### /dpa (guest)
+- landed: reference `/welcome` · port `/welcome`
+- reference-only node: 11|span|m
+- reference-only node: 9|div|welcome, my workspace.
+- reference-only node: 13|span|continue
+- reference-only node: 8|a|privacy policy
+- reference-only node: 8|span|•
+- reference-only node: 8|a|terms of service
+- port-only node: 8|span|f
+- port-only node: 6|div|welcome, fk scalar proof.
+- port-only node: 10|span|continue
+- port-only node: 5|a|privacy policy
+- port-only node: 5|span|•
+- port-only node: 5|a|terms of service

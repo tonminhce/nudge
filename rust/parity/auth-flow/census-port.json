@@ -59,7 +59,7 @@
  },
  {
   "route": "authorize",
-  "nodes": 75,
+  "nodes": 76,
   "finalUrl": "http://127.0.0.1:3024/welcome",
   "heading": []
  },

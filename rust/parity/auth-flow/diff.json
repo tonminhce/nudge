@@ -1,14 +1,90 @@
 {
-  "generatedAt": "2026-12-03T02:04:08.667Z",
+  "generatedAt": "2026-12-03T02:25:30.796Z",
   "routes": [
     {
       "route": "verify-email",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1584,
       "portNodes": 91,
-      "missing": [],
-      "extra": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/verify-email?email=nobody@example.invalid&emailVerificationToken=00000000-0000-4000-8000-000000000000",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 64,
+          "nudge": 21
+        },
+        {
+          "tag": "span",
+          "reference": 27,
+          "nudge": 7
+        },
+        {
+          "tag": "svg",
+          "reference": 11,
+          "nudge": 3
+        },
+        {
+          "tag": "path",
+          "reference": 21,
+          "nudge": 8
+        },
+        {
+          "tag": "button",
+          "reference": 9,
+          "nudge": 3
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options",
+        "6|div|there is an issue with your token. please try ag"
+      ],
+      "extra": [
+        "7|div|email verification failed",
+        "6|div|we encountered an issue verifying",
+        "7|span|nobody@example.invalid",
+        "8|span|try with another email",
+        "8|span|resend email",
+        "8|div|invalid email verification token"
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [
+          "6000:linear"
+        ],
+        "port": [
+          "6000:linear"
+        ]
+      }
+    },
+    {
+      "route": "verify-email",
+      "side": "guest",
+      "referenceNodes": 1198,
+      "portNodes": 91,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/verify-email?email=nobody@example.invalid&emailVerificationToken=00000000-0000-4000-8000-000000000000",
+      "portUrl": "http://127.0.0.1:3024/verify-email?email=nobody@example.invalid&emailVerificationToken=00000000-0000-4000-8000-000000000000",
+      "structure": [
+        {
+          "tag": "path",
+          "reference": 7,
+          "nudge": 8
+        }
+      ],
+      "missing": [
+        "6|div|there is an issue with your token. please try ag"
+      ],
+      "extra": [
+        "8|div|invalid email verification token"
+      ],
       "styled": [],
       "animations": {
         "reference": [
@@ -21,12 +97,200 @@
     },
     {
       "route": "reset-password-token",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1593,
+      "portNodes": 868,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/objects/people",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 64,
+          "nudge": 80
+        },
+        {
+          "tag": "span",
+          "reference": 27,
+          "nudge": 93
+        },
+        {
+          "tag": "svg",
+          "reference": 11,
+          "nudge": 33
+        },
+        {
+          "tag": "path",
+          "reference": 21,
+          "nudge": 70
+        },
+        {
+          "tag": "button",
+          "reference": 9,
+          "nudge": 15
+        },
+        {
+          "tag": "header",
+          "reference": 0,
+          "nudge": 2
+        },
+        {
+          "tag": "a",
+          "reference": 0,
+          "nudge": 9
+        },
+        {
+          "tag": "g",
+          "reference": 0,
+          "nudge": 2
+        },
+        {
+          "tag": "circle",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "kbd",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "aside",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "nav",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "main",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options",
+        "6|div|you do not have permission to perform this actio"
+      ],
+      "extra": [
+        "5|span|search",
+        "5|kbd|⌘ k",
+        "9|span|f",
+        "8|span|fk scalar proof",
+        "6|span|home",
+        "6|div|opened",
+        "7|span|people",
+        "7|span|workspace",
+        "7|span|companies",
+        "7|span|dashboards",
+        "7|span|notes",
+        "7|span|opportunities",
+        "7|span|probes",
+        "7|span|tasks",
+        "7|h1|people",
+        "8|span|all people",
+        "8|span|· 1",
+        "8|span|filter",
+        "8|span|options",
+        "10|span|name",
+        "10|span|emails",
+        "10|span|created by",
+        "10|span|company",
+        "10|span|phones",
+        "10|span|creation date",
+        "10|span|job title",
+        "10|span|linkedin",
+        "13|span|b",
+        "12|span|bob diaz",
+        "13|span|-",
+        "11|span|5 days ago",
+        "9|span|add new",
+        "8|span|calculate",
+        "9|span|unique of emails",
+        "9|span|0",
+        "9|span|empty of phones",
+        "9|span|100%",
+        "9|span|earliest of creation date",
+        "9|span|5 days ago"
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [
+          "6000:linear"
+        ],
+        "port": []
+      }
+    },
+    {
+      "route": "reset-password-token",
+      "side": "guest",
+      "referenceNodes": 1271,
       "portNodes": 76,
-      "missing": [],
-      "extra": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/welcome",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 32,
+          "nudge": 15
+        },
+        {
+          "tag": "span",
+          "reference": 7,
+          "nudge": 5
+        },
+        {
+          "tag": "button",
+          "reference": 2,
+          "nudge": 1
+        },
+        {
+          "tag": "svg",
+          "reference": 2,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service",
+        "6|div|you do not have permission to perform this actio"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [
@@ -37,12 +301,118 @@
     },
     {
       "route": "invite-hash",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1613,
       "portNodes": 76,
-      "missing": [],
-      "extra": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/invite/a9bc3907-146c-49a8-9815-0d394308934c",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 54,
+          "nudge": 15
+        },
+        {
+          "tag": "span",
+          "reference": 25,
+          "nudge": 5
+        },
+        {
+          "tag": "svg",
+          "reference": 9,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 18,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 8,
+          "nudge": 1
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "a",
+          "reference": 0,
+          "nudge": 3
+        },
+        {
+          "tag": "form",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "input",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "invite-hash",
+      "side": "guest",
+      "referenceNodes": 1237,
+      "portNodes": 76,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/invite/2cd863e7-a152-442a-b94d-aec2930bc819",
+      "portUrl": "http://127.0.0.1:3024/invite/a9bc3907-146c-49a8-9815-0d394308934c",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|join my workspace team",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
@@ -51,12 +421,130 @@
     },
     {
       "route": "workspace-activation",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1600,
       "portNodes": 52,
-      "missing": [],
-      "extra": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/workspace-activation",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 54,
+          "nudge": 2
+        },
+        {
+          "tag": "span",
+          "reference": 25,
+          "nudge": 0
+        },
+        {
+          "tag": "svg",
+          "reference": 9,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 18,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 8,
+          "nudge": 0
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options"
+      ],
+      "extra": [
+        "3|h1|activate workspace",
+        "3|p|this route is reserved by the nudge-compatible a"
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "workspace-activation",
+      "side": "guest",
+      "referenceNodes": 1237,
+      "portNodes": 52,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/workspace-activation",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 2
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "3|h1|activate workspace",
+        "3|p|this route is reserved by the nudge-compatible a"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
@@ -65,12 +553,63 @@
     },
     {
       "route": "create/profile",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1580,
       "portNodes": 52,
-      "missing": [],
-      "extra": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/create/profile",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 54,
+          "nudge": 2
+        },
+        {
+          "tag": "span",
+          "reference": 25,
+          "nudge": 0
+        },
+        {
+          "tag": "svg",
+          "reference": 9,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 18,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 8,
+          "nudge": 0
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options"
+      ],
+      "extra": [
+        "3|h1|create profile",
+        "3|p|this route is reserved by the nudge-compatible a"
+      ],
       "styled": [],
       "animations": {
         "reference": [
@@ -83,12 +622,173 @@
       }
     },
     {
+      "route": "create/profile",
+      "side": "guest",
+      "referenceNodes": 1239,
+      "portNodes": 52,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/create/profile",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 2
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "3|h1|create profile",
+        "3|p|this route is reserved by the nudge-compatible a"
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
       "route": "sync/emails",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1602,
       "portNodes": 53,
-      "missing": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/sync/emails",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 54,
+          "nudge": 4
+        },
+        {
+          "tag": "span",
+          "reference": 25,
+          "nudge": 0
+        },
+        {
+          "tag": "svg",
+          "reference": 9,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 18,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 8,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options"
+      ],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": [
+          "800:linear"
+        ]
+      }
+    },
+    {
+      "route": "sync/emails",
+      "side": "guest",
+      "referenceNodes": 1239,
+      "portNodes": 53,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/sync/emails",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 4
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
       "extra": [],
       "styled": [],
       "animations": {
@@ -100,11 +800,105 @@
     },
     {
       "route": "invite-team",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1602,
       "portNodes": 53,
-      "missing": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/invite-team",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 54,
+          "nudge": 4
+        },
+        {
+          "tag": "span",
+          "reference": 25,
+          "nudge": 0
+        },
+        {
+          "tag": "svg",
+          "reference": 9,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 18,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 8,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options"
+      ],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": [
+          "800:linear"
+        ]
+      }
+    },
+    {
+      "route": "invite-team",
+      "side": "guest",
+      "referenceNodes": 1239,
+      "portNodes": 53,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/invite-team",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 4
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
       "extra": [],
       "styled": [],
       "animations": {
@@ -116,11 +910,105 @@
     },
     {
       "route": "book-call",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1602,
       "portNodes": 53,
-      "missing": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/book-call",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 54,
+          "nudge": 4
+        },
+        {
+          "tag": "span",
+          "reference": 25,
+          "nudge": 0
+        },
+        {
+          "tag": "svg",
+          "reference": 9,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 18,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 8,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options"
+      ],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": [
+          "800:linear"
+        ]
+      }
+    },
+    {
+      "route": "book-call",
+      "side": "guest",
+      "referenceNodes": 1239,
+      "portNodes": 53,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/book-call",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 4
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
       "extra": [],
       "styled": [],
       "animations": {
@@ -132,11 +1020,43 @@
     },
     {
       "route": "plan-required",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1318,
       "portNodes": 53,
-      "missing": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/plan-required",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 44,
+          "nudge": 4
+        },
+        {
+          "tag": "span",
+          "reference": 18,
+          "nudge": 0
+        },
+        {
+          "tag": "svg",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 10,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 4,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home"
+      ],
       "extra": [],
       "styled": [],
       "animations": {
@@ -157,13 +1077,174 @@
       }
     },
     {
-      "route": "authorize",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1212,
-      "portNodes": 75,
-      "missing": [],
+      "route": "plan-required",
+      "side": "guest",
+      "referenceNodes": 1239,
+      "portNodes": 53,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/plan-required",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 4
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
       "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": [
+          "800:linear"
+        ]
+      }
+    },
+    {
+      "route": "authorize",
+      "side": "authed",
+      "referenceNodes": 1212,
+      "portNodes": 51,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+      "portUrl": "http://127.0.0.1:3024/authorize?client_id=8aec52a1-11f9-49d6-943d-d6e7a2fae89e&redirect_uri=https%3A%2F%2Fconnect.example.invalid%2Fcallback&code_challenge=paritychallengeparitychallengeparitychalle123&code_challenge_method=S256&state=parity-state",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 17,
+          "nudge": 2
+        },
+        {
+          "tag": "img",
+          "reference": 2,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 10,
+          "nudge": 0
+        },
+        {
+          "tag": "svg",
+          "reference": 4,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 10,
+          "nudge": 0
+        },
+        {
+          "tag": "h2",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "p",
+          "reference": 2,
+          "nudge": 0
+        },
+        {
+          "tag": "ul",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "li",
+          "reference": 2,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 2,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "10|span|m",
+        "6|h2|connect twenty cli to my workspace",
+        "7|div|registered with twenty as the official twenty cl",
+        "7|p|twenty cli would like to:",
+        "9|span|access your workspace data",
+        "9|span|read your profile",
+        "6|p|after you connect, you will be redirected to",
+        "7|span|connect.example.invalid",
+        "9|span|cancel",
+        "9|span|authorize"
+      ],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "authorize",
+      "side": "guest",
+      "referenceNodes": 1243,
+      "portNodes": 76,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/welcome",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
@@ -172,12 +1253,157 @@
     },
     {
       "route": "getting-started",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1593,
+      "portNodes": 198,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/getting-started",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 54,
+          "nudge": 13
+        },
+        {
+          "tag": "span",
+          "reference": 25,
+          "nudge": 23
+        },
+        {
+          "tag": "svg",
+          "reference": 9,
+          "nudge": 18
+        },
+        {
+          "tag": "path",
+          "reference": 18,
+          "nudge": 44
+        },
+        {
+          "tag": "button",
+          "reference": 8,
+          "nudge": 9
+        },
+        {
+          "tag": "header",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "a",
+          "reference": 0,
+          "nudge": 8
+        },
+        {
+          "tag": "g",
+          "reference": 0,
+          "nudge": 2
+        },
+        {
+          "tag": "circle",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "kbd",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "aside",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "nav",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "main",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options"
+      ],
+      "extra": [
+        "5|span|search",
+        "5|kbd|⌘ k",
+        "9|span|f",
+        "8|span|fk scalar proof",
+        "6|span|home",
+        "7|span|workspace",
+        "7|span|companies",
+        "7|span|dashboards",
+        "7|span|notes",
+        "7|span|opportunities",
+        "7|span|people",
+        "7|span|probes",
+        "7|span|tasks",
+        "5|h1|getting started",
+        "5|p|this route is reserved by the nudge-compatible a"
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "getting-started",
+      "side": "guest",
+      "referenceNodes": 1270,
       "portNodes": 75,
-      "missing": [],
-      "extra": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/welcome",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
@@ -186,12 +1412,359 @@
     },
     {
       "route": "dpa",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
+      "side": "authed",
       "referenceNodes": 1635,
+      "portNodes": 233,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/legal/dpa",
+      "portUrl": "http://127.0.0.1:3024/settings/profile",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 146,
+          "nudge": 17
+        },
+        {
+          "tag": "span",
+          "reference": 35,
+          "nudge": 26
+        },
+        {
+          "tag": "svg",
+          "reference": 21,
+          "nudge": 16
+        },
+        {
+          "tag": "path",
+          "reference": 46,
+          "nudge": 40
+        },
+        {
+          "tag": "a",
+          "reference": 13,
+          "nudge": 12
+        },
+        {
+          "tag": "label",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "nav",
+          "reference": 1,
+          "nudge": 3
+        },
+        {
+          "tag": "ol",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "li",
+          "reference": 2,
+          "nudge": 0
+        },
+        {
+          "tag": "h2",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "p",
+          "reference": 168,
+          "nudge": 1
+        },
+        {
+          "tag": "aside",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "main",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "header",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|settings",
+        "16|div|user",
+        "22|span|profile",
+        "22|span|experience",
+        "16|div|workspace",
+        "22|span|general",
+        "22|span|data model",
+        "22|span|layout",
+        "22|span|members",
+        "22|span|developers",
+        "22|span|apps",
+        "22|span|ai",
+        "22|span|communication",
+        "16|div|other",
+        "22|span|community",
+        "22|span|documentation",
+        "22|span|logout",
+        "13|span|logs",
+        "17|a|workspace",
+        "17|span|/",
+        "17|span|legal",
+        "16|div|data processing agreement",
+        "16|span|generate dpa",
+        "17|div|not a valid agreement — self-hosted deployment. ",
+        "17|h2|data processing agreement",
+        "17|div|no copy has been generated yet. this is the agre",
+        "16|h1|twenty data processing agreement (dpa)",
+        "16|div|last updated: august 2026",
+        "16|p|this data processing agreement (“dpa”) is incorp",
+        "16|p|this dpa applies to all personal data processing",
+        "16|p|1. definitions",
+        "16|p|“personal data” means any information relating t",
+        "16|p|“processing” means any operation or set of opera",
+        "16|p|“controller” means the entity that determines th",
+        "16|p|“processor” means the entity that processes pers",
+        "16|p|“customer personal data” means any personal data",
+        "16|p|“data protection laws” means all data protection",
+        "16|p|“sub-processor” means any third party (including",
+        "16|p|“standard contractual clauses” or “sccs” means t",
+        "16|p|“uk addendum” means the uk international data tr",
+        "16|p|“customer instruction” or “instructions” means t",
+        "16|p|“personal data breach” means a confirmed breach ",
+        "16|p|any other capitalized term used in this dpa shal",
+        "16|p|2. details of processing",
+        "16|p|purpose of processing: twenty shall process cust",
+        "16|p|nature of processing: twenty provides a cloud-ba",
+        "16|p|categories of data subjects: because customer co",
+        "16|p|individuals about whom customer stores informati",
+        "16|p|employees, agents, advisors, freelancers, or con",
+        "16|p|other individuals whose personal data is entered",
+        "16|p|twenty does not determine or limit the categorie",
+        "16|p|categories of personal data: customer personal d",
+        "16|p|contact details (e.g. full name, email address, ",
+        "16|p|business information and relationship details (e",
+        "16|p|communication records and correspondence (e.g. e",
+        "16|p|sales and transaction data (e.g. records of orde",
+        "16|p|any other personal information customer or its u",
+        "16|p|twenty does not require or intend to collect any",
+        "16|p|duration of processing: twenty will process cust",
+        "16|p|3. customer (controller) obligations",
+        "16|p|3.1 compliance with laws: customer shall be resp",
+        "16|p|3.2 lawfulness and purpose limitation: customer ",
+        "16|p|3.3 instructions: the parties agree that the agr",
+        "16|p|3.4 data subject and regulator interactions: cus",
+        "16|p|3.5 email and marketing use: if customer uses th",
+        "16|p|(in summary, customer as controller is responsib",
+        "16|p|4. twenty (processor) obligations",
+        "16|p|as processor of customer personal data, twenty a",
+        "16|p|4.1 processing on documented instructions: twent",
+        "16|p|4.2 personnel confidentiality: twenty will ensur",
+        "16|p|4.3 security measures: twenty shall implement an",
+        "16|p|4.4 sub-processor management: twenty will only e",
+        "16|p|4.5 assistance with data subject requests: takin",
+        "16|p|4.6 notification of personal data breach: in the",
+        "16|p|4.7 data protection impact assessments: upon cus",
+        "16|p|4.8 cooperation with authorities: twenty will co",
+        "16|p|4.9 retention, return and deletion: upon termina",
+        "16|p|4.10 purpose limitation: twenty will not “sell” ",
+        "16|p|4.11 government and law enforcement requests: if",
+        "16|p|(the above commitments of twenty, as processor, ",
+        "16|p|5. data subject rights and requests",
+        "16|p|customer is responsible for responding to any da",
+        "16|p|customer shall be responsible for reviewing the ",
+        "16|p|6. sub-processors",
+        "16|p|6.1 authorized sub-processors. customer provides",
+        "16|p|6.2 notice and objection rights. twenty will not",
+        "16|p|6.3 sub-processor agreements. twenty will enter ",
+        "16|p|6.4 international transfers by sub-processors: t",
+        "16|p|6.5 liability for sub-processors: twenty shall r",
+        "16|p|(in summary, twenty uses a few trusted sub-proce",
+        "16|p|7. international data transfers",
+        "16|p|7.1 data hosting and localization: twenty offers",
+        "16|p|7.2 european data transfers (eea and uk): to the",
+        "16|p|eu transfers: for personal data transfers from t",
+        "16|p|uk transfers: for personal data transfers subjec",
+        "16|p|swiss transfers: for personal data transfers sub",
+        "16|p|7.3 transfers from brazil: for transfers of pers",
+        "16|p|7.4 other transfer mechanisms: in addition to th",
+        "16|p|7.5 disclosure of sccs: if customer’s jurisdicti",
+        "16|p|(in summary, customer personal data may be proce",
+        "16|p|8. security measures",
+        "16|p|twenty is committed to protecting the security, ",
+        "16|p|access control: access to customer personal data",
+        "16|p|encryption: all customer personal data transmitt",
+        "16|p|physical security: twenty’s production systems a",
+        "16|p|network security & system integrity: twenty empl",
+        "16|p|monitoring & logging: twenty maintains audit log",
+        "16|p|data resilience and backup: twenty performs regu",
+        "16|p|vulnerability management: twenty regularly updat",
+        "16|p|organizational and personnel security: twenty’s ",
+        "16|p|incident management: twenty has an incident resp",
+        "16|p|regular audits and assessments: twenty periodica",
+        "16|p|(additional details about twenty’s security meas",
+        "16|p|9. audit rights and compliance",
+        "16|p|customer has the right to verify twenty’s compli",
+        "16|p|9.1 documentation and trust resources: upon cust",
+        "16|p|9.2 customer audits: if the provided documentati",
+        "16|p|9.3 limitations: customer is responsible for all",
+        "16|p|9.4 remediation: if an audit reveals any materia",
+        "16|p|9.5 regulators: notwithstanding the foregoing, i",
+        "16|p|(in summary, twenty will help verify its complia",
+        "16|p|10. return and deletion of data",
+        "16|p|as described in section 4.9, upon termination or",
+        "16|p|if customer does not make an election (return or",
+        "16|p|customer is advised that certain residual data m",
+        "16|p|if applicable law requires further retention of ",
+        "16|p|retrieval during term: during the term of the ag",
+        "16|p|this section survives the termination of the agr",
+        "16|p|11. additional provisions for california and oth",
+        "16|p|california (ccpa/cpra): in addition to and consi",
+        "16|p|brazil (lgpd): twenty agrees that with respect t",
+        "16|p|swiss dpa: with regard to personal data subject ",
+        "16|p|other jurisdictions: if and to the extent data p",
+        "16|p|(the above provisions ensure that this dpa satis",
+        "16|p|12. limitation of liability",
+        "16|p|12.1 liability cap: the parties agree that any l",
+        "16|p|12.2 liability between the parties: as between c",
+        "16|p|12.3 no third-party beneficiaries: this dpa is f",
+        "16|p|(in summary, each party’s liability under this d",
+        "16|p|13. general provisions",
+        "16|p|13.1 governing law: this dpa is governed by the ",
+        "16|p|13.2 order of precedence: with regard to the sub",
+        "16|p|13.3 changes to data protection requirements: th",
+        "16|p|13.4 invalidity and severability: if any provisi",
+        "16|p|13.5 entire agreement; conflict: this dpa (inclu",
+        "16|p|13.6 signatures and execution: the parties agree",
+        "16|p|13.7 contact and data protection officer: custom",
+        "16|p|13.8 survival: provisions of this dpa that by th",
+        "16|p|annex a – details of processing (summary)",
+        "16|p|this annex provides a summary of key processing ",
+        "16|p|data exporter (controller): customer, as identif",
+        "16|p|data importer (processor): twenty.com pbc, a pub",
+        "16|p|eu affiliate: twenty.com sas, a société par acti",
+        "16|p|subject matter of processing: the subject matter",
+        "16|p|duration of processing: for the duration of the ",
+        "16|p|nature and purpose of processing: see section 2 ",
+        "16|p|types of personal data processed: any personal d",
+        "16|p|categories of data subjects: as detailed in sect",
+        "16|p|frequency of transfer: continuous/on-going basis",
+        "16|p|data retention: twenty will retain customer pers",
+        "16|p|sub-processors: the current sub-processors are l",
+        "16|p|technical and organizational measures: see secti",
+        "16|p|cross-border transfers: twenty.com pbc is the pr",
+        "16|p|contact points: for customer: the contact inform",
+        "16|p|(end of annex a. this annex may be considered th",
+        "16|p|annex b – summary of technical and organizationa",
+        "16|p|(referencing article 32 gdpr and annex ii of scc",
+        "16|p|organizational security: twenty has appointed pe",
+        "16|p|access controls:",
+        "16|p|physical access: data hosting is with aws in sec",
+        "16|p|system access: unique user ids are required for ",
+        "16|p|data access: within the application, data is seg",
+        "16|p|encryption:",
+        "16|p|in transit: tls encryption (https with strong ci",
+        "16|p|at rest: personal data in databases and storage ",
+        "16|p|network security & isolation: twenty uses virtua",
+        "16|p|monitoring & incident management: twenty employs",
+        "16|p|malware and endpoint security: servers are harde",
+        "16|p|data backup and recovery: databases are backed u",
+        "16|p|software development security: twenty follows se",
+        "16|p|audit and compliance: twenty maintains a soc 2 t",
+        "16|p|sub-processor security: twenty conducts due dili",
+        "16|p|(this annex b is a high-level summary; more deta",
+        "16|p|annex c – list of sub-processors",
+        "16|p|this annex lists the sub-processors engaged by t",
+        "16|p|amazon web services (https://aws.amazon.com) — p",
+        "16|p|anthropic (https://www.anthropic.com) — processi",
+        "16|p|azure (https://azure.microsoft.com) — processing",
+        "16|p|clickhouse (https://clickhouse.com/) — processin",
+        "16|p|cloudflare (https://www.cloudflare.com) — proces",
+        "16|p|google cloud platform (https://cloud.google.com)",
+        "16|p|mistral — processing location(s): . mistral ai p",
+        "16|p|openai (https://openai.com) — processing locatio",
+        "16|p|sentry (https://sentry.io) — processing location",
+        "16|p|typesafe (https://typesafe.ai) — processing loca",
+        "16|p|by using or signing the agreement, each party ac"
+      ],
+      "extra": [
+        "9|span|f",
+        "8|span|fk scalar proof",
+        "6|span|settings",
+        "7|span|workspace",
+        "7|span|companies",
+        "7|span|dashboards",
+        "7|span|notes",
+        "7|span|opportunities",
+        "7|span|people",
+        "7|span|probes",
+        "7|span|tasks",
+        "7|div|user",
+        "8|span|profile",
+        "8|span|experience",
+        "7|div|other",
+        "8|span|community",
+        "7|a|documentation",
+        "7|button|logout",
+        "8|a|user",
+        "8|span|/",
+        "7|h1|profile",
+        "7|div|unable to load settings access: graphql returned",
+        "7|p|profile information is unavailable."
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "dpa",
+      "side": "guest",
+      "referenceNodes": 1250,
       "portNodes": 75,
-      "missing": [],
-      "extra": [],
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/welcome",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
