@@ -1,0 +1,15 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Cache-Control: no-cache, no-store, must-revalidate
+Content-Type: application/json; charset=utf-8
+Content-Length: 49
+ETag: W/"31-dxKeoZI+mvmnahNSR0ys2MInE1I"
+Date: Thu, 03 Dec 2026 12:22:50 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"status":"ok","info":{},"error":{},"details":{}}

@@ -1,0 +1,12 @@
+HTTP/1.1 204 No Content
+X-Powered-By: Express
+Vary: Origin, Access-Control-Request-Headers
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Methods: GET,HEAD,PUT,PATCH,POST,DELETE
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Length: 0
+Date: Thu, 03 Dec 2026 12:25:30 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+

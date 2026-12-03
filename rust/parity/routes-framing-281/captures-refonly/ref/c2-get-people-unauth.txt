@@ -1,0 +1,13 @@
+HTTP/1.1 403 Forbidden
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json
+Date: Thu, 03 Dec 2026 12:22:50 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+Transfer-Encoding: chunked
+
+{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}

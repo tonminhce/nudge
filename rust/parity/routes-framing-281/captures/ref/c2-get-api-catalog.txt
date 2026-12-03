@@ -1,0 +1,78 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Cache-Control: public, max-age=3600
+Content-Type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"; charset=utf-8
+Content-Length: 1745
+ETag: W/"6d1-QXeE2yAG06+oKYz1P4TgLkMiFyI"
+Date: Thu, 03 Dec 2026 13:23:31 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{
+  "linkset": [
+    {
+      "anchor": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/rest",
+      "service-desc": [
+        {
+          "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/rest/open-api/core",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.twenty.com/developers/extend/api",
+          "type": "text/html"
+        }
+      ],
+      "service-meta": [
+        {
+          "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/.well-known/oauth-protected-resource",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/rest/metadata",
+      "service-desc": [
+        {
+          "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/rest/open-api/metadata",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.twenty.com/developers/extend/api",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "service-doc": [
+        {
+          "href": "https://docs.twenty.com/developers/extend/api",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/mcp",
+      "service-desc": [
+        {
+          "href": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/.well-known/mcp/server-card.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.twenty.com/user-guide/ai/capabilities/mcp",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}

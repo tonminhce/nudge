@@ -1,0 +1,14 @@
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 134
+ETag: W/"86-GM+FSCEe2FFCfLL5PJJT6o6R08s"
+Date: Thu, 03 Dec 2026 12:26:00 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"message":["token must be shorter than or equal to 4096 characters","token must be a string"],"error":"Bad Request","statusCode":400}

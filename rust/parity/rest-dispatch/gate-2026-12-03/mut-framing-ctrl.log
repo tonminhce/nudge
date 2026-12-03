@@ -1,0 +1,31 @@
+=== M1-control-always-usable ===
+RC=1 fail_lines=3
+FAIL fidelity: a fixture control that diverges left the run usable, so a harness comparing two different fixtures would publish framing parity
+FAIL fidelity: a fixture control that was never probed reads as usable, so an empty sample would clear the leg
+FAIL fidelity: a diverging fixture control does not file the row as a measurement gap naming the control: ''
+M1-control-always-usable_RC=1
+=== M2-note-never-applied ===
+RC=1 fail_lines=1
+FAIL fidelity: run_rest_framing still emits a framing row outside the control gate, so a diverging fixture pair can publish a pass
+M2-note-never-applied_RC=1
+=== M3-row-emitted-before-control ===
+RC=1 fail_lines=1
+FAIL fidelity: run_rest_framing still emits a framing row outside the control gate, so a diverging fixture pair can publish a pass
+M3-row-emitted-before-control_RC=1
+=== M4-ledger-silence ===
+RC=1 fail_lines=1
+FAIL fidelity: the ledger never states what the framing fixture control did, so a run whose fixture cannot prove agreement reads as silence
+M4-ledger-silence_RC=1
+=== M5-empty-fixture-pins ===
+RC=1 fail_lines=3
+FAIL fidelity: a fixture control that diverges left the run usable, so a harness comparing two different fixtures would publish framing parity
+FAIL fidelity: a fixture control that was never probed reads as usable, so an empty sample would clear the leg
+FAIL fidelity: a diverging fixture control does not file the row as a measurement gap naming the control: ''
+M5-empty-fixture-pins_RC=1
+RESTORED_IDENTICAL=1
+FINAL_FIDELITY_SELFTEST_RC=0
+FINAL_ROUTE_SELFTEST_RC=0
+FINAL_BATCH_ROUTE_SELFTEST_RC=0
+FINAL_DISPATCH_CLEAR_SELFTEST_RC=0
+FINAL_DIFFER_DIRTY_LINES=1
+MUTFC_DONE=2026-12-03T14:30:26Z

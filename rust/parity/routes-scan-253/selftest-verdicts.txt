@@ -1,0 +1,17 @@
+# commands run on 2026-12-03T14:05:20Z at port git sha b4f52e8c
+python3 rust/tools/api-surface-diff.py --route-selftest
+/tmp/rd/mut-253.log:FINAL_ROUTE_SELFTEST_RC=0
+/tmp/rd/mut-253.log:FINAL_DISPATCH_RC=0
+/tmp/rd/mut-253.log:FINAL_BATCH_RC=0
+/tmp/rd/mut-253b.log:FINAL_ROUTE_SELFTEST_RC=0
+/tmp/rd/mut-253b.log:FINAL_DISPATCH_RC=0
+/tmp/rd/mut-253b.log:FINAL_BATCH_RC=0
+python3 rust/tools/api-surface-diff.py --dispatch-clear-selftest
+FINAL_DISPATCH_RC=0
+python3 rust/tools/api-surface-diff.py --batch-route-selftest
+FINAL_BATCH_RC=0
+python3 /tmp/rd/diff-253-old.py --fidelity-selftest  # HEAD copy, same rc as the working tree: needs reference :3001
+sh /tmp/rd/mut-253.sh  -> mut-253.log
+sh /tmp/rd/mut-253b.sh -> mut-253b.log
+rust/tools/api-surface-diff.py is byte-identical to the tree the batteries ran against (last differ commit
+81285126; b4f52e8c touched only this ledger), so the markers above describe this tree.

@@ -1,0 +1,3 @@
+FAIL fidelity: the framing summary is never written to the artifact, so the ledger cannot read the control outcome back
+FAIL fidelity: the coercion summary is never written to the artifact, so the ledger cannot read the control outcome back
+differ-fidelity-selftest: 2 check(s) failed

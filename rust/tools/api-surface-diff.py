@@ -1652,11 +1652,25 @@ def render_ledger(artifact, ledger):
     raw = totals.get("rawCountsBeforeMetaExclusion") or {}
     rest = artifact.get("rest") or {}
     framing = artifact.get("restFraming") or {}
+    coercion = artifact.get("graphqlCoercion") or {}
     rows_all = artifact["rows"]
     n_route_extra = sum(1 for r in rows_all if r["kind"] == "route-extra")
     n_route_missing = sum(1 for r in rows_all if r["kind"] == "route-missing")
     n_ref_reached = len(rest.get("referenceReachedExtra") or [])
     n_dispatch = len(rest.get("dispatchCoveredMissing") or [])
+    n_dispatch_gap = len(rest.get("dispatchGapMissing") or [])
+    dispatch_control_entry = rest.get("dispatchControl") or {}
+    dispatch_control_note = (
+        "control `%s` agrees (%s)" % (dispatch_control_entry.get("path"),
+                                      (dispatch_control_entry.get("detail") or {}).get("refShape"))
+        if dispatch_control_entry.get("clears") else
+        "control `%s` DIVERGED (%s) so no path was allowed to clear" % (
+            dispatch_control_entry.get("path"), dispatch_control_entry.get("axis")))
+    dispatch_gap_paths = ", ".join("`%s` (%s)" % (e["path"], e["gapAxis"])
+                                   for e in (rest.get("dispatchGapMissing") or [])[:4])
+    n_scan_miss = len(rest.get("referenceScanMisses") or [])
+    scan_miss_paths = ", ".join("`%s` (%s, http %s)" % (e["path"], e["why"], e["refHttp"])
+                                for e in (rest.get("referenceScanMisses") or [])[:4])
     deprecation_blocks = OrderedDict(
         (plane, (cov.get(plane) or {}).get("deprecation"))
         for plane in ("metadata", "core") if (cov.get(plane) or {}).get("deprecation"))
@@ -1827,7 +1841,9 @@ def render_ledger(artifact, ledger):
         "methods, %d of which diverge. %s. The leg re-derives the facts a hand capture had recorded: "
         "content-length equals the body byte count on %d/%d reference and %d/%d port bodyful responses, no "
         "response on either side uses transfer-encoding, and the reference's caller-refusal text is matched "
-        "as a body comparison; the same cross-check against `%s` scores %s. CORS headers were carried "
+        "as a body comparison; the same cross-check against `%s` scores %s. The fixture controls %s %s, so "
+        "%d divergent comparison(s) read as framing claims and %d are filed against the harness instead. "
+        "CORS headers were carried "
         "(so a zero-row result is agreement, not an untested leg): %s. Header *order* is not compared "
         "— the two stacks interleave their headers differently and that is not fixable from this side." % (
             framing.get("comparisons", 0), len(framing.get("sampledPaths") or []),
@@ -1841,6 +1857,14 @@ def render_ledger(artifact, ledger):
             ", ".join("%s %d" % (k, v) for k, v in
                       ((framing.get("handCaptureCrosscheck") or {}).get("counts") or {}).items())
             or "not run",
+            ", ".join("%s %s" % (m.upper(), p) for p, m in FRAMING_FIXTURE_CONTROLS),
+            ("agree on both sides" if (framing.get("fixtureControl") or {}).get("usable")
+             else "DIVERGED (%s)" % "; ".join(
+                 "%s %s: %s" % (e["method"].upper(), e["path"], e["axis"])
+                 for e in ((framing.get("fixtureControl") or {}).get("legs") or [])
+                 if e["axis"] is not None)),
+            framing.get("rowsReleased", 0),
+            framing.get("rowsVoided", 0),
             "; ".join(
                 "%s: reference %s name(s) on %d comparison(s), port %s, %d value divergence(s)"
                 % (method, "/".join(str(n) for n in block["referenceHeaders"]),
@@ -1848,6 +1872,35 @@ def render_ledger(artifact, ledger):
                    block["valueDivergences"])
                 for method, block in sorted((framing.get("corsCoverage") or {}).items())
                 if block["comparisons"]) or "no comparison carried CORS headers"),
+        "",
+        "Variable coercion: %s. %s" % (
+            ("this artifact carries no graphqlCoercion block, so the leg had not run when it was "
+             "written and the coercion rows below are not covered by it")
+            if not coercion else
+            "%d cases compared over `%s` (status, error code, subCode, message, data-key presence): "
+            "%d diverge. The controls %s %s, so %d row(s) read as coercion claims and %d are filed "
+            "against the harness instead. Payload/answer consistency: %s. Against the pre-fix "
+            "capture the same cases diverged %s time(s), so the count change is %s"
+            % (coercion.get("comparisons", 0), coercion.get("source", "unknown"),
+               coercion.get("divergentComparisons", 0),
+               ", ".join("`%s`" % n for n in (coercion.get("controlCases") or [])) or "-",
+               ("agree on both sides" if (coercion.get("control") or {}).get("usable")
+                else "DIVERGED (%s)" % "; ".join(
+                    "%s: %s" % (e["name"], e["axis"])
+                    for e in ((coercion.get("control") or {}).get("legs") or [])
+                    if e["axis"] is not None)),
+               coercion.get("rowsReleased", 0), coercion.get("rowsVoided", 0),
+               ("all filed answers quote a value their own query sent"
+                if not coercion.get("payloadMismatch") else
+                "%d leg(s) answered with a number their filed query never sent: %s" % (
+                    len(coercion.get("payloadMismatch") or []),
+                    ", ".join("`%s` quotes %s over `%s`" % (m["name"], m["quoted"], m["query"])
+                              for m in (coercion.get("payloadMismatch") or [])[:3]))),
+               coercion.get("baselineDivergentComparisons"),
+               ("not measured (no pre-fix capture readable)"
+                if coercion.get("baselineDivergentComparisons") is None else
+                "%+d" % (coercion.get("divergentComparisons", 0)
+                         - coercion.get("baselineDivergentComparisons", 0))))),
         "",
         "Error battery: %d cases executed across both planes, %d differ. Every mutation case is "
         "argument-less, which the tool enforces before it sends anything: a case carrying "
@@ -1946,10 +1999,26 @@ def render_ledger(artifact, ledger):
         "- **route-missing resolved by the port's own behaviour** (%d rows): the reference declares these "
         "paths and the port serves them, but a literal `.route(\"...\")` scan missed them because they are "
         "built at run time — %d via the `/rest/metadata` dispatcher (`%s`, format!-registered over "
-        "entities::SPECS) and the rest by a live handler answering the probe. They are counted here instead "
-        "of being reported as gaps."
+        "entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its "
+        "answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) "
+        "and on the top-level envelope keys visible in the probed head, and only while the neutral sibling "
+        "control agrees: %s. Presence of a port answer alone proves nothing, because the `/rest/{*path}` "
+        "record dispatcher answers any path."
         % (n_dispatch, len(rest.get("restMetadataRoutes") or []),
-           rest.get("restMetadataAnchor") or "not resolved"),
+           rest.get("restMetadataAnchor") or "not resolved", dispatch_control_note),
+        "- **dispatch answers that did not clear** (%d rows): %s. These paths are back in the `route-missing` "
+        "count: the port's handler ran, but its status or envelope is not the reference's, which is the "
+        "signature of the record dispatcher swallowing a path the reference declares as its own route "
+        "(#251 for the last-segment identifier rule). %s"
+        % (n_dispatch_gap, dispatch_gap_paths or "none on this run",
+           "A diverging control also lands here, since the fixture cannot prove agreement either way."),
+        "- **reference paths the reference refuses** (%d rows): %s. A harvested decorator whose live "
+        "answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim "
+        "about the port, so the row is filed against the collector at `%s` as a measurement gap instead. "
+        "This is the shape the #253 phantom took: the scan filed `/file` while the reference answered "
+        "`Cannot GET /file`."
+        % (n_scan_miss, scan_miss_paths or "none on this run",
+           rest.get("referenceScanAnchor") or "not resolved"),
         "- **union fidelity classes** (%d rows): %s. The leg reads `UNION_REGISTRY` before "
         "`TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's "
         "`TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone "
@@ -2116,6 +2185,90 @@ def route_selftest():
                                    for f in framing)})
     if framing_lines:
         failures.append("a framing-test file still contributes a declared route: %r" % framing_lines)
+
+    # The reference interpolates more than ApiPath into a decorator, and a bare reference is a whole
+    # base only when the argument IS that reference (#253).
+    enums = upstream_api_paths()
+    if not enums:
+        failures.append("no reference enum members loaded, so the #253 template rules cannot be checked")
+    check("enum-qualified-api-path", enums.get("ApiPath.File"), "file")
+    check("enum-qualified-second-file", enums.get("FileFolder.RecordExport"), "record-export")
+    check("enum-api-path-keeps-bare-spelling", enums.get("AdminPanel"), enums.get("ApiPath.AdminPanel"))
+    check("enum-ambiguous-bare-withdrawn", enums.get("ACTIVE"), None)
+    check("enum-ambiguous-qualified-kept", enums.get("CalendarChannelSyncStatus.ACTIVE"), "ACTIVE")
+    check("two-enum-template-not-truncated",
+          decorator_paths("`" + "${ApiPath.File}/${FileFolder.RecordExport}/:id`" + "`", enums),
+          ["file/record-export/:id"])
+    check("lone-reference-still-resolves", decorator_paths("`" + "${ApiPath.File}" + "`", enums), ["file"])
+    REF_SCAN_UNRESOLVED.clear()
+    check("unresolvable-template-contributes-nothing",
+          decorator_paths("`" + "${ApiPath.File}/${Nope.NotAThing}/:id`" + "`", enums, where="probe.ts"), [])
+    check("unresolvable-verb-path-recorded",
+          [(e["file"], e["kind"]) for e in REF_SCAN_UNRESOLVED], [("probe.ts", "verb-path")])
+    REF_SCAN_UNRESOLVED.clear()
+    check("unresolvable-base-contributes-nothing",
+          decorator_bases("`" + "${ApiPath.File}/${Nope.NotAThing}" + "`", enums, where="probe.ts"), [])
+    check("unresolvable-controller-base-recorded",
+          [(e["file"], e["kind"]) for e in REF_SCAN_UNRESOLVED], [("probe.ts", "controller-base")])
+    for source_name in sorted({e["file"] for e in REF_SCAN_UNRESOLVED} - {"probe.ts"}):
+        failures.append("a real decorator stopped resolving after #253: %s" % source_name)
+
+    ref_routes = collect_reference_routes()
+    if not ref_routes:
+        failures.append("no reference routes harvested (UPSTREAM_SRC missing?), so the #253 "
+                        "phantom-base regression cannot be seen")
+    else:
+        check("phantom-base-absent", "/file" in ref_routes, False)
+        record = ref_routes.get("/file/record-export/{}")
+        check("record-export-harvested", bool(record), True)
+        if record:
+            check("record-export-file", record["file"],
+                  "src/engine/core-modules/file/controllers/file.controller.ts")
+            check("record-export-methods", sorted(record["methods"]), ["get"])
+            check("record-export-declared", record["declared"], "/file/record-export/:id")
+        check("reference-decorators-all-resolved", REF_SCAN_UNRESOLVED, [])
+
+    # A harvested route the running reference refuses is the collector's problem, not the port's.
+    phantom = reference_handler_for(
+        404, '{"message":"Cannot GET /file","error":"Not Found","statusCode":404}')
+    check("scan-miss-sees-a-framework-refusal", phantom, (False, "cannot-route"))
+    genuine = reference_handler_for(404, '{"message":"Export not found."}')
+    check("control-real-handler-404-is-not-a-scan-miss", genuine, (True, "handler http 404"))
+    shell = reference_handler_for(200, "<!DOCTYPE html><html><body><div id=root></body></html>")
+    check("scan-miss-sees-the-spa-shell", shell, (False, "spa-shell"))
+    if not re.fullmatch(r"rust/tools/api-surface-diff\.py:\d+", REF_SCAN_ANCHOR):
+        failures.append("the scan-miss anchor is not a self-resolved differ file:line: %r" % REF_SCAN_ANCHOR)
+    else:
+        anchor_line = int(REF_SCAN_ANCHOR.rsplit(":", 1)[1])
+        anchor_source = load_source(os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "api-surface-diff.py")).splitlines()
+        if "def collect_reference_routes" not in anchor_source[anchor_line - 1]:
+            failures.append("the scan-miss anchor points at %r, not at the collector"
+                            % anchor_source[anchor_line - 1][:48])
+    source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "api-surface-diff.py"), encoding="utf-8").read()
+    leg_start = re.search(r"^def run_rest_surface\(", source, re.M)
+    if not leg_start:
+        failures.append("the REST leg definition was not found, so its scan check cannot be pinned")
+        leg_body = ""
+    else:
+        leg_body = source[leg_start.start():].split("\ndef ", 1)[0]
+    for fragment in ('if not ref_ok and ref_why in ("cannot-route", "spa-shell"):',
+                     '"reference-scan-miss:%s" % path', "reference_scan_misses.append(",
+                     'note="measurement gap: the reference\'s own answer contradicts the harvested route"'):
+        if fragment not in leg_body:
+            failures.append("the reference-side scan check is not wired into the REST leg: missing %r"
+                            % fragment)
+    ledger_body = source.split("def render_ledger")[1].split("\ndef ", 1)[0]
+    if leg_body.count('summary["referenceScanMisses"]') != 1:
+        failures.append("the REST leg files referenceScanMisses %d time(s) instead of once"
+                        % leg_body.count('summary["referenceScanMisses"]'))
+    if ledger_body.count('"referenceScanMisses"') < 1:
+        failures.append("referenceScanMisses is written but the ledger never reads it back")
+    if ledger_body.count("referenceScanAnchor") < 1:
+        failures.append("the ledger bullet never names the collector the row is filed against")
+    if "the reference refuses" not in ledger_body:
+        failures.append("a scan miss has no ledger bullet, so the row would sit in the artifact unseen")
 
     for line in failures:
         log("FAIL %s" % line)
@@ -2436,6 +2589,136 @@ def fidelity_selftest():
     if len({p.split("/")[1] for p in sample}) != len(sample):
         failures.append("framing_sample clustered twice in one URL segment, so the sample is not "
                         "cluster-representative: %r" % (sample,))
+
+    agree = [{"path": "/healthz", "method": "get", "divergences": []},
+             {"path": "/totally-made-up-xyz", "method": "get", "divergences": []}]
+    if not framing_fixture_control(agree)["usable"]:
+        failures.append("two fixture controls that agree still read as unusable, so the leg voids its "
+                        "own verdict and no framing axis could ever be published")
+    broken = framing_fixture_control([agree[0], {"path": "/totally-made-up-xyz", "method": "get",
+                                                 "divergences": ["status ref=200 port=404"]}])
+    if broken["usable"] or broken["legs"][1]["axis"] is None:
+        failures.append("a fixture control that diverges left the run usable, so a harness comparing "
+                        "two different fixtures would publish framing parity")
+    unprobed = framing_fixture_control(agree[:1])
+    if unprobed["usable"] or unprobed["legs"][1]["axis"] != "control never probed":
+        failures.append("a fixture control that was never probed reads as usable, so an empty sample "
+                        "would clear the leg")
+    if framing_row_note(framing_fixture_control(agree)) is not None:
+        failures.append("an agreeing fixture control still voided the framing rows")
+    void = framing_row_note(broken) or ""
+    if not void.startswith("measurement gap:") or "/totally-made-up-xyz" not in void:
+        failures.append("a diverging fixture control does not file the row as a measurement gap naming "
+                        "the control: %r" % (void,))
+    differ_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                   "api-surface-diff.py"), encoding="utf-8").read()
+    framing_start = re.search(r"^def run_rest_framing\(", differ_src, re.M)
+    framing_body = differ_src[framing_start.start():].split("\ndef ", 1)[0] if framing_start else ""
+    if framing_body.count("framing_fixture_control(results)") != 1:
+        failures.append("run_rest_framing does not read the fixture control over its own results, so "
+                        "the controls are probed but never decide anything: %r"
+                        % framing_body.count("framing_fixture_control(results)"))
+    if framing_body.count('note=row_note') != 1 or framing_body.count('add("rest-framing"') != 1:
+        failures.append("run_rest_framing still emits a framing row outside the control gate, so a "
+                        "diverging fixture pair can publish a pass")
+    if framing_body.count("pending.append(") != 1:
+        failures.append("run_rest_framing emits rows inside the probe loop, before the fixture control "
+                        "of the last leg is known")
+    if not re.search(r'"restFraming":\s*framing_leg\b', differ_src):
+        failures.append("the framing leg's summary is never keyed into the artifact, so the ledger "
+                        "cannot read the control outcome back")
+    ledger_text = differ_src.split("def render_ledger")[1].split("\ndef ", 1)[0]
+    if "fixtureControl" not in ledger_text or "filed against the harness" not in ledger_text:
+        failures.append("the renderer never reports the fixture-control outcome, so a run whose "
+                        "fixture cannot prove agreement reads as silence")
+
+    # ---- the coercion leg must probe the payloads it claims to cover, and be gated ----
+    finding_names = {n for n, _q in COERCION_FINDINGS}
+    control_names = {n for n, _q in COERCION_CONTROLS}
+    if not finding_names or not control_names:
+        failures.append("the coercion leg has no findings or no controls, so it can emit nothing "
+                        "and void nothing")
+    if finding_names & control_names:
+        failures.append("a coercion case is both a finding and a control: %s — the control would "
+                        "gate its own divergence" % sorted(finding_names & control_names))
+    if not any("first:2.5" in q for _n, q in COERCION_FINDINGS):
+        failures.append("the coercion leg does not probe a float at the Int-shaped `first`, so the "
+                        "#294 payload stays unanswered")
+    if not any(re.search(r"(first|offset):\[\d", q) for _n, q in COERCION_FINDINGS):
+        failures.append("the coercion leg does not probe a list at a scalar argument, so it cannot "
+                        "tell a coerced rejection from a silently dropped argument")
+    base_shape = {"status": 200, "code": None, "subCode": None, "message": None, "hasDataKey": True}
+    if coercion_divergences(base_shape, dict(base_shape)) != []:
+        failures.append("two identical coercion answers read as divergent, so the leg would file a "
+                        "row for every case")
+    code_only = coercion_divergences(base_shape, dict(base_shape, code="BAD_USER_INPUT"))
+    if len(code_only) != 1 or "code" not in code_only[0]:
+        failures.append("a coercion answer differing only in extensions.code is not reported as a "
+                        "code divergence: %r" % (code_only,))
+    two_axis = coercion_divergences(base_shape, dict(base_shape, status=400, message="bad"))
+    if sorted(d.split(" ")[0] for d in two_axis) != ["message", "status"]:
+        failures.append("a coercion answer differing in status and message reports %r, so a "
+                        "message-only divergence could hide behind the status" % (two_axis,))
+    agree = [{"name": n, "divergences": []} for n in sorted(control_names)]
+    if not coercion_control(agree)["usable"]:
+        failures.append("agreeing coercion controls still void the run, so no coercion row could "
+                        "ever be published")
+    broken = [{"name": n, "divergences": []} for n in sorted(control_names)]
+    broken[0]["divergences"] = ["status ref=200 port=400"]
+    if coercion_control(broken)["usable"]:
+        failures.append("a diverging coercion control left the run usable, so a harness comparing "
+                        "two different fixtures would publish coercion parity")
+    missing = coercion_control(agree[:len(agree) - 1] if len(agree) > 1 else [])
+    if missing["usable"] or not any(e["axis"] == "control never probed" for e in missing["legs"]):
+        failures.append("a coercion control that was never probed reads as usable, so an empty "
+                        "sample would clear the leg")
+    if coercion_row_note(coercion_control(agree)) is not None:
+        failures.append("agreeing coercion controls still void their rows")
+    void = coercion_row_note(coercion_control(broken)) or ""
+    if not void.startswith("measurement gap:") or sorted(control_names)[0] not in void:
+        failures.append("a diverging coercion control does not file the row as a measurement gap "
+                        "naming the control: %r" % (void,))
+    offenders = coercion_payload_consistency([{
+        "name": "float-at-first",
+        "query": 'query{ people(first:1.5){ edges { node { id } } } }',
+        "reference": {"message": 'invalid input syntax for type bigint: "2.5"'},
+    }])
+    if len(offenders) != 1 or offenders[0]["quoted"] != "2.5":
+        failures.append("an answer quoting a number its filed query never sent clears the "
+                        "consistency check: %r — this is the tracked core capture's shape" % (offenders,))
+    consistent = coercion_payload_consistency([{
+        "name": "literal-list-at-first",
+        "query": 'query{ people(first:[1,2]){ edges { node { id } } } }',
+        "reference": {"message": 'Invalid argument: "first" must be a number'},
+    }])
+    if consistent:
+        failures.append("a coercion answer consistent with its query is filed as an offender: %r"
+                        % (consistent,))
+    coercion_start = re.search(r"^def run_graphql_coercion\(", differ_src, re.M)
+    coercion_body = (differ_src[coercion_start.start():].split("\ndef ", 1)[0]
+                     if coercion_start else "")
+    if not coercion_start:
+        failures.append("run_graphql_coercion is not in the differ, so the coercion rows have no "
+                        "producer")
+    if coercion_body.count("coercion_control(legs)") != 1:
+        failures.append("run_graphql_coercion does not read the controls over its own results, so "
+                        "the controls are declared but never decide anything")
+    gap_case = "coercion:" + "unmeasured"
+    if coercion_body.count("add(COERCION_SURFACE") != 2 or gap_case not in coercion_body:
+        failures.append("the coercion leg either emits rows outside the control gate or stays quiet "
+                        "when neither responder answered: %r add call(s)"
+                        % coercion_body.count("add(COERCION_SURFACE"))
+    for cause in ("float-at-int", "list-at-scalar"):
+        anchor = coercion_anchor(cause)
+        if not anchor.startswith(rel(COERCION_GRAPHQL_RS)) or anchor.endswith(":0"):
+            failures.append("the coercion anchor for %s is %r, which cites no live line in the "
+                            "argument-shape checker — the literal the leg cites has moved" % (cause, anchor))
+    if not re.search(r'"graphqlCoercion":\s*coercion_leg\b', differ_src):
+        failures.append("the coercion leg's summary is never keyed into the artifact, so the "
+                        "ledger cannot read the control outcome back")
+    if "graphqlCoercion" not in ledger_text or "Variable coercion" not in ledger_text:
+        failures.append("the renderer never reports the coercion leg, so a run whose responders "
+                        "were unreachable reads as silence")
 
     # ---- the UNION leg must consult UNION_REGISTRY, which is what validate_selection reads ----
     source = load_source(SELECTION_RS)
@@ -3103,6 +3386,117 @@ def coverage_log_lines(plane, block):
     return lines
 
 
+DISPATCH_SELFTEST_AI_PORT_BODY = ('{"statusCode":400,"error":"BadRequestException","messages":'
+                                  '["\'generate-text\' is not a valid UUID"]}')
+# The two /rest/companies heads the batch-W artifact recorded (reference 1,917 bytes, port 1,864), cut
+# where the probes cut them. The control leg clears or nothing clears, so its real fixture is pinned here.
+DISPATCH_SELFTEST_CONTROL_REF = ('{"data":{"companies":[{"id":"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7",'
+                                 '"updatedBy":{"source":"')
+DISPATCH_SELFTEST_CONTROL_PORT = ('{"data":{"companies":[{"createdAt":"2026-11-28T16:44:12.635Z",'
+                                  '"searchVector":"\'initech\':1"')
+DISPATCH_SELFTEST_FIXTURES = (
+    ("the measured #287 swallow", 200, '{"data":[{"id":"1","name":"n"}]}', 400,
+     DISPATCH_SELFTEST_AI_PORT_BODY, "status class"),
+    ("same error status, different envelope keys", 400,
+     '{"statusCode":400,"error":"BadRequestException","message":"bad"}', 400,
+     DISPATCH_SELFTEST_AI_PORT_BODY, "envelope"),
+    ("error status codes differ", 404, '{"statusCode":404,"error":"NotFoundException"}', 400,
+     DISPATCH_SELFTEST_AI_PORT_BODY, "status code"),
+    ("html where the port answers json", 200, "<!doctype html><html><body>spa</body></html>", 200,
+     '{"data":[]}', "answer kind"),
+    ("both succeed on different top-level keys", 200, '{"data":{"company":{}},"meta":{"total":1}}',
+     200, '{"data":{"company":{}}}', "envelope"),
+    ("a 200 pair where the closed side carries a key the other head never reaches", 200,
+     '{"data":{"company":{"id":"1"}},"meta":{"total":1}}', 200, '{"data":{"company":{"id":"1"}},"me',
+     "envelope"),
+    ("a 400 head truncated before its root closed", 400, '{"statusCode":400,"error":"BadReq', 400,
+     '{"statusCode":400,"error":"BadRequestException"}', "error head truncated"),
+)
+DISPATCH_SELFTEST_CLEARS = (
+    ("a success pair one step apart in code", 201, '{"data":{"company":{"id":"1"}}}', 200,
+     '{"data":{"company":{"id":"1"}}}'),
+    ("a 200 pair whose row payloads differ", 200, '{"data":[{"id":"1"},{"id":"2"}]}', 200,
+     '{"data":[{"id":"9"}]}'),
+    ("nested payload keys differ", 200, '{"data":[{"workflowCount":1}]}', 200,
+     '{"data":[{"nudgeWorkflowCount":1}]}'),
+    ("two same-shaped 400 refusals differing in wording", 400,
+     '{"statusCode":400,"error":"BadRequestException","messages":["x"]}', 400,
+     '{"statusCode":400,"error":"BadRequestException","messages":["y"]}'),
+    ("the published control pair, both heads truncated at the probe limit", 200,
+     DISPATCH_SELFTEST_CONTROL_REF, 200, DISPATCH_SELFTEST_CONTROL_PORT),
+)
+
+
+def dispatch_clear_selftest():
+    """Fixture-only proof of the #287 clearing rule, so the fix is measurable without a running pair.
+
+    Each case names the axis the leg must report; the nested-payload case is the boundary, because this
+    leg compares envelope shape rather than row data and a 200-vs-200 payload difference is a data
+    claim made elsewhere."""
+    failures = []
+    for name, ref_status, ref_body, port_status, port_body, expect in DISPATCH_SELFTEST_FIXTURES:
+        clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body, port_status, port_body)
+        if clears:
+            failures.append("%s cleared, so an unmatched pair is back to being silent" % name)
+        if expect not in (axis or ""):
+            failures.append("%s reported %r instead of naming %r" % (name, axis, expect))
+    for name, ref_status, ref_body, port_status, port_body in DISPATCH_SELFTEST_CLEARS:
+        clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body, port_status, port_body)
+        if not clears or axis:
+            failures.append("%s failed to clear (%r), which would re-file every path the metadata "
+                            "dispatcher serves as a gap" % (name, axis))
+        if not (detail["refPartial"] or detail["portPartial"]) and "truncated" in name:
+            failures.append("%s lost its partiality marker, so the ledger cannot show the comparison "
+                            "was made over a probed head" % name)
+    brace_clears, brace_axis, brace_detail = dispatch_clear_verdict(
+        200, '{"data":"a { b } c","note":1}', 200, '{"data":"x","note":2}')
+    if not brace_clears or brace_axis or brace_detail["refShape"] != "json[data,note]":
+        failures.append("a brace inside a string value moved the counted top-level keys (%s / %r)"
+                        % (brace_detail["refShape"], brace_axis))
+    transport_clears, transport_axis, _ = dispatch_clear_verdict(0, "", 400, DISPATCH_SELFTEST_AI_PORT_BODY)
+    if transport_clears or "transport" not in (transport_axis or ""):
+        failures.append("a transport failure on the reference side was treated as agreement (%r)"
+                        % transport_axis)
+    for clears, control, expect in ((True, True, "covered"), (True, False, "gap"),
+                                    (False, True, "gap"), (False, False, "gap")):
+        if dispatch_clear_outcome(clears, control) != expect:
+            failures.append("the clear/gate truth table released clears=%s control=%s as %s instead of %s"
+                            % (clears, control, dispatch_clear_outcome(clears, control), expect))
+    source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "api-surface-diff.py"), encoding="utf-8").read()
+    ledger_body = source.split("def render_ledger")[1].split("\ndef ", 1)[0]
+    for key in ("dispatchCoveredMissing", "dispatchGapMissing", "dispatchControl"):
+        if source.count('summary["%s"]' % key) != 1:
+            failures.append("the writer files %s %d time(s) instead of once"
+                            % (key, source.count('summary["%s"]' % key)))
+        if ledger_body.count('"%s"' % key) < 1:
+            failures.append("%s is written but the ledger never reads it back, so a change to the "
+                            "bucket is invisible in the markdown" % key)
+    if "did not clear" not in ledger_body:
+        failures.append("the gap bucket has no ledger bullet, so a path this rule re-opened would be "
+                        "missing from the markdown while still sitting in the artifact")
+    if ledger_body.count("dispatch_control_note") < 2:
+        failures.append("the control leg's outcome is never stated, so a run whose fixture cannot prove "
+                        "agreement would read as a clean clear")
+    build_index()
+    anchor = str(ANCHORS.get("routes") or "")
+    if "rest" not in anchor and "routes" not in anchor:
+        failures.append("routes anchor cites %s, not the REST dispatcher" % anchor)
+    if "batch" in DISPATCH_CLEAR_CONTROL or DISPATCH_CLEAR_CONTROL.count("/") != 2:
+        failures.append("the dispatch control %r is not a plain object route" % DISPATCH_CLEAR_CONTROL)
+    if failures:
+        for failure in failures:
+            log("FAIL dispatch-clear-selftest: %s" % failure)
+        raise SystemExit(1)
+    log("dispatch-clear-selftest: %d unmatched pairs stay rows (the measured #287 swallow, a "
+        "same-status envelope delta, an error-code delta, an html-vs-json pair, a top-level key delta "
+        "and a truncated error head), %d pairs clear (a 200 payload difference, a nested payload "
+        "difference, two same-shaped 400 refusals and the published /rest/companies control heads), the "
+        "truth table releases nothing without the control, and the anchor resolves to %s"
+        % (len(DISPATCH_SELFTEST_FIXTURES), len(DISPATCH_SELFTEST_CLEARS), anchor))
+    return 0
+
+
 def main():
     if "--ledger-only" in sys.argv:
         return ledger_only()
@@ -3118,6 +3512,8 @@ def main():
         return fidelity_selftest()
     if "--batch-route-selftest" in sys.argv:
         return batch_route_selftest()
+    if "--dispatch-clear-selftest" in sys.argv:
+        return dispatch_clear_selftest()
     rows = []
 
     def add(surface, case, ref, port, line, kind="op-surface", note=None, known=None):
@@ -3702,6 +4098,12 @@ def main():
     log("rest batch-route comparisons: %d (%d divergent) usable=%s rows=%d"
         % (batch_leg["comparisons"], batch_leg["divergentComparisons"],
            batch_leg["usable"], batch_leg["rowsEmitted"]))
+    coercion_leg = run_graphql_coercion(add, ref_core_url, port_core_url, ref_host,
+                                        ref_token, port_token)
+    log("graphql coercion comparisons: %d (%d divergent) source=%s usable=%s rows=%d mismatch=%d"
+        % (coercion_leg["comparisons"], coercion_leg["divergentComparisons"],
+           coercion_leg["source"], coercion_leg["control"]["usable"],
+           coercion_leg["rowsEmitted"], len(coercion_leg["payloadMismatch"])))
 
     port_meta_roots = {
         kind: {
@@ -3846,6 +4248,7 @@ def main():
         "rest": rest_leg,
         "restFraming": framing_leg,
         "restBatchRoute": batch_leg,
+        "graphqlCoercion": coercion_leg,
         "coverage": coverage,
         "ledger": ledger,
         "rows": rows,
@@ -4527,6 +4930,121 @@ def rest_metadata_routes():
     return routes, anchor
 
 
+DISPATCH_CLEAR_CONTROL = "/rest/companies"
+
+
+def envelope_shape(head):
+    """The top-level JSON keys visible in a body head, plus whether the root object closed inside it.
+
+    The clearing rule compares what an answer IS rather than what it says: a success envelope and a REST
+    error envelope have different key sets even under one status, and the record dispatcher's
+    `'<segment>' is not a valid UUID` refusal keeps the error shape the metadata plane also uses. The
+    probes read 200/240 bytes and a seeded list response runs to ~1.9 KB on both sides, so a truncated
+    head is normal for a 2xx pair: the leading keys are still real evidence, and the scan reports
+    partiality instead of inventing a key set or discarding the comparison."""
+    text = (head or "").strip()
+    if not text:
+        return "empty", [], False
+    if not text.startswith("{"):
+        kind = "html" if text[:60].lower().startswith(("<!doctype", "<html")) else "text"
+        return kind, [], False
+    stack = []
+    keys = []
+    i = 0
+    while i < len(text):
+        ch = text[i]
+        if ch in "{[":
+            stack.append(ch)
+            i += 1
+            continue
+        if ch in "}]":
+            if not stack:
+                break
+            stack.pop()
+            if not stack:
+                return "json", sorted(set(keys)), True
+            i += 1
+            continue
+        if ch == '"':
+            end = i + 1
+            while end < len(text) and text[end] != '"':
+                end += 2 if text[end] == "\\" else 1
+            if end >= len(text):
+                break
+            top_level_key = stack == ["{"] and text[end + 1:].lstrip().startswith(":")
+            if top_level_key:
+                keys.append(text[i + 1:end])
+            i = end + 1
+            continue
+        i += 1
+    return "json", sorted(set(keys)), False
+
+
+def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body):
+    """#287: a reference-declared path only clears when the port's answer matches the reference's on
+    status AND envelope shape.
+
+    Before this rule the bucket asked the port alone whether a handler answered, so the `/rest/{*path}`
+    record dispatcher clearing `/rest/ai/generate-text` with `400 BadRequestException
+    ["'generate-text' is not a valid UUID"]` read as parity: it proved a handler ran, not that the port
+    implements the route. Two 2xx codes may differ because the row payload is a data comparison this leg
+    does not make, an error pair must agree exactly, and a head that ends before the root object closes
+    only proves its leading keys. A truncated 2xx head is the normal case (a seeded list runs to ~1.9 KB
+    against a 200/240-byte window) so it clears on its visible keys with the partiality recorded; a
+    truncated error head does not clear, because small bodies are expected to close and a key past the
+    window changes what the refusal is."""
+    ref_kind, ref_keys, ref_closed = envelope_shape(ref_body)
+    port_kind, port_keys, port_closed = envelope_shape(port_body)
+    detail = {
+        "refHttp": ref_status,
+        "portHttp": port_status,
+        "refShape": "%s[%s]" % (ref_kind, ",".join(ref_keys)),
+        "portShape": "%s[%s]" % (port_kind, ",".join(port_keys)),
+        "refPartial": not ref_closed,
+        "portPartial": not port_closed,
+    }
+    if ref_status == 0 or port_status == 0:
+        return False, "transport ref=%s port=%s" % (ref_status, port_status), detail
+    if (ref_status >= 400) != (port_status >= 400):
+        return False, "status class ref=%s port=%s" % (ref_status, port_status), detail
+    if ref_status >= 400 and ref_status != port_status:
+        return False, "status code ref=%s port=%s" % (ref_status, port_status), detail
+    if ref_kind != port_kind:
+        return False, "answer kind ref=%s port=%s" % (detail["refShape"], detail["portShape"]), detail
+    if ref_kind == "json" and (not ref_keys or not port_keys):
+        return False, "no top-level key visible ref=%s port=%s" % (
+            detail["refShape"], detail["portShape"]), detail
+    if ref_keys != port_keys:
+        return False, "envelope ref=%s port=%s" % (detail["refShape"], detail["portShape"]), detail
+    if ref_status >= 400 and (not ref_closed or not port_closed):
+        return False, "error head truncated before the root closed ref=%s port=%s" % (
+            detail["refShape"], detail["portShape"]), detail
+    return True, None, detail
+
+
+def dispatch_clear_control(ref_origin, ref_host, ref_headers, port_headers):
+    """The neutral sibling that keeps this leg's verdict honest: a plain record-list route both sides
+    declare statically, so nothing about the comparison depends on the #251 dispatcher rule. When this
+    pair disagrees the seeded workspace is not being served the same way on both sides, and no path may
+    be cleared from the bucket on that evidence."""
+    ref_status, ref_body = get(ref_origin + DISPATCH_CLEAR_CONTROL, ref_host, ref_headers)
+    port_status, port_body = http_probe("GET", PORT_ORIGIN + DISPATCH_CLEAR_CONTROL, None, port_headers)
+    clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body, port_status, port_body)
+    detail["path"] = DISPATCH_CLEAR_CONTROL
+    return {"path": DISPATCH_CLEAR_CONTROL, "clears": clears, "axis": axis, "detail": detail}
+
+
+def dispatch_clear_outcome(clears, control_clears):
+    """The truth table the REST leg applies to every reference path the port answers.
+
+    A path is only released from the `route-missing` count when its own answer matches AND the neutral
+    sibling control matched, so a fixture that cannot show agreement can only ever add rows, never
+    remove them."""
+    if clears and control_clears:
+        return "covered"
+    return "gap"
+
+
 def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=None):
     build_index()
     ref_origin, ref_host = loopback(ref_creds["origin"])
@@ -4543,7 +5061,9 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     ref_routes = collect_reference_routes()
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
     dispatch_covered = []
+    dispatch_gaps = []
     reference_reached = []
+    reference_scan_misses = []
     inconclusive = []
     catch_all_covered = []
     extra_rows = 0
@@ -4554,6 +5074,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     ref_only = []
     paired_templated = []
     meta_routes, meta_anchor = rest_metadata_routes()
+    dispatch_control = dispatch_clear_control(ref_origin, ref_host, ref_headers, port_headers)
     for miss in ROUTE_SCAN_MISSES:
         if meta_anchor and miss["file"] == meta_anchor.rsplit(":", 1)[0]:
             miss["resolvedBy"] = "%d templated paths parsed from entities::SPECS at %s" % (
@@ -4611,16 +5132,43 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
         ref_only.append(path)
         probe_path = path.replace("{}", NULL_ID) if "{}" in path else path
         port_status, port_body = http_probe("GET", PORT_ORIGIN + probe_path, None, port_headers)
-        ref_status, _ = get(ref_origin + probe_path, ref_host, ref_headers)
+        ref_status, ref_body = get(ref_origin + probe_path, ref_host, ref_headers)
         probed += 1
+        ref_ok, ref_why = reference_handler_for(ref_status, ref_body)
+        if not ref_ok and ref_why in ("cannot-route", "spa-shell"):
+            reference_scan_misses.append({
+                "path": path, "declared": entry.get("declared", path),
+                "file": entry.get("file", ""), "refHttp": ref_status, "why": ref_why,
+                "portHttp": port_status, "referenceHead": (ref_body or "")[:120]})
+            add("rest", "reference-scan-miss:%s" % path,
+                "the decorator scan files %s as a reference route from %s, but the running reference "
+                "refuses it (http %s, %s): either the collector mis-harvested the path or the module "
+                "is not mounted upstream" % (
+                    path, entry.get("file", "an upstream controller"), ref_status, ref_why),
+                "port answers http %s; a refusal on BOTH sides says nothing about the port, so this "
+                "row is attributed to the scan" % port_status,
+                REF_SCAN_ANCHOR, "reference-scan-miss",
+                note="measurement gap: the reference's own answer contradicts the harvested route",
+                known=rest_group_note(path))
+            continue
         served, why = port_specific_handler(port_status, port_body)
         static_dispatch = path in meta_routes
+        gap_axis = None
         if served or static_dispatch:
-            dispatch_covered.append({"path": path, "declared": entry.get("declared", path),
-                                     "portHttp": port_status, "handler": why,
-                                     "staticDispatcher": static_dispatch,
-                                     "evidence": (port_body or "")[:120]})
-            continue
+            clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body,
+                                                         port_status, port_body)
+            record = {"path": path, "declared": entry.get("declared", path),
+                      "portHttp": port_status, "handler": why,
+                      "staticDispatcher": static_dispatch,
+                      "evidence": (port_body or "")[:120],
+                      "comparison": detail,
+                      "controlUsable": dispatch_control["clears"]}
+            if dispatch_clear_outcome(clears, dispatch_control["clears"]) == "covered":
+                dispatch_covered.append(record)
+                continue
+            gap_axis = axis if not clears else "control diverged"
+            record["gapAxis"] = gap_axis
+            dispatch_gaps.append(record)
         if port_status == 0:
             inconclusive.append({"path": path, "side": "port", "http": port_status})
         mount = under_catch_all(path, catch_mounts)
@@ -4628,15 +5176,21 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
             catch_all_covered.append({"path": path, "mount": mount, "portHttp": port_status,
                                       "probed": True})
         missing_rows += 1
+        port_side = "port answers http %s via %s: %s" % (
+            port_status, why, (port_body or "").replace("\n", " ")[:90])
+        if gap_axis:
+            port_side += " | the answer does not match the reference on status or envelope (#287): %s" % gap_axis
         add("rest", "missing-route:%s" % path,
             "reference declares %s (%s, http %s on the reference)"
             % (path, entry.get("file", "upstream controller"), ref_status),
-            "port answers http %s via %s: %s"
-            % (port_status, why, (port_body or "").replace("\n", " ")[:90]),
+            port_side,
             ANCHORS["routes"], "route-missing",
             known=rest_group_note(path))
     summary = rest_summary(port_routes, ref_routes, probed, reference_reached,
                            paired_templated)
+    summary["referenceScanMisses"] = sorted(reference_scan_misses, key=lambda e: e["path"])
+    summary["referenceUnresolvedDecoratorPaths"] = sorted(
+        REF_SCAN_UNRESOLVED, key=lambda e: (e["file"], e["kind"], e["argument"]))
     summary["referenceWildcardMounts"] = sorted(
         ({"path": e["path"], "declared": e["declared"], "method": e["method"], "file": e["file"]}
          for e in REF_WILDCARD_MOUNTS), key=lambda e: (e["path"], e["method"]))
@@ -4646,6 +5200,8 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     summary["restMetadataRoutes"] = sorted(meta_routes)
     summary["restMetadataAnchor"] = meta_anchor
     summary["dispatchCoveredMissing"] = sorted(dispatch_covered, key=lambda e: e["path"])
+    summary["dispatchGapMissing"] = sorted(dispatch_gaps, key=lambda e: e["path"])
+    summary["dispatchControl"] = dispatch_control
     summary["referenceReachedExtra"] = sorted(reference_reached, key=lambda e: e["path"])
     summary["inconclusive"] = sorted(inconclusive, key=lambda e: e["path"])
     summary["referenceAuth"] = "none" if not ref_headers else "token"
@@ -4671,6 +5227,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
 
 FRAMING_METHODS = ("get", "post", "options")
 FRAMING_CONTROLS = ("/healthz", "/totally-made-up-xyz")
+FRAMING_FIXTURE_CONTROLS = (("/healthz", "get"), ("/totally-made-up-xyz", "get"))
 FRAMING_HAND_CAPTURE = "auth-framing-probe-2026-12-03-envelope-tip.json"
 REST_SURFACE_SAMPLE = {"paired": [], "portOnly": [], "referenceOnly": []}
 
@@ -4908,6 +5465,32 @@ def framing_cors_coverage(results):
     return out
 
 
+def framing_fixture_control(results):
+    """The two always-probed legs whose agreement is a property of the harness rather than of the
+    port: GET on a live health route and GET on a path neither side routes. Either one diverging
+    means the two sides were not compared over the same transport, so the run cannot read as parity
+    or as divergence anywhere else either."""
+    legs = []
+    for path, method in FRAMING_FIXTURE_CONTROLS:
+        rows = [r for r in results if r["path"] == path and r["method"] == method]
+        if not rows:
+            legs.append({"path": path, "method": method, "axis": "control never probed"})
+            continue
+        diffs = rows[0]["divergences"]
+        legs.append({"path": path, "method": method,
+                     "axis": None if not diffs else "; ".join(diffs)[:160]})
+    return {"legs": legs, "usable": all(e["axis"] is None for e in legs)}
+
+
+def framing_row_note(control):
+    """The void stamp a diverging fixture control puts on every framing row of the run."""
+    if control["usable"]:
+        return None
+    bad = "; ".join("%s %s: %s" % (e["method"], e["path"], e["axis"])
+                    for e in control["legs"] if e["axis"] is not None)
+    return "measurement gap: the framing fixture control diverged (%s)" % bad[:220]
+
+
 def run_rest_framing(add, ref_creds, ref_token, port_token):
     """Framing leg: for a sample of paths, issue credentialed Origin-bearing GET/POST/OPTIONS at
     both sides and compare status, content-type, declared vs actual length, transfer-encoding, the
@@ -4917,6 +5500,7 @@ def run_rest_framing(add, ref_creds, ref_token, port_token):
     ref_api, ref_host = loopback(ref_creds["origin"])
     capture = load_framing_capture()
     results = []
+    pending = []
     transport = []
     axes = {}
     causes = {}
@@ -4953,11 +5537,28 @@ def run_rest_framing(add, ref_creds, ref_token, port_token):
                                "port": framing_shape_line(port),
                                "diffs": diffs,
                                "corsOnly": framing_cors_only(ref, port)})
-                add("rest-framing", "framing:%s %s" % (method.upper(), path),
-                    framing_shape_line(ref) + " names=" + ",".join(ref["names"]),
-                    framing_shape_line(port) + " names=" + ",".join(port["names"]),
-                    framing_anchor(cause), "framing", known=note)
+                pending.append({
+                    "case": "framing:%s %s" % (method.upper(), path),
+                    "reference": framing_shape_line(ref) + " names=" + ",".join(ref["names"]),
+                    "port": framing_shape_line(port) + " names=" + ",".join(port["names"]),
+                    "anchor": framing_anchor(cause),
+                    "known": note,
+                })
+    control = framing_fixture_control(results)
+    row_note = framing_row_note(control)
+    released = 0
+    voided = 0
+    for entry in pending:
+        if row_note is None:
+            released += 1
+        else:
+            voided += 1
+        add("rest-framing", entry["case"], entry["reference"], entry["port"],
+            entry["anchor"], "framing", note=row_note, known=entry["known"])
     return {
+        "fixtureControl": control,
+        "rowsReleased": released,
+        "rowsVoided": voided,
         "methods": list(FRAMING_METHODS),
         "credentialed": bool(ref_token and port_token),
         "sampleCap": cap,
@@ -4980,6 +5581,245 @@ def run_rest_framing(add, ref_creds, ref_token, port_token):
         "anchor": framing_anchor("cors-policy"),
         "wildcardNote": ("204 preflight and unroutable HEAD carry no bytes on either side, so a "
                          "bodyless response is never counted as evidence of presence or absence"),
+    }
+
+
+COERCION_GRAPHQL_RS = os.path.join(SERVER_SRC, "query", "entry", "graphql.rs")
+COERCION_SURFACE = "graphql-coercion"
+COERCION_KIND = "variable-coercion"
+COERCION_CAPTURE_DIR = os.path.join(REPO, "rust/parity/core-introspection")
+COERCION_CAPTURES = ("var-coercion-2026-12-03-after.json",
+                     "var-coercion-2026-12-03-before.json")
+COERCION_FINDINGS = (
+    ("float-at-first", 'query{ people(first:2.5){ edges { node { id } } } }'),
+    ("literal-list-at-first", 'query{ people(first:[1,2]){ edges { node { id } } } }'),
+    ("list-at-offset", 'query{ people(offset:[1,2], first:1){ edges { node { id } } } }'),
+)
+COERCION_CONTROLS = (
+    ("control-null-at-first", 'query{ people(first:null){ edges { node { id } } } }'),
+    ("control-valid-first", 'query{ people(first:1){ edges { node { id } } } }'),
+)
+COERCION_SHAPE_KEYS = ("status", "code", "subCode", "message", "hasDataKey")
+
+
+def coercion_shape(status, body):
+    """One side's answer reduced to the keys the leg compares, with the same field names the
+    tracked captures carry so a live pair and a capture pair are the same measurement."""
+    errs = body.get("errors") if isinstance(body, dict) else None
+    first = errs[0] if isinstance(errs, list) and errs and isinstance(errs[0], dict) else {}
+    ext = first.get("extensions") if isinstance(first.get("extensions"), dict) else {}
+    data = body.get("data") if isinstance(body, dict) else None
+    return {
+        "status": status,
+        "code": ext.get("code"),
+        "subCode": ext.get("subCode"),
+        "message": first.get("message"),
+        "hasDataKey": isinstance(body, dict) and "data" in body,
+        "dataNull": data is None,
+        "transport": body.get("_transport") if isinstance(body, dict) else None,
+    }
+
+
+def coercion_side_line(shape):
+    return "http %s code=%s sub=%s data=%s msg=%s" % (
+        shape["status"], shape["code"], shape["subCode"], shape["hasDataKey"],
+        (shape["message"] or "")[:110])
+
+
+def coercion_divergences(ref, port):
+    return ["%s ref=%r port=%r" % (key, ref.get(key), port.get(key))
+            for key in COERCION_SHAPE_KEYS if ref.get(key) != port.get(key)]
+
+
+def coercion_cause(name, diffs):
+    if name == "float-at-first":
+        return "float-at-int"
+    if any("code ref=" in d for d in diffs):
+        return "error-shape"
+    return "list-at-scalar"
+
+
+def coercion_anchor(cause):
+    """Each coercion cause cites the decision that produces it, resolved from the live source so a
+    moved line cannot leave a stale file:0 citation in the ledger."""
+    needles = {
+        "float-at-int": '"first" | "last" | "offset" => value.is_number(),',
+        "list-at-scalar": "fn validate_connection_arguments",
+        "error-shape": "fn validate_connection_arguments",
+    }
+    line = text_line(COERCION_GRAPHQL_RS, needles.get(cause, "fn validate_connection_arguments"))
+    if not line:
+        return "%s:0" % rel(COERCION_GRAPHQL_RS)
+    return "%s:%s" % (rel(COERCION_GRAPHQL_RS), line)
+
+
+def coercion_control(results):
+    """The two legs whose agreement is a property of the transport rather than of the port: a null
+    at an Int argument and a well-typed first. Either one diverging means the two sides were not
+    compared over the same fixture, so no coercion claim from the run can be read either way."""
+    legs = []
+    for name, _query in COERCION_CONTROLS:
+        rows = [r for r in results if r["name"] == name]
+        if not rows:
+            legs.append({"name": name, "axis": "control never probed"})
+            continue
+        diffs = rows[0]["divergences"]
+        legs.append({"name": name, "axis": None if not diffs else "; ".join(diffs)[:160]})
+    return {"legs": legs, "usable": all(e["axis"] is None for e in legs)}
+
+
+def coercion_row_note(control):
+    if control["usable"]:
+        return None
+    bad = "; ".join("%s: %s" % (e["name"], e["axis"]) for e in control["legs"] if e["axis"])
+    return "measurement gap: the coercion control diverged (%s)" % bad[:220]
+
+
+def coercion_payload_consistency(rows):
+    """A captured answer has to belong to the payload it is filed under. The tracked core captures
+    hold a leg whose reference message quotes a number the stored query never sent, which is enough
+    to make its divergence unattributable, so the leg checks the pairing instead of trusting it."""
+    offenders = []
+    for row in rows:
+        message = row.get("reference", {}).get("message") or ""
+        for value in re.findall(r'-?\d+(?:\.\d+)?', message):
+            if value not in (row.get("query") or ""):
+                offenders.append({"name": row["name"], "quoted": value,
+                                  "query": (row.get("query") or "")[:90]})
+                break
+    return offenders
+
+
+def coercion_capture_legs():
+    """The newest tracked two-sided coercion capture, keyed by leg name, or None."""
+    for name in COERCION_CAPTURES:
+        path = os.path.join(COERCION_CAPTURE_DIR, name)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, encoding="utf-8") as handle:
+                cap = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        legs = cap.get("legs") or {}
+        ref, port = legs.get("reference") or {}, legs.get("port") or {}
+        keyed = {}
+        for case in list(COERCION_FINDINGS) + list(COERCION_CONTROLS):
+            name_key, query = case[0], case[1]
+            if name_key not in ref or name_key not in port:
+                continue
+            keyed[name_key] = {
+                "name": name_key,
+                "query": ref[name_key].get("query") or query,
+                "reference": {k: ref[name_key].get(k) for k in COERCION_SHAPE_KEYS},
+                "port": {k: port[name_key].get(k) for k in COERCION_SHAPE_KEYS},
+            }
+        if keyed:
+            return {"file": name, "measuredAt": cap.get("measuredAt"),
+                    "sha": cap.get("portGitSha"), "legs": keyed}
+    return None
+
+
+def run_graphql_coercion(add, ref_core_url, port_core_url, ref_host, ref_token, port_token):
+    """Coercion leg: ask both sides the same malformed-argument payload and compare the error each
+    one returns, because a status code alone cannot tell an accepted float from a silently dropped
+    one. Live when both responders answer; otherwise the newest tracked two-sided capture, labelled
+    as such; and when neither exists the leg files a gap rather than staying quiet."""
+    probed = []
+    transport = []
+    for name, query in list(COERCION_FINDINGS) + list(COERCION_CONTROLS):
+        ref_status, ref_body = post(ref_core_url, (ref_token or {}).get("token"), ref_host, query)
+        port_status, port_body = post(port_core_url, (port_token or {}).get("token"), None, query)
+        ref_shape = coercion_shape(ref_status, ref_body)
+        port_shape = coercion_shape(port_status, port_body)
+        if ref_shape["transport"] or port_shape["transport"] or ref_status == 0 or port_status == 0:
+            transport.append({"name": name,
+                              "reference": ref_shape["transport"] or "http %s" % ref_status,
+                              "port": port_shape["transport"] or "http %s" % port_status})
+            continue
+        probed.append({"name": name, "query": query,
+                       "reference": ref_shape, "port": port_shape,
+                       "divergences": coercion_divergences(ref_shape, port_shape)})
+    source = "live"
+    capture = None
+    legs = probed
+    if transport or not probed:
+        capture = coercion_capture_legs()
+        if capture:
+            source = "tracked-capture:%s@%s" % (capture["file"], (capture["sha"] or "")[:8])
+            legs = []
+            for name, _query in list(COERCION_FINDINGS) + list(COERCION_CONTROLS):
+                entry = capture["legs"].get(name)
+                if not entry:
+                    continue
+                legs.append(dict(entry, divergences=coercion_divergences(
+                    entry["reference"], entry["port"])))
+    control = coercion_control(legs)
+    row_note = coercion_row_note(control)
+    mismatch = coercion_payload_consistency(legs)
+    mismatch_names = {m["name"] for m in mismatch}
+    pending = []
+    for entry in legs:
+        if not entry["divergences"]:
+            continue
+        cause = coercion_cause(entry["name"], entry["divergences"])
+        note = row_note
+        if entry["name"] in mismatch_names and note is None:
+            note = ("measurement gap: the %s answer quotes a number the filed query never sent "
+                    "(quoted %s), so the pair cannot be attributed to a payload"
+                    % (entry["name"], ", ".join(m["quoted"] for m in mismatch
+                                                if m["name"] == entry["name"])))
+        pending.append({
+            "case": "coercion:%s" % entry["name"],
+            "reference": coercion_side_line(entry["reference"]),
+            "port": coercion_side_line(entry["port"]),
+            "anchor": coercion_anchor(cause),
+            "note": note,
+            "known": "%s over %s" % (cause, source),
+        })
+    released = sum(1 for e in pending if e["note"] is None)
+    voided = len(pending) - released
+    for entry in pending:
+        add(COERCION_SURFACE, entry["case"], entry["reference"], entry["port"],
+            entry["anchor"], COERCION_KIND, note=entry["note"], known=entry["known"])
+    if not legs:
+        add(COERCION_SURFACE, "coercion:unmeasured",
+            "neither side reachable: %s" % json.dumps(transport[:2]),
+            "no tracked capture in %s" % rel(COERCION_CAPTURE_DIR),
+            coercion_anchor("list-at-scalar"), COERCION_KIND,
+            note="measurement gap: neither coercion responder answered and no tracked capture was "
+                 "readable, so the leg compared nothing")
+    baseline = None
+    if len(COERCION_CAPTURES) > 1:
+        older = os.path.join(COERCION_CAPTURE_DIR, COERCION_CAPTURES[1])
+        if os.path.exists(older):
+            try:
+                with open(older, encoding="utf-8") as handle:
+                    old = (json.load(handle).get("legs") or {})
+                oref, oport = old.get("reference") or {}, old.get("port") or {}
+                baseline = sum(1 for n, _ in list(COERCION_FINDINGS) + list(COERCION_CONTROLS)
+                               if n in oref and n in oport and coercion_divergences(
+                                   {k: oref[n].get(k) for k in COERCION_SHAPE_KEYS},
+                                   {k: oport[n].get(k) for k in COERCION_SHAPE_KEYS}))
+            except (OSError, ValueError):
+                baseline = None
+    return {
+        "source": source,
+        "control": control,
+        "cases": [n for n, _ in COERCION_FINDINGS],
+        "controlCases": [n for n, _ in COERCION_CONTROLS],
+        "comparisons": len(legs),
+        "divergentComparisons": sum(1 for e in legs if e["divergences"]),
+        "baselineDivergentComparisons": baseline,
+        "rowsEmitted": len(pending) + (1 if not legs else 0),
+        "rowsReleased": released,
+        "rowsVoided": voided,
+        "payloadMismatch": mismatch,
+        "transportFailures": transport,
+        "axes": {e["name"]: e["divergences"] for e in legs if e["divergences"]},
+        "anchor": coercion_anchor("list-at-scalar"),
+        "note": ("a float at an Int-shaped argument is a coercion question the port answers by "
+                 "reading is_number, so the integer test is the divergence rather than the status"),
     }
 
 
@@ -5353,27 +6193,60 @@ _CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
 _HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
 _DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
 _API_PATH_REF_RE = re.compile(r"\bApiPath\.(\w+)")
+_LONE_API_PATH_REF_RE = re.compile(r"[`'\"]?(?:\$\{)?ApiPath\.\w+(?:\})?[`'\"]?")
 REF_WILDCARD_MOUNTS = []
 REF_ALIAS_MOUNTS = []
+REF_SCAN_UNRESOLVED = []
 _PATH_OPTION_RE = re.compile(r"\bpath\s*:\s*")
 _OPTION_KEY_AFTER_RE = re.compile(r",\s*\w+\s*:")
 
 
 def upstream_api_paths():
+    """Every string enum member a reference route decorator can interpolate.
+
+    `@Get(`${ApiPath.File}/${FileFolder.RecordExport}/:id`)` (engine/core-modules/file/controllers/
+    file.controller.ts:195) names two enums. Reading only ApiPath.ts resolved the first half, so the
+    caller's lone-reference fallback returned `file` and the collector filed `/file` as a route no
+    handler declares - the phantom behind #253 - while dropping the real `/file/record-export/:id`.
+    Keys are stored qualified (`FileFolder.RecordExport`) and bare (`RecordExport`); a bare name claimed
+    by two files is withdrawn rather than guessed, except that ApiPath keeps the bare spelling every
+    existing lookup uses."""
     packages = os.path.dirname(os.path.dirname(UPSTREAM_SRC))
-    enum_file = os.path.join(packages, "twenty-shared/src/types/ApiPath.ts")
+    enum_dir = os.path.join(packages, "twenty-shared/src/types")
+    api_path_file = os.path.join(enum_dir, "ApiPath.ts")
+    files = ([api_path_file] if os.path.exists(api_path_file) else [])
+    files.extend(sorted(path for path in glob.glob(os.path.join(enum_dir, "*.ts"))
+                        if path != api_path_file))
     values = {}
-    if os.path.exists(enum_file):
-        for name, value in re.findall(r"^\s*(\w+)\s*=\s*'([^']*)'",
-                                      load_source(enum_file), re.M):
-            values[name] = value
+    bare_owner = {}
+    for source_path in files:
+        enum_name = os.path.splitext(os.path.basename(source_path))[0]
+        try:
+            source = load_source(source_path)
+        except OSError:
+            continue
+        for name, value in re.findall(r"""^\s*(\w+)\s*=\s*['"]([^'"]*)['"]""", source, re.M):
+            values["%s.%s" % (enum_name, name)] = value
+            if enum_name == "ApiPath":
+                values[name] = value
+                bare_owner[name] = "ApiPath"
+            elif bare_owner.get(name) is None:
+                values[name] = value
+                bare_owner[name] = enum_name
+            elif bare_owner[name] != "ApiPath":
+                values.pop(name, None)
+                bare_owner[name] = "ambiguous"
     return values
 
 
 def resolve_template(text, api_paths):
+    """Substitute each `${X.Y}` interpolation, preferring the qualified spelling.
+
+    A dotted reference is looked up whole first so `FileFolder.RecordExport` cannot silently take another
+    enum's bare `RecordExport`."""
     def substitute(match):
-        key = match.group(1).split(".")[-1]
-        return api_paths.get(key, "\x00unresolved\x00")
+        ref = match.group(1).strip()
+        return (api_paths.get(ref) or api_paths.get(ref.split(".")[-1], "\x00unresolved\x00"))
     return re.sub(r"\$\{([^}]+)\}", substitute, text)
 
 
@@ -5396,7 +6269,10 @@ def decorator_path_argument(args):
     return _OPTION_KEY_AFTER_RE.split(rest, 1)[0]
 
 
-def decorator_bases(args, api_paths):
+def decorator_bases(args, api_paths, where=None):
+    """The base paths a `@Controller(...)` declares. `@Controller(ApiPath.File)` and
+    ``@Controller(`${ApiPath.File}`)`` are both used upstream, so a bare reference is a whole base; a
+    multi-segment argument is not, and truncating it there is what invented paths for #253."""
     text = decorator_path_argument(args)
     if not text:
         return [""]
@@ -5408,19 +6284,29 @@ def decorator_bases(args, api_paths):
             bases.append(value.strip("/"))
     if bases:
         return bases
-    for name in _API_PATH_REF_RE.findall(text):
-        value = api_paths.get(name)
-        if value:
-            bases.append(value.strip("/"))
+    if _LONE_API_PATH_REF_RE.fullmatch(text):
+        for name in _API_PATH_REF_RE.findall(text):
+            value = api_paths.get(name)
+            if value:
+                bases.append(value.strip("/"))
+        return bases
+    if "ApiPath." in text and "\x00" in resolve_template(text, api_paths):
+        REF_SCAN_UNRESOLVED.append({"file": where or "", "kind": "controller-base",
+                                    "argument": text[:120]})
     return bases
 
 
-def decorator_paths(args, api_paths):
+def decorator_paths(args, api_paths, where=None):
     """Every path a verb decorator registers. NestJS accepts `@Post([a, b])`, and upstream uses it for
     alias endpoints (engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:24-27
     registers `${ApiPath.Cloudflare}/custom-hostname-webhooks` AND `${ApiPath.Webhooks}/cloudflare`),
     so reading only the first literal made the reference look like it lacked an endpoint it actually
-    serves and turned a reference-side scan miss into a port `route-extra` row."""
+    serves and turned a reference-side scan miss into a port `route-extra` row.
+
+    The bare-reference fallback runs only for an argument that IS a lone `${ApiPath.X}`: applying it to a
+    multi-segment template handed back the first constant alone, which is how `/file` was invented for
+    #253. A template that still cannot be resolved is recorded in REF_SCAN_UNRESOLVED and contributes no
+    path, so an unresolvable decorator reads as a stated scan miss rather than a shorter route."""
     args = decorator_path_argument(args)
     text = (args or "").strip()
     if not text:
@@ -5432,10 +6318,15 @@ def decorator_paths(args, api_paths):
             paths.append(value.strip("/"))
     if paths:
         return paths
-    for name in _API_PATH_REF_RE.findall(text):
-        value = api_paths.get(name)
-        if value:
-            paths.append(value.strip("/"))
+    if _LONE_API_PATH_REF_RE.fullmatch(text):
+        for name in _API_PATH_REF_RE.findall(text):
+            value = api_paths.get(name)
+            if value:
+                paths.append(value.strip("/"))
+        return paths
+    if "ApiPath." in text and "\x00" in resolve_template(text, api_paths):
+        REF_SCAN_UNRESOLVED.append({"file": where or "", "kind": "verb-path",
+                                    "argument": text[:120]})
     return paths
 
 
@@ -5456,6 +6347,7 @@ def collect_reference_routes():
     out = {}
     REF_WILDCARD_MOUNTS.clear()
     REF_ALIAS_MOUNTS.clear()
+    REF_SCAN_UNRESOLVED.clear()
     if not os.path.isdir(UPSTREAM_SRC):
         return out
     api_paths = upstream_api_paths()
@@ -5476,12 +6368,12 @@ def collect_reference_routes():
         controller = _CONTROLLER_DEC_RE.search(source)
         if not controller:
             continue
-        bases = decorator_bases(controller.group(1), api_paths)
+        short = os.path.relpath(source_path, os.path.dirname(UPSTREAM_SRC))
+        bases = decorator_bases(controller.group(1), api_paths, where=short)
         if not bases:
             continue
-        short = os.path.relpath(source_path, os.path.dirname(UPSTREAM_SRC))
         for verb, args in _HTTP_VERB_DEC_RE.findall(source):
-            subs = decorator_paths(args, api_paths)
+            subs = decorator_paths(args, api_paths, where=short)
             if not subs:
                 continue
             for sub in subs:
@@ -5510,6 +6402,11 @@ def collect_reference_routes():
     return out
 
 
+# The scan-miss row points at the collector itself, so the anchor is read from the function rather than
+# typed as a line number that rots the next time the file changes.
+REF_SCAN_ANCHOR = "rust/tools/api-surface-diff.py:%d" % collect_reference_routes.__code__.co_firstlineno
+
+
 def rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
                  paired_templated):
     return {"portDeclared": len(port_routes), "referenceDeclared": len(ref_routes),
@@ -5518,6 +6415,7 @@ def rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
             "pairedTemplated": sorted(paired_templated),
             "probed": probed,
             "unparsedRouteCalls": sorted(ROUTE_SCAN_MISSES, key=lambda e: e["file"]),
+            "referenceScanAnchor": REF_SCAN_ANCHOR,
             "referenceServesOutsideControllers": sorted(entry["path"] for entry in served_outside_controllers),
             "referencePrefixes": sorted({p.split("/")[1] for p in ref_routes if "/" in p[1:]})[:12]}
 

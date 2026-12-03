@@ -1,0 +1,14 @@
+HTTP/1.1 404 Not Found
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 79
+ETag: W/"4f-HlLLg6o6WjX7tXkk+Y7rkOM0Rb8"
+Date: Thu, 03 Dec 2026 13:23:31 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"message":"Cannot GET /oauth/introspect","error":"Not Found","statusCode":404}

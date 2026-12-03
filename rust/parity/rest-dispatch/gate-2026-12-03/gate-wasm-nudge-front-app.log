@@ -1,0 +1,30 @@
+   Compiling serde_core v1.0.229
+    Checking web-sys v0.3.107
+    Checking serde v1.0.229
+    Checking serde_json v1.0.154
+   Compiling reactive_graph v0.2.16
+    Checking hydration_context v0.3.2
+    Checking oco_ref v0.2.1
+    Checking serde_qs v0.15.0
+   Compiling leptos_macro v0.8.20
+    Checking config v0.15.27
+    Checking codee v0.3.5
+   Compiling leptos v0.8.23
+    Checking leptos_config v0.8.10
+    Checking leptos_hot_reload v0.8.7
+   Compiling leptos_router v0.8.17
+    Checking chrono v0.4.45
+   Compiling leptos_router_macro v0.8.7
+    Checking gloo-utils v0.2.0
+    Checking gloo-net v0.6.0
+    Checking wasm-streams v0.5.0
+    Checking server_fn v0.8.13
+    Checking reactive_stores v0.4.4
+    Checking nudge-front-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch/rust/crates/front-core)
+    Checking tachys v0.2.19
+    Checking leptos_dom v0.8.8
+    Checking leptos_server v0.8.8
+    Checking leptos_meta v0.8.7
+    Checking nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch/rust/crates/front-ui)
+    Checking nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch/rust/crates/front-app)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 26.19s

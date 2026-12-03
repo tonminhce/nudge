@@ -1,0 +1,137 @@
+HTTP/1.1 200 OK
+content-type: text/html; charset=utf-8
+cache-control: no-store
+cdn-cache-control: no-store
+cloudflare-cdn-cache-control: no-store
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+permissions-policy: microphone=(self), camera=(self)
+content-security-policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; manifest-src 'self'
+content-length: 6433
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+date: Thu, 03 Dec 2026 13:24:02 GMT
+
+<!doctype html>
+<html lang="en" translate="no" class="light">
+  <head>
+    <meta charset="UTF-8" />
+
+    
+    
+    
+    
+    <link
+      rel="icon"
+      type="image/x-icon"
+      href="/icons/nudge-mark-48.png"
+      data-rh="true"
+    />
+    <link rel="apple-touch-icon" href="/icons/nudge-mark-192.png" />
+    <link rel="manifest" href="/manifest.json" crossorigin="use-credentials" />
+
+    <meta name="theme-color" content="#000000" />
+    <meta name="description" content="A modern open-source CRM" />
+    <meta property="og:image" content="/icons/nudge-mark-1024.png" />
+    <meta property="og:description" content="A modern open-source CRM" />
+    <meta property="og:title" content="Nudge" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="/icons/nudge-mark-1024.png" />
+    <meta name="twitter:description" content="A modern open-source CRM" />
+    <meta name="twitter:title" content="Nudge" />
+    <title>Nudge</title>
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"
+    />
+    <script type="module">
+      const disableInputAutoZoom = () => {
+        const viewportMetadata = document.querySelector('meta[name=viewport]');
+
+        if (viewportMetadata !== null) {
+          viewportMetadata.setAttribute(
+            'content',
+            'width=device-width, initial-scale=1.0, maximum-scale=1.0, interactive-widget=resizes-content',
+          );
+        }
+      };
+
+      const isIOS = /iPad|iPhone/.test(navigator.userAgent);
+      if (isIOS) {
+        disableInputAutoZoom();
+      }
+    </script>
+    <style>
+      @layer rdg, twenty-ui;
+
+      :root {
+        --theme-dark-background-secondary: #1b1b1b;
+        --theme-light-background-secondary: #fcfcfc;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        html,
+        body {
+          background-color: var(--theme-dark-background-secondary);
+        }
+      }
+
+      @media (prefers-color-scheme: light) {
+        html,
+        body {
+          background-color: var(--theme-light-background-secondary);
+        }
+      }
+    </style>
+
+    
+    
+    
+    
+    <link rel="stylesheet" href="/tokens-light-0ab56bd2c4605c93.css" integrity="sha384-hH7SlFJbopjMNg7ruU2nFK3NbecZyOFJM2E4uWUCYulzVnWBlEBhGkWWWOZ3dRqf"/>
+    <link rel="stylesheet" href="/tokens-dark-181bf8dd5d6dcb26.css" integrity="sha384-JqGP6l9EyFIm1ESZPQmkqvzqUE5hk73sYTRq1ECVcpdyxEtdZjlxiZvagN4KWDPH"/>
+    <link rel="stylesheet" href="/style-79d6ad9430f10943.css" integrity="sha384-ZXAQQKLXRmNC2yUsciHtz4JI6M04M7z01oa5oCmNvGKTMBc4rCFJ3rqk/HvptnTN"/>
+    <link rel="stylesheet" href="/command-menu-669671262c227b59.css" integrity="sha384-z5Ldi3of2QQDI6SVCg9Krlw6oPI2OrQKrBIpF9ftqXjzf2PeysJh6LFu21pqn4OF"/>
+    <link rel="stylesheet" href="/drawer-tabs-9e4d2ca428f1f78f.css" integrity="sha384-pbO2FlLEpOS1tPjUtQPql9IxwJ2bQg1agD/doPr1p+wvlxchfLUbeGoiD9tFXsj9"/>
+    <link rel="stylesheet" href="/settings-leaf-6e6bbd5e952a2409.css" integrity="sha384-GHNC9bkfKo9jMYcxpZ5YQ8+VI5tI259jlBlTq9pVldUa/7nzs0db69HDINbrkBtP"/>
+    <link rel="stylesheet" href="/parity-cells-534089ed3b7a8c80.css" integrity="sha384-JXY+xygazwR8duy7mUqsJljtnWOVrgwUcoNiQ2UWJGpB1QtZfJ4l5gQuUrPer3PH"/>
+    <link rel="stylesheet" href="/record-table-d1fc7682db7e1fb5.css" integrity="sha384-aBPo3UEiiDHzGsLRxF/TYOdl01+jkjG+jxW6G0AYHDJtrEW2HmnIqulfB+4gOPcn"/>
+    <link rel="stylesheet" href="/empty-states-b25b6bf552e21db2.css" integrity="sha384-ioyQfCCvTxnkwu119EMHfv0TzjPGwYP2tvQ9AT3GkW+ejT7vFzJTDr1RqaWwmy3S"/>
+    <link rel="stylesheet" href="/primitives-74367d9b41a0e013.css" integrity="sha384-troq8v0vKM/OHFPHRb3FU+NwzNruY0xYU6phYkoGtaudtRZw9HfDDjJhtjTA3V/a"/>
+    <link rel="stylesheet" href="/animations-190b7fefa469e1cf.css" integrity="sha384-yX7017uU/D4gq9MQqEvSZBTREULWA3buHNKWpPp/klHjoXrUG1WV1ZpfGFlV5v9d"/>
+    <link rel="stylesheet" href="/icon-states-5fe40f29d780fda7.css" integrity="sha384-O5IAIBSX2PokweXy07O2Zyrnj4CNk0+OWDNktdgY2wk7rgO3XCrl7hVDpT9/OABz"/>
+    <link rel="stylesheet" href="/show-page-c0b6d47a7a3e9620.css" integrity="sha384-Braeg7PgFlXJlKrvcljAdF8K9mRcSAgieZIEisloevh29HoKV4EFKGbNkudDC3xS"/>
+    <link rel="stylesheet" href="/record-board-761767672c5fc418.css" integrity="sha384-+LD00F+kZ/v3GmrBnLq4TW1Sn22QMfLHwlVTkhAiemQqZXLPqA+/2yj56MaKXA+e"/>
+    <link rel="stylesheet" href="/record-filters-0862cab7abe398a6.css" integrity="sha384-pN4N7kOEWvdDuBqk75ZZvCU+BIq4brZdpGxUadD6Dwwog1q+N5YrfpqPGu1GD+wR"/>
+    <link rel="stylesheet" href="/create-form-55171437d09c603f.css" integrity="sha384-G2Q3Cm/LpST3N/ItXNzCmRQEHyDWdP2nDu4bg/QKaRSPYiGEc2Blu6CZRTuJ0Jnd"/>
+    <link rel="stylesheet" href="/dashboard-28a264daf8e85e3d.css" integrity="sha384-WLYi7fab2LeThbDVuZ8UbIEF37SVUz/EjaH8sIdnKaOhCwyW2yuSygaPknZt7/jV"/>
+    <link rel="stylesheet" href="/record-skeleton-b561b5252059060b.css" integrity="sha384-eB6iSLIWQ/6ztTYNiEmWv4oDcwEXBgA9n/OCaQ1oj2nrYxI6Lm79VcPx4Z0QAbdY"/>
+    <link rel="stylesheet" href="/record-aggregate-8c8446416de81c3a.css" integrity="sha384-mE4IYAnh3w7DnXk2NuAtQZ6mMMHvVEcWsPG6Q1SqQleNwMJccCX+gPUyTQBf2Wa0"/>
+    <link rel="stylesheet" href="/record-kanban-header-9b48c3b2ef163779.css" integrity="sha384-UO/lJFnXkz8DLs+YjhK9Pkl4MqZlSW2ZMjWuAioaSOuc+W6k3pzM07FgRrbvhUbR"/>
+    <link rel="stylesheet" href="/chat-bc5be130a53e0938.css" integrity="sha384-IfrNyRNvyeAaFJJlmovGjKH8yRM9ysYyymg2+XYzPXEav2DvJGXT2tkHQ0CBwMsP"/>
+    <link rel="preconnect" href="http://127.0.0.1:3000" />
+  <link rel="modulepreload" href="/nudge-front-app-ae9574699e4c7654.js" crossorigin="anonymous" integrity="sha384-6G7ALs/p1hbdX7mkbU7ptgVstBJGJGG6RQo5lXU3A7EkOgqTIaDK1jUbQ4EGALm0"><link rel="preload" href="/nudge-front-app-f3ba6fbcfa6311fc_bg.wasm" crossorigin="anonymous" integrity="sha384-1PhrmEbho8SKQZMzfMG5wPYlWaNSBmAKFHuoKsjqX327xj/hcsBgAKAZ4ZyhqncT" as="fetch" type="application/wasm"></head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+    <script>
+      window.addEventListener("TrunkApplicationStarted", () => window.wasmBindings.wasm_start());
+    </script>
+  
+<script type="module">
+import init, * as bindings from '/nudge-front-app-ae9574699e4c7654.js';
+
+const wasm = await init({ module_or_path: '/nudge-front-app-f3ba6fbcfa6311fc_bg.wasm' });
+
+
+window.wasmBindings = bindings;
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+</html>

@@ -1,0 +1,41 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/tmp/nudge-target-rest-dispatch/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 34 tests
+test query::entry::rest::db_tests::rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql ... ok
+test query::entry::rest::db_tests::rest_group_by_request_mirrors_the_upstream_parameter_surface ... ok
+test query::entry::rest::db_tests::rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups ... ok
+test query::entry::rest::tests::a_batch_prefixed_path_still_answers_the_arity_message ... ok
+test query::entry::rest::tests::a_batch_prefixed_post_keeps_the_create_many_body_contract ... ok
+test query::entry::rest::tests::a_credential_less_rest_request_is_the_reference_forbidden_exception ... ok
+test query::entry::rest::tests::a_malformed_body_answers_the_reference_error_shape ... ok
+test query::entry::rest::tests::a_path_deeper_than_the_record_shape_answers_the_arity_message ... ok
+test query::entry::rest::tests::a_populated_many_to_one_relation_is_returned_under_its_join_key ... ok
+test query::entry::rest::tests::a_rejected_bearer_token_is_the_reference_unauthenticated_exception ... ok
+test query::entry::rest::tests::a_restore_shape_validates_its_identifier_ahead_of_the_object_name ... ok
+test query::entry::rest::tests::a_to_many_relation_stays_under_its_field_name_and_normalizes_its_members ... ok
+test query::entry::rest::tests::a_uuid_shaped_record_identifier_still_resolves_through_the_path ... ok
+test query::entry::rest::tests::an_expanded_relation_carries_the_object_and_its_join_key ... ok
+test query::entry::rest::tests::an_expanded_unset_relation_keeps_the_name_and_adds_the_join_key ... ok
+test query::entry::rest::tests::an_unknown_object_leaves_the_record_untouched ... ok
+test query::entry::rest::tests::an_unknown_object_path_is_a_bad_request ... ok
+test query::entry::rest::tests::an_unset_many_to_one_relation_is_returned_under_its_join_key ... ok
+test query::entry::rest::tests::merge_body_only_accepts_a_boolean_dry_run ... ok
+test query::entry::rest::tests::ordinary_rest_errors_keep_their_existing_shape ... ok
+test query::entry::rest::tests::permission_errors_include_the_upstream_code ... ok
+test query::entry::rest::tests::shaping_picks_the_join_key_after_renaming ... ok
+test query::entry::rest::tests::the_batch_prefix_is_consumed_before_the_object_name ... ok
+test query::entry::rest::tests::the_body_is_parsed_before_the_credential_is_checked ... ok
+test query::entry::rest::tests::the_dispatcher_answers_the_arity_message_before_the_object_name ... ok
+test query::entry::rest::tests::the_dispatcher_resolves_the_object_only_after_the_path_is_valid ... ok
+test query::entry::rest::tests::the_identifier_rule_is_the_upstream_uuid_shape_and_not_version_four_only ... ok
+test query::entry::rest::tests::the_invalid_identifier_answers_the_reference_body ... ok
+test query::entry::rest::tests::the_object_name_is_resolved_after_the_path_shape ... ok
+test query::entry::rest::tests::the_over_long_path_answers_the_reference_body ... ok
+test query::entry::rest::tests::the_plain_object_route_is_read_from_the_first_core_segment ... ok
+test query::entry::rest::tests::the_reserved_batch_word_matches_only_the_exact_lowercase_literal ... ok
+test query::entry::rest::tests::the_second_segment_batch_spelling_answers_the_identifier_rule ... ok
+test query::entry::rest::tests::the_trailing_segment_is_validated_before_the_object_name ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 2522 filtered out; finished in 1.66s
+

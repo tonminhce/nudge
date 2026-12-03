@@ -1,0 +1,14 @@
+HTTP/1.1 400 Bad Request
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 90
+ETag: W/"5a-0F22p6y6ORVQvRgtLT9mn2bCfu4"
+Date: Thu, 03 Dec 2026 12:16:42 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"statusCode":400,"error":"BadRequestException","messages":["'core' is not a valid UUID"]}

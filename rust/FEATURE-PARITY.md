@@ -4782,6 +4782,177 @@ compile error.
 4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
    leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
 
+## The REST path parses its batch segment, its identifier and its export claim before it looks up an object (#251, #252, #280)
+
+Closed on `feature/rest-dispatch` as two commits: `be032844` (#251, #252) and `b211d6ff` (#280). Each
+leg is a RED/GREEN pair on the same test filter, markers in `/tmp/rd/flip-251.log`,
+`/tmp/rd/flip-252.log`, `/tmp/rd/flip-280.log`: `FLIP_RED_RC[251-core-path]=101` with 5 named
+failures then `FLIP_GREEN_RC[251-core-path]=0` / `test result: ok. 33 passed; 0 failed`;
+`FLIP_RED_RC[252-export-refusal]=101` with 4 named failures then `FLIP_GREEN_RC[252-export-refusal]=0`
+/ `test result: ok. 32 passed; 0 failed`; `FLIP_RED_RC[280-batch-order]=101` with 4 named failures
+then `FLIP_GREEN_RC[280-batch-order]=0` / `test result: ok. 39 passed; 0 failed`. Wire evidence is
+the two-sided capture pair in `rust/parity/rest-dispatch/` (`SUMMARY-before.json` measured
+2026-12-03T12:16:42Z against `055d0e53`, `SUMMARY.json` measured 2026-12-03T12:24:04Z against
+`b211d6ff`, both with `productFilesDirtyAtCapture: false` and the node-count guard held, raw
+request/response headers and bodies under `captures-before/` and `captures/`, reference side read-only).
+Batch U merged these two commits into `origin/main` as `a8b01ed1` (+ `fe50e964`, three needless-borrow
+clippy fixes on the batch-path tests), and the published ledger
+(`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`, 139 rows) carries the
+`rest-batch-route` / `rest-batch-segment-order` family `04b4f8d1` added for this divergence; that
+family is what the post-merge re-measure through `rust/tools/measure-batch-ledger.sh` has to drop.
+
+**#280 — the batch segment is the FIRST path segment, for every method.** `batch_prefix` at
+`rust/crates/server/src/query/entry/rest.rs:1655` matches the exact lowercase literal `batch` as
+`path[0]`, `core_segments` at `:1659` returns the tail after it, and the dispatch at `:376` reads the
+object name from that tail, so `POST /rest/batch` keeps the create-many contract (`:378`) while
+`GET /rest/batch/<object>/[duplicates|groupBy|merge]` and
+`DELETE /rest/batch/<object>` reach the batch handlers instead of resolving an object named `batch`.
+The literal is case-sensitive and exact: `Batch`, `batchs` and `/rest/x/batch` are ordinary object
+routes, asserted by `the_reserved_batch_word_matches_only_the_exact_lowercase_literal`.
+
+**#251 — the trailing identifier is validated before the object lookup.** The parse in
+`core_segments`/`:1676` applies the upstream UUID shape to the last segment first, so
+`GET /rest/people/not-a-uuid` answers the reference's identifier refusal rather than
+"object not found", and `PATCH .../restore` still allows its third segment. The rule is the upstream
+`isUuid` shape, not UUIDv4-only (`the_identifier_rule_is_the_upstream_uuid_shape_and_not_version_four_only`).
+
+**#252 — the record-export claim is checked where the route answers.**
+`record_export_request` (`rust/crates/server/src/file/mod.rs:368`) and `record_export_download`
+(`:429`) now reject a missing or malformed claim through `record_export_error` (`:646`) with the
+reference's envelope, and the object key is built at `:462` as `record-export/<file_id>.csv`, so the
+leg does not fall through to the avatar guard.
+
+The core-plane half of the same divergence was handed to the integrator because
+`rust/crates/server/src/query/entry/graphql.rs` belonged to another lane; batch V applied it on main as
+`&["batch", "companies"],` (`rust/crates/server/src/query/entry/graphql.rs:9506` in this merge), so the
+dispatch order and the REST parse now agree. Still open from this block:
+`/rest/open-api/core` differs in document size (port 5,038 bytes vs reference 894,909), the
+`updateMany`/`deleteMany` batch spellings were not probed because the reference answers them only
+with a credentialed mutation, and `GET /file/avatar/<uuid>` differs for a route reason (reference 403
+over 69 bytes, tagged; port 404 over 0 bytes), not a framing one.
+
+## #281 Causes 1 and 2: the method mismatch answers the not-found envelope, and the tag follows the charset
+
+Closed on `feature/rest-dispatch`, files `rust/crates/server/src/routes/mod.rs`,
+`rust/crates/server/src/routes/json_etag.rs` and `rust/crates/server/src/routes/json_charset.rs`. Evidence: RED pins on the pre-fix tree named in
+`/tmp/rd/red281-names.txt` (5 failures, `FLIP_RED_RC[281-method-and-etag]=101`,
+`test result: FAILED. 175 passed; 5 failed; 0 measured; 2316 filtered out`), GREEN in
+`/tmp/rd/flip-281.log` (`FLIP_GREEN_RC[281-method-and-etag]=0, test result: ok. 180 passed; 0 failed`). The first green attempt failed
+to compile (`error[E0433]: cannot find type HeaderName`, `/tmp/rd/flip-281.log:249`), which is not a
+verdict; the retry is the recorded GREEN leg. A second RED/GREEN pair (`/tmp/rd/flip-281-head.log`,
+`/tmp/rd/flip-281-head-green.log`, markers quoted below) closes the HEAD-tag regression that the first
+placement of the layers introduced. Two-sided raw captures live in
+`rust/parity/routes-framing-281/` (`SUMMARY-refonly.json`, `SUMMARY-before.json` captured
+2026-12-03T12:25:28Z against `b211d6ff`, `SUMMARY.json` captured 2026-12-03T13:23:01Z against
+`592f79dd` with `productFilesDirtyAtCapture: false`, each with the port git sha and
+`capturedAtUtc` inside, reference side read-only under `captures-refonly/` and `captures-before/ref/`).
+The intermediate capture that still carried the regression is kept at `/tmp/rd/SUMMARY-after-v1.json`.
+
+**Cause 1 — a matched path with the wrong method.** Axum answers a method mismatch inside the
+`MethodRouter`, and its `RouteFuture` adds the `Allow` header on the way out, so the router-level
+`.fallback(not_found_fallback)` never saw the request. Stripping the header from a layer cannot work
+either: the header is written by the outermost route future, after every router layer has already
+returned. `router()` (`routes/mod.rs:45`) is therefore split in two. `planes` (`:55-94`) keeps every
+route, nest, merge, the csrf layer (`:82`) and `not_found_fallback` (`:86`), and carries the framing
+trio *inside* it — `json_content_charset`, `json_entity_tag`, `json_body_framing` (`:91-93`). The
+outer router serves those planes with `Router::new().fallback_service(planes)` (`:96-97`) and wraps
+them with `method_mismatch_as_not_found` (`:98`), `cors_headers` (`:99`) and `powered_by_header`
+(`:100`), innermost-first. The guard belongs above the planes because it replaces an answer the plane
+already stamped; the trio belongs below it because Axum's route future empties a HEAD body on the way
+out, and a tag layer placed outside that point only ever sees zero bytes. So `cannot_route_response`
+(`routes/mod.rs:103`) builds the whole envelope itself — the reference's 404 JSON body, the shared
+`CHARSET_JSON` spelling (`json_charset.rs:8`) and `entity_tag` (`json_etag.rs:89`) over the exact
+serialized bytes — since no layer under the guard can reach a response the guard produces.
+`method_mismatch_as_not_found` (`:133`) replaces the answer only when it is the declaration-shaped
+refusal — 405, no `content-type`, an exact empty body (`answered_without_a_body`, `:127`). A handler
+that wrote its own refusal keeps it: `/mcp` answers `GET /mcp` with 405, `allow: POST` and a jsonrpc
+body (`rust/crates/server/src/routes/discovery/mcp.rs:56`), which the guard leaves alone — asserted by `a_handler_answered_refusal_keeps_its_own_status_and_declaration`.
+Moving `cors_headers` outside the planes is also what removes the spurious declaration from the
+preflight: pre-fix, `OPTIONS /healthz` short-circuited inside a `MethodRouter`-layered chain and the
+outer route future stamped `allow: GET,HEAD` on the 204 (measured in the RED failure message); now the
+preflight never reaches a `MethodRouter`, so `access-control-allow-methods` survives and `allow` does
+not appear.
+
+**The first placement cost the HEAD tag, and the pin that caught it.** The layer set above landed
+once with all four layers outside the planes, and the re-capture showed a divergence the pre-fix
+capture did not have: `HEAD /healthz` answered 200 with `content-length: 49` and no `etag`, while the
+reference tags the same leg `W/"31-dxKeoZI+mvmnahNSR0ys2MInE1I"`. That is `json_entity_tag`'s
+`size == 0` early return (`json_etag.rs:36`) acting on the body Axum had already emptied, so the trio
+moved back inside `planes`. `a_head_leg_on_a_registered_route_keeps_the_tag_of_its_get_body` is RED on
+that tree — `FLIP_RED_RC[head-leg-tag]=101`, `test result: FAILED. 180 passed; 1 failed; 0 measured;
+2316 filtered out` (`/tmp/rd/flip-281-head.log`), the etag assertions the only failures — and GREEN
+after the move: `FMT_CHECK_RC=1` cleared by `FMT_APPLY_RC=0` (38 lines), `FLIP_GREEN_RC[head-leg-tag]=0`,
+`test result: ok. 181 passed; 0 failed`, `COMPILE_ERROR_LINES=0` (`/tmp/rd/flip-281-head-green.log`).
+The pin asserts the head leg's `etag` and `content-length` equal its GET leg's and that the head body
+is empty, so it cannot be satisfied by a tag the response does not carry.
+
+**A mismatch shape that must keep its own declaration.** The battery gained `c1-put-metadata`
+(`PUT /metadata`, bodyless) to test the guard against a raw-plane method refusal rather than a
+route-level one. Both sides answer 405 with `allow: GET, POST`,
+`content-type: application/json; charset=utf-8` and an exact 107-byte body, untagged, so that refusal
+comes from the metadata plane's own `MethodRouter`, never from `cannot_route_response`, and no
+`UNTAGGED_PREFIXES` case is needed in the hand-framed envelope.
+
+The re-pointed existing pin is `a_write_method_outside_the_graphql_plane_answers_the_not_found_envelope`
+(formerly `a_write_method_outside_the_graphql_plane_is_still_refused`, which asserted 405). It now runs
+against the live `crate::routes::router(...)` instead of a one-route fixture and asserts 404, the
+absence of `allow`, and the exact 70-byte body, at the same strictness: the measured leg is
+`PUT /healthz` → reference 404 over 70 bytes, `content-type: application/json; charset=utf-8`,
+`etag: W/"46-WgVdFOiLf2cwNX7F+fjtyST1E3A"`, port pre-fix 405 with `allow: GET,HEAD` and no body.
+`every_method_reaches_the_graphql_endpoint_without_a_method_declaration` is untouched: the guard
+narrows only 405-shaped answers, so the `/graphql` nest still carries POST/PUT/PATCH/DELETE into the
+endpoint.
+
+Live confirmation, from the port instance itself rather than a fixture
+(`rust/parity/routes-framing-281/captures/port/c1-*.txt`): `POST /healthz` 404 over 71 bytes tagged
+`W/"47-H2iUXXJ/sN/6ZIsErGshXAHUOVs"`, `PUT /healthz` 404 over 70 bytes `W/"46-WgVdFOiLf2cwNX7F+fjtyST1E3A"`,
+`DELETE /healthz` 404 over 73 bytes `W/"49-furdN0GoeaBuoJY/OlXCtphcq9M"`, `GET /oauth/introspect` 404 over
+79 bytes `W/"4f-HlLLg6o6WjX7tXkk+Y7rkOM0Rb8"`, `POST /auth/apps/authorize` 404 over 83 bytes
+`W/"53-y7Zqy9KZUw9MhlxIy9onsnJvoPY"` — each byte-identical to the reference capture of the same leg in
+`captures/ref/`, each with `content-type: application/json; charset=utf-8` and no `allow` line.
+`OPTIONS /healthz` answers 204 over 0 bytes with no `allow`. `GET /metadata` still answers 200 with
+`allow: GET, POST`, the declaration the reference itself sends.
+
+**Battery census after both legs.** `rust/parity/routes-framing-281/probe.py` now runs 29 legs (was
+28; the addition is `c1-put-metadata`), two-sided, every method-mismatch leg uncredentialed and
+bodyless, with the people/companies `totalCount` guard held on both sides before and after
+(`nodeCountGuardHeld: true`), so no leg can write. Divergences by axis, pre-fix → post-fix, over the
+fields the ledger's framing leg scores: status 7 → 2, content-type 7 → 2, entity tag 9 → 2 on the
+literal and 9 → 1 on presence, `allow` 8 → 0, declared length 9 → 4. The residuals are four legs, and
+each belongs to a different cause: `c1-post-metadata` (reference 415 over no body, port 200 over 117
+bytes) is Cause 3, the request content-type dispatch of #181; `c2-get-file-avatar` (reference 403 over
+69 tagged bytes, port 404 over 0) is route work; `c2-get-api-catalog` diverges on the tag literal and
+the length only because the two linkset documents differ in size (1745 vs 1513) — Cause 4, both sides
+tag it; `c2-get-frontend-nope` diverges on declared length alone (103,235 vs 6,433), the shell body.
+An axis the instrument never compares: `header_order` differs on all 29 legs, the reference answering
+with `connection`/`keep-alive` trailing and the port answering in hyper's order with neither. No
+framing row turns on header order, so it is recorded here as measured rather than claimed as parity.
+
+**Cause 2 — which legs get an entity tag.** `is_taggable` (`routes/json_etag.rs:58`) dropped the
+`application/json` MIME equality and now tags any response whose `content-type` carries a `charset=`
+parameter, while the streamed shell stays untagged because the reference serves it through the static
+handler that sets `CDN-Cache-Control`/`Cloudflare-CDN-Cache-Control` (`STREAMED_SHELL_MARKERS`,
+`routes/json_etag.rs:22`). `UNTAGGED_PREFIXES` (`/graphql`, `/metadata`) is unchanged — both sides
+emit no tag there. Measured legs, all reference-side reads: `GET /emailing/unsubscribe` → 400 over
+685 bytes tagged `W/"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g"` (text/html + charset, port pre-fix untagged);
+`GET /.well-known/api-catalog` → 200 over 1745 bytes tagged
+`W/"6d1-QXeE2yAG06+oKYz1P4TgLkMiFyI"` (application/linkset+json + charset, port untagged);
+`GET /nope-frontend-xyz` → 200 over 103235 bytes with the two CDN markers and no tag (the port's own shell leg carries `cdn-cache-control` and `cloudflare-cdn-cache-control` over an exact 6,433-byte `content-length`, so the marker rule — not the size guard — is what keeps it untagged); bare
+`application/json` writers (`/rest` refusals) stay untagged on both sides, which is why
+`a_leg_written_without_a_charset_parameter_carries_no_tag` stays. The tag FORM needed no change —
+`entity_tag` already reproduces the npm `etag` weak form byte-for-byte.
+
+Ceilings recorded with the row: `c2-problem-json-accept` in
+`rust/parity/routes-framing-281/captures-before/ref/` shows the reference answers an
+`Accept: application/problem+json` request with `application/json; charset=utf-8` over 49 bytes, tagged
+`W/"31-dxKeoZI+mvmnahNSR0ys2MInE1I"`, so no `problem+json` rule is needed; a taggable reference body
+above `MAX_TAGGED_BODY_BYTES` could not be reached on any shipped route, so that constant stays a
+port-side buffer guard rather than a parity claim. Cause 3
+(`POST /graphql` 400-vs-200, `POST /metadata` 415-vs-200, `GET /graphql` body length) is the
+request content-type dispatch of #181 and Cause 4 (api-catalog 1745 vs 1513 body bytes) is the
+discovery/linkset content family — neither moves with this commit. `GET /file/avatar/<uuid>`
+(reference 403 over 69 bytes, tagged; port 404 over 0 bytes) is still open as route-port work.
+
 ## Batch V re-measure: two rows closed for real, one row closed by the instrument (#287, measured 2026-12-03, main `1b2daa0c`)
 
 Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 groups, **0 rows added**. Runner
@@ -6213,3 +6384,399 @@ cells on the UTC `now_millis` date while `formatDateISOStringToRelativeDate.ts:2
 `rust/tools/test-workspace.sh` was not run (port 3040 is the batch gate mutex) and no file under
 `rust/crates/server` changed.
 
+## The differ carries one REST batch leg, and its row family is renamed (`17a131bb`)
+
+The batch V ledger closes two `rest-batch-route` / `rest-batch-segment-order` rows for #280, and those
+rows came from a leg added for exactly this divergence. `feature/rest-dispatch` had already added a
+second leg probing the same two spellings, so the instrument held two legs for one divergence — two row
+families per hit, and only one of the two could tell a parser defect from an unseeded workspace.
+`17a131bb` deletes the older leg and keeps the gated one.
+
+Deleted symbols: `REST_BATCH_ROUTE_PATHS`, `REST_BATCH_ROUTE_SURFACE`, `REST_BATCH_ROUTE_KIND`,
+`batch_route_side_line`, `batch_route_message`, `batch_route_axis`, `run_rest_batch_route`,
+`batch_route_selftest`, the `run_rest_batch_route` call site and its
+`rest batch-route comparisons` log line, the `restBatchRoute` artifact key, the `--batch-route-selftest`
+dispatch branch, and the `rest_batch` entry in `ANCHORS.update({...})` (182 lines). Kept: `BATCH_LEGS`
+(prefix / suffix / control), `batch_signal`, `batch_leg_verdicts`, `batch_anchor`, `run_rest_batch`,
+the `restBatch` artifact key, surface `rest-batch`, kind `batch-route-order`, and the four scenario
+assertions inside `--route-selftest`.
+
+**What the next re-measure must be read as.** The kept leg answers a different surface/kind pair, so the
+`rest-batch-route` / `rest-batch-segment-order` family leaves the ledger with no row replacing it — that
+is closure plus a rename, not a lost divergence: #280's product half landed in `a8b01ed1` and both
+spellings now agree on both sides, which is what `rust/parity/rest-dispatch/SUMMARY.json` measured
+(reference `GET /rest/batch/companies` 200 list, `GET /rest/companies/batch` 400 `'batch' is not a valid
+UUID`; port now the same). Net expectation: two rows down, zero added.
+
+**Proof without a server**, because the batch reseed owns the shared measure ports: `PYCOMPILE_RC=0`,
+`ROUTE_SELFTEST_RC=0`, `FIDELITY_SELFTEST_RC=0` before the merge (`/tmp/rd/differ-swap-real.log`) and
+again on the merged tree (`MERGED_PYCOMPILE_RC=0`, `MERGED_ROUTE_SELFTEST_RC=0`,
+`MERGED_FIDELITY_SELFTEST_RC=0`, `/tmp/rd/selftest-postmerge.log`, `/tmp/rd/fidelity-postmerge.log`).
+`--route-selftest` prints nothing on success — it logs `FAIL` lines and a count only when the list is
+non-empty — so the silence is the instrument's own contract, not a skipped leg. Non-vacuity is measured
+by degrading the classifier on a scratch copy (`/tmp/rd/mut.py`, `RESTORED_IDENTICAL=True` after the
+three runs): a status-only `batch_signal` gives `MUT=status-only rc=1` with the prefix-refusal-text,
+suffix-identifier-message and same-status-equality assertions among the failures; dropping the control
+gate gives `MUT=no-control-gate rc=1` with "a diverging control leg still let batch rows out"; removing
+the leg gives `MUT=no-leg rc=1` with "the batch leg does not see the measured #280 inversion". Those
+mutants also report the collector's catch-all/alias failures and an unresolved batch anchor, because the
+copy runs outside the source tree and its relative scan finds no Rust inputs — the batch-named failures
+are the decision-bearing ones. `BATCH_ROUTE_SELFTEST_RC(before deletion)=0` was read before the flag was
+removed (`/tmp/rd/pre-swap-check.log`); the flag no longer exists, so invoking it now falls through to a
+full live run against the shared ports, which is why it is not part of any gate from here on.
+
+## The batch leg's owner flipped back to main, so the rename above is superseded (a84d63b7)
+
+That section deleted main's leg and published mine. The integrator's batch U message reverses the
+decision: main's leg (`e9982f7e` plus the `100d9de3` error-body read) is the one the published ledger's
+`rest-batch-route` rows were measured against, so this branch now carries main's file byte for byte
+(`diff_vs_main=0` on `rust/tools/api-surface-diff.py`, commit `a84d63b7`). Merging first: `git merge
+origin/main` gave `MERGE_RC=0` with no conflicted files, +4,655/−13 across 10 files, merge commit
+`daf7a0e5` (`/tmp/rd/merge-X.log`). The requested `git merge 5b013384` was a
+no-op here - `5b013384_already_in_HEAD=yes`, because this branch's earlier merge `3ffbc668` of
+`5f802c1a` already carried batch U - so the merge took the then-current `origin/main` `8cfadf7a`
+instead.
+
+The capability comparison was made before dropping my copies, as required. Main's leg already holds the
+decision-bearing parts: the plain-object control gates row emission through
+`batch_route_rows(results, control_axis)` (`api-surface-diff.py:5037-5043`, `usable: control_axis is
+None`), the same-status refusal is separated by reading the body in `batch_route_axis` →
+`batch_route_message` (`:5030-5033`), a 200-vs-200 row difference stays silent because a batched read is
+a data comparison, and the control is pinned out of the batched path list so it cannot re-probe an order
+it holds constant. Mine added nothing to those rules; the two deltas were cosmetic - my legs carried
+`?limit=1` (a smaller read) and my artifact carried `rowsEmitted`/`reason` while the log line names
+`rowsEmitted`. Consequence for the ledger: the row family stays `rest-batch-route` /
+`rest-batch-segment-order` (`REST_BATCH_ROUTE_SURFACE`/`REST_BATCH_ROUTE_KIND`, `:4988-4989`), so the
+batch V "ADDED 2, CLOSED 0" reading keeps its original explanation and the "closure plus rename" wording
+in the section above does not describe the shipped instrument.
+
+Both selftests run on the merged tree with the restored leg
+(`/tmp/rd/selftests-main-leg.log`): `ROUTE_SELFTEST_RC=0`, `BATCH_ROUTE_SELFTEST_RC=0`. The
+`--batch-route-selftest` success path prints its one summary line naming the pins and the anchor
+(`rust/crates/server/src/query/entry/rest.rs:1656`), so that line plus the rc is the positive marker.
+Non-vacuity of the CONTROL leg is measured by degrading main's classifier on a scratch copy and restoring
+afterwards (`/tmp/rd/mut-main-batch.sh`, `/tmp/rd/batch-route-selftest-mutants-main.log`,
+`RESTORED_IDENTICAL=True`, `RESTORED_batch_route_selftest_rc=0`, `RESTORED_route_selftest_rc=0`):
+removing the control gate (`if control_axis:` neutered) gives `M1_rc=1` with "a diverging plain-object
+control still let batch rows out, so an unseeded or unauthenticated workspace would read as a parser
+defect"; making the classifier status-only (`if ref["status"] >= 400:` neutered) gives `M2_rc=1` with
+"two http 400 refusals saying different things produced no axis"; replacing the second batched order with
+a plain path gives `M4_rc=1` with both "batch route sample lost one of the two orders" and "the
+plain-object control re-probes an order it holds constant". Two mutants stay green and are recorded as
+the selftest's boundaries rather than as passes: `M3_rc=0` (pointing `REST_BATCH_ROUTE_CONTROL` at
+`/rest/people`) because the fixture only pins that the control is not one of the batched orders, not that
+it names a route the seeded workspace can serve; `M5_rc=0` (the call site at `:3700` replaced by an
+empty result of the same shape) because `batch_route_selftest` is fixture-only and returns before any
+probe, so live wiring is evidenced by the call site, the log line at `:3702` and the `restBatchRoute`
+artifact key at `:3849` - not by that selftest.
+
+The two evidence directories the batch W exclusion named are tracked:
+`git ls-files rust/parity/rest-dispatch rust/parity/routes-framing-281 | wc -l` = 281. Only
+`rust/parity/user-workspace-decode-254/` remains untracked, pending the #254 run.
+
+The first gate leg on the merged tip read `TEST_RC=101` with `test_result_lines=1`, and the log names
+three failures rather than a compile error:
+`query::entry::rest::db_tests::rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql`
+(`rest.rs:2721`), `rest_group_by_request_mirrors_the_upstream_parameter_surface` (`:2828`) and
+`rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups` (`:2963`), each panicking with
+"rest database tests require the isolated workspace test database: NotPresent". That is this gate's
+missing env, not a product red: the tests read `NUDGE_TEST_DATABASE_URL` and refuse to invent a workspace
+without it. The gate script now builds the same isolation the canonical harness builds - `createdb`
+against `postgres://postgres:postgres@127.0.0.1:5444/postgres`, a `redis-server` on a free port from
+6385 up, metadata redis on `:6380/15`, plus `NUDGE_REQUIRE_REDIS_TESTS=1` and `--test-threads=1` - and
+still never binds port 3040 or runs `rust/tools/test-workspace.sh` (`/tmp/rd/gate-db.sh`).
+
+## #287: a dispatch answer only clears when it matches the reference (54bd584d)
+
+The defect was measured on the published seeded artifact this branch now carries
+(`rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json`): `rest.dispatchCoveredMissing`
+held 32 paths, 30 of them `staticDispatcher` entries from the `/rest/metadata` entity list and 2 answered
+by a live handler - `/rest/ai/generate-text` at `400 {"statusCode":400,"error":"BadRequestException",
+"messages":["'generate-text' is not a valid UUID"]}` and `/rest/dashboards/{}/duplicate` at `400` with a
+`Query path '/rest/dashboards/…'` refusal - while the whole artifact carried exactly one `route-missing`
+row. The bucket asked the port alone whether something answered, so a path the record dispatcher
+swallowed was indistinguishable from a path the port implements. The artifact also stored no reference
+half for those paths, which is why the false clear could not be seen after the fact.
+
+The rule now lives in four pieces. `envelope_shape` (`api-surface-diff.py:4665`) walks a body head with a
+container stack so it reports the top-level keys only - a brace inside a string value moves nothing, and
+an unterminated root is reported as partial rather than guessed. `dispatch_clear_verdict` (`:4712`)
+requires the same status class, an identical code for an error pair, and equal visible top-level key sets;
+it returns `(clears, axis, detail)` with `refShape`/`portShape`/`refHttp`/`portHttp`/`refPartial`/
+`portPartial` so the artifact carries both halves of the comparison, not just the port's.
+`dispatch_clear_control` (`:4754`) probes the untouched sibling `/rest/companies` the same way, and
+`dispatch_clear_outcome` (`:4766`) is the two-input truth table the loop applies at `:4869`: a path
+reaches `dispatchCoveredMissing` (`:4910`) only when its own answer matched and the control matched,
+otherwise it falls through to the existing `route-missing` row with the axis quoted in the port-side
+text, and the same record lands in the new `dispatchGapMissing` bucket (`:4911`). The ledger reads all
+three back (`:1659-1660`, `dispatchControl`) and the old "they are counted here instead of being reported
+as gaps" sentence is gone: the clearing rule and the control's state are now stated in the markdown, plus
+a bullet naming the re-opened paths.
+
+Truncation decided the shape of that rule and it was found from the artifact, not assumed. The probes
+read 200 and 240 bytes (`get` at `:114`, `http_probe` at `:128`) while that same run recorded the
+`/rest/companies` control at 1,917 bytes on the reference and 1,864 on the port - both sides truncate,
+and both still open with `{"data":{"companies":[`. An earlier cut of the rule vetoed any partial head,
+which would have voided the control and turned all 32 cleared paths into rows on a fixture artefact. So a
+2xx pair may clear on its visible keys with `refPartial`/`portPartial` recorded, and an error pair may not:
+error bodies are small enough that a refusal truncated before its root closes is not evidence of the same
+refusal (`:4748-4751`).
+
+`python3 rust/tools/api-surface-diff.py --dispatch-clear-selftest` is server-free and green
+(`DISPATCH_CLEAR_SELFTEST_RC=0`, `PYCOMPILE_RC=0`, `/tmp/rd/dispatch-clear-selftest.log`): 7 unmatched
+pairs must stay rows - the measured `/rest/ai/generate-text` pair, a same-400 `message`-vs-`messages`
+envelope delta, a 404-vs-400 pair, an html-vs-json pair, a 200 pair whose closed side carries a key the
+other head never reaches, and a truncated error head - and 5 pairs must clear, including the verbatim
+control heads from the published artifact and a 201-vs-200 success pair. `--route-selftest`,
+`--batch-route-selftest` and `--differ-fidelity-selftest` stay `RC=0` on the same file. Non-vacuity is
+eight mutants, each restored before the next (`/tmp/rd/mut-287.sh`,
+`/tmp/rd/dispatch-clear-mutants.log`, `RESTORED_IDENTICAL=True`, all four selftests back to 0): removing
+every guard (the pre-#287 behaviour) gives `M1_rc=1` with 15 failures; ignoring the key-set comparison
+gives `M2_rc=1`; replacing the truth table's conjunction with `True` gives `M3_rc=1` on all three
+non-`(True, True)` rows; demanding an exact status even for successes gives `M4_rc=1` including "a success
+pair one step apart in code failed to clear"; deleting the gap bullet gives `M5_rc=1`; dropping
+`dispatch_control_note` from the ledger text gives `M5b_rc=1`; counting nested keys as top-level gives
+`M6_rc=1`; allowing a truncated error head to clear gives `M7_rc=1`; and letting 404 and 400 agree gives
+`M8_rc=1`. The boundary that remains: `dispatch_clear_control` performs live GETs, so the selftest pins
+the control *pair* as a fixture and the truth table, not the probe itself - the wiring is evidenced at
+`:4805` and in the artifact key.
+
+The live consequence is not measured yet. The reference is not running (`/usr/sbin/lsof -nP -iTCP:3001
+-sTCP:LISTEN` returned nothing at 2026-12-03T13:52:06Z), and the seeded runner's ports belong to the
+integrator, so the expectation is recorded instead: on the next re-measure `dispatchCoveredMissing`
+should drop by at least the two handler-answered paths if their reference answers differ, and
+`/rest/ai/generate-text` should reappear as a `route-missing` row whose port text names the #251
+last-segment cause. The `/rest/ai/*` family still rides #215. No Rust file changed in `54bd584d`, so the
+gate stamped above (`FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC=0`, "test result: ok. 215 passed; 0 failed; 0
+ignored; 0 measured; 2341 filtered out") still describes this tree; the next Rust change re-runs it.
+
+## #253: the collector read one enum, so it invented `/file` and lost the route behind it (090a451b, 81285126)
+
+The row said the port lacks a reference route. Both published seeded artifacts carry it:
+`missing-route:/file`, reference side "reference declares /file
+(src/engine/core-modules/file/controllers/file.controller.ts, http 404 on the reference)", port side "port
+answers http 404 via cannot-route". The reference's own answer is the framework's refusal, which is what a
+path with no handler at all looks like, so the claim was never about the port. Upstream
+`file.controller.ts:195` declares ``@Get(`${ApiPath.File}/${FileFolder.RecordExport}/:id`)`` — two enums.
+`upstream_api_paths` loaded only `ApiPath.ts`, so the template lost its second half, and the caller's
+bare-reference fallback then handed back the first constant alone as if it were the whole path.
+
+The resolver now reads every string enum member under `twenty-shared/src/types` (`:5743`), keys them
+qualified and bare, and withdraws a bare name two files claim rather than guessing — 51 of the 52 real
+collisions are withdrawn, while `ApiPath` keeps its bare spelling because the fallback looks names up that
+way (`AdminPanel` is the one colliding member that stays). Lookups are qualified-first (`:5781`). The
+fallback runs only for an argument that *is* a lone reference (`:5735`, gates at `:5826` and `:5860`), and
+an argument that still cannot be resolved contributes no path and is recorded in `REF_SCAN_UNRESOLVED`
+(`:5738`) → `summary["referenceUnresolvedDecoratorPaths"]` (`:5015`). Measured against the real upstream
+tree: the harvest holds 101 distinct paths before and after, `REMOVED=["/file"]`,
+`ADDED=["/file/record-export/{}"]`, `referenceUnresolvedDecoratorPaths` empty. The port declares
+`/file-upload/{}` and `/file/{}/ {}` only, and answers the recovered path through the folder branch at
+`rust/crates/server/src/file/mod.rs:170`, so the live verdict on it belongs to the #287 rule, not to this
+commit.
+
+The second half is the guard that would have caught the phantom on its own: a harvested reference path
+whose live answer is the framework's `Cannot GET` or the SPA shell is filed as `reference-scan-miss`
+(`:4960`) with the note `measurement gap:`, in `summary["referenceScanMisses"]` (`:5014`) and a ledger
+bullet (`:1975`) that names the collector at an anchor resolved at import time from `collect_reference_routes.__code__.co_firstlineno`
+(`REF_SCAN_ANCHOR`, `:5946`; it currently reads `rust/tools/api-surface-diff.py:5885`, the collector's own
+`def` line), so the anchor cannot rot. The classifier
+keeps the refusal apart from a real handler's 404: `{"message":"Cannot GET /file"}` reads
+`(False, "cannot-route")` while `{"message":"Export not found."}` reads `(True, "handler http 404")`, so
+the rule can fire without turning every not-found into an instrument defect.
+
+`ROUTE_SELFTEST_RC=0` (`/tmp/rd/route-selftest-253c.log`) and the siblings stay green:
+`--dispatch-clear-selftest`, `--batch-route-selftest`, `--enum-selftest`, `--deprecation-selftest` all RC=0.
+`--fidelity-selftest` is RC=1 on this tree *and* on `HEAD:rust/tools/api-surface-diff.py`
+(`/tmp/rd/fidelity-head.log`) for the same reason — it fetches reference `/metadata` introspection and
+aborts at `reference/metadata: introspection failed http 0`, so it is blocked by the environment, not by
+these edits. `--route-selftest` carries the #253 pins (`:2149`), including a vacuity guard that fails
+loudly when `upstream_api_paths` or `collect_reference_routes` returns nothing. Mutant evidence, each from
+`/tmp/rd/mut-253.log` and `/tmp/rd/mut-253b.log` with the file restored from a pristine copy
+(`RESTORED_IDENTICAL=1`, finals 0): an ungated bare-reference fallback gives `M1_RC=1`
+(`unresolvable-template-contributes-nothing`, `unresolvable-verb-path-recorded`); an `ApiPath`-only loader
+gives `M2_RC=1` (`enum-qualified-second-file`, `two-enum-template-not-truncated: got [] want
+['file/record-export/:id']`, `record-export-harvested`, `reference-decorators-all-resolved`); letting a
+collision withdraw `ApiPath`'s own spelling gives `M3_RC=1` (`enum-api-path-keeps-bare-spelling`); not
+recording an unresolvable decorator gives `M4_RC=1` (`unresolvable-verb-path-recorded`); and the full
+pre-#253 state — both halves together, which is what the published row was built from — gives `M6_RC=1`
+including `phantom-base-absent: got True want False` and `two-enum-template-not-truncated: got ['file']`.
+For the scan-miss rule: deleting the branch gives `M7_RC=1` (four wiring fragments reported missing),
+renaming the artifact key in the writer gives `M8_RC=1` (`the REST leg files referenceScanMisses 0 time(s)`),
+dropping the ledger bullet gives `M9_RC=1` (bullet absent and anchor unnamed), and narrowing the trigger to
+`cannot-route` alone gives `M10_RC=1`. Two boundaries stay open: `M5_RC=0`, because no upstream enum member
+is double-quoted, so the quote widening is not observable from this tree; and `decorator_bases`' `where=short`
+has no mutant of its own — the real tree yields no unresolved controller base, so only the synthetic
+`unresolvable-controller-base-recorded` case pins that record path.
+
+Nothing here was measured on the wire: at 2026-12-03T14:04:25Z `/usr/sbin/lsof -nP` shows no listener on
+3001, 3021 or 3027. The expectation for the next re-measure is `missing-route:/file` gone (a phantom closed,
+not port surface gained), `/file/record-export/{}` present as either a `dispatchCoveredMissing` entry or a
+`route-missing` row carrying a #287 `gapAxis`, and `referenceScanMisses` reading "none on this run" — a
+non-empty bucket there means the resolver still invents paths. No Rust file changed in `090a451b` or
+`81285126`, so the gate stamped on `a84d63b7` (`FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC=0`, "test result: ok. 215
+passed; 0 failed; 0 ignored; 0 measured; 2341 filtered out") still describes this tree.
+
+## #281 closes on the live router, and the routes leg builds the router once per test (measured 2026-12-03T14:25:03Z–14:37:36Z, lane `feature/rest-dispatch`, base tip `11ae90cb`)
+
+The battery is `rust/parity/rest-dispatch/gate-2026-12-03/flip-281-batchX2.log`. It replicates the
+canonical harness env inside its own wrapper — `CREATEDB_RC=0 DB=nudge_lane_rd2_82352`,
+`DB_REACHABLE=1`, `REDIS_MAIN=PONG`, `REDIS_META=PONG`, `NUDGE_TEST_DATABASE_URL`, `TEST_REDIS_URL`,
+`TEST_METADATA_REDIS_URL` — and never binds 3040. Disk moved from `avail_KiB=8868560` at start to
+`avail_KiB=35019928` at 14:27:52Z once the coordinator's orphaned target was removed, so every leg
+below ran on the usable volume, not the 100%-full one.
+
+- `BASELINE_RC=0` over `-- routes::` ("test result: ok. 181 passed; 0 failed", `BASELINE_ELAPSED_S=169`,
+  `BASELINE_SLOW_WARN=0`) with the neutral sibling leg `BASELINE_CONTROL_RC=0` over
+  `-- query::entry::rest::` (34 passed).
+- `FLIP_A_APPLIED=pre-fix router plus pre-fix tag layer, flattened tests` → `RED_A_RC=101`,
+  `RED_A_RESULT="test result: FAILED. 175 passed; 5 failed"`, `RED_A_COULD_NOT_COMPILE=0`,
+  `RED_A_ERROR_CODE_LINES=0`, `RED_A_PANIC_LINES=5`, and the leg names its five failures:
+  `routes::json_etag::tests::a_linkset_leg_with_a_charset_parameter_carries_the_weak_tag`,
+  `routes::json_etag::tests::an_html_leg_with_a_charset_parameter_carries_the_weak_tag`,
+  `routes::tests::a_live_preflight_leg_carries_no_method_declaration`,
+  `routes::tests::a_method_mismatch_on_a_live_route_answers_the_not_found_envelope`,
+  `routes::tests::a_write_method_outside_the_graphql_plane_answers_the_not_found_envelope`.
+  The sibling stayed green under the same flip: `RED_A_CONTROL_RC=0`.
+- `RESTORE_RC[A]=0 mod_matches_head=yes etag_matches_head=yes` → `GREEN_A_RC=0` (181 passed).
+- `FLIP_B_APPLIED=framing trio outside planes` → `RED_B_RC=101` naming exactly one test,
+  `routes::tests::a_head_leg_on_a_registered_route_keeps_the_tag_of_its_get_body`, with
+  `RED_B_CONTROL_RC=0`; restore → `GREEN_B_RC=0` (181 passed).
+- The combined leg the coordinator asked for: `TEST_COMBINED_RC=0` over `-- routes:: query::entry::rest::`
+  ("test result: ok. 215 passed; 0 failed; 2341 filtered out", 99.27s, `TEST_COMBINED_SLOW_WARN=0`),
+  `FMT_CHECK_RC=0`, `FINAL_DIRTY_LINES=2` (the router and the differ), `DROPDB_RC=0`.
+
+The slow-leg fix is in `rust/crates/server/src/routes/mod.rs`: `live_leg` now takes `&Router` and each
+of the five live tests calls `live_app()` once (`MOD_LIVE_APP_BUILDS=5`), so a case loop no longer
+rebuilds the production router per request. No assertion changed — the same five body/etag/allow
+pins run, and `SLOW_WARN=0` on both the baseline and the combined leg is what the change buys. The
+fixtures used for the flips were regenerated from `/tmp/rd/flatten.patch` so the red legs test the
+pre-fix product code against the post-fix tests rather than a drifted copy.
+
+## The framing leg now gates itself, and the gate's own pins are gated (same run, `rust/tools/api-surface-diff.py`)
+
+`run_rest_framing` used to certify its own verdict: it emitted a `rest-framing` row for every
+divergence it observed with nothing checking that the two sides were compared over the same fixture.
+The leg now defers emission (`pending`) until `framing_fixture_control` has read the two pins it
+always probes — `GET /healthz` and `GET /totally-made-up-xyz` — and any divergence there turns every
+framing row of the run into `measurement gap: the framing fixture control diverged (...)`
+(`rowsReleased`/`rowsVoided` in `summary.restFraming`, and the ledger sentence at
+`render_ledger`'s framing paragraph). The pins were chosen because the published measure shows both
+clean on both sides, while `POST /healthz` and `OPTIONS /healthz` are genuine findings the leg must
+keep.
+
+Mutant battery `rust/parity/rest-dispatch/gate-2026-12-03/mut-framing-ctrl.log`: M1 (control
+hardcoded usable) RC=1, M2 (`note=row_note` → `None`) RC=1, M3 (a row emitted inside the probe loop)
+RC=1, M4 (ledger stops reporting the control) RC=1, M5 (empty pin list) RC=1; after restore
+`RESTORED_IDENTICAL=1`, `FINAL_FIDELITY_SELFTEST_RC=0`, `FINAL_ROUTE_SELFTEST_RC=0`,
+`FINAL_BATCH_ROUTE_SELFTEST_RC=0`, `FINAL_DISPATCH_CLEAR_SELFTEST_RC=0`.
+
+Two disclosures about how that battery was run. The first pass used `--route-selftest`, which returns
+at `main`'s flag dispatch (`api-surface-diff.py:3387`) and never reaches `fidelity_selftest`
+(`:2255`) where these pins live — all five mutants read RC=0, which was a measurement of the wrong
+function, not a vacuous gate (`gate-2026-12-03/mut-framing-ctrl-wrongflag.log`). Re-running against
+`--differ-fidelity-selftest` is the table above. Second, the pre-existing pin that was supposed to
+prove the summary reaches the artifact read
+`if 'summary["restFraming"]' not in differ_src` — the searched literal sits inside the check's own
+source, so that pin can never fail. It now matches the write site with a whitespace-tolerant regex
+(`"restFraming":\s*framing_leg`), and the coercion pins below were written the same way to avoid
+inheriting the defect.
+
+## #294: the coercion leg probes the payloads, and the tracked float answer is not attributable (`graphql-coercion`)
+
+The differ carried no coercion leg at all (`grep -n -i 'coercion' rust/tools/api-surface-diff.py`
+returned nothing before this change), so nothing in the published ledger answered what the reference
+does for `people(first: 2.5)`. The new
+`run_graphql_coercion` posts a fixed case list at both core endpoints — `float-at-first`
+(`first:2.5`), `literal-list-at-first` (`first:[1,2]`), `list-at-offset` (`offset:[1,2], first:1`) —
+plus two harness controls (`control-null-at-first`, `control-valid-first`), compares
+status/`extensions.code`/`subCode`/message/`data`-key presence (`COERCION_SHAPE_KEYS`), and emits a
+row per divergence only when the controls agree. When a responder is unreachable it falls back to the
+newest tracked two-sided capture and stamps `source=tracked-capture:<file>@<sha>`; when neither a
+live pair nor a capture exists it files a `coercion:unmeasured` gap row, so the leg cannot go quiet.
+Anchors resolve through `text_line`, so a moved shape-check literal yields `...graphql.rs:0` and the
+pin refuses it rather than publishing a stale citation: `float-at-int` cites the `is_number` arm
+(`rust/crates/server/src/query/entry/graphql.rs:1614`), the list family cites
+`fn validate_connection_arguments` (`:1608`).
+
+What the tracked captures already say, measured over their own payloads
+(`rust/parity/core-introspection/var-coercion-2026-12-03-{before,after}.json`, port shas `da9d5494`
+at 12:14:18Z and `8f10f267` at 12:42:51Z): 26 legs, **21 divergent before, 3 divergent after**, i.e.
+the shape family closes but three residuals remain — `float-at-first`, `list-at-string-bang-in-file-folder`,
+`string-var-at-composite-name-position`. The float residual is the interesting one: the reference answers
+HTTP 200 `BAD_USER_INPUT` with `invalid input syntax for type bigint: "2.5"` (the value reaches SQL and
+Postgres rejects it) while the port returns rows, because `validate_connection_arguments` accepts any
+`is_number()`, including a fraction. **Those files cannot carry the #294 claim as filed**: the leg named
+`float-at-first` stores the query `people(first:1.5)` in both captures while its reference answer quotes
+`"2.5"`, so the payload and the answer do not belong to the same request. `coercion_payload_consistency`
+is in the instrument precisely to refuse that pairing — it reports the offender and turns its row into a
+`measurement gap`, which is why no coercion closure is claimed from these artifacts.
+
+Live re-capture is blocked, not skipped: a `curl -X POST` against
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql/metadata` returned `REF_HTTP=000` during this
+battery window (14:25:03Z–14:37:36Z) and `lsof -nP -iTCP` showed no listener on 3021 or 3027, so
+neither side of the pair is reachable from this tree. The
+leg is therefore exercised against the tracked capture, and its selftest pins (`gate-2026-12-03/coercion-selftest-2.log`,
+`FIDELITY_RC=0`) plus the mutant battery (`gate-2026-12-03/mut-coercion.log`, `mut-coercion-r2.log`:
+C1 control hardcoded usable RC=1 with 3 coercion-named failures, C2 float payload dropped RC=1,
+C3 list payloads dropped RC=1, C4 unreachable made silent RC=1, C5 status-only comparator RC=1,
+C6 summary not archived RC=1, C7 anchor literal moved RC=1, C8 renderer silenced RC=1) are what
+currently stands behind it. The count change for the published ledger cannot be stamped until a
+seeded run reaches both cores; the expectation for that run is `summary.graphqlCoercion.source=live`
+and `payloadMismatch=[]`.
+
+## What #281 actually moves in the published ledger (measured against `api-surface-diff-2026-12-03-dcaf4d79-seeded.json`, 138 rows)
+
+The attribution below reads the artifact's own `restFraming.divergentDetails` rather than the row
+notes, because the notes collapse four different causes into one `framing` kind. The 12 `framing` rows
+split 3/3/4/2:
+
+- **`method-dispatch` — 3 rows close.** `POST /auth/apps/authorize`, `POST /healthz`,
+  `GET /oauth/introspect`, each carrying all three axes at once: `status ref=404 port=405`,
+  `content-type ref='application/json; charset=utf-8' port=None`, and `port-only=['allow']`. Those are
+  the three assertions of `routes::tests::a_method_mismatch_on_a_live_route_answers_the_not_found_envelope`
+  (`rust/crates/server/src/routes/mod.rs:265`), which is red under flip A and green on the tip.
+- **`caching-header` — 3 rows close.** `GET /.well-known/api-catalog`, `GET /emailing/unsubscribe`,
+  `POST /emailing/unsubscribe`, each diverging only by `header names ref-only=['etag']`. The two
+  `routes::json_etag::tests::*_with_a_charset_parameter_carries_the_weak_tag` legs that name the html
+  and linkset media types are in `RED_A_FAILED_NAMES`, so the +108-line `json_etag.rs` delta is what
+  those rows are waiting on.
+- **`header-set` — 3 of 4 close.** `OPTIONS /auth/apps/authorize`, `OPTIONS /healthz`,
+  `OPTIONS /oauth/introspect` diverge solely by `port-only=['allow']`, which the guard removes. The
+  fourth, `GET /graphql`, is the reverse: `ref-only=['allow']` — the reference declares a method set
+  the port does not emit on a 200. Nothing in this branch adds it, so that row stays open and needs a
+  route-level decision (it is a `routes/**` change, so this lane can take it, but it is not part of
+  #281's scope as filed).
+- **`empty-body-acceptance` — 2 rows stay open.** `POST /graphql` and `POST /metadata` read
+  `status ref=400 port=200`: the reference rejects an empty JSON body at parse time. That is
+  entry-layer behaviour in `query/entry/graphql.rs` and `metadata/api/**`, both outside this lane.
+- **`missing-route:/file` — 1 row closes on measure.** The collector fix is already landed
+  (`090a451b`, `81285126`); the artifact predates a re-measure, and `referenceScanMisses` already reads
+  empty in it.
+
+So the framing family contributes **9, not 12**, and this lane's ledger delta is **−10 rows**
+(9 framing + 1 route-missing), not −13. Two further counts a fold cannot see from this artifact:
+
+- `54bd584d` (a dispatch path clears only when the reference answers the same way) is **not an ancestor
+  of the artifact's build sha `dcaf4d79`** — `git merge-base --is-ancestor` reads false. In the published
+  run `/rest/ai/generate-text` sits in `dispatchCoveredMissing` and produces no row; once the rule
+  executes against a live reference it becomes a `route-missing` row if the reference diverges, so the
+  expectation is **+1**, not a closure.
+- `rust/crates/server/src/routes/json_charset.rs` differs from `origin/main` by one visibility line
+  (`git diff --stat` → 1 file, 2 lines), so #297's three `metadata/error` `error-contentType` rows
+  (`ref=application/json` vs `port=application/json; charset=utf-8`, all anchored at
+  `metadata/api.rs:949`) stay open on this branch.
+
+## Fold gate on `acb0f8d6` (log: `rust/parity/rest-dispatch/gate-2026-12-03/gate-rd-fold.log`)
+
+`START=2026-12-03T14:40:29Z TIP=acb0f8d6`, env replicated (`CREATEDB_RC=0 DB=nudge_gate_rd_98875`,
+`DB_REACHABLE=1`, `REDIS_MAIN=PONG`, `REDIS_META=PONG`), port 3040 never bound:
+`FMT_RC=0` (0 output lines), `CLIPPY_RC=0` with `CLIPPY_CHECKING_SERVER=1` over 98 Checking lines and
+`CLIPPY_ERROR_TAGS=0`/`CLIPPY_WARNING_LINES=0`, `TEST_RC=0` over `-- routes:: query::entry::rest::`
+("test result: ok. 215 passed; 0 failed; 2341 filtered out", `TEST_ELAPSED_S=108`,
+`TEST_SLOW_WARN=0`), and the three wasm32 legs each proving they compiled the crate they name —
+`WASM_CLIPPY_RC[nudge-front-core --lib]=0` (`WASM_CHECKING=1`, 30 Checking lines),
+`WASM_CLIPPY_RC[nudge-front-ui --lib]=0` (`1`, 82), `WASM_CLIPPY_RC[nudge-front-app --bins]=0`
+(`1`, 23), all with 0 error and 0 warning lines. Teardown: `DROPDB_RC=0`, `FINAL_DIRTY_LINES=0`,
+`GATE_DONE=2026-12-03T14:44:58Z`. Fold cleanliness re-measured against the live remote afterwards:
+`origin/main 8cfadf7a` × `acb0f8d6` → `git merge-tree --write-tree` rc=0, one line of output (the tree
+oid), zero conflict entries; 316 files changed, +19,481/−72.

@@ -1,0 +1,1015 @@
+{
+ "measuredAt": "2026-12-03T12:24:04Z",
+ "portGitSha": "b211d6ffc7a4c37972d02e23f24c1651bec2f8ef",
+ "portGitBranch": "feature/rest-dispatch",
+ "productFilesDirtyAtCapture": false,
+ "provenance": {
+  "tool": "rust/parity/rest-dispatch/probe.py",
+  "reference": {
+   "base": "http://127.0.0.1:3001",
+   "hostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "methods": "GET + non-resolvable POST/PUT/DELETE",
+   "tokenFile": "/tmp/rd-ref-token.json"
+  },
+  "port": {
+   "base": "http://127.0.0.1:3093",
+   "servedBy": "pid 86097 /tmp/nudge-target-rest-dispatch/debug/nudge-server",
+   "tokenFile": "/tmp/nudge-token-rest-dispatch.json"
+  }
+ },
+ "nodeCountGuard": {
+  "ref": {
+   "before": {
+    "/rest/people?limit=1": 1,
+    "/rest/companies?limit=1": 2
+   },
+   "after": {
+    "/rest/people?limit=1": 1,
+    "/rest/companies?limit=1": 2
+   }
+  },
+  "port": {
+   "before": {
+    "/rest/people?limit=1": 1,
+    "/rest/companies?limit=1": 2
+   },
+   "after": {
+    "/rest/people?limit=1": 1,
+    "/rest/companies?limit=1": 2
+   }
+  }
+ },
+ "nodeCountGuardHeld": true,
+ "rows": {
+  "ref": [
+   {
+    "name": "251-get-ai-generate-text",
+    "method": "GET",
+    "path": "/rest/ai/generate-text",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "99",
+    "body_bytes": 99,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-openapi-nope",
+    "method": "GET",
+    "path": "/rest/open-api/nope",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'nope' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-openapi-core",
+    "method": "GET",
+    "path": "/rest/open-api/core",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "894909",
+    "body_bytes": 894909,
+    "top_keys": [
+     "openapi",
+     "info",
+     "servers",
+     "components",
+     "security",
+     "externalDocs",
+     "paths",
+     "webhooks",
+     "tags"
+    ],
+    "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nSend a Bearer token with each request:\\n\\n```http\\nAuthorization: Bearer <token>\\n```\\n\\nExample cURL:\\n\\n```bash\\ncurl -H 'Authorization: Bearer <token>' <server>/rest/core/companies\\n```\\n\\nTokens can be generated in Settings → Playground and are workspace-sc"
+   },
+   {
+    "name": "251-post-openapi-core",
+    "method": "POST",
+    "path": "/rest/open-api/core",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'core' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-put-openapi-core",
+    "method": "PUT",
+    "path": "/rest/open-api/core",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'core' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-delete-openapi-core",
+    "method": "DELETE",
+    "path": "/rest/open-api/core",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'core' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-nope-deep-path",
+    "method": "GET",
+    "path": "/rest/nope/deep/path",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "185",
+    "body_bytes": 185,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/nope/deep/path' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}"
+   },
+   {
+    "name": "251-get-people-nope",
+    "method": "GET",
+    "path": "/rest/people/nope",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'nope' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-nope-v1",
+    "method": "GET",
+    "path": "/rest/nope/11111111-1111-1111-1111-111111111111",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "122",
+    "body_bytes": 122,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-1111-1111-111111111111' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-people-v1",
+    "method": "GET",
+    "path": "/rest/people/11111111-1111-1111-1111-111111111111",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "122",
+    "body_bytes": 122,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-1111-1111-111111111111' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-people-v4",
+    "method": "GET",
+    "path": "/rest/people/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "78",
+    "body_bytes": 78,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":404,\"error\":\"NotFoundException\",\"messages\":[\"Record not found\"]}"
+   },
+   {
+    "name": "251-get-nope-v4",
+    "method": "GET",
+    "path": "/rest/nope/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "102",
+    "body_bytes": 102,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'nope' not found. eg: companies\"]}"
+   },
+   {
+    "name": "251-get-bare-rest",
+    "method": "GET",
+    "path": "/rest",
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "67",
+    "body_bytes": 67,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Cannot GET /rest\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "name": "251-get-bare-rest-slash",
+    "method": "GET",
+    "path": "/rest/",
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "68",
+    "body_bytes": 68,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Cannot GET /rest/\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "name": "251-get-batch-companies",
+    "method": "GET",
+    "path": "/rest/batch/companies",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "1917",
+    "body_bytes": 1917,
+    "top_keys": [
+     "data",
+     "totalCount",
+     "pageInfo"
+    ],
+    "body": "{\"data\":{\"companies\":[{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{}},\"domainName\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"name\":\"Initech\",\"accountOwnerId\":null,\"address\":{\"addressStreet1\":\"\",\"addressStreet2\":\"\",\"addressCity\":\"\",\"addressPostcode\":\"\",\"addressState"
+   },
+   {
+    "name": "251-get-batch-companies-id",
+    "method": "GET",
+    "path": "/rest/batch/companies/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "223",
+    "body_bytes": 223,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/batch/companies/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}"
+   },
+   {
+    "name": "251-get-batch-nope",
+    "method": "GET",
+    "path": "/rest/batch/nope",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "102",
+    "body_bytes": 102,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'nope' not found. eg: companies\"]}"
+   },
+   {
+    "name": "251-get-people-trailing-slash",
+    "method": "GET",
+    "path": "/rest/people/",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "1017",
+    "body_bytes": 1017,
+    "top_keys": [
+     "data",
+     "totalCount",
+     "pageInfo"
+    ],
+    "body": "{\"data\":{\"people\":[{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarFile\":null,\"jobTitle\":\"\",\"avatarUrl\":\"\",\"companyId\":null,\"linkedinLink\":{\"prima"
+   },
+   {
+    "name": "251-patch-people-restore-shape",
+    "method": "PATCH",
+    "path": "/rest/people/not-a-uuid/restore",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "96",
+    "body_bytes": 96,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'not-a-uuid' is not a valid UUID\"]}"
+   },
+   {
+    "name": "280-get-companies-batch",
+    "method": "GET",
+    "path": "/rest/companies/batch",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'batch' is not a valid UUID\"]}"
+   },
+   {
+    "name": "280-get-batch-bare",
+    "method": "GET",
+    "path": "/rest/batch",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "103",
+    "body_bytes": 103,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'batch' not found. eg: companies\"]}"
+   },
+   {
+    "name": "280-get-batch-people",
+    "method": "GET",
+    "path": "/rest/batch/people",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "1017",
+    "body_bytes": 1017,
+    "top_keys": [
+     "data",
+     "totalCount",
+     "pageInfo"
+    ],
+    "body": "{\"data\":{\"people\":[{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarFile\":null,\"jobTitle\":\"\",\"avatarUrl\":\"\",\"companyId\":null,\"linkedinLink\":{\"prima"
+   },
+   {
+    "name": "252-file-record-export-unauth",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-garbage",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-authed",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-authed-badtok",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc?token=not-a-token",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-authed-v1",
+    "method": "GET",
+    "path": "/file/record-export/11111111-1111-1111-1111-111111111111",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-authed-badid",
+    "method": "GET",
+    "path": "/file/record-export/not-a-uuid",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-badid-unauth",
+    "method": "GET",
+    "path": "/file/record-export/not-a-uuid",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-token-unauth",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc?token=not-a-token",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-bare",
+    "method": "GET",
+    "path": "/file",
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "67",
+    "body_bytes": 67,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "name": "252-file-avatar-unauth",
+    "method": "GET",
+    "path": "/file/avatar/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   }
+  ],
+  "port": [
+   {
+    "name": "251-get-ai-generate-text",
+    "method": "GET",
+    "path": "/rest/ai/generate-text",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "99",
+    "body_bytes": 99,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-openapi-nope",
+    "method": "GET",
+    "path": "/rest/open-api/nope",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'nope' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-openapi-core",
+    "method": "GET",
+    "path": "/rest/open-api/core",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "5038",
+    "body_bytes": 5038,
+    "top_keys": [
+     "openapi",
+     "info",
+     "servers",
+     "components",
+     "security",
+     "externalDocs",
+     "paths"
+    ],
+    "body": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nSend a Bearer token with each request:\\n\\n```http\\nAuthorization: Bearer <token>\\n```\\n\\nExample cURL:\\n\\n```bash\\ncurl -H 'Authorization: Bearer <token>' <server>/rest/core/companies\\n```\\n\\nTokens can be generated in Settings → Playground and are workspace-sc"
+   },
+   {
+    "name": "251-post-openapi-core",
+    "method": "POST",
+    "path": "/rest/open-api/core",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'core' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-put-openapi-core",
+    "method": "PUT",
+    "path": "/rest/open-api/core",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'core' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-delete-openapi-core",
+    "method": "DELETE",
+    "path": "/rest/open-api/core",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'core' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-nope-deep-path",
+    "method": "GET",
+    "path": "/rest/nope/deep/path",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "185",
+    "body_bytes": 185,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/nope/deep/path' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}"
+   },
+   {
+    "name": "251-get-people-nope",
+    "method": "GET",
+    "path": "/rest/people/nope",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "90",
+    "body_bytes": 90,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'nope' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-nope-v1",
+    "method": "GET",
+    "path": "/rest/nope/11111111-1111-1111-1111-111111111111",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "122",
+    "body_bytes": 122,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-1111-1111-111111111111' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-people-v1",
+    "method": "GET",
+    "path": "/rest/people/11111111-1111-1111-1111-111111111111",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "122",
+    "body_bytes": 122,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-1111-1111-111111111111' is not a valid UUID\"]}"
+   },
+   {
+    "name": "251-get-people-v4",
+    "method": "GET",
+    "path": "/rest/people/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "78",
+    "body_bytes": 78,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":404,\"error\":\"NotFoundException\",\"messages\":[\"Record not found\"]}"
+   },
+   {
+    "name": "251-get-nope-v4",
+    "method": "GET",
+    "path": "/rest/nope/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "102",
+    "body_bytes": 102,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'nope' not found. eg: companies\"]}"
+   },
+   {
+    "name": "251-get-bare-rest",
+    "method": "GET",
+    "path": "/rest",
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "67",
+    "body_bytes": 67,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Cannot GET /rest\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "name": "251-get-bare-rest-slash",
+    "method": "GET",
+    "path": "/rest/",
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "68",
+    "body_bytes": 68,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Cannot GET /rest/\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "name": "251-get-batch-companies",
+    "method": "GET",
+    "path": "/rest/batch/companies",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "1864",
+    "body_bytes": 1864,
+    "top_keys": [
+     "data",
+     "totalCount",
+     "pageInfo"
+    ],
+    "body": "{\"data\":{\"companies\":[{\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"deletedAt\":null,\"searchVector\":\"'initech':1\",\"name\":\"Initech\",\"id\":\"c071696c-102d-416e-8983-5b5bed694acc\",\"position\":0,\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"9f2dd53e-7ac4-4a1e-9c1b-3e6f5a8b2d40\",\"name\":\"\",\"context\":null},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"seco"
+   },
+   {
+    "name": "251-get-batch-companies-id",
+    "method": "GET",
+    "path": "/rest/batch/companies/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "223",
+    "body_bytes": 223,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/batch/companies/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}"
+   },
+   {
+    "name": "251-get-batch-nope",
+    "method": "GET",
+    "path": "/rest/batch/nope",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "102",
+    "body_bytes": 102,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'nope' not found. eg: companies\"]}"
+   },
+   {
+    "name": "251-get-people-trailing-slash",
+    "method": "GET",
+    "path": "/rest/people/",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "957",
+    "body_bytes": 957,
+    "top_keys": [
+     "data",
+     "totalCount",
+     "pageInfo"
+    ],
+    "body": "{\"data\":{\"people\":[{\"searchVector\":\"'bob':1 'diaz':2\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"jobTitle\":\"\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"position\":0,\"avatarUrl\":\"\",\"deletedAt\":null,\"avatarFile\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{"
+   },
+   {
+    "name": "251-patch-people-restore-shape",
+    "method": "PATCH",
+    "path": "/rest/people/not-a-uuid/restore",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "96",
+    "body_bytes": 96,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'not-a-uuid' is not a valid UUID\"]}"
+   },
+   {
+    "name": "280-get-companies-batch",
+    "method": "GET",
+    "path": "/rest/companies/batch",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'batch' is not a valid UUID\"]}"
+   },
+   {
+    "name": "280-get-batch-bare",
+    "method": "GET",
+    "path": "/rest/batch",
+    "status": 400,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "103",
+    "body_bytes": 103,
+    "top_keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'batch' not found. eg: companies\"]}"
+   },
+   {
+    "name": "280-get-batch-people",
+    "method": "GET",
+    "path": "/rest/batch/people",
+    "status": 200,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "957",
+    "body_bytes": 957,
+    "top_keys": [
+     "data",
+     "totalCount",
+     "pageInfo"
+    ],
+    "body": "{\"data\":{\"people\":[{\"searchVector\":\"'bob':1 'diaz':2\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"jobTitle\":\"\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"position\":0,\"avatarUrl\":\"\",\"deletedAt\":null,\"avatarFile\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{"
+   },
+   {
+    "name": "252-file-record-export-unauth",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-garbage",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-authed",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-authed-badtok",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc?token=not-a-token",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-authed-v1",
+    "method": "GET",
+    "path": "/file/record-export/11111111-1111-1111-1111-111111111111",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-authed-badid",
+    "method": "GET",
+    "path": "/file/record-export/not-a-uuid",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "91",
+    "body_bytes": 91,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-badid-unauth",
+    "method": "GET",
+    "path": "/file/record-export/not-a-uuid",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-record-export-token-unauth",
+    "method": "GET",
+    "path": "/file/record-export/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc?token=not-a-token",
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "69",
+    "body_bytes": 69,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+   },
+   {
+    "name": "252-file-bare",
+    "method": "GET",
+    "path": "/file",
+    "status": 404,
+    "content_type": "application/json; charset=utf-8",
+    "declared_content_length": "67",
+    "body_bytes": 67,
+    "top_keys": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "body": "{\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "name": "252-file-avatar-unauth",
+    "method": "GET",
+    "path": "/file/avatar/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc",
+    "status": 404,
+    "content_type": "",
+    "declared_content_length": "0",
+    "body_bytes": 0,
+    "top_keys": [],
+    "body": ""
+   }
+  ]
+ }
+}
