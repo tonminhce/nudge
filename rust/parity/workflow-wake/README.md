@@ -57,6 +57,11 @@ eventName, resumeAt, createdAt, payload`). `condition` and `payload` are `jsonb`
 event lookup and the overdue sweep rely on. The port's baseline migration and the live reference
 agree on all of it — see `reference-pending-wake-up-ddl-2026-12-03.txt`.
 
+The split follows the reference: the wake-up row is global (`core."pendingWakeUp"`, keyed by
+`workspaceId`), while the run it belongs to lives in the workspace schema
+(`"<schema>"."workflowRun"`, which is why `repository.rs` builds the table name from
+`workflow_run_table(schema)`).
+
 Wake-ups are **not** a GraphQL surface on either side: no type on the reference's `/metadata`
 (730 types) or core `/graphql` (664 types) contains `wake`, and `PendingWakeUp` resolves to
 nothing on both. `reference-wake-surface-2026-12-03.json`,

@@ -59,10 +59,15 @@ types matching `*wake*` among 730 metadata and 664 core type names, and
 no wire shape for a suspended run could be captured either way —
 `wait-contract-2026-12-03.json` records the port's own contract only.
 
-OPEN: a two-sided behavioural capture of a suspended run (reference row states vs port row
-states for the same WAIT document) needs a workflow created on the reference, which is a
-write. Not attempted. Until someone with authorization runs it, the parity claim rests on
-DDL + the absence of a GraphQL surface, not on observed behaviour.
+OPEN: a two-sided behavioural capture of a suspended run is **not obtainable read-only**. The
+reference census (`reference-workflow-run-census-2026-12-03.txt`) measured 63 workspace schemas
+carrying a `workflowRun` table, **0 run rows in total**, 0 rows whose
+`state.stepInfos[*].wait` is set, 0 rows in `core."pendingWakeUp"`, and 0 `DELAY`/`WAIT`/
+`WAIT_FOR_EVENT`/`WAIT_FOR_ANSWER` steps among its 2 stored workflow versions. The live
+reference has never executed a workflow, so there is nothing observed to compare against;
+producing a reference row means creating and running a workflow there, which needs
+authorization this lane does not have. Until that is done, #222's parity claim rests on the
+DDL match, not on behaviour.
 
 ## Residuals this block leaves
 

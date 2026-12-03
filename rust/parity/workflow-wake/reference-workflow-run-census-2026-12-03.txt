@@ -1,0 +1,37 @@
+Reference workflow-run census — 2026-12-03, strictly read-only
+
+Method (no mutation, no provision; SELECT only against the live reference database):
+
+  docker exec -i infra-db-1 psql -U postgres -d twenty_ref -tAc \
+    "SELECT n.nspname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+     WHERE c.relname='workflowRun' ORDER BY 1"
+
+  then, per schema, one UNION ALL branch:
+
+    SELECT '<schema>' AS ws, count(*) AS runs,
+           count(*) FILTER (WHERE EXISTS (
+             SELECT 1 FROM jsonb_object_keys(state->'stepInfos') k
+             WHERE jsonb_extract_path_text(state,'stepInfos',k,'wait') IS NOT NULL)) AS waiting
+    FROM "<schema>"."workflowRun"
+
+Result:
+
+  schemas carrying a workflowRun table .... 63
+  total workflowRun rows .................. 0
+  rows whose state.stepInfos has a `wait` . 0
+  core."pendingWakeUp" rows ............... 0
+  core."workflowVersion" rows ............. 2
+  those versions' steps typed DELAY / WAIT / WAIT_FOR_EVENT / WAIT_FOR_ANSWER ... 0
+  app origin workspace_17jjf9u2w16ju9hkk0noxopgi workflowRun rows ................ 0
+
+Schema placement, confirmed on the reference:
+
+  core."pendingWakeUp" ......... 10 columns, lives in `core`
+  "<workspaceSchema>".workflowRun ... lives in the per-workspace schema
+
+Why this matters for #222: the live reference has never executed a workflow, so there is no
+observed wake-up row, no observed suspended stepInfo, and no observed wait payload shape to
+compare against. A two-sided behavioural capture is therefore impossible read-only — it would
+require creating and running a workflow on the reference, which this lane is not authorized to
+do. The parity claim for #222 rests on the DDL comparison alone (see
+`reference-pending-wake-up-ddl-2026-12-03.txt`) and is recorded OPEN for behaviour.
