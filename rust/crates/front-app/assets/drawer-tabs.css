@@ -102,13 +102,19 @@
     border-left: 1px solid var(--t-border-color-medium);
   }
 
-  .workspace-shell.is-settings-view .app-header {
+  .workspace-shell.is-bare-view .app-header,
+  .workspace-shell.is-record-band .app-header {
     display: none;
   }
 
-  .workspace-shell.is-settings-view .workspace-main {
+  .workspace-shell.is-bare-view .workspace-main {
     grid-column: 2 / -1;
     grid-row: 1 / -1;
+  }
+
+  .workspace-shell.is-record-band .workspace-main {
+    grid-column: 2 / -1;
+    grid-row: 2 / -1;
   }
 
   .drawer-header {

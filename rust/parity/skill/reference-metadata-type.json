@@ -1,0 +1,190 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "planes": {
+    "/graphql": {
+      "introspect_type": {
+        "body": {
+          "data": {
+            "__type": null
+          }
+        },
+        "status": 200
+      },
+      "root_presence": {},
+      "root_shapes": {}
+    },
+    "/metadata": {
+      "introspect_type": {
+        "body": {
+          "data": {
+            "__type": {
+              "fields": [
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "id",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "UUID",
+                      "ofType": null
+                    }
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "name",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "label",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "icon",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "description",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "content",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "String",
+                      "ofType": null
+                    }
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "isSystem",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "isActive",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "applicationId",
+                  "type": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "createdAt",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "DateTime",
+                      "ofType": null
+                    }
+                  }
+                },
+                {
+                  "deprecationReason": null,
+                  "isDeprecated": false,
+                  "name": "updatedAt",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "DateTime",
+                      "ofType": null
+                    }
+                  }
+                },
+                {
+                  "deprecationReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+                  "isDeprecated": true,
+                  "name": "isCustom",
+                  "type": {
+                    "kind": "NON_NULL",
+                    "name": null,
+                    "ofType": {
+                      "kind": "SCALAR",
+                      "name": "Boolean",
+                      "ofType": null
+                    }
+                  }
+                }
+              ],
+              "kind": "OBJECT",
+              "name": "Skill"
+            }
+          }
+        },
+        "status": 200
+      },
+      "root_presence": {},
+      "root_shapes": {}
+    }
+  }
+}

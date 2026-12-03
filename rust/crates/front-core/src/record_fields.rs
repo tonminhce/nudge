@@ -405,17 +405,35 @@ pub struct CellChip {
     pub plain: bool,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CellRating {
+    pub filled: usize,
+    pub total: usize,
+}
+
+pub const RATING_MAX: usize = 5;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CellContent {
     Text(String),
     Chip(CellChip),
+    Rating(CellRating),
 }
 
 fn is_identifier_display_type(field_type: &str) -> bool {
-    matches!(
-        field_type,
-        "TEXT" | "FULL_NAME" | "NUMBER" | "NUMERIC" | "UUID"
-    )
+    matches!(field_type, "TEXT" | "FULL_NAME" | "NUMBER" | "UUID")
+}
+
+fn rating_filled(value: &Value) -> usize {
+    if let Some(text) = value.as_str() {
+        return text
+            .strip_prefix("RATING_")
+            .and_then(|suffix| suffix.parse::<usize>().ok())
+            .map_or(0, |stars| stars.min(RATING_MAX));
+    }
+    value
+        .as_u64()
+        .map_or(0, |stars| (stars as usize).min(RATING_MAX))
 }
 
 pub fn record_cell_content(
@@ -452,6 +470,20 @@ pub fn record_cell_content(
             color_seed: record["id"].as_str().unwrap_or_default().to_owned(),
             plain: false,
         });
+    }
+
+    if field.field_type == "RATING" {
+        return CellContent::Rating(CellRating {
+            filled: rating_filled(value),
+            total: RATING_MAX,
+        });
+    }
+
+    if matches!(
+        field.field_type.as_str(),
+        "NUMERIC" | "POSITION" | "TS_VECTOR"
+    ) {
+        return CellContent::Text(String::new());
     }
 
     CellContent::Text(display_field_value(field, value))
@@ -1434,6 +1466,57 @@ mod tests {
                 color_seed: "r1".to_owned(),
                 plain: false,
             })
+        );
+    }
+
+    #[test]
+    fn rating_cells_render_a_star_slider_from_the_enum_value() {
+        let rating = active_field("rating", "rating", "RATING");
+        let record = json!({"id": "record-1"});
+        let cases = [
+            (json!("RATING_1"), 1),
+            (json!("RATING_3"), 3),
+            (json!("RATING_5"), 5),
+            (json!(null), 0),
+            (json!("RATING_9"), 5),
+            (json!(""), 0),
+        ];
+        for (value, filled) in cases {
+            assert_eq!(
+                record_cell_content(&rating, &value, &record, false),
+                CellContent::Rating(CellRating {
+                    filled,
+                    total: RATING_MAX,
+                }),
+                "rating value {value}"
+            );
+        }
+    }
+
+    #[test]
+    fn numeric_cells_render_empty_instead_of_the_raw_value() {
+        let numeric = active_field("credits", "credits", "NUMERIC");
+        assert_eq!(
+            record_cell_content(&numeric, &json!(42), &json!({"id": "r"}), false),
+            CellContent::Text(String::new())
+        );
+        assert_eq!(
+            record_cell_content(&numeric, &json!(42), &json!({"id": "r"}), true),
+            CellContent::Text(String::new())
+        );
+    }
+
+    #[test]
+    fn position_and_ts_vector_cells_render_empty() {
+        let position = active_field("position", "position", "POSITION");
+        let ts_vector = active_field("searchVector", "searchVector", "TS_VECTOR");
+        assert_eq!(
+            record_cell_content(&position, &json!(3), &json!({"id": "r"}), false),
+            CellContent::Text(String::new())
+        );
+        assert_eq!(
+            record_cell_content(&ts_vector, &json!("'query':7"), &json!({"id": "r"}), false),
+            CellContent::Text(String::new())
         );
     }
 

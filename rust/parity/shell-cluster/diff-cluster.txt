@@ -1,0 +1,31 @@
+--- before ---
+row1 404 images   ref=[('placeholders/dark-background/404_bg.png', '(597.5,266.7,245,220.4)'), ('placeholders/dark-moving-image/404.png', '(627.5,292,185,169.8)')]
+row1 404 images   port=[]
+     overlay/card ref=(220,0,1220,900) port_overlay=absent
+band/workflows: app-header=visible ref_band_title=(233,15.5,87.5,16) port_band_title=(234,63.5,87.5,16)
+band/agents: app-header=visible ref_band_title=(233,15.5,64.7,16) port_band_title=(234,63.5,64.7,16)
+wordmark/people: app-header=visible ref_band_title=(233,15.5,63.1,16) port_band_title=(253,16,43.1,16)
+     ref logo/title overlap=0 (no header-logo node)
+     ref rail-brand row s1wp4mbq (8,9.5,154,28)
+     port header-logo=(232,11.5,84,24) record-title=(233,16,63.1,16) overlap=1009.6px2
+     port rail-brand row t-popover (8,9.5,154,28)
+     ref index controls {'Filter': '(1279.1,59.5,30.8,16)', 'Sort': '(1329.9,59.5,25.5,16)', 'Options': '(1375.4,59.5,47.6,16)'}
+     port index controls {'Filter': '(1279.1,59.5,30.8,16)', 'Sort': '(1329.9,59.5,25.5,16)', 'Options': '(1375.4,59.5,47.6,16)'}
+     ref toast role=None class=['_root_1q2cc_1'] (1428,888,0,0)
+     port toast absent
+--- after ---
+row1 404 images   ref=[('placeholders/dark-background/404_bg.png', '(597.5,266.7,245,220.4)'), ('placeholders/dark-moving-image/404.png', '(627.5,292,185,169.8)')]
+row1 404 images   port=[('placeholders/dark-background/404_bg.png', '(597.7,267,244.5,220)'), ('placeholders/dark-moving-image/404.png', '(627.5,292,185,169.8)')]
+     overlay/card ref=(220,0,1220,900) port_overlay=(0,0,1440,900)
+band/workflows: app-header=hidden ref_band_title=(233,15.5,87.5,16) port_band_title=(234,15.5,87.5,16)
+band/agents: app-header=hidden ref_band_title=(233,15.5,64.7,16) port_band_title=(234,15.5,64.7,16)
+wordmark/people: app-header=hidden ref_band_title=(233,15.5,63.1,16) port_band_title=(253,16,43.1,16)
+     ref logo/title overlap=0 (no header-logo node)
+     ref rail-brand row s1wp4mbq (8,9.5,154,28)
+     port header-logo=(0,0,0,0) record-title=(233,16,63.1,16) overlap=0.0px2
+     port rail-brand row t-popover (8,9.5,154,28)
+     ref index controls {'Filter': '(1279.1,59.5,30.8,16)', 'Sort': '(1329.9,59.5,25.5,16)', 'Options': '(1375.4,59.5,47.6,16)'}
+     port index controls {'Filter': '(1279.1,59.5,30.8,16)', 'Sort': '(1329.9,59.5,25.5,16)', 'Options': '(1375.4,59.5,47.6,16)'}
+     ref toast role=None class=['_root_1q2cc_1'] (1428,888,0,0)
+     port toast t-toast-viewport (1428,888,0,0)
+MEASURE_RC=0

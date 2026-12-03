@@ -1,0 +1,202 @@
+{
+  "generatedAt": "2026-12-03T02:04:08.667Z",
+  "routes": [
+    {
+      "route": "verify-email",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1584,
+      "portNodes": 91,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [
+          "6000:linear"
+        ],
+        "port": [
+          "6000:linear"
+        ]
+      }
+    },
+    {
+      "route": "reset-password-token",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1593,
+      "portNodes": 76,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [
+          "6000:linear"
+        ],
+        "port": []
+      }
+    },
+    {
+      "route": "invite-hash",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1613,
+      "portNodes": 76,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "workspace-activation",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1600,
+      "portNodes": 52,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "create/profile",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1580,
+      "portNodes": 52,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [
+          "1500:linear",
+          "1500:linear",
+          "1500:linear",
+          "1500:linear"
+        ],
+        "port": []
+      }
+    },
+    {
+      "route": "sync/emails",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1602,
+      "portNodes": 53,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": [
+          "800:linear"
+        ]
+      }
+    },
+    {
+      "route": "invite-team",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1602,
+      "portNodes": 53,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": [
+          "800:linear"
+        ]
+      }
+    },
+    {
+      "route": "book-call",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1602,
+      "portNodes": 53,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": [
+          "800:linear"
+        ]
+      }
+    },
+    {
+      "route": "plan-required",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1318,
+      "portNodes": 53,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [
+          "1500:linear",
+          "1500:linear",
+          "1500:linear",
+          "1500:linear",
+          "1500:linear",
+          "1500:linear",
+          "1500:linear",
+          "1500:linear",
+          "1500:linear"
+        ],
+        "port": [
+          "800:linear"
+        ]
+      }
+    },
+    {
+      "route": "authorize",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1212,
+      "portNodes": 75,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "getting-started",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1593,
+      "portNodes": 75,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "dpa",
+      "referenceFile": "reference.json",
+      "portFile": "port-guest.json",
+      "referenceNodes": 1635,
+      "portNodes": 75,
+      "missing": [],
+      "extra": [],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    }
+  ]
+}

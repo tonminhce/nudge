@@ -18,6 +18,7 @@ use front_core::record_fields::table_fields;
 use front_core::record_fields::view_picker_count_label;
 use front_core::record_fields::CellAvatarShape;
 use front_core::record_fields::CellContent;
+use front_core::record_fields::CellRating;
 use front_core::record_fields::DEFAULT_RECORD_COLUMN_WIDTH;
 #[cfg(target_arch = "wasm32")]
 use front_core::sse::register_event_query;
@@ -62,6 +63,7 @@ use front_ui::icons::IconPlus;
 use front_ui::icons::IconSearch;
 use front_ui::icons::IconSettings;
 use front_ui::icons::IconStroke;
+use front_ui::icons::IconTwentyStarFilled;
 use front_ui::icons::IconUsers;
 use front_ui::icons::IconX;
 use futures_util::try_join;
@@ -1406,6 +1408,7 @@ pub fn record_table_cell(
             }
             .into_any()
         }
+        CellContent::Rating(rating) => record_table_rating(rating),
     };
     view! {
         <span role="cell" class="record-table-cell">
@@ -1413,6 +1416,37 @@ pub fn record_table_cell(
                 <div class="record-table-cell-inner">{inner}</div>
             </div>
         </span>
+    }
+    .into_any()
+}
+
+fn record_table_rating(rating: CellRating) -> AnyView {
+    let stars = (0..rating.total)
+        .map(|index| {
+            let active = if index < rating.filled {
+                "true"
+            } else {
+                "false"
+            };
+            view! {
+                <div class="record-table-rating-star" data-active=active>
+                    <IconTwentyStarFilled size=16 />
+                </div>
+            }
+        })
+        .collect::<Vec<_>>();
+    view! {
+        <div
+            class="record-table-rating"
+            role="slider"
+            aria-label="Rating"
+            aria-valuemin="1"
+            aria-valuemax=rating.total.to_string()
+            aria-valuenow=rating.filled.to_string()
+            tabindex="0"
+        >
+            {stars}
+        </div>
     }
     .into_any()
 }
@@ -5407,6 +5441,146 @@ mod tests {
             html.1
         );
         assert!(html.1.contains(">-</span>"), "{}", html.1);
+    }
+
+    #[test]
+    fn a_rating_cell_renders_the_star_slider_and_a_numeric_cell_renders_empty() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let rating = record_table_cell(
+                metadata_field("rating", "RATING"),
+                serde_json::json!({"id": "record-1", "rating": "RATING_3"}),
+                false,
+            )
+            .into_view()
+            .to_html();
+            let numeric = record_table_cell(
+                metadata_field("credits", "NUMERIC"),
+                serde_json::json!({"id": "record-1", "credits": 42}),
+                false,
+            )
+            .into_view()
+            .to_html();
+            (rating, numeric)
+        });
+        let nodes = rendered_nodes(&html.0);
+        let slider = nodes
+            .iter()
+            .find(|node| node.role.as_deref() == Some("slider"))
+            .expect("rating slider");
+        assert_eq!(slider.attribute("aria-label"), Some("Rating"));
+        assert_eq!(slider.attribute("aria-valuemin"), Some("1"));
+        assert_eq!(slider.attribute("aria-valuemax"), Some("5"));
+        assert_eq!(slider.attribute("aria-valuenow"), Some("3"));
+        assert_eq!(slider.attribute("tabindex"), Some("0"));
+        assert_eq!(slider.parent_role.as_deref(), Some("cell"));
+        let stars: Vec<_> = nodes
+            .iter()
+            .filter(|node| node.has_class("record-table-rating-star"))
+            .collect();
+        assert_eq!(stars.len(), 5);
+        assert!(stars
+            .iter()
+            .all(|node| node.parent_role.as_deref() == Some("slider")));
+        assert_eq!(
+            stars
+                .iter()
+                .filter(|node| node.attribute("data-active") == Some("true"))
+                .count(),
+            3
+        );
+        assert_eq!(
+            stars
+                .iter()
+                .filter(|node| node.attribute("data-active") == Some("false"))
+                .count(),
+            2
+        );
+        assert!(
+            html.0.contains("width=\"16\"") && html.0.contains("data-twenty-icon"),
+            "{}",
+            html.0
+        );
+        assert!(
+            html.1.contains("record-table-cell-inner") && !html.1.contains("42"),
+            "{}",
+            html.1
+        );
+    }
+
+    #[test]
+    fn position_and_ts_vector_cells_render_an_empty_display_and_no_chip() {
+        let owner = Owner::default();
+        let html = owner.with(|| {
+            let position = record_table_cell(
+                metadata_field("position", "POSITION"),
+                serde_json::json!({"id": "record-1", "position": 3}),
+                false,
+            )
+            .into_view()
+            .to_html();
+            let vector = record_table_cell(
+                metadata_field("searchVector", "TS_VECTOR"),
+                serde_json::json!({"id": "record-1", "searchVector": "'mint':1"}),
+                false,
+            )
+            .into_view()
+            .to_html();
+            let numeric_label = record_table_cell(
+                metadata_field("position", "NUMERIC"),
+                serde_json::json!({"id": "record-1", "position": 7}),
+                true,
+            )
+            .into_view()
+            .to_html();
+            (position, vector, numeric_label)
+        });
+        for dump in [&html.0, &html.1] {
+            assert!(
+                dump.contains("record-table-cell-inner")
+                    && !dump.contains(">3<")
+                    && !dump.contains("mint")
+                    && !dump.contains("t-chip"),
+                "{dump}"
+            );
+        }
+        assert!(
+            !html.2.contains("t-chip") && !html.2.contains(">7<"),
+            "{}",
+            html.2
+        );
+    }
+
+    #[test]
+    #[ignore = "evidence generator: cargo test -p nudge-front-app --bins dump_cell_renderer -- --nocapture"]
+    fn dump_cell_renderer_markup_for_the_ledger() {
+        let owner = Owner::default();
+        let dumps = owner.with(|| {
+            let types = [
+                ("ratingThree", "RATING", serde_json::json!("RATING_3")),
+                ("ratingFive", "RATING", serde_json::json!("RATING_5")),
+                ("ratingNull", "RATING", serde_json::Value::Null),
+                ("numeric", "NUMERIC", serde_json::json!(42)),
+                ("position", "POSITION", serde_json::json!(3)),
+                ("tsVector", "TS_VECTOR", serde_json::json!("'mint':1")),
+            ];
+            types
+                .iter()
+                .map(|(case, field_type, value)| {
+                    let html = record_table_cell(
+                        metadata_field("cell", field_type),
+                        serde_json::json!({"id": "record-1", "cell": value}),
+                        false,
+                    )
+                    .into_view()
+                    .to_html();
+                    (*case, *field_type, html)
+                })
+                .collect::<Vec<_>>()
+        });
+        for (case, field_type, html) in &dumps {
+            println!("--- {case} [{field_type}] ---\n{html}\n");
+        }
     }
 
     #[test]

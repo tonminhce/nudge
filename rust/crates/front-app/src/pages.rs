@@ -41,6 +41,7 @@ use crate::records::records_from_response;
 use crate::records::update_record;
 use crate::records::WorkspaceMetadata;
 use crate::side_panel::RecordSidePanel;
+use front_ui::tokens::Scheme;
 
 #[path = "pages/core_index.rs"]
 pub mod core_index;
@@ -745,10 +746,36 @@ pub fn StubPage(title: &'static str) -> impl IntoView {
 pub fn NotFoundPage() -> impl IntoView {
     view! {
         <PageTitle title="Page Not Found | Nudge" />
-        <div class="not-found">
-            <h1>"Off the beaten path"</h1>
-            <p>"The page you're seeking is either gone or never was. Let's get you back on track"</p>
-            <A href="/" attr:class="">"Back to content"</A>
+        <NotFoundOverlay />
+    }
+}
+
+#[component]
+fn NotFoundOverlay() -> impl IntoView {
+    let theme = expect_context::<RwSignal<Scheme>>();
+    let background = move || match theme.get() {
+        Scheme::Dark => "/images/placeholders/dark-background/404_bg.png",
+        Scheme::Light => "/images/placeholders/background/404_bg.png",
+    };
+    let moving = move || match theme.get() {
+        Scheme::Dark => "/images/placeholders/dark-moving-image/404.png",
+        Scheme::Light => "/images/placeholders/moving-image/404.png",
+    };
+    view! {
+        <div class="not-found-overlay">
+            <div class="not-found-card">
+                <div class="not-found-placeholder">
+                    <img class="not-found-placeholder-bg" src=background alt="" />
+                    <img class="not-found-placeholder-moving" src=moving alt="" />
+                </div>
+                <div class="not-found-text">
+                    <div class="not-found-title">"Off the beaten path"</div>
+                    <div class="not-found-description">
+                        "The page you're seeking is either gone or never was. Let's get you back on track"
+                    </div>
+                </div>
+                <a href="/" class="not-found-action">"Back to content"</a>
+            </div>
         </div>
     }
 }
@@ -931,5 +958,67 @@ mod tests {
         assert!(record["ownerId"].is_null());
         assert!(record["owner"].is_null());
         assert_eq!(record["id"], "custom-1");
+    }
+
+    fn render_themed(make: impl FnOnce() -> AnyView, scheme: Scheme) -> String {
+        Owner::default().with(|| {
+            provide_context(RwSignal::new(scheme));
+            make().into_view().to_html()
+        })
+    }
+
+    #[test]
+    fn not_found_renders_the_reference_overlay_card_dark() {
+        let out = render_themed(|| NotFoundOverlay().into_any(), Scheme::Dark);
+        assert!(out.contains("not-found-overlay"), "{out}");
+        assert!(out.contains("not-found-placeholder"), "{out}");
+        assert!(
+            out.contains("/images/placeholders/dark-background/404_bg.png"),
+            "{out}"
+        );
+        assert!(
+            out.contains("/images/placeholders/dark-moving-image/404.png"),
+            "{out}"
+        );
+        assert!(out.contains("Off the beaten path"), "{out}");
+        assert!(out.contains("not-found-action"), "{out}");
+        assert!(out.contains("Back to content"), "{out}");
+    }
+
+    #[test]
+    fn not_found_swaps_to_light_placeholder_images() {
+        let out = render_themed(|| NotFoundOverlay().into_any(), Scheme::Light);
+        assert!(
+            out.contains("/images/placeholders/background/404_bg.png"),
+            "{out}"
+        );
+        assert!(
+            out.contains("/images/placeholders/moving-image/404.png"),
+            "{out}"
+        );
+        assert!(!out.contains("dark-background"), "{out}");
+    }
+
+    #[test]
+    fn the_overlay_nests_the_reference_card_order() {
+        let out = render_themed(|| NotFoundOverlay().into_any(), Scheme::Dark);
+        let order = [
+            "not-found-overlay",
+            "not-found-card",
+            "not-found-placeholder",
+            "not-found-placeholder-bg",
+            "not-found-placeholder-moving",
+            "not-found-text",
+            "not-found-title",
+            "not-found-description",
+            "not-found-action",
+        ];
+        let mut cursor = 0usize;
+        for needle in order {
+            let at = out[cursor..]
+                .find(needle)
+                .unwrap_or_else(|| panic!("{needle} missing or out of order in {out}"));
+            cursor += at + needle.len();
+        }
     }
 }

@@ -6370,12 +6370,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-batchK, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-batchK-round3, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **88** (50 API divergences, 0 data-derived), collapsed into **50 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchK.json`.
+Rows: **73** (73 API divergences, 0 data-derived), collapsed into **46 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchK-round3.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6386,75 +6386,77 @@ Measured coverage, replacing the hand-made estimate:
 
 `arguments` is the per-argument shape match (name, type, required) and `argument order` is the per-root declaration-order match over root fields declaring two or more arguments — the two are counted separately on purpose, since a port can declare the reference's argument set in a different order and score 100% on the first while a client rendering `__Type.fields.args` sees a different list. Order rows are emitted as `arg-order` with the root, the plane and the index where the two lists first diverge: `metadata` 92/92 roots match, 0 rows emitted, `core` 268/268 roots match, 0 rows emitted. The reference leg is introspected with `includeDeprecated: true` on fields and arguments, so a deprecated reference root stays in scope here; `rust/tools/measure-metadata-arg-order.py` asks for the default non-deprecated view and reports a smaller denominator for the same comparison.
 
-Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 0 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 540 (after: 540); the port's `/metadata` ops come from its source registries, 477 before and 477 after.
+Introspection meta fields (`__`-prefixed names) are excluded from every numerator and denominator on both sides, so no side gains a phantom root or DTO field. This run dropped 8 name(s) on the reference `/metadata` leg, 8 on reference core, 0 on port core and 0 from the port's `/metadata` source registries. Root fields counted before the exclusion: reference `/metadata` 477 (after: 477), reference core 534 (after: 534), port core 540 (after: 540); the port's `/metadata` ops are membership-tested live, not read from a fixed list — every name the reference introspects on any root plus every op the source registries declare is probed by name against the running port and kept only if it accepts the field (the plane serves no introspection), so a root the port serves but the parser missed surfaces and a table entry the port does not actually serve does not. 477 source ops, 477 served live after the union probe.
 
 Enum declarations: `metadata` 110/110 compared enums identical (0 row(s)), `core` 21/21 compared enums identical (0 row(s)). Each reference `ENUM` type's value list is compared with the port's, so a value the port omits, adds, or merely re-orders now becomes a row (`enum-value-missing`, `enum-value-extra`, `enum-value-order`) instead of staying invisible, and a reference enum the port does not declare at all is `enum-absent`. On the `/metadata` leg the port's list is its `ENUM_VALUES` registry, which is the only evidence that plane offers because it serves no introspection.
 Enum deprecation: each reference `ENUM` value is also introspected for `isDeprecated`/`deprecationReason`, and a deprecated value is its own row pair (`enum-value-deprecated`, `enum-value-deprecation-reason`) rather than being folded into the name-set diff - so an `enum-value-missing` on a value the reference hides from the default (non-deprecated) view no longer reads as a live-value gap on its own. `metadata` plane: 1 deprecated reference value(s), 0 row(s), `core` plane: 0 deprecated reference value(s), 0 row(s). Both planes now supply a port half: the `/metadata` leg reads `ENUM_VALUE_DEPRECATIONS` (`&[(&str, &str, &str)]`, rust/crates/server/src/metadata/api/selection.rs:7796) as a source declaration because the plane serves no introspection, and the core leg introspects the running port; a value both sides mark deprecated with the same reason is parity and emits nothing, so the rows that survive name a divergence (port omits it / declares it live / different reason). Residual: that registry has no production caller - `enum_values_view`/`enum_value_projection` are reached only from the `selection.rs` tests, and the `/metadata` responder still projects `enum_values_of`, so nothing about deprecation is served on the wire yet.
 
-REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 94 routes the port registers (0 templated), 56 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 10 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
+REST surface: 101 routes parsed from the pinned upstream controllers (35 of them take a path parameter), 94 routes the port registers (11 templated), 84 paths probed. Both legs are behaviour-based, not declaration diffs: a port-only path is re-probed on the reference with every HTTP method the port registers (a Nest `@Post` controller answers 404 to GET, so GET alone is not evidence of absence) and drops out as soon as a method reaches a handler; a reference-declared path is probed live on the port and resolved when a specific handler answers it. 30 `/rest/metadata/*` paths the server builds with `format!` over entities::SPECS (`rust/crates/server/src/rest_metadata/mod.rs:54`) — invisible to a literal `.route("...")` scan — are matched statically and confirmed by the live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so 10 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not named paths, so they stay out of the paired diff but are recorded (17 mounts under `/files/application-registrations`, `/public-assets`, `/rest`, `/rest/batch`, `/s`) because the reference serves any path below them. A verb decorator listing several paths is now read in full: 7 alias path(s) the first-literal reader dropped are back in the reference denominator, including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After resolution 37 `route-extra` and 15 `route-missing` rows survive as genuine divergence; 0 extras cleared because a reference handler answered the port's own method, and 31 paths cleared as dispatcher/live-served, i.e. instrument artifacts rather than gaps.
 
-Error battery: 42 cases executed across both planes, 0 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
+
+REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 14 of which diverge. caching-header 3, empty-body-acceptance 2, guard-order 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 34/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
+
+Error battery: 44 cases executed across both planes, 0 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| rest | route-missing | rest-route-missing | http 200 [authenticated] on the reference (src/engine/core-m | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:32` | 39 | the AI generate-text surface is a tracked todo cluster |
+| rest | route-missing | rest-route-missing | reference declares /application-registration-claim/github/ca | port answers http 200 via spa-shell: <!doctype html> <html l | `rust/crates/server/src/routes/mod.rs:32` | 15 | the AI generate-text surface is a tracked todo cluster |
+| rest-framing | framing | framing | http 200 ct=application/linkset+json; profile="https://www.r | http 200 ct=application/linkset+json; profile="https://www.r | `rust/crates/server/src/routes/mod.rs:32` | 14 | the reference emits an etag for this response, the port does not |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4274` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4303` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3579` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:250` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4219` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| metadata/dto | union-absent | union-absent | reference declares UNION with possibleTypes PathCommandMenuI | no TYPE_REGISTRY entry, so a selection under the union canno | `rust/crates/server/src/metadata/api/selection.rs:34` | 1 | the union types whose selections are still unvalidated |
-| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes PageLayoutWidget | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:698` | 1 | the union types whose selections are still unvalidated |
-| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes AggregateChartCo | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:885` | 1 | the union types whose selections are still unvalidated |
 | port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12290` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/validate-password-reset-token (post) | `rust/crates/server/src/auth/account_tokens.rs:67` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/update-password-via-reset-token (post) | `rust/crates/server/src/auth/account_tokens.rs:71` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:75` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/workspace-invitations/resend (post) | `rust/crates/server/src/auth/account_tokens.rs:79` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/workspace-invitations/delete (post) | `rust/crates/server/src/auth/account_tokens.rs:83` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:87` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/workspace-invite-hash-valid (post) | `rust/crates/server/src/auth/account_tokens.rs:91` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/workspace-from-invite-hash (post) | `rust/crates/server/src/auth/account_tokens.rs:95` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/check-user (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:22` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/login-token (post) | `rust/crates/server/src/auth/routes.rs:23` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/tokens (post) | `rust/crates/server/src/auth/routes.rs:24` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/token (post) | `rust/crates/server/src/auth/routes.rs:25` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/sign-out (post) | `rust/crates/server/src/auth/routes.rs:26` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/me (get) | `rust/crates/server/src/auth/routes.rs:27` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/roles (get) | `rust/crates/server/src/auth/routes.rs:28` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/api-keys (post) | `rust/crates/server/src/auth/routes.rs:29` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/api-keys/token (post) | `rust/crates/server/src/auth/routes.rs:30` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/api-keys/revoke (post) | `rust/crates/server/src/auth/routes.rs:31` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/sso/exchange-token (post) | `rust/crates/server/src/auth/sso.rs:135` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1845` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/provision-user (post) | `rust/crates/server/src/auth/two_factor.rs:1846` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/verify (post) | `rust/crates/server/src/auth/two_factor.rs:1847` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1848` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/recovery/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1849` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/backup-codes (post) | `rust/crates/server/src/auth/two_factor.rs:1850` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/backup-codes/status (get) | `rust/crates/server/src/auth/two_factor.rs:1851` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/method/delete (post) | `rust/crates/server/src/auth/two_factor.rs:1852` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/otp/recovery/generate (post) | `rust/crates/server/src/auth/two_factor.rs:1853` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/workspace (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1575` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/workspace/activate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1576` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/impersonate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1577` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/impersonation/tokens (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1578` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/stop-impersonation (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1579` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
-| rest | route-extra | rest-route-extra | no upstream controller declares this path (templated, never  | port registers /{*path} (delete,get,head,options,patch,post, | `rust/crates/server/src/query/entry/rest.rs:77` | 1 |  |
-| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /webhooks/cloudflare (delete,get,head,options | `rust/crates/server/src/routes/rest_clusters/mod.rs:49` | 1 |  |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/resend-email-verification-token | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/email-password-reset-link for a | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/validate-password-reset-token f | port registers /auth/validate-password-reset-token (post) | `rust/crates/server/src/auth/account_tokens.rs:67` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/update-password-via-reset-token | port registers /auth/update-password-via-reset-token (post) | `rust/crates/server/src/auth/account_tokens.rs:71` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations for any m | port registers /auth/workspace-invitations (get,post) | `rust/crates/server/src/auth/account_tokens.rs:75` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/resend fo | port registers /auth/workspace-invitations/resend (post) | `rust/crates/server/src/auth/account_tokens.rs:79` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/delete fo | port registers /auth/workspace-invitations/delete (post) | `rust/crates/server/src/auth/account_tokens.rs:83` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invitations/accept fo | port registers /auth/workspace-invitations/accept (post) | `rust/crates/server/src/auth/account_tokens.rs:87` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-invite-hash-valid for | port registers /auth/workspace-invite-hash-valid (post) | `rust/crates/server/src/auth/account_tokens.rs:91` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace-from-invite-hash for  | port registers /auth/workspace-from-invite-hash (post) | `rust/crates/server/src/auth/account_tokens.rs:95` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/check-user for any method the p | port registers /auth/check-user (post) | `rust/crates/server/src/auth/routes.rs:21` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/sign-up for any method the port | port registers /auth/sign-up (post) | `rust/crates/server/src/auth/routes.rs:22` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/login-token for any method the  | port registers /auth/login-token (post) | `rust/crates/server/src/auth/routes.rs:23` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/tokens for any method the port  | port registers /auth/tokens (post) | `rust/crates/server/src/auth/routes.rs:24` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/token for any method the port r | port registers /auth/token (post) | `rust/crates/server/src/auth/routes.rs:25` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/sign-out for any method the por | port registers /auth/sign-out (post) | `rust/crates/server/src/auth/routes.rs:26` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/me for any method the port regi | port registers /auth/me (get) | `rust/crates/server/src/auth/routes.rs:27` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/roles for any method the port r | port registers /auth/roles (get) | `rust/crates/server/src/auth/routes.rs:28` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys for any method the por | port registers /auth/api-keys (post) | `rust/crates/server/src/auth/routes.rs:29` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys/token for any method t | port registers /auth/api-keys/token (post) | `rust/crates/server/src/auth/routes.rs:30` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/api-keys/revoke for any method  | port registers /auth/api-keys/revoke (post) | `rust/crates/server/src/auth/routes.rs:31` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/sso/exchange-token for any meth | port registers /auth/sso/exchange-token (post) | `rust/crates/server/src/auth/sso.rs:135` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision for any method th | port registers /auth/otp/provision (post) | `rust/crates/server/src/auth/two_factor.rs:1845` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/provision-user for any meth | port registers /auth/otp/provision-user (post) | `rust/crates/server/src/auth/two_factor.rs:1846` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/verify for any method the p | port registers /auth/otp/verify (post) | `rust/crates/server/src/auth/two_factor.rs:1847` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/tokens for any method the p | port registers /auth/otp/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1848` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/tokens for any met | port registers /auth/otp/recovery/tokens (post) | `rust/crates/server/src/auth/two_factor.rs:1849` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/backup-codes for any method | port registers /auth/otp/backup-codes (post) | `rust/crates/server/src/auth/two_factor.rs:1850` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/backup-codes/status for any | port registers /auth/otp/backup-codes/status (get) | `rust/crates/server/src/auth/two_factor.rs:1851` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/method/delete for any metho | port registers /auth/otp/method/delete (post) | `rust/crates/server/src/auth/two_factor.rs:1852` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/otp/recovery/generate for any m | port registers /auth/otp/recovery/generate (post) | `rust/crates/server/src/auth/two_factor.rs:1853` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace for any method the po | port registers /auth/workspace (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1575` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/workspace/activate for any meth | port registers /auth/workspace/activate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1576` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/impersonate for any method the  | port registers /auth/impersonate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1577` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/impersonation/tokens for any me | port registers /auth/impersonation/tokens (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1578` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
+| rest | route-extra | rest-route-extra | reference cannot route /auth/stop-impersonation for any meth | port registers /auth/stop-impersonation (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1579` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 
 Known rows carried from earlier lanes, now measured:
 
 - **flat preference aliases** (0 rows):  are served on the port's `User` where the reference serves them on `workspaceMember`; emitted at `-`. The front-end still reads the flat shape, so they are admitted rather than deleted.
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
-- **port-only REST routes** (39 rows): `/auth/impersonate`, `/auth/impersonation/tokens`, `/auth/stop-impersonation` have no upstream controller, registered at `rust/crates/server/src/auth/workspace_lifecycle.rs:1577-1579`.
-- **unvalidated unions** (3 rows): `PageLayoutWidgetPosition` (`rust/crates/server/src/metadata/api/selection.rs:694`) and `WidgetConfiguration` (`rust/crates/server/src/metadata/api/selection.rs:881`) are declared with an empty member list, and `CommandMenuItemPayload` is absent from `rust/crates/server/src` entirely. Live probes confirm the effect: under `getPageLayoutWidget { position { ... on Nope { x } } }` the reference rejects the unknown type condition while the port reports a field error against the union itself, i.e. it never resolves a member type.
+- **port-only REST routes** (37 rows): `/auth/api-keys`, `/auth/api-keys/revoke`, `/auth/api-keys/token`, `/auth/check-user`, `/auth/email-password-reset-link`, `/auth/impersonate` (+31 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
+- **route-missing resolved by the port's own behaviour** (31 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:54`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. They are counted here instead of being reported as gaps.
+- **unvalidated unions** (0 rows): none — every reference UNION's possibleTypes equals the members the port declares for it in UNION_REGISTRY. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. A union whose declared members equal the reference's `possibleTypes` emits no row; a partial match names the members actually declared and the ones left unvalidated; `union-absent` is emitted only when neither table names the type. The live leg found 0 unknown-type-condition divergence row(s).
 <!-- END GENERATED api-surface-diff -->
+
 
 The block above is the core-fk-scalar lane's own run (2026-12-03, artifact
 `rust/parity/backend/api-surface-diff-2026-12-03.json`), kept because its core `/graphql` DTO leg
@@ -9010,188 +9012,312 @@ So two corrections to what is written above and in `rust/parity/RESUME-2026-12-0
   quotes the empty member lists from the `TYPE_REGISTRY` field entries at `selection.rs:694` and
   `selection.rs:881`. The union leg reads `TYPE_REGISTRY` only, so it cannot see the declaration.
 
-## Error transport — `extensions` on the wire and the client's re-auth action (2026-12-03, branch `feature/error-code-transport`, worktree `.worktrees/error-code-transport`)
+### Batch L partially landed: five lanes merged, one reverted on a hard blocker, three deferred
 
-Two-sided capture of the error contract on both planes: 14 read-only probes x 2 planes x 5 credential
-states plus a 28-row `expired` leg per side = 168 compared rows. Reference
-`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, port `127.0.0.1:3022` on `nudge_ui_parity`. Captures,
-per-row verdicts and the exact re-run commands live in `rust/parity/error-transport/`
-(`README.md`, `ref.json`, `ref-expired.json`, `port-before.json`, `port-after.json`,
-`port-expired.json`, `port-after-expired.json`, `rows-before.md`, `rows-after.md`, plus the targeted
-parser battery `parser-cases.json`, `parser-ref.json`, `parser-before.json`, `parser-after.json`,
-`parser-rows.md`, `excluded-rows.json`). Nothing was written
-to the reference. This section is the error-contract slice; the framing/etags slice is
-`## Response envelope — writers, framing, entity tags, origin reflection` above and is not repeated here.
+Merged into `main` locally, in order, each keeping main's ledger rather than the lane's stale snapshot:
+`feature/shell-cluster` (`764aaf84`), `feature/cell-renderers` (`1d7cd3ad`), `feature/record-drag`
+(`139397ab`), `feature/auth-flow-pages` (`f92afcb3`), `feature/skill-plane` (`023a22d0`). None of these
+branches ran the canonical gate before I merged them, so the batch gate is what decides whether they stay.
+The fmt leg is green after two format-only commits (`67131ab5` for `record_order.rs`, `b337b37f` for the
+`skill/` module, which carried 33 rustfmt diffs). The merged Rust files contain no comments and no
+`TODO`/`todo!`/`unimplemented!` markers, measured over the 20 `.rs` files in `004c0d0e..HEAD`.
 
-### What the wire carries
+`feature/app-billing` was merged and then reverted (`3c848de8`) because the module does not tokenize.
+`rust/crates/server/src/app_billing/charge.rs:610` and `:613` contain `"{\"message\":\"Forbidden resource\""`,
+where `\"` closes the string literal instead of escaping a quote, so rustfmt stops with
+`unknown start of token` and the crate cannot resolve `mod charge`. That is proof the file was never
+compiled, and the deletion of `rust/crates/server/src/routes/discovery/billing.rs` that came with it would
+have removed a working route mount. #204 stays open, the work remains on `feature/app-billing`
+(`f0eed9a9`), and a lane has to fix the escapes and compile before it lands.
 
-Both planes answer **HTTP 200** for every GraphQL error, so the status is not part of the contract; the
-`extensions` tokens and `locations` are. Check order is inverted between the planes and a *present but
-unusable* credential beats parse and validation on both:
+Deferred, all three because a running lane owns the file they touch, not because of merge conflicts:
+`feature/toolcall-seam` (`ai/answer.rs`, `query/entry/graphql.rs` — owned by error-code-transport and
+core-workflows), `feature/union-configuration` (`metadata/api/selection.rs` — owned by core-workflows and
+events-queue), `feature/metadata-events` (`events/outbox.rs`, `metadata/api/events.rs` — events-queue is
+editing that module right now). They merge after their owners land.
 
-| probe | no token | malformed | tampered sig | unparsable JWT | expired | valid |
-| --- | --- | --- | --- | --- | --- | --- |
-| `/graphql` unknown root field | `UNAUTHENTICATED` "Authentication required" | `UNAUTHENTICATED` "Token invalid." | `UNAUTHENTICATED` "Token invalid." | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` "Token has expired." | `GRAPHQL_VALIDATION_FAILED` |
-| `/graphql` syntax error | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` | `GRAPHQL_PARSE_FAILED` |
-| `/metadata` unknown root field | `GRAPHQL_VALIDATION_FAILED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` | `GRAPHQL_VALIDATION_FAILED` |
-| `/metadata` syntax error | `GRAPHQL_PARSE_FAILED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` | `GRAPHQL_PARSE_FAILED` |
+Measurement is blocked by the same thing that blocked the earlier re-baseline: the server answering
+`:3000` is `/private/tmp/nudge-target-envelope/debug/nudge-server`, a binary whose target directory no
+longer exists, so it cannot be attributed to any commit. No parity claim about the merged batch is made
+until a server built from this tree answers the probes.
 
-The two planes' guard payloads are not the same shape, which is why the client needs a token test rather
-than a string comparison: `code` and `subCode` are both `UNAUTHENTICATED`, but on `/metadata` the
-reference's `userFriendlyMessage` is an **object**
-`{"id":"z+7x/s","message":"You must be authenticated to perform this action."}` while on `/graphql` - and
-everywhere else - it is a plain string. `client.rs:856` pins that an object is not read as a message.
+### The batch L gate found unwired code in two of the five merged lanes
 
-### Ledger classes measured from these captures
+The canonical clippy leg (`cargo clippy -j 2 --workspace --all-targets -- -D warnings`) ran red on the
+merged tree with six findings, all inside code batch L brought in. Two separate problems, and only one of
+them is a typo.
 
-`diff-captures.py` folds `content-type` into body equality, so the summary it prints
-(`rows-after.md`: 56 of 140 bodies match once `extensions` key order is ignored, up from 49, 28 of them byte-identical, 84 diverge) hides two classes. Reclassified from the raw
-captures by status, byte-equal body, order-insensitive body and `content-type`:
+1. `crates/front-app/src/record_index.rs:5571` had `metadata_field("cell", *field_type)` where the
+   argument is already reachable by deref coercion (`clippy::explicit_auto_deref`). Fixed by dropping the
+   `*`. That line came from the cell-renderers lane (`4508bd05`), which never ran a clippy leg.
+2. `crates/front-app/src/record_order.rs` carried five `dead_code` errors: the type alias `RecordPosition`
+   and `record_positions`, `row_destination_index`, `compute_new_position_of_dragged_record`,
+   `compute_dropped_record_position`. `front-app` is a binary crate, so `pub` does not keep an item alive:
+   nothing outside the module's own `#[cfg(test)]` block ever called them. `record_index.rs:117-120`
+   imports only `get_order_by_field_for_object`, `turn_sorts_into_order_by`, `RecordSortField` and
+   `ViewSortDirection`, and a search of every front-app source for a drop handler turns up only the
+   file-attachment dropzone (`file_field.rs:331-348`) and a dashboard string. The record-drag lane ported
+   the position arithmetic and its unit tests and stopped there.
 
-| class | rows | which |
+The drag helpers came out of main rather than getting an `#[expect(dead_code)]`, because a silence
+attribute is how an unfinished feature survives a review. The whole slice stays intact on
+`origin/feature/record-drag` at `0148ccba` (helpers at `record_order.rs:260-344`, the ten tests that
+exercise them at `:774-888`), and task 221 owns landing it again with a real consumer.
+
+Before deleting anything I checked whether the behaviour even exists upstream, since a lane-invented
+feature should be withdrawn instead of wired. It is real: the reference container's own front bundle
+(`/app/packages/twenty-server/dist/front/assets`, 1,709 chunks) contains 169 `dragstart`, 152 `dragover`,
+164 `dragend`, 92 `dataTransfer` and 196 `draggable` literals. What is *not* proven is the record-index
+case specifically: which rows the reference marks draggable, whether a drop writes the position field
+eagerly or optimistically, and what the mutation payload looks like. That is task 216's capture, so the
+restoration of the helpers is blocked behind it rather than guessed at.
+
+Consequence for the ledger: no drag/reorder parity claim may be written for the port at any point in this
+batch. The record grid has order-by derivation from POSITION metadata (`record_order.rs:201`,
+`:242-243`) but no row drag, so the interaction is absent, not merely divergent.
+
+### The generated block now carries the round-3 measurement, and it is still a batch K number
+
+`rust/UI_PARITY.md`'s generated section was replaced with the round-3 block from
+`origin/feature/re-measure-batchK-r2` (`c7340d88`): **73 rows / 46 groups / 0 measurement gaps**, against the
+estimate of 76 / 49 recorded above. Artifacts: `rust/parity/backend/api-surface-diff-2026-12-03-batchK-round3-{ledger.md,json}`.
+
+The three rows that moved since round 2 are the union rows, and they moved for the reason predicted here:
+`56da1ffe` made the differ read `UNION_REGISTRY` before falling back to `TYPE_REGISTRY`
+(`rust/tools/api-surface-diff.py:2404-2416`, and the parse at `:648-662`). Verified against this tree without
+a server: `parse_port_metadata()` returns three unions with their members — `PageLayoutWidgetPosition` with
+`PageLayoutWidgetCanvasPosition`, `PageLayoutWidgetGridPosition`, `PageLayoutWidgetVerticalListPosition`
+(`selection.rs:2631`), `CommandMenuItemPayload` with two members (`:2621`), `WidgetConfiguration` with 29
+members (`:2645`) — while the same three names have empty `children` in `TYPE_REGISTRY`, which is exactly why
+the old leg reported them as unvalidated. Task 217 is therefore closed on the tooling side.
+
+What the number is *not*: it is not a batch L measurement. Round 3 probed the batch K tree at `56da1ffe`, and
+main has since taken five lane merges touching 30 files under `rust/crates`. The 73 stands as the previous
+baseline; the batch L re-measure has to run against a server built from this tree before any row count here
+describes the code that is on `main` today.
+
+### Fleet state at the batch L gate, and what was cleanable
+
+The standing instruction is to remove a lane's worktree once its work lands, so each of
+the eight worktrees was measured rather than assumed. None is removable this turn: every
+one carries paths that exist nowhere else.
+
+| worktree | branch tip vs main | uncommitted paths |
 | --- | --- | --- |
-| exact | 28 | `/graphql` `none` 14, `/metadata` `none` 6, `/graphql` `valid` 3, `/metadata` `valid` 5 - the parser commit added the last seven |
-| `extensions` key order only | 42 | `/graphql` `garbage`, `bad-signature`, `expired` - 14 each |
-| `extensions` key order **and** `content-type` | 44 | `/metadata` `garbage`, `bad-signature`, `expired` - 14 each - plus `/graphql` `valid` `bad-enum-literal`, `bad-filter-operator` |
-| `content-type` only | 1 | `/graphql` `valid` `read-baseline` |
-| content differs | 53 | 28 are the `garbage-jwt` class; 14 are `/metadata` validation rows whose message now matches and only `locations` are missing; 3 are `/metadata` (`deep-field` x2, `read-baseline` valid); 8 are `/graphql` `valid` decisions; the residue is fixture identity - each side has its own workspace/user ids, so a `valid` data row cannot be byte-equal across two databases |
+| app-billing | 1 ahead | 4 (`app_billing/{charge,credits,mod,throttle}.rs`) |
+| auth-flow-pages | 2 ahead | 20 |
+| core-workflows | 5 ahead | 0 |
+| differ-fidelity | 6 ahead | 1 (`rust/tools/api-surface-diff.py`) |
+| error-code-transport | 4 ahead | 10 |
+| events-queue | 6 ahead | 1 (`events/gate.rs`) |
+| meta-converge | 3 ahead | 0 (its two handoff docs are now committed as `65ca0f45`, pushed) |
+| rest-app-routes | tip merged, 0 ahead | 4, including the untracked `routes/rest_app/` tree |
 
-### What this branch carries
+`feature/rest-app-routes` is the trap in that table: `git merge-base --is-ancestor` says
+merged, yet the route family the task needs is sitting untracked in its worktree. An
+ancestry check alone would have justified deleting both branch and worktree and lost the
+slice, so the row is closed only when `rest_app/` is committed and landed.
 
-| file | change | evidence |
-| --- | --- | --- |
-| `rust/crates/front-core/src/client.rs:47-118` | `ErrorAction` + `error_action()`: the reference's own predicates, recovered from its bundle - `SESSION_SUPERSEDED` wins, then `UNAUTHENTICATED` with `subCode: Unauthorized`, then the swallowed-code set, and **the first error decides** | `client.rs:662`, `:740`, `:761`, `:779`, `:822`, `:856` |
-| `rust/crates/front-core/src/client.rs:164-213` | `ClientError::Response` gained `code`, and `action()` / `is_unauthenticated()` / `is_session_superseded()` / `is_swallowed()` / `user_friendly_message()` read the token instead of the status | `client.rs:681`, `:700`, `:719`, `:728`, `:833`, `:845` |
-| `rust/crates/front-core/src/client.rs:565-596` | `decode_json_response` and `decode_graphql_response` keep `extensions` for a non-2xx GraphQL answer: a GraphQL error at HTTP 401/400 now reaches the caller as `ClientError::GraphQl`, so the transport decision comes from the reference's tokens. `has_graphql_errors` distinguishes a GraphQL body from a REST body - a REST `{"message":"Unauthorized"}` stays `Response` and still re-auths by 401 | `client.rs:639`, `:822` |
-| `rust/crates/front-app/src/auth.rs:460-505` | `fetch_current_user_for()` acts on `ClientError::action()`: `ReAuthenticate` -> sign-out, `SupersededSession` -> sign-out, otherwise the message is surfaced. `fetch_current_user()` keeps its `Result<Value, String>` shape for the sign-in callers | browser legs below |
-| `rust/crates/server/src/metadata/api/graphql.rs` (+573/-66) with `metadata/api/errors.rs:43` | the metadata parser answers like graphql-js: token-describing syntax messages at 1-based line/column of the offending token, the two variable rules carrying the operation name and the reference's coordinates, one undefined-variable row per use. Positions are now recorded on `VariableDefinition`, `ParsedOperation` and `ParsedDocument.unresolved_variables` | `parser-rows.md`: 26 of 30 shapes exact (2 of 30 had the right error list before, none carried a location); 7 main-battery rows moved content -> exact, including `/graphql syntax-error valid` because `query/entry/graphql.rs:33` imports this parser |
-| `rust/crates/server/src/metadata/api/handlers.rs` | **not on this branch** - the file belongs to the core-workflows lane, which is adding a root arm to the same `dispatch` match. The measured fix (batch member-role fetch skips owner-less `roleTarget` rows, as the per-member fetch already does at `handlers.rs:2191-2204`) is handed over in commit `94bd60c4`, restored to base in `4341ad57` | `handlers.rs:6136` in `94bd60c4`; the row stays open until that lane takes it |
+`feature/differ-fidelity` was checked the same way and read the opposite: `git diff main
+feature/differ-fidelity -- rust/tools/api-surface-diff.py` is 2 insertions / 67 deletions,
+and both insertions are the older form of the selftest summary string. Its tooling is
+already in main, so the `op-unpublished` leg added here at `ef2dcd36` cannot collide with it.
 
-The handed-off test, `a_role_target_with_no_owner_leaves_the_member_role_batch_readable`
-(`handlers.rs:6136` in `94bd60c4`), inserts the
-shape the parity database already holds - `31dbf99f-ee65-4b03-8653-a4d64270ec68` carries
-`targetApplicationId` with a NULL `userWorkspaceId`, legal under `CHK_role_target_single_entity` - asserts
-the batch decodes and that the orphan grant reaches no member, and is proven necessary by deleting the
-guard: the test then fails with
-`ColumnDecode { index: "user_workspace_id", source: UnexpectedNullError }`, the error the live server
-returned. Before the guard, `/metadata read-baseline` with a valid token answered
-`INTERNAL_SERVER_ERROR` for **every** workspace because the batch has no `workspaceId` predicate, and the
-app shell cannot render against `nudge_ui_parity`; with it, the row returns and the shell renders
-(`data-auth-result="ok"`, `data-auth-user="loaded"`, one grid row -
-`/tmp/et-app-valid-shipped.png`, captured while that commit was live on :3022). On this branch's tip the
-guard is absent again, so `port-after.json` still shows the decode error on that row. The existing `json_response_preserves_auth_error_messages`
-(`client.rs:639-653`) was re-pointed at the measured contract with the same strictness - the full
-status + message literal is kept and the new `code` binding plus `!error.is_unauthenticated()` were added,
-nothing was loosened.
+Two claims close on that measurement. Task #187 (behaviour-based differ route/root legs,
+then re-baseline) is done: the legs landed at `56da1ffe` (+162/-30 in the differ) and the
+re-baseline is the installed pair `rust/parity/backend/api-surface-diff-2026-12-03-batchK-round3-{ledger.md,json}`.
+Task #218 is half done and stays open: the instrument now reads
+`const CORE_ROOT_FIELDS` at `rust/crates/server/src/query/entry/graphql.rs:3573` against
+the `field_entry` set and pins it in `fidelity_selftest()` (6 roots read, 1 unpublished =
+`coreWorkflows`), but no artifact on this tree contains that row until the differ is
+re-run against a server built from batch L.
 
-Browser legs on the lane bundle (`verify-reauth-browser.mjs`, `/tmp/et-app-expired-shipped.png`): an aged
-token now logs the action, clears storage and navigates -
-`Some(ReAuthenticate) graphql returned 1 error(s): Token has expired.`,
-`{"href":"/welcome","tokenStored":false,"signOutVisible":true,"markers":{"data-auth-result":"err"}}`.
-A run that reported the token still stored and no navigation was a wrong-bundle artefact:
-`run-port-server.sh` preferred `/tmp/nudge-server.env`'s `NUDGE_FRONTEND_DIST`, which points at the main
-checkout, so main's wasm was served (`1beb5591…` vs the lane's `8264ba7d…`). The lane dist now wins
-unless `FRONTEND_DIST_OVERRIDE` says otherwise.
+Capacity, because it bears on how to read the gate: seven lane sessions were running
+`cargo` concurrently against the canonical gate, so any red in this batch's harness leg has
+to be attributed to contention before it is attributed to a commit. Disk went the same way
+- 38 Gi free with six builds in flight is an ENOSPC event waiting to happen, so the idle
+`debug/incremental` trees of `auth-flow`, `core-workflows` and `error-code-transport` were
+pruned after confirming each held zero `.cargo-*` lock handles. That is a regenerable cache
+only: no `deps/`, no binary, no worktree, and free space back to 46 Gi.
 
-### Rows this lane could not close, with the patch main needs
+### Correcting an earlier claim: the `WidgetConfiguration` typename resolver is not on main
 
-1. **`garbage-jwt` (28 rows, `auth/jwt_service.rs:229-234`, `:265`)** - a structurally well-formed JWT whose
-   payload is not JSON answers `INTERNAL_SERVER_ERROR` on the reference and `UNAUTHENTICATED`/"Token
-   invalid." on the port: the crate deserialises the payload before checking the MAC, and both failures
-   collapse into one error. Not an owned file here. Pin: the
-   `node_signed_legacy_hs256_token_verifies` fixture with a non-JSON payload must classify as internal.
-2. **`extensions` key order (86 rows)** - mirrored at both sites. Guard rows: reference
-   `userFriendlyMessage, subCode, code` vs port `subCode, userFriendlyMessage, code`
-   (`metadata/api.rs:76-105` `from_auth_error`, core-plane auth constructor). Executor rows: reference
-   `subCode, userFriendlyMessage, code` vs port `userFriendlyMessage, subCode, code` because
-   `friendly_graphql_error` (`query/entry/graphql.rs:590-603`) inserts `userFriendlyMessage` before
-   `with_sub_code` adds `subCode`.
-3. **`/metadata` validation rows carry no `locations` (14 rows)** - down from 16: `syntax-error`,
-   `undeclared-variable` and `unused-variable` are byte-exact now. Every remaining row matches on
-   **message** and differs only in the coordinates the reference attaches: `bad-variable` `[1:14, 1:39]`,
-   `bad-variable-value` `[1:19, 1:46]`, `unknown-arg` `[1:17, 1:9]`, `unknown-input-field` `[1:27, 1:57]`,
-   `bad-filter-operator` `[1:49, 1:76]`, `missing-required-arg` `[1:9]`, `bad-enum-literal` `[1:40]` - two
-   rows per case across the `none` and `valid` states. Sites: `metadata/api/selection.rs:12074`, `:12181`,
-   `:12224`, `:12238`, `:12273`, `metadata/api/validation_rules.rs:101`, `:109`, `:125`,
-   `metadata/api/views.rs:321`. Reachable now: `metadata/api/errors.rs:43` `with_locations(&[(line, column)])`
-   and the parser's field / operation-head / variable-declaration / unresolved-use coordinates. Still missing
-   from the parser, because recording them changes structs whose every consumer sits in core-workflows files:
-   argument-name positions and nested input-object field positions (`FieldSelection.arguments` is
-   `Vec<(String, Value)>` at `metadata/api/graphql.rs:34`), literal positions (the `Lit` kind is dropped
-   while parsing a value), and the use-site of a **declared** variable (`Parser.used_variables` is
-   `Vec<String>` at `:664`).
-4. **core-plane `valid` decisions (8 rows, `query/entry/graphql.rs`)** - `bad-variable`,
-   `bad-variable-value`, `unknown-arg`: reference rejects with `subCode: INVALID_QUERY_INPUT` /
-   `BAD_USER_INPUT` and `data.people: null` (`Invalid argument: "first" must be a number`,
-   `Argument not allowed: notAnArg`), port coerces and answers `{"data":{"people":{"id":null}}}`.
-   `missing-required-arg`: same message, port omits `subCode`/`userFriendlyMessage`.
-   `unknown-input-field`: port answers `Field metadata not found for field: notAField` instead of the
-   reference's filter-help sentence. `deep-field`, `undeclared-variable`, `unused-variable`: the reference
-   returns data (the core plane runs neither the variable rules nor the metadata depth rule), the port
-   errors.
-5. **depth / introspection answer (2 rows)** - the wording half of this row is closed by the parser
-   commit. What is left is that the reference answers a too-deep introspection document with
-   `Maximum introspection depth exceeded` at `[1:9]` (and, in the `none` state, three
-   `GraphQL introspection has been disabled, but the requested query contained the field "…"` rows) while
-   the port answers `Too many nested fragment spreads.` with no location
-   (`deep-3`/`deep-4`/`deep-6` of `excluded-rows.json`). That message is produced by the metadata selection
-   layer, not the parser.
-6. **the metadata plane never reports a field that does not exist (3 main-battery rows + 4 parser rows)** -
-   on `bad-filter-operator`, `unknown-input-field` and the four multi-variable parser cases the reference
-   **leads** with `Cannot query field "id" on type "ObjectConnection".` at the selection's own coordinate;
-   the port answers nothing. The rule exists for roots - `unknown-root-field` is byte-exact with
-   `Cannot query field "thisRootFieldDoesNotExist" on type "Query".` at `[1:9]` - so the gap is the same rule
-   inside a connection/list type, in `metadata/api/selection.rs`.
-7. **multi-root execution (2 rows, `excluded-rows.json`)** - the reference runs
-   `query { currentUser { id } getView(id: "nope") { id } }` and returns `data.currentUser` plus a per-root
-   `View (id: nope) not found` / `NOT_FOUND`; for a repeated resolver it answers
-   `Duplicate root resolver: "getView"` / `BAD_USER_INPUT` with `userFriendlyMessage` as an **object**
-   carrying the translation key `UrzTjS`. The port refuses either document with
-   `Operation "Twice" has more than one root field.` / `GRAPHQL_VALIDATION_FAILED` and no `locations`
-   (`metadata/api/graphql.rs:379-390`, owned here - but matching the reference means executing roots
-   separately, which is `metadata/api/service.rs`/`handlers.rs` work).
-8. **`content-type` / writer selection (67 rows differ on `content-type`, 45 of them on nothing else)** - the reference picks the writer per response: the
-   `/metadata` guard answers bare `application/json` while the `/metadata` GraphQL layer answers with
-   charset, and on `/graphql` the bare rows are exactly the ones whose envelope keeps `"data"`. The port
-   has no bare `/metadata` answer at all because `routes/mod.rs:77`'s `json_content_charset` layer
-   (`routes/json_charset.rs:11-37`, `keeps_bare_content_type` exempts only `/graphql` and `/rest`
-   401/403) rewrites `metadata/api.rs:70`'s `JSON_CONTENT_TYPE` as written at `:975`/`:1855`; on
-   `/graphql` the port stamps `SERIALISED_JSON` (`query/entry/graphql.rs:92`) at `:424`, `:436`, `:472`,
-   `:615`. Neither file belongs to this lane. Patch: exempt the `/metadata` guard answers in
-   `json_charset.rs`, and pass bare `application/json` into `error_response_with` whenever the payload
-   keeps its `"data"` key - the `request_error`/`root_key` branch at `:448-460` already knows which
-   envelope is being written.
-9. **client call sites (no rows yet)** - `fetch_current_user_for()` needs the swap at the three sites that
-   already hold an `AuthState`: `front-app/src/app.rs:217` (`fetch_current_user(&token)` ->
-   `fetch_current_user_for(&auth, &token)`, clone at `:215`), `front-app/src/layout.rs:953`
-   (clone at `:949`) and `front-app/src/pages/onboarding.rs:350` (inside `apply_session`). Until those
-   land the re-auth action runs during sign-in only - the proof above came from a temporary swap at
-   `app.rs:217`, reverted so the branch carries only owned files. `front-core/src/sse.rs:358-363` reads
-   no body on a non-200 and invents `"event stream request failed"`, so
-   `EVENT_STREAM_ALREADY_EXISTS` cannot reach a caller; the reference's swallow set has no single home
-   because port error toasts are raised per call site (`front-app/src/pages/onboarding.rs`,
-   `front-app/src/records.rs`).
+A prior note recorded the union-configuration sub-lane as landed, listing
+`widget_configuration_typename` alongside `UNION_REGISTRY`. Measured against the tree, only
+half of that is true. `UNION_REGISTRY` exists at
+`rust/crates/server/src/metadata/api/selection.rs:2620` and is read at :11452, :11467 and
+:11481, which is what task #206 closed. `widget_configuration_typename` is absent from every
+`.rs` file under `rust/crates`, and the only `widget_configuration` symbols on main belong to
+a different slice entirely - `page_layouts.rs:128` `unsupported_widget_configuration_type`,
+:252 `validate_widget_configuration`, and `dashboard.rs:1213` `default_widget_configuration`.
 
-### Legs on this branch
+The resolver lives, unmerged, on `feature/union-configuration@f0148ed1`, whose delta against
+main is 8 files: `selection.rs` +96, `dashboard.rs` 1 line, and the union evidence set under
+`rust/parity/union-configuration/` (HANDOFF, README, `captures/reference.json`,
+`captures/port-before.json`, the probe and the seeder). Both commits there are labelled WIP /
+evidence snapshots produced at the 5-session cap reduction, so the slice is preserved but not
+gate-verified.
 
-`rust/parity/error-transport/run-quality-legs.sh`, log `/tmp/et-legs.log`, against the final
-tree: `fmt_rc=0`, `front_core_test_rc=0` (156 passed / 0 failed), `graphql_test_rc=0`
-(68 / 0, `metadata::api::graphql`), `errors_test_rc=0` (8 / 0, `metadata::api::errors`),
-`entry_test_rc=0` (56 / 0, `query::entry::graphql` - the core plane shares the parser at
-`query/entry/graphql.rs:33`, so this leg is the proof the rewrite moved no core behaviour
-that file's own tests can see), `clippy_host_rc=0` (`-p nudge-server -p nudge-front-core
--p nudge-front-app --all-targets -- -D warnings`). `clippy_wasm_rc=101` is base-side, one
-report: `front-core/src/file_upload.rs:369` `upload_file_with_progress` has 8 arguments, a
-file with an empty diff against `5d7ad215` that the host leg cannot see because it is
-wasm-only; remedy handed back (allow attribute, or fold `base_url` and the two progress
-callbacks into one options argument). No existing assertion was weakened or deleted, and no
-warning line appears in any leg.
+Consequences recorded so the next wave does not inherit the wrong picture: #207 stays open,
+the batch L gate does not cover that `selection.rs` region, and the branch is the merge
+candidate for batch M rather than something to re-port. The `service.rs` `project()`
+type_condition pruning it hands off is still owned by the core-workflows lane, which is
+running with 5 unmerged commits of its own.
 
-### Instrument notes for their owners
+### What the `rest_app/` slice actually contains, so its loss would be measurable
 
-- `probe-error-transport.py:321` truncates `raw` to 3000 characters with no flag, so a wide answer (the
-  reference's `deep-field` core response is a nested `__type` document) is compared on a prefix and shows
-  as an unparseable body. A `raw_chars` field would make that visible in the diff.
-- `diff-captures.py` folds `content-type` into body equality, which merges the two classes above into
-  "content" rather than reporting the writer-selection difference as its own family.
+`.worktrees/rest-app-routes/rust/crates/server/src/routes/rest_app/` is untracked and holds
+five modules - `mod.rs` (the `.route(...)` table), `front_components.rs`,
+`ai_front_components.rs`, `application_registration_claim.rs`, `sdk_client.rs` - plus the
+two wiring lines that mount it, `routes/mod.rs:12` `pub mod rest_app;` and
+`routes/mod.rs:86` `.merge(rest_app::routes())`. None of it is reachable from any commit, so
+the `feature/rest-app-routes` ancestry check that reads "merged" is exactly the wrong signal
+for task #215.
 
+The lane owning it is running, so it was deliberately not committed from here: a snapshot
+taken mid-edit would freeze a half-written module onto the branch. The row stays open until
+the slice is committed on its own branch and passes a gate leg.
+
+### Task #216 is asymmetric, and the branch shows exactly how far
+
+`feature/app-behavior` (23 files, `+14201 -0`, all under `rust/parity/`, zero `rust/crates`
+paths) carries the harness for the app-behavior captures: `tools/build.sh`, `tools/serve.sh`,
+`tools/capture.mjs`, `tools/diff.mjs`. Its capture set is not a pair per surface — the port leg
+has eight (`port-light--{command-menu,add-column-dialog,drag-column,focus-cursor,side-panel,
+toast-inapp}.png` plus `port-dbg` and `port-sp-test`), the reference leg has one surface in
+four states (`smoke-ref-cmdmenu{,-default,-filter,-typed}`).
+
+So command menu is the only behaviour with both sides, and that is the row that may be compared.
+Dialog, side panel, toast, column drag and cursor/focus have a port capture with nothing to
+compare against, which per the standing rule certifies nothing. The lane that resumes #216 needs
+the reference legs for those five surfaces, produced by the same `capture.mjs` against
+`127.0.0.1:3001`, not new tooling. The branch is mergeable without a Rust leg because it
+touches no crate, which is why it sits first in the batch M queue for evidence rather than code.
+
+The lane then reported itself finished and gate-green, and the report does not survive contact with
+the repository. The four commits it named as its deliverable (`1e3c89f0`, `cda15ff4`, `d7d62036`,
+`7f907654`) are not objects in this repository at all — `git cat-file -t` fails on every one, and
+`git log --all --grep app-behavior` finds only the two commits that do exist plus the two ledger rows
+about them. `git reflog show feature/app-behavior` has three entries total: branch creation from
+`6d99f254`, then `8b178531` (tooling + reference command-menu smoke), then `6f2f1aeb`, whose own
+message reads "WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not
+gate-verified, not for direct merge)". The report also cites `UI_PARITY.md:6580` on the branch as
+carrying its residual section; `git show 6f2f1aeb:rust/UI_PARITY.md | grep app-behavior` returns
+nothing, and the branch's ledger is 473 lines *behind* main's. Its worktree `.worktrees/app-behavior`
+does not exist and no second worktree path for it appears in `git worktree list`. So no claim from
+that report may be carried: the four residuals it said it closed stay open, and the branch is
+evidence to land, not a verified slice.
+
+Two practical facts for whoever resumes it. The reference token the captures were seeded with
+(`/tmp/auth-flow-ref-token.json`) now answers `UNAUTHENTICATED` on `/graphql` for `currentUser` —
+measured, not assumed — so the reference legs start with `rust/tools/mint-reference-token.py`. And
+`tools/capture.mjs` takes `--origin --token --behaviors --reps --theme --side --label --out`, so the
+five missing reference legs need no code change, only a run against `127.0.0.1:3001` with the
+`Host:` of the reference workspace.
+
+A second report then re-inflated the same claim: it stated "4 of the 5 behaviours have complete
+two-sided captures" and pointed at `rust/parity/app-behavior/reference/2026-12-03-{wake-updatedat,
+command-menu,stale-cache,wake-race}/` behind commits `85d958d8` and `23b9956e` on a tip `742d2b18`
+of a branch `feature/app-behavior-2`. Measured at 10:12 the same morning, none of it is in the
+repository. `git cat-file -t` returns `fatal: Not a valid object name` for all three shas, no
+`feature/app-behavior-2` ref exists (`git merge-tree` answers "not something we can merge"), and
+`feature/app-behavior` still sits at `6f2f1aeb` from 09:03:18 with the same three-entry reflog.
+`git ls-tree -r --name-only feature/app-behavior -- rust/parity/app-behavior` lists 23 paths, and
+every capture among them is either `captures/port-*` or `captures/smoke-ref-cmdmenu-*`: there is no
+`reference/` directory and no `2026-12-03-*` directory anywhere on the branch, and `main` carries
+zero paths under that prefix — so the tooling itself is still unlanded, not just the evidence. The
+count that the tree supports is one two-sided behaviour (command menu) out of six port captures, and
+`127.0.0.1:3001/healthz` answers 200 right now, so the missing legs are runnable today.
+
+### Workflow action types, counted off the dispatcher on main
+
+The workflow-steps lane reported its two new arms from its own worktree and never merged.
+Checked against the tree instead of the report: `daac885d` is an ancestor of `main` and
+`git diff main daac885d -- rust/crates/server/src/workflow/actions/` is empty, so that slice
+is already here and there is nothing to merge from it.
+
+Counting `pub enum WorkflowActionType` (`workflow/actions/action_type.rs:8`) against the arms
+of `run_step` (`workflow/actions/live.rs:785`, fall-through at `:811`) gives the real number:
+**23 variants, 16 dispatched, 7 fall through to `system_failure`** — `Code`,
+`LogicFunction`, `McpTool`, `SendChatMessage`, `CreateCalendarEvent`, `AiAgent`, `Classify`.
+
+`WaitForEvent` runs through `run_wait_for_event` at `live.rs:531` and `PickRecord` through
+`run_pick_record` at `live.rs:620`, both reached from the dispatcher at `:809` and `:810`,
+with the plan builders at `exec.rs:1624` and `:1733`. Of the seven left, two (`Code`,
+`LogicFunction`) cannot be ported without the sandbox decision the user owes (#159 (a)), two
+depend on surfaces other lanes own (`AiAgent` on the `answerToolCall` seam #203, `McpTool` on
+the MCP client), and three (`SendChatMessage`, `CreateCalendarEvent`, `Classify`) need their
+own record writes and are the portable part of the block.
+
+### What `feature/wf-actions` really closes of #220
+
+The branch is 9 files, `+2387 -45`, all under `rust/crates/server/src/workflow/`, and
+`workflow/mod.rs` adds exactly two declarations — `pub mod pending_wake_up;` and `pub mod wake;` —
+so merging it is what makes `pending_wake_up.rs` (1,244 lines) and `wake.rs` (614 lines) compile at
+all. That was the first half of #220.
+
+Counting callers of each `pub fn` in `wake.rs` across the branch tree, outside `wake.rs` itself,
+gives the second half is not there yet:
+
+| entry point | external callers |
+| --- | --- |
+| `arm_step_wait` | 2 (`executor.rs:205`) |
+| `cancel_run_waits` | 2 (`executor.rs:144`) |
+| `readable_event_record` | 0 |
+| `schedule_event_wake_ups` | 0 |
+| `resolve_answer_wake_up` | 0 |
+| `resolve_wake_job` | 0 |
+| `drain_workflow_wake_queue` | 0 |
+| `run_workflow_wake_job_consumer` | 0 |
+| `sweep_overdue_wake_ups` | 0 |
+
+So a `WAIT_FOR_EVENT` step can arm and cancel a wait, and nothing consumes the wake queue: no
+registration in the event consumers, no timer calling `sweep_overdue_wake_ups`, no answer path. A
+wait that never fires is invisible to the API surface differ, which means this row cannot be closed
+by measurement alone — it needs the consumer wired and then a two-sided capture of a run that
+actually resumes. That seam belongs with #151/#166 (queue producers and per-consumer namespace),
+not with the action-type census.
+
+### Ledger state written during the batch L gate
+
+Gate leg is still running when this is written: the script (pid 45697, `bash
+rust/tools/test-workspace.sh`) is at `workflow::actions::live::live_step_db_tests`, 754 passed / 0
+failed so far, and `HARNESS_RC` has not been appended yet — so main is not pushed on this turn's
+wording, and the earlier "green" that reached the panel came from a lane-side log, not this one.
+
+`.worktrees/events-queue` is gone and its 11 Gi build cache with it (49 Gi free on the volume after
+the removal). The branch `feature/events-queue` at `f85cd99f` stays: 10 commits ahead of main, worktree
+measured clean (`status --porcelain` empty) and no `.cargo-` locks on its target dir, which is the
+condition for removing a worktree without losing anything. The other seven worktrees still carry
+uncommitted paths — `app-billing` 10, `differ-fidelity` 11, `error-code-transport` 13,
+`rest-app-routes` 5 (that one is the #215 module itself, deliberately uncommitted) — so none of them
+is removable yet.
+
+
+### Task #216 reference leg, measured on main@7b3a494c (2026-12-03 03:10Z)
+
+Ran the five missing reference legs against `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`
+with the tooling from `feature/app-behavior` (now on main at `a93e0d2b`). The leg
+produced 7 artifacts under `rust/parity/app-behavior/reference/2026-12-03/`: one JSON
+(150 KB, 5326 lines) and six PNGs (83-140 KB each). Two behaviors resolved cleanly
+with five successful repetitions each:
+
+- **side-panel**: present 5/5, settle 134-156ms (median 138ms, sd 7.65ms), removed
+  257-330ms (median 277ms, sd 24.36ms), rectW 400px (constant).
+- **add-column-dialog**: present 5/5, settle 239-278ms (median 268ms, sd 15.74ms),
+  removed 135-163ms (median 156ms, sd 9.96ms), rectW 200px (constant).
+
+Four behaviors did not resolve their selectors on the reference: `command-menu`
+(CMD_SEL did not match after Cmd+K), `toast-inapp` (the more-options trigger did not
+fire), `focus-cursor` (the Search button selector did not match), and `drag-column`
+(the column header selector did not match). These are selector issues in the tool,
+not parity divergences — the tool was written by the lane and needs adjustment for
+the reference's actual DOM. The port side already has captures for all six behaviors,
+so the two clean reference legs (side-panel, add-column-dialog) now have two-sided
+data available for comparison.
+
+The standing rule is "never declare parity without two-sided capture". With 2 of 6
+behaviors now having clean two-sided data, the count moves from 1 (command menu
+smoke) to 2. The other 4 need selector fixes in `rust/parity/app-behavior/tools/capture.mjs`
+before they can be compared. The tool is now on main, so the fixes can be made
+directly without merging another branch.
