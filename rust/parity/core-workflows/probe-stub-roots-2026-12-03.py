@@ -82,10 +82,12 @@ def declared_default(return_type):
 
 
 def frontend_references(names):
-    workspace = os.path.dirname(os.path.dirname(RUST_ROOT))
+    workspace = os.path.dirname(os.path.dirname(os.path.dirname(RUST_ROOT)))
     blob = []
     for rel in FRONT_ROOTS:
         root = os.path.join(workspace, rel)
+        if not os.path.isdir(root):
+            raise SystemExit("missing frontend source root: " + root)
         for dirpath, _, files in os.walk(root):
             for fname in files:
                 if fname.endswith(".rs"):
@@ -156,6 +158,9 @@ def main():
         for row in interesting:
             if row["kind"] == "Subscription":
                 cases[row["name"]] = {"skipped": "subscription leg is served outside dispatch"}
+                continue
+            if row["kind"] == "Mutation" and label.startswith("reference"):
+                cases[row["name"]] = {"skipped": "read-only reference, mutation not sent"}
                 continue
             probes = {}
             for probe_label, document in documents(row):

@@ -1,0 +1,1120 @@
+{
+  "declaredDefaults": {
+    "authorizeApp": {
+      "default": {
+        "__typename": "AuthorizeApp"
+      },
+      "kind": "Mutation",
+      "refs": 3,
+      "returnType": "AuthorizeApp!"
+    },
+    "completeFileUpload": {
+      "default": {
+        "__typename": "FileWithSignedUrl"
+      },
+      "kind": "Mutation",
+      "refs": 2,
+      "returnType": "FileWithSignedUrl!"
+    },
+    "createFileUpload": {
+      "default": {
+        "__typename": "FileUploadTarget"
+      },
+      "kind": "Mutation",
+      "refs": 2,
+      "returnType": "FileUploadTarget!"
+    },
+    "createOneAgent": {
+      "default": {
+        "__typename": "Agent"
+      },
+      "kind": "Mutation",
+      "refs": 1,
+      "returnType": "Agent!"
+    },
+    "findApplicationRegistrationByClientId": {
+      "default": null,
+      "kind": "Query",
+      "refs": 3,
+      "returnType": "PublicApplicationRegistration"
+    },
+    "findManyAgents": {
+      "default": [],
+      "kind": "Query",
+      "refs": 4,
+      "returnType": "[Agent!]!"
+    },
+    "findOneAgent": {
+      "default": {
+        "__typename": "Agent"
+      },
+      "kind": "Query",
+      "refs": 9,
+      "returnType": "Agent!"
+    },
+    "frontComponent": {
+      "default": null,
+      "kind": "Query",
+      "refs": 1,
+      "returnType": "FrontComponent"
+    },
+    "getAuthTokensFromLoginToken": {
+      "default": {
+        "__typename": "AuthTokens"
+      },
+      "kind": "Mutation",
+      "refs": 4,
+      "returnType": "AuthTokens!"
+    },
+    "getPublicWorkspaceDataByDomain": {
+      "default": {
+        "__typename": "PublicWorkspaceData"
+      },
+      "kind": "Query",
+      "refs": 9,
+      "returnType": "PublicWorkspaceData!"
+    },
+    "mcpServers": {
+      "default": [],
+      "kind": "Query",
+      "refs": 1,
+      "returnType": "[McpServer!]!"
+    },
+    "onEventSubscription": {
+      "default": null,
+      "kind": "Subscription",
+      "refs": 1,
+      "returnType": "EventSubscription"
+    },
+    "recordPermissions": {
+      "default": [],
+      "kind": "Query",
+      "refs": 14,
+      "returnType": "[RecordPermissionsResult!]!"
+    },
+    "skill": {
+      "default": null,
+      "kind": "Query",
+      "refs": 1,
+      "returnType": "Skill"
+    },
+    "skills": {
+      "default": [],
+      "kind": "Query",
+      "refs": 1,
+      "returnType": "[Skill!]!"
+    }
+  },
+  "frontendReferenced": 15,
+  "sides": [
+    {
+      "cases": {
+        "authorizeApp": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"authorizeApp\" of type \"AuthorizeApp!\" must have a selection of subfields. Did you mean \"authorizeApp { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"authorizeApp\" argument \"clientId\" of type \"String!\" is required, but it was not provided."
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"authorizeApp\" argument \"redirectUrl\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { authorizeApp }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"authorizeApp\" argument \"clientId\" of type \"String!\" is required, but it was not provided."
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"authorizeApp\" argument \"redirectUrl\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { authorizeApp { __typename } }",
+            "http": 200
+          }
+        },
+        "completeFileUpload": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"completeFileUpload\" of type \"FileWithSignedUrl!\" must have a selection of subfields. Did you mean \"completeFileUpload { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"completeFileUpload\" argument \"fileId\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { completeFileUpload }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"completeFileUpload\" argument \"fileId\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { completeFileUpload { __typename } }",
+            "http": 200
+          }
+        },
+        "createFileUpload": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createFileUpload\" of type \"FileUploadTarget!\" must have a selection of subfields. Did you mean \"createFileUpload { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createFileUpload\" argument \"filename\" of type \"String!\" is required, but it was not provided."
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createFileUpload\" argument \"size\" of type \"Float!\" is required, but it was not provided."
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createFileUpload\" argument \"fileFolder\" of type \"FileFolder!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { createFileUpload }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createFileUpload\" argument \"filename\" of type \"String!\" is required, but it was not provided."
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createFileUpload\" argument \"size\" of type \"Float!\" is required, but it was not provided."
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createFileUpload\" argument \"fileFolder\" of type \"FileFolder!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { createFileUpload { __typename } }",
+            "http": 200
+          }
+        },
+        "createOneAgent": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createOneAgent\" of type \"Agent!\" must have a selection of subfields. Did you mean \"createOneAgent { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createOneAgent\" argument \"input\" of type \"CreateAgentInput!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { createOneAgent }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"createOneAgent\" argument \"input\" of type \"CreateAgentInput!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { createOneAgent { __typename } }",
+            "http": 200
+          }
+        },
+        "findApplicationRegistrationByClientId": {
+          "bare": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"findApplicationRegistrationByClientId\" of type \"PublicApplicationRegistration\" must have a selection of subfields. Did you mean \"findApplicationRegistrationByClientId { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"findApplicationRegistrationByClientId\" argument \"clientId\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { findApplicationRegistrationByClientId }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"findApplicationRegistrationByClientId\" argument \"clientId\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { findApplicationRegistrationByClientId { __typename } }",
+            "http": 200
+          }
+        },
+        "findManyAgents": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"findManyAgents\" of type \"[Agent!]!\" must have a selection of subfields. Did you mean \"findManyAgents { ... }\"?"
+                }
+              ]
+            },
+            "document": "query { findManyAgents }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "data": {
+                "findManyAgents": []
+              }
+            },
+            "document": "query { findManyAgents { __typename } }",
+            "http": 200
+          }
+        },
+        "findOneAgent": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"findOneAgent\" of type \"Agent!\" must have a selection of subfields. Did you mean \"findOneAgent { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"findOneAgent\" argument \"input\" of type \"AgentIdInput!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { findOneAgent }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"findOneAgent\" argument \"input\" of type \"AgentIdInput!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { findOneAgent { __typename } }",
+            "http": 200
+          }
+        },
+        "frontComponent": {
+          "bare": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"frontComponent\" of type \"FrontComponent\" must have a selection of subfields. Did you mean \"frontComponent { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"frontComponent\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { frontComponent }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"frontComponent\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { frontComponent { __typename } }",
+            "http": 200
+          }
+        },
+        "getAuthTokensFromLoginToken": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"getAuthTokensFromLoginToken\" of type \"AuthTokens!\" must have a selection of subfields. Did you mean \"getAuthTokensFromLoginToken { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"getAuthTokensFromLoginToken\" argument \"loginToken\" of type \"String!\" is required, but it was not provided."
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"getAuthTokensFromLoginToken\" argument \"origin\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { getAuthTokensFromLoginToken }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"getAuthTokensFromLoginToken\" argument \"loginToken\" of type \"String!\" is required, but it was not provided."
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"getAuthTokensFromLoginToken\" argument \"origin\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "mutation { getAuthTokensFromLoginToken { __typename } }",
+            "http": 200
+          }
+        },
+        "getPublicWorkspaceDataByDomain": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"getPublicWorkspaceDataByDomain\" of type \"PublicWorkspaceData!\" must have a selection of subfields. Did you mean \"getPublicWorkspaceDataByDomain { ... }\"?"
+                }
+              ]
+            },
+            "document": "query { getPublicWorkspaceDataByDomain }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "data": {
+                "getPublicWorkspaceDataByDomain": {
+                  "__typename": null
+                }
+              }
+            },
+            "document": "query { getPublicWorkspaceDataByDomain { __typename } }",
+            "http": 200
+          }
+        },
+        "mcpServers": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"mcpServers\" of type \"[McpServer!]!\" must have a selection of subfields. Did you mean \"mcpServers { ... }\"?"
+                }
+              ]
+            },
+            "document": "query { mcpServers }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "data": {
+                "mcpServers": []
+              }
+            },
+            "document": "query { mcpServers { __typename } }",
+            "http": 200
+          }
+        },
+        "onEventSubscription": {
+          "skipped": "subscription leg is served outside dispatch"
+        },
+        "recordPermissions": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"recordPermissions\" of type \"[RecordPermissionsResult!]!\" must have a selection of subfields. Did you mean \"recordPermissions { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"recordPermissions\" argument \"targets\" of type \"[RecordTargetInput!]!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { recordPermissions }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"recordPermissions\" argument \"targets\" of type \"[RecordTargetInput!]!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { recordPermissions { __typename } }",
+            "http": 200
+          }
+        },
+        "skill": {
+          "bare": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"skill\" of type \"Skill\" must have a selection of subfields. Did you mean \"skill { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"skill\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { skill }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"skill\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { skill { __typename } }",
+            "http": 200
+          }
+        },
+        "skills": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "message": "Field \"skills\" of type \"[Skill!]!\" must have a selection of subfields. Did you mean \"skills { ... }\"?"
+                }
+              ]
+            },
+            "document": "query { skills }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "data": {
+                "skills": []
+              }
+            },
+            "document": "query { skills { __typename } }",
+            "http": 200
+          }
+        }
+      },
+      "label": "port",
+      "origin": "http://localhost:3054"
+    },
+    {
+      "cases": {
+        "authorizeApp": {
+          "skipped": "read-only reference, mutation not sent"
+        },
+        "completeFileUpload": {
+          "skipped": "read-only reference, mutation not sent"
+        },
+        "createFileUpload": {
+          "skipped": "read-only reference, mutation not sent"
+        },
+        "createOneAgent": {
+          "skipped": "read-only reference, mutation not sent"
+        },
+        "findApplicationRegistrationByClientId": {
+          "bare": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"findApplicationRegistrationByClientId\" of type \"PublicApplicationRegistration\" must have a selection of subfields. Did you mean \"findApplicationRegistrationByClientId { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"findApplicationRegistrationByClientId\" argument \"clientId\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { findApplicationRegistrationByClientId }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"findApplicationRegistrationByClientId\" argument \"clientId\" of type \"String!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { findApplicationRegistrationByClientId { __typename } }",
+            "http": 200
+          }
+        },
+        "findManyAgents": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"findManyAgents\" of type \"[Agent!]!\" must have a selection of subfields. Did you mean \"findManyAgents { ... }\"?"
+                }
+              ]
+            },
+            "document": "query { findManyAgents }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "data": null,
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "FORBIDDEN",
+                    "subCode": "PERMISSION_DENIED",
+                    "userFriendlyMessage": "User does not have permission."
+                  },
+                  "message": "Entity performing the request does not have permission"
+                }
+              ]
+            },
+            "document": "query { findManyAgents { __typename } }",
+            "http": 200
+          }
+        },
+        "findOneAgent": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"findOneAgent\" of type \"Agent!\" must have a selection of subfields. Did you mean \"findOneAgent { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"findOneAgent\" argument \"input\" of type \"AgentIdInput!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { findOneAgent }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"findOneAgent\" argument \"input\" of type \"AgentIdInput!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { findOneAgent { __typename } }",
+            "http": 200
+          }
+        },
+        "frontComponent": {
+          "bare": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"frontComponent\" of type \"FrontComponent\" must have a selection of subfields. Did you mean \"frontComponent { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"frontComponent\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { frontComponent }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"frontComponent\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { frontComponent { __typename } }",
+            "http": 200
+          }
+        },
+        "getAuthTokensFromLoginToken": {
+          "skipped": "read-only reference, mutation not sent"
+        },
+        "getPublicWorkspaceDataByDomain": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"getPublicWorkspaceDataByDomain\" of type \"PublicWorkspaceData!\" must have a selection of subfields. Did you mean \"getPublicWorkspaceDataByDomain { ... }\"?"
+                }
+              ]
+            },
+            "document": "query { getPublicWorkspaceDataByDomain }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "data": {
+                "getPublicWorkspaceDataByDomain": {
+                  "__typename": "PublicWorkspaceData"
+                }
+              }
+            },
+            "document": "query { getPublicWorkspaceDataByDomain { __typename } }",
+            "http": 200
+          }
+        },
+        "mcpServers": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"mcpServers\" of type \"[McpServer!]!\" must have a selection of subfields. Did you mean \"mcpServers { ... }\"?"
+                }
+              ]
+            },
+            "document": "query { mcpServers }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "data": null,
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "FORBIDDEN",
+                    "userFriendlyMessage": "An error occurred."
+                  },
+                  "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace"
+                }
+              ]
+            },
+            "document": "query { mcpServers { __typename } }",
+            "http": 200
+          }
+        },
+        "onEventSubscription": {
+          "skipped": "subscription leg is served outside dispatch"
+        },
+        "recordPermissions": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"recordPermissions\" of type \"[RecordPermissionsResult!]!\" must have a selection of subfields. Did you mean \"recordPermissions { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"recordPermissions\" argument \"targets\" of type \"[RecordTargetInput!]!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { recordPermissions }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"recordPermissions\" argument \"targets\" of type \"[RecordTargetInput!]!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { recordPermissions { __typename } }",
+            "http": 200
+          }
+        },
+        "skill": {
+          "bare": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"skill\" of type \"Skill\" must have a selection of subfields. Did you mean \"skill { ... }\"?"
+                },
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"skill\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { skill }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": true,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"skill\" argument \"id\" of type \"UUID!\" is required, but it was not provided."
+                }
+              ]
+            },
+            "document": "query { skill { __typename } }",
+            "http": 200
+          }
+        },
+        "skills": {
+          "bare": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "GRAPHQL_VALIDATION_FAILED"
+                  },
+                  "locations": [
+                    {
+                      "column": 9,
+                      "line": 1
+                    }
+                  ],
+                  "message": "Field \"skills\" of type \"[Skill!]!\" must have a selection of subfields. Did you mean \"skills { ... }\"?"
+                }
+              ]
+            },
+            "document": "query { skills }",
+            "http": 200
+          },
+          "typed": {
+            "answeredDeclaredDefault": false,
+            "body": {
+              "data": null,
+              "errors": [
+                {
+                  "extensions": {
+                    "code": "FORBIDDEN",
+                    "subCode": "PERMISSION_DENIED",
+                    "userFriendlyMessage": "User does not have permission."
+                  },
+                  "message": "Entity performing the request does not have permission"
+                }
+              ]
+            },
+            "document": "query { skills { __typename } }",
+            "http": 200
+          }
+        }
+      },
+      "label": "reference",
+      "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+    }
+  ],
+  "stubRows": 349
+}

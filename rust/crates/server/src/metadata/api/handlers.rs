@@ -1505,6 +1505,7 @@ async fn public_workspace_data(
         None => String::new(),
     };
     Ok(json!({
+        "__typename": "PublicWorkspaceData",
         "id": workspace_id,
         "displayName": display_name,
         "logo": logo,
@@ -6086,6 +6087,67 @@ mod tests {
             payload.errors.is_empty(),
             "the matching workspace subdomain origin serves the token: {:?}",
             payload.errors
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_public_workspace_data_root_answers_the_reference_discriminator() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the public workspace data test state");
+
+        let (email, _, workspace_id, subdomain, _) = seed_sign_in_workspace(&state.core_pool).await;
+
+        let query = format!(
+            r#"query {{ getPublicWorkspaceDataByDomain(origin: "http://{subdomain}.nudge.example:3040") {{ __typename id displayName logo }} }}"#
+        );
+        let selected = selected_root(&query);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "the root is public, so an unauthenticated query must reach the resolver: {:?}",
+            payload.errors
+        );
+        let node = payload.data.expect("public workspace data returns data")
+            ["getPublicWorkspaceDataByDomain"]
+            .clone();
+
+        assert_eq!(
+            node["__typename"],
+            json!("PublicWorkspaceData"),
+            "the reference answers the @ObjectType('PublicWorkspaceData') discriminator for this \
+             root and the port answered null (rust/parity/core-workflows/stub-roots-2026-12-03.json): {}",
+            node
+        );
+        assert_eq!(
+            node["id"],
+            json!(workspace_id.to_string()),
+            "the origin selects the fixture workspace: {}",
+            node
+        );
+        assert_eq!(
+            node["displayName"],
+            json!("Sign In Test"),
+            "the node carries the workspace display name: {}",
+            node
+        );
+        assert_eq!(
+            node["logo"],
+            json!(""),
+            "a workspace without a logo file answers the empty string, as the reference does: {}",
+            node
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
