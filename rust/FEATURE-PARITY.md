@@ -5088,20 +5088,38 @@ precedence as `first > last > filter > before > after > offset` (`/tmp/ci2-order
 `people(before:[1], filter:5)` reports `filter`. Null and absent stay accepted, so the nullable
 `Int`/`String` declarations and the `first: null` leg keep answering rows.
 
-**Result.** `var-coercion-2026-12-03-after.json` (measured `2026-12-03T12:30:08Z`, port build
-`ci282-after`, binary `28dce1939c87`, stamped `portGitSha` `da9d5494` — the tip this binary was
-compiled from plus the working-tree validator): 20 divergences → 2 (`float-at-first`, and the
-`fileFolder` mutation-root leg), and 22 of the 24 `BAD_USER_INPUT` pairs now carry byte-identical
-message text, up from 4; `subCode` matches on all 24, up from 6. The only remaining full-envelope
-difference is `string-var-at-composite-name-position`, where both sides answer `BAD_USER_INPUT`/200
-with `data` and only the text differs. The type set is untouched by this fix:
-`core-schema-2026-12-03-leg5.json` still
+**Result, re-scored from the committed pair.** `/tmp/ci282-pair-score.py` over
+`var-coercion-2026-12-03-{before,after}.json` scores each leg on the six flattened keys
+(`code`, `subCode`, `message`, `status`, `hasDataKey`, `locations`):
+**5/26 before → 23/26 after, 18 legs moved, 0 legs regressed.** The before side is stamped
+`da9d5494` / build `lane-da9d5494` at 12:14:18Z, the after side `8f10f267` / `ci283-8f10f267` at
+12:42:51Z — two different builds, and the reference column of the two files is byte-identical
+(`json.dumps(..., sort_keys=True)` equality of the whole 26-leg reference dict), so the delta cannot
+come from the reference moving. The 18 are `bool-at-first`, `int-var-at-filter-position`,
+`list-at-filter`, `list-at-int-bang-in-first`, `list-at-offset`, `list-at-string-bang-in-after`,
+`list-at-uuid-bang-in-after`, `literal-list-at-{after,before,first,last}`,
+`literal-string-at-first`, `numeric-string-at-first`, `order-{after,filter,last}-and-first-both-bad`,
+`string-at-filter`, `string-var-at-first-position` — each now answering the reference's
+`BAD_USER_INPUT` / `INVALID_QUERY_INPUT` over HTTP 200 instead of rows. Per key:
+`code` 6→24, `subCode` 8→26, `message` 5→23, `status` 26→26, `hasDataKey` 25→25, `locations` 25→25.
+The three legs still diverging, and the keys each one diverges on, are `float-at-first`
+(`code`, `message` — #288), `list-at-string-bang-in-file-folder` (`code`, `message`, `hasDataKey`,
+`locations` — #289) and `string-var-at-composite-name-position` (`message` only — #290). Only
+`float-at-first` and `null-at-first` answer rows on the after side.
+
+**Provenance correction.** The numbers this section originally cited (measured 12:30:08Z, build
+`ci282-after`, binary `28dce1939c87`, "20 divergences → 2", "22 of 24 message pairs byte-identical,
+up from 4", "`subCode` on all 24, up from 6") were measured by `/tmp/ci2-final.sh` into
+`var-coercion-2026-12-03-after.json`, and `/tmp/ci2-postmerge.sh` later rewrote that same path from
+the post-merge build at 12:42:51Z. The 12:30 capture survives only in `/tmp/ci2-final.log`; the file
+in the tree is the 12:42 run, and the paragraph above is scored from what is actually committed.
+The type set is untouched by this fix: `core-schema-2026-12-03-leg5.json` still
 answers port 623 / reference 664, ref-only 57, port-only 16.
 
 **Non-vacuity.** `/tmp/ci2-final.log`: with `if !conforms {` temporarily rewritten to
 `if !conforms && false {`, `FLIP_RED_RC[#282b]=101` and the leg names the assertion, not a compile
 error — `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2477 filtered out`
-panicking at `graphql.rs:8663` with `first: ()`, the `expect_err` on the Ok the neutered guard
+panicking at `graphql.rs:8665` with `first: ()`, the `expect_err` on the Ok the neutered guard
 returns. After `RESTORED_DIFF_LINES=0`, `FLIP_GREEN_RC[#282b]=0` with
 `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2477 filtered out`. Pin:
 `connection_argument_shapes_match_the_measured_core_plane_contract` (`graphql.rs:8592`), 3 accept
@@ -5113,7 +5131,7 @@ precedence pairs. `PIN_RC=0`, `FMT_RC=0`, `CLIPPY_RC=0`.
 The one failure is `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`, and
 it is not this change: with the `find_many_root` call line deleted (`/tmp/ci2-bulk.log`,
 `CALL_REMOVED`, `RESTORED_DIFF_LINES=0`) the same leg fails at the same assertion —
-`waiting for bulk webhook delivery: Elapsed(())` at `graphql.rs:9606` — so it is a timing failure
+`waiting for bulk webhook delivery: Elapsed(())` at `graphql.rs:9611` — so it is a timing failure
 under the concurrent `cargo test --workspace` batch-U gate leg, and it passed earlier in this lane
 (`/tmp/ci-module.log:19`). The second half of that control script is void as evidence: it dropped
 the test database before re-running, so `WITHFIX_BULK_RC=101` panicked in
@@ -5124,7 +5142,7 @@ the test database before re-running, so `WITHFIX_BULK_RC=101` panicked in
    already-agreeing `orderBy` legs keep matching it. It is still absent where the reference raises a
    *different* stage: `INVALID_ARGS_FIRST` for a negative `first`, `INVALID_ARGS_DATA` for the ORM
    data errors, and no `subCode` at all for the Postgres bigint-coercion text below. Those are not
-   this validator's stage, and `graphql.rs:11152` pins one of them as deliberately subCode-free.
+   this validator's stage, and `graphql.rs:11157` pins one of them as deliberately subCode-free.
 2. Content-type framing on these legs: reference `application/json`, port
    `application/json; charset=utf-8` (`graphql.rs:93-94`). Known family, tracked by the envelope
    rules; unchanged here.
@@ -5159,9 +5177,10 @@ publishes and the port does not (`rust/parity/core-introspection/ref-only-types-
 re-stamped on the merged build `pm-8f10f267`; the census itself is unchanged by the merge). The 43
 split by family, measured name-by-name with `__type` documents rather than inferred: 8 `scalar_filter`,
 16 `enum_filter`, 8 `composite_filter_input`, 9 `morph_relation_input`, 2 `cursor`. This section closes
-the 9 and no more. The 43 is the same set as the row's "41"/"57 minus 14 `Probe*`" framings resolved by
-name, not by count: the 14 `Probe*` workspace rows never enter the core-plane census because the census
-is taken over the reference's own `/graphql` type list.
+the 9 and no more. The 43 reconciles with the row's "57 minus 14 `Probe*`" framing by name, not by
+count: the census enumerates five name patterns, and the 14 `Probe*` specs — which *are* in the
+reference's `/graphql` type list — match none of them. See the reconciliation below for the live
+figures on `2596bd37`.
 
 **Root cause of the 9.** The three relation-input specs were pushed for an object only when the object
 name was in `relation_targets`, built from `relation_target_names` (`query/entry/schema.rs:1127`), which
@@ -5192,14 +5211,46 @@ survives on a workspace with a composite field, and `RichTextRelationInput`/`Ric
 **Result.** `core-schema-2026-12-03-leg7.json` and `ref-only-types-2026-12-03-after.json` (port build
 `ci283-8f10f267`, measured `2026-12-03T12:43:10Z`, `readsOnly: true` on both sides): port type count
 623 → 632, reference 664 unchanged, raw set-difference ref-only 57 → 48, port-only 16 unchanged. The
-tracked census in the same instrument moves 43 → 34; the gap between 57 and 43 is the 14 `Probe*`
-workspace rows the census deliberately excludes, and they stay out of scope here. These counts come
+tracked census in the same instrument moves 43 → 34. These counts come
 from this lane's seeded workspace on `:3091`, so they do not line up with the differ's published
 `portCoreTypes` figures — the ledger's own measurement stays authoritative for the published set. The 9
 closed names are
 `CampaignDelivery`/`MessageSuppression`/`ShortLink` × `RelationInput`/`ConnectInput`/`WhereUniqueInput`.
-The `var-coercion-2026-12-03-after.json` re-stamp on that same binary still reads `DIVERGES_ONE=2` /
-`DIVERGES_ZERO=24`, so #282 did not move.
+The `var-coercion-2026-12-03-after.json` re-stamp on that same binary scores **23/26** exact on the six
+flattened keys, so #282 did not move.
+
+**Which side of the ref-only pair is stamped wrongly — and it is not the one it looks like.**
+`ref-only-types-2026-12-03-before.json` (12:36:13Z, `pm-8f10f267`) and `-after.json` (12:43:10Z,
+`ci283-8f10f267`) both carry `portGitSha=8f10f267`, so the pair cannot on its own say which binary
+answered. Reading the source at each commit settles it: at `8f10f267` the three pushes are still inside
+`if relation_targets.contains(&type_name)` and the `let relation_targets = super::schema::relation_target_names(schema)`
+binding is still there; `git diff -U18 8f10f267 2596bd37 -- query/entry/graphql.rs` shows both lines
+removed and the pushes hoisted to the loop body. So a true `8f10f267` build publishes **623** types and
+leaves all 43 census names `__type: null` — which is exactly what the *before* file records, and its
+stamp is honest. The *after* file records 632 published and 9 answering, which requires the ungated
+code, and that code was first committed as `2596bd37`. The `after` side was therefore measured against
+`8f10f267` plus the uncommitted hoist; its `portGitSha` names the checkout, not the binary. The
+`/tmp` logs carry the binary hashes that show the two runs were different executables:
+`ci2-postmerge.log` `SERVER_BUILD_RC=0 BIN_SHA=ee4d71a4441a PROBE_TYPES= 623` versus
+`ci2-283.log` `BIN_SHA=82f1f919fb76 PROBE_TYPES= 632`.
+No re-run is needed to make the delta attributable: `ref-only-types-2026-12-03-pm.json`
+(13:02:42Z, `pm-2596bd37`, `portGitSha=2596bd37`) reproduces the after side exactly — same 43 names,
+same 9 answering, 34 null — so the provable pair is **before `8f10f267` (43) × pm `2596bd37` (34)**,
+two distinct commits each with a matching build, and the `-after.json` label should be read as
+"the hoist, pre-commit".
+
+**The 43 census is a subset of the 48, and the difference is a whole unpicked family.** On
+`2596bd37` (`/tmp/ci-refonly-reconcile.log`): the type-list set difference is 48 ref-only names, the
+census probes 43 of them, and the 9 now-published names are consequently in the census but no longer
+in the list difference. The 14 names the list difference contains and the census does not are
+`Probe`, `ProbeConnectInput`, `ProbeConnection`, `ProbeCreateInput`, `ProbeEdge`, `ProbeFilterInput`,
+`ProbeGroupByConnection`, `ProbeGroupByInput`, `ProbeOrderByInput`, `ProbeOrderByWithGroupByAggregateInput`,
+`ProbeOrderByWithGroupByInput`, `ProbeRelationInput`, `ProbeUpdateInput`, `ProbeWhereUniqueInput` — one
+custom object and its 13 derived specs. They are not excluded by design; the census enumerates five
+families and `Probe*` matches none of their name patterns. So the correct open figure is **34 inside
+the probed families plus 14 `Probe*` names = 48 unpublished**, and the earlier wording here ("the 14
+`Probe*` rows never enter the core-plane census because the census is taken over the reference's own
+`/graphql` type list") is wrong: they are in that list, which is how the 48 counts them.
 
 **Two shape residuals remain inside the closed names**, and the field-level check is what found them —
 presence was not enough:
@@ -5213,10 +5264,10 @@ presence was not enough:
    `_ => named_type(type_name)` at `:4150`, which emits `kind: OBJECT`. Fixing it means classifying
    input-object names inside the input type ref, which touches every input spec in the schema — its own
    row, not this one.
-2. Two of the 9 `WhereUniqueInput`s are field-short: reference `CampaignDeliveryWhereUniqueInput` has
-   `id, campaignId, personId, +1` against the port's 2 (`campaignId`, `personId` missing), and
-   `MessageSuppressionWhereUniqueInput` has 3 against 1 (`emailAddress`, `unsubscribeTopicId` missing).
-   `ShortLinkWhereUniqueInput` matches at 2 fields exactly. The reference publishes the join-table
+2. Two of the 9 `WhereUniqueInput`s are field-short. Measured reference lists: `CampaignDeliveryWhereUniqueInput`
+   = `id, providerMessageId, campaignId, personId` against the port's 2 (`campaignId`, `personId`
+   missing); `MessageSuppressionWhereUniqueInput` = `id, emailAddress, unsubscribeTopicId` against 1;
+   `ShortLinkWhereUniqueInput` = `id, templateAndResolvedUrlHash` matches at 2 exactly. The reference publishes the join-table
    columns that are unique per parent as identifiers; `record_where_unique_fields` (called at
    `graphql.rs:5316`, defined in `query/entry/schema.rs`) only publishes the primary key. That builder
    is outside this lane's file, so it is an open row.
@@ -5229,6 +5280,22 @@ today: all 12 `.sdl()` call sites in the crate are inside test functions (9 in `
 `graphql.rs`, none in the router), verified by grep after this change. Recorded here so the next lane
 that edits `schema.rs:455` knows the two views must flip together.
 
+**Merged-tree confirmation.** After merging batch V (`1b2daa0c` → `2596bd37`) the same instrument was
+re-run against a rebuilt binary (`/tmp/ci-restart.log`: `SERVER_BUILD_RC=0`, `BIN_SHA=ece5ef2ca8a2`,
+capture label `pm-2596bd37`): `core-schema-2026-12-03-leg8.json` answers port 632 / reference 664 with
+**no name added and none removed** versus `leg7`, so the `file/mod.rs` growth in batch V did not move the
+core-plane type set; `ref-only-types-2026-12-03-pm.json` re-counts the tracked census at **34** with
+`morph_relation_input` at 0 absent; `var-coercion-2026-12-03-pm.json` still reads `DIVERGES_ONE=2` /
+`DIVERGES_ZERO=24`. That capture also records the reference's operator lists for the 34 open rows, which
+is the input a later lane needs: `StringFilter` = `eq,gt,gte,in,lt,lte,neq,startsWith,endsWith,like,ilike,
+regex,iregex,is`; `IntFilter`/`FloatFilter`/`BigFloatFilter` = `eq,gt,gte,in,lt,lte,neq,is` plus the
+`*Field` comparison operators; `BooleanFilter` = `eq,is`; `ArrayFilter` = `containsIlike,is,isEmptyArray`;
+`RawJsonFilter` = `is,like,ilike`; `TSVectorFilter` = `search`; and each `<Enum>EnumFilter` =
+`eq,neq,in,containsAny,is,isEmptyArray,gt,gte,lt,lte`. `FMT_RC=0`, `CLIPPY_RC=0` on the merged tree
+(`/tmp/ci283-pm.log`), with `MODULE_RC=101` reading `test result: FAILED. 66 passed; 1 failed` — 66, one
+more passing test than the pre-merge 65, and the single failure again
+`bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`.
+
 **Non-vacuity.** `/tmp/ci2-283.log`: `PIN283_RC=0` on
 `every_record_object_publishes_the_relation_input_family`; with the three pushes conditioned back to
 never run, `FLIP_RED_RC[#283]=101` and the failure names the constraint rather than a compile error —
@@ -5236,10 +5303,17 @@ never run, `FLIP_RED_RC[#283]=101` and the failure names the constraint rather t
 `an object nothing points at still declares RelationInput`. After `RESTORED_DIFF_LINES=0`,
 `FLIP_GREEN_RC[#283]=0`.
 
+Re-proven on the merged tree `4a80b5ad`, where the recipe above no longer applies: the
+`{type_name}WhereUniqueInput` push has an extra argument line now, so an end anchor computed as
+`+2` from the format string lands inside the call and wraps unbalanced parentheses. Deleting the
+whole three-push range instead (`/tmp/ci283-red2.log`: `DELETED_RELATION_PUSHES lines=5345..5356`)
+gives `RED_283_RC=101`, `test result: FAILED. 0 passed; 1 failed`, the same
+`an object nothing points at still declares RelationInput` assertion, and `SRC_RESTORED_RC=0`.
+
 **Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
 -- --test-threads=1` on a throwaway database: `test result: FAILED. 65 passed; 1 failed`, up from 64
 passed with the same single failure `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
-(`graphql.rs:9606`), which the #282 section already attributes to webhook timing under the concurrent
+(`graphql.rs:9611`), which the #282 section already attributes to webhook timing under the concurrent
 gate legs with a no-fix control leg (`/tmp/ci2-bulk.log`, `NOFIX_BULK_RC=101` at the same assertion).
 No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/tmp/ci2-283.log`).
 
@@ -5261,3 +5335,702 @@ No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/
 3. `CampaignDeliveryWhereUniqueInput` and `MessageSuppressionWhereUniqueInput` field lists, in
    `record_where_unique_fields` (`query/entry/schema.rs`, called from `graphql.rs:5316`).
 4. `query/entry/schema.rs:455` — the SDL-side half of the gate flipped in this section.
+
+## #264 — a `UUID!` variable in a `String!` position on the core plane (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The row does not reproduce, measured rather than argued.** Six legs against the merged build
+(`SERVER_BUILD_RC=0`, `BIN_SHA=ece5ef2ca8a2`, label `pm-2596bd37`, raw `/tmp/ci264-probe.json`;
+reference side read-only on `:3001`). The row asks that a `UUID!` variable in a `String!` position be
+*refused*, which presumes the port accepts it. It does not, and the claim is scoped to these six legs:
+three (`first`, `after`, `orderBy.field`) are refused by both sides with the same `code`, the same
+`subCode` and the same message, over HTTP 200 with `data` present; one (`filter.firstName`) shares the
+`code` and `subCode` but not the message; two (`filter.id` under `UUID!` and `String!`) are accepted by
+both. No leg of this probe shows the port accepting where the reference refuses.
+
+**Wider battery, restated from the same artifact after a re-read.** That sentence covers the six legs
+above, not the 26-leg coercion battery the probe grew out of, and the battery is not unanimous: scored
+on `(code, subCode, message, status, hasDataKey, locations)` it is **23 exact / 3 diverging**
+(`/tmp/ci288-float-recheck.py`-style leg scoring over the raw `/tmp/vc.json`, label `pm-2596bd37`,
+`measuredAt 2026-12-03T13:02:27Z`, which is the run that produced
+`var-coercion-2026-12-03-pm.json`). Note each leg is stored FLATTENED, so a comparison written against
+`errors[]` reads `None` on both sides and reports a false 26/26. The three divergences, each with the
+key set that differs:
+
+| leg | keys that differ | what it actually is |
+| --- | --- | --- |
+| `float-at-first` | `code`, `message` | a real divergence in this family, filed as **#288** and now closed on the port side — see the next section |
+| `list-at-string-bang-in-file-folder` | `code`, `message`, `hasDataKey`, `locations` | not coercion: the reference has no `createFileUpload` on core `Mutation` at all and answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` with `locations [{line:1,column:23}]` and `hasDataKey:false`, while the port publishes that root and answers `BAD_USER_INPUT` / `Argument "fileFolder" is required` — filed as **#289**, the sibling of the `extra-op:abortFileUpload` row |
+| `string-var-at-composite-name-position` | `message` only | same `code` and `subCode` on both sides, but the port's composite shape guard (`query/filter/model.rs:923`, "not an object" before any sub-field lookup) answers `Filter for field "name" must have exactly one operator` where the reference enumerates the scalar's keys and reports its first one (`Sub field "0" not found for composite type: FULL_NAME…`) — filed as **#290**, confirmed live and fixed in this lane; see the #290 section |
+
+| leg | reference | port |
+| --- | --- | --- |
+| `people(first: $v)` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_QUERY_INPUT` / `Invalid argument: "first" must be a number` | identical text |
+| `people(after: $v)` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_CURSOR` / `Invalid cursor: 3fa85f64-…` | identical text |
+| `people(orderBy: [{ field: $v }])` with `$v: UUID!` | `BAD_USER_INPUT` / `FIELD_NOT_FOUND` / `Field "field" does not exist or is not sortable` | identical text |
+| `people(filter: { firstName: { eq: $v } })` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / `Object person doesn't have any "firstName" field. Filter keys must be field names or a…` | `BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / `Field metadata not found for field: firstName` |
+| `people(filter: { id: { eq: $v } })` with `$v: UUID!` | accepted, rows | accepted, rows |
+| same leg with `$v: String!` | accepted, rows | accepted, rows |
+
+The last two rows are the reason the coercion reading is wrong rather than merely incomplete: the
+reference does not type-check a `UUID!` against a `String!`-shaped filter operand at all — it forwards
+the value, and the leg is only refused downstream where the value reaches the cursor or the field-name
+lookup. So there is no variable-coercion gap here for this lane to close; `graphql.rs` was not edited
+for #264.
+
+**One residual, and it is the filter-error text family, not coercion.** `person.firstName` is a sub-field
+of the composite `name`, not a top-level field, so both sides reach the same conclusion (the key is not a
+filterable field) and only the wording differs. That belongs to the error-contract family (#246 and the
+`INVALID_ARGS_FILTER` wording tracked there), not to this lane's connection-argument work. Recorded here
+so the ledger does not count #264 as an open coercion row.
+
+## Batch V re-measure: two rows closed for real, one row closed by the instrument (#287, measured 2026-12-03, main `1b2daa0c`)
+
+Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 groups, **0 rows added**. Runner
+`sh rust/tools/measure-batch-ledger.sh`, run log `/tmp/measure-ledger-125958.log`, artifacts
+`rust/parity/backend/api-surface-diff-2026-12-03-1b2daa0c-seeded.{json,md}`.
+
+- Closed by the port: both `rest-batch-segment-order` rows (`batch-route:GET /rest/batch/companies`
+  and `batch-route:GET /rest/companies/batch`), i.e. #280. The differ's batch leg anchors at
+  `rust/crates/server/src/query/entry/rest.rs:1656` (was `:378`) and now carries a neutral control leg
+  on `/rest/companies` (`restBatchRoute.control.axis = null`), so a fixture difference voids the
+  verdict instead of manufacturing a close.
+- Re-opened as #287 — the third dropped row is not parity. `missing-route:/rest/ai/generate-text`
+  moved out of `rest.catchAllCoveredMissing` (old entry
+  `{"mount":"/rest","portHttp":400,"probed":true}`) into `rest.dispatchCoveredMissing` (new entry
+  `{"handler":"handler http 400","evidence":"{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}","staticDispatcher":false}`),
+  and the generated line "route-missing resolved by the port's own behaviour" went 31 → 32. The port
+  answers only because the record dispatcher reads `ai` as an object plural and `generate-text` as a
+  record identifier; the reference has a real AI REST route there. Two defects, one per side:
+  1. Instrument: the REST leg clears a reference-declared path as soon as any port handler answers,
+     without comparing that answer to the reference's status and envelope for the same method. The
+     same-status-refusal rule commit `100d9de3` added for the batch leg was never applied to the
+     dispatcher-clearing bucket (`rust/tools/api-surface-diff.py`, `dispatch_covered` → the summary
+     written at `:4648`, read back at `:1659`). Until this leg lands, read 138 as one row optimistic.
+  2. Port: the `/rest/ai/*` route family does not exist, so the catch-all record mount shadows it.
+     Rides #215 rather than being a new row family.
+- Why the first re-measure failed, recorded so the next batch does not repeat it: the runner sourced
+  `/tmp/nudge-server.env`, which pins `NODE_PORT=3000`, launched the seed instance with that value,
+  and only checked that :3027 was free. The seed died on `Error: binding 0.0.0.0:3000 / Address
+  already in use`, and the run reported `SEED_READY=0` with no reason. The runner now sets
+  `NODE_PORT`/`SERVER_URL`/`FRONTEND_URL`/`NUDGE_FRONTEND_DIST`/`SKIP_MIGRATIONS` for the seed leg the
+  way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
+  env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
+  answers, so a port collision is self-evident instead of looking like a stale build.
+
+## `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`: the red is a shared-Redis collision, not a timing flake (measured 2026-12-03, lane `feature/core-introspection`, merged tree `629e694f`)
+
+The leg in `/tmp/ci2-283.log` ended with this test failing on a wait
+(`panicked at graphql.rs:9543`/`:9609` `waiting for bulk webhook delivery: Elapsed(())` and
+`:9759`/`:9825` `webhook receiver signal: RecvError(())`), and the coordinator read it as a timing
+event behind four concurrent builds. Reproducing it on the merged tree contradicts that reading, so
+neither the label nor a timeout change applies.
+
+| run | redis | foreign builds / load | result |
+| --- | --- | --- | --- |
+| `/tmp/ci283-flip.log` | shared `redis://127.0.0.1:6380/21` + `/22` | n/a | `BULK_RC=101`, FAILED |
+| `/tmp/ci283-bulk3.log` | shared `redis://127.0.0.1:6380/21` + `/22` | `foreign_builds=0`, load `6.14` | `test result: FAILED. 0 passed; 1 failed` |
+| `/tmp/ci283-bulk-priv.log` RUN=1 | private `redis://127.0.0.1:6411/0` + `/1` | `foreign_builds=3`, load `8.10` | `test result: ok. 1 passed` in `3.07s` |
+| `/tmp/ci283-bulk-priv.log` RUN=2 | private `redis://127.0.0.1:6411/0` + `/1` | `foreign_builds=4`, load `7.69` | `test result: ok. 1 passed` in `2.51s` |
+
+Both runs used the same binary (`/tmp/nudge-target-core-introspection/debug/deps/nudge_server-7a0bfcf78fe21c65`),
+the same `cargo -j 2`, the same merged tree containing batch V's `&["batch", "companies"]` call site, and
+`NUDGE_REQUIRE_REDIS_TESTS=1`. The receiver binds `TcpListener::bind("127.0.0.1:0")`, so the failing waits
+cannot be a port collision. What separates the two groups is the Redis instance, and it separates them in
+the opposite direction from the contention story: the private instance passed while three to four foreign
+cargo/rustc processes were running at load 8.1, the shared instance failed with zero foreign builds.
+
+Consequence: the test asserts through main's flipped batch argument and passes in 2.5-3.1 s whenever it
+owns its queue instance. `rust/tools/test-workspace.sh` already avoids this by starting a dedicated Redis
+and pointing `TEST_REDIS_URL` at it, and `crates/server/src/test_support.rs:1-21` returns `Some(url)` for
+any non-empty `TEST_REDIS_URL` — so any ad-hoc leg that reuses `:6380` shares the queue with every other
+consumer on that instance, including this lane's own parity server (`/tmp/ci-server.env` sets
+`REDIS_URL="redis://127.0.0.1:6380"`).
+
+Open, unmeasured: which consumer on `:6380` drains the pending webhook jobs. The legs used db indices 21/22
+while the lane server uses the default db, so the thief is not this lane's server and is not identified.
+Do not record this test as flaky; record it as needing an exclusive Redis instance.
+
+The full `query::entry::graphql::tests` module on the same merged tree and the same private instance
+(`/tmp/ci283-modpriv.log`, tip `629e694f`) is `test result: ok. 67 passed; 0 failed; ... finished in
+66.65s`, `MODULE_RC=0`, `DROPDB_RC=0`. That replaces the `MODULE_RC=101` in `/tmp/ci2-283.log`, which was
+this same collision rather than a code failure.
+
+One further clean run on the merged tree `4a80b5ad` (`/tmp/ci288-w.log`, `cargo test -j 2
+-p nudge-server --lib bulk_graphql_and_rest_mutations_publish`, private `redis://127.0.0.1:6411`):
+`GREEN_BULK_RC=0` with `test result: ok. 1 passed; 0 failed; ... finished in 3.77s`. No `Elapsed(())`
+and no assertion fired, and the timing sits in the same 2.51-3.77 s band as the earlier private
+passes, so the `:6380` classification is unchanged by this run.
+
+## #288 — a non-integral value at an integer connection position (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The hole is the position, not the argument name and not the literal syntax.** `validate_connection_arguments`
+(`graphql.rs:1608`) checked `value.is_number()` for `first` / `last` / `offset`, so `1.5` conformed and
+`optional_usize` (`graphql.rs:3633`, `Value::as_u64`) returned `None` — the port dropped the argument and
+answered a default page. Nineteen legs against the live reference on `:3001` and the lane server on
+`:3091`, each labelled with its own argument and value in the output (`/tmp/ci288-probe.json`, raw text
+`/tmp/ci288-probe2.txt` for the nine both-sides pairs and `/tmp/ci288-probe3.txt` + `/tmp/ci288-cases.json`
+for the ten integral/edge pairs; the first pass ran with the port instance down so the port column of
+`ci288-probe.txt` is void) give:
+
+| position (leg id) | reference | port before |
+| --- | --- | --- |
+| `first: 1.5` → `"2.5"`, `2.5` → `"3.5"`, `1.25` → `"2.25"` (`first-1.5`, `first-2.5`, `first-1.25`, probe2) | HTTP 200, `BAD_USER_INPUT`, **no `subCode`**, `userFriendlyMessage: "Invalid input provided."`, message `invalid input syntax for type bigint: "<value + 1>"`, `data.people: null` | no error, one row returned |
+| `first: 0.5` → `"1.5"`, `last: 0.5` → `"1.5"` (`first-0.5`, `last-0.5`, probe3) | same family | no error, rows |
+| `last: 1.5` → `"2.5"` (`last-1.5`, probe2) | same family, same `<value + 1>` derivation | no error, rows |
+| `offset: 1.5` → `"1.5"`, `offset: 9.75` → `"9.75"` (`offset-1.5`, `offset-9.75`, probe2) | same family, message carries the value **verbatim** (no `+ 1`) | no error, rows |
+| `first: 2.0`, `offset: 2.0`, `first: 1e20`, `first: 1e21` (`first-2.0`, `offset-2.0`, `first-1e20`, `first-1e21`, probe3) | accepted, rows | accepted, rows — so the rule is about the fractional part, not about the `Float` type |
+| `query($n: Float!){ people(first: $n) }` with `n = 1.5` (`first-var-float`, probe2) and with `n = 2.0` (`var-float-2.0`), `$n: Int!` with `n = 2` (`var-int-2`, probe3) | same `bigint` family for the fractional variable; the integral ones accepted | no error either way — so the rule is about the value, not the literal |
+| `after: 1.5` (`after-float-lit`, probe2) | `BAD_USER_INPUT` / `INVALID_CURSOR` / `Invalid cursor: 1.5` | identical already, `SAME=True` (this is the #282 shape family) |
+| `companies` `first: 1.5` (`companies-first-1.5`, probe2) | same text as `people` | no error — one rule, not one object |
+| `filter: { createdBy: { fullname: { firstName: 1.5 } } }` (`int-at-float-pos`, probe3) | accepted, rows | accepted, rows — the guard is scoped to the connection positions, and the reference is too |
+
+`opportunities first: 1.5` and `first: 0` are **not** in either probe file, so they are not claimed
+here; the zero-limit case needs a reference read and the reference is down (see below).
+
+The `+ 1` is the reference's own `take + 1` lookahead: `1.5 → "2.5"`, `2.5 → "3.5"`, `1.25 → "2.25"`,
+`0.5 → "1.5"`, while `offset` reaches the SQL untouched. The reference reaches this text through
+PostgreSQL (its `LIMIT` is interpolated, not bound); the port interpolates the same way
+(`runner/find_many.rs:275` builds `LIMIT {page_size + 1}`), so the message is reproduced from the same
+derivation rather than invented: `first`/`last` render `value + 1.0`, `offset` renders the value, and
+`user_input` without `with_sub_code` is what omits the key (`metadata/api/errors.rs:35` starts with empty
+extensions).
+
+**The `2.5` in the coercion battery belongs to `first: 1.5`, and the pairing is checkable.** Scoring the
+26-leg battery (`/tmp/vc.json`, the raw run behind `var-coercion-2026-12-03-pm.json`) the `float-at-first`
+leg stores its own `query` (`query{ people(first:1.5){ edges { node { id } } } }`) alongside the untouched
+reference body `{"data":{"people":null},"errors":[{"message":"invalid input syntax for type bigint: \"2.5\"",
+"extensions":{"userFriendlyMessage":"Invalid input provided.","code":"BAD_USER_INPUT"}}]}`, and
+`float-at-first` is the **only** leg on either side of that capture whose message contains a fractional
+literal — so neither a cross-leg transcription nor a mis-paired dict explains the `+ 1`. It is the
+reference's own rendering, and the ambiguity is inherent to the message: `first-1.5`, `last-1.5`,
+`companies-first-1.5` and `first-var-float` all answer `"2.5"`, which is why the legs are labelled with
+their argument and value. Re-measured on the port after the guard landed: `people(first:1.5)` now returns
+`BAD_USER_INPUT` / no `subCode` / HTTP 200 / `hasDataKey: true` / `data.people: null` /
+`invalid input syntax for type bigint: "2.5"` — every scored key equal to the stored reference leg,
+`FLOAT_LEG_MATCH_RC=0`, with `first: 2` still returning rows. `last: 1.5` and `offset: 2.5` echo `"2.5"`
+for their own reasons (lookahead vs verbatim). The reference could **not** be re-read during that run:
+`127.0.0.1:3001` has no listener, so `rust/parity/core-introspection/float-at-first-recheck-2026-12-03.json`
+keeps the reference column as the 13:02:27Z capture with `referenceReachableNow: false` rather than
+pretending both sides are same-minute.
+
+**Precedence is measured, not assumed.** Two probes fix the order the checks must run in
+(`/tmp/ci288-probe.txt` last block): with `first: 1.5` and a mis-shaped `filter`/`after` in the same
+selection the reference answers the **shape** error (`Invalid argument: "filter" must be an object`), and
+with `first: 1.5, last: 1` it answers `BAD_USER_INPUT` / `ARGS_CONFLICT` / `Cannot provide both first and
+last`. So the shape pass runs over all six arguments first, the both-present case is left to the existing
+`ARGS_CONFLICT` path, and only then does the integer pass run. `first: 2.5` with `offset: 1.5` answers
+`"3.5"`, so `first` precedes `offset` inside that pass.
+
+**Two neighbours found by the same probe set, NOT fixed here.** Negative values are a different family and
+the port is open on them too: `first: -1` / `first: -0.5` → reference `BAD_USER_INPUT` /
+`INVALID_ARGS_FIRST` / `First argument must be non-negative` (port: rows), `last: -1` / `last: -1.5` →
+`INVALID_ARGS_LAST` / `Last argument must be non-negative` (port: rows), and `offset: -1` → reference
+`INTERNAL_SERVER_ERROR` / `Data validation error.` with no `subCode` while the port leaks
+`error returned from database: OFFSET must not be negative at line 373` plus a `subCode`. The negative
+check runs before the integer one in the reference (`first: -1.5` answers `INVALID_ARGS_FIRST`, not the
+`bigint` text). These need their own rows; #288 is the fractional case.
+
+**Fix and proof.** `validate_connection_integer_arguments` (`graphql.rs:1630`) plus the unit pin
+`a_fractional_integer_connection_argument_answers_the_measured_database_text` and the live envelope pin
+`a_fractional_connection_limit_answers_the_measured_database_envelope`. Markers: `/tmp/ci288-w.log`
+on the merged tree `4a80b5ad` (which contains `cd88fb8b`, `FMT_RC=0`) -
+`GREEN_288_UNIT_RC=0` with `test result: ok. 1 passed; 0 failed` and
+`GREEN_288_LIVE_RC=0` with `test result: ok. 1 passed; 0 failed; ... finished in 1.88s`. The RED pair
+drops the guard's result (`let _ = validate_connection_integer_arguments(field); Ok(())`):
+`RED_288_UNIT_RC=101` and `RED_288_LIVE_RC=101`, each `test result: FAILED. 0 passed; 1 failed`, so
+both pins bite on the guard rather than on a compile event. The #282/#283 legs re-ran on the same
+tree: `GREEN_282_UNIT_RC=0` (1 passed), `GREEN_282_LIVE_RC=0` (1 passed, 2.36s), `GREEN_283_RC=0`
+(1 passed); with `NEUTERED_282` (`if !conforms && false`) the pair reads `RED_282_UNIT_RC=101` and
+`RED_282_LIVE_RC=101` (0 passed / 1 failed each). #283's flip needed a correction: the original
+recipe in `/tmp/ci283-w.sh` computed its end anchor two lines short because the
+`{type_name}WhereUniqueInput` push gained an argument line on the merged tree, so its own
+`AssertionError` fired (`/tmp/ci288-w.log`) and `run RED_283` executed the *unflipped* source and
+returned `RED_283_RC=0` - a false green, not a verdict. Deleting the three relation-input pushes
+wholesale (`/tmp/ci283-red2.log`, `DELETED_RELATION_PUSHES lines=5345..5356`) gives
+`RED_283_RC=101` with `test result: FAILED. 0 passed; 1 failed` and the assertion
+`an object nothing points at still declares RelationInput` at `graphql.rs:7561`;
+`SRC_RESTORED_RC=0` after each flip. Crate legs on the same tree: `MODULE_RC=0`
+(`graphql::` - 138 passed / 0 failed / 23.60s) and `CLIPPY_RC=0`.
+
+## #230 — the 47 metadata `@deprecated` rows have no port-side responder to feed (measured 2026-12-03, lane `feature/core-introspection`, merged tree `4a80b5ad`)
+
+**Ledger state.** `rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json` (138 rows,
+129 api divergences) carries 47 `*-deprecated` rows plus 9 `deprecation-unmeasurable` markers. The
+47 split as the brief said: `field-deprecated` 28, `root-field-deprecated` 11,
+`input-field-deprecated` 7, `argument-deprecated` 1. Every one of the 47 pairs against a reference
+`/metadata` deprecation in `rust/parity/deprecation/reference-live-2026-12-03.json`
+(30 object fields, 11 root fields, 8 input fields, 1 argument, 1 enum value = 51), so the reason
+text is wire-derived, not invented. Three of those 51 produce no row: `IndexFilter.isCustom`,
+`ObjectMetadataCommandMenuItemPayload.objectMetadataItemId` and `RichTextBody.blocknote` are
+reference types the port does not declare, and the leg routes them to `type-absent:*` markers
+instead of counting the same gap twice.
+
+**Why a table alone moves no row.** `deprecation_divergence()` (`rust/tools/api-surface-diff.py:1356`)
+returns early when `port_has_column` is False, and the metadata plane is called with exactly that
+(`api-surface-diff.py:3669` passes `None, False` for `port_arg_depr`/`has_column`), emitting the fixed
+literal `"port declares the member in a registry that carries no deprecation column"`
+(`api-surface-diff.py:1369`). The instrument never compares a port value for these four classes, so
+whatever `selection.rs` declares is unread to it. The four `port-side-source:*` marker rows already
+say this in their own words. `ENUM_VALUE_DEPRECATIONS` closes enum rows only because the differ
+parses that constant by name (`api-surface-diff.py:667`); there is no equivalent reader for fields,
+root fields, input fields or arguments.
+
+**Why the responders named in the brief are not there.** On this tree the field-level core emitter
+`field_entry` (`query/entry/graphql.rs:4159`) emits `name`/`type`/`args` and no `isDeprecated` key at
+all; `input_object_spec` (`:4193`) already consults `schema::input_field_deprecation` for the
+`RichText*blocknote` family, which is the only deprecation the port publishes anywhere; and the
+metadata plane has no introspection responder to project onto — `introspection_disabled`
+(`metadata/api/selection.rs:12421`) refuses `__schema`/`__type` outright. Measured against the
+running port (`:3091`, binary `ece5ef2ca8a2`): `POST /metadata` with `__type(name:"Agent")` answers
+`GRAPHQL_VALIDATION_FAILED` / `GraphQL introspection has been disabled, but the requested query
+contained the field "__type".`, and on `POST /graphql` all 20 probed metadata types (`Agent`,
+`View`, `Object`, `Field`, `Index`, `Workspace`, `MarketplaceAppDetail`, `EnqueueJobsInput`,
+`ListAppConnectionsInput`, `RunAgentInput`, `NavigationMenuItem`, `PageLayoutWidget`,
+`TimelineActivityType`, `AppConnection`, `ConnectedAccountPublicDTO`, …) return `__type: null`, while
+the core roots (116 Query, 410 Mutation) contain none of `uploadAppTarball`, `listPlans`,
+`enqueueJob`, `installMarketplaceApp`. Zero of the 47 members are reachable from
+`query/entry/graphql.rs`, so #230 cannot be landed there in any form that shows on the wire.
+Evidence: `rust/parity/core-introspection/metadata-deprecation-surface-2026-12-03.json`.
+
+**What would actually close them, in dependency order.** (1) Instrument: add source readers for
+`FIELD_DEPRECATIONS` / `ROOT_FIELD_DEPRECATIONS` / `INPUT_FIELD_DEPRECATIONS` /
+`ARGUMENT_DEPRECATIONS` mirroring `api-surface-diff.py:667`, pass those maps plus
+`port_has_column=True` at the metadata call site `:3669`, and extend `DEPRECATION_SELECTIONS`
+(`:262`) and the selftest that guards it. Owned by the differ-fidelity/rest-dispatch lane, not this
+one. (2) Product: the tables in `metadata/api/selection.rs` (granted for this task only) become a
+production read, not a declaration, once the `/metadata` plane serves introspection — the
+`introspection-surface` row, whose responder sits in `metadata/api/graphql.rs` (meta-converge's
+file). Doing (1) without (2) yields a registry with no caller, which is the residual the differ
+already criticises for enum values at `api-surface-diff.py:1753-1757`.
+
+**Provenance caveat.** `127.0.0.1:3001` refused connections while this ran (`referenceReachableNow`
+in the artifact), so the reason strings come from the 18:27 live capture of the reference rather than
+a fresh read of my own. Re-verify the 51 pairs against a live reference before landing the tables.
+
+## Merged-tree re-run of every leg, plus the `__schema.directives` wire check (measured 2026-12-03, lane `feature/core-introspection`, merged tree `4a80b5ad`)
+
+All legs were re-run against the tree after `3ff8cfd0` was merged in, so the numbers above are not
+from the pre-merge bases. Each rc marker is echoed into the log the leg wrote; `MODULE_RC` is the
+whole `metadata::api::selection` plus `query::entry::graphql` filter, `CLIPPY_RC` the host clippy leg.
+
+| leg | green rc | red rc | red evidence |
+| --- | --- | --- | --- |
+| `#282` unit | 0 | `RED_282_UNIT_RC=101` | 1 failed — the shape pin |
+| `#282` live | 0 | `RED_282_LIVE_RC=101` | 1 failed, `test result: 1 measured` |
+| `#283` | 0 | `RED_283_RC=101` | `0 passed; 1 failed` — `an object nothing points at still declares RelationInput` at `graphql.rs:7561` |
+| `#288` unit | 0 | `RED_288_UNIT_RC=101` | 1 failed — the non-integer pin |
+| `#288` live | 0 | `RED_288_LIVE_RC=101` | 1 failed |
+| directives | 0 (`GREEN_DIR`, 2 passed) | `RED_DIR_RC=101` | the `__schema.directives` pins refuse when the arm is emptied |
+
+`FMT_RC=0`, `MODULE_RC=0` (138 passed, 0 failed, 23.60 s), `CLIPPY_RC=0`, `SRC_RESTORED_RC=0`, and the
+bulk test green `ok. 1 passed; 0 failed; … finished in 3.77s`.
+
+**The stale #283 flip recipe produced a false green and was rewritten.** `ci283-red.sh` deletes the
+relation-input pushes from the line `grep` reports through the first line ending `));`. On the merged
+tree the `WhereUniqueInput` push gained an argument line, so the end-marker test failed, the script
+would have run the suite against *unflipped* source, and the earlier `RED_283_RC=0` was that vacuity —
+not a missing failure. The corrected flip deletes the whole three-push range (`5345..5356`), reports
+`DELETED_RELATION_PUSHES lines=…`, and returns 101 with the assertion named above. Do not reuse the
+old recipe.
+
+**Directives, wire-verified against the reference's own answer.** The port's `__schema.directives` now
+matches the live reference capture field by field: same 5 directives in the same order
+(`include, skip, deprecated, specifiedBy, oneOf`), and for each — `description`, `isRepeatable`,
+`locations` (order included) and the full arg list with `defaultValue` / `isDeprecated` /
+`deprecationReason` / nested `type`. `DIR_MATCH_RC=0`.
+`rust/parity/core-introspection/core-schema-2026-12-03-leg9.json` records the sides; the port side was
+read fresh against the rebuilt `:3091` binary (`BUILD_RC=0`), the reference side is reused from the
+13:14:11Z capture under `provenanceSplit` because `:3001` refused connections during this run — the
+artifact does not pretend both sides were read at the same minute.
+
+**No ledger row moves for the directives fix.** The differ parses the reference's `__schema` only for
+`types` and root fields; nothing anchors a `directives` selection (`grep -n directives
+rust/tools/api-surface-diff.py` returns only the `includeDeprecated` machinery). `__Schema.directives`
+is present and non-null on both planes, so no row is expected — and the instrument cannot see the
+difference this work removed. That blind spot is a differ-fidelity item, recorded here rather than
+scored.
+
+## #289 — `createFileUpload` is a metadata-plane root in the reference and a core-plane root here, and the port's metadata copy is a stub (measured 2026-12-03, lane `feature/core-introspection`, tree `bd826627`)
+
+The `list-at-string-bang-in-file-folder` divergence in the #264 battery is plane placement, not coercion.
+Three independent readings:
+
+- **Reference wire.** Core `Mutation` refuses the field outright: `GRAPHQL_VALIDATION_FAILED` /
+  `Cannot query field "createFileUpload" on type "Mutation".` with `locations [{line:1,column:23}]` and
+  `hasDataKey: false` (leg `list-at-string-bang-in-file-folder` in the 13:02:27Z capture, label
+  `pm-2596bd37`). The port answers `BAD_USER_INPUT` / `Argument "fileFolder" is required`, i.e. it found
+  the root and got as far as argument processing.
+- **Reference source.** `engine/core-modules/file/file-upload/resolvers/file-upload.resolver.ts:28` is
+  `@MetadataResolver()`, with `createFileUpload` at `:50` and `completeFileUpload` at `:95` — one resolver,
+  mounted on the metadata plane. The port's own vendored SDK asset agrees:
+  `routes/rest_app/assets/twenty-client-sdk-metadata.mjs:8915` issues `createFileUpload` through the
+  metadata client.
+- **Port wire, both planes.** `POST /graphql mutation{ createFileUpload{ fileId } }` reaches the real
+  handler (`BAD_USER_INPUT` / `Argument "fileFolder" is required`), and `POST /metadata` for the same root
+  reaches a *different* implementation: `completeFileUpload(fileId: 00000000-…)` answers
+  `{"data":{"completeFileUpload":{"id":null,"url":null}}}` with no `errors` key, while the same mutation
+  on `/graphql` answers `PERMISSION_DENIED` / `Entity performing the request does not have permission`.
+  The null-with-no-error shape is the stub: `metadata/api/handlers.rs:267` routes any name in
+  `STUB_ROOTS` to `stub_root` (`:295`), which returns `stub_root_value(root.return_type)` (`:315`) without
+  touching storage, and `createFileUpload` is declared there as a `StubRoot` in
+  `metadata/api/service.rs:12665`.
+
+So the port carries the root twice: the working implementation on core (`query/entry/graphql.rs:3659` in
+the root-name list, `:3713` the dispatch arm, `:5037` the `Mutation` `field_entry`, plus
+`query/entry/schema.rs:523` and its SDL pin at `:1469`) and a placeholder on metadata. The sibling is
+worse: `abortFileUpload` exists on core and is refused on `/metadata`
+(`Cannot query field "abortFileUpload" on type "Mutation".`), so two of the three file roots sit on the
+plane the reference does not use. The 2026-12-01 probe recorded in `rust/UI_PARITY.md:9655-9663` already
+accepted these as port-only core surface; #289 is that decision revisited with the reference's own
+decorator as evidence.
+
+**Why nothing was changed here.** Deleting the core declaration is not a rename — it moves uploads onto
+the stub. `front-core/src/file_upload.rs:246`, `:258`, `:265` build their requests with
+`RequestOptions::new(Endpoint::Core)`, and `front-core/src/client.rs:16-20` maps `Endpoint::Core` to
+`/graphql` (`Endpoint::Metadata` → `/metadata`, already used by `front-app/src/auth_pages.rs:368`). A
+core-side removal alone would make every files-field upload receive a null `FileUploadTarget` instead of
+an `uploadUrl`. The order that keeps the feature working is: (1) implement the three roots in the
+metadata plane (`metadata/api/handlers.rs`, `metadata/api/service.rs` — meta-converge's files, and
+`STUB_ROOTS` must stop claiming them); (2) drop the core `field_entry`, the dispatch arm, the root-name
+entry, the SDL line and the two pins here; (3) repoint the three `RequestOptions::new` calls; (4) verify
+the upload flow in a browser plus `build-frontend.sh` and a wasm-clippy leg, since step 3 is
+`cfg(target_arch = "wasm32")` code the host lint cannot see. Steps 2 and 3 are this lane's and the
+frontend's; step 1 is not, so #289 stays open pending the metadata handlers rather than being half-landed.
+
+**Coordinator's re-scope (2026-12-03, batch-W follow-up): #289 is now the CORE plane only.** The row evidence
+separates by file, so this lane owns exactly the two `extra-op` rows whose surface lives in
+`query/entry/graphql.rs` — `extra-op:abortFileUpload` and `extra-op:createFileUpload` — and the five
+`/metadata`-plane op-extra rows (`currentWorkspace` `metadata/api/handlers.rs:251`, `recordPermissions`
+`metadata/api/selection.rs:422`, `completeFileUpload` `selection.rs:427`, `createFileUpload`
+`selection.rs:430`, `search` `metadata/api/builders.rs:96`) plus the eight `error-contentType` rows at
+`metadata/api/api.rs:949` moved to meta-converge under #297. `metadata/api/**` is therefore out of scope
+here by instruction, not just by ownership, which is also why step 1 above cannot be done from this lane.
+The re-scope does not change what is measured: the port-side pins and the live reference contrast stay as
+written. It does change who can close the row — the core roots cannot be dropped until meta-converge's
+metadata handlers answer `createFileUpload`/`abortFileUpload` for real, so the hand-off is now explicit in
+both directions rather than implied.
+
+**One instrument note while this was measured.** None of the three extra-op anchors points at the code that
+emits the row. `extra-op:completeFileUpload` (`metadata/api/selection.rs:4279` — verified: that line is
+the metadata `ROOT_FIELDS` tuple `("completeFileUpload", "FileWithSignedUrl")`) and
+`extra-op:createFileUpload` (`metadata/api/selection.rs:4308`, same registry) are scored on surface
+`core/Mutation` with a `portFileLine` in the **metadata** registry, and `extra-op:abortFileUpload`
+(`query/entry/graphql.rs:3590`) lands inside an argument-reading helper — `git show
+origin/main:…/graphql.rs` at that line is `field.argument(name).and_then(Value::as_str)`. The actual core
+emitters for the three are `graphql.rs:3659`/`:3661` (root-name list), `:3713`/`:3737` (dispatch arm) and
+`:5037`/`:5055` (`field_entry` on the `Mutation` spec). So a reviewer following any of these anchors lands
+on a declaration that is not the emitting code, and deleting the core `field_entry` would leave all three
+describing the wrong site. That is a differ-fidelity attribution item, not a reason to leave #289 open.
+
+**The `:3590` → `:3622` shift does not need a hand re-point, and editing it by hand would be wrong.** The
+published ledger's line for all three rows is *derived*, not stored: `rust/tools/api-surface-diff.py:313-314`
+computes it as `head = src.index("const CORE_ROOT_FIELDS:")` then `line = src[:head].count("\n") + 1`, so
+every `extra-op` core row's `portFileLine` is the line of that one `const`, and `parse_core_root_fields`
+re-reads it from whatever tree the measure run checks out. The `:3590` recorded before batch W and the
+`:3622` the coordinator measured after the #282/#283 merge are therefore the same measurement on two
+trees (`git show origin/main:…/graphql.rs` puts `const CORE_ROOT_FIELDS: [&str; 8]` at `:3616` on main
+versus `:3655` on this branch, and `"abortFileUpload"` — the string the row is named for — at `:3622` /
+`:3661`), and the next `measure-batch-ledger.sh` regenerates it on its own. Splicing a line number into a
+`GENERATED api-surface-diff` block by hand would be overwritten by that same run. No test resolves source
+line numbers either: `grep -rn 'line!\(\)'` over the worktree's `.rs` files returns **0 matches**, so the
+only consumers of these anchors are prose and the differ's own derived output.
+
+## Flip legs re-run on the folded tree (measured 2026-12-03, lane `feature/core-introspection`, tree `bd826627`)
+
+The lane merged `origin/main` at `bd826627`, so the tree now carries batch W's `cd88fb8b` **and**
+`8cfadf7a`; `git diff 4a80b5ad bd826627 -- '*.rs'` is empty, the merge moved only
+`rust/tools/gate-batch.sh`. Re-run over `/tmp/ci2823-bd.sh` with the merged tree clean at start
+(`CLEAN_START_RC=0`) and a freshly created harness DB (`DB_READY=0`): `FMT_RC=0`,
+`GREEN_282_UNIT_RC=0`, `GREEN_282_LIVE_RC=0`, `GREEN_283_RC=0` (1 passed, 0.75s), `GREEN_DIR_RC=0`
+(2 passed), then each flip — `NEUTERED_282` gives `RED_282_UNIT_RC=101` and `RED_282_LIVE_RC=101`
+(0 passed / 1 failed each, the live half naming `the live people(first) envelope diverged:
+{"data":{"people":{"edges":[]}}}`), `EMPTIED_DIRECTIVES` gives `RED_DIR_RC=101` (1 passed / 1 failed),
+the corrected three-push deletion `DELETED_RELATION_PUSHES lines=5345..5356` gives `RED_283_RC=101`
+(0 passed / 1 failed), and the source came back byte-identical each time (`RESTORE_282_RC=0`,
+`RESTORE_DIR_RC=0`, `SRC_RESTORED_RC=0`). Crate legs: `MODULE_RC=0` (138 passed / 0 failed / 11.44s)
+and `CLIPPY_RC=0`.
+
+**One attempt was discarded as an environment event, and it is worth recording why.** The first pass of
+the same script reported `GREEN_282_LIVE_RC=101` and `MODULE_RC=101` with 122 passed / 16 failed in
+0.07s. There was no guard failure in it: `/tmp/ci288-w.sh` ends with
+`dropdb … nudge_ci288_test`, and this script reused that database name without creating it, so every
+DB-backed leg died in `runner/test_support.rs:95` on
+`database "nudge_ci288_test" does not exist`. A green marker missing and a red marker appearing from a
+dropped fixture look identical to real verdicts in the log tail — the fix was the `DB_READY` stamp above,
+not a change to any assertion.
+
+## Re-score of the committed pairs, the six-leg core-plane residual, and the stamp guard (measured 2026-12-03, lane `feature/core-introspection`, tree `4a80b5ad`)
+
+No cargo in this pass and no new product code: everything here is scored from artifacts already on this
+branch, plus the live read-only port probe in `core-schema-2026-12-03-leg9.json`. `:3001` still refuses
+connections, so no fresh reference leg was possible and none is claimed.
+
+**The scoring definition, so 12/19 is reproducible.** `/tmp/ci-leg-score.py` treats a leg as agreeing
+only when the six envelope keys match *and* the parsed JSON bodies are equal under
+`json.dumps(..., sort_keys=True)`. Envelope-only agreement is 19/19 on every build, because a
+successful introspection read has no error envelope — the body comparison is the only one that can fail.
+
+| artifact | port git sha | label | legs shared | envelope | envelope+body |
+| --- | --- | --- | --- | --- | --- |
+| `core-schema-2026-12-03-leg5.json` | `da9d5494` | `ci282-after` | 19 | 19/19 | **12/19** |
+| `core-schema-2026-12-03-leg7.json` | `8f10f267` | `ci283-8f10f267` | 19 | 19/19 | **12/19** |
+| `core-schema-2026-12-03-leg8.json` | `2596bd37` | `pm-2596bd37` | 19 | 19/19 | **12/19** |
+
+The divergent seven are identical on all three builds —
+`core-schema-directives`, `core-schema-types`, `meta-__DirectiveLocation`, `meta-__TypeKind`,
+`scalar-Date`, `scalar-RawJson`, `workflow-run-shape` — so neither #282 nor #283 moved a single
+core-plane introspection leg. The "13/13 flipped" prose in the flip sections is about the flip-proving
+legs, not about this 12/19; both numbers stand and the seven are open.
+
+**One of the seven closes on the folded tree.** `core-schema-2026-12-03-leg9.json` (port `4a80b5ad`,
+binary `44d3f4ab6584`, 632 published types, measured 13:46:40Z) has a reference column only for
+`core-schema-directive-shapes`, which is body-equal — that is the 1/1. For `core-schema-directives` the
+reference side was never re-read (`:3001` down), and `/tmp/ci-leg9-cross.py` scores the fresh port read
+against the reference column stored in leg7 and leg8 instead. The split is disclosed inside the artifact
+under `provenanceSplit`, and the answer is the same against both columns: fresh port read **matches**,
+previous build read **does not**. So `core-schema-directives` retires from the residual and the folded-tree
+figure is **13 of 19**, with six legs open.
+
+**What the six remaining legs actually are** (`/tmp/ci-residual-detail.log`, scored on `2596bd37`):
+
+1. `core-schema-types` — 48 reference type names the port does not publish (34 inside the five probed
+   families + the 14 unpicked `Probe*` specs) and 16 names the port publishes that the reference does
+   not: `Date`, `FileUploadTarget`, `FileWithSignedUrl`, `ObjectRecordFilterInput`,
+   `ObjectRecordsPermissions`, `RawJson`, `RecordPermissionsDTO`, `RecordPermissionsResult`,
+   `RecordTargetInput`, `RowLevelRecordsPermissions`, `SearchRecord`, `SearchResultConnection`,
+   `SearchResultEdge`, `SearchResultPageInfo`, `User`, `UserWorkspace`.
+2. `meta-__TypeKind` and 3. `meta-__DirectiveLocation` — one key each: `interfaces` is `[]` on the port
+   and `null` on the reference. Same class as the meta-type null-vs-empty residuals already tracked for
+   `enumValues`/`possibleTypes`; these two names were not previously listed.
+4. `scalar-Date` and 5. `scalar-RawJson` — the divergence runs the other way from the census: the port
+   answers `{"kind":"SCALAR","name":"Date"}` where the reference answers `__type: null`, i.e. these are
+   two of the 16 port-only names, not missing types. Closing them removes them from the type list, which
+   is a registry decision outside this file.
+6. `workflow-run-shape` — the field sets differ, not the envelope: the reference's `__type(name:
+   "WorkflowRunDTO")` leads with `updatedBy` (`NON_NULL OBJECT Actor`) and `state`, the port's with
+   `id`/`startedAt` and a `UUID` scalar. Field-by-field diff belongs to the workflow DTO family.
+
+**#288's fix site is settled by the port's own types, not by the prose.** The coordinator's hypothesis
+holds and the reference legs that prove it are already stored: `people(first:1.5)` →
+`invalid input syntax for type bigint: "2.5"` and `people(first:2.5)` → `…: "3.5"`
+(`/tmp/ci288-probe2.txt`, both live reads against `:3001`), i.e. the echo is always the sent value plus
+one, and `offset` echoes verbatim (`offset-1.5` → `"1.5"`, `offset-9.75` → `"9.75"`). The port *cannot*
+reproduce that by forwarding the float: `FindManyArgs.first`/`last` are `Option<usize>` and
+`offset` is `Option<i64>` (`query/runner/find_many.rs:44-48`), `page_size` returns `Result<usize,
+RunnerError>` (`:458`), and the `+1` for `hasNextPage` is `page_size.saturating_add(1)` (`:268`) — an
+integer that was never a float. So the refusal is emulated one layer up:
+`validate_connection_integer_arguments` (`query/entry/graphql.rs:1630-1667`) renders `number + 1.0` for
+`first`/`last` and the raw number for `offset` into `GraphQlError::user_input` with
+`userFriendlyMessage: "Invalid input provided."` and no `subCode`. That is the same shape the reference
+produces for a different reason, and it is why the guard sits after the shape pass and before the
+integer pass.
+
+**The stamp guard.** `rust/parity/core-introspection/capture-core-schema.py` now stamps
+`portTypeCount` — the published `__schema.types` count of the binary that answered — into all three
+artifacts it writes, and exits 6 with `CLOBBER_REFUSED <path> stamped <sha>/<label> but this run is
+<sha>/<label>` when a run would overwrite an artifact measured by a different build
+(`ALLOW_CLOBBER=1` to intend it). Both halves were self-tested without a server:
+`/tmp/ci-guard-test.py` execs the module with its trailing `main()` call removed and prints
+`GUARD_MATCHING_STAMP=passed_through`, `GUARD_mismatched_sha=exit_6`,
+`GUARD_mismatched_label=exit_6`, `GUARD_ALLOW_CLOBBER=passed_through` against the committed
+`ref-only-types-2026-12-03-before.json`; `python3 -m py_compile` → `SYNTAX_RC=0`. The field is forward
+only: no committed artifact was edited to add it, because a retro-stamped provenance is the thing being
+fixed.
+
+**#297's core-plane half is now this lane's, and it measures larger than one leg.** In
+`var-coercion-2026-12-03-after.json` the port answers `application/json; charset=utf-8` on all 26 legs,
+while the reference answers bare `application/json` on **25 of 26** and
+`application/json; charset=utf-8` on exactly one (`list-at-string-bang-in-file-folder`, the
+`GRAPHQL_VALIDATION_FAILED` leg where `data` is dropped). 23 of the 25 bare legs already agree on all six
+envelope keys, so the framing gap is the only thing separating them — this is the `graphql.rs:93-94`
+writer, not a per-root change, and the one charset exception has to survive whatever replaces it.
+Recorded as open; not touched in this pass.
+
+**#230 is split as instructed, and the brief's line ranges are stale.** #230a (the deprecation table in
+`metadata/api/selection.rs`) is meta-converge's and this lane has not edited that file — it is still
+0 lines changed there. #230b is the emitter plus the selectors here, and the sites the brief named
+(`:5509-5514`, `:5539-5540`, `:5565-5566`) are not where the code now is on `4a80b5ad`: the projection
+selectors read `:5675-5736`, `field_entry` (`:4159`) still emits no `isDeprecated` key at all,
+`input_object_spec` (`:4193`) is the one place that consults a table
+(`super::schema::input_field_deprecation`, `:4200-4205`), and the metadata-plane meta readers hardcode
+false at `meta_field` `:4247-4248` and `meta_enum_values` `:4262-4263`, with the directive args doing the
+same at `directive_arg_spec` `:5468-5469`. **Correction, measured after this paragraph was written:** the
+"nothing to copy yet" half was wrong. `rust/parity/deprecation/reference-live-2026-12-03.json` is a tracked
+live capture of the reference's own introspection, and its `planes["/graphql"]` (core) deprecation surface
+is only **4 members**: `objectFields` 1 (`RichText.blocknote`) and `inputFields` 3
+(`RichTextCreateInput.blocknote`, `RichTextUpdateInput.blocknote`, `RichTextFilterInput.blocknote`), all four
+carrying the same reason text ("Use markdown or tiptap instead. This value is cleared whenever the field is
+written in another format."), with `rootFields`, `arguments` and `enumValues` empty and `total: 4`. The other
+**51** (`/metadata`: `objectFields` 30, `rootFields` 11, `inputFields` 8, `arguments` 1, `enumValues` 1) are
+meta-converge's #230a, and all 51 already have their exact `referenceReason` in
+`rust/parity/core-introspection/metadata-deprecation-surface-2026-12-03.json` (`referenceMetadataPairs` = 51,
+51 with a reason, `rowsWithoutReferencePair` = 0). So #230b is **not** blocked on `:3001` returning: the
+core-plane half has four known strings to emit, and the only real dependency is that the metadata-side table
+must not be re-derived here.
+
+## #290 confirmed live and fixed, #288's pin rewritten to carry the rule, #289 pinned where it stands (measured 2026-12-03, lane `feature/core-introspection`, tree `d2a5ed9b`)
+
+The coordinator's batch-W brief asked for five things in order: prove or kill #288's `+1`, re-stamp the
+ref-only pair, resolve #289, fix #290's message order, then #230b. Two environment facts changed the route,
+and both are measured rather than assumed. `:3001` has **no listener** (`lsof -nP -iTCP:3001 -sTCP:LISTEN`
+empty, `curl` → `code=000`), so no fresh reference probe was possible in this pass; and the root volume fell
+to `avail_kb=243784` (~238 MiB), under the gate's 8,000,000 KiB floor, which any cargo leg would trip.
+Pruning this lane's own disposable `/tmp/nudge-target-core-introspection/debug/incremental` (8.4 GB,
+`du -sh` measured before removal) raised it to `avail_kb=5168776` and then `6275380`; nothing outside this
+lane's target directory was touched.
+
+**#290 was provable without a new probe, and the brief's mechanism was wrong while its behaviour claim was
+right.** The three committed `var-coercion-2026-12-03-{before,after,pm}.json` captures each contain the leg
+`string-var-at-composite-name-position` — `query($s:String!){ people(filter:{name:$s}, first:1){ edges { node
+{ id } } } }` with `variables {"s": "x"}` — and all three agree on the reference: `code BAD_USER_INPUT`,
+`subCode INVALID_ARGS_FILTER`, `status 200`, `hasDataKey true`, `locations null`, message
+`Sub field "0" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.`, while
+the port answered `Filter for field "name" must have exactly one operator`. So the row needs no `:3001`.
+But `model.rs:194` and `model.rs:209` named in the brief are arms of `FilterError::message()` — a lookup, not
+a sequence, so their order cannot decide anything (a `match` arm is chosen by the variant, not by position).
+The actual decision site is `compile_composite_filter`: the port failed a shape guard ("the value is not an
+object") before it ever looked up sub-field names. The reference has no such guard. Upstream
+`filter-arg-processor.service.ts` `validateAndTransformCompositeFieldFilter` goes straight to
+`for (const [subFieldKey, subFieldFilter] of Object.entries(filterValue))` and throws the sub-field message
+at `:439` on the first key, and the string `"x"` enumerates as key `"0"` in JavaScript — which is exactly the
+`"0"` the reference reports. The `must have exactly one operator` text lives in
+`validate-and-transform-operator-and-value.util.ts:32`, the per-sub-field operator validator called *inside*
+that loop, so on the reference it can only be reached after the sub-field name check passes.
+
+**Fix landed as key enumeration, not as a message swap.** `composite_filter_entries` reproduces
+`Object.entries` for the three JSON shapes that have keys — object pairs, string characters indexed by
+position, array elements indexed by position — and `compile_composite_filter` now consults it before the
+shape guard, so the first key (`"0"`) hits the existing `UnknownSubField` arm and gets the reference's text,
+`composite_type_name(FullName)` rendering `FULL_NAME` and `subCode INVALID_ARGS_FILTER` unchanged
+(`model.rs:174-179` already maps that variant there, which is why the subCode never distinguished the two
+messages). Deliberately **not** changed: a value with no keys at all (number, boolean, null, `""`, `[]`)
+still answers `Filter for field "<name>" must have exactly one operator`. The reference reaches no throw at
+all for those (`Object.entries(5)` is `[]`, so the loop body never runs and `transformedFilter` is empty),
+but no committed capture has that leg, so the port keeps its refusal rather than gaining a silent
+match-everything filter from a guess. That residual is an open sub-leg needing one `:3001` probe each of
+`{fullName: 5}`, `{fullName: true}`, `{fullName: ""}` and `{fullName: []}`.
+
+**Legs (cargo `-j 2`, `CARGO_TARGET_DIR=/tmp/nudge-target-core-introspection`, run from `<wt>/rust`).**
+Green: `TEST_RC=0` at `14:25:00Z`, `test result: ok. 4 passed; 0 failed; 2549 filtered out`, covering
+`query::filter::model::tests::filter_tree_walk_reports_the_captured_errors` (three new cases:
+`composite_scalar_operand` `"x"`, `composite_multi_char_scalar` `"acme"`, `composite_list_operand`
+`["a","b"]`), `query::entry::graphql::tests::a_fractional_integer_connection_argument_answers_the_measured_database_text`,
+`...graphql::tests::a_fractional_connection_limit_answers_the_measured_database_envelope` and
+`metadata::api::graphql::tests::a_fractional_int_variable_and_a_mistyped_named_variable_keep_their_values`.
+Non-vacuity: with only the production guard reverted and the pins kept
+(`/tmp/ci290-red.log`), `RED_RC=101` at `14:25:59Z`, `FAILED. 3 passed; 1 failed`, panicking at
+`model.rs:1252` with a real assertion diff — `composite_scalar_operand`, left
+`"Filter for field \"fullName\" must have exactly one operator"`, right
+`"Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName."`.
+`rustfmt --edition 2021 --check` on both edited files: `RUSTFMT_RC=0`, and `cargo clippy -j 2 -p nudge-server --lib` after both commits: `CLIPPY_RC=0` at `14:30:00Z` with zero warnings in `/tmp/ci290-clippy.log`.
+
+**#288's assertion now encodes the rule.** The unit table listed `(name, value, rendered)` triples and
+compared the error against the copied literal, so it proved five coincidences instead of one invariant. The
+loop now derives the expected text itself — `number + 1.0` for `first`/`last`, verbatim for `offset` — and
+asserts that derived string against the measured value before using it, so a change to the offset in the
+product code fails the comparison and a change to the rule inside the test fails the `measured` comparison.
+The measured set is unchanged (`1.5→2.5`, `2.5→3.5`, `0.5→1.5`, `1.25→2.25`, `last 1.5→2.5`,
+`offset 1.5→1.5`, `offset 9.75→9.75`), and every one of those reference texts is in the committed captures,
+so no fresh probe was needed to justify the `+1`.
+
+**#289 stays open and is now pinned where it stands.** No code changed: removing the core root needs the
+metadata plane to answer it first (`metadata/api/**` is meta-converge's, and the `/metadata` copy is a
+`STUB_ROOTS` entry) plus the three `RequestOptions::new` repoints in `front-core/src/file_upload.rs`, so
+half-landing it would break the port's own upload flow. The port-side surface is pinned in four places —
+`graphql.rs:6178`, `:6422`, `:6910`, `:12149` (membership) and `:7607-7621` (the published shape:
+`NON_NULL` `FileUploadTarget` and the five-argument order `filename`, `size`, `fileFolder`,
+`fieldMetadataId`, `fieldMetadataUniversalIdentifier`) — so a future removal is a deliberate edit to five
+tests rather than a silent drop. The live contrast that keeps the row honest is in
+`var-coercion-2026-12-03-{before,after,pm}.json`, leg `list-at-string-bang-in-file-folder`: reference
+`GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` /
+`hasDataKey:false` / `locations [{line:1,column:23}]`; port `BAD_USER_INPUT` / `Argument "fileFolder" is
+required` / `hasDataKey:true`.
+
+**The ref-only re-stamp cannot be done, and the coordinator's attribution is inverted.** Re-capturing the
+before half from "a real pre-#282 build" needs the reference's type list from `:3001`, which has no listener,
+so any new pair would have a live port side and a dead reference side. The existing pair does not need the
+re-run for the claim it supports: `git diff -U18 8f10f267 2596bd37 -- rust/crates/server/src/query/entry/graphql.rs`
+shows the three `input_object_spec` pushes hoisted **out** of the `if relation_targets.contains(...)` gate,
+i.e. the gate was still live at `8f10f267`, so the `before` file (623 published / 43 ref-only-null) is an
+honest `8f10f267` measurement and the `after` file — stamped `8f10f267` but labelled `ci283-8f10f267` and
+reading 632/34 — measured the uncommitted hoist. The provable pair is therefore `before` (`8f10f267`) ×
+`pm` (`2596bd37`), which the `pm` capture already provides; `43 → 34` should be cited with that pairing, not
+as "an unproven before-side stamp".
+
+**Wire leg on the rebuilt binary closes the row end to end.** `SERVER_BUILD_RC=0`, new
+`BIN_SHA=a1d269ba9f85`, `READY_AFTER=1s`, and the post-restart introspection probe reads `PROBE_TYPES=632`
+— the same published count the `after`/`pm` captures recorded, so the change moved no schema surface. Against
+`:3091` (`/tmp/ci290-wire.log`), the exact reference query
+`query($s:String!){ people(filter:{name:$s}, first:1){ edges { node { id } } } }` with `{"s":"x"}` now answers
+`BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / status 200 / `hasDataKey true` / `locations null` /
+`data.people: null` with the reference's message verbatim: **all six scored keys match**
+(`SIX_KEY_MATCH=True`), leaving `contentType` as the only difference — the port's `application/json;
+charset=utf-8` against the reference's bare `application/json`, which is **#297** and not this row. Two
+extra port-side legs on the same binary: `$s = "acme"` gives the identical `"0"` message (so the rule is
+first-key, not whole-value, as `Object.entries` implies), and the two deliberately-unchanged shapes still
+refuse — `$n = 5` and `$s = ""` both answer `Filter for field "name" must have exactly one operator`.
+
+## #230b re-scoped on the live lane binary: the core-plane emitter already exists, and the two rows that remain are not deprecation rows (measured 2026-12-03, tree `691fae0e`, `BIN_SHA=a1d269ba9f85`)
+
+The brief listed #230b as "deprecation emitter + selector half in `graphql.rs`", held behind #230a and behind
+`:3001`. Both premises are wrong, and neither needed a fresh reference probe: the reference's live core-plane
+deprecation surface is already in a tracked capture. `rust/parity/deprecation/reference-live-2026-12-03.json`
+(`referenceOrigin http://127.0.0.1:3001`) records `planes["/graphql"]` with `total: 4` — `objectFields` 1
+(`RichText.blocknote`), `inputFields` 3 (`RichTextCreateInput`/`RichTextUpdateInput`/`RichTextFilterInput`,
+all `.blocknote`), and `rootFields`, `arguments`, `enumValues` empty — each with the reason text. The 51-row
+family in the same file's `/metadata` plane is #230a, and all 51 already carry their exact `referenceReason`
+inside `metadata-deprecation-surface-2026-12-03.json` (`referenceMetadataPairs` = 51, `rowsWithoutReferencePair`
+= 0), so nothing about #230b waits on the reference coming back.
+
+**What the port actually answers today** (`/tmp/ci230b-probe.log`, `/tmp/ci-richtext-data.log`, all legs
+read-only against `:3091`):
+
+| reference core member | port answer on `a1d269ba9f85` | verdict |
+| --- | --- | --- |
+| `RichTextCreateInput.blocknote` | `isDeprecated: true`, `deprecationReason` byte-identical to the reference | **closed** |
+| `RichTextUpdateInput.blocknote` | `isDeprecated: true`, same reason | **closed** |
+| `RichTextFilterInput` | `__type: null` — the type is not published at all | open, **not** a deprecation row |
+| `RichText.blocknote` (object field) | `fields(includeDeprecated: true)` returns `markdown`, `tiptap` only, both `isDeprecated: false` | open, **not** a deprecation row |
+
+So the emitter half of #230b is already on main: `input_object_spec` (`query/entry/graphql.rs:4193`) consults
+`super::schema::input_field_deprecation` (`query/entry/schema.rs:1160-1166`, a `field_name == "blocknote" &&
+type_name.starts_with("RichText")` rule feeding `RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON`), and the projection
+selectors resolve `isDeprecated`/`deprecationReason` from whatever the spec carries rather than hardcoding
+anything — `:5675-5680` (object fields), `:5705-5710`, `:5731-5736`. The existing pin
+`introspection_marks_blocknote_input_fields_deprecated` (`:7514`, asserting `blocknote["isDeprecated"] ==
+true` at `:7536` and the SDL suffix at `:7556`) already covers the input side. Two of the four rows therefore
+closed themselves before this pass began, and no code was needed.
+
+**Why nothing landed for the other two.** Neither is a deprecation gap, and dressing them up as one would
+create fake surface. `RichTextFilterInput` is missing type publication: the port has the same
+`FieldMetadataType::RichText => &[("blocknote","String"),("markdown","String"),("tiptap","String")]` sub-field
+table used for the Create/Update inputs (`query/entry/schema.rs:881-885`), yet no filter-input spec reaches
+`__type`, so that row belongs with the filter-input family already tracked as a differ gap, not here. The
+object-field row is a publication choice with a data dependency: `composite_filter`-adjacent code does model
+`blocknote` (`workspace_migrations/column_defs/composite_types.rs:236` and `:423`,
+`workflow/expression/fields.rs:61` lists all three sub-fields), but the port's `RichText` object spec
+(`query/entry/graphql.rs:4557-4564`) declares only `markdown` and `tiptap`, and the only RichText columns in
+this seeded workspace — `notes.body`, `tasks.body` — return `edges: []`, so there is **no live row proving the
+runner returns a `blocknote` value**. Adding `field_entry("blocknote", …)` to the object spec without that
+proof would advertise a field that answers null for every record, which is the opposite of parity. Closing it
+needs one seeded RichText row plus the read, then the entry plus an `isDeprecated` stamp on the object path.
+
+**Coordinator's ENOSPC window (volume 100% full, ~3.4 GiB free, 13:20Z–13:40Z) checked against this lane's
+evidence.** Every cargo leg reported above ran after the window: green `TEST_RC=0` at `14:25:00Z`, red
+`RED_RC=101` at `14:25:59Z`, `SERVER_BUILD_RC=0` and the clippy leg ending `CLIPPY_RC=0` at `14:30:00Z`, the
+wire legs at `~14:35Z`. The working tree carries no half-reverted edit either — the red leg's revert and
+restore both happened inside `14:25:59Z`–`14:26Z`, the restored guard was re-grepped (`model.rs:943` and
+`:945`) before the commit, and `git status --short` is empty at the pushed tip. **One committed artifact of
+this lane was written inside the window**: `metadata-deprecation-surface-2026-12-03.json`, `measuredAt
+2026-12-03T13:38:51Z`. It was therefore re-shot on the current binary (`RESHOOT_RC=0`, disk at
+`avail_kb=29576360`) and every derived quantity reconciles against the committed file: pairs 51 = 51, reasons
+with text 51 = 51, `ledgerRow` true 47 = 47, `rowsWithoutReferencePair` 0 = 0, ledger `rows` 138 = 138,
+`apiDivergences` 129 = 129, `deprecationRows` 47 = 47, and `byKind`
+`{argument-deprecated: 1, field-deprecated: 28, input-field-deprecated: 7, root-field-deprecated: 11}` byte-
+equal. Only the two provenance stamps differ, as they must: `portGitSha 4a80b5ad → 6185e78a` and
+`portServingBinarySha ece5ef2ca8a2 → a1d269ba9f85`. So that artifact is not an environment casualty, and the
+#230b counts additionally stand on the outside-window live capture
+`rust/parity/deprecation/reference-live-2026-12-03.json`, whose `/metadata` plane sums to the same 51
+(`objectFields 30 + rootFields 11 + inputFields 8 + arguments 1 + enumValues 1`, `total: 51`). The fresh
+re-shoot was kept in `/tmp` rather than committed, because retro-stamping a committed measurement is exactly
+the defect the `CLOBBER_REFUSED` guard exists to prevent.

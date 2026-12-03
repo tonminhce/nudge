@@ -1,0 +1,92 @@
+{
+  "measuredAt": "2026-12-03T13:49:47.376141+00:00",
+  "pairingCheck": {
+    "legsInCaptureMentioningAFractionalMessage": [
+      "float-at-first"
+    ],
+    "queryOnPortSide": "query{ people(first:1.5){ edges { node { id } } } }",
+    "queryOnReferenceSide": "query{ people(first:1.5){ edges { node { id } } } }",
+    "referenceRawLiteral": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}"
+  },
+  "portBase": "http://127.0.0.1:3091",
+  "portLegsAfterGuard": {
+    "float-at-first": {
+      "code": "BAD_USER_INPUT",
+      "hasDataKey": true,
+      "locations": null,
+      "message": "invalid input syntax for type bigint: \"2.5\"",
+      "query": "query{ people(first:1.5){ edges { node { id } } } }",
+      "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+      "rootValue": null,
+      "status": 200,
+      "subCode": null,
+      "userFriendlyMessage": "Invalid input provided."
+    },
+    "float-at-last": {
+      "code": "BAD_USER_INPUT",
+      "hasDataKey": true,
+      "locations": null,
+      "message": "invalid input syntax for type bigint: \"2.5\"",
+      "query": "query{ people(last:1.5){ edges { node { id } } } }",
+      "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+      "rootValue": null,
+      "status": 200,
+      "subCode": null,
+      "userFriendlyMessage": "Invalid input provided."
+    },
+    "float-at-offset": {
+      "code": "BAD_USER_INPUT",
+      "hasDataKey": true,
+      "locations": null,
+      "message": "invalid input syntax for type bigint: \"2.5\"",
+      "query": "query{ people(offset:2.5){ edges { node { id } } } }",
+      "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+      "rootValue": null,
+      "status": 200,
+      "subCode": null,
+      "userFriendlyMessage": "Invalid input provided."
+    },
+    "integral-control": {
+      "code": null,
+      "hasDataKey": true,
+      "locations": null,
+      "message": null,
+      "query": "query{ people(first:2){ edges { node { id } } } }",
+      "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+      "rootValue": {
+        "edges": [
+          {
+            "node": {
+              "id": "8136c07b-d9fe-4972-ba5e-a44ae47ae287"
+            }
+          }
+        ]
+      },
+      "status": 200,
+      "subCode": null,
+      "userFriendlyMessage": null
+    }
+  },
+  "referenceCapture": {
+    "measuredAt": "2026-12-03T13:02:27.706835+00:00",
+    "path": "/tmp/vc.json",
+    "portBuildLabel": "pm-2596bd37",
+    "portGitSha": "2596bd373ff36a8024affea3843c8ca1a52c0808",
+    "referenceBase": "http://127.0.0.1:3001",
+    "referenceHostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+  },
+  "referenceNote": "127.0.0.1:3001 had no listener during this run; the reference column is the stored raw body below, not a fresh read",
+  "referenceReachableNow": false,
+  "storedReferenceLeg": {
+    "code": "BAD_USER_INPUT",
+    "contentType": "application/json",
+    "hasDataKey": true,
+    "locations": null,
+    "message": "invalid input syntax for type bigint: \"2.5\"",
+    "query": "query{ people(first:1.5){ edges { node { id } } } }",
+    "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+    "status": 200,
+    "subCode": null,
+    "variables": {}
+  }
+}

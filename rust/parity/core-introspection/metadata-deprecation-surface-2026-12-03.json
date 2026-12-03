@@ -1,0 +1,610 @@
+{
+  "ledger": {
+    "apiDivergences": 129,
+    "byKind": {
+      "argument-deprecated": 1,
+      "field-deprecated": 28,
+      "input-field-deprecated": 7,
+      "root-field-deprecated": 11
+    },
+    "deprecationMarkers": 9,
+    "deprecationRows": 47,
+    "file": "rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json",
+    "rows": 138
+  },
+  "measuredAt": "2026-12-03T13:38:51.786082+00:00",
+  "portBase": "http://127.0.0.1:3091",
+  "portCorePlane": {
+    "roots": {
+      "mutation": {
+        "declared": 410,
+        "probedPresent": []
+      },
+      "query": {
+        "declared": 116,
+        "probedPresent": []
+      }
+    },
+    "types": {
+      "Agent": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "AgentChatChannel": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "AppConnection": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "Application": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "ConnectedAccountPublicDTO": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "EnqueueJobsInput": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "Field": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "FrontComponent": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "Index": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "ListAppConnectionsInput": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "MarketplaceAppDetail": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "NavigationMenuItem": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "Object": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "ObjectPermission": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "PageLayoutWidget": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "RunAgentInput": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "Skill": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "TimelineActivityType": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "View": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      },
+      "Workspace": {
+        "data": true,
+        "errors": 0,
+        "reachable": true,
+        "typeAbsent": true,
+        "typeKind": null
+      }
+    }
+  },
+  "portGitSha": "4a80b5ad67b269f41791fa8447dd626b9c5f1db6",
+  "portMetadataPlane": {
+    "__schema": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "errors": 3,
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+      "reachable": true
+    },
+    "__type": {
+      "code": "GRAPHQL_VALIDATION_FAILED",
+      "errors": 2,
+      "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+      "reachable": true
+    }
+  },
+  "portServingBinarySha": "ece5ef2ca8a2",
+  "purpose": "which responder could publish the #230 metadata @deprecated contract",
+  "readsOnly": true,
+  "referenceBase": "http://127.0.0.1:3001",
+  "referenceHostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "referenceMetadataPairs": [
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "Agent.isCustom",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:35",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "FrontComponent.applicationTokenPair",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:280",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use generateFrontComponentApplicationTokenPair"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": false,
+      "member": "ObjectMetadataCommandMenuItemPayload.objectMetadataItemId",
+      "portFileLine": null,
+      "portText": null,
+      "referenceReason": "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "Object.isUIReadOnly",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:407",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use isUIEditable"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "ObjectPermission.restrictedFields",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:964",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use unreadableFields and uneditableFields"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "Application.defaultRoleId",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:62",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use requestedRoleId instead"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "ObjectRecordsPermissions.restrictedFields",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1177",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use unreadableFields and uneditableFields"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "ViewField.isOverridden",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:777",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "isOverridden is deprecated"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "ViewFieldGroup.isOverridden",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:802",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "isOverridden is deprecated"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "View.openRecordIn",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:727",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "View.isCustom",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:727",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "Workspace.metadataVersion",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1218",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "No longer used for metadata cache invalidation, will be removed"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "Workspace.isInternalMessagesImportEnabled",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1218",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use isInternalImportEnabled"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "MarketplaceAppDetail.screenshots",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2108",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use galleryImages instead"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "MarketplaceAppDetail.manifest",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2108",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "ConnectedAccountPublicDTO.visibility",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:233",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use scope instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "ApplicationConnectedAccountDTO.visibility",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1589",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use scope instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "ApplicationConnectedAccountDTO.isOwnedByCurrentUser",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1589",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Ownership no longer gates connection actions, every application admin manages a workspace-shared connection"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "Field.isUIReadOnly",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:579",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use isUIEditable"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "Index.isCustom",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:624",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "AppConnection.visibility",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1546",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use scope instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "NavigationMenuItem.folderId",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:377",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use parentId instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "Skill.isCustom",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2378",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": false,
+      "member": "RichTextBody.blocknote",
+      "portFileLine": null,
+      "portText": null,
+      "referenceReason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "PageLayoutWidget.gridPosition",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:664",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use `position` instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "PageLayoutWidget.isOverridden",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:664",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "isOverridden is deprecated"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "PageLayoutTab.isOverridden",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:481",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "isOverridden is deprecated"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "AgentChatChannel.isCustom",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:1353",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "TimelineActivityType.action",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2408",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use emit.on"
+    },
+    {
+      "class": "objectFields",
+      "ledgerRow": true,
+      "member": "TimelineActivityType.objectUniversalIdentifier",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:2408",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use emit.objectUniversalIdentifier"
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Query.listPlans",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:5905",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use billingPlans instead."
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.uploadWorkspaceLogo",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7346",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage."
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.uploadWorkspaceMemberProfilePicture",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7347",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage."
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.uploadAppTarball",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7316",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage."
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.uploadFilesFieldFileByUniversalIdentifier",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7332",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage."
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.enqueueJob",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6483",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use enqueueJobs instead."
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.uploadNewWorkspaceLogo",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7339",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage."
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.installMarketplaceApp",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6616",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use installApplication instead"
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.triggerInstallApplicationJob",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:6999",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use triggerInstallApplication instead"
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.triggerUninstallApplicationJob",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7017",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use triggerUninstallApplication instead"
+    },
+    {
+      "class": "rootFields",
+      "ledgerRow": true,
+      "member": "Mutation.uploadApplicationFile",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7323",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage."
+    },
+    {
+      "class": "inputFields",
+      "ledgerRow": false,
+      "member": "IndexFilter.isCustom",
+      "portFileLine": null,
+      "portText": null,
+      "referenceReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+    },
+    {
+      "class": "inputFields",
+      "ledgerRow": true,
+      "member": "ListAppConnectionsInput.visibility",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10193",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use scope instead."
+    },
+    {
+      "class": "inputFields",
+      "ledgerRow": true,
+      "member": "UpdateViewFieldGroupInputUpdates.deletedAt",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:11054",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Ignored: view field groups are no longer soft-deleted. Use destroyViewFieldGroup instead."
+    },
+    {
+      "class": "inputFields",
+      "ledgerRow": true,
+      "member": "CreateNavigationMenuItemInput.folderId",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:9814",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use parentId instead."
+    },
+    {
+      "class": "inputFields",
+      "ledgerRow": true,
+      "member": "UpdateNavigationMenuItemInput.folderId",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10938",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use parentId instead."
+    },
+    {
+      "class": "inputFields",
+      "ledgerRow": true,
+      "member": "RunAgentInput.prompt",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10352",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use input instead."
+    },
+    {
+      "class": "inputFields",
+      "ledgerRow": true,
+      "member": "RunAgentInput.messages",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10352",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use input instead."
+    },
+    {
+      "class": "inputFields",
+      "ledgerRow": true,
+      "member": "EnqueueJobsInput.payloads",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:10035",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Use jobs instead."
+    },
+    {
+      "class": "arguments",
+      "ledgerRow": true,
+      "member": "Mutation.uploadAppTarball/universalIdentifier",
+      "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:7316",
+      "portText": "port declares the member in a registry that carries no deprecation column",
+      "referenceReason": "Ignored: the application universalIdentifier is read from the tarball manifest."
+    },
+    {
+      "class": "enumValues",
+      "ledgerRow": false,
+      "member": "PageLayoutTabLayoutMode.CANVAS",
+      "portFileLine": null,
+      "portText": null,
+      "referenceReason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."
+    }
+  ],
+  "referencePairsSource": {
+    "file": "rust/parity/deprecation/reference-live-2026-12-03.json",
+    "note": "live capture of 127.0.0.1:3001 taken earlier the same day; this run could not re-read it because the reference refused the TCP connection"
+  },
+  "referenceReachableNow": {
+    "detail": "URLError(ConnectionRefusedError(61, 'Connection refused'))",
+    "reachable": false
+  },
+  "rowsWithoutReferencePair": []
+}
