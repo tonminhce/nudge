@@ -252,3 +252,17 @@ anywhere (`writeGuard` 1→1 both sides). The lane server was stopped after each
    `[RecordPermissionsResult!]!`, `SearchResultConnection!`), 3 unions with no validated members,
    39 port-only REST routes (3 of them `/auth/impersonate*`), and the `/metadata` introspection design
    difference.
+
+## 10. Round 2 supersedes the REST-side numbers above (measured 2026-12-03 ~09:05)
+
+Re-run on the same batch K tree with the `c761c1e2` instrument: **76 rows / 49 groups, 76 API
+divergences, 0 gap-classified REST paths** — see
+`rust/parity/backend/api-surface-diff-2026-12-03-batchK-round2.md` for the by-kind decomposition.
+Outcome of the items in §9: item 4 landed exactly as predicted (`refDeclared` 93 → 101, `probed` 56 → 84,
+`/webhooks/cloudflare` and `/{*path}` cleared); the 38 catch-all paths reclassified as unmeasurable in §6.3
+are now measured — 13 stay as `route-missing` rows with live 400/404/200 answers, the rest agree; the new
+`framing` family contributes 14 rows. Items 1–3 stand unchanged: the round-2 file still has no
+`CORE_ROOT_FIELDS` read (task **#218**), still parses only `TYPE_REGISTRY` for unions (**#217**), and its
+expired-token mint still never reaches the expiry branch (**#219**), so §3's caution holds. Item 5 is now
+two blocks behind: main publishes the round-1 block, and
+`api-surface-diff-2026-12-03-batchK-round2-ui-parity-block.md` is the replacement.
