@@ -2283,11 +2283,7 @@ mod tests {
                 .expect_err("an over-long path is rejected before any segment is read");
 
             assert_eq!(error.status, StatusCode::BAD_REQUEST, "{method} {path}");
-            assert_eq!(
-                error.messages,
-                vec![arity_message(path)],
-                "{method} {path}"
-            );
+            assert_eq!(error.messages, vec![arity_message(path)], "{method} {path}");
         }
     }
 
