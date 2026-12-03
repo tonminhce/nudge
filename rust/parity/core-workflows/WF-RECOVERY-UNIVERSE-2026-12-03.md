@@ -48,21 +48,47 @@ captured maximum and an id ceiling excludes nothing.
 the walk returns the same row per page, `pages` reaches `universe + 1`, and the red names pages, rows,
 the predicate and the database. Restore is a byte-exact `cmp` of the snapshot, then green.
 
+Measured, in `rust/parity/core-workflows/FLIP-WF-RECOVERY-2026-12-03.txt`: `FLIP_LINES=1`,
+`FLIP_RED_RC=101` with `assertion \`left == right\` failed ... 2248 single-row pages for 2247 rows matching
+"databaseSchema" IS NOT NULL AND "activationStatus" IN ('CREATED', 'ACTIVE') in core.workspace of database
+nudge_cw_test_main` (`left: 2248`, `right: 2247`, panic at `repository.rs:786`), then `ARM_RESTORED=0` with
+`RESTORE_MD5` equal to the branch blob `ad47959ba8e487b1c9e19e612426bc1f`, then `FLIP_GREEN_RC=0`. Both
+sides report `running 1 test`, and `git status --porcelain` in the worktree is empty after the leg.
+
 ## Legs
 
-Held at the time of writing: `/tmp/gate-batchN-done` does not exist yet, so no cargo leg of this
-branch has run since the batch N gate took the volume. Markers to be filled by the leg helper
-(`/tmp/wf-leg.sh`, index `/tmp/wf-fix-legs.log`, one log per leg at `/tmp/wf-leg-<label>.log`):
-`FMT_RC`, `CLIPPY_RC`, `TEST_RC_used_1`, `TEST_RC_used_2`, `TEST_RC_workflow_used`,
-`TEST_RC_fresh_1`, `TEST_RC_fresh_2`, `TEST_RC_mid`, `TEST_RC_203wf`, `TEST_RC_wf_fresh_1`,
-`TEST_RC_wf_fresh_2`, `TEST_RC_flip_red`, `RESTORE_CMP_RC`, `TEST_RC_flip_green`. Each leg stamps its
-own rc and the `running N tests` / `test result:` lines are grepped out of its log because
-`cargo test -p nudge-server --lib -- <filter>` exits 0 when the filter matches nothing.
+Run on the rebased tree (merge-base `4996db01` = main tip), one leg at a time through the leg helper
+(`/tmp/wf-leg.sh`, index `/tmp/wf-fix-legs.log`, one log per leg at `/tmp/wf-leg-<label>.log`). Every rc
+below is read from the marker the leg wrote into that index, never from a wrapper exit status, and every
+test leg carries a `MATCHED <marker>=<n>` line parsed from its own `running N tests` output.
+
+| leg | rc | free KiB after | tests | database rows before → after |
+|---|---|---|---|---|
+| `FMT_RC` | 0 | 5,015,440 | `cargo fmt --all -- --check`, compiles nothing | — |
+| `CLIPPY_RC` | 0 | 6,295,696 | `-j 2 -p nudge-server --lib --tests -- -D warnings`, 0 warning/error lines, `Finished dev profile in 1m 09s` | — |
+| `TEST_RC_used_1` | 0 | 18,550,296 | `running 1 test`; `1 passed; 0 failed; 2401 filtered out; 23.74s` | `nudge_cw_test_main` 2197 → 2198 |
+| `TEST_RC_used_2` | 0 | 20,586,356 | `running 1 test`; `1 passed; 0 failed; 7.71s` | 2198 → 2199 |
+| `TEST_RC_workflow_used` | 0 | 19,632,164 | `running 269 tests`; `269 passed; 0 failed; 2133 filtered out; 90.73s` | 2199 → 2246 |
+| `TEST_RC_fresh_1` | 0 | 18,977,936 | `running 1 test`; 2.88s | `nudge_cw_fresh` 338 → 339 |
+| `TEST_RC_fresh_2` | 0 | 18,958,936 | `running 1 test`; 0.66s | 339 → 340 |
+| `TEST_RC_203wf` | 0 | 18,925,940 | `running 1 test`; 0.93s | `nudge_cw_203_wf` 44 → 45 |
+| `TEST_RC_wf_fresh_1` | 0 | 18,896,644 | `running 1 test`; 0.71s | no `core` schema → 1 |
+| `TEST_RC_wf_fresh_2` | 0 | 18,882,804 | `running 1 test`; 0.47s | 1 → 2 |
+| `FLIP_LEG` | 0 | 18,587,992 | red then green, both `running 1 test` | 2246 → 2248 |
+
+Two of these rows are the point of the exercise. `nudge_cw_test_main` passed twice in a row at ~2,200
+provisioned workspaces, more than double the literal `1_000` that used to cap the walk, and the row count
+moved under the legs as they ran — the whole `workflow::` slice adds 47 provisioned workspaces in one
+run, which is the accumulation that made the original guard un-runnable on a retained database. The
+`nudge_cw_wf_fresh` pair shows the other direction: the first leg bootstrapped the schema through
+`migrate_core` and passed with `universe = 1`, so the derived bound is not tuned to large counts either.
 
 These are **lane legs, not gate evidence**: they run with
 `CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0` against `CARGO_TARGET_DIR=/tmp/nudge-target-core-workflows`,
-a different artifact profile than the canonical harness. Clippy is `-j 2 -p nudge-server --lib --tests
--- -D warnings`. Nothing is deleted to make room and no database is dropped by this lane.
+a different artifact profile than the canonical harness, and they never run `bash
+rust/tools/test-workspace.sh` (port 3040 belongs to the batch chain's harness — the mutex at
+`rust/tools/test-workspace.sh:147` fires only after its build, so a lane's prebuilt binary can steal it).
+Nothing was deleted to make room and no database was dropped by this lane.
 
 The twice-on-a-retained-database requirement is proven with filtered `workflow::` legs run back to
 back against the same already-used scratch databases (`nudge_cw_test_main` twice, `nudge_cw_wf_fresh`
