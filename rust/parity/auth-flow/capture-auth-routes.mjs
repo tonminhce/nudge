@@ -205,7 +205,7 @@ async function openBrowser() {
 }
 
 async function spawnChrome(port) {
-  const profile = profileFlag || (state === 'guest' ? '' : '');
+  const profile = profileFlag;
   const dir = profile || await mkdtempProfile();
   const chrome = resolveChromeBinary();
   const proc = spawn(chrome, [
@@ -495,14 +495,20 @@ const sessionInfo = await establishState();
 const landingPath = state === 'guest' ? '/welcome' : await resolveLanding(sessionInfo);
 
 if (has('login') && state === 'session') {
+  if (!headed) {
+    console.error('login handoff needs --headed so the credential window is visible');
+    socket.close();
+    process.exit(2);
+  }
   const budgetMs = Number(flag('login-timeout', '1200')) * 1000;
   const startedAt = Date.now();
   let probe = sessionInfo;
   let landed = landingPath;
   const signedInHere = (p, l) => Boolean((p.cookie || p.storageKeys > 0) && !/^\/(welcome|signin|verify|sign-up)$/.test(l || ''));
+  await goto(origin + '/signin');
+  console.log(`LOGIN_WAIT side=${side} url=${origin}/signin budgetSec=${Math.round(budgetMs / 1000)} — type the credentials in that window, this process only polls`);
   while (!signedInHere(probe, landed) && Date.now() - startedAt < budgetMs) {
-    await goto(origin + '/signin');
-    await settle(5000);
+    await settle(3000);
     probe = await authProbe().catch(() => probe);
     landed = await evaluate('location.pathname').catch(() => landed);
   }
