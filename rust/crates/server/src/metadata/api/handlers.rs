@@ -4671,6 +4671,7 @@ mod tests {
     use serde_json::json;
 
     use super::add_to_create;
+    use super::anonymous_stub_answer;
     use super::field_entity;
     use super::is_public_metadata_root_field;
     use super::object_entity;
@@ -4685,6 +4686,7 @@ mod tests {
     use super::DEFAULT_METADATA_PAGE_SIZE;
     use super::MAX_COMMAND_MENU_PAGE_SIZE;
     use super::MAX_METADATA_PAGE_SIZE;
+    use super::PUBLIC_AUTH_ROOT_FIELDS;
     const MAX_VIEW_PAGE_SIZE: i64 = 200;
     const MAX_VIEW_FIELD_PAGE_SIZE: i64 = 2000;
     use crate::metadata::actions::MetadataName;
@@ -5156,6 +5158,129 @@ mod tests {
         assert!(is_public_metadata_root_field("getAuthTokensFromLoginToken"));
         assert!(!is_public_metadata_root_field("currentUser"));
         assert!(!is_public_metadata_root_field("objects"));
+    }
+
+    #[test]
+    fn the_anonymous_metadata_roots_are_the_upstream_public_endpoint_guard_set() {
+        let expected: &[&str] = &[
+            "checkUserExists",
+            "checkWorkspaceInviteHashIsValid",
+            "emailPasswordResetLink",
+            "findWorkspaceFromInviteHash",
+            "getAuthTokensFromLoginToken",
+            "getAuthTokensFromOTP",
+            "getAuthTokensFromSSOExchangeToken",
+            "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+            "getAuthorizationUrlForSSO",
+            "getLoginTokenFromCredentials",
+            "renewToken",
+            "signIn",
+            "signOut",
+            "signUp",
+            "signUpInWorkspace",
+            "updatePasswordViaResetToken",
+            "validatePasswordResetToken",
+            "verifyEmailAndGetLoginToken",
+            "verifyEmailAndGetWorkspaceAgnosticToken",
+        ];
+        assert_eq!(PUBLIC_AUTH_ROOT_FIELDS, expected);
+
+        let query_roots: &[&str] = &[
+            "checkUserExists",
+            "checkWorkspaceInviteHashIsValid",
+            "findWorkspaceFromInviteHash",
+            "validatePasswordResetToken",
+        ];
+        for root in PUBLIC_AUTH_ROOT_FIELDS {
+            let kind = crate::metadata::api::operation_kind::root_kind(root)
+                .unwrap_or_else(|| panic!("{root} is not a metadata root"));
+            let expected = if query_roots.contains(root) {
+                crate::metadata::api::graphql::OperationKind::Query
+            } else {
+                crate::metadata::api::graphql::OperationKind::Mutation
+            };
+
+            assert!(is_public_metadata_root_field(root), "{root}");
+            assert_eq!(kind, expected, "{root} operation kind");
+        }
+
+        assert!(!is_public_metadata_root_field(
+            "checkWorkspaceSubdomainAvailability"
+        ));
+        assert!(!is_public_metadata_root_field(
+            "getWorkspaceCreationDefaults"
+        ));
+    }
+
+    #[test]
+    fn an_anonymous_auth_root_without_a_resolver_answers_its_declared_stub_default() {
+        for (root, expected) in [
+            (
+                "checkWorkspaceInviteHashIsValid",
+                json!({ "__typename": "WorkspaceInviteHashValid" }),
+            ),
+            (
+                "emailPasswordResetLink",
+                json!({ "__typename": "EmailPasswordResetLink" }),
+            ),
+            (
+                "findWorkspaceFromInviteHash",
+                json!({ "__typename": "WorkspaceFromInviteHash" }),
+            ),
+            (
+                "getAuthTokensFromLoginToken",
+                json!({ "__typename": "AuthTokens" }),
+            ),
+            (
+                "getAuthTokensFromOTP",
+                json!({ "__typename": "AuthTokens" }),
+            ),
+            (
+                "getAuthTokensFromSSOExchangeToken",
+                json!({ "__typename": "AuthTokens" }),
+            ),
+            (
+                "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+                json!({ "__typename": "TwoFactorAuthenticationRecoveryCodeRedemption" }),
+            ),
+            (
+                "getAuthorizationUrlForSSO",
+                json!({ "__typename": "GetAuthorizationUrlForSSO" }),
+            ),
+            (
+                "getLoginTokenFromCredentials",
+                json!({ "__typename": "LoginToken" }),
+            ),
+            ("renewToken", json!({ "__typename": "AuthTokens" })),
+            ("signOut", json!(false)),
+            (
+                "signUp",
+                json!({ "__typename": "AvailableWorkspacesAndAccessTokens" }),
+            ),
+            ("signUpInWorkspace", json!({ "__typename": "SignUp" })),
+            (
+                "updatePasswordViaResetToken",
+                json!({ "__typename": "InvalidatePassword" }),
+            ),
+            (
+                "validatePasswordResetToken",
+                json!({ "__typename": "ValidatePasswordResetToken" }),
+            ),
+            (
+                "verifyEmailAndGetLoginToken",
+                json!({ "__typename": "VerifyEmailAndGetLoginToken" }),
+            ),
+            (
+                "verifyEmailAndGetWorkspaceAgnosticToken",
+                json!({ "__typename": "AvailableWorkspacesAndAccessTokens" }),
+            ),
+        ] {
+            assert_eq!(anonymous_stub_answer(root), Some(expected), "{root}");
+        }
+
+        for root in ["signIn", "checkUserExists"] {
+            assert_eq!(anonymous_stub_answer(root), None, "{root}");
+        }
     }
 
     #[test]

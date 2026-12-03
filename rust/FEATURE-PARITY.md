@@ -3948,8 +3948,30 @@ changed the shape of this cluster, so the earlier speculation in this section is
 Open rows, in dependency order:
 
 1. **Extend `is_public_metadata_root_field` to upstream's 19 names** and answer each anonymously the
-   way the reference does — file:line above. This is metadata-plane guard work, so it belongs to the
-   live `feature/md-error-envelope` lane (sole writer of `metadata/api/**` this batch), not a new lane.
+   way the reference does — file:line above. Implemented on `feature/md-error-envelope` as the allowlist
+   table `PUBLIC_AUTH_ROOT_FIELDS` (`metadata/api/handlers.rs:1381`), the widened predicate
+   (`:1403`) and the anonymous arm in `dispatch_public` (`:1413`, helper `anonymous_stub_answer`
+   `:1408`), which answers a newly allowed root with the same `service::STUB_ROOTS` default the
+   authenticated path already gives it. Per-root reference answers, the guard split, and the gate
+   order pin live in `rust/parity/auth-transport/PUBLIC-ROOTS.md` with the captures
+   `python3 rust/parity/auth-transport/probe-roots.py both`
+   (`public-roots-reference.json`, `public-roots-port-before.json`) and
+   `python3 rust/parity/auth-transport/probe-roots.py port 3112 after`
+   (`public-roots-port-after.json`), tallied by `compare-roots.py`: `3 identical / 16 gated / 3
+   divergent` before the change, `4 identical / 0 gated / 18 divergent` after it, measured on the
+   lane build. The `after` identical rows are the two `AccessPolicyGuard` controls,
+   `checkUserExists`, and `emailPasswordResetLink` (its stub default projects exactly the
+   reference's anti-fingerprinting object); the fifteen newly-allowed roots now differ in body
+   shape rather than in auth state, which is the resolver gap in row 2, not a closed row.
+   Measured correction to this row's premise: two of the roots listed in row 2 —
+   `checkWorkspaceSubdomainAvailability` (`auth.resolver.ts:724`) and
+   `getWorkspaceCreationDefaults` (`:732`) — sit behind
+   `AccessPolicyGuard(WORKSPACE_CREATION_ACCESS_POLICY)`, not `PublicEndpointGuard`, and the
+   reference answers both anonymously with `Missing authentication token` (the `CONTROL` probes in
+   `public-roots.txt`), so they are outside the 19 and stay credential-rejected here — which the
+   `after` capture reproduces on the port side. The public roots that are actually stub-backed
+   number seventeen, listed per `service.rs` line in
+   `rust/parity/auth-transport/PUBLIC-ROOTS.md`.
 2. **Four of those roots are stub-backed**: `findWorkspaceFromInviteHash` (`service.rs:11936`),
    `checkWorkspaceInviteHashIsValid` (`:11801`), `checkWorkspaceSubdomainAvailability` (`:11806`),
    `getWorkspaceCreationDefaults` (`:12041`). Un-gating a stub only changes which canned answer the

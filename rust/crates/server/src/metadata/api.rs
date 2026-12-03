@@ -1216,6 +1216,93 @@ mod tests {
     }
 
     #[test]
+    fn an_anonymous_auth_root_meets_the_operation_and_argument_gates_before_dispatch() {
+        for root in [
+            "checkUserExists",
+            "validatePasswordResetToken",
+            "findWorkspaceFromInviteHash",
+            "signUp",
+            "signOut",
+            "renewToken",
+        ] {
+            let wrong_kind = if root == "signUp" || root == "signOut" || root == "renewToken" {
+                OperationKind::Query
+            } else {
+                OperationKind::Mutation
+            };
+
+            assert!(
+                handlers::is_public_metadata_root_field(root),
+                "{root} is anonymous on the reference"
+            );
+            assert!(!operation_kind::serves_root(root, wrong_kind), "{root}");
+            assert_eq!(
+                rejected_root_message(root, wrong_kind),
+                format!(
+                    "Cannot query field \"{root}\" on type \"{}\".",
+                    selection::root_type_name(wrong_kind)
+                ),
+                "{root} rejected on the wrong operation type"
+            );
+        }
+
+        for (query, root, expected) in [
+            (
+                r#"query{validatePasswordResetToken(token:"deadbeef"){email hasPassword id}}"#,
+                "validatePasswordResetToken",
+                &[
+                    "Unknown argument \"token\" on field \"Query.validatePasswordResetToken\".",
+                    "Field \"validatePasswordResetToken\" argument \"passwordResetToken\" of type \"String!\" is required, but it was not provided.",
+                ][..],
+            ),
+            (
+                r#"mutation{signUp(email:"nobody@example.com"){__typename}}"#,
+                "signUp",
+                &[
+                    "Field \"signUp\" argument \"password\" of type \"String!\" is required, but it was not provided.",
+                ][..],
+            ),
+            (
+                r#"query{checkWorkspaceInviteHashIsValid(bogus:"x"){isValid}}"#,
+                "checkWorkspaceInviteHashIsValid",
+                &[
+                    "Unknown argument \"bogus\" on field \"Query.checkWorkspaceInviteHashIsValid\".",
+                    "Field \"checkWorkspaceInviteHashIsValid\" argument \"inviteHash\" of type \"String!\" is required, but it was not provided.",
+                ][..],
+            ),
+        ] {
+            let request = parse_request(GraphqlRequestBody {
+                query: Some(query.to_string()),
+                operation_name: None,
+                variables: Some(json!({})),
+                extensions: None,
+            })
+            .expect("parsing the anonymous auth probe");
+            let selected = select_operation(&request).expect("selecting the anonymous auth root");
+
+            assert!(
+                handlers::is_public_metadata_root_field(root),
+                "{root}"
+            );
+
+            let outcome = selection::validate(
+                &selected.field,
+                selected.kind,
+                query,
+                &request.variables,
+                &selected.arg_lits,
+            );
+            let messages: Vec<&str> = outcome
+                .errors
+                .iter()
+                .map(|error| error.message.as_str())
+                .collect();
+
+            assert_eq!(messages, expected, "{root}");
+        }
+    }
+
+    #[test]
     fn validation_rule_mutations_are_accepted_metadata_roots() {
         for root in [
             "createValidationRule",
