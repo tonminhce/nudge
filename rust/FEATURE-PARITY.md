@@ -5697,6 +5697,19 @@ the upload flow in a browser plus `build-frontend.sh` and a wasm-clippy leg, sin
 `cfg(target_arch = "wasm32")` code the host lint cannot see. Steps 2 and 3 are this lane's and the
 frontend's; step 1 is not, so #289 stays open pending the metadata handlers rather than being half-landed.
 
+**Coordinator's re-scope (2026-12-03, batch-W follow-up): #289 is now the CORE plane only.** The row evidence
+separates by file, so this lane owns exactly the two `extra-op` rows whose surface lives in
+`query/entry/graphql.rs` — `extra-op:abortFileUpload` and `extra-op:createFileUpload` — and the five
+`/metadata`-plane op-extra rows (`currentWorkspace` `metadata/api/handlers.rs:251`, `recordPermissions`
+`metadata/api/selection.rs:422`, `completeFileUpload` `selection.rs:427`, `createFileUpload`
+`selection.rs:430`, `search` `metadata/api/builders.rs:96`) plus the eight `error-contentType` rows at
+`metadata/api/api.rs:949` moved to meta-converge under #297. `metadata/api/**` is therefore out of scope
+here by instruction, not just by ownership, which is also why step 1 above cannot be done from this lane.
+The re-scope does not change what is measured: the port-side pins and the live reference contrast stay as
+written. It does change who can close the row — the core roots cannot be dropped until meta-converge's
+metadata handlers answer `createFileUpload`/`abortFileUpload` for real, so the hand-off is now explicit in
+both directions rather than implied.
+
 **One instrument note while this was measured.** None of the three extra-op anchors points at the code that
 emits the row. `extra-op:completeFileUpload` (`metadata/api/selection.rs:4279` — verified: that line is
 the metadata `ROOT_FIELDS` tuple `("completeFileUpload", "FileWithSignedUrl")`) and
