@@ -1,0 +1,256 @@
+{
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "probes": {
+    "/graphql": {
+      "activateSkill-missing": {
+        "body": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 12,
+                  "line": 1
+                }
+              ],
+              "message": "Cannot query field \"activateSkill\" on type \"Mutation\"."
+            }
+          ]
+        },
+        "status": 200
+      },
+      "createSkill-empty-input": {
+        "body": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 12,
+                  "line": 1
+                }
+              ],
+              "message": "Cannot query field \"createSkill\" on type \"Mutation\"."
+            }
+          ]
+        },
+        "status": 200
+      },
+      "deactivateSkill-missing": {
+        "body": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 12,
+                  "line": 1
+                }
+              ],
+              "message": "Cannot query field \"deactivateSkill\" on type \"Mutation\"."
+            }
+          ]
+        },
+        "status": 200
+      },
+      "deleteSkill-missing": {
+        "body": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 12,
+                  "line": 1
+                }
+              ],
+              "message": "Cannot query field \"deleteSkill\" on type \"Mutation\"."
+            }
+          ]
+        },
+        "status": 200
+      },
+      "skill": {
+        "body": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 9,
+                  "line": 1
+                }
+              ],
+              "message": "Cannot query field \"skill\" on type \"Query\"."
+            }
+          ]
+        },
+        "status": 200
+      },
+      "skills": {
+        "body": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 9,
+                  "line": 1
+                }
+              ],
+              "message": "Cannot query field \"skills\" on type \"Query\"."
+            }
+          ]
+        },
+        "status": 200
+      },
+      "updateSkill-missing": {
+        "body": {
+          "errors": [
+            {
+              "extensions": {
+                "code": "GRAPHQL_VALIDATION_FAILED"
+              },
+              "locations": [
+                {
+                  "column": 12,
+                  "line": 1
+                }
+              ],
+              "message": "Cannot query field \"updateSkill\" on type \"Mutation\"."
+            }
+          ]
+        },
+        "status": 200
+      }
+    },
+    "/metadata": {
+      "activateSkill-missing": {
+        "body": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "FORBIDDEN",
+                "subCode": "PERMISSION_DENIED",
+                "userFriendlyMessage": "User does not have permission."
+              },
+              "message": "Entity performing the request does not have permission"
+            }
+          ]
+        },
+        "status": 200
+      },
+      "createSkill-empty-input": {
+        "body": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "FORBIDDEN",
+                "subCode": "PERMISSION_DENIED",
+                "userFriendlyMessage": "User does not have permission."
+              },
+              "message": "Entity performing the request does not have permission"
+            }
+          ]
+        },
+        "status": 200
+      },
+      "deactivateSkill-missing": {
+        "body": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "FORBIDDEN",
+                "subCode": "PERMISSION_DENIED",
+                "userFriendlyMessage": "User does not have permission."
+              },
+              "message": "Entity performing the request does not have permission"
+            }
+          ]
+        },
+        "status": 200
+      },
+      "deleteSkill-missing": {
+        "body": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "FORBIDDEN",
+                "subCode": "PERMISSION_DENIED",
+                "userFriendlyMessage": "User does not have permission."
+              },
+              "message": "Entity performing the request does not have permission"
+            }
+          ]
+        },
+        "status": 200
+      },
+      "skill": {
+        "body": {
+          "data": {
+            "skill": null
+          },
+          "errors": [
+            {
+              "extensions": {
+                "code": "FORBIDDEN",
+                "subCode": "PERMISSION_DENIED",
+                "userFriendlyMessage": "User does not have permission."
+              },
+              "message": "Entity performing the request does not have permission"
+            }
+          ]
+        },
+        "status": 200
+      },
+      "skills": {
+        "body": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "FORBIDDEN",
+                "subCode": "PERMISSION_DENIED",
+                "userFriendlyMessage": "User does not have permission."
+              },
+              "message": "Entity performing the request does not have permission"
+            }
+          ]
+        },
+        "status": 200
+      },
+      "updateSkill-missing": {
+        "body": {
+          "data": null,
+          "errors": [
+            {
+              "extensions": {
+                "code": "FORBIDDEN",
+                "subCode": "PERMISSION_DENIED",
+                "userFriendlyMessage": "User does not have permission."
+              },
+              "message": "Entity performing the request does not have permission"
+            }
+          ]
+        },
+        "status": 200
+      }
+    }
+  }
+}
