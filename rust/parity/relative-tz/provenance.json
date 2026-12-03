@@ -1,11 +1,11 @@
 {
   "writtenAt": "2026-12-03T11:39:51.489Z",
-  "updatedAt": "2026-12-03T12:24:06.000Z",
-  "lane": "feature/relative-tz",
-  "laneTipSha": "631c7e8c",
+  "updatedAt": "2026-12-03T13:13:08.000Z",
+  "lane": "feature/relative-tz-2",
+  "laneTipSha": "b4f947fe48da306c07ccad091bf8741712228dd (the tree every bandRewrite leg ran on; the census artifact carries this portSha)",
   "probeCommitSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
-  "laneBaseSha": "7e378b07",
-  "originMainAtWrite": "a6320560b0ceb9b0ea77c5cb2d693690106d306e",
+  "laneBaseSha": "17e5b1cc (origin/main when the branch was cut)",
+  "originMainAtWrite": "21d21b5afefd1b64b22b5991df339b2b540a64b9 (batch V; merged into this branch as 8935035e)",
   "originMainAtDomLeg": "c1ff5f85",
   "mainStateAtHandoff": {
     "localMain": "e682bb29",
@@ -250,5 +250,15 @@
       "note": "the first marker pass unpacked the cargo summary groups wrongly (its PASSED/FAILED columns were the failed/ignored counts); these markers were recomputed from the raw leg output, no leg was re-run for them"
     },
     "openRowsStamped": "rust/FEATURE-PARITY.md gains a field-side open row for the six sub-24h spans (5h, 12h, 20h, 22h, 23h, 23h59m) and an acceptance paragraph naming the artifact and tree; ledger diff vs origin/main is +100 / -0"
-  }
+  },
+  "previousLaneHeader": {
+    "lane": "feature/relative-tz",
+    "laneTipSha": "631c7e8c",
+    "laneBaseSha": "7e378b07",
+    "originMainAtWrite": "a6320560b0ceb9b0ea77c5cb2d693690106d306e",
+    "writtenAt": "2026-12-03T11:39:51.489Z",
+    "updatedAt": "2026-12-03T12:24:06.000Z",
+    "note": "the DOM-leg era of this evidence set, before the band rewrite"
+  },
+  "stampedByCommit": "eeeb08cdff76d7811d47ec0bb32fbfb5801da74c plus the follow-up commit that writes this file"
 }
