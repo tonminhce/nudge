@@ -5,10 +5,10 @@ use uuid::Uuid;
 
 use crate::routes::discovery::json_response;
 use crate::state::AppState;
-use crate::throttler::TokenBucketConfig;
 use crate::throttler::bucket_configs_json;
 use crate::throttler::throttled_cache_key;
 use crate::throttler::try_consume_token_buckets;
+use crate::throttler::TokenBucketConfig;
 
 use super::APP_BILLING_THROTTLE_LIMIT;
 use super::APP_BILLING_THROTTLE_TTL_MS;
@@ -31,7 +31,9 @@ pub fn bucket_configs() -> Vec<TokenBucketConfig> {
 }
 
 fn limit_reached_message() -> String {
-    format!("Limit reached ({APP_BILLING_THROTTLE_LIMIT} tokens per {APP_BILLING_THROTTLE_TTL_MS} ms)")
+    format!(
+        "Limit reached ({APP_BILLING_THROTTLE_LIMIT} tokens per {APP_BILLING_THROTTLE_TTL_MS} ms)"
+    )
 }
 
 fn script_failure(reason: &str) -> Response {
@@ -162,22 +164,40 @@ mod redis_tests {
     }
 
     async fn stored_tokens(state: &AppState, key: &str) -> Option<String> {
-        redis::Cmd::hget(throttled_cache_key(key), "t")
+        redis::cmd("HGET")
+            .arg(throttled_cache_key(key))
+            .arg("t")
             .query_async(&mut connection(state).await)
             .await
             .expect("reading the bucket")
     }
 
     async fn drop_bucket(state: &AppState, key: &str) {
-        let _: u64 = redis::Cmd::del(throttled_cache_key(key))
+        let _: u64 = redis::cmd("DEL")
+            .arg(throttled_cache_key(key))
             .query_async(&mut connection(state).await)
             .await
             .expect("dropping the bucket");
     }
 
+    async fn seed_bucket(state: &AppState, key: &str, tokens: &str) {
+        let now_ms = server_time_ms(state).await;
+        let _: u64 = redis::cmd("HSET")
+            .arg(throttled_cache_key(key))
+            .arg("t")
+            .arg(tokens)
+            .arg("ts")
+            .arg(now_ms.to_string())
+            .query_async(&mut connection(state).await)
+            .await
+            .expect("seeding the bucket");
+    }
+
     #[tokio::test]
     async fn a_fresh_bucket_starts_at_the_measured_capacity_and_consumes_one_token() {
-        let Some(state) = state() else { return; };
+        let Some(state) = state() else {
+            return;
+        };
         let (workspace_id, application_id) = (Uuid::new_v4(), Uuid::new_v4());
         let key = throttle_key(workspace_id, application_id, CREDITS_BUCKET);
 
@@ -193,7 +213,8 @@ mod redis_tests {
             "the fresh bucket starts at the {APP_BILLING_THROTTLE_LIMIT}-token burst: {stored}"
         );
 
-        let ttl: i64 = redis::Cmd::pexpire(throttled_cache_key(&key))
+        let ttl: i64 = redis::cmd("PTTL")
+            .arg(throttled_cache_key(&key))
             .query_async(&mut connection(&state).await)
             .await
             .expect("reading the bucket ttl");
@@ -204,15 +225,12 @@ mod redis_tests {
 
     #[tokio::test]
     async fn an_emptied_bucket_answers_the_denial_at_the_boundary() {
-        let Some(state) = state() else { return; };
+        let Some(state) = state() else {
+            return;
+        };
         let (workspace_id, application_id) = (Uuid::new_v4(), Uuid::new_v4());
         let key = throttle_key(workspace_id, application_id, CREDITS_BUCKET);
-        let physical = throttled_cache_key(&key);
-        let _: u64 = redis::Cmd::hset(&physical, "t", "0")
-            .hset(&physical, "ts", server_time_ms(&state).await.to_string())
-            .query_async(&mut connection(&state).await)
-            .await
-            .expect("emptying the bucket");
+        seed_bucket(&state, &key, "0").await;
 
         let denial = throttle_or_throw(&state, workspace_id, application_id, CREDITS_BUCKET)
             .await
@@ -233,17 +251,13 @@ mod redis_tests {
 
     #[tokio::test]
     async fn an_emptied_credits_bucket_leaves_the_charge_bucket_open() {
-        let Some(state) = state() else { return; };
+        let Some(state) = state() else {
+            return;
+        };
         let (workspace_id, application_id) = (Uuid::new_v4(), Uuid::new_v4());
         let credits = throttle_key(workspace_id, application_id, CREDITS_BUCKET);
         let charge = throttle_key(workspace_id, application_id, CHARGE_BUCKET);
-        let physical = throttled_cache_key(&credits);
-        let now_ms = server_time_ms(&state).await;
-        let _: u64 = redis::Cmd::hset(&physical, "t", "0")
-            .hset(&physical, "ts", now_ms.to_string())
-            .query_async(&mut connection(&state).await)
-            .await
-            .expect("emptying the credits bucket");
+        seed_bucket(&state, &credits, "0").await;
 
         assert!(
             throttle_or_throw(&state, workspace_id, application_id, CREDITS_BUCKET)
@@ -264,24 +278,23 @@ mod redis_tests {
             .parse()
             .expect("a numeric token count");
 
-        assert!(charge_tokens > 998.0, "the charge bucket kept its own burst: {charge_tokens}");
+        assert!(
+            charge_tokens > 998.0,
+            "the charge bucket kept its own burst: {charge_tokens}"
+        );
 
         drop_bucket(&state, &credits).await;
         drop_bucket(&state, &charge).await;
     }
 
     #[tokio::test]
-    async fn a_denied_leg_still_leaves_the_principal_checks_intact() {
-        let Some(state) = state() else { return; };
+    async fn the_last_token_admits_and_the_request_after_it_refuses() {
+        let Some(state) = state() else {
+            return;
+        };
         let (workspace_id, application_id) = (Uuid::new_v4(), Uuid::new_v4());
         let key = throttle_key(workspace_id, application_id, CHARGE_BUCKET);
-        let physical = throttled_cache_key(&key);
-        let now_ms = server_time_ms(&state).await;
-        let _: u64 = redis::Cmd::hset(&physical, "t", "1")
-            .hset(&physical, "ts", now_ms.to_string())
-            .query_async(&mut connection(&state).await)
-            .await
-            .expect("seeding a single token");
+        seed_bucket(&state, &key, "1").await;
 
         throttle_or_throw(&state, workspace_id, application_id, CHARGE_BUCKET)
             .await

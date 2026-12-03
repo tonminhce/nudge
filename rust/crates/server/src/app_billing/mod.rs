@@ -96,7 +96,11 @@ pub(crate) fn principal_refused() -> Response {
 }
 
 pub(crate) fn application_token_required() -> Response {
-    nest_exception(StatusCode::FORBIDDEN, APPLICATION_TOKEN_REQUIRED, "Forbidden")
+    nest_exception(
+        StatusCode::FORBIDDEN,
+        APPLICATION_TOKEN_REQUIRED,
+        "Forbidden",
+    )
 }
 
 pub(crate) fn not_found_exception() -> Response {
@@ -134,18 +138,18 @@ pub(crate) fn json_document(body: &[u8]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app_billing::test_support::redis_only_state;
+    use crate::app_billing::test_support::test_redis_url;
+    use crate::auth::jwt_service::TokenType;
+    use crate::auth::middleware::ApplicationIdentity;
+    use crate::auth::middleware::AuthContext;
+    use crate::routes::discovery::nest_not_found;
     use axum::body::Body;
     use axum::extract::Request;
     use axum::http::header::CONTENT_TYPE;
     use axum::http::HeaderName;
     use axum::http::HeaderValue;
     use axum::http::Method;
-    use crate::auth::jwt_service::TokenType;
-    use crate::auth::middleware::ApplicationIdentity;
-    use crate::auth::middleware::AuthContext;
-    use crate::app_billing::test_support::redis_only_state;
-    use crate::app_billing::test_support::test_redis_url;
-    use crate::routes::discovery::nest_not_found;
     use tower::ServiceExt;
 
     async fn body_text(response: Response) -> String {
@@ -186,7 +190,12 @@ mod tests {
         }
     }
 
-    async fn ask(method: Method, path: &str, body: &str, credentials: Option<AuthContext>) -> Response {
+    async fn ask(
+        method: Method,
+        path: &str,
+        body: &str,
+        credentials: Option<AuthContext>,
+    ) -> Response {
         let mut request = Request::builder()
             .method(method)
             .uri(path)
@@ -234,13 +243,13 @@ mod tests {
             assert_eq!(response.status(), StatusCode::FORBIDDEN, "{method} {path}");
             assert_eq!(
                 response.headers().get(CONTENT_TYPE),
-                Some(&HeaderValue::from_static(
-                    "application/json; charset=utf-8"
-                )),
+                Some(&HeaderValue::from_static("application/json; charset=utf-8")),
                 "{method} {path}"
             );
             assert_eq!(
-                response.headers().get(HeaderName::from_static("transfer-encoding")),
+                response
+                    .headers()
+                    .get(HeaderName::from_static("transfer-encoding")),
                 None,
                 "{method} {path}"
             );
@@ -288,7 +297,7 @@ mod tests {
             text,
             "{\"message\":\"App billing endpoint requires an APPLICATION_ACCESS token.\",\"error\":\"Forbidden\",\"statusCode\":403}"
         );
-        assert_eq!(text.len(), 123);
+        assert_eq!(text.len(), 109);
 
         let charge = ask(
             Method::POST,
@@ -354,10 +363,10 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn the_denial_lengths_match_the_measured_reference_bytes() {
+    async fn the_denial_bodies_carry_the_measured_nest_envelope_length() {
         assert_eq!(body_text(forbidden_resource()).await.len(), 69);
         assert_eq!(body_text(principal_refused()).await.len(), 96);
-        assert_eq!(body_text(application_token_required()).await.len(), 123);
+        assert_eq!(body_text(application_token_required()).await.len(), 109);
     }
 
     #[tokio::test]
@@ -400,13 +409,14 @@ mod tests {
             body_of(principal_refused()).await
         );
         assert_eq!(
-            body_of(
-                admit(Guard::RequiresApplicationToken).expect_err("unbound principal denial")
-            )
-            .await,
+            body_of(admit(Guard::RequiresApplicationToken).expect_err("unbound principal denial"))
+                .await,
             body_of(application_token_required()).await
         );
-        assert_eq!(admit(Guard::Application(principal.clone())).expect("principal"), principal);
+        assert_eq!(
+            admit(Guard::Application(principal.clone())).expect("principal"),
+            principal
+        );
     }
 
     #[tokio::test]

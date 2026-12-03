@@ -3,8 +3,8 @@ use axum::extract::State;
 use axum::http::Method;
 use axum::http::StatusCode;
 use axum::response::Response;
-use chrono::Datelike;
 use chrono::DateTime;
+use chrono::Datelike;
 use chrono::TimeZone;
 use chrono::Utc;
 use serde_json::json;
@@ -81,8 +81,14 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
         return denial;
     }
 
-    let refusal =
-        find_usage_refusal(&state, &principal, ALL_OPERATION_TYPE, billing_enabled()).await;
+    let refusal = find_usage_refusal(
+        &state,
+        &principal,
+        ALL_OPERATION_TYPE,
+        None,
+        billing_enabled(),
+    )
+    .await;
 
     json_response(StatusCode::OK, &availability(refusal))
 }
@@ -91,11 +97,14 @@ pub(crate) async fn find_usage_refusal(
     state: &AppState,
     principal: &Principal,
     operation_type: &str,
+    has_billing_subscription: Option<bool>,
     billing_enabled: bool,
 ) -> Option<Refusal> {
     let status = activation_status(&state.core_pool, principal.workspace_id).await;
 
-    if let Some(refusal) = subscription_refusal(status.as_deref(), billing_enabled) {
+    if let Some(refusal) =
+        subscription_refusal(status.as_deref(), has_billing_subscription, billing_enabled)
+    {
         return Some(refusal);
     }
 
@@ -115,13 +124,18 @@ pub(crate) async fn find_usage_refusal(
 
 pub(crate) fn subscription_refusal(
     activation_status: Option<&str>,
+    has_billing_subscription: Option<bool>,
     billing_enabled: bool,
 ) -> Option<Refusal> {
     if !billing_enabled {
         return None;
     }
 
-    (activation_status == Some("SUSPENDED")).then_some(Refusal::WorkspaceSuspended)
+    if activation_status == Some("SUSPENDED") {
+        return Some(Refusal::WorkspaceSuspended);
+    }
+
+    (has_billing_subscription == Some(false)).then_some(Refusal::NoSubscription)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -227,7 +241,11 @@ fn utc_midnight(date: chrono::NaiveDate) -> Option<DateTime<Utc>> {
         .map(|naive| Utc.from_utc_datetime(&naive))
 }
 
-pub fn counters_for(workspace_id: Uuid, limits: &[&AppLimit], now: DateTime<Utc>) -> Vec<AppCounter> {
+pub fn counters_for(
+    workspace_id: Uuid,
+    limits: &[&AppLimit],
+    now: DateTime<Utc>,
+) -> Vec<AppCounter> {
     limits
         .iter()
         .filter_map(|limit| {
@@ -255,12 +273,20 @@ pub fn counters_for(workspace_id: Uuid, limits: &[&AppLimit], now: DateTime<Utc>
         .collect()
 }
 
-pub fn find_exhausted(counters: &[AppCounter], consumed: &[Option<i64>], cost: i64) -> Option<usize> {
-    counters.iter().zip(consumed).position(|(counter, consumed)| {
-        consumed.is_some_and(|consumed| {
-            consumed >= counter.limit_value || consumed.saturating_add(cost) > counter.limit_value
+pub fn find_exhausted(
+    counters: &[AppCounter],
+    consumed: &[Option<i64>],
+    cost: i64,
+) -> Option<usize> {
+    counters
+        .iter()
+        .zip(consumed)
+        .position(|(counter, consumed)| {
+            consumed.is_some_and(|consumed| {
+                consumed >= counter.limit_value
+                    || consumed.saturating_add(cost) > counter.limit_value
+            })
         })
-    })
 }
 
 pub(crate) async fn app_limits(pool: &sqlx::PgPool, workspace_id: Uuid) -> Vec<AppLimit> {
@@ -328,7 +354,10 @@ pub(crate) async fn redis_strings(
 ) -> Result<Vec<Option<String>>, redis::RedisError> {
     let mut connection = state.redis.get_multiplexed_async_connection().await?;
 
-    redis::cmd("MGET").arg(keys).query_async(&mut connection).await
+    redis::cmd("MGET")
+        .arg(keys)
+        .query_async(&mut connection)
+        .await
 }
 
 #[cfg(test)]
@@ -378,19 +407,20 @@ pub(crate) async fn debit_counters(state: &AppState, debits: &[(AppCounter, i64)
 
 #[cfg(test)]
 mod db_tests {
-    use axum::body::Body;
     use super::*;
     use crate::app_billing::test_support::insert_app_limit;
-    use crate::auth::jwt_service::TokenType;
-    use crate::auth::middleware::ApplicationIdentity;
-    use crate::auth::middleware::AuthContext;
     use crate::app_billing::test_support::redis_only_state;
     use crate::app_billing::test_support::seeded_billing;
     use crate::app_billing::test_support::seeded_principal;
     use crate::app_billing::test_support::set_activation_status;
     use crate::app_billing::test_support::test_database_url;
     use crate::app_billing::test_support::test_redis_url;
+    use crate::app_billing::test_support::SeededBilling;
+    use crate::auth::jwt_service::TokenType;
+    use crate::auth::middleware::ApplicationIdentity;
+    use crate::auth::middleware::AuthContext;
     use crate::query::runner::test_support::DB_TEST_LOCK;
+    use axum::body::Body;
 
     async fn seeded() -> SeededBilling {
         let database_url = test_database_url().expect("the isolated workspace test database");
@@ -401,7 +431,11 @@ mod db_tests {
             .expect("seeded billing workspace")
     }
 
-    async fn counters_of(state: &AppState, principal: &Principal, now: DateTime<Utc>) -> Vec<AppCounter> {
+    async fn counters_of(
+        state: &AppState,
+        principal: &Principal,
+        now: DateTime<Utc>,
+    ) -> Vec<AppCounter> {
         let limits = app_limits(&state.core_pool, principal.workspace_id).await;
         let spenders = usage_spenders(principal, None);
         let matched = matching_limits(&limits, &spenders, ALL_OPERATION_TYPE);
@@ -416,7 +450,7 @@ mod db_tests {
         let principal = seeded_principal(&seeded);
 
         let refusal =
-            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await;
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await;
 
         assert_eq!(refusal, None);
         assert_eq!(
@@ -433,7 +467,7 @@ mod db_tests {
         set_activation_status(&seeded, "SUSPENDED").await;
 
         let refusal =
-            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await;
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await;
 
         assert_eq!(refusal, Some(Refusal::WorkspaceSuspended));
         assert_eq!(
@@ -441,7 +475,7 @@ mod db_tests {
             "{\"hasAvailableCredits\":false,\"reason\":\"workspace-suspended\"}"
         );
         assert_eq!(
-            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, false).await,
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, false).await,
             None,
             "the reference skips the whole subscription gate while billing is disabled"
         );
@@ -452,13 +486,21 @@ mod db_tests {
         let _guard = DB_TEST_LOCK.lock().await;
         let seeded = seeded().await;
         let principal = seeded_principal(&seeded);
-        insert_app_limit(&seeded, ALL_OPERATION_TYPE, SPENDER_TYPE_WORKSPACE, "", "INVOCATION", "day", 5)
-            .await;
+        insert_app_limit(
+            &seeded,
+            ALL_OPERATION_TYPE,
+            SPENDER_TYPE_WORKSPACE,
+            "",
+            "INVOCATION",
+            "day",
+            5,
+        )
+        .await;
         let counters = counters_of(seeded.state(), &principal, Utc::now()).await;
 
         assert_eq!(counters.len(), 1);
         assert_eq!(
-            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
             None,
             "an absent counter has consumed nothing"
         );
@@ -468,7 +510,7 @@ mod db_tests {
             .expect("warm the counter");
 
         assert_eq!(
-            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
             None,
             "four of five invocations still leaves credit"
         );
@@ -477,7 +519,8 @@ mod db_tests {
             .await
             .expect("fill the counter");
 
-        let refusal = find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await;
+        let refusal =
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await;
 
         assert_eq!(refusal, Some(Refusal::NoCredits));
         assert_eq!(
@@ -502,9 +545,12 @@ mod db_tests {
         )
         .await;
 
-        assert_eq!(counters_of(seeded.state(), &principal, Utc::now()).await, Vec::new());
         assert_eq!(
-            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            counters_of(seeded.state(), &principal, Utc::now()).await,
+            Vec::new()
+        );
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
             None
         );
     }
@@ -525,9 +571,12 @@ mod db_tests {
         )
         .await;
 
-        assert_eq!(counters_of(seeded.state(), &principal, Utc::now()).await, Vec::new());
         assert_eq!(
-            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            counters_of(seeded.state(), &principal, Utc::now()).await,
+            Vec::new()
+        );
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
             None
         );
     }
@@ -555,13 +604,19 @@ mod db_tests {
 
         debit_counters(seeded.state(), &debits).await;
 
-        assert_eq!(read_consumed(seeded.state(), &counters).await, vec![Some(1)]);
+        assert_eq!(
+            read_consumed(seeded.state(), &counters).await,
+            vec![Some(1)]
+        );
 
         debit_counters(seeded.state(), &debits).await;
 
-        assert_eq!(read_consumed(seeded.state(), &counters).await, vec![Some(2)]);
         assert_eq!(
-            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, true).await,
+            read_consumed(seeded.state(), &counters).await,
+            vec![Some(2)]
+        );
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
             Some(Refusal::NoCredits),
             "the second debit exhausts the monthly scope the credits route reads"
         );
@@ -783,9 +838,21 @@ mod tests {
     fn an_unanchored_period_never_builds_a_counter() {
         let spenders = usage_spenders(&principal(), None);
         let limits = vec![
-            limit(ALL_OPERATION_TYPE, SPENDER_TYPE_WORKSPACE, "", "lifetime", 1),
+            limit(
+                ALL_OPERATION_TYPE,
+                SPENDER_TYPE_WORKSPACE,
+                "",
+                "lifetime",
+                1,
+            ),
             limit(ALL_OPERATION_TYPE, SPENDER_TYPE_WORKSPACE, "", "second", 1),
-            limit(ALL_OPERATION_TYPE, SPENDER_TYPE_WORKSPACE, "", "allowancePeriod", 1),
+            limit(
+                ALL_OPERATION_TYPE,
+                SPENDER_TYPE_WORKSPACE,
+                "",
+                "allowancePeriod",
+                1,
+            ),
         ];
 
         let matched = matching_limits(&limits, &spenders, ALL_OPERATION_TYPE);
@@ -843,7 +910,10 @@ mod tests {
                 calendar_day_period(now()).0.timestamp_millis()
             )
         );
-        assert_eq!(counters[0].ttl_ms, 8_640_000 - (15 * 3600 + 24 * 60 + 11) * 1000);
+        assert_eq!(
+            counters[0].ttl_ms,
+            86_400_000 - (15 * 3600 + 24 * 60 + 11) * 1000
+        );
     }
 
     #[test]
@@ -889,13 +959,39 @@ mod tests {
 
     #[test]
     fn a_suspended_workspace_refuses_only_while_billing_is_enabled() {
-        assert_eq!(subscription_refusal(Some("SUSPENDED"), false), None);
+        assert_eq!(subscription_refusal(Some("SUSPENDED"), None, false), None);
         assert_eq!(
-            subscription_refusal(Some("SUSPENDED"), true),
+            subscription_refusal(Some("SUSPENDED"), None, true),
             Some(Refusal::WorkspaceSuspended)
         );
-        assert_eq!(subscription_refusal(Some("CREATED"), true), None);
-        assert_eq!(subscription_refusal(Some("PENDING_CREATION"), true), None);
-        assert_eq!(subscription_refusal(None, true), None);
+        assert_eq!(subscription_refusal(Some("CREATED"), None, true), None);
+        assert_eq!(
+            subscription_refusal(Some("PENDING_CREATION"), None, true),
+            None
+        );
+        assert_eq!(subscription_refusal(None, None, true), None);
+    }
+
+    #[test]
+    fn an_absent_subscription_refuses_after_the_suspension_check() {
+        assert_eq!(
+            subscription_refusal(Some("SUSPENDED"), Some(false), true),
+            Some(Refusal::WorkspaceSuspended),
+            "the suspension verdict wins over the subscription verdict"
+        );
+        assert_eq!(
+            subscription_refusal(Some("CREATED"), Some(false), true),
+            Some(Refusal::NoSubscription)
+        );
+        assert_eq!(
+            subscription_refusal(Some("CREATED"), Some(true), true),
+            None
+        );
+        assert_eq!(subscription_refusal(Some("CREATED"), None, true), None);
+        assert_eq!(
+            subscription_refusal(Some("CREATED"), Some(false), false),
+            None,
+            "no stage of the predicate runs while billing is disabled"
+        );
     }
 }

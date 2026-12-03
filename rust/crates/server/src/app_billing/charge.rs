@@ -16,6 +16,12 @@ use super::application_token_required;
 use super::bad_request;
 use super::bad_request_messages;
 use super::billing_enabled;
+use super::credits::app_limits;
+use super::credits::counters_for;
+use super::credits::debit_counters;
+use super::credits::matching_limits;
+use super::credits::usage_spenders;
+use super::credits::AppCounter;
 use super::forbidden_resource;
 use super::guard;
 use super::json_document;
@@ -25,12 +31,6 @@ use super::throttle::throttle_or_throw;
 use super::throttle::CHARGE_BUCKET;
 use super::Guard;
 use super::Principal;
-use super::credits::app_limits;
-use super::credits::counters_for;
-use super::credits::debit_counters;
-use super::credits::matching_limits;
-use super::credits::usage_spenders;
-use super::credits::AppCounter;
 use super::BODY_LIMIT;
 
 pub const MAX_CREDITS_USED_MICRO: i64 = 1_000_000_000;
@@ -80,7 +80,9 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
         return nest_not_found(&method, parts.uri.path());
     }
 
-    let raw = axum::body::to_bytes(body, BODY_LIMIT).await.unwrap_or_default();
+    let raw = axum::body::to_bytes(body, BODY_LIMIT)
+        .await
+        .unwrap_or_default();
     let document = json_document(&raw);
     let (principal, charge) = match charge_admission(
         guard(&state, &mut parts).await,
@@ -186,10 +188,8 @@ pub(crate) fn validation_denial(document: &Value) -> Option<Response> {
         MAX_QUANTITY,
     ));
 
-    for name in ["operation", "resourceContext"] {
-        if optional_field(document, name).is_some_and(|value| !value.is_string()) {
-            messages.push(format!("{name} must be a string"));
-        }
+    if optional_field(document, "operation").is_some_and(|value| !value.is_string()) {
+        messages.push("operation must be a string".to_string());
     }
 
     if let Some(value) = optional_field(document, "operationType") {
@@ -202,6 +202,10 @@ pub(crate) fn validation_denial(document: &Value) -> Option<Response> {
                 USAGE_OPERATION_TYPES.join(", ")
             ));
         }
+    }
+
+    if optional_field(document, "resourceContext").is_some_and(|value| !value.is_string()) {
+        messages.push("resourceContext must be a string".to_string());
     }
 
     if optional_field(document, "userWorkspaceId").is_some_and(|value| !is_uuid_text(value)) {
@@ -252,7 +256,9 @@ fn is_uuid_text(value: &Value) -> bool {
         && groups
             .iter()
             .zip([8_usize, 4, 4, 4, 12])
-            .all(|(group, length)| group.len() == length && group.bytes().all(|byte| byte.is_ascii_hexdigit()))
+            .all(|(group, length)| {
+                group.len() == length && group.bytes().all(|byte| byte.is_ascii_hexdigit())
+            })
 }
 
 pub(crate) fn charge_of(document: &Value) -> Charge {
@@ -428,10 +434,9 @@ mod tests {
             "{\"creditsUsedMicro\":0,\"quantity\":1,\"operationType\":\"AI_CHAT_TOKEN\"}"
         ))
         .is_none());
-        assert!(validation_denial(&body(
-            "{\"creditsUsedMicro\":1000000,\"quantity\":10000}"
-        ))
-        .is_none());
+        assert!(
+            validation_denial(&body("{\"creditsUsedMicro\":1000000,\"quantity\":10000}")).is_none()
+        );
     }
 
     #[tokio::test]
@@ -492,7 +497,10 @@ mod tests {
 
     #[tokio::test]
     async fn the_bounds_precede_the_integer_rule_for_the_same_property() {
-        let messages = messages(&body("{\"creditsUsedMicro\":2000000000.5,\"quantity\":-2.5}")).await;
+        let messages = messages(&body(
+            "{\"creditsUsedMicro\":2000000000.5,\"quantity\":-2.5}",
+        ))
+        .await;
 
         assert_eq!(
             messages,
@@ -555,7 +563,9 @@ mod tests {
         assert!(!is_uuid_text(&serde_json::json!(
             "{225e7928-1a2b-4c3d-8e9f-0123456789ab}"
         )));
-        assert!(!is_uuid_text(&serde_json::json!("225e7928-1a2b-4c3d-8e9f-0123456789")));
+        assert!(!is_uuid_text(&serde_json::json!(
+            "225e7928-1a2b-4c3d-8e9f-0123456789"
+        )));
         assert!(!is_uuid_text(&serde_json::json!(42)));
     }
 
@@ -612,10 +622,7 @@ mod tests {
     async fn the_access_policy_refusals_precede_the_pipe() {
         let invalid = body("{\"creditsUsedMicro\":-5}");
         let expected = [
-            (
-                Guard::Anonymous,
-                r#"{"message":"Forbidden resource""#,
-            ),
+            (Guard::Anonymous, r#"{"message":"Forbidden resource""#),
             (
                 Guard::PrincipalRefused,
                 r#"{"message":"This endpoint is not available to this caller""#,
@@ -684,7 +691,10 @@ mod tests {
             ..charge.clone()
         };
 
-        assert_eq!(resolve_operation(&named, None).expect("named operation"), "WEB_SEARCH");
+        assert_eq!(
+            resolve_operation(&named, None).expect("named operation"),
+            "WEB_SEARCH"
+        );
     }
 
     #[test]
@@ -715,7 +725,10 @@ mod tests {
             ..charge.clone()
         };
 
-        assert_eq!(resolve_operation(&declared, Some(&operations)).expect("declared"), "WEB_SEARCH");
+        assert_eq!(
+            resolve_operation(&declared, Some(&operations)).expect("declared"),
+            "WEB_SEARCH"
+        );
 
         for name in ["missing", "absent"] {
             let undeclared = Charge {
@@ -773,15 +786,24 @@ mod tests {
             ttl_ms: 1000,
         };
 
-        assert_eq!(debit_amount(&counter("INVOCATION"), "WEB_SEARCH", &charge), 4);
+        assert_eq!(
+            debit_amount(&counter("INVOCATION"), "WEB_SEARCH", &charge),
+            4
+        );
         assert_eq!(debit_amount(&counter("TOKEN"), "AI_CHAT_TOKEN", &charge), 4);
         assert_eq!(debit_amount(&counter("TOKEN"), "WEB_SEARCH", &charge), 0);
         assert_eq!(
             debit_amount(&counter("MINUTE"), "CALL_RECORDING", &charge),
             4
         );
-        assert_eq!(debit_amount(&counter("CREDIT"), "WEB_SEARCH", &charge), 500_000);
-        assert_eq!(debit_amount(&counter("USER_CREDIT"), "WEB_SEARCH", &charge), 0);
+        assert_eq!(
+            debit_amount(&counter("CREDIT"), "WEB_SEARCH", &charge),
+            500_000
+        );
+        assert_eq!(
+            debit_amount(&counter("USER_CREDIT"), "WEB_SEARCH", &charge),
+            0
+        );
         assert_eq!(debit_amount(&counter("REQUEST"), "WEB_SEARCH", &charge), 0);
     }
 
@@ -790,13 +812,172 @@ mod tests {
         let response = no_content();
 
         assert_eq!(response.status(), StatusCode::NO_CONTENT);
-        assert!(response.headers().get(axum::http::header::CONTENT_TYPE).is_none());
+        assert!(response
+            .headers()
+            .get(axum::http::header::CONTENT_TYPE)
+            .is_none());
         assert_eq!(
             axum::body::to_bytes(response.into_body(), usize::MAX)
                 .await
                 .expect("read body")
                 .len(),
             0
+        );
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use super::*;
+    use crate::app_billing::test_support::insert_user_workspace;
+    use crate::app_billing::test_support::seeded_billing;
+    use crate::app_billing::test_support::seeded_principal;
+    use crate::app_billing::test_support::set_billing_operations;
+    use crate::app_billing::test_support::test_database_url;
+    use crate::app_billing::test_support::test_redis_url;
+    use crate::app_billing::test_support::SeededBilling;
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+
+    async fn seeded() -> SeededBilling {
+        let database_url = test_database_url().expect("the isolated workspace test database");
+        let redis_url = test_redis_url().expect("the test redis");
+
+        seeded_billing(&database_url, &redis_url)
+            .await
+            .expect("seeded billing workspace")
+    }
+
+    fn charge(operation: Option<&str>, user_workspace_id: Option<&str>) -> Charge {
+        Charge {
+            credits_used_micro: 1_000_000,
+            quantity: 1,
+            operation: operation.map(str::to_owned),
+            operation_type: None,
+            resource_context: None,
+            user_workspace_id: user_workspace_id.map(str::to_owned),
+        }
+    }
+
+    async fn denial_message(denial: Response) -> String {
+        let bytes = axum::body::to_bytes(denial.into_body(), usize::MAX)
+            .await
+            .expect("read body")
+            .to_vec();
+        let body: Value = serde_json::from_slice(&bytes).expect("json body");
+
+        body["message"]
+            .as_str()
+            .expect("a string message")
+            .to_owned()
+    }
+
+    #[tokio::test]
+    async fn a_manifest_entry_on_the_application_row_resolves_the_operation() {
+        if test_database_url().is_none() {
+            return;
+        }
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        set_billing_operations(
+            &seeded,
+            seeded.application_id,
+            r#"{"operations":{"greet":{"operationType":"AI_CHAT_TOKEN"}}}"#,
+        )
+        .await;
+        let operations = billable_operations(
+            &seeded.state().core_pool,
+            seeded.seeded.workspace_id,
+            seeded.application_id,
+        )
+        .await
+        .expect("the application row carries the declared manifest");
+
+        assert_eq!(
+            operations,
+            serde_json::json!({"greet": {"operationType": "AI_CHAT_TOKEN"}})
+        );
+        assert_eq!(
+            resolve_operation(&charge(Some("greet"), None), Some(&operations))
+                .expect("the declared entry carries a known operationType"),
+            "AI_CHAT_TOKEN"
+        );
+
+        let undeclared = resolve_operation(&charge(Some("untitled"), None), Some(&operations))
+            .expect_err("the manifest declares no such operation");
+
+        assert_eq!(undeclared.status(), StatusCode::BAD_REQUEST);
+        assert_eq!(
+            denial_message(undeclared).await,
+            "Application declares no billable operation named \"untitled\"."
+        );
+    }
+
+    #[tokio::test]
+    async fn attribution_reads_a_user_workspace_only_from_the_callers_workspace() {
+        if test_database_url().is_none() {
+            return;
+        }
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let own = insert_user_workspace(&seeded, "attributed").await;
+        let principal = seeded_principal(&seeded);
+        let state = seeded.state();
+        let text = own.to_string();
+
+        assert_eq!(
+            attributed_user_workspace_id(state, &principal, &charge(None, Some(&text))).await,
+            Some(own),
+            "a userWorkspace of the callers workspace is attributed"
+        );
+
+        let foreign = Principal {
+            workspace_id: Uuid::new_v4(),
+            application_id: principal.application_id,
+            user_workspace_id: None,
+        };
+
+        assert_eq!(
+            attributed_user_workspace_id(state, &foreign, &charge(None, Some(&text))).await,
+            None,
+            "the row exists but belongs to another workspace"
+        );
+        assert_eq!(
+            attributed_user_workspace_id(state, &principal, &charge(None, Some("not-a-uuid")))
+                .await,
+            None,
+            "an unparsable id never reaches the lookup"
+        );
+        assert_eq!(
+            attributed_user_workspace_id(state, &principal, &charge(None, None)).await,
+            None,
+            "no key means no attribution"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_principal_bound_to_a_user_workspace_wins_over_the_body_key() {
+        if test_database_url().is_none() {
+            return;
+        }
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let bound = insert_user_workspace(&seeded, "bound").await;
+        let body = insert_user_workspace(&seeded, "body").await;
+        let principal = Principal {
+            workspace_id: seeded.seeded.workspace_id,
+            application_id: seeded.application_id,
+            user_workspace_id: Some(bound),
+        };
+
+        assert_eq!(
+            attributed_user_workspace_id(
+                seeded.state(),
+                &principal,
+                &charge(None, Some(&body.to_string()))
+            )
+            .await,
+            Some(bound),
+            "the token binding is read before the body key"
         );
     }
 }
