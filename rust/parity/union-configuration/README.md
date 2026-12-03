@@ -54,6 +54,35 @@ widget whose stored JSONB carries a sibling key (e.g. a BAR_CHART row with a
 leaked `url`) will return that sibling as `null` instead of omitting it, and
 `__typename` is absent. That is a measured, recorded gap — not a silent pass.
 
+## Evidence (both sides, under `captures/`)
+
+- `captures/reference.json` — live read-only capture from 127.0.0.1:3001
+  (RECORD_PAGE layout `044284c2…`, 5 union widgets: FIELDS/TIMELINE/TASKS/
+  NOTES/FILES). Confirms two things:
+  - **Validation**: all six reference message strings are byte-identical to the
+    ones pinned in `selection.rs` (`configuration_requires_a_member_selection`).
+  - **Projection contract**: each widget answers with `__typename` resolved from
+    its `configurationType`, and a field selected under a non-matching member
+    fragment is pruned (the TASKS widget, whose member fragment was not in the
+    selection, returns only `{"__typename":"TasksConfiguration"}`).
+- `captures/port-before.json` — two-sided probe (`probe-union-configuration.py`,
+  22 documents) against the port built from this branch's source serving the
+  seeded `nudge_union_lane` fixture (layout `7b7b0000…`). Verdict at capture:
+  - **1 message delta**: `bare-leaf` — the running port server answered `[]`
+    where the reference answers the leaf message. This is **closed in the
+    committed `selection.rs`** (test 15816 pins the exact reference string and
+    `captures/reference.json` confirms it live); it was open only in the
+    08:09 server binary that predated the message being wired.
+  - **16 response-shape deltas**: every union document leaks the projection
+    gap — e.g. `typename-only` returns `{"__typename": null}` where the
+    reference returns `"FieldsConfiguration"`, and member fragments return all
+    sibling fields as `null` (442 nulls across the fixture). These are exactly
+    the changes 1–3 in [`HANDOFF.md`](./HANDOFF.md) close; they live in files
+    this lane does not own.
+
+Net: after this lane the only residual wire deltas are the projection shapes,
+quantified at 16 documents, handed off with an exact patch.
+
 ## Fixtures / tools here
 
 - `seed-union-widgets.py <database>` — seeds a DASHBOARD layout + tab + 9 widgets

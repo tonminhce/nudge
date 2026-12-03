@@ -1,0 +1,2110 @@
+{
+ "capturedAt": "2026-12-03",
+ "port": {
+  "documents": {
+   "all-members-typename": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { __typename ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId primaryAxisGroupByFieldMetadataId color } ... on LineChartConfiguration { configurationType isStacked isCumulative aggregateFieldMetadataId color } ... on PieChartConfiguration { configurationType groupByFieldMetadataId showCenterMetric displayLegend } ... on AggregateChartConfiguration { configurationType label prefix suffix aggregateFieldMetadataId } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } ... on IframeConfiguration { configurationType url } ... on StandaloneRichTextConfiguration { configurationType body { tiptap } } ... on FrontComponentConfiguration { configurationType frontComponentId } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on FormFieldConfiguration { configurationType fieldMetadataId } ... on CalendarConfiguration { configurationType } ... on EmailsConfiguration { configurationType } ... on EmailThreadConfiguration { configurationType } ... on CallRecordingSummaryConfiguration { configurationType } ... on CallRecordingTranscriptConfiguration { configurationType } ... on ChatThreadsConfiguration { configurationType } ... on ChatConfiguration { configurationType } ... on MessageCampaignBodyConfiguration { configurationType } ... on MessageCampaignDetailsConfiguration { configurationType } ... on FieldConfiguration { configurationType fieldMetadataId } ... on FieldRichTextConfiguration { configurationType } ... on FilesConfiguration { configurationType } ... on NotesConfiguration { configurationType } ... on TasksConfiguration { configurationType } ... on TimelineConfiguration { configurationType } ... on ViewConfiguration { configurationType } ... on WorkflowConfiguration { configurationType } ... on WorkflowRunConfiguration { configurationType } ... on WorkflowVersionConfiguration { configurationType } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": null,
+       "body": null,
+       "color": null,
+       "configurationType": "FIELDS",
+       "displayLegend": null,
+       "fieldMetadataId": null,
+       "frontComponentId": null,
+       "groupByFieldMetadataId": null,
+       "isCumulative": null,
+       "isStacked": null,
+       "isUIEditable": null,
+       "label": null,
+       "layout": null,
+       "newFieldDefaultVisibility": true,
+       "prefix": null,
+       "primaryAxisGroupByFieldMetadataId": null,
+       "recordLimit": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": null,
+       "suffix": null,
+       "url": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": "amount",
+       "body": null,
+       "color": "CINNAMON",
+       "configurationType": "BAR_CHART",
+       "displayLegend": null,
+       "fieldMetadataId": null,
+       "frontComponentId": null,
+       "groupByFieldMetadataId": null,
+       "isCumulative": false,
+       "isStacked": null,
+       "isUIEditable": null,
+       "label": null,
+       "layout": "VERTICAL",
+       "newFieldDefaultVisibility": null,
+       "prefix": null,
+       "primaryAxisGroupByFieldMetadataId": "stage",
+       "recordLimit": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": null,
+       "suffix": null,
+       "url": "https://leaked.invalid",
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": "amount",
+       "body": null,
+       "color": null,
+       "configurationType": "LINE_CHART",
+       "displayLegend": null,
+       "fieldMetadataId": null,
+       "frontComponentId": null,
+       "groupByFieldMetadataId": null,
+       "isCumulative": null,
+       "isStacked": false,
+       "isUIEditable": null,
+       "label": null,
+       "layout": null,
+       "newFieldDefaultVisibility": null,
+       "prefix": null,
+       "primaryAxisGroupByFieldMetadataId": "createdAt",
+       "recordLimit": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": null,
+       "suffix": null,
+       "url": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": "amount",
+       "body": null,
+       "color": null,
+       "configurationType": "PIE_CHART",
+       "displayLegend": true,
+       "fieldMetadataId": null,
+       "frontComponentId": null,
+       "groupByFieldMetadataId": "stage",
+       "isCumulative": null,
+       "isStacked": null,
+       "isUIEditable": null,
+       "label": null,
+       "layout": null,
+       "newFieldDefaultVisibility": null,
+       "prefix": null,
+       "primaryAxisGroupByFieldMetadataId": null,
+       "recordLimit": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": true,
+       "suffix": null,
+       "url": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": "amount",
+       "body": null,
+       "color": null,
+       "configurationType": "AGGREGATE_CHART",
+       "displayLegend": null,
+       "fieldMetadataId": null,
+       "frontComponentId": null,
+       "groupByFieldMetadataId": null,
+       "isCumulative": null,
+       "isStacked": null,
+       "isUIEditable": null,
+       "label": "Total revenue",
+       "layout": null,
+       "newFieldDefaultVisibility": null,
+       "prefix": "$",
+       "primaryAxisGroupByFieldMetadataId": null,
+       "recordLimit": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": null,
+       "suffix": null,
+       "url": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": null,
+       "body": null,
+       "color": null,
+       "configurationType": "RECORD_TABLE",
+       "displayLegend": null,
+       "fieldMetadataId": null,
+       "frontComponentId": null,
+       "groupByFieldMetadataId": null,
+       "isCumulative": null,
+       "isStacked": null,
+       "isUIEditable": true,
+       "label": null,
+       "layout": null,
+       "newFieldDefaultVisibility": null,
+       "prefix": null,
+       "primaryAxisGroupByFieldMetadataId": null,
+       "recordLimit": 10,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": null,
+       "suffix": null,
+       "url": null,
+       "viewId": "11111111-2222-3333-4444-555555555555"
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": null,
+       "body": null,
+       "color": null,
+       "configurationType": "IFRAME",
+       "displayLegend": null,
+       "fieldMetadataId": null,
+       "frontComponentId": null,
+       "groupByFieldMetadataId": null,
+       "isCumulative": null,
+       "isStacked": null,
+       "isUIEditable": null,
+       "label": null,
+       "layout": null,
+       "newFieldDefaultVisibility": null,
+       "prefix": null,
+       "primaryAxisGroupByFieldMetadataId": null,
+       "recordLimit": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": null,
+       "suffix": null,
+       "url": "https://www.tradingview.com/embed-widget/hotlists/?locale=en",
+       "viewId": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": null,
+       "body": {
+        "tiptap": "{\"type\":\"doc\",\"content\":[]}"
+       },
+       "color": null,
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "displayLegend": null,
+       "fieldMetadataId": null,
+       "frontComponentId": null,
+       "groupByFieldMetadataId": null,
+       "isCumulative": null,
+       "isStacked": null,
+       "isUIEditable": null,
+       "label": null,
+       "layout": null,
+       "newFieldDefaultVisibility": null,
+       "prefix": null,
+       "primaryAxisGroupByFieldMetadataId": null,
+       "recordLimit": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": null,
+       "suffix": null,
+       "url": null,
+       "viewId": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "aggregateFieldMetadataId": null,
+       "body": null,
+       "color": null,
+       "configurationType": "FRONT_COMPONENT",
+       "displayLegend": null,
+       "fieldMetadataId": null,
+       "frontComponentId": "99999999-8888-7777-6666-555555555555",
+       "groupByFieldMetadataId": null,
+       "isCumulative": null,
+       "isStacked": null,
+       "isUIEditable": null,
+       "label": null,
+       "layout": null,
+       "newFieldDefaultVisibility": null,
+       "prefix": null,
+       "primaryAxisGroupByFieldMetadataId": null,
+       "recordLimit": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "showCenterMetric": null,
+       "suffix": null,
+       "url": null,
+       "viewId": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "bare-leaf": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { widgets { id type configuration } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "newFieldDefaultVisibility": true,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": "CINNAMON",
+       "configurationType": "BAR_CHART",
+       "isCumulative": false,
+       "layout": "VERTICAL",
+       "primaryAxisGroupByFieldMetadataId": "stage",
+       "url": "https://leaked.invalid"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "configurationType": "LINE_CHART",
+       "isStacked": false,
+       "primaryAxisDateGranularity": "MONTH",
+       "primaryAxisGroupByFieldMetadataId": "createdAt"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "configurationType": "PIE_CHART",
+       "displayLegend": true,
+       "groupByFieldMetadataId": "stage",
+       "showCenterMetric": true
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "aggregateOperation": "SUM",
+       "configurationType": "AGGREGATE_CHART",
+       "label": "Total revenue",
+       "prefix": "$"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "RECORD_TABLE",
+       "isUIEditable": true,
+       "recordLimit": 10,
+       "viewId": "11111111-2222-3333-4444-555555555555"
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://www.tradingview.com/embed-widget/hotlists/?locale=en"
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "body": {
+        "tiptap": "{\"type\":\"doc\",\"content\":[]}"
+       },
+       "configurationType": "STANDALONE_RICH_TEXT"
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "configurationType": "FRONT_COMPONENT",
+       "frontComponentId": "99999999-8888-7777-6666-555555555555",
+       "headerCommandMenuItemUniversalIdentifiers": []
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "foreign-object-spread": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Fragment cannot be spread here as objects of type \"WidgetConfiguration\" can never be of type \"PageLayoutWidget\"."
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on PageLayoutWidget { id } } } } }",
+    "shapes": []
+   },
+   "member-bad-field": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Cannot query field \"bar\" on type \"BarChartConfiguration\"."
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on BarChartConfiguration { bar } } } } }",
+    "shapes": []
+   },
+   "member-fragment-aggregate": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on AggregateChartConfiguration { configurationType label prefix suffix aggregateFieldMetadataId } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "configurationType": "FIELDS",
+       "label": null,
+       "prefix": null,
+       "suffix": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "configurationType": "BAR_CHART",
+       "label": null,
+       "prefix": null,
+       "suffix": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "configurationType": "LINE_CHART",
+       "label": null,
+       "prefix": null,
+       "suffix": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "configurationType": "PIE_CHART",
+       "label": null,
+       "prefix": null,
+       "suffix": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "configurationType": "AGGREGATE_CHART",
+       "label": "Total revenue",
+       "prefix": "$",
+       "suffix": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "configurationType": "RECORD_TABLE",
+       "label": null,
+       "prefix": null,
+       "suffix": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "configurationType": "IFRAME",
+       "label": null,
+       "prefix": null,
+       "suffix": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "label": null,
+       "prefix": null,
+       "suffix": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "configurationType": "FRONT_COMPONENT",
+       "label": null,
+       "prefix": null,
+       "suffix": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-bar": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId primaryAxisGroupByFieldMetadataId color } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "FIELDS",
+       "layout": null,
+       "primaryAxisGroupByFieldMetadataId": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": "CINNAMON",
+       "configurationType": "BAR_CHART",
+       "layout": "VERTICAL",
+       "primaryAxisGroupByFieldMetadataId": "stage"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": null,
+       "configurationType": "LINE_CHART",
+       "layout": null,
+       "primaryAxisGroupByFieldMetadataId": "createdAt"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": null,
+       "configurationType": "PIE_CHART",
+       "layout": null,
+       "primaryAxisGroupByFieldMetadataId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": null,
+       "configurationType": "AGGREGATE_CHART",
+       "layout": null,
+       "primaryAxisGroupByFieldMetadataId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "RECORD_TABLE",
+       "layout": null,
+       "primaryAxisGroupByFieldMetadataId": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "IFRAME",
+       "layout": null,
+       "primaryAxisGroupByFieldMetadataId": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "layout": null,
+       "primaryAxisGroupByFieldMetadataId": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "FRONT_COMPONENT",
+       "layout": null,
+       "primaryAxisGroupByFieldMetadataId": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-fields": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "newFieldDefaultVisibility": true,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART",
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "RECORD_TABLE",
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": "11111111-2222-3333-4444-555555555555"
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "configurationType": "IFRAME",
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "configurationType": "FRONT_COMPONENT",
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-form-field": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on FormFieldConfiguration { configurationType fieldMetadataId } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "fieldMetadataId": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "fieldMetadataId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "fieldMetadataId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "fieldMetadataId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART",
+       "fieldMetadataId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "RECORD_TABLE",
+       "fieldMetadataId": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "configurationType": "IFRAME",
+       "fieldMetadataId": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "fieldMetadataId": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "configurationType": "FRONT_COMPONENT",
+       "fieldMetadataId": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-front-component": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on FrontComponentConfiguration { configurationType frontComponentId } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "frontComponentId": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "frontComponentId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "frontComponentId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "frontComponentId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART",
+       "frontComponentId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "RECORD_TABLE",
+       "frontComponentId": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "configurationType": "IFRAME",
+       "frontComponentId": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "frontComponentId": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "configurationType": "FRONT_COMPONENT",
+       "frontComponentId": "99999999-8888-7777-6666-555555555555"
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-iframe": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on IframeConfiguration { configurationType url } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "url": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "url": "https://leaked.invalid"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "url": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "url": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART",
+       "url": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "RECORD_TABLE",
+       "url": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "configurationType": "IFRAME",
+       "url": "https://www.tradingview.com/embed-widget/hotlists/?locale=en"
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "url": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "configurationType": "FRONT_COMPONENT",
+       "url": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-line": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on LineChartConfiguration { configurationType isStacked isCumulative aggregateFieldMetadataId color } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "FIELDS",
+       "isCumulative": null,
+       "isStacked": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": "CINNAMON",
+       "configurationType": "BAR_CHART",
+       "isCumulative": false,
+       "isStacked": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": null,
+       "configurationType": "LINE_CHART",
+       "isCumulative": null,
+       "isStacked": false
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": null,
+       "configurationType": "PIE_CHART",
+       "isCumulative": null,
+       "isStacked": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": "amount",
+       "color": null,
+       "configurationType": "AGGREGATE_CHART",
+       "isCumulative": null,
+       "isStacked": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "RECORD_TABLE",
+       "isCumulative": null,
+       "isStacked": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "IFRAME",
+       "isCumulative": null,
+       "isStacked": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "isCumulative": null,
+       "isStacked": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "aggregateFieldMetadataId": null,
+       "color": null,
+       "configurationType": "FRONT_COMPONENT",
+       "isCumulative": null,
+       "isStacked": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-pie": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on PieChartConfiguration { configurationType groupByFieldMetadataId showCenterMetric displayLegend } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "displayLegend": null,
+       "groupByFieldMetadataId": null,
+       "showCenterMetric": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "displayLegend": null,
+       "groupByFieldMetadataId": null,
+       "showCenterMetric": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "displayLegend": null,
+       "groupByFieldMetadataId": null,
+       "showCenterMetric": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "displayLegend": true,
+       "groupByFieldMetadataId": "stage",
+       "showCenterMetric": true
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART",
+       "displayLegend": null,
+       "groupByFieldMetadataId": null,
+       "showCenterMetric": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "RECORD_TABLE",
+       "displayLegend": null,
+       "groupByFieldMetadataId": null,
+       "showCenterMetric": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "configurationType": "IFRAME",
+       "displayLegend": null,
+       "groupByFieldMetadataId": null,
+       "showCenterMetric": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "displayLegend": null,
+       "groupByFieldMetadataId": null,
+       "showCenterMetric": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "configurationType": "FRONT_COMPONENT",
+       "displayLegend": null,
+       "groupByFieldMetadataId": null,
+       "showCenterMetric": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-record-table": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "isUIEditable": null,
+       "recordLimit": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "isUIEditable": null,
+       "recordLimit": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "isUIEditable": null,
+       "recordLimit": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "isUIEditable": null,
+       "recordLimit": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART",
+       "isUIEditable": null,
+       "recordLimit": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "RECORD_TABLE",
+       "isUIEditable": true,
+       "recordLimit": 10,
+       "viewId": "11111111-2222-3333-4444-555555555555"
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "configurationType": "IFRAME",
+       "isUIEditable": null,
+       "recordLimit": null,
+       "viewId": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "isUIEditable": null,
+       "recordLimit": null,
+       "viewId": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "configurationType": "FRONT_COMPONENT",
+       "isUIEditable": null,
+       "recordLimit": null,
+       "viewId": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "member-fragment-rich-text": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on StandaloneRichTextConfiguration { configurationType body { tiptap } } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "body": null,
+       "configurationType": "FIELDS"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "body": null,
+       "configurationType": "BAR_CHART"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "body": null,
+       "configurationType": "LINE_CHART"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "body": null,
+       "configurationType": "PIE_CHART"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "body": null,
+       "configurationType": "AGGREGATE_CHART"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "body": null,
+       "configurationType": "RECORD_TABLE"
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "body": null,
+       "configurationType": "IFRAME"
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "body": {
+        "tiptap": "{\"type\":\"doc\",\"content\":[]}"
+       },
+       "configurationType": "STANDALONE_RICH_TEXT"
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "body": null,
+       "configurationType": "FRONT_COMPONENT"
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "mixed-members-no-typename": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on FieldsConfiguration { viewId } ... on BarChartConfiguration { layout } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "layout": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "layout": "VERTICAL",
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "layout": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "layout": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "layout": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "layout": null,
+       "viewId": "11111111-2222-3333-4444-555555555555"
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "layout": null,
+       "viewId": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "layout": null,
+       "viewId": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "layout": null,
+       "viewId": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "mixed-members-shape": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { __typename ... on FieldsConfiguration { viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on FormFieldConfiguration { fieldMetadataId } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": true,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": "11111111-2222-3333-4444-555555555555"
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "__typename": null,
+       "fieldMetadataId": null,
+       "newFieldDefaultVisibility": null,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "named-fragment": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ...Cfg } } } } fragment Cfg on BarChartConfiguration { configurationType layout }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "layout": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "configurationType": "BAR_CHART",
+       "layout": "VERTICAL"
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "LINE_CHART",
+       "layout": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "PIE_CHART",
+       "layout": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "AGGREGATE_CHART",
+       "layout": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "configurationType": "RECORD_TABLE",
+       "layout": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "configurationType": "IFRAME",
+       "layout": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "configurationType": "STANDALONE_RICH_TEXT",
+       "layout": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "configurationType": "FRONT_COMPONENT",
+       "layout": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "plain-subfield": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Cannot query field \"configurationType\" on type \"WidgetConfiguration\". Did you mean to use an inline fragment on \"AggregateChartConfiguration\", \"BarChartConfiguration\", \"CalendarConfiguration\", \"CallRecordingSummaryConfiguration\", or \"CallRecordingTranscriptConfiguration\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { configurationType } } } }",
+    "shapes": []
+   },
+   "plain-url": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Cannot query field \"url\" on type \"WidgetConfiguration\". Did you mean to use an inline fragment on \"IframeConfiguration\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { url } } } }",
+    "shapes": []
+   },
+   "typename-only": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { __typename } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "GRAPH"
+     },
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "RECORD_TABLE"
+     },
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "IFRAME"
+     },
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "STANDALONE_RICH_TEXT"
+     },
+     {
+      "configuration": {
+       "__typename": null
+      },
+      "widgetType": "FRONT_COMPONENT"
+     }
+    ]
+   },
+   "union-self-fragment": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Cannot query field \"configurationType\" on type \"WidgetConfiguration\". Did you mean to use an inline fragment on \"AggregateChartConfiguration\", \"BarChartConfiguration\", \"CalendarConfiguration\", \"CallRecordingSummaryConfiguration\", or \"CallRecordingTranscriptConfiguration\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on WidgetConfiguration { configurationType } } } } }",
+    "shapes": []
+   },
+   "unknown-type": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Unknown type \"NopeConfiguration\". Did you mean \"NotesConfiguration\", \"ChatConfiguration\", \"FilesConfiguration\", \"ViewConfiguration\", or \"FieldConfiguration\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"7b7b0000-0000-4000-8000-000000000001\") { id widgets { id title type configuration { ... on NopeConfiguration { bar } } } } }",
+    "shapes": []
+   }
+  },
+  "origin": "http://127.0.0.1:3000",
+  "pageLayoutId": "7b7b0000-0000-4000-8000-000000000001"
+ },
+ "reference": {
+  "documents": {
+   "all-members-typename": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { __typename ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId primaryAxisGroupByFieldMetadataId color } ... on LineChartConfiguration { configurationType isStacked isCumulative aggregateFieldMetadataId color } ... on PieChartConfiguration { configurationType groupByFieldMetadataId showCenterMetric displayLegend } ... on AggregateChartConfiguration { configurationType label prefix suffix aggregateFieldMetadataId } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } ... on IframeConfiguration { configurationType url } ... on StandaloneRichTextConfiguration { configurationType body { tiptap } } ... on FrontComponentConfiguration { configurationType frontComponentId } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on FormFieldConfiguration { configurationType fieldMetadataId } ... on CalendarConfiguration { configurationType } ... on EmailsConfiguration { configurationType } ... on EmailThreadConfiguration { configurationType } ... on CallRecordingSummaryConfiguration { configurationType } ... on CallRecordingTranscriptConfiguration { configurationType } ... on ChatThreadsConfiguration { configurationType } ... on ChatConfiguration { configurationType } ... on MessageCampaignBodyConfiguration { configurationType } ... on MessageCampaignDetailsConfiguration { configurationType } ... on FieldConfiguration { configurationType fieldMetadataId } ... on FieldRichTextConfiguration { configurationType } ... on FilesConfiguration { configurationType } ... on NotesConfiguration { configurationType } ... on TasksConfiguration { configurationType } ... on TimelineConfiguration { configurationType } ... on ViewConfiguration { configurationType } ... on WorkflowConfiguration { configurationType } ... on WorkflowRunConfiguration { configurationType } ... on WorkflowVersionConfiguration { configurationType } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "__typename": "FieldsConfiguration",
+       "configurationType": "FIELDS",
+       "newFieldDefaultVisibility": true,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "__typename": "TimelineConfiguration",
+       "configurationType": "TIMELINE"
+      },
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {
+       "__typename": "TasksConfiguration",
+       "configurationType": "TASKS"
+      },
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {
+       "__typename": "NotesConfiguration",
+       "configurationType": "NOTES"
+      },
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {
+       "__typename": "FilesConfiguration",
+       "configurationType": "FILES"
+      },
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "bare-leaf": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Field \"configuration\" of type \"WidgetConfiguration!\" must have a selection of subfields. Did you mean \"configuration { ... }\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { widgets { id type configuration } } }",
+    "shapes": []
+   },
+   "foreign-object-spread": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Fragment cannot be spread here as objects of type \"WidgetConfiguration\" can never be of type \"PageLayoutWidget\"."
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on PageLayoutWidget { id } } } } }",
+    "shapes": []
+   },
+   "member-bad-field": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Cannot query field \"bar\" on type \"BarChartConfiguration\"."
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on BarChartConfiguration { bar } } } } }",
+    "shapes": []
+   },
+   "member-fragment-aggregate": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on AggregateChartConfiguration { configurationType label prefix suffix aggregateFieldMetadataId } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-bar": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId primaryAxisGroupByFieldMetadataId color } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-fields": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "configurationType": "FIELDS",
+       "newFieldDefaultVisibility": true,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-form-field": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on FormFieldConfiguration { configurationType fieldMetadataId } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-front-component": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on FrontComponentConfiguration { configurationType frontComponentId } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-iframe": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on IframeConfiguration { configurationType url } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-line": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on LineChartConfiguration { configurationType isStacked isCumulative aggregateFieldMetadataId color } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-pie": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on PieChartConfiguration { configurationType groupByFieldMetadataId showCenterMetric displayLegend } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-record-table": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "member-fragment-rich-text": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on StandaloneRichTextConfiguration { configurationType body { tiptap } } } } } }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "mixed-members-no-typename": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on FieldsConfiguration { viewId } ... on BarChartConfiguration { layout } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "mixed-members-shape": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { __typename ... on FieldsConfiguration { viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on FormFieldConfiguration { fieldMetadataId } } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "__typename": "FieldsConfiguration",
+       "newFieldDefaultVisibility": true,
+       "shouldAllowUserToSeeHiddenFields": null,
+       "viewId": "7dd189d2-5d31-4159-9840-2098f4f5649d"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "__typename": "TimelineConfiguration"
+      },
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {
+       "__typename": "TasksConfiguration"
+      },
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {
+       "__typename": "NotesConfiguration"
+      },
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {
+       "__typename": "FilesConfiguration"
+      },
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "named-fragment": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ...Cfg } } } } fragment Cfg on BarChartConfiguration { configurationType layout }",
+    "shapes": [
+     {
+      "configuration": {},
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {},
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {},
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {},
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "plain-subfield": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Cannot query field \"configurationType\" on type \"WidgetConfiguration\". Did you mean to use an inline fragment on \"AggregateChartConfiguration\", \"BarChartConfiguration\", \"CalendarConfiguration\", \"CallRecordingSummaryConfiguration\", or \"CallRecordingTranscriptConfiguration\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { configurationType } } } }",
+    "shapes": []
+   },
+   "plain-url": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Cannot query field \"url\" on type \"WidgetConfiguration\". Did you mean to use an inline fragment on \"IframeConfiguration\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { url } } } }",
+    "shapes": []
+   },
+   "typename-only": {
+    "errorCodes": [],
+    "messages": [],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { __typename } } } }",
+    "shapes": [
+     {
+      "configuration": {
+       "__typename": "FieldsConfiguration"
+      },
+      "widgetType": "FIELDS"
+     },
+     {
+      "configuration": {
+       "__typename": "TimelineConfiguration"
+      },
+      "widgetType": "TIMELINE"
+     },
+     {
+      "configuration": {
+       "__typename": "TasksConfiguration"
+      },
+      "widgetType": "TASKS"
+     },
+     {
+      "configuration": {
+       "__typename": "NotesConfiguration"
+      },
+      "widgetType": "NOTES"
+     },
+     {
+      "configuration": {
+       "__typename": "FilesConfiguration"
+      },
+      "widgetType": "FILES"
+     }
+    ]
+   },
+   "union-self-fragment": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Cannot query field \"configurationType\" on type \"WidgetConfiguration\". Did you mean to use an inline fragment on \"AggregateChartConfiguration\", \"BarChartConfiguration\", \"CalendarConfiguration\", \"CallRecordingSummaryConfiguration\", or \"CallRecordingTranscriptConfiguration\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on WidgetConfiguration { configurationType } } } } }",
+    "shapes": []
+   },
+   "unknown-type": {
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "messages": [
+     "Unknown type \"NopeConfiguration\". Did you mean \"NotesConfiguration\", \"ChatConfiguration\", \"FilesConfiguration\", \"ViewConfiguration\", or \"FieldConfiguration\"?"
+    ],
+    "query": "query { getPageLayoutTabs(pageLayoutId: \"044284c2-2604-45e2-a433-7e9b291f1ca7\") { id widgets { id title type configuration { ... on NopeConfiguration { bar } } } } }",
+    "shapes": []
+   }
+  },
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "pageLayoutId": "044284c2-2604-45e2-a433-7e9b291f1ca7"
+ },
+ "tool": "rust/tools/probe-union-configuration.py",
+ "verdict": {
+  "documents": 22,
+  "messageMismatches": [
+   "bare-leaf"
+  ],
+  "shapeMismatches": [
+   "all-members-typename",
+   "bare-leaf",
+   "member-fragment-aggregate",
+   "member-fragment-bar",
+   "member-fragment-fields",
+   "member-fragment-form-field",
+   "member-fragment-front-component",
+   "member-fragment-iframe",
+   "member-fragment-line",
+   "member-fragment-pie",
+   "member-fragment-record-table",
+   "member-fragment-rich-text",
+   "mixed-members-no-typename",
+   "mixed-members-shape",
+   "named-fragment",
+   "typename-only"
+  ]
+ }
+}
