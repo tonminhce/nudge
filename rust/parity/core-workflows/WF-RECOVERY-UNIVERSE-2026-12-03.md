@@ -78,15 +78,21 @@ These are the rows the recovery test's guard was protecting, and the port is not
 
 | aspect | reference | port today |
 |---|---|---|
-| cadence + enumeration | cron `*/10 * * * *` (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:29`) over 10 partitions, one partition per tick chosen by a cached counter (`:31`, `:32`, `:41-54`, `:69`) | in-process loop every 60 s over every provisioned workspace, pages of 500 (`rust/crates/server/src/workflow/dispatcher.rs:50`, `:51`, `:626-681`) |
-| per-workspace work | four existence probes first (`hasStaledRuns` / `hasStuckStoppingRuns` / `hasStuckRunningRuns` / `hasFlaggedStuckRunningRuns`, `cron/jobs/...:7-18`), and a per-workspace job is enqueued on `workflowQueue` only when one matches (`:20-39`, `jobs/workflow-handle-staled-runs.job.ts:12-30`) | `reconcile_stale_runs` is called for every workspace on every tick (`dispatcher.rs:659-674`) |
-| stale predicate | `"status"::text = 'NOT_STARTED' OR ("status" = 'ENQUEUED' AND ("enqueuedAt" < $threshold OR "enqueuedAt" IS NULL))` (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:61`, `utils/get-staled-runs-find-options.util.ts:11-30`) | `status = ENQUEUED AND "endedAt" IS NULL AND "enqueuedAt" < now() - interval` (`rust/crates/server/src/workflow/repository.rs:387-394`) |
+| cadence + enumeration | cron `*/10 * * * *` (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:29`) over `NUMBER_OF_PARTITIONS = 10` (`:32`), one partition per tick from a cached counter (`:67`, `:140-153`), and the list is `activationStatus: ACTIVE` ordered by id (`:61`, `:64`, `:68-70`) | in-process loop every 60 s over every `CREATED`-or-`ACTIVE` workspace, 500 per tick and 50 runs per page (`rust/crates/server/src/workflow/dispatcher.rs:50`, `:51`, `:49`, `:626-681`) |
+| per-workspace work | batched existence probes first (`checkAndEnqueue` `:106-138`, probes `:155-208`), and a per-workspace job is enqueued on `workflowQueue` only when one matches (`:125`, `jobs/workflow-handle-staled-runs.job.ts:22-32`) | `reconcile_stale_runs` is called for every workspace on every tick (`dispatcher.rs:653-676`, call at `:661`) |
+| stale predicate | `"status"::text = 'NOT_STARTED' OR ("status" = 'ENQUEUED' AND ("enqueuedAt" < $threshold OR "enqueuedAt" IS NULL))` (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:160`, `utils/get-staled-runs-find-options.util.ts:11-29`) | `status = ENQUEUED AND "endedAt" IS NULL AND "enqueuedAt" < now() - make_interval(secs => $2)` (`rust/crates/server/src/workflow/repository.rs:387-394`) |
 | threshold | `STALED_RUNS_THRESHOLD_MS = 60 * 60 * 1000` (`constants/staled-runs-threshold.ts:1`) | `WORKFLOW_RUN_STALE_AFTER_SECONDS = 120` (`dispatcher.rs:48`) |
 | other run classes | `STUCK_RUNNING_RUNS_THRESHOLD_MS` (`constants/stuck-running-runs-threshold.ts:1`), `STUCK_STOPPING_RUNS_THRESHOLD_MS` (`constants/stuck-stopping-runs-threshold.ts:1`) | no counterpart — `grep -rni stuck rust/crates` returns nothing |
 | retention | `workflow-clean-workflow-runs` cron, `RUNS_TO_CLEAN_THRESHOLD_DAYS = 14`, `NUMBER_OF_WORKFLOW_RUNS_TO_KEEP = 1000` (`constants/runs-to-clean-threshold.ts:1`, `constants/number-of-workflow-runs-to-keep.ts:1`) | only a UI lower-bound flag `isRunCountLowerBound` over `RUNS_TO_KEEP = 1000` (`rust/crates/server/src/workflow/core_list.rs:24`, `:1104`); no deletion job |
 
-`RUN_STATUS_NOT_STARTED` exists in the port (`rust/crates/server/src/workflow/runner/status.rs:6`) but
-the recovery query never matches it, so a run left at `NOT_STARTED` is invisible to the sweep.
+`RUN_STATUS_NOT_STARTED` exists in the port (`rust/crates/server/src/workflow/runner/status.rs:6`, under
+`#![allow(dead_code)]` at `:1`) but the recovery query never matches it, so a run left at `NOT_STARTED` is
+invisible to the sweep. Upstream keeps that branch narrowly: its own comment says production no longer
+creates `NOT_STARTED` runs and the text comparison exists for workspaces that ran the dropped 2.61 command
+(`utils/get-staled-runs-find-options.util.ts:9-10`), so this is a legacy-row gap rather than a live-state
+gap. The stuck-running side is monitoring only — the reference flags those runs in cache and logs what it
+*would* have done, it does not finalize them
+(`workspace-services/workflow-handle-staled-runs.workspace-service.ts:152-255`).
 
 ## Scratch databases, counted off the server on 5444
 

@@ -9,7 +9,7 @@ patch's context lines and the billing rows are lost silently.
 
 ---
 
-### Stale workflow-run recovery: the sweep universe and the reference contract (2026-12-03, branch `feature/wf-recovery-universe`, tip `b882bf1e`)
+### Stale workflow-run recovery: the sweep universe and the reference contract (2026-12-03, branch `feature/wf-recovery-universe`, source commit `b882bf1e`)
 
 What this slice changes, one file, test module only:
 `rust/crates/server/src/workflow/repository.rs:760-797`.
@@ -26,9 +26,10 @@ it: an upper **id** bound excludes nothing because workspace ids are `Uuid::new_
 (`rust/crates/server/src/auth/workspace_membership.rs:96`), so a concurrent insert lands below any
 captured maximum.
 
-Reproduction of the non-vacuity proof: `bash rust/parity/core-workflows/flip-wf-recovery.sh` flips one
-character of the product predicate at `repository.rs:415` (`id > $2` to `id >= $2`), which stops the
-cursor advancing, and restores byte-exact by `cmp`. Markers `FLIP_RED_RC` / `ARM_RESTORED` /
+Reproduction of the non-vacuity proof: `bash rust/parity/core-workflows/flip-wf-recovery.sh` inserts one
+character into the product predicate at `repository.rs:415` (`id > $2` to `id >= $2`), which stops the
+cursor advancing, and restores byte-exact by `cmp`; the script exits `FLIP_NOT_APPLIED` rather than
+reporting a false green. Markers `FLIP_RED_RC` / `ARM_RESTORED` /
 `FLIP_GREEN_RC`, contract in `rust/parity/core-workflows/WF-RECOVERY-UNIVERSE-2026-12-03.md`.
 
 Lane legs on this tree (`/tmp/wf-fix-legs.log`, one log per leg under `/tmp/wf-leg-*.log`):
@@ -42,25 +43,32 @@ OPEN rows, all measured against the upstream tree
 (`/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0/packages/twenty-server/src/modules/workflow/workflow-runner/workflow-run-queue/`),
 none of them closable by a port-side run alone:
 
-1. **The sweep is not partitioned.** Reference runs a `*/10 * * * *` cron over 10 workspace partitions,
-   one partition per tick, chosen by a cached counter
-   (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:29`, `:31`, `:32`, `:41-54`, `:69`). The port
-   sweeps **every** provisioned workspace every 60 s in pages of 500
-   (`rust/crates/server/src/workflow/dispatcher.rs:50`, `:51`, `:626-681`). Cost per tick grows with the
-   workspace count, which is exactly the accumulation this test guards.
-2. **The port enqueues, the reference probes first.** The reference runs four existence probes per
-   workspace and only enqueues a job on `workflowQueue` when at least one matches
-   (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:7-39`, `jobs/workflow-handle-staled-runs.job.ts:12-30`).
-   The port calls `reconcile_stale_runs` for every workspace unconditionally
-   (`rust/crates/server/src/workflow/dispatcher.rs:659-674`).
+1. **The sweep is not partitioned and enumerates a different universe.** Reference runs a `*/10 * * * *`
+   cron (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:29`) over `NUMBER_OF_PARTITIONS = 10`
+   (`:32`), one partition per tick taken from a cached counter (`:67`, `:140-153`), and its workspace
+   list is `activationStatus: ACTIVE` only, ordered by `id ASC` (`:59-65`, `:68-70`). The port sweeps
+   **every** workspace with `activationStatus IN ('CREATED','ACTIVE')` every 60 s in pages of 500
+   (`rust/crates/server/src/workflow/dispatcher.rs:50` interval, `:51` 500 workspaces per tick, `:49` 50
+   runs per page, `:626-681` the walk, `:636` the listing call) — so it also sweeps
+   not-yet-active tenants and its per-tick cost grows with the workspace count, which is exactly the
+   accumulation this test guards.
+2. **The port enqueues, the reference probes first.** The reference batches its partition
+   (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:74-84`), then runs four existence probes per
+   workspace (`checkAndEnqueue` `:106-138`, probes `:155-208`) and enqueues a job on `workflowQueue` only
+   when at least one matches (`:125`). The port calls `reconcile_stale_runs` for every workspace on every
+   tick with no existence check first (walk `rust/crates/server/src/workflow/dispatcher.rs:653-676`, call
+   at `:661`).
 3. **Two predicate branches are missing.** Reference: `"status"::text = 'NOT_STARTED' OR ("status" =
    'ENQUEUED' AND ("enqueuedAt" < $threshold OR "enqueuedAt" IS NULL))`
-   (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:61`, mirrored in
-   `utils/get-staled-runs-find-options.util.ts:11-30`). Port: `status = ENQUEUED AND "endedAt" IS NULL AND
+   (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:160`, mirrored in
+   `utils/get-staled-runs-find-options.util.ts:11-29`). Port: `status = ENQUEUED AND "endedAt" IS NULL AND
    "enqueuedAt" < now() - make_interval(secs => $2)` (`rust/crates/server/src/workflow/repository.rs:387-394`)
    — no `NOT_STARTED` branch even though the constant exists (`workflow/runner/status.rs:6`), and the
    strict comparison drops rows with `enqueuedAt IS NULL`. A run in either of those states is never
-   recovered.
+   recovered. The upstream comments scope how much this matters: `NOT_STARTED` is kept for "old rows and
+   dev seeding" and is compared as text because workspaces that ran the dropped 2.61 command lack the enum
+   value (`utils/get-staled-runs-find-options.util.ts:9-10`) — so the missing branch is a legacy-row gap,
+   not a live-state gap, and no capture proves either side's reachability.
 4. **Threshold differs 30x.** `WORKFLOW_RUN_STALE_AFTER_SECONDS = 120`
    (`rust/crates/server/src/workflow/dispatcher.rs:48`) versus
    `STALED_RUNS_THRESHOLD_MS = 60 * 60 * 1000`
@@ -68,13 +76,14 @@ none of them closable by a port-side run alone:
    operator-visible behaviour depends on; needs a two-sided run before either side is called correct.
 5. **The stuck classes are absent.** Reference separates `STUCK_RUNNING_RUNS_THRESHOLD_MS`
    (`constants/stuck-running-runs-threshold.ts:1`) and `STUCK_STOPPING_RUNS_THRESHOLD_MS`
-   (`constants/stuck-stopping-runs-threshold.ts:1`), probes four classes before enqueuing
-   (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:7-18`) and its worker runs three handlers
-   (`jobs/workflow-handle-staled-runs.job.ts:22-32`): staled → re-enqueue, stuck-stopping →
-   `status = STOPPED` (`workspace-services/workflow-handle-staled-runs.workspace-service.ts:141`),
-   stuck-running → re-checked then derived to `FAILED` or `COMPLETED` from the step states
-   (`:195-199`, `:270-301`). `grep -rni stuck rust/crates` returns 0 hits: the port has one class,
-   ENQUEUED-too-long → re-enqueue (`rust/crates/server/src/workflow/dispatcher.rs:563-579`).
+   (`constants/stuck-stopping-runs-threshold.ts:1`), both also `60 * 60 * 1000`, probes four classes
+   before enqueuing (`cron/jobs/workflow-handle-staled-runs.cron.job.ts:107-119`, methods `:155-208`) and
+   its worker runs three handlers (`jobs/workflow-handle-staled-runs.job.ts:22-32`): staled → re-enqueue,
+   stuck-stopping → `status = STOPPED` (`workspace-services/workflow-handle-staled-runs.workspace-service.ts:141`),
+   stuck-running → flagged in cache and re-checked on every sweep, with the outcome derived from the step
+   states (`:155-254`, `:257-302`) and a false-positive log when the run self-recovers (`:198-200`).
+   `grep -rni stuck rust/crates` returns 0 hits: the port has one class, ENQUEUED-too-long → re-enqueue
+   (`reconcile_stale_runs` at `rust/crates/server/src/workflow/dispatcher.rs:539`, claim at `:573`).
 6. **No retention job.** Reference has a `workflow-clean-workflow-runs` cron with
    `RUNS_TO_CLEAN_THRESHOLD_DAYS = 14` (`constants/runs-to-clean-threshold.ts:1`) and
    `NUMBER_OF_WORKFLOW_RUNS_TO_KEEP = 1000` (`constants/number-of-workflow-runs-to-keep.ts:1`), itself
