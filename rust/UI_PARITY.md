@@ -9038,3 +9038,38 @@ Measurement is blocked by the same thing that blocked the earlier re-baseline: t
 `:3000` is `/private/tmp/nudge-target-envelope/debug/nudge-server`, a binary whose target directory no
 longer exists, so it cannot be attributed to any commit. No parity claim about the merged batch is made
 until a server built from this tree answers the probes.
+
+### The batch L gate found unwired code in two of the five merged lanes
+
+The canonical clippy leg (`cargo clippy -j 2 --workspace --all-targets -- -D warnings`) ran red on the
+merged tree with six findings, all inside code batch L brought in. Two separate problems, and only one of
+them is a typo.
+
+1. `crates/front-app/src/record_index.rs:5571` had `metadata_field("cell", *field_type)` where the
+   argument is already reachable by deref coercion (`clippy::explicit_auto_deref`). Fixed by dropping the
+   `*`. That line came from the cell-renderers lane (`4508bd05`), which never ran a clippy leg.
+2. `crates/front-app/src/record_order.rs` carried five `dead_code` errors: the type alias `RecordPosition`
+   and `record_positions`, `row_destination_index`, `compute_new_position_of_dragged_record`,
+   `compute_dropped_record_position`. `front-app` is a binary crate, so `pub` does not keep an item alive:
+   nothing outside the module's own `#[cfg(test)]` block ever called them. `record_index.rs:117-120`
+   imports only `get_order_by_field_for_object`, `turn_sorts_into_order_by`, `RecordSortField` and
+   `ViewSortDirection`, and a search of every front-app source for a drop handler turns up only the
+   file-attachment dropzone (`file_field.rs:331-348`) and a dashboard string. The record-drag lane ported
+   the position arithmetic and its unit tests and stopped there.
+
+The drag helpers came out of main rather than getting an `#[expect(dead_code)]`, because a silence
+attribute is how an unfinished feature survives a review. The whole slice stays intact on
+`origin/feature/record-drag` at `0148ccba` (helpers at `record_order.rs:260-344`, the ten tests that
+exercise them at `:774-888`), and task 221 owns landing it again with a real consumer.
+
+Before deleting anything I checked whether the behaviour even exists upstream, since a lane-invented
+feature should be withdrawn instead of wired. It is real: the reference container's own front bundle
+(`/app/packages/twenty-server/dist/front/assets`, 1,709 chunks) contains 169 `dragstart`, 152 `dragover`,
+164 `dragend`, 92 `dataTransfer` and 196 `draggable` literals. What is *not* proven is the record-index
+case specifically: which rows the reference marks draggable, whether a drop writes the position field
+eagerly or optimistically, and what the mutation payload looks like. That is task 216's capture, so the
+restoration of the helpers is blocked behind it rather than guessed at.
+
+Consequence for the ledger: no drag/reorder parity claim may be written for the port at any point in this
+batch. The record grid has order-by derivation from POSITION metadata (`record_order.rs:201`,
+`:242-243`) but no row drag, so the interaction is absent, not merely divergent.

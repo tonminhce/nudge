@@ -5568,7 +5568,7 @@ mod tests {
                 .iter()
                 .map(|(case, field_type, value)| {
                     let html = record_table_cell(
-                        metadata_field("cell", *field_type),
+                        metadata_field("cell", field_type),
                         serde_json::json!({"id": "record-1", "cell": value}),
                         false,
                     )
