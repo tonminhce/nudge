@@ -878,6 +878,9 @@ def build_index():
         "error_envelope": "%s:%s" % (
             rel(os.path.join(API_DIR, "errors.rs")),
             text_line(os.path.join(API_DIR, "errors.rs"), "fn to_json")),
+        # A case where the port answered no error at all never reaches the envelope builder, so the
+        # row belongs to the gate that admitted the document.
+        "validator": "%s:%s" % (rel(SELECTION_RS), text_line(SELECTION_RS, "fn validate_selection")),
         "error_codes": "%s:%s" % (
             rel(os.path.join(API_DIR, "errors.rs")),
             text_line(os.path.join(API_DIR, "errors.rs"), "GRAPHQL_VALIDATION_FAILED")),
@@ -934,6 +937,76 @@ def error_code_lines():
                 codes.setdefault(match.group(2), "%s:%s" % (rel(path), lineno))
     _INDEX["codes"] = codes
     return codes
+
+
+def error_field_anchor(field, port_env, plane):
+    """Cite the code that chose the port's answer for one error-envelope field.
+
+    `errors.rs` writes every envelope the same way, so its line cannot tell a reader which construction
+    site picked the value the row compares; the literal wins when the source carries it. Where the port
+    raised no error at all the divergence is the admission, so those rows belong to the validator rather
+    than to a writer that never ran.
+    """
+    if port_env.get("code") is None and not port_env.get("message") \
+            and field in ("code", "subCode", "extensionKeys", "userFriendlyMessage", "message",
+                          "hasData"):
+        return ANCHORS["validator"]
+    if field == "http":
+        return line_for(None, None, "error-http", plane)
+    if field == "code":
+        return error_code_lines().get(str(port_env.get("code"))) \
+            or line_for(None, None, "error-code", plane)
+    if field in ("message", "subCode", "userFriendlyMessage"):
+        found = value_line(port_env.get(field))
+        if found:
+            return found
+        if field == "message":
+            return line_for(None, message_needle(port_env.get("message") or ""),
+                            "error-message", plane)
+        if field == "userFriendlyMessage":
+            return _INDEX["lit"].get("userFriendlyMessage") \
+                or line_for(None, None, "error-userFriendlyMessage", plane)
+        return line_for(None, None, "error-subCode", plane)
+    if field == "extensionKeys":
+        for key in ("subCode", "userFriendlyMessage"):
+            if key in (port_env.get("extensionKeys") or []):
+                found = value_line(port_env.get(key))
+                if found:
+                    return found
+        return line_for(None, None, "error-extensionKeys", plane)
+    if field == "httpExtension":
+        return _INDEX["lit"].get("http") or line_for(None, None, "error-httpExtension", plane)
+    return line_for(None, None, "error-" + field, plane)
+
+
+def value_line(value):
+    """Find the Rust line that writes a string literal the port answered with.
+
+    The token index only maps identifier-shaped literals, so a message or a reason with spaces has no
+    entry there and an error row falls back to `errors.rs`, which formats every envelope identically and
+    cannot say which construction site chose the value. Whole-literal matching answers that.
+    """
+    build_index()
+    if not isinstance(value, str) or not value:
+        return None
+    cache = _INDEX.setdefault("valueLines", {})
+    if value in cache:
+        return cache[value]
+    needle = '"%s"' % value
+    hit = None
+    for path in INDEX_FILES:
+        try:
+            source = load_source(path)
+        except OSError:
+            continue
+        for lineno, line in enumerate(source.splitlines(), start=1):
+            if needle in line:
+                hit = "%s:%s" % (rel(path), lineno)
+                break
+        if hit:
+            break
+    cache[value] = hit
+    return hit
 
 
 def core_arg_line(op, arg):
@@ -1361,7 +1434,7 @@ def render_ledger(artifact, ledger):
     ]
     battery = cov.get("errorBattery") or {}
     guard = battery.get("writeGuard") or {}
-    enums = cov.get("enumValues") or {}
+    enums = enum_coverage_blocks(cov)
     unreadable = [side for side in ("reference", "port")
                   if guard.get("%sBefore" % side) is None
                   or guard.get("%sAfter" % side) is None]
@@ -2239,6 +2312,79 @@ def fidelity_selftest():
     if len(coverage_log_lines("core", {"dto": {"portMatches": 0, "referenceDeclared": 1,
                                                "pct": 0.0}})) != 1:
         failures.append("the coverage logger emits a union-leg line for a plane with no unionLeg block")
+    enum_fixture = {"dto": {"portMatches": 1, "referenceDeclared": 2, "pct": 50.0},
+                    "enumValues": {"compared": 4, "valueOrderMatches": 3, "rowsEmitted": 2,
+                                   "deprecationRows": 1, "deprecatedReferenceValues": 5}}
+    enum_rendered = coverage_log_lines("metadata", enum_fixture)
+    if len(enum_rendered) != 2 or "enum values metadata: 3/4 compared" not in enum_rendered[-1]:
+        failures.append("an enum block filed inside its plane renders no detail line: %s"
+                        % enum_rendered)
+    if enum_coverage_blocks({"metadata": enum_fixture, "core": {}}) != {
+            "metadata": enum_fixture["enumValues"]}:
+        failures.append("the ledger cannot read an enum block from inside its plane, so the enum "
+                        "sentence would go empty on a fresh artifact")
+    if enum_coverage_blocks({"enumValues": {"core": {"compared": 9}}}) != {"core": {"compared": 9}}:
+        failures.append("the ledger cannot read the pre-move artifact shape, so `--ledger-only` on a "
+                        "committed capture would lose its enum numbers")
+    build_index()
+    if not ANCHORS["validator"].startswith("%s:" % rel(SELECTION_RS)) \
+            or ANCHORS["validator"] == ANCHORS["error_envelope"]:
+        failures.append("the pass-through anchor is not the validator (`%s` == envelope `%s`), so a row "
+                        "about a document the port accepted would still cite the writer"
+                        % (ANCHORS["validator"], ANCHORS["error_envelope"]))
+    spaced = value_line("An error occurred.")
+    if not spaced or not spaced.startswith("rust/crates/server/src/metadata/api/errors.rs:"):
+        failures.append("value_line cannot locate a literal with spaces, so message rows keep falling "
+                        "back to the generic anchor: %r" % spaced)
+    if _INDEX["lit"].get("An error occurred.") is not None:
+        failures.append("the token index now maps spaced literals, so the value_line pin no longer "
+                        "distinguishes the gap it closes")
+    if value_line("") or value_line(None) or value_line(7):
+        failures.append("value_line treats an absent or non-string answer as a literal to search")
+    validator_line = load_source(SELECTION_RS).splitlines()[
+        int(ANCHORS["validator"].rsplit(":", 1)[1]) - 1]
+    if "fn validate_selection" not in validator_line:
+        failures.append("ANCHORS.validator resolves to %r, not the gate that admits a selection, so a "
+                        "pass-through row would cite the wrong code" % validator_line.strip())
+    pass_through = {"http": 200, "code": None, "subCode": None, "extensionKeys": [],
+                    "userFriendlyMessage": None, "httpExtension": None, "hasData": True, "message": ""}
+    for field in ("code", "subCode", "extensionKeys", "userFriendlyMessage", "message", "hasData"):
+        anchor = error_field_anchor(field, pass_through, "metadata")
+        if anchor != ANCHORS["validator"]:
+            failures.append("a document the port accepted cites `%s` for %s instead of the validator, so "
+                            "the row points at an envelope writer that never ran" % (anchor, field))
+    if error_field_anchor("http", pass_through, "metadata") != ANCHORS["status_gate"]:
+        failures.append("the pass-through rule moved a status row off the status gate")
+    not_found = {"http": 200, "code": "NOT_FOUND", "subCode": "PAGE_LAYOUT_WIDGET_NOT_FOUND",
+                 "extensionKeys": ["code", "subCode", "userFriendlyMessage"],
+                 "userFriendlyMessage": "Page layout widget not found.",
+                 "httpExtension": None, "hasData": True, "message": "Page layout widget not found"}
+    for field in ("message", "subCode", "userFriendlyMessage", "extensionKeys"):
+        anchor = error_field_anchor(field, not_found, "metadata")
+        if not anchor or anchor == ANCHORS["error_envelope"]:
+            failures.append("%s of a constructed error cites the shared envelope writer instead of the "
+                            "line that wrote the value: %r" % (field, anchor))
+    if not_found["extensionKeys"] and error_field_anchor(
+            "extensionKeys", not_found, "metadata") != value_line(not_found["subCode"]):
+        failures.append("the key-set row no longer cites the constructor that added the extra keys")
+    unfindable = dict(not_found, message="a wording no source line contains zzz")
+    if error_field_anchor("message", unfindable, "metadata") != ANCHORS["error_envelope"]:
+        failures.append("a message with no source literal no longer falls back to the envelope anchor, "
+                        "so the value lookup would be reporting an invented line")
+    for miss in ROUTE_SCAN_MISSES:
+        forms = miss.get("argForms") or {}
+        if sum(forms.values()) != miss["sites"]:
+            failures.append("%s classifies %d of its %d `.route(` sites, so an unparsed count still has "
+                            "no cause: %r" % (miss["file"], sum(forms.values()), miss["sites"], forms))
+        if forms.get("literal", 0) != miss["parsed"]:
+            failures.append("%s reports %d literal route args but the scan parsed %d, so the two "
+                            "counters disagree" % (miss["file"], forms.get("literal", 0),
+                                                   miss["parsed"]))
+    dispatcher = next((m for m in ROUTE_SCAN_MISSES
+                       if meta_anchor and m["file"] == meta_anchor.rsplit(":", 1)[0]), None)
+    if dispatcher is None or (dispatcher.get("argForms") or {}).get("literal") == dispatcher["sites"]:
+        failures.append("no scan miss is attributed to the dispatcher module, so `unparsedRouteCalls` "
+                        "cannot show that the SPECS parse accounts for its routes")
     for line in failures:
         log("FAIL fidelity: %s" % line)
     if failures:
@@ -2400,6 +2546,19 @@ def enum_selftest():
     return 0
 
 
+def enum_coverage_blocks(cov):
+    """The per-plane enum blocks out of an artifact's coverage, in whichever shape it stores them.
+
+    An artifact re-rendered by `--ledger-only` was written by the tool version that produced it, and
+    captures before the block moved inside its plane keep it as a sibling of the planes.
+    """
+    blocks = dict(
+        (plane, block["enumValues"]) for plane, block in cov.items()
+        if isinstance(block, dict) and isinstance(block.get("enumValues"), dict))
+    blocks.update(cov.get("enumValues") or {})
+    return blocks
+
+
 def coverage_log_lines(plane, block):
     """Render the coverage line for a plane plus the union-leg detail line when the plane carries one.
 
@@ -2418,6 +2577,13 @@ def coverage_log_lines(plane, block):
             % (name, ev["table"], ev["declaredMembers"], ev["referenceMembers"],
                len(ev["unvalidatedRoots"]), len(ev["withoutLeafPin"]))
             for name, ev in leg.items()))
+    enums = block.get("enumValues")
+    if enums:
+        lines.append("  enum values %s: %d/%d compared enums declare the reference's values in the "
+                     "reference's order (%d row(s), %d deprecation row(s) over %d deprecated "
+                     "value(s))" % (plane, enums["valueOrderMatches"], enums["compared"],
+                                    enums["rowsEmitted"], enums["deprecationRows"],
+                                    enums["deprecatedReferenceValues"]))
     return lines
 
 
@@ -2978,7 +3144,11 @@ def main():
         "core": compute_coverage(ref_core, port_core["roots"],
                                  port_types_by_name=port_core["types"]),
     }
-    coverage["enumValues"] = enum_summary
+    # The enum comparison runs per plane, so each block is filed inside the plane it measured. A
+    # sibling of the planes made `coverage.metadata.enumValues` read None and forced the log loop to
+    # special-case the whole key.
+    for enum_plane, enum_block in enum_summary.items():
+        coverage[enum_plane]["enumValues"] = enum_block
     # compute_coverage counts union entries out of the port's TYPE_REGISTRY snapshot, which is the
     # placeholder table; the union leg knows the reference's UNION set and the three reachability
     # classes, so it is the only place `validated` can be stated truthfully.
@@ -3121,12 +3291,6 @@ def main():
     for plane, block in coverage.items():
         if plane == "errorBattery":
             log("error battery: %d cases differ" % block["casesWithAnyDifference"])
-            continue
-        if plane == "enumValues":
-            log("enum values: %s" % ", ".join(
-                "%s %d/%d enums declare the reference's values in the reference's order "
-                "(%d row(s))" % (k, v["valueOrderMatches"], v["compared"], v["rowsEmitted"])
-                for k, v in block.items()))
             continue
         for line in coverage_log_lines(plane, block):
             log(line)
@@ -3546,20 +3710,10 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
             diffs.append(("message", ref_env["message"][:180], port_env["message"][:180]))
         if not diffs:
             continue
-        code_literal = error_code_lines().get(str(port_env["code"]))
-        field_lines = {
-            "http": line_for(None, None, "error-http", plane),
-            "code": code_literal or line_for(None, None, "error-code", plane),
-            "subCode": line_for(None, None, "error-subCode", plane),
-            "extensionKeys": line_for(None, None, "error-extensionKeys", plane),
-            "userFriendlyMessage": _INDEX["lit"].get("userFriendlyMessage")
-            or line_for(None, None, "error-userFriendlyMessage", plane),
-            "httpExtension": _INDEX["lit"].get("http")
-            or line_for(None, None, "error-httpExtension", plane),
-            "message": line_for(None, message_needle(port_env["message"]), "error-message", plane),
-            "hasData": line_for(None, None, "error-hasData", plane),
-        }
-        build_index()
+        field_lines = dict(
+            (field, error_field_anchor(field, port_env, plane))
+            for field in ("http", "code", "subCode", "extensionKeys", "userFriendlyMessage",
+                          "httpExtension", "message", "hasData"))
         for field, ref_v, port_v in diffs:
             note = None
             if field == "message" and ref_v.replace(" ", "") == port_v.replace(" ", ""):
@@ -3742,6 +3896,10 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     ref_only = []
     paired_templated = []
     meta_routes, meta_anchor = rest_metadata_routes()
+    for miss in ROUTE_SCAN_MISSES:
+        if meta_anchor and miss["file"] == meta_anchor.rsplit(":", 1)[0]:
+            miss["resolvedBy"] = "%d templated paths parsed from entities::SPECS at %s" % (
+                len(meta_routes), meta_anchor)
     for path in sorted(set(port_routes) | set(ref_routes)):
         if path in ("/", ""):
             continue
@@ -4263,6 +4421,29 @@ ROUTE_SCAN_MISSES = []
 CATCH_ALL_ROUTES = []
 TEST_REGION_EXCLUDED = []
 
+_ROUTE_ARG_RE = re.compile(r"\.route\(\s*([^,\n]*)")
+
+
+def route_arg_forms(prod):
+    """Name the argument each `.route(...)` call passes, so a scan miss explains its own cause.
+
+    `_PORT_ROUTE_RE` only accepts a string literal, which makes `parsed: 0, sites: 6` meaningless on its
+    own: `format!`-built and variable arguments are resolved by a different parser, and a bare count
+    cannot distinguish that from a route the leg simply failed to see.
+    """
+    forms = {"literal": 0, "format": 0, "identifier": 0, "other": 0}
+    for match in _ROUTE_ARG_RE.finditer(prod):
+        arg = match.group(1).strip()
+        if arg.startswith('"'):
+            forms["literal"] += 1
+        elif arg.startswith("format!(") or arg.startswith("&format!("):
+            forms["format"] += 1
+        elif re.fullmatch(r"&?[A-Za-z_][A-Za-z0-9_]*", arg):
+            forms["identifier"] += 1
+        else:
+            forms["other"] += 1
+    return forms
+
 _CFG_TEST_MOD_RE = re.compile(
     r"#\[\s*cfg\s*\(\s*test\s*\)\s*\]\s*(?:#\[[^\]]*\]\s*|//[^\n]*\n|\s)*\bmod\b")
 
@@ -4300,7 +4481,8 @@ def collect_port_routes():
         calls = [(match.group(1), match.group(2), match.start())
                  for match in _PORT_ROUTE_RE.finditer(prod)]
         if sites > len(calls):
-            ROUTE_SCAN_MISSES.append({"file": short, "sites": sites, "parsed": len(calls)})
+            ROUTE_SCAN_MISSES.append({"file": short, "sites": sites, "parsed": len(calls),
+                                      "argForms": route_arg_forms(prod)})
         for index, (path, combinator, start) in enumerate(calls):
             end = calls[index + 1][2] if index + 1 < len(calls) else start + 600
             methods = route_methods(prod[start:end], combinator)
