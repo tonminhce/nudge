@@ -1,0 +1,892 @@
+{
+  "reference": {
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "route": "/objects/people",
+    "theme": "light",
+    "headPosition": {
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "10"
+    }
+  },
+  "nudge": {
+    "origin": "http://127.0.0.1:3142",
+    "route": "/objects/people",
+    "theme": "light",
+    "headPosition": {
+      "position": "sticky",
+      "top": "0px",
+      "zIndex": "10"
+    }
+  },
+  "bodyBackground": {
+    "reference": "color(display-p3 0.945 0.945 0.945)",
+    "nudge": "rgb(252, 252, 252)"
+  },
+  "differenceCount": 121,
+  "byKind": {
+    "geometry": 9,
+    "style": 107,
+    "structure": 2,
+    "text": 1,
+    "aria": 1,
+    "reference-missing": 1
+  },
+  "differences": [
+    {
+      "key": "gridShell",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1340,
+      "nudge": 1219,
+      "delta": -121
+    },
+    {
+      "key": "gridShell",
+      "kind": "style",
+      "field": "width",
+      "reference": "1340px",
+      "nudge": "1219px"
+    },
+    {
+      "key": "headRow",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1340,
+      "nudge": 1219,
+      "delta": -121
+    },
+    {
+      "key": "headRow",
+      "kind": "style",
+      "field": "display",
+      "reference": "flex",
+      "nudge": "grid"
+    },
+    {
+      "key": "headRow",
+      "kind": "style",
+      "field": "width",
+      "reference": "1340px",
+      "nudge": "1219px"
+    },
+    {
+      "key": "headRow",
+      "kind": "style",
+      "field": "gridTemplateColumns",
+      "reference": "none",
+      "nudge": "12px 28px 210px 150px 150px 150px 150px 150px 150px 150px 32px 0px"
+    },
+    {
+      "key": "headCellDrag",
+      "kind": "style",
+      "field": "position",
+      "reference": "sticky",
+      "nudge": "static"
+    },
+    {
+      "key": "headCellDrag",
+      "kind": "style",
+      "field": "zIndex",
+      "reference": "14",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellDrag",
+      "kind": "style",
+      "field": "left",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellDrag",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "12px",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellDrag",
+      "kind": "style",
+      "field": "borderBottomWidth",
+      "reference": "1px",
+      "nudge": "0px"
+    },
+    {
+      "key": "headCellDrag",
+      "kind": "style",
+      "field": "borderBottomColor",
+      "reference": "color(display-p3 1 1 1)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellDrag",
+      "kind": "style",
+      "field": "cursor",
+      "reference": "pointer",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellCheckbox",
+      "kind": "style",
+      "field": "position",
+      "reference": "sticky",
+      "nudge": "static"
+    },
+    {
+      "key": "headCellCheckbox",
+      "kind": "style",
+      "field": "zIndex",
+      "reference": "14",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellCheckbox",
+      "kind": "style",
+      "field": "top",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellCheckbox",
+      "kind": "style",
+      "field": "left",
+      "reference": "12px",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellCheckbox",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "28px",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellCheckbox",
+      "kind": "style",
+      "field": "cursor",
+      "reference": "pointer",
+      "nudge": "auto"
+    },
+    {
+      "key": "headCellField0",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "headCellField0",
+      "kind": "style",
+      "field": "position",
+      "reference": "sticky",
+      "nudge": "relative"
+    },
+    {
+      "key": "headCellField0",
+      "kind": "style",
+      "field": "zIndex",
+      "reference": "14",
+      "nudge": "10"
+    },
+    {
+      "key": "headCellField0",
+      "kind": "style",
+      "field": "top",
+      "reference": "auto",
+      "nudge": "0px"
+    },
+    {
+      "key": "headCellField0",
+      "kind": "style",
+      "field": "left",
+      "reference": "40px",
+      "nudge": "0px"
+    },
+    {
+      "key": "headCellField0",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellField1",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "headCellField1",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellField2",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "headCellField2",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellField3",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "headCellField3",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellField4",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "headCellField4",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellField5",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "headCellField5",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellField6",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "headCellField6",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellField7",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "headCellField7",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellAddColumn",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellAddColumn",
+      "kind": "style",
+      "field": "borderRightColor",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellLastEmpty",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headCellLastEmpty",
+      "kind": "style",
+      "field": "borderRightColor",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "display",
+      "reference": "flex",
+      "nudge": "grid"
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "position",
+      "reference": "relative",
+      "nudge": "absolute"
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "gridTemplateColumns",
+      "reference": "none",
+      "nudge": "12px 28px 210px 150px 150px 150px 150px 150px 150px 150px 32px 0px"
+    },
+    {
+      "key": "row0",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "key": "rowCellDrag",
+      "kind": "style",
+      "field": "position",
+      "reference": "sticky",
+      "nudge": "static"
+    },
+    {
+      "key": "rowCellDrag",
+      "kind": "style",
+      "field": "zIndex",
+      "reference": "8",
+      "nudge": "auto"
+    },
+    {
+      "key": "rowCellDrag",
+      "kind": "style",
+      "field": "left",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "rowCellDrag",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "12px",
+      "nudge": "auto"
+    },
+    {
+      "key": "rowCellDrag",
+      "kind": "style",
+      "field": "borderBottomWidth",
+      "reference": "1px",
+      "nudge": "0px"
+    },
+    {
+      "key": "rowCellDrag",
+      "kind": "style",
+      "field": "borderBottomColor",
+      "reference": "rgba(0, 0, 0, 0)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "rowCellCheckbox",
+      "kind": "style",
+      "field": "position",
+      "reference": "sticky",
+      "nudge": "static"
+    },
+    {
+      "key": "rowCellCheckbox",
+      "kind": "style",
+      "field": "zIndex",
+      "reference": "8",
+      "nudge": "auto"
+    },
+    {
+      "key": "rowCellCheckbox",
+      "kind": "style",
+      "field": "left",
+      "reference": "12px",
+      "nudge": "auto"
+    },
+    {
+      "key": "rowCellCheckbox",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "28px",
+      "nudge": "auto"
+    },
+    {
+      "key": "rowCellField0",
+      "kind": "style",
+      "field": "position",
+      "reference": "sticky",
+      "nudge": "static"
+    },
+    {
+      "key": "rowCellField0",
+      "kind": "style",
+      "field": "zIndex",
+      "reference": "8",
+      "nudge": "auto"
+    },
+    {
+      "key": "rowCellField0",
+      "kind": "style",
+      "field": "left",
+      "reference": "40px",
+      "nudge": "auto"
+    },
+    {
+      "key": "nameCell",
+      "kind": "style",
+      "field": "position",
+      "reference": "sticky",
+      "nudge": "static"
+    },
+    {
+      "key": "nameCell",
+      "kind": "style",
+      "field": "zIndex",
+      "reference": "8",
+      "nudge": "auto"
+    },
+    {
+      "key": "nameCell",
+      "kind": "style",
+      "field": "left",
+      "reference": "40px",
+      "nudge": "auto"
+    },
+    {
+      "key": "nameCellContent",
+      "kind": "style",
+      "field": "display",
+      "reference": "flex",
+      "nudge": "block"
+    },
+    {
+      "key": "nameCellContent",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "center",
+      "nudge": "normal"
+    },
+    {
+      "key": "nameChip",
+      "kind": "structure",
+      "field": "tag",
+      "reference": "a._chip_i928o_1",
+      "nudge": "div.t-chip"
+    },
+    {
+      "key": "addNewRow",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1340,
+      "nudge": 1219,
+      "delta": -121
+    },
+    {
+      "key": "addNewRow",
+      "kind": "style",
+      "field": "display",
+      "reference": "flex",
+      "nudge": "grid"
+    },
+    {
+      "key": "addNewRow",
+      "kind": "style",
+      "field": "width",
+      "reference": "1340px",
+      "nudge": "1219px"
+    },
+    {
+      "key": "addNewRow",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "addNewRow",
+      "kind": "style",
+      "field": "gridTemplateColumns",
+      "reference": "none",
+      "nudge": "40px 210px 969px"
+    },
+    {
+      "key": "addNewRow",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "center",
+      "nudge": "stretch"
+    },
+    {
+      "key": "addNewRow",
+      "kind": "style",
+      "field": "cursor",
+      "reference": "pointer",
+      "nudge": "auto"
+    },
+    {
+      "key": "addNewCell",
+      "kind": "style",
+      "field": "position",
+      "reference": "sticky",
+      "nudge": "static"
+    },
+    {
+      "key": "addNewCell",
+      "kind": "style",
+      "field": "left",
+      "reference": "40px",
+      "nudge": "auto"
+    },
+    {
+      "key": "addNewCell",
+      "kind": "style",
+      "field": "justifyContent",
+      "reference": "start",
+      "nudge": "normal"
+    },
+    {
+      "key": "addNewCell",
+      "kind": "style",
+      "field": "borderBottomWidth",
+      "reference": "1px",
+      "nudge": "0px"
+    },
+    {
+      "key": "addNewCell",
+      "kind": "style",
+      "field": "borderBottomColor",
+      "reference": "color(display-p3 0.945 0.945 0.945)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "addNewCell",
+      "kind": "style",
+      "field": "cursor",
+      "reference": "pointer",
+      "nudge": "auto"
+    },
+    {
+      "key": "addNewIcon",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 240,
+      "nudge": 280,
+      "delta": 40
+    },
+    {
+      "key": "addNewLabel",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 269,
+      "nudge": 309,
+      "delta": 40
+    },
+    {
+      "key": "addNewLabel",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "addNewLabel",
+      "kind": "style",
+      "field": "position",
+      "reference": "absolute",
+      "nudge": "static"
+    },
+    {
+      "key": "addNewLabel",
+      "kind": "style",
+      "field": "top",
+      "reference": "7.5px",
+      "nudge": "auto"
+    },
+    {
+      "key": "addNewLabel",
+      "kind": "style",
+      "field": "left",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "addNewLabel",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "addNewLabel",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "key": "footerRow",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 1340,
+      "nudge": 1219,
+      "delta": -121
+    },
+    {
+      "key": "footerRow",
+      "kind": "style",
+      "field": "display",
+      "reference": "flex",
+      "nudge": "grid"
+    },
+    {
+      "key": "footerRow",
+      "kind": "style",
+      "field": "width",
+      "reference": "1340px",
+      "nudge": "1219px"
+    },
+    {
+      "key": "footerRow",
+      "kind": "style",
+      "field": "gridTemplateColumns",
+      "reference": "none",
+      "nudge": "40px 210px 150px 150px 150px 150px 150px 150px 150px 32px 0px"
+    },
+    {
+      "key": "footerRow",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "key": "footerCellField0",
+      "kind": "style",
+      "field": "left",
+      "reference": "40px",
+      "nudge": "auto"
+    },
+    {
+      "key": "footerCellText",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "footerCellText",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "key": "footerCellText",
+      "kind": "style",
+      "field": "gap",
+      "reference": "normal",
+      "nudge": "4px"
+    },
+    {
+      "key": "filterButton",
+      "kind": "style",
+      "field": "display",
+      "reference": "inline-flex",
+      "nudge": "flex"
+    },
+    {
+      "key": "optionsButton",
+      "kind": "style",
+      "field": "display",
+      "reference": "inline-flex",
+      "nudge": "flex"
+    },
+    {
+      "key": "headLabel0",
+      "kind": "style",
+      "field": "color",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headLabel0",
+      "kind": "style",
+      "field": "borderBottomColor",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "headLabel0",
+      "kind": "style",
+      "field": "borderRightColor",
+      "reference": "color(display-p3 0.6 0.6 0.6)",
+      "nudge": "color(display-p3 0.2 0.2 0.2)"
+    },
+    {
+      "key": "viewChip",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "viewChip",
+      "kind": "style",
+      "field": "margin",
+      "reference": "0px 0px 0px 4px",
+      "nudge": "0px"
+    },
+    {
+      "key": "viewChip",
+      "kind": "style",
+      "field": "overflow",
+      "reference": "hidden",
+      "nudge": "visible"
+    },
+    {
+      "key": "viewChip",
+      "kind": "text",
+      "field": "ownText",
+      "reference": "",
+      "nudge": "All People"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "geometry",
+      "field": "x",
+      "reference": 233,
+      "nudge": 253,
+      "delta": 20
+    },
+    {
+      "key": "titleHeading",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 63.11,
+      "nudge": 43.11,
+      "delta": -20
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "display",
+      "reference": "flex",
+      "nudge": "block"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "width",
+      "reference": "63.1094px",
+      "nudge": "43.1094px"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "minWidth",
+      "reference": "0px",
+      "nudge": "auto"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "center",
+      "nudge": "normal"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "style",
+      "field": "gap",
+      "reference": "4px",
+      "nudge": "normal"
+    },
+    {
+      "key": "titleHeading",
+      "kind": "structure",
+      "field": "tag",
+      "reference": "div.s9pz9l0",
+      "nudge": "h1."
+    },
+    {
+      "key": "titleIcon",
+      "kind": "style",
+      "field": "fontWeight",
+      "reference": "600",
+      "nudge": "400"
+    },
+    {
+      "key": "toolbarRow",
+      "kind": "geometry",
+      "field": "w",
+      "reference": 48.77,
+      "nudge": 161.91,
+      "delta": 113.14
+    },
+    {
+      "key": "toolbarRow",
+      "kind": "style",
+      "field": "display",
+      "reference": "block",
+      "nudge": "flex"
+    },
+    {
+      "key": "toolbarRow",
+      "kind": "style",
+      "field": "width",
+      "reference": "48.7656px",
+      "nudge": "161.906px"
+    },
+    {
+      "key": "toolbarRow",
+      "kind": "style",
+      "field": "alignItems",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "key": "toolbarRow",
+      "kind": "style",
+      "field": "gap",
+      "reference": "normal",
+      "nudge": "2px"
+    },
+    {
+      "key": "toolbarRow",
+      "kind": "aria",
+      "field": "role",
+      "reference": "button",
+      "nudge": null
+    },
+    {
+      "key": "recordCount",
+      "kind": "reference-missing",
+      "reference": null,
+      "nudge": "span.view-picker-count @322.94,59.5 12.81x16"
+    }
+  ]
+}

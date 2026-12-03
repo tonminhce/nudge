@@ -372,6 +372,10 @@
 }
 
 .view-picker-count {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--t-spacing-1);
   margin-left: var(--t-spacing-1);
   padding-inline: 0;
   font-weight: var(--t-font-weight-medium);

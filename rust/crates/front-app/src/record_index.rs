@@ -3188,9 +3188,7 @@ pub fn RecordIndexPage() -> impl IntoView {
             .get()
             .iter()
             .zip(widths.iter())
-            .map(|(field, width)| {
-                format!("--record-field-width-{}: {width}px;", field.name)
-            })
+            .map(|(field, width)| format!("--record-field-width-{}: {width}px;", field.name))
             .collect::<Vec<_>>()
             .join(" ");
         let tracks = widths
@@ -4220,8 +4218,10 @@ pub fn RecordIndexPage() -> impl IntoView {
                     <button node_ref=view_trigger_ref class="view-picker-trigger" aria-expanded=move || if show_views.get() { "true" } else { "false" } on:click=move |_| show_views.set(!show_views.get())>
                     {move || view_type_icon(view_type.get())}
                     <span class="view-picker-name"><span>{move || selected_view_label.get()}</span></span>
-                    <span class="view-picker-count">{move || view_picker_count_label(total_count.get())}</span>
-                    <IconChevronDown size=14 color=GRAY8 />
+                    <span class="view-picker-count">
+                        {move || view_picker_count_label(total_count.get())}
+                        <IconChevronDown size=14 color=GRAY8 />
+                    </span>
                 </button>
                 <For
                     each=move || [(view_type.get(), selected_view_id.get(), named_views.get().len(), revision.get())]
@@ -5412,7 +5412,10 @@ mod tests {
             "border-bottom: 1px solid var(--t-background-primary)",
             "cursor: pointer",
         ] {
-            assert!(head_drag.contains(measured), "head drag rule missing {measured}");
+            assert!(
+                head_drag.contains(measured),
+                "head drag rule missing {measured}"
+            );
         }
         let head_checkbox = rule("\n.record-table-head > .cell-checkbox {");
         for measured in [
@@ -5448,7 +5451,10 @@ mod tests {
             "position: sticky",
             "z-index: 8",
         ] {
-            assert!(row_cell.contains(measured), "row first column rule missing {measured}");
+            assert!(
+                row_cell.contains(measured),
+                "row first column rule missing {measured}"
+            );
         }
         let add_new = rule("\n.record-table-add-new-row {");
         for measured in [
@@ -5457,7 +5463,10 @@ mod tests {
             "display: flex",
             "min-width: 0",
         ] {
-            assert!(add_new.contains(measured), "add new row rule missing {measured}");
+            assert!(
+                add_new.contains(measured),
+                "add new row rule missing {measured}"
+            );
         }
         let add_new_cell = rule(".record-table-add-new-row .record-table-add-new-cell {");
         for measured in [
@@ -5471,8 +5480,14 @@ mod tests {
                 "add new cell rule missing {measured}"
             );
         }
-        let add_new_label = rule(".record-table-add-new-row .record-table-add-new > .record-table-add-new-label {");
-        for measured in ["display: block", "position: absolute", "min-width: 0", "margin-left: 8px"] {
+        let add_new_label =
+            rule(".record-table-add-new-row .record-table-add-new > .record-table-add-new-label {");
+        for measured in [
+            "display: block",
+            "position: absolute",
+            "min-width: 0",
+            "margin-left: 8px",
+        ] {
             assert!(
                 add_new_label.contains(measured),
                 "add new label rule missing {measured}"
@@ -5517,7 +5532,10 @@ mod tests {
             "grid-template-columns: none",
             "align-items: normal",
         ] {
-            assert!(rows.contains(measured), "index row rule missing {measured}: {rows}");
+            assert!(
+                rows.contains(measured),
+                "index row rule missing {measured}: {rows}"
+            );
         }
         let aggregate = shared_rule(".record-table-aggregates .record-aggregate-content {");
         assert!(
@@ -5577,6 +5595,19 @@ mod tests {
             "the reference view chip host carries no gap, the children carry the spacing: {}",
             parity_rule(".view-picker-trigger {")
         );
+        let view_count = parity_rule(".view-picker-count {");
+        for measured in [
+            "align-items: center",
+            "display: flex",
+            "flex-shrink: 0",
+            "gap: var(--t-spacing-1)",
+        ] {
+            assert!(
+                view_count.contains(measured),
+                "the adornments span must lay the count and the chevron the way the reference does: \
+                 {measured} ({view_count})"
+            );
+        }
 
         let add_column = rule("\n.record-table-column-add-column-button {");
         for measured in ["max-width: 32px", "min-width: 32px", "width: 32px"] {
@@ -5591,9 +5622,8 @@ mod tests {
             footer_lead.contains("width: var(--record-table-first-column-left)"),
             "the footer leading cell spans the drag and checkbox columns: {footer_lead}"
         );
-        let footer_add = rule(
-            "\n.record-table-aggregates > .record-table-column-add-column-placeholder {",
-        );
+        let footer_add =
+            rule("\n.record-table-aggregates > .record-table-column-add-column-placeholder {");
         assert!(
             footer_add.contains("width: 32px"),
             "the footer carries the add-column placeholder width: {footer_add}"
@@ -5953,7 +5983,11 @@ mod tests {
         assert!(nodes.iter().all(|node| {
             !matches!(
                 node.role.as_deref(),
-                Some("table") | Some("row") | Some("rowgroup") | Some("columnheader") | Some("cell")
+                Some("table")
+                    | Some("row")
+                    | Some("rowgroup")
+                    | Some("columnheader")
+                    | Some("cell")
             )
         }));
     }

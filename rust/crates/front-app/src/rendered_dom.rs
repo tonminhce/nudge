@@ -24,11 +24,9 @@ impl RenderedNode {
     }
 
     pub fn has_ancestor_class(&self, name: &str) -> bool {
-        self.ancestor_classes.iter().any(|classes| {
-            classes
-                .split_whitespace()
-                .any(|class| class == name)
-        })
+        self.ancestor_classes
+            .iter()
+            .any(|classes| classes.split_whitespace().any(|class| class == name))
     }
 }
 
@@ -44,7 +42,11 @@ pub fn rendered_nodes(html: &str) -> Vec<RenderedNode> {
         match reader.read_event() {
             Ok(Event::Start(start)) => {
                 let node = rendered_node(&start, nearest_role(&stack), ancestor_classes(&stack));
-                stack.push((node.tag.clone(), node.role.clone(), node.attribute("class").map(str::to_owned)));
+                stack.push((
+                    node.tag.clone(),
+                    node.role.clone(),
+                    node.attribute("class").map(str::to_owned),
+                ));
                 nodes.push(node);
             }
             Ok(Event::Empty(start)) => {

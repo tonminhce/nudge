@@ -130,3 +130,38 @@ leave `titleHeading` UNPROVEN. Round 6 measures one surviving row on that key,
 `text.ownText ref="People" port=""`, caused by the port's `<h1>` inside `.record-title`
 (`record_index.rs:1492`, pinned by the test at `:5808`) while upstream renders the label as a bare
 fragment child. Seven of the eight rows that key claimed are closed.
+
+## 5. `gridShell.minWidth` — the mechanism, for whoever picks up the scroll container
+
+The last style row on the shell is not a declaration someone forgot to delete; it is the port's
+substitute for a container the port does not have. Measured in
+`rust/parity/people-index/reference-people-2026-12-03-r7.json` and
+`nudge-people-2026-12-03-r7.json` (`dump.gridShell.ancestors`, innermost first):
+
+- reference: shell `div.s16b0281` @221,88 1340x130 computed `min-width: auto` `width: 1340px`, parent
+  `div._17c9glx` @221,88 1340x797 `overflow: visible` `width: 1340px`, grandparent
+  `div._1e6bfi3.scroll-wrapper-x-enabled` @221,88 1219x812 `overflow: auto/auto`.
+  `probe-reference-2026-12-03-r7.json` shows the shell matches only `div` (user-agent) and
+  `.s16b0281 { width: 100%; display: flex }` — no `min-width` declaration anywhere on the shell.
+- port: shell `div.record-table` @221,88 1340x130 computed `min-width: 1340px` `width: 1340px`, parent
+  `div.record-index` @221,48 1219x837 `overflow: visible`, grandparent `main.workspace-main`
+  @220,48 1220x852 `overflow: auto/auto`. The 1340 comes from
+  `assets/style.css:335` `.record-index .record-table { width: 100%; min-width: var(--record-min-width) }`.
+
+So the reference reaches 1340 because a content div between the scroller and the shell is already
+1340 wide; the shell is a plain `width: 100%` child of it. The port has no such pair, so it pins the
+floor on the shell itself. Upstream sources: `RecordTableWithWrappers.tsx:63-73`
+(`StyledRecordTablePrintBoundary { display: contents }` wrapping `ScrollWrapper`),
+`ui/utilities/scroll/components/ScrollWrapper.tsx:11-21` (base `overflow-x: hidden`,
+`&.scroll-wrapper-x-enabled { overflow-x: overlay }`), `RecordTableWidthEffect.tsx:19-40`
+(ResizeObserver reading the scroller's `clientWidth`).
+
+Shape of the fix, NOT applied in this batch: insert a scroller plus a content div between
+`record_index.rs`'s `.record-index` host and the `.record-table` shell, give the content div
+`min-width: var(--record-min-width)`, and drop the `min-width` from `style.css:335` so the shell keeps
+only `width: 100%`. Why it waits: `overflow-x: auto` on a new block makes `overflow-y` compute to
+`auto` as well (`visible` is not preservable when the other axis scrolls), which moves vertical
+scrolling out of `main.workspace-main` into the new box. The virtualized rows
+(`record_index.rs:1928`, `:1985`, `virtual_range` at `:338`), the sticky head band and the frozen
+column `left` ladder are all measured against the current scroller, so the change needs its own batch
+with a scroll-position re-capture rather than riding in on a width row.

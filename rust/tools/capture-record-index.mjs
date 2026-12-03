@@ -312,7 +312,12 @@ try {
       return btn?.parentElement ?? null;
     };
     put('toolbarRow', actionsScope(filterBtn) ?? (isNudge ? q(RULES.toolbarActions) : null));
-    put('recordCount', isNudge ? q(RULES.recordCount) : null);
+    const countSpan = (host) => host
+      ? [...host.querySelectorAll('span')].filter((n) => (n.textContent ?? '').trim().startsWith('·') && n.getBoundingClientRect().width > 0)
+          .sort((a, b) => (a.textContent ?? '').length - (b.textContent ?? '').length)[0] ?? null
+      : null;
+    const countEl = countSpan(viewChipEl?.parentElement ?? (isNudge ? q('.view-picker-trigger') : null));
+    put('recordCount', countEl);
     put('emptyState', isNudge ? q(RULES.emptyState) : null);
 
     const ruleHits = (el) => {
@@ -399,6 +404,7 @@ try {
     dumpNode('titleHeading', titleWrapEl);
     dumpNode('viewChip', viewChipEl);
     dumpNode('viewChipHost', viewChipEl?.parentElement ?? null);
+    dumpNode('recordCount', countEl);
     dumpNode('titleIcon', titleIconEl);
     dumpNode('row0', row0);
     dumpNode('headCellField0', headCellAt(0));
