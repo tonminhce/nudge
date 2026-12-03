@@ -85,6 +85,22 @@ consume=true spawn path is reached ONLY by the `nudge-worker` binary, and NOTHIN
 runs launches that binary. So the wake lane's "is mounted" is true in code yet inert in the deployed
 single-server topology. That is precisely the "works only in unit tests, not the running app" question.
 
+## Gate status measured 2026-12-03 (runtime legs still pending)
+
+- `/tmp/gate-batchN-done` does not exist. `/tmp/batchN-harness.log` ends with
+  `tools/test-workspace.sh: line 15: 38091 Terminated: 15 ... cargo test --workspace` — the
+  canonical batch N harness leg was SIGTERM'd, which is why the marker was never written.
+- No `cargo`/`rustc`/`test-workspace` process was alive at the check, and the batch chain has moved
+  on (`/tmp/batchO.sh`, `batchO2.sh`, `batchO3.sh`, `/tmp/gate-batchM-done` present). The lane
+  therefore keeps Leg A cargo-gated on the marker rather than building into a possibly-live chain.
+- Leg B ceiling, corroborating the `workflow-wake` lane's census: the reference holds **0
+  workflowRun and 0 pendingWakeUp rows anywhere**, so a live WAIT resume is uncapturable read-only
+  on either side; the behavioural resume proof remains the hand-call `db_tests`
+  (`wake.rs:720,798,870`) plus Leg A's process-level spawn proof when cargo frees.
+- Leg A specificity validated without cargo: the string `workflow trigger dispatcher installed`
+  exists only at `consumers.rs:74` (inside the `if install(state,true)` block) and
+  `nudge worker consuming` only at `lib.rs:87`; the capture script passes `bash -n`.
+
 ## Open items
 
 - Runtime leg A (worker startup log "workflow trigger dispatcher installed" from the real
