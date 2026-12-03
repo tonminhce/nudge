@@ -1,0 +1,89 @@
+=== totals round3 === {'rows': 73, 'groups': 46, 'measurementGaps': 0, 'apiDivergences': 73}
+=== totals round4 === {'rows': 92, 'groups': 54, 'measurementGaps': 0, 'apiDivergences': 92}
+
+=== byKind ===
+kind                                   r3     r4   delta
+error-code                              0      2       2
+error-extensionKeys                     0      4       4
+error-hasData                           0      2       2
+error-message                           0      4       4
+error-subCode                           0      2       2
+error-userFriendlyMessage               0      2       2
+framing                                14     14       0
+introspection                           1      1       0
+op-extra                                6      6       0
+route-extra                            37     37       0
+route-missing                          15     15       0
+union-field-without-leaf-pin            0      2       2
+union-root-unreachable                  0      1       1
+TOTAL                                  73     92      19
+
+=== bySurface ===
+core/Mutation             3      3       0
+core/Query                3      3       0
+metadata/dto              0      3       3
+metadata/error            0     16      16
+port/metadata             1      1       0
+rest                     52     52       0
+rest-framing             14     14       0
+
+=== ledger group level ===
+groups r3=6 r4=14
+families r3=5 r4=13
+--- new groups (in r4, not r3) ---
+  ('metadata/dto', 'union-field-without-leaf-pin', 'union-field-without-leaf-pin')
+  ('metadata/dto', 'union-root-unreachable', 'union-root-unreachable')
+  ('metadata/error', 'error-code', 'error-code')
+  ('metadata/error', 'error-extensionKeys', 'error-extensionKeys')
+  ('metadata/error', 'error-hasData', 'error-hasData')
+  ('metadata/error', 'error-message', 'error-message')
+  ('metadata/error', 'error-subCode', 'error-subCode')
+  ('metadata/error', 'error-userFriendlyMessage', 'error-userFriendlyMessage')
+--- disappeared groups (in r3, not r4) ---
+--- changed row counts ---
+
+=== row-level diff ===
+rows only in r3 (closed): 0
+rows only in r4 (new/reopened): 19
+  + ('metadata/dto', 'union-field-without-leaf-pin', 'union-leaf:PageLayoutWidgetPosition', None)
+  + ('metadata/dto', 'union-field-without-leaf-pin', 'union-leaf:WidgetConfiguration', None)
+  + ('metadata/dto', 'union-root-unreachable', 'union-root:CommandMenuItemPayload', "the battery case `union-name-condition:CommandMenuItemPayload` probes this path live and records each side's message under `errorBattery.unionNameConditions`")
+  + ('metadata/error', 'error-code', 'union-real-member-condition:CommandMenuItemPayload:metadata/code', None)
+  + ('metadata/error', 'error-code', 'union-unknown-type-condition:CommandMenuItemPayload:metadata/code', None)
+  + ('metadata/error', 'error-extensionKeys', 'union-name-condition:PageLayoutWidgetPosition:metadata/extensionKeys', None)
+  + ('metadata/error', 'error-extensionKeys', 'union-name-condition:WidgetConfiguration:metadata/extensionKeys', None)
+  + ('metadata/error', 'error-extensionKeys', 'union-real-member-condition:CommandMenuItemPayload:metadata/extensionKeys', None)
+  + ('metadata/error', 'error-extensionKeys', 'union-unknown-type-condition:CommandMenuItemPayload:metadata/extensionKeys', None)
+  + ('metadata/error', 'error-hasData', 'union-real-member-condition:CommandMenuItemPayload:metadata/hasData', None)
+  + ('metadata/error', 'error-hasData', 'union-unknown-type-condition:CommandMenuItemPayload:metadata/hasData', None)
+  + ('metadata/error', 'error-message', 'union-name-condition:PageLayoutWidgetPosition:metadata/message', None)
+  + ('metadata/error', 'error-message', 'union-name-condition:WidgetConfiguration:metadata/message', None)
+  + ('metadata/error', 'error-message', 'union-real-member-condition:CommandMenuItemPayload:metadata/message', None)
+  + ('metadata/error', 'error-message', 'union-unknown-type-condition:CommandMenuItemPayload:metadata/message', None)
+  + ('metadata/error', 'error-subCode', 'union-name-condition:PageLayoutWidgetPosition:metadata/subCode', None)
+  + ('metadata/error', 'error-subCode', 'union-name-condition:WidgetConfiguration:metadata/subCode', None)
+  + ('metadata/error', 'error-userFriendlyMessage', 'union-name-condition:PageLayoutWidgetPosition:metadata/userFriendlyMessage', None)
+  + ('metadata/error', 'error-userFriendlyMessage', 'union-name-condition:WidgetConfiguration:metadata/userFriendlyMessage', None)
+
+=== coverage comparison ===
+r3 coverage: {"core": {"argOrder": {"pct": 100.0, "portMatches": 268, "referenceDeclared": 268}, "args": {"pct": 100.0, "portMatches": 1296, "referenceDeclared": 1296}, "dtoFields": {"pct": 100.0, "portMatches": 15226, "referenceDeclared": 15226}, "dtoTypes": {"pct": 100.0, "portMatches": 534, "referenceDeclared": 534}, "mismatched": {"argOrder": 0, "args": 0, "dtoFields": 0}, "ops": {"pct": 100.0, "portMatche
+
+r4 coverage: {"core": {"argOrder": {"pct": 100.0, "portMatches": 268, "referenceDeclared": 268}, "args": {"pct": 100.0, "portMatches": 1296, "referenceDeclared": 1296}, "dtoFields": {"pct": 100.0, "portMatches": 15226, "referenceDeclared": 15226}, "dtoTypes": {"pct": 100.0, "portMatches": 534, "referenceDeclared": 534}, "mismatched": {"argOrder": 0, "args": 0, "dtoFields": 0}, "ops": {"pct": 100.0, "portMatche
+
+=== errorBattery ===
+r3: {"byField": {"code": 0, "extensionKeys": 0, "hasData": 0, "http": 0, "httpExtension": 0, "message": 0, "subCode": 0, "userFriendlyMessage": 0}, "casesExecuted": 44, "casesWithAnyDifference": 0, "writeGuard": {"portAfter": 1, "portBefore": 1, "referenceAfter": 1, "referenceBefore": 1}}
+r4: {"byField": {"code": 2, "extensionKeys": 4, "hasData": 2, "http": 0, "httpExtension": 0, "message": 4, "subCode": 2, "userFriendlyMessage": 2}, "casesExecuted": 47, "casesWithAnyDifference": 4, "unionNameConditions": {"CommandMenuItemPayload": {"portHttp": 200, "portMessage": "", "portUnknownTypeName": false, "query": "query{ commandMenuItems{ payload { __typename } } }", "referenceHttp": 200, "referenceMessage": "", "referenceUnknownTypeName": false}, "PageLayoutWidgetPosition": {"portHttp": 200, "portMessage": "Page layout widget not found", "portUnknownTypeName": false, "query": "query{ get
+
+=== rest leg counts ===
+r3 {'pairedCount': 55, 'portAuth': 'token', 'portDeclared': 94, 'portHasCatchAll': True, 'portOnlyCount': 38, 'portTemplated': 11, 'portTokenFile': '/tmp/nudge-token-differ.json', 'probed': 84, 'referenceAuth': 'token', 'referenceDeclared': 101, 'referenceOnlyCount': 46, 'referenceTemplated': 35, 'referenceTokenFile': '/tmp/ref-token-creds.json', 'restMetadataAnchor': 'rust/crates/server/src/rest_metadata/mod.rs:54', 'testRegionParsedExcluded': 59, 'testRegionRoutesExcluded': 60, 'unauthenticatedSwitch': False}
+r4 {'pairedCount': 55, 'portAuth': 'token', 'portDeclared': 94, 'portHasCatchAll': True, 'portOnlyCount': 38, 'portTemplated': 11, 'portTokenFile': '/tmp/nudge-token-mine.json', 'probed': 84, 'referenceAuth': 'token', 'referenceDeclared': 101, 'referenceOnlyCount': 46, 'referenceTemplated': 35, 'referenceTokenFile': '/tmp/ref-token-creds.json', 'restMetadataAnchor': 'rust/crates/server/src/rest_metadata/mod.rs:54', 'testRegionParsedExcluded': 59, 'testRegionRoutesExcluded': 60, 'unauthenticatedSwitch': False}
+
+=== framing ===
+r3 keys: ['anchor', 'axes', 'causes', 'cleanComparisons', 'comparisons', 'corsCoverage', 'corsHeaderTotals', 'corsValueRows', 'credentialed', 'divergentComparisons', 'divergentDetails', 'handCaptureCrosscheck']
+    {"anchor": "rust/crates/server/src/routes/cors.rs:44", "cleanComparisons": 37, "comparisons": 51, "credentialed": true, "divergentComparisons": 14, "sampleCap": 12, "wildcardNote": "204 preflight and unroutable HEAD carry no bytes on either side, so a bodyless response is never counted as evidence of presence or absence"}
+    axes {"auth-refusal": 1, "content-type": 3, "header": 10, "status": 6}
+    causes {"caching-header": 3, "empty-body-acceptance": 2, "guard-order": 2, "header-set": 4, "method-dispatch": 3}
+r4 keys: ['anchor', 'axes', 'causes', 'cleanComparisons', 'comparisons', 'corsCoverage', 'corsHeaderTotals', 'corsValueRows', 'credentialed', 'divergentComparisons', 'divergentDetails', 'handCaptureCrosscheck']
+    {"anchor": "rust/crates/server/src/routes/cors.rs:44", "cleanComparisons": 37, "comparisons": 51, "credentialed": true, "divergentComparisons": 14, "sampleCap": 12, "wildcardNote": "204 preflight and unroutable HEAD carry no bytes on either side, so a bodyless response is never counted as evidence of presence or absence"}
+    axes {"auth-refusal": 1, "content-type": 3, "header": 10, "status": 6}
+    causes {"caching-header": 3, "empty-body-acceptance": 2, "guard-order": 2, "header-set": 4, "method-dispatch": 3}

@@ -1,0 +1,366 @@
+==================================================
+BRANCH feature/core-workflows
+  local tip: 3ec42c6a
+  origin tip: 3ec42c6a
+  UNMERGED: tip not ancestor
+  commits ahead of main: 13
+  log main..branch:
+    3ec42c6a Land the stub-roots probe from the core-workflows lane
+    cc71f078 Merge branch 'main' into feature/core-workflows
+    2186ff30 Route the implemented AI roots out of the stub responder
+    538d9110 Merge branch 'main' into feature/core-workflows
+    d65c60d8 docs(parity): correct the stale 20-StubPage route claim with a measured inventory
+    19bd80a0 Carry the re-measure artifact set for this tree
+    5bb7249a Record the currentUser closure, the three-axis battery and the union handback
+    b049c37c Record the post-fix currentUser capture and the three-axis wording battery
+    e9de35a6 Scope and harden the currentUser member role read
+    42dcdf24 Pin the coreWorkflows plane boundary in an executable test
+    18ad1765 Record the coreWorkflows contract in the parity ledgers
+    5829214e Record the coreWorkflows two-sided capture and the port-only populated case
+    af03aaf8 Align the coreWorkflows validation wording with the live reference
+  crates delta:
+     5 files changed, 964 insertions(+), 31 deletions(-)
+  tools delta:
+  parity delta:
+     38 files changed, 9445 insertions(+), 5 deletions(-)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    6355ad56c3a61ed3456e1dbb2ca191b9aad103b3
+==================================================
+BRANCH feature/meta-converge
+  local tip: d8b2776f
+  origin tip: d8b2776f
+  UNMERGED: tip not ancestor
+  commits ahead of main: 4
+  log main..branch:
+    d8b2776f Make the AI root routing pin discriminating by rebuilding the stub body from the table
+    65ca0f45 Fold the round-3 measurements into the meta-converge handoff notes
+    02215b41 Route the implemented AI roots to their resolvers instead of the metadata stub
+    cad41caa Record the metadata/api convergence cluster handoff with measured evidence
+  crates delta:
+     1 file changed, 138 insertions(+), 1 deletion(-)
+  tools delta:
+  parity delta:
+     19 files changed, 11328 insertions(+)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    261130ef48be72f6523d43b7fc7b36828b807d73
+==================================================
+BRANCH feature/toolcall-seam
+  local tip: 27c8e07e
+  origin tip: 27c8e07e
+  UNMERGED: tip not ancestor
+  commits ahead of main: 2
+  log main..branch:
+    27c8e07e WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not gate-verified, not for direct merge)
+    b82bcf28 Register the core-plane answerToolCall seam
+  crates delta:
+     2 files changed, 385 insertions(+), 22 deletions(-)
+  tools delta:
+  parity delta:
+     9 files changed, 2490 insertions(+)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    35d612f3e1e421881edfaad1f6a60adb107a6078
+==================================================
+BRANCH feature/union-configuration
+  local tip: f0148ed1
+  origin tip: f0148ed1
+  UNMERGED: tip not ancestor
+  commits ahead of main: 2
+  log main..branch:
+    f0148ed1 Lane evidence snapshot 2026-12-03: handover doc and port capture at the 5-session cap reduction
+    81e013f7 WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not gate-verified, not for direct merge)
+  crates delta:
+     2 files changed, 97 insertions(+), 1 deletion(-)
+  tools delta:
+  parity delta:
+     6 files changed, 2979 insertions(+)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    089840e801e973b6a24437557c29fac217a7f2c7
+==================================================
+BRANCH feature/metadata-events
+  local tip: f24b860d
+  origin tip: f24b860d
+  UNMERGED: tip not ancestor
+  commits ahead of main: 1
+  log main..branch:
+    f24b860d WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not gate-verified, not for direct merge)
+  crates delta:
+     2 files changed, 621 insertions(+), 4 deletions(-)
+  tools delta:
+  parity delta:
+     4 files changed, 2337 insertions(+)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    db7844f3cf6bd4dbb4107fa3d398054f4ca1363e
+==================================================
+BRANCH feature/wf-actions
+  local tip: b145c7f9
+  origin tip: b145c7f9
+  UNMERGED: tip not ancestor
+  commits ahead of main: 2
+  log main..branch:
+    b145c7f9 WIP snapshot 2026-12-03: preserve lane work at the 5-session cap reduction (not gate-verified, not for direct merge)
+    78d15d23 WIP snapshot 2026-12-03: preserve uncommitted lane work before worktree reclaim (not gate-verified, not for direct merge)
+  crates delta:
+     9 files changed, 2387 insertions(+), 45 deletions(-)
+  tools delta:
+  parity delta:
+  uiparity delta:
+  merge-tree:
+    rc=0
+    d7ff9418e5c4c9bfc087a92a178e36558b13b5b4
+==================================================
+BRANCH feature/events-queue
+  local tip: f85cd99f
+  origin tip: none
+  UNMERGED: tip not ancestor
+  commits ahead of main: 10
+  log main..branch:
+    f85cd99f Point the merge note at rev-list instead of a count that ages with the next docs commit
+    0c9baa38 Recount the merge range and name the four handovers in the proposed pointer block
+    7f4072fd Hand over the metadata-properties null-key flip as leg A and record the boundary audit against main
+    172dcc4e Test the diff guard for a non-null diff so a null placeholder cannot swallow the enrichment
+    b8ce9622 Record that both webhook producers reach the durable store behind a spawn boundary
+    3925782a Keep the merge note range-independent of the docs tip
+    7a354fbc Name the merge range so the batch does not read the branch base as deletions
+    5e681ca2 Name the client-side decoder row and the introspection artifact key in the lane record
+    8c25ec91 Record the queue-job live capture, the metadata-name census, and three handover patches
+    7d3fbe36 Carry every declared JobStatus key on the queue-job frame
+  crates delta:
+     4 files changed, 77 insertions(+), 25 deletions(-)
+  tools delta:
+  parity delta:
+     11 files changed, 1944 insertions(+), 11 deletions(-)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    0cf90dcec61efe4d75990be959833f6b8ddb62cf
+==================================================
+BRANCH feature/app-behavior
+  local tip: 6f2f1aeb
+  origin tip: 6f2f1aeb
+  MERGED: tip is ancestor of main
+  commits ahead of main: 0
+  log main..branch:
+  crates delta:
+  tools delta:
+  parity delta:
+  uiparity delta:
+  merge-tree:
+    rc=0
+    1d68fb5f018f015792cc2d24e8ef8a6505393464
+==================================================
+BRANCH feature/popover-anchor
+  MISSING (no local ref)
+  origin tip: none
+==================================================
+BRANCH feature/error-code-transport
+  local tip: e3217c99
+  origin tip: e3217c99
+  UNMERGED: tip not ancestor
+  commits ahead of main: 10
+  log main..branch:
+    e3217c99 Correct the userFriendlyMessage shape claim to what the captures measure
+    0ef13f4b Re-measure the error transport on the merged tree and hand the ledger prose back
+    3b6bb0be Merge main into the lane and take main's ledger untouched
+    591337eb Merge origin/main into the error transport lane and re-point the handed-off coordinates
+    ed14c2c1 Correct the core-plane decision row count against the final capture
+    bcf317f7 Record the parser battery and the final quality legs for the error transport lane
+    13a7ed57 Shape the metadata parser's syntax and variable errors like the reference
+    4341ad57 Hand the member-role batch back to the core-workflows lane
+    94bd60c4 Keep owner-less role grants out of the member-role batch and re-measure the error transport
+    89e20d7f Carry GraphQL error codes through the client and re-measure the error transport
+  crates delta:
+     5 files changed, 956 insertions(+), 88 deletions(-)
+  tools delta:
+  parity delta:
+     29 files changed, 58333 insertions(+)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    6299671f4bd2056df0dfc890e9a9c4a80fde5439
+==================================================
+BRANCH feature/skill-plane
+  local tip: c4923fd1
+  origin tip: c4923fd1
+  MERGED: tip is ancestor of main
+  commits ahead of main: 0
+  log main..branch:
+  crates delta:
+  tools delta:
+  parity delta:
+  uiparity delta:
+  merge-tree:
+    rc=0
+    1d68fb5f018f015792cc2d24e8ef8a6505393464
+==================================================
+BRANCH feature/rest-app-routes
+  local tip: 15b1087f
+  origin tip: 15b1087f
+  UNMERGED: tip not ancestor
+  commits ahead of main: 5
+  log main..branch:
+    15b1087f Stamp the harness verdict and the post-gate re-measurement of both batteries
+    399ecb87 Add the id normalisation maps and the reproduction commands for the app/AI route captures
+    e1e50024 Hand off the dispatcher route-matching order with the measured action-literal matrix
+    4ee8b9ee Record the measured verdicts and the two residual classes for the app/AI route family
+    5d406044 Register the REST app/AI route family ahead of the record dispatcher
+  crates delta:
+     8 files changed, 10101 insertions(+), 2 deletions(-)
+  tools delta:
+  parity delta:
+     32 files changed, 35012 insertions(+)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    8ead9b0a0485d1394580caeac2d274b309649ad4
+==================================================
+BRANCH feature/cell-renderers
+  local tip: 4508bd05
+  origin tip: 4508bd05
+  MERGED: tip is ancestor of main
+  commits ahead of main: 0
+  log main..branch:
+  crates delta:
+  tools delta:
+  parity delta:
+  uiparity delta:
+  merge-tree:
+    rc=0
+    1d68fb5f018f015792cc2d24e8ef8a6505393464
+==================================================
+BRANCH feature/auth-flow-pages
+  local tip: c739e5e5
+  origin tip: c739e5e5
+  UNMERGED: tip not ancestor
+  commits ahead of main: 7
+  log main..branch:
+    c739e5e5 Save the partial parity notes for the auth-flow pages
+    9bd4ba02 Merge branch 'main' into feature/auth-flow-pages
+    e7e25b9e Replace the StubPage arms for the six onboarding steps and /getting-started
+    17e5f4d4 Merge branch 'main' into feature/auth-flow-pages
+    c2afe9e3 Re-capture the port's guest auth routes and diff both pair states
+    c78451d1 Capture the port side for task #208's twelve routes and write the parity table
+    7520856d Pair auth-route captures like-for-like and record task #208's cross-lane items
+  crates delta:
+     4 files changed, 2604 insertions(+), 12 deletions(-)
+  tools delta:
+  parity delta:
+     49 files changed, 41206 insertions(+), 115 deletions(-)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    305eddbd2c7994eafe7f91cb2309d1146991f9de
+==================================================
+BRANCH feature/differ-fidelity
+  local tip: 188735d7
+  origin tip: 188735d7
+  UNMERGED: tip not ancestor
+  commits ahead of main: 1
+  log main..branch:
+    188735d7 Attribute each error-envelope row to the code that chose the port's value
+  crates delta:
+  tools delta:
+     1 file changed, 205 insertions(+), 23 deletions(-)
+  parity delta:
+     4 files changed, 3594 insertions(+)
+  uiparity delta:
+  merge-tree:
+    rc=0
+    e533c86f8a3c1e9f276b7a37ec3a3d6a70481640
+==================================================
+BRANCH feature/record-drag
+  local tip: 0148ccba
+  origin tip: 0148ccba
+  MERGED: tip is ancestor of main
+  commits ahead of main: 0
+  log main..branch:
+  crates delta:
+  tools delta:
+  parity delta:
+  uiparity delta:
+  merge-tree:
+    rc=0
+    1d68fb5f018f015792cc2d24e8ef8a6505393464
+==================================================
+BRANCH feature/shell-cluster
+  local tip: 8c92d847
+  origin tip: 8c92d847
+  MERGED: tip is ancestor of main
+  commits ahead of main: 0
+  log main..branch:
+  crates delta:
+  tools delta:
+  parity delta:
+  uiparity delta:
+  merge-tree:
+    rc=0
+    1d68fb5f018f015792cc2d24e8ef8a6505393464
+==================================================
+BRANCH feature/app-billing
+  local tip: e17fae8b
+  origin tip: e17fae8b
+  UNMERGED: tip not ancestor
+  commits ahead of main: 9
+  log main..branch:
+    e17fae8b Record the gate markers and show the billing legs actually executed inside the harness
+    91ee2daf Note that the reference legs were re-read after the port re-capture
+    431cbf9e Add the route-declaration diff and cite the guard path behind the credentialless refusals
+    6e109c30 State the branch cut, the capture build and the module test count on their own terms
+    e25bbddf Say which build the bearer and route-miss captures came from
+    91e26140 Re-take the port captures so every leg is evidenced against the boxed refusal build
+    2d866498 Box the refusal payloads the billing routes hand back and record the parity evidence
+    7cee6127 Give the credits predicate its subscription stage and prove the charge reads on the seeded rows
+    f526fb00 Mount app billing inside discovery and prove the guard, pipe, throttle and quota legs
+  crates delta:
+     5 files changed, 1074 insertions(+), 111 deletions(-)
+  tools delta:
+  parity delta:
+     12 files changed, 406 insertions(+)
+  uiparity delta:
+  merge-tree:
+    rc=1
+    a4f701f7ebcdfb91fa4056d0b217008b9b549721
+    rust/crates/server/src/app_billing/charge.rs
+    rust/crates/server/src/app_billing/credits.rs
+    rust/crates/server/src/app_billing/mod.rs
+    rust/crates/server/src/app_billing/test_support.rs
+    rust/crates/server/src/app_billing/throttle.rs
+    
+    CONFLICT (modify/delete): rust/crates/server/src/app_billing/charge.rs deleted in main and modified in feature/app-billing.  Version feature/app-billing of rust/crates/server/src/app_billing/charge.rs left in tree.
+    CONFLICT (modify/delete): rust/crates/server/src/app_billing/credits.rs deleted in main and modified in feature/app-billing.  Version feature/app-billing of rust/crates/server/src/app_billing/credits.rs left in tree.
+    CONFLICT (modify/delete): rust/crates/server/src/app_billing/mod.rs deleted in main and modified in feature/app-billing.  Version feature/app-billing of rust/crates/server/src/app_billing/mod.rs left in tree.
+    CONFLICT (modify/delete): rust/crates/server/src/app_billing/test_support.rs deleted in main and modified in feature/app-billing.  Version feature/app-billing of rust/crates/server/src/app_billing/test_support.rs left in tree.
+    CONFLICT (modify/delete): rust/crates/server/src/app_billing/throttle.rs deleted in main and modified in feature/app-billing.  Version feature/app-billing of rust/crates/server/src/app_billing/throttle.rs left in tree.
+==================================================
+BRANCH feature/auth-error-reconciled
+  local tip: 3030ae47
+  origin tip: none
+  UNMERGED: tip not ancestor
+  commits ahead of main: 1
+  log main..branch:
+    3030ae47 Reconcile feature/auth-error into main: one argument registry, one defaults table
+  crates delta:
+     2 files changed, 473 insertions(+), 3 deletions(-)
+  tools delta:
+  parity delta:
+  uiparity delta:
+  merge-tree:
+    rc=1
+    ffcc3052f6782b41990da7457b718b1034163927
+    rust/UI_PARITY.md
+    rust/crates/server/src/metadata/api/selection.rs
+    
+    Auto-merging rust/UI_PARITY.md
+    CONFLICT (content): Merge conflict in rust/UI_PARITY.md
+    Auto-merging rust/crates/server/src/metadata/api/selection.rs
+    CONFLICT (content): Merge conflict in rust/crates/server/src/metadata/api/selection.rs
+DONE

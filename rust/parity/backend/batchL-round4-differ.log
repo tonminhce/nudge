@@ -1,0 +1,48 @@
+fetching reference /metadata introspection ...
+  types=722 roots={'Query': 163, 'Mutation': 309, 'Subscription': 5}
+fetching reference core /graphql introspection ...
+  types=656 roots={'Query': 116, 'Mutation': 418}
+fetching port core /graphql introspection ...
+  types=629 roots={'Query': 119, 'Mutation': 421}
+parsing port core hand-dispatched roots ...
+  handDispatched=6 unpublished=['coreWorkflows']
+parsing port /metadata registries ...
+  ops=477 registryTypes=246
+  accepted by the running port: 477/477
+  reference objects=38 words=76 user words=14
+  port objects=38 words=76 user words=14
+diffing metadata operation surface ...
+  rows so far 1; diffing metadata DTO field sets ...
+  rows so far 1; diffing union declarations on the metadata plane ...
+  rows so far 4; diffing enum value declarations ...
+  metadata enums: 110/110 same order, 0 rows (+0 deprecation rows on 1 deprecated value(s))
+  core enums: 21/21 same order, 0 rows (+0 deprecation rows on 0 deprecated value(s))
+  rows so far 4; diffing core operation surface ...
+  rows so far 10; diffing core DTO field sets ...
+  rows so far 10; running error battery ...
+error battery cases executed: 47
+rest framing comparisons: 51 (14 divergent)
+one-sided user objects: reference=[] port=[] rows reclassified=0
+artifact: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-03-batchL-round4.json
+ledger: /Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-03-batchL-round4-ledger.md (54 groups)
+rows=92 apiDivergences=92 dataDerived=0 gaps=0
+  route-extra        37
+  route-missing      15
+  framing            14
+  op-extra           6
+  error-extensionKeys 4
+  error-message      4
+  union-field-without-leaf-pin 2
+  error-code         2
+  error-hasData      2
+  error-subCode      2
+  error-userFriendlyMessage 2
+  introspection      1
+  union-root-unreachable 1
+coverage metadata: ops 477/477=100.0% | args 569/569=100.0% | argOrder 92/92=100.0% | dtoFields 3777/3777=100.0% | dtoTypes 356/356=100.0%
+  union leg: CommandMenuItemPayload via UNION_REGISTRY (2/2 members, 1 unvalidated root(s), 0 field(s) without a leaf pin), PageLayoutWidgetPosition via UNION_REGISTRY (3/3 members, 0 unvalidated root(s), 1 field(s) without a leaf pin), WidgetConfiguration via UNION_REGISTRY (29/29 members, 0 unvalidated root(s), 1 field(s) without a leaf pin)
+coverage core: ops 534/534=100.0% | args 1296/1296=100.0% | argOrder 268/268=100.0% | dtoFields 15226/15226=100.0% | dtoTypes 534/534=100.0%
+enum values: metadata 110/110 enums declare the reference's values in the reference's order (0 row(s)), core 21/21 enums declare the reference's values in the reference's order (0 row(s))
+error battery: 4 cases differ
+UI_PARITY ledger synced: rust/UI_PARITY.md
+DIFF_RC=0
