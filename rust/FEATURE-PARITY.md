@@ -4472,3 +4472,98 @@ with `id`, `createdBy`, `createdAt`); that belongs to the declared-order family,
 `:3000` at 09:51Z, so they carry the same staleness risk #262 was raised for. The first three causes are confirmed
 in source at `965dc9b0` and therefore stand as live defects; the counts must be re-run against the batch tip, with
 the port rebuilt from the tree being scored, before anyone uses 664 as an acceptance target.
+
+## Core-plane introspection legs (#277, #278) — measured 2026-12-03, lane `feature/core-introspection`
+
+Instrument: `rust/parity/core-introspection/capture-core-schema.py` (new here; main's capture
+copies untouched). It sends only `POST /graphql` reads of the form
+`{ __schema { types { kind name } } }` / `{ __type(name: "...") { ... } }` to both sides, stamps
+`measuredAt` in UTC plus `portGitSha` and `portBuildLabel` inside each artifact (ledger rule #262),
+and prints the set arithmetic. Port side is the lane's own `cargo build -j 2 -p nudge-server` from
+`CARGO_TARGET_DIR=/tmp/nudge-target-core-introspection`, served on `:3091`; the `:3000` binary was
+not used for any number in this section. Reference side is `http://127.0.0.1:3001/graphql` with the
+`ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001` host header, read-only throughout.
+
+**Baseline, port `a6320560` (`core-schema-2026-12-03-baseline.json`).** port 615 / ref 664 /
+common 594 / port-only 21 / ref-only 70 / `port_duplicate_names=0`; `__*` names in the port list: 0
+against the reference's 8; built-in scalars missing: `Boolean, Float, ID, Int, String`. The five
+`__Schema` field names sit at list positions 0-4 with `kind: null`, which is the leak #276 recorded.
+
+**Why the #276 counts moved.** That section recorded 629/664 with 608 common and 56 ref-only. The
+three deltas against this baseline are all 14 (`629-615`, `608-594`, `70-56`), and 14 is exactly the
+size of the `Probe*` family the reference list carries (`Probe`, `ProbeConnectInput`,
+`ProbeConnection`, `ProbeCreateInput`, `ProbeEdge`, `ProbeFilterInput`, `ProbeGroupByConnection`,
+`ProbeGroupByInput`, `ProbeOrderByInput`, `ProbeOrderByWithGroupByInput`,
+`ProbeOrderByWithGroupByAggregateInput`, `ProbeRelationInput`, `ProbeUpdateInput`,
+`ProbeWhereUniqueInput`). The 09:51Z capture therefore scored a port workspace that also had those
+14 object types, which is the staleness risk the section itself flagged — the arithmetic here is
+from a workspace without them.
+
+| leg | commit | port types | common | port-only | ref-only | `__*` | built-ins missing |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| baseline `a6320560` | - | 615 | 594 | 21 | 70 | 0 | 5 |
+| seeds out of `types` | `a7f04714` | 610 | 594 | 16 | 70 | 0 | 5 |
+| meta-types published | `0e9b7a6b` | 618 | 602 | 16 | 62 | 8 | 5 |
+| built-in scalars | `680a8749` | 623 | 607 | 16 | 57 | 8 | 0 |
+
+Artifacts: `core-schema-2026-12-03-leg2.json`, `-leg3.json`, `-leg4.json`, each stamped with its
+own `PORT_SHA`. `port_duplicate_names=0` in all four.
+
+**Product changes, with anchors.**
+- `rust/crates/server/src/query/entry/graphql.rs:4339` — `schema_type_specs` no longer opens with
+  the five `field_entry("queryType", ...)` seeds. Those entries described `__Schema` fields, not
+  types, so they reached the `types` arm at `:5370` as kind-less type names. The root answers do
+  not depend on them: `queryType`/`mutationType` resolve the `Query`/`Mutation` specs by name at
+  `:5357` and `:5363`, `subscriptionType` is the constant `Value::Null` at `:5369`, `directives` is
+  the empty array at `:5376`.
+- `graphql.rs:4148` `meta_type_ref`, `:4164` `meta_field`, `:4184` `meta_enum_values`,
+  `:4198` `introspection_meta_specs`, appended at `:5295` — the eight meta-types in the reference's
+  order, last in the list. Field names, argument shapes and `ofType` chains were transcribed from
+  the live reference captures, not from the GraphQL spec: `__Schema` leads with `description` and
+  `__Type` carries `isOneOf`, and the reference's `includeDeprecated` argument is `Boolean!` on
+  `__Schema.directives` but nullable `Boolean` on `__Type.fields`/`__Type.enumValues`/
+  `__Type.inputFields`/`__Field.args`/`__Directive.args`.
+- `graphql.rs:5292` — `String, Boolean, Int, Float, ID` pushed as `SCALAR` specs, so
+  `__schema.types` can be walked without a name that resolves to nothing and
+  `__type(name: "String")` answers `kind: SCALAR` with `fields`/`inputFields`/`enumValues` null
+  (the reference's shape) instead of `data.__type: null`.
+
+**#278 measured as already correct on main.** `WorkflowRun.status` answers
+`NON_NULL` → `ENUM WorkflowRunStatusEnum` on both sides in the baseline artifact, i.e. before any
+change in this lane. `definitions.rs` already declares the field `field_type: "SELECT"` with
+`is_nullable: false`, and the mapping site is the metadata object loop's
+`FieldMetadataType::Select => declared_enum_type(...)` at `graphql.rs:5122`; there is no static
+`WorkflowRun` spec. The `SCALAR String` row came from the build serving `:3000`,
+`/tmp/nudge-target-envelope/debug/nudge-server`, which predates `1e6e7997` (2026-12-03 04:17) and
+therefore predates main's tip. The pin `core_schema_declares_workflow_run_status_as_its_enum`
+(`graphql.rs:8031`) is non-vacuous: with the `:5122` arm replaced by `scalar_type("String")` it
+fails with `left: String("SCALAR")` (rc 101), and the restored byte-identical tree passes (rc 0,
+`RESTORED_DIFF_LINES=0`).
+
+**Pins added** (`graphql.rs`, `mod tests`): helpers `core_introspect` `:7554`, `empty_schema`
+`:7566`, `workflow_run_schema` `:7570`, `answer_type_names` `:7627`, `meta_type_field_names`
+`:7642`, `meta_type_enum_names` `:7658`, `meta_field_type_chain` `:7671`, `meta_field_arg` `:7703`;
+tests at `:7726`, `:7774`, `:7805`, `:7913`, `:7996`, `:8031`. Each leg has a RED/GREEN pair from a
+temporary revert of the product line, with the RED log naming the failing assertion rather than a
+compile error.
+
+**Open rows this section does not close.**
+1. `__schema.directives` answers `[]` on the port against the reference's
+   `include, skip, deprecated, specifiedBy, oneOf` (`graphql.rs:5376`). Out of scope for these legs;
+   no pin asserts a contents beyond `is_array`.
+2. `Date` and `RawJson` are port-only scalars and this lane did not touch them. Evidence:
+   `graphql.rs:4386` publishes `Date, DateTime, JSON, RawJson, UUID` as SCALAR specs; `:5324` maps
+   `FieldMetadataType::Date` to `Date`; `:5326` maps `FieldMetadataType::RawJson` to `JSON`, so no
+   field ever renders the `RawJson` scalar name and the `:4386` entry is the only reason it appears.
+   In the leg-4 artifact the reference answers `__type(name: "Date")` and `__type(name: "RawJson")`
+   with `data.__type: null`, while `DateTime`, `JSON` and `UUID` exist on both sides. Someone has to
+   decide whether `Date` survives as a port-side scalar or DATE fields fold onto `DateTime`/`String`,
+   and whether the unreachable `RawJson` spec is retired.
+3. The remaining 57 ref-only names decompose exactly as 32 `*FilterInput`/`*Filter` types,
+   9 morph-relation inputs (`CampaignDelivery`/`MessageSuppression`/`ShortLink` ×
+   `ConnectInput`/`RelationInput`/`WhereUniqueInput`), 2 cursor types (`Cursor`,
+   `ConnectionCursor`) and the 14 `Probe*` names. The `Probe*` family is workspace data, not
+   contract: it was persisted by an earlier lane's accepted mutations, so 664 is not a clean
+   acceptance target and 43 is the ref-only count to plan against.
+4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
+   leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
