@@ -26,7 +26,7 @@ def probe(path, authed):
            "-H", f"Host: {hosthdr}",
            "--max-time", "20"]
     if authed:
-        cmd += ["-H", f"Authorization: Bearer <redacted>}"]
+        cmd += ["-H", f"Authorization: Bearer {token}"]
     out = subprocess.run(cmd, capture_output=True, text=True)
     return out.stdout
 

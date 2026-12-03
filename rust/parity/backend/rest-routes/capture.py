@@ -11,8 +11,9 @@ rp = urlparse(REF['origin'])
 REF_BASE = f"{rp.scheme}://{rp.hostname}:{rp.port}"
 REF_HOST = rp.netloc
 REF_TOKEN = REF['token']
-PORT_BASE = "http://127.0.0.1:3000"
-PORT_TOKEN = json.load(open('/tmp/nudge-token-differ.json')).get('token')
+PORT_BASE = os.environ.get("PORT_BASE") or os.environ.get("PORT_ORIGIN") or "http://127.0.0.1:3000"
+PORT_TOKEN_FILE = os.environ.get("PORT_TOKEN_FILE", "/tmp/nudge-token-differ.json")
+PORT_TOKEN = json.load(open(PORT_TOKEN_FILE)).get("token")
 
 ROUTES = [
     ("file-bare", "/file"),
@@ -29,7 +30,7 @@ def raw(base, host, path, token, method="GET"):
     if host:
         cmd += ["-H", f"Host: {host}"]
     if token:
-        cmd += ["-H", f"Authorization: Bearer <redacted>}"]
+        cmd += ["-H", f"Authorization: Bearer {token}"]
     return subprocess.run(cmd, capture_output=True, text=True).stdout
 
 def parse(rawtext):

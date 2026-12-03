@@ -2,9 +2,10 @@ import json, subprocess, os
 from urllib.parse import urlparse
 
 PORT_ORIGIN = os.environ.get("PORT_ORIGIN", "http://127.0.0.1:3000")
+PORT_TOKEN_FILE = os.environ.get("PORT_TOKEN_FILE", "/tmp/nudge-token-differ.json")
 token = None
 try:
-    d = json.load(open('/tmp/nudge-token-differ.json'))
+    d = json.load(open(PORT_TOKEN_FILE))
     token = d.get('token')
 except Exception as e:
     print("token load fail", e)
@@ -21,7 +22,7 @@ cases = [
 def probe(path, authed):
     cmd = ["curl", "-sS", "-i", "-X", "GET", PORT_ORIGIN + path, "--max-time", "20"]
     if authed and token:
-        cmd += ["-H", f"Authorization: Bearer <redacted>}"]
+        cmd += ["-H", f"Authorization: Bearer {token}"]
     out = subprocess.run(cmd, capture_output=True, text=True)
     return out.stdout
 

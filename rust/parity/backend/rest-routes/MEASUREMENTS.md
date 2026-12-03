@@ -115,3 +115,26 @@ alias paths must return 200 with `openapi, info, servers, components, security, 
 and `application/json; charset=utf-8`. The unit tests added in `open_api.rs` pin the alias document
 equality and the unauthenticated bare-`application/json` refusal; the ledger rows themselves close only
 with the re-measurement.
+
+## Re-running the capture against a rebuilt port
+
+The four scripts in this directory now take their port target from the environment so the post-change
+capture needs no edit:
+
+```
+PORT_ORIGIN=http://127.0.0.1:3055 PORT_TOKEN_FILE=/tmp/nudge-token-rest-routes.json \
+  python3 rust/parity/backend/rest-routes/openapi_probe.py
+PORT_BASE=http://127.0.0.1:3055 PORT_TOKEN_FILE=/tmp/nudge-token-rest-routes.json \
+  python3 rust/parity/backend/rest-routes/capture.py
+```
+
+`capture.py` writes the raw pairs into `captures/ref/` and `captures/port/` and rewrites
+`SUMMARY.json`; `PORT_BASE` falls back to `PORT_ORIGIN` so one variable drives both. Defaults stay
+`http://127.0.0.1:3000` and `/tmp/nudge-token-differ.json`, the values used for the pre-change
+measurements above. The reference side is unchanged: it reads `/tmp/ref-token-creds.json` and sends
+`GET` only.
+
+The token redaction applied to the committed captures also blanked the `Authorization: Bearer {token}`
+interpolation in all four scripts, leaving an f-string that does not parse; the header lines are
+restored and the scripts verified with `ast.parse`. The captures themselves remain redacted — the
+token only ever comes from the `/tmp` credential files, never from a committed file.

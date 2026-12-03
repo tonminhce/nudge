@@ -6,8 +6,8 @@ ref_token = REF['token']
 p = urlparse(REF['origin'])
 ref_base = f"{p.scheme}://{p.hostname}:{p.port}"
 ref_host = p.netloc
-port_token = json.load(open('/tmp/nudge-token-differ.json')).get('token')
-PORT_ORIGIN = "http://127.0.0.1:3000"
+port_token = json.load(open(os.environ.get("PORT_TOKEN_FILE", "/tmp/nudge-token-differ.json"))).get("token")
+PORT_ORIGIN = os.environ.get("PORT_ORIGIN", "http://127.0.0.1:3000")
 
 paths = ["/open-api/core", "/open-api/metadata", "/rest/open-api/core", "/rest/open-api/metadata"]
 
@@ -16,7 +16,7 @@ def probe(base, hosthdr, path, token):
     if hosthdr:
         cmd += ["-H", f"Host: {hosthdr}"]
     if token:
-        cmd += ["-H", f"Authorization: Bearer <redacted>}"]
+        cmd += ["-H", f"Authorization: Bearer {token}"]
     return subprocess.run(cmd, capture_output=True, text=True).stdout
 
 def summarize(raw):
