@@ -51,6 +51,30 @@ plus an explicit no-seconds-tier assertion). `dumps_the_port_band_table_for_the_
 | `reference-write-audit.json` | SELECT-only psql in the container: `docker exec -i twenty-ref sh -lc 'psql "$PG_DATABASE_URL" -A -F" | "' -f <file>` | the leg wrote nothing beyond `core.userSession` sign-in rows — `workspaceMember.timeZone` still `'system'` with `updatedAt 2026-12-02T10:16.240Z`, the person row's `updatedAt` equals its `createdAt`, `deletedAt` null, `count = 1` |
 
 
+## Two questions this evidence set has to answer
+
+**Did the dump test lose its `baseIso` assertion to go green?** No. The fixture gained the base and the
+assertion stayed where it was. `dumps_the_port_band_table_for_the_census` still panics with
+`baseIso missing from band table {name}` (`date_format.rs:821-822`) for any table that claims a fixed
+base without carrying one. What the original panic at `:820` exposed was a scope error in the dump
+itself: `reference-band-table.json` is a *moving anchor* table and has no `baseIso` key by design, so
+for that table the dump derives `now` as `target + offsetMillis` (which is why every row in
+`port-band-table.json` still carries both `targetIso` and `nowIso`), while
+`reference-band-table-extended.json` carries a top-level `baseIso
+2026-12-03T11:18:17.975Z` and `reference-band-table-edge-bases.json` carries one per table, read at
+`date_format.rs:670`. The census's own failure modes are unchanged: `PORT_DUMP_NO_CARGO`,
+`PORT_DUMP_RC`, `PORT_DUMP_INCOMPLETE`, `CENSUS_COVERAGE_REDUCED` (259 label rows, 74 field rows, 296
+cells), `CENSUS_BASELINE_MISMATCH`, `CENSUS_VACUOUS_PORT_DUMP`.
+
+**Is `relative_distance_in_zone` dead code left behind by the revert `e682bb29`?** No, and it is not
+`pub`. It has exactly one caller: `format_date_time_at` at `date_format.rs:216`, which is the
+field-display path reached from `record_fields.rs` `display_date_time` — the same path whose four
+viewer zones the DOM leg measured as 4/4 against the reference. The revert removed the *label* path's
+threading (`relative_distance` is two-arg at `:252`, and both `core_index.rs` call sites read
+`relative_distance(created, now)`), and left the zone-aware field formatter because the field path is
+where the reference actually reads a timezone. An unused private function would also have failed
+`cargo clippy` on this crate; `CLIPPY_RC=0` is recorded above.
+
 ## Upstream anchors
 
 - Label path used by both port call sites:

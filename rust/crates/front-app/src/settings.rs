@@ -137,11 +137,7 @@ async fn load_current_user(token: &str) -> Result<(Value, PermissionContext), St
         )
         .await
         .map_err(|error| error.to_string())?;
-    let user = response
-        .get("currentUser")
-        .filter(|user| user.is_object())
-        .cloned()
-        .ok_or_else(|| String::from("Current user was not returned"))?;
+    let user = crate::auth::current_user_from_response(&response)?;
     let permissions = PermissionContext::from_current_user(&user);
     Ok((user, permissions))
 }

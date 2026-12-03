@@ -1,0 +1,95 @@
+FREE_KIB_START=31508796 AT=2026-12-03T14:30:32Z
+FMT_RC=0 diffs=0
+CLIPPY_WASM_RC[nudge-front-core]=0 checked=1
+CLIPPY_WASM_RC[nudge-front-app]=0 checked=1
+CLIPPY_WASM_RC[nudge-front-ui]=0 checked=0
+CLIPPY_HOST_CORE_RC=0 checked=1
+CORE_TESTS_RC=0
+test result: ok. 163 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+TRUNK_RC=0
+FINAL_WASM=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/relative-tz/rust/crates/front-app/dist/nudge-front-app-4c911957ee5b391d_bg.wasm
+FINAL_WASM_SHA=02c77f98b63d4e3e
+FREE_KIB_AFTER_GATE=29944824 AT=2026-12-03T14:32:29Z
+SET_ZONE_RC[America/Los_Angeles]=0 DB_ROW[America/Los_Angeles]=America/Los_Angeles
+SERVER_LISTEN_RC[LAX]=0 pid=90271
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/tz285-all10/token.json
+MINT_RC[LAX]=0
+LEG_RC[intlfix-memberLAX-browserTokyo tz=Asia/Tokyo]=0
+  Creation date -> "5 days ago" rect={"x":1079,"y":129,"w":67.34,"h":16}
+FOOTER[intlfix-memberLAX-browserTokyo.json] Earliest of Creation date = 5 days ago
+CAPTURED_AT[intlfix-memberLAX-browserTokyo.json]=2026-12-03T14:32:46.604Z
+SERVER_KILLED[LAX]=0
+SET_ZONE_RC[Asia/Tokyo]=0 DB_ROW[Asia/Tokyo]=Asia/Tokyo
+SERVER_LISTEN_RC[TOKYO]=0 pid=90849
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/tz285-all10/token.json
+MINT_RC[TOKYO]=0
+LEG_RC[intlfix-memberTOKYO-browserLA tz=America/Los_Angeles]=0
+  Creation date -> "4 days ago" rect={"x":1079,"y":129,"w":68.02,"h":16}
+FOOTER[intlfix-memberTOKYO-browserLA.json] Earliest of Creation date = 4 days ago
+CAPTURED_AT[intlfix-memberTOKYO-browserLA.json]=2026-12-03T14:33:05.687Z
+SERVER_KILLED[TOKYO]=0
+SET_ZONE_RC[UTC]=0 DB_ROW[UTC]=UTC
+SERVER_LISTEN_RC[UTC]=0 pid=91117
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/tz285-all10/token.json
+MINT_RC[UTC]=0
+LEG_RC[intlfix-memberUTC-browserTokyo tz=Asia/Tokyo]=0
+  Creation date -> "5 days ago" rect={"x":1079,"y":129,"w":67.34,"h":16}
+FOOTER[intlfix-memberUTC-browserTokyo.json] Earliest of Creation date = 5 days ago
+CAPTURED_AT[intlfix-memberUTC-browserTokyo.json]=2026-12-03T14:33:24.802Z
+SERVER_KILLED[UTC]=0
+SET_ZONE_RC[system]=0 DB_ROW[system]=system
+SERVER_LISTEN_RC[SYS]=0 pid=91503
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/tz285-all10/token.json
+MINT_RC[SYS]=0
+LEG_RC[intlfix-memberSYSTEM-browserTokyo tz=Asia/Tokyo]=0
+  Creation date -> "4 days ago" rect={"x":1079,"y":129,"w":68.02,"h":16}
+FOOTER[intlfix-memberSYSTEM-browserTokyo.json] Earliest of Creation date = 4 days ago
+CAPTURED_AT[intlfix-memberSYSTEM-browserTokyo.json]=2026-12-03T14:33:43.896Z
+LEG_RC[intlfix-memberSYSTEM-browserLA tz=America/Los_Angeles]=0
+  Creation date -> "5 days ago" rect={"x":1079,"y":129,"w":67.34,"h":16}
+FOOTER[intlfix-memberSYSTEM-browserLA.json] Earliest of Creation date = 5 days ago
+CAPTURED_AT[intlfix-memberSYSTEM-browserLA.json]=2026-12-03T14:33:57.772Z
+SET_ZONE_RC[America/Los_Angeles]=0 DB_ROW[America/Los_Angeles]=America/Los_Angeles
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/tz285-all10/token.json
+MINT_RC[FLIP]=0
+LEG_RC[intlfix-SAMEBOOT-system-to-LAX-browserTokyo tz=Asia/Tokyo]=0
+  Creation date -> "5 days ago" rect={"x":1079,"y":129,"w":67.34,"h":16}
+FOOTER[intlfix-SAMEBOOT-system-to-LAX-browserTokyo.json] Earliest of Creation date = 5 days ago
+CAPTURED_AT[intlfix-SAMEBOOT-system-to-LAX-browserTokyo.json]=2026-12-03T14:34:11.934Z
+SERVER_KILLED[SYS]=0
+SET_ZONE_RC[system]=0 DB_ROW[system]=system
+FINAL_DB_ROW=system
+FREE_KIB_END=28317256 AT=2026-12-03T14:34:15Z
+ALL10_DONE
+
+# /tmp/tz285-all11 (host-app legs + two recheck legs, port 3156, 2026-12-03T14:38:25Z-14:39:12Z)
+FREE_KIB_START=28388676 AT=2026-12-03T14:38:25Z
+HEAD_SHA=cd5ea6b747a14aed2f12118bc952a9ae66ea1b0a
+DIRTY=14
+CLIPPY_HOST_APP_RC=0 checked=1
+APP_TESTS_RC=0
+test result: ok. 474 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+FREE_KIB_AFTER_RUST=28376160 AT=2026-12-03T14:38:34Z
+SERVED_WASM=nudge-front-app-4c911957ee5b391d_bg.wasm
+SERVED_WASM_SHA=02c77f98b63d4e3e
+SET_ZONE_RC[America/Los_Angeles]=0 DB_ROW[America/Los_Angeles]=America/Los_Angeles
+SERVER_LISTEN_RC[LAX]=0 pid=97310
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/tz285-all11/token.json
+MINT_RC[LAX]=0
+LEG_RC[recheck-memberLAX-browserTokyo tz=Asia/Tokyo]=0
+  Creation date -> "5 days ago" rect={"x":1079,"y":129,"w":67.34,"h":16}
+FOOTER[recheck-memberLAX-browserTokyo.json] Earliest of Creation date = 5 days ago
+CAPTURED_AT[recheck-memberLAX-browserTokyo.json]=2026-12-03T14:38:50.641Z
+SERVER_KILLED[LAX]=0
+SET_ZONE_RC[system]=0 DB_ROW[system]=system
+SERVER_LISTEN_RC[SYS]=0 pid=97611
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/tz285-all11/token.json
+MINT_RC[SYS]=0
+LEG_RC[recheck-memberSYSTEM-browserTokyo tz=Asia/Tokyo]=0
+  Creation date -> "4 days ago" rect={"x":1079,"y":129,"w":68.02,"h":16}
+FOOTER[recheck-memberSYSTEM-browserTokyo.json] Earliest of Creation date = 4 days ago
+CAPTURED_AT[recheck-memberSYSTEM-browserTokyo.json]=2026-12-03T14:39:09.695Z
+SERVER_KILLED[SYS]=0
+FINAL_DB_ROW=system
+FREE_KIB_END=28374684 AT=2026-12-03T14:39:12Z
+ALL11_DONE

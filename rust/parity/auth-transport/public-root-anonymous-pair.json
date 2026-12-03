@@ -1,0 +1,272 @@
+{
+  "capturedAt": "2026-12-03",
+  "port": "http://127.0.0.1:3142/metadata, anonymous (nudge-server built from the shipped tree at 2026-12-03 15:49 local)",
+  "reference": "http://127.0.0.1:3001/metadata with Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 (READ-ONLY, anonymous, invalid-by-construction arguments)",
+  "rows": [
+    {
+      "port": {
+        "data": {
+          "checkUserExists": {
+            "availableWorkspacesCount": 0,
+            "exists": false,
+            "isEmailVerified": false
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "query": "query{checkUserExists(email:\"nobody@example.com\"){exists availableWorkspacesCount isEmailVerified}}",
+      "reference": {
+        "data": {
+          "checkUserExists": {
+            "availableWorkspacesCount": 0,
+            "exists": false,
+            "isEmailVerified": false
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "root": "Query.checkUserExists",
+      "sameError": true
+    },
+    {
+      "port": {
+        "data": {
+          "validatePasswordResetToken": {
+            "email": null,
+            "hasPassword": null,
+            "id": null
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "query": "query{validatePasswordResetToken(passwordResetToken:\"deadbeefdeadbeef\"){id email hasPassword}}",
+      "reference": {
+        "data": null,
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "Token is invalid",
+          "subCode": "FORBIDDEN_EXCEPTION"
+        },
+        "http": 200
+      },
+      "root": "Query.validatePasswordResetToken",
+      "sameError": false
+    },
+    {
+      "port": {
+        "data": {
+          "findWorkspaceFromInviteHash": {
+            "allowImpersonation": null,
+            "displayName": null,
+            "id": null,
+            "logo": null
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "query": "query{findWorkspaceFromInviteHash(inviteHash:\"0123456789abcdef\"){id displayName logo allowImpersonation}}",
+      "reference": {
+        "data": null,
+        "error": {
+          "code": "BAD_USER_INPUT",
+          "message": "Workspace does not exist",
+          "subCode": "INVALID_INPUT"
+        },
+        "http": 200
+      },
+      "root": "Query.findWorkspaceFromInviteHash",
+      "sameError": false
+    },
+    {
+      "port": {
+        "data": {
+          "checkWorkspaceInviteHashIsValid": {
+            "isValid": null
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "query": "query{checkWorkspaceInviteHashIsValid(inviteHash:\"0123456789abcdef\"){isValid}}",
+      "reference": {
+        "data": {
+          "checkWorkspaceInviteHashIsValid": {
+            "isValid": false
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "root": "Query.checkWorkspaceInviteHashIsValid",
+      "sameError": true
+    },
+    {
+      "port": {
+        "data": {
+          "emailPasswordResetLink": {
+            "success": null
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "query": "mutation{emailPasswordResetLink(email:\"nobody@example.com\"){success}}",
+      "reference": {
+        "data": {
+          "emailPasswordResetLink": {
+            "success": true
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "root": "Mutation.emailPasswordResetLink",
+      "sameError": true
+    },
+    {
+      "port": {
+        "data": null,
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Missing authentication token",
+          "subCode": "UNAUTHENTICATED"
+        },
+        "http": 200
+      },
+      "query": "mutation{resendEmailVerificationToken(email:\"nobody@example.com\",origin:\"http://nudge.test\"){success}}",
+      "reference": {
+        "data": null,
+        "error": {
+          "code": "BAD_USER_INPUT",
+          "message": "Email verification token cannot be sent because email verification is not required",
+          "subCode": "EMAIL_VERIFICATION_NOT_REQUIRED"
+        },
+        "http": 200
+      },
+      "root": "Mutation.resendEmailVerificationToken",
+      "sameError": false
+    },
+    {
+      "port": {
+        "data": {
+          "verifyEmailAndGetLoginToken": {
+            "loginToken": null,
+            "workspaceUrls": null
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "query": "mutation{verifyEmailAndGetLoginToken(emailVerificationToken:\"deadbeef\",email:\"nobody@example.com\",origin:\"http://nudge.test\"){loginToken{token expiresAt}workspaceUrls{subdomainUrl customUrl}}}",
+      "reference": {
+        "data": null,
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "Invalid email verification token",
+          "subCode": "INVALID_TOKEN"
+        },
+        "http": 200
+      },
+      "root": "Mutation.verifyEmailAndGetLoginToken",
+      "sameError": false
+    },
+    {
+      "port": {
+        "data": {
+          "updatePasswordViaResetToken": {
+            "success": null
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "query": "mutation{updatePasswordViaResetToken(passwordResetToken:\"deadbeefdeadbeef\",newPassword:\"x\"){success}}",
+      "reference": {
+        "data": null,
+        "error": {
+          "code": "FORBIDDEN",
+          "message": "Token is invalid",
+          "subCode": "FORBIDDEN_EXCEPTION"
+        },
+        "http": 200
+      },
+      "root": "Mutation.updatePasswordViaResetToken",
+      "sameError": false
+    },
+    {
+      "port": {
+        "data": {
+          "signUpInWorkspace": {
+            "loginToken": null,
+            "workspace": null
+          }
+        },
+        "error": null,
+        "http": 200
+      },
+      "query": "mutation{signUpInWorkspace(email:\"nobody@example.com\",password:\"x\"){loginToken{token expiresAt}workspace{id workspaceUrls{subdomainUrl customUrl}}}}",
+      "reference": {
+        "data": null,
+        "error": {
+          "code": "BAD_USER_INPUT",
+          "message": "Password too weak",
+          "subCode": "INVALID_INPUT"
+        },
+        "http": 200
+      },
+      "root": "Mutation.signUpInWorkspace",
+      "sameError": false
+    },
+    {
+      "port": {
+        "data": null,
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "User not found",
+          "subCode": "USER_NOT_FOUND"
+        },
+        "http": 200
+      },
+      "query": "mutation{signIn(email:\"nobody@example.com\",password:\"x\"){availableWorkspaces{availableWorkspacesForSignIn{id displayName}}tokens{accessOrWorkspaceAgnosticToken{token expiresAt}}}}",
+      "reference": {
+        "data": null,
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "User not found",
+          "subCode": "USER_NOT_FOUND"
+        },
+        "http": 200
+      },
+      "root": "Mutation.signIn",
+      "sameError": true
+    },
+    {
+      "port": {
+        "data": null,
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Token invalid.",
+          "subCode": "UNAUTHENTICATED"
+        },
+        "http": 200
+      },
+      "query": "mutation{getAuthTokensFromLoginToken(loginToken:\"deadbeef\",origin:\"http://nudge.test\"){tokens{accessOrWorkspaceAgnosticToken{token}refreshToken{token}}}}",
+      "reference": {
+        "data": null,
+        "error": {
+          "code": "UNAUTHENTICATED",
+          "message": "Token invalid.",
+          "subCode": "UNAUTHENTICATED"
+        },
+        "http": 200
+      },
+      "root": "Mutation.getAuthTokensFromLoginToken",
+      "sameError": true
+    }
+  ],
+  "staleDeploymentControl": "the same three refusals were re-run against :3000 (nudge-server started 06:15 local, before def539ff) and against :3026 (13:27 local): both answer Missing authentication token for findWorkspaceFromInviteHash, signUp and emailPasswordResetLink, so those refusals in verb-matrix.txt are deployment age, not the shipped tree"
+}

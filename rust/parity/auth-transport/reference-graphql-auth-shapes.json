@@ -1,0 +1,839 @@
+{
+  "captureCommand": [
+    "python3 /tmp/tz228-shapes.py",
+    "python3 /tmp/tz228-payloads.py"
+  ],
+  "captureMethod": "__type(name:\"Query\")/__type(name:\"Mutation\") introspection for field, argument and return type names, then __type(name:<returnType>) for each payload object; the token is read from /tmp/ref-token-creds.json (0600) and is not serialized into this file",
+  "capturedAt": "2026-12-03",
+  "fieldCounts": {
+    "Mutation": 299,
+    "Query": 162
+  },
+  "payloadTypes": {
+    "AuthToken": {
+      "fields": [
+        {
+          "name": "token",
+          "type": "String!"
+        },
+        {
+          "name": "expiresAt",
+          "type": "DateTime!"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "AuthTokenPair": {
+      "fields": [
+        {
+          "name": "accessOrWorkspaceAgnosticToken",
+          "type": "AuthToken!"
+        },
+        {
+          "name": "refreshToken",
+          "type": "AuthToken!"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "AuthTokens": {
+      "fields": [
+        {
+          "name": "tokens",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "AuthTokenPair",
+              "ofType": null
+            }
+          },
+          "type": "AuthTokenPair"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "AvailableWorkspace": {
+      "fields": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        },
+        {
+          "name": "displayName",
+          "type": "String"
+        },
+        {
+          "name": "loginToken",
+          "type": "String"
+        },
+        {
+          "name": "personalInviteToken",
+          "type": "String"
+        },
+        {
+          "name": "inviteHash",
+          "type": "String"
+        },
+        {
+          "name": "workspaceUrls",
+          "type": "WorkspaceUrls!"
+        },
+        {
+          "name": "logo",
+          "type": "String"
+        },
+        {
+          "name": "sso",
+          "type": "NON_NULL!"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "AvailableWorkspaces": {
+      "fields": [
+        {
+          "name": "availableWorkspacesForSignIn",
+          "type": "NON_NULL!"
+        },
+        {
+          "name": "availableWorkspacesForSignUp",
+          "type": "NON_NULL!"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "AvailableWorkspacesAndAccessTokens": {
+      "fields": [
+        {
+          "name": "tokens",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "AuthTokenPair",
+              "ofType": null
+            }
+          },
+          "type": "AuthTokenPair"
+        },
+        {
+          "name": "availableWorkspaces",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "AvailableWorkspaces",
+              "ofType": null
+            }
+          },
+          "type": "AvailableWorkspaces"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "CheckUserExist": {
+      "fields": [
+        {
+          "name": "exists",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            }
+          },
+          "type": "Boolean"
+        },
+        {
+          "name": "availableWorkspacesCount",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Float",
+              "ofType": null
+            }
+          },
+          "type": "Float"
+        },
+        {
+          "name": "isEmailVerified",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            }
+          },
+          "type": "Boolean"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "EmailPasswordResetLink": {
+      "fields": [
+        {
+          "name": "success",
+          "type": "Boolean!"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "InvalidatePassword": {
+      "fields": [
+        {
+          "name": "success",
+          "type": "Boolean!"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "LoginToken": {
+      "fields": [
+        {
+          "name": "loginToken",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "AuthToken",
+              "ofType": null
+            }
+          },
+          "type": "AuthToken"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "PublicWorkspaceData": {
+      "fields": [
+        {
+          "name": "id",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          },
+          "type": "UUID"
+        },
+        {
+          "name": "authProviders",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "AuthProviders",
+              "ofType": null
+            }
+          },
+          "type": "AuthProviders"
+        },
+        {
+          "name": "authBypassProviders",
+          "raw": {
+            "kind": "OBJECT",
+            "name": "AuthBypassProviders",
+            "ofType": null
+          },
+          "type": "AuthBypassProviders"
+        },
+        {
+          "name": "logo",
+          "raw": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          },
+          "type": "String"
+        },
+        {
+          "name": "displayName",
+          "raw": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          },
+          "type": "String"
+        },
+        {
+          "name": "workspaceUrls",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "WorkspaceUrls",
+              "ofType": null
+            }
+          },
+          "type": "WorkspaceUrls"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "PublicWorkspaceDataSummary": {
+      "fields": [
+        {
+          "name": "id",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          },
+          "type": "UUID"
+        },
+        {
+          "name": "logo",
+          "raw": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          },
+          "type": "String"
+        },
+        {
+          "name": "displayName",
+          "raw": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          },
+          "type": "String"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "ResendEmailVerificationToken": {
+      "fields": [
+        {
+          "name": "success",
+          "type": "Boolean!"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "SignUp": {
+      "fields": [
+        {
+          "name": "loginToken",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "AuthToken",
+              "ofType": null
+            }
+          },
+          "type": "AuthToken"
+        },
+        {
+          "name": "workspace",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "WorkspaceUrlsAndId",
+              "ofType": null
+            }
+          },
+          "type": "WorkspaceUrlsAndId"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "TransientToken": {
+      "fields": [
+        {
+          "name": "transientToken",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "AuthToken",
+              "ofType": null
+            }
+          },
+          "type": "AuthToken"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "ValidatePasswordResetToken": {
+      "fields": [
+        {
+          "name": "id",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          },
+          "type": "UUID"
+        },
+        {
+          "name": "email",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "String",
+              "ofType": null
+            }
+          },
+          "type": "String"
+        },
+        {
+          "name": "hasPassword",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            }
+          },
+          "type": "Boolean"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "VerifyEmailAndGetLoginToken": {
+      "fields": [
+        {
+          "name": "loginToken",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "AuthToken",
+              "ofType": null
+            }
+          },
+          "type": "AuthToken"
+        },
+        {
+          "name": "workspaceUrls",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "OBJECT",
+              "name": "WorkspaceUrls",
+              "ofType": null
+            }
+          },
+          "type": "WorkspaceUrls"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "WorkspaceFromInviteHash": {
+      "fields": [
+        {
+          "name": "id",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "UUID",
+              "ofType": null
+            }
+          },
+          "type": "UUID"
+        },
+        {
+          "name": "displayName",
+          "raw": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          },
+          "type": "String"
+        },
+        {
+          "name": "logo",
+          "raw": {
+            "kind": "SCALAR",
+            "name": "String",
+            "ofType": null
+          },
+          "type": "String"
+        },
+        {
+          "name": "allowImpersonation",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            }
+          },
+          "type": "Boolean"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "WorkspaceInviteHashValid": {
+      "fields": [
+        {
+          "name": "isValid",
+          "raw": {
+            "kind": "NON_NULL",
+            "name": null,
+            "ofType": {
+              "kind": "SCALAR",
+              "name": "Boolean",
+              "ofType": null
+            }
+          },
+          "type": "Boolean"
+        }
+      ],
+      "kind": "OBJECT"
+    },
+    "WorkspaceUrl": {
+      "absent": true,
+      "errors": null,
+      "httpStatus": 200
+    },
+    "WorkspaceUrlsAndId": {
+      "fields": [
+        {
+          "name": "workspaceUrls",
+          "type": "WorkspaceUrls!"
+        },
+        {
+          "name": "id",
+          "type": "UUID!"
+        }
+      ],
+      "kind": "OBJECT"
+    }
+  },
+  "readBounds": "introspection documents only; no mutation was executed against the reference",
+  "roots": {
+    "Mutation.emailPasswordResetLink": {
+      "args": [
+        {
+          "name": "email",
+          "type": "String!"
+        },
+        {
+          "name": "workspaceId",
+          "type": "UUID"
+        },
+        {
+          "name": "captchaToken",
+          "type": "String"
+        }
+      ],
+      "returns": "EmailPasswordResetLink!"
+    },
+    "Mutation.generateTransientToken": {
+      "args": [],
+      "returns": "TransientToken!"
+    },
+    "Mutation.getAuthTokensFromLoginToken": {
+      "args": [
+        {
+          "name": "loginToken",
+          "type": "String!"
+        },
+        {
+          "name": "origin",
+          "type": "String!"
+        }
+      ],
+      "returns": "AuthTokens!"
+    },
+    "Mutation.getAuthTokensFromOTP": {
+      "args": [
+        {
+          "name": "otp",
+          "type": "String!"
+        },
+        {
+          "name": "loginToken",
+          "type": "String!"
+        },
+        {
+          "name": "captchaToken",
+          "type": "String"
+        },
+        {
+          "name": "origin",
+          "type": "String!"
+        }
+      ],
+      "returns": "AuthTokens!"
+    },
+    "Mutation.getAuthTokensFromSSOExchangeToken": {
+      "args": [
+        {
+          "name": "ssoExchangeToken",
+          "type": "String!"
+        }
+      ],
+      "returns": "AuthTokens!"
+    },
+    "Mutation.getLoginTokenFromCredentials": {
+      "args": [
+        {
+          "name": "email",
+          "type": "String!"
+        },
+        {
+          "name": "password",
+          "type": "String!"
+        },
+        {
+          "name": "captchaToken",
+          "type": "String"
+        },
+        {
+          "name": "locale",
+          "type": "String"
+        },
+        {
+          "name": "verifyEmailRedirectPath",
+          "type": "String"
+        },
+        {
+          "name": "origin",
+          "type": "String!"
+        }
+      ],
+      "returns": "LoginToken!"
+    },
+    "Mutation.renewToken": {
+      "args": [
+        {
+          "name": "appToken",
+          "type": "String!"
+        }
+      ],
+      "returns": "AuthTokens!"
+    },
+    "Mutation.resendEmailVerificationToken": {
+      "args": [
+        {
+          "name": "email",
+          "type": "String!"
+        },
+        {
+          "name": "affiliatePartnerName",
+          "type": "String"
+        },
+        {
+          "name": "origin",
+          "type": "String!"
+        }
+      ],
+      "returns": "ResendEmailVerificationToken!"
+    },
+    "Mutation.signIn": {
+      "args": [
+        {
+          "name": "email",
+          "type": "String!"
+        },
+        {
+          "name": "password",
+          "type": "String!"
+        },
+        {
+          "name": "captchaToken",
+          "type": "String"
+        },
+        {
+          "name": "locale",
+          "type": "String"
+        },
+        {
+          "name": "verifyEmailRedirectPath",
+          "type": "String"
+        }
+      ],
+      "returns": "AvailableWorkspacesAndAccessTokens!"
+    },
+    "Mutation.signOut": {
+      "args": [
+        {
+          "name": "refreshToken",
+          "type": "String"
+        }
+      ],
+      "returns": "Boolean!"
+    },
+    "Mutation.signUp": {
+      "args": [
+        {
+          "name": "email",
+          "type": "String!"
+        },
+        {
+          "name": "password",
+          "type": "String!"
+        },
+        {
+          "name": "captchaToken",
+          "type": "String"
+        },
+        {
+          "name": "locale",
+          "type": "String"
+        },
+        {
+          "name": "verifyEmailRedirectPath",
+          "type": "String"
+        },
+        {
+          "name": "affiliatePartnerName",
+          "type": "String"
+        }
+      ],
+      "returns": "AvailableWorkspacesAndAccessTokens!"
+    },
+    "Mutation.updatePasswordViaResetToken": {
+      "args": [
+        {
+          "name": "passwordResetToken",
+          "type": "String!"
+        },
+        {
+          "name": "newPassword",
+          "type": "String!"
+        }
+      ],
+      "returns": "InvalidatePassword!"
+    },
+    "Mutation.verifyEmailAndGetLoginToken": {
+      "args": [
+        {
+          "name": "emailVerificationToken",
+          "type": "String!"
+        },
+        {
+          "name": "email",
+          "type": "String!"
+        },
+        {
+          "name": "captchaToken",
+          "type": "String"
+        },
+        {
+          "name": "origin",
+          "type": "String!"
+        }
+      ],
+      "returns": "VerifyEmailAndGetLoginToken!"
+    },
+    "Mutation.verifyEmailAndGetWorkspaceAgnosticToken": {
+      "args": [
+        {
+          "name": "emailVerificationToken",
+          "type": "String!"
+        },
+        {
+          "name": "email",
+          "type": "String!"
+        },
+        {
+          "name": "captchaToken",
+          "type": "String"
+        }
+      ],
+      "returns": "AvailableWorkspacesAndAccessTokens!"
+    },
+    "Query.checkUserExists": {
+      "args": [
+        {
+          "name": "email",
+          "type": "String!"
+        },
+        {
+          "name": "captchaToken",
+          "type": "String"
+        }
+      ],
+      "returns": "CheckUserExist!"
+    },
+    "Query.checkWorkspaceInviteHashIsValid": {
+      "args": [
+        {
+          "name": "inviteHash",
+          "type": "String!"
+        }
+      ],
+      "returns": "WorkspaceInviteHashValid!"
+    },
+    "Query.findWorkspaceFromInviteHash": {
+      "args": [
+        {
+          "name": "inviteHash",
+          "type": "String!"
+        }
+      ],
+      "returns": "WorkspaceFromInviteHash!"
+    },
+    "Query.getPublicWorkspaceDataByDomain": {
+      "args": [
+        {
+          "name": "origin",
+          "type": "String"
+        }
+      ],
+      "returns": "PublicWorkspaceData!"
+    },
+    "Query.getPublicWorkspaceDataById": {
+      "args": [
+        {
+          "name": "id",
+          "type": "UUID!"
+        }
+      ],
+      "returns": "PublicWorkspaceDataSummary!"
+    },
+    "Query.validatePasswordResetToken": {
+      "args": [
+        {
+          "name": "passwordResetToken",
+          "type": "String!"
+        }
+      ],
+      "returns": "ValidatePasswordResetToken!"
+    }
+  },
+  "source": "live Twenty 2.61.0 reference, docker container twenty-ref, POST http://127.0.0.1:3001/metadata"
+}
