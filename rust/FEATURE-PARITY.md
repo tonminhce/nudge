@@ -4567,12 +4567,33 @@ Two consequences the fix must carry, not just the swap:
   batch rule is its first-segment counterpart and the two should be ported as one parse, otherwise a
   path with three segments still diverges.
 
-Instrument gap, recorded as part of this row: `rust/tools/api-surface-diff.py` has no batch-route leg
-at all — a grep for `batch` over the tool returns only comment prose, and zero rows in
-`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json` mention batch. So the 139-row
-ledger count does not contain this divergence; it is invisible to the instrument, not passing. A
-differ leg that probes both spellings on both sides has to land with the fix, otherwise the closing
-measurement is an assertion rather than a capture.
+Instrument gap, recorded as part of this row: `rust/tools/api-surface-diff.py` had no batch-route leg —
+a grep for `batch` over the tool returned only comment prose, and zero rows in the pre-fix ledger
+mentioned batch. So the 139-row count did not contain this divergence; it was invisible to the
+instrument, not passing. That leg landed before the fix: `e9982f7e` probes both spellings on both
+sides, and `100d9de3` reads the response *body* as well as the status, so a same-status refusal on one
+spelling cannot hide the other divergence. The batch U re-measure (`/tmp/measure-batchU2.log`,
+`MEASURE_RC=0`, 2026-12-03T12:30:39Z, artifact
+`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`) reports `rest batch-route
+comparisons: 2 (2 divergent)` and emits exactly two rows of the new family
+`rest-batch-route/rest-batch-segment-order`, both anchored at
+`rust/crates/server/src/query/entry/rest.rs:378`:
+
+- `GET /rest/batch/companies` — reference 200 `application/json` len 1917 (`{"data":{"companies":…}`),
+  port 400 `{"statusCode":400,"error":"BadRequestException","messages":["object 'batch' not found. eg:"]}`.
+- `GET /rest/companies/batch` — reference 400 `"'batch' is not a valid UUID"`, port 405
+  `MethodNotAllowedException` with len 91. The status halves differ *and* the bodies differ, which is
+  the case `100d9de3` exists to catch.
+
+Ledger movement is fully attributed to that leg: 139→141 rows, 130→132 `apiDivergences`, 92→93
+groups, `dataDerived` 0 and `measurementGaps` 9 unchanged, and a row-level diff of the two committed
+artifacts gives ADDED 2 / CLOSED 0 — both additions in `rest-batch-segment-order`. So the count went
+up because the instrument can now see a divergence, not because the port regressed. The one other
+number that moved is accounting: `metaFieldsExcluded.portCore.types` went 0→8 (the port's core schema
+now names 8 `__`-prefixed types, which the exclusion drops from every denominator, as it already did
+for the reference's 8); `portCoreTypes` raw 637 → 629 after the drop, `portCoreRootFields` 540
+unchanged, and core coverage still reads 534/534 ops, 15226/15226 DTO fields, 534/534 DTO types with 0
+rows. Closing #280 now needs only the parse fix, and its closing measurement is a capture.
 
 ## The twelve rest-framing rows decompose into four causes, only two of them framing (#281)
 
