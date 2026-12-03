@@ -1,6 +1,6 @@
 {
   "writtenAt": "2026-12-03T11:39:51.489Z",
-  "updatedAt": "2026-12-03T14:37:40.000Z",
+  "updatedAt": "2026-12-03T14:41:37.000Z",
   "lane": "feature/relative-tz-2",
   "laneTipSha": "65a03cc7e7eb6776e22445b4da08d2d2e3e22b19 (feature/tz-source-wiring after merging origin/main 8cfadf7a; the census artifact now carries this portSha)",
   "probeCommitSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
@@ -305,7 +305,8 @@
     "branch": "feature/tz-source-wiring",
     "supersedes": "feature/relative-tz-2 at 760d0219",
     "why": "every Rust change that branch carried is already shipped: date_format.rs is the same blob (3e8f50a4) at origin/main 8cfadf7a, at relative-tz-2 and here, and `git cherry` marks its rustfmt commit b4f947fe patch-equivalent to main. Comparing the trees directly (`git diff --stat origin/main..feature/relative-tz-2`) shows 40,185 deleted lines, all in other lanes' parity artifacts, because that branch sits on the batch V base - folding it would remove them",
-    "carriedForward": "e7cae04a / 061902bc / ba91769d / 7872e6fe are the cherry-picks of e9fd1713 / 6f38ebe4 / eeeb08cd / 760d0219"
+    "carriedForward": "e7cae04a / 061902bc / ba91769d / 7872e6fe are the cherry-picks of e9fd1713 / 6f38ebe4 / eeeb08cd / 760d0219",
+    "correction285": "the why field's claim that date_format.rs is the same blob as origin/main stopped holding at this commit: 3e8f50a4 (main 8cfadf7a) -> 1588d641 (HEAD 097394eb), and record_index.rs d3a15c2b -> e27b7227"
   },
   "bandReachability": {
     "question": "is relative_distance_in_zone reachable from a shipped caller, or dead port code",
@@ -512,6 +513,8 @@
       "bundleBuiltAt": "2026-12-03T21:32:29 (dist/index.html and nudge-front-app-4c911957ee5b391d_bg.wasm)",
       "claim": "stat -f shows both edited sources older than the trunk bundle, and dist/index.html references only that wasm, so every leg in this run read the bytes being committed",
       "measuredWith": "/usr/bin/stat -f %Sm (local time, UTC+7)"
-    }
-  }
+    },
+    "carriedByCommit": "097394eb5fd328046f7f78145ab7770188e1029b"
+  },
+  "stampedByCommit285": "097394eb5fd328046f7f78145ab7770188e1029b carries both Rust edits, the ## #285 section and the member-zone-* artifacts"
 }
