@@ -4410,3 +4410,65 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
   the contract worth a port pin. The other replay item, `pendingUploadExpiresAt`, has no upstream column at
   all: `grep -rliE 'pendingUploadExpiresAt|temporaryMediaExpiresAt'` over `twenty-server/src` returns zero
   files, so it is a port-side name and needs an upstream anchor before anyone implements it.
+
+## Core-plane introspection: what the two handed-off `__schema` rows actually are (#276)
+
+The meta-converge lane handed over two DIFF legs from `rust/parity/workflow-wake/wait-contract-2026-12-03.json`
+(md5 `3f00ed24420d636edd8a6d500f9ac1e3`, both sides HTTP 200, captured 2026-12-03T09:51Z against the `:3000`
+server of that batch, produced by `rust/parity/workflow-wake/capture-wait-contract.py` with reads only). Both
+are real contract gaps, not instrument artifacts: the leg sends `query { __schema { types { kind name } } }` to
+the reference's `/graphql` and the port's `/graphql` and compares the name sets, so nothing in the differ's
+`CORE_ROOT_FIELDS` parsing (#218, `rust/tools/api-surface-diff.py:314` and `:338`) contributes a row here.
+Set arithmetic on the stored bodies: port 629 entries, reference 664, 608 common, 21 port-only, 56 ref-only.
+
+Four causes, all anchored:
+
+- **The `__Schema` field names leak into the type list.** `schema_type_specs` seeds its spec vector with five
+  `field_entry(...)` rows at `rust/crates/server/src/query/entry/graphql.rs:4150-4154` (`queryType`,
+  `mutationType`, `subscriptionType`, `types`, `directives`), and `introspect_schema`'s `"types"` arm at
+  `:5180-5185` maps over every spec in that vector. So the port answers `__schema.types` with five introspection
+  FIELD names as TYPE entries; the reference's 664-entry list contains none of them. These five need to leave the
+  types vector without breaking the `queryType`/`mutationType` arms at `:5167-5178`, which look up specs named
+  `Query` and `Mutation` and therefore do not depend on the seeds.
+- **No introspection meta-types are published.** The port's list contains zero `__`-prefixed entries; the
+  reference publishes eight (`__Schema`, `__Type`, `__Field`, `__InputValue`, `__EnumValue`, `__Directive`,
+  `__DirectiveLocation`, `__TypeKind`). A client that introspects the core plane cannot resolve the type of any
+  introspection field today.
+- **Built-in scalars are missing and two custom ones are extra.** Ref-only: `String`, `Boolean`, `Int`, `Float`,
+  `ID`. Port-only: `Date`, `RawJson` — names the reference's core list does not declare, while `DateTime`, `JSON`,
+  `TSVector` and `UUID` are in the common 608.
+- **Filter and relation input families are unported.** All 56 ref-only names account exactly into these buckets:
+  32 filter types (16 per-enum `*EnumFilter`, 8 per-object `*FilterInput`, 8 scalar filters — `StringFilter`,
+  `IntFilter`, `FloatFilter`, `BigFloatFilter`, `BooleanFilter`, `TSVectorFilter`, `RawJsonFilter`, `ArrayFilter`),
+  9 morph-relation inputs (`CampaignDelivery`/`MessageSuppression`/`ShortLink` × `ConnectInput`/`RelationInput`/
+  `WhereUniqueInput`), 2 cursor types (`ConnectionCursor`, `Cursor`), the 8 meta-types above, and the 5 built-in
+  scalars. The same naming rules already exist in main: `record_enum_type_name` at
+  `rust/crates/server/src/query/entry/schema.rs:990-996` emits `<Object><Field>Enum` and
+  `record_composite_where_input_name` at `:998-1004` emits `<Object><Field>WhereInput`. The remaining sixteen
+  port-only names — `Date` and `RawJson` above, plus `FileUploadTarget`, `FileWithSignedUrl`,
+  `ObjectRecordFilterInput`, `ObjectRecordsPermissions`, `RecordPermissionsDTO`, `RecordPermissionsResult`,
+  `RecordTargetInput`, `RowLevelRecordsPermissions`, `SearchRecord`, `SearchResultConnection`, `SearchResultEdge`,
+  `SearchResultPageInfo`, `User`, `UserWorkspace` — are port-side types the reference core plane does not declare;
+  each needs a keep/retire decision rather than silent deletion, since front-core consumes several of them.
+
+The sibling leg `workflow-run-shape` (`__type(name: "WorkflowRun") { fields { name type { kind name ofType {
+kind name } } } }`, same artifact) has exactly one field delta: `status` is `SCALAR String` on the port
+(`rust/parity/workflow-wake/wait-contract-2026-12-03.json`, port body) against `NON_NULL` →
+`WorkflowRunStatusEnum` on the reference. `WorkflowRunStatusEnum` is published as `kind: ENUM` by both sides in
+the same artifact's type lists — the port reaches that name through `record_enum_type_name`, since no literal
+`WorkflowRunStatusEnum` exists anywhere in `rust/crates/server/src` — so the enum type exists and only the field's
+type reference is wrong; the field also needs the non-null wrapper. The site that writes `String` there is not yet
+pinned: a grep of `rust/crates/server/src` for a literal `"WorkflowRun"` object spec returns only
+`rust/crates/server/src/standard_objects/definitions.rs:13846` (a `MORPH_RELATION` field labelled WorkflowRun),
+so the spec reaches `schema_type_specs` through the metadata-driven object loop at
+`rust/crates/server/src/query/entry/graphql.rs:4614` or `:4872` — and the standard field itself is already declared
+`field_type: "SELECT"` with description "Workflow run status" at
+`rust/crates/server/src/standard_objects/definitions.rs:14104`, so whoever takes this row root-causes the mapping
+before changing an assertion. The reference's
+field order differs from the port's on this type too (reference leads with `updatedBy`, `state`, `status`; the port
+with `id`, `createdBy`, `createdAt`); that belongs to the declared-order family, not to this row.
+
+**Ceiling on the numbers.** The 629/664 counts and the 21/56 split are measurements of the build that served
+`:3000` at 09:51Z, so they carry the same staleness risk #262 was raised for. The first three causes are confirmed
+in source at `965dc9b0` and therefore stand as live defects; the counts must be re-run against the batch tip, with
+the port rebuilt from the tree being scored, before anyone uses 664 as an acceptance target.
