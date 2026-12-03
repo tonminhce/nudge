@@ -4524,3 +4524,62 @@ at all — a grep for `batch` over the tool returns only comment prose, and zero
 ledger count does not contain this divergence; it is invisible to the instrument, not passing. A
 differ leg that probes both spellings on both sides has to land with the fix, otherwise the closing
 measurement is an assertion rather than a capture.
+
+## The twelve rest-framing rows decompose into four causes, only two of them framing (#281)
+
+Ledger anchor for all twelve is `rust/crates/server/src/routes/mod.rs:41` (kind `framing`, surface
+`rest-framing`, in `rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`), and the
+differ's own cause census is `restFraming.causes = {method-dispatch: 3, header-set: 4,
+caching-header: 3, empty-body-acceptance: 2}` over `comparisons: 51, cleanComparisons: 39`. Re-measured
+uncredentialed and read-only on both sides 2026-12-03T12:08Z
+(`rust/parity/framing/2026-12-03-method-and-etag.json`, port = `:3024` off the 17:54 build of
+`origin/main@8945db42`, reference = the 2.61.0 container with the `ws-17jjf9u2…localhost:3001` Host
+header) so each cause has the reference's literal bytes next to the port's.
+
+**Cause 1 — a matched path with the wrong method answers Axum 405 instead of the reference's Nest 404.**
+
+| leg | reference | port |
+| --- | --- | --- |
+| `POST /healthz` | 404 `{"message":"Cannot POST /healthz","error":"Not Found","statusCode":404}`, `etag: W/"47-H2iUXXJ/sN/6ZIsErGshXAHUOVs"`, `content-type: application/json; charset=utf-8` | 405, `allow: GET,HEAD`, empty body, no `content-type`, no `etag` |
+| `GET /oauth/introspect` | 404 `Cannot GET /oauth/introspect`, `etag: W/"4f-…"` | 405, `allow: POST` |
+| `POST /auth/apps/authorize` | 404 `Cannot POST /auth/apps/authorize`, `etag: W/"53-…"` | 405, `allow: GET,HEAD` |
+| `OPTIONS /healthz`, `OPTIONS /healthz`-shaped preflights | 204, no `allow` | 204 with `allow: GET,HEAD` |
+
+The mechanism is a routing shape, not a handler: `routes/mod.rs:82` installs
+`.fallback(not_found_fallback)`, which already emits the Nest envelope for an unmatched PATH, but
+Axum's `MethodRouter` answers a method mismatch on a path that IS registered (`/healthz` at
+`routes/mod.rs:52` is `get(health::healthz)` only) before the router fallback is consulted, and it
+adds `Allow`. Nest registers one handler per method and falls through to its 404 for everything else,
+including `OPTIONS`, which the CORS layer answers with 204 and no `Allow`. So the fix is a
+method-mismatch handler for the API paths, not another word in `not_found_fallback`.
+
+**Cause 2 — the entity tag is missing on every non-JSON body, while the algorithm is already correct.**
+The reference tags `text/html; charset=utf-8` (`GET /emailing/unsubscribe`, 685 bytes,
+`W/"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g"`) and `application/linkset+json`
+(`GET /.well-known/api-catalog`, 1745 bytes, `W/"6d1-QXeE2yAG06+oKYz1P4TgLkMiFyI"`). The port answers
+both with no `etag` at all, because `is_taggable` in `rust/crates/server/src/routes/json_etag.rs:57-82`
+requires the MIME to equal `JSON_MIME` (`application/json`, `json_etag.rs:20`) with a `charset=`
+parameter. The tag FORM needs no work: `entity_tag` at `json_etag.rs:84-90` emits
+`W/"<byte length in hex>-<base64 SHA1 with the = padding trimmed>"`, which is exactly the npm `etag`
+package's weak tag that the reference uses — the 71-byte reference body above is `W/"47-…"`, and
+`0x47 = 71`. The two exclusions the port carries are also already validated by this ledger: the
+reference emits no `etag` on `/graphql` or `/metadata` legs, matching `UNTAGGED_PREFIXES` at
+`json_etag.rs:18`. So Cause 2 is one predicate: which content types are taggable.
+
+**Cause 3 — three of the twelve rows are not framing at all.** `framing:GET /graphql`
+(ref 200 len 89 vs port 200 len 103), `framing:POST /graphql` (ref **400** len 111 vs port **200**
+len 103) and `framing:POST /metadata` (same shape) are body-answering divergences on the two GraphQL
+planes and belong to #181 (request content-type dispatch). Fixing the framing leg will not move them.
+
+**Cause 4 — one row is a document-size delta.** `framing:GET /.well-known/api-catalog` differs only in
+length (1745 vs 1513) with identical content-type and status; that is the discovery/linkset content
+family, the same place #240 already re-scoped the open-api rows.
+
+Ceiling, recorded with the row rather than hidden: `run_rest_framing`
+(`rust/tools/api-surface-diff.py:4894-4908`) samples `DIFF_FRAMING_CAP` paths, default 12, times
+GET/POST/OPTIONS. Twelve rows is therefore the whole *sample*, not a census of the route surface;
+a re-measure with a larger cap is the only way to say how many paths carry Cause 1 and Cause 2.
+
+Ownership: `rust/crates/server/src/routes/**` is currently claimed by no live lane, and Causes 1 and 2
+are both inside it (`routes/mod.rs`, `routes/json_etag.rs`), so this cluster is the first block that can
+go to a fresh lane the moment a slot frees.
