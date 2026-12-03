@@ -1746,8 +1746,7 @@ mod live_step_db_tests {
         scopes: &[&str],
         archived: bool,
     ) {
-        let archived_at: Option<chrono::DateTime<chrono::Utc>> =
-            archived.then(chrono::Utc::now).map(|moment| moment);
+        let archived_at: Option<chrono::DateTime<chrono::Utc>> = archived.then(chrono::Utc::now);
 
         sqlx::query(
             "INSERT INTO core.\"connectedAccount\" \
