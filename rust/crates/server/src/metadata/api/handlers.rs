@@ -280,6 +280,13 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
 
             ResponsePayload::data(json!({ ctx.selection.response_key(): projected }))
         }
+        Err(error) if super::selection::root_declares_nullable_data(operation_name) => {
+            let mut payload = ResponsePayload::errors(vec![error]);
+
+            payload.data = Some(json!({ ctx.selection.response_key(): Value::Null }));
+
+            payload
+        }
         Err(error) => ResponsePayload::errors(vec![error]),
     }
 }

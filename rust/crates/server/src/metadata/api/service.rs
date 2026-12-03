@@ -5495,6 +5495,76 @@ mod db_tests {
     }
 
     #[tokio::test]
+    async fn page_layout_roots_answer_the_reference_not_found_envelope() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+
+        let layout = run_query(
+            &state,
+            workspace_id,
+            r#"query { getPageLayout(id: "not-a-uuid") { id } }"#,
+        )
+        .await;
+        assert_eq!(layout.errors.len(), 1);
+        assert_eq!(layout.errors[0].code, "NOT_FOUND");
+        assert_eq!(
+            layout.errors[0].message,
+            "Page layout with ID \"not-a-uuid\" not found"
+        );
+        assert_eq!(
+            layout.errors[0].extensions["subCode"],
+            "PAGE_LAYOUT_NOT_FOUND"
+        );
+
+        let serialized = layout.to_json();
+        let extensions = &serialized["errors"][0]["extensions"];
+
+        assert_eq!(extensions["subCode"], Value::Null);
+        assert_eq!(extensions["code"], "NOT_FOUND");
+        assert_eq!(extensions["userFriendlyMessage"], "An error occurred.");
+        assert_eq!(serialized["data"], json!({ "getPageLayout": Value::Null }));
+
+        let tab = run_query(
+            &state,
+            workspace_id,
+            r#"query { getPageLayoutTab(id: "not-a-uuid") { id } }"#,
+        )
+        .await;
+        assert_eq!(
+            tab.errors[0].message,
+            "Page layout tab with ID \"not-a-uuid\" not found"
+        );
+        assert!(
+            tab.data.is_none(),
+            "a non-null root drops the data map: {}",
+            tab.to_json()
+        );
+
+        for (root, arg) in [
+            ("getPageLayoutTabs", "pageLayoutId"),
+            ("getPageLayoutWidgets", "pageLayoutTabId"),
+        ] {
+            let payload = run_query(
+                &state,
+                workspace_id,
+                &format!(r#"query {{ {root}({arg}: "not-a-uuid") {{ id }} }}"#),
+            )
+            .await;
+
+            assert!(
+                payload.errors.is_empty(),
+                "an absent parent answers an empty list: {}",
+                payload.to_json()
+            );
+            assert_eq!(payload.data, Some(json!({ root: [] })));
+        }
+    }
+
+    #[tokio::test]
     async fn command_menu_query_is_workspace_scoped_and_projects_frontend_fields() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
             return;

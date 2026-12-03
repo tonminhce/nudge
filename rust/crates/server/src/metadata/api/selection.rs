@@ -3031,6 +3031,7 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "[IframeMediaPermission!]",
     ),
     ("PageLayoutWidget", "configuration", "WidgetConfiguration!"),
+    ("PageLayoutWidget", "position", "PageLayoutWidgetPosition"),
     ("PieChartData", "data", "[PieChartDataItem!]!"),
     (
         "PublicImapSmtpCaldavConnectionParameters",
@@ -12537,6 +12538,13 @@ pub fn is_validated_root(field: &str) -> bool {
         || ARG_SPECS.iter().any(|(name, _)| *name == field)
 }
 
+pub fn root_declares_nullable_data(field: &str) -> bool {
+    ROOT_TYPE_TEXTS
+        .iter()
+        .find(|(name, _)| *name == field)
+        .is_some_and(|(_, type_ref)| !type_ref.ends_with('!'))
+}
+
 pub fn validate(
     field: &FieldSelection,
     kind: OperationKind,
@@ -15893,6 +15901,42 @@ mod tests {
             ),
             vec!["Fragment cannot be spread here as objects of type \"WidgetConfiguration\" can never be of type \"PageLayoutWidget\"."]
         );
+    }
+
+    #[test]
+    fn position_requires_a_member_selection() {
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position } } }",
+                json!({})
+            ),
+            vec!["Field \"position\" of type \"PageLayoutWidgetPosition\" must have a selection of subfields. Did you mean \"position { ... }\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ column } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"column\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ ... on PageLayoutWidgetGridPosition{ column row } } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn only_the_roots_declared_nullable_answer_partial_data() {
+        assert!(root_declares_nullable_data("getPageLayout"));
+        assert!(root_declares_nullable_data("getView"));
+        assert!(root_declares_nullable_data("eventLogsLive"));
+        assert!(!root_declares_nullable_data("getPageLayoutTab"));
+        assert!(!root_declares_nullable_data("getPageLayoutWidget"));
+        assert!(!root_declares_nullable_data("getViews"));
+        assert!(!root_declares_nullable_data("commandMenuItems"));
     }
 
     #[test]

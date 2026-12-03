@@ -1,0 +1,12 @@
+ref   /rest/metadata/pageLayouts/not-a-uuid                      404 {"statusCode":404,"error":"Error","messages":["Page layout with ID \"not-a-uuid\" not found"],"code":"PAGE_LAYOUT_NOT_FOUND"}
+ref   /rest/metadata/pageLayouts/00000000-0000-4000-8000-000000000001 404 {"statusCode":404,"error":"Error","messages":["Page layout with ID \"00000000-0000-4000-8000-000000000001\" not found"],"code":"PAGE_LAYOUT_NOT_FOUND"}
+ref   /rest/metadata/pageLayoutTabs?pageLayoutId=not-a-uuid      200 {"data":[],"pageInfo":{"hasNextPage":false,"hasPreviousPage":false,"startCursor":null,"endCursor":null},"totalCount":0}
+ref   /rest/metadata/pageLayoutTabs?pageLayoutId=00000000-0000-4000-8000-000000000001 200 {"data":[],"pageInfo":{"hasNextPage":false,"hasPreviousPage":false,"startCursor":null,"endCursor":null},"totalCount":0}
+ref   /rest/metadata/pageLayoutWidgets?pageLayoutTabId=not-a-uuid 200 {"data":[],"pageInfo":{"hasNextPage":false,"hasPreviousPage":false,"startCursor":null,"endCursor":null},"totalCount":0}
+ref   /rest/metadata/pageLayoutWidget/not-a-uuid                 400 {"statusCode":400,"error":"BadRequestException","messages":["Query path '/rest/metadata/pageLayoutWidget/not-a-uuid' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"]}
+port  /rest/metadata/pageLayouts/not-a-uuid                      400 {"statusCode":400,"error":"BadRequestException","messages":["id must be a valid UUID"]}
+port  /rest/metadata/pageLayouts/00000000-0000-4000-8000-000000000001 404 {"statusCode":404,"error":"Error","messages":["Page layout with ID \"00000000-0000-4000-8000-000000000001\" not found"],"code":"PAGE_LAYOUT_NOT_FOUND"}
+port  /rest/metadata/pageLayoutTabs?pageLayoutId=not-a-uuid      400 {"statusCode":400,"error":"BadRequestException","messages":["pageLayoutId must be a valid UUID"]}
+port  /rest/metadata/pageLayoutTabs?pageLayoutId=00000000-0000-4000-8000-000000000001 200 {"data":[],"pageInfo":{"hasNextPage":false,"hasPreviousPage":false,"startCursor":null,"endCursor":null},"totalCount":0}
+port  /rest/metadata/pageLayoutWidgets?pageLayoutTabId=not-a-uuid 400 {"statusCode":400,"error":"BadRequestException","messages":["pageLayoutTabId must be a valid UUID"]}
+port  /rest/metadata/pageLayoutWidget/not-a-uuid                 400 {"statusCode":400,"error":"BadRequestException","messages":["Query path '/rest/metadata/pageLayoutWidget/not-a-uuid' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"]}

@@ -197,27 +197,98 @@ fn invalid_input(message: impl Into<String>) -> GraphQlError {
     GraphQlError::user_input(message)
 }
 
-fn layout_not_found() -> GraphQlError {
-    GraphQlError::not_found("Page layout not found")
-        .with_sub_code("PAGE_LAYOUT_NOT_FOUND")
-        .with_extensions(json!({
-            "subCode": "PAGE_LAYOUT_NOT_FOUND",
-            "userFriendlyMessage": "Page layout not found.",
-        }))
+fn layout_id(value: &Value) -> Option<Uuid> {
+    Uuid::parse_str(text_of(value).trim()).ok()
 }
 
-fn tab_not_found() -> GraphQlError {
-    GraphQlError::not_found("Page layout tab not found").with_extensions(json!({
-        "subCode": "PAGE_LAYOUT_TAB_NOT_FOUND",
-        "userFriendlyMessage": "Page layout tab not found.",
-    }))
+fn tab_id(value: &Value) -> Option<Uuid> {
+    Uuid::parse_str(text_of(value).trim()).ok()
 }
 
-fn widget_not_found() -> GraphQlError {
-    GraphQlError::not_found("Page layout widget not found").with_extensions(json!({
-        "subCode": "PAGE_LAYOUT_WIDGET_NOT_FOUND",
-        "userFriendlyMessage": "Page layout widget not found.",
-    }))
+fn widget_id(value: &Value) -> Option<Uuid> {
+    Uuid::parse_str(text_of(value).trim()).ok()
+}
+
+fn not_found(message: String, sub_code: &str) -> GraphQlError {
+    GraphQlError::not_found(message)
+        .with_rest_sub_code(sub_code)
+        .with_user_friendly_message("An error occurred.")
+}
+
+fn layout_not_found(requested: &Value) -> GraphQlError {
+    not_found(
+        format!(
+            "Page layout with ID \"{}\" not found",
+            text_of(requested).trim()
+        ),
+        "PAGE_LAYOUT_NOT_FOUND",
+    )
+}
+
+fn tab_not_found(requested: &Value) -> GraphQlError {
+    not_found(
+        format!(
+            "Page layout tab with ID \"{}\" not found",
+            text_of(requested).trim()
+        ),
+        "PAGE_LAYOUT_TAB_NOT_FOUND",
+    )
+}
+
+fn widget_not_found(requested: &Value) -> GraphQlError {
+    not_found(
+        format!(
+            "Page layout widget with ID \"{}\" not found",
+            text_of(requested).trim()
+        ),
+        "PAGE_LAYOUT_WIDGET_NOT_FOUND",
+    )
+}
+
+fn parent_layout_not_found() -> GraphQlError {
+    not_found("Page layout not found".to_string(), "PAGE_LAYOUT_NOT_FOUND")
+}
+
+fn parent_tab_not_found() -> GraphQlError {
+    not_found(
+        "Page layout tab not found".to_string(),
+        "PAGE_LAYOUT_TAB_NOT_FOUND",
+    )
+}
+
+fn layout_to_update_not_found() -> GraphQlError {
+    not_found(
+        "Page layout to update not found".to_string(),
+        "PAGE_LAYOUT_NOT_FOUND",
+    )
+}
+
+fn layout_to_destroy_not_found() -> GraphQlError {
+    not_found(
+        "Page layout to destroy not found".to_string(),
+        "PAGE_LAYOUT_NOT_FOUND",
+    )
+}
+
+fn tab_to_update_not_found() -> GraphQlError {
+    not_found(
+        "Page layout tab to update not found".to_string(),
+        "PAGE_LAYOUT_TAB_NOT_FOUND",
+    )
+}
+
+fn tab_to_destroy_not_found() -> GraphQlError {
+    not_found(
+        "Page layout tab to destroy not found".to_string(),
+        "PAGE_LAYOUT_TAB_NOT_FOUND",
+    )
+}
+
+fn widget_to_destroy_not_found() -> GraphQlError {
+    not_found(
+        "Page layout widget to destroy not found".to_string(),
+        "PAGE_LAYOUT_WIDGET_NOT_FOUND",
+    )
 }
 
 fn invalid_layout_data(message: impl Into<String>) -> GraphQlError {
@@ -463,20 +534,22 @@ fn tab_node(tab: &PageLayoutTabRow, widgets: &[PageLayoutWidgetRow]) -> Value {
 }
 
 async fn get_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = layout_id(&requested) else {
+        return Err(layout_not_found(&requested));
+    };
     let pool = &ctx.state.core_pool;
     let layout = fetch_layout(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(layout_not_found)?;
+        .ok_or_else(|| layout_not_found(&requested))?;
     layout_node(pool, ctx.workspace_id, &layout).await
 }
 
 async fn get_page_layout_tabs(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let layout_id = require_uuid(&argument(ctx, "pageLayoutId"), "pageLayoutId")?;
+    let Some(layout_id) = layout_id(&argument(ctx, "pageLayoutId")) else {
+        return Ok(Value::Array(Vec::new()));
+    };
     let pool = &ctx.state.core_pool;
-    fetch_layout(pool, ctx.workspace_id, layout_id)
-        .await?
-        .ok_or_else(layout_not_found)?;
     let tabs = tabs_of_layout(pool, ctx.workspace_id, layout_id).await?;
     let tab_ids: Vec<Uuid> = tabs.iter().map(|tab| tab.id).collect();
     let widgets = widgets_of_tabs(pool, ctx.workspace_id, &tab_ids).await?;
@@ -486,21 +559,23 @@ async fn get_page_layout_tabs(ctx: &OperationContext<'_>) -> Result<Value, Graph
 }
 
 async fn get_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = tab_id(&requested) else {
+        return Err(tab_not_found(&requested));
+    };
     let pool = &ctx.state.core_pool;
     let tab = fetch_tab(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(tab_not_found)?;
+        .ok_or_else(|| tab_not_found(&requested))?;
     let widgets = widgets_of_tabs(pool, ctx.workspace_id, &[tab.id]).await?;
     Ok(tab_node(&tab, &widgets))
 }
 
 async fn get_page_layout_widgets(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let tab_id = require_uuid(&argument(ctx, "pageLayoutTabId"), "pageLayoutTabId")?;
+    let Some(tab_id) = tab_id(&argument(ctx, "pageLayoutTabId")) else {
+        return Ok(Value::Array(Vec::new()));
+    };
     let pool = &ctx.state.core_pool;
-    fetch_tab(pool, ctx.workspace_id, tab_id)
-        .await?
-        .ok_or_else(tab_not_found)?;
     let widgets = widgets_of_tabs(pool, ctx.workspace_id, &[tab_id]).await?;
     Ok(Value::Array(
         widgets.iter().map(page_layout_widget_dto).collect(),
@@ -508,11 +583,14 @@ async fn get_page_layout_widgets(ctx: &OperationContext<'_>) -> Result<Value, Gr
 }
 
 async fn get_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = widget_id(&requested) else {
+        return Err(widget_not_found(&requested));
+    };
     let pool = &ctx.state.core_pool;
     let widget = fetch_widget(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(widget_not_found)?;
+        .ok_or_else(|| widget_not_found(&requested))?;
     Ok(page_layout_widget_dto(&widget))
 }
 
@@ -596,7 +674,7 @@ async fn create_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, Gra
         .await?
         .is_none()
     {
-        return Err(layout_not_found());
+        return Err(parent_layout_not_found());
     }
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let id = Uuid::new_v4();
@@ -671,7 +749,7 @@ async fn create_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, 
         .await?
         .is_none()
     {
-        return Err(tab_not_found());
+        return Err(parent_tab_not_found());
     }
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let id = Uuid::new_v4();
@@ -715,11 +793,14 @@ async fn create_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, 
 
 async fn destroy_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = layout_id(&requested) else {
+        return Err(layout_to_destroy_not_found());
+    };
     let pool = &ctx.state.core_pool;
     let existing = fetch_layout(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(layout_not_found)?;
+        .ok_or_else(layout_to_destroy_not_found)?;
     sqlx::query("DELETE FROM core.\"pageLayout\" WHERE id = $1 AND \"workspaceId\" = $2")
         .bind(id)
         .bind(ctx.workspace_id)
@@ -741,11 +822,14 @@ async fn destroy_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
 
 async fn destroy_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = tab_id(&requested) else {
+        return Err(tab_to_destroy_not_found());
+    };
     let pool = &ctx.state.core_pool;
     let existing = fetch_tab(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(tab_not_found)?;
+        .ok_or_else(tab_to_destroy_not_found)?;
     sqlx::query("DELETE FROM core.\"pageLayoutTab\" WHERE id = $1 AND \"workspaceId\" = $2")
         .bind(id)
         .bind(ctx.workspace_id)
@@ -767,11 +851,14 @@ async fn destroy_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, Gr
 
 async fn destroy_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = widget_id(&requested) else {
+        return Err(widget_to_destroy_not_found());
+    };
     let pool = &ctx.state.core_pool;
     let existing = fetch_widget(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(widget_not_found)?;
+        .ok_or_else(widget_to_destroy_not_found)?;
     sqlx::query("DELETE FROM core.\"pageLayoutWidget\" WHERE id = $1 AND \"workspaceId\" = $2")
         .bind(id)
         .bind(ctx.workspace_id)
@@ -793,12 +880,15 @@ async fn destroy_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value,
 
 async fn update_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = layout_id(&requested) else {
+        return Err(layout_to_update_not_found());
+    };
     let input = input_of(ctx);
     let pool = &ctx.state.core_pool;
     let existing = fetch_layout(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(layout_not_found)?;
+        .ok_or_else(layout_to_update_not_found)?;
 
     let name = match input.get("name").and_then(Value::as_str) {
         Some(name) => name.to_string(),
@@ -828,7 +918,7 @@ async fn update_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQl
     .fetch_optional(pool)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?
-    .ok_or_else(layout_not_found)?;
+    .ok_or_else(layout_to_update_not_found)?;
 
     let node = layout_node(pool, ctx.workspace_id, &updated).await?;
     publish_metadata_event(
@@ -846,12 +936,15 @@ async fn update_page_layout(ctx: &OperationContext<'_>) -> Result<Value, GraphQl
 
 async fn update_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = tab_id(&requested) else {
+        return Err(tab_to_update_not_found());
+    };
     let input = input_of(ctx);
     let pool = &ctx.state.core_pool;
     let existing = fetch_tab(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(tab_not_found)?;
+        .ok_or_else(tab_to_update_not_found)?;
 
     let title = match input.get("title").and_then(Value::as_str) {
         Some(title) => title.to_string(),
@@ -886,7 +979,7 @@ async fn update_page_layout_tab(ctx: &OperationContext<'_>) -> Result<Value, Gra
     .fetch_optional(pool)
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?
-    .ok_or_else(tab_not_found)?;
+    .ok_or_else(tab_to_update_not_found)?;
 
     let widgets = widgets_of_tabs(pool, ctx.workspace_id, &[updated.id]).await?;
     let node = tab_node(&updated, &widgets);
@@ -978,17 +1071,20 @@ async fn apply_widget_update(
 
     fetch_widget(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(widget_not_found)
+        .ok_or_else(|| widget_not_found(&json!(id.to_string())))
 }
 
 async fn update_page_layout_widget(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = widget_id(&requested) else {
+        return Err(widget_not_found(&requested));
+    };
     let input = input_of(ctx);
     let pool = &ctx.state.core_pool;
     let existing = fetch_widget(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(widget_not_found)?;
+        .ok_or_else(|| widget_not_found(&requested))?;
     let updated = apply_widget_update(ctx, id, &input, &existing).await?;
     let node = page_layout_widget_dto(&updated);
     publish_metadata_event(
@@ -1173,12 +1269,15 @@ async fn update_page_layout_with_tabs_and_widgets(
     ctx: &OperationContext<'_>,
 ) -> Result<Value, GraphQlError> {
     assert_layouts_write(ctx).await?;
-    let id = require_uuid(&argument(ctx, "id"), "id")?;
+    let requested = argument(ctx, "id");
+    let Some(id) = layout_id(&requested) else {
+        return Err(layout_not_found(&requested));
+    };
     let input = input_of(ctx);
     let pool = &ctx.state.core_pool;
     let existing = fetch_layout(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(layout_not_found)?;
+        .ok_or_else(|| layout_not_found(&requested))?;
 
     let name = match input.get("name").and_then(Value::as_str) {
         Some(name) if !name.is_empty() => name.to_string(),
@@ -1326,7 +1425,7 @@ async fn update_page_layout_with_tabs_and_widgets(
 
     let updated = fetch_layout(pool, ctx.workspace_id, id)
         .await?
-        .ok_or_else(layout_not_found)?;
+        .ok_or_else(|| layout_not_found(&requested))?;
     let node = layout_node(pool, ctx.workspace_id, &updated).await?;
     publish_metadata_event(
         ctx,
@@ -1344,7 +1443,130 @@ async fn update_page_layout_with_tabs_and_widgets(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::metadata::api::errors::BAD_USER_INPUT;
+    use crate::metadata::api::errors::{BAD_USER_INPUT, NOT_FOUND};
+
+    fn graphql_extension_keys(error: &GraphQlError) -> Vec<String> {
+        let mut keys: Vec<String> = error.to_json()["extensions"]
+            .as_object()
+            .expect("the extensions are an object")
+            .keys()
+            .cloned()
+            .collect();
+
+        keys.sort();
+        keys
+    }
+
+    #[test]
+    fn read_root_not_found_errors_carry_the_reference_envelope() {
+        for (error, sub_code) in [
+            (
+                layout_not_found(&json!("not-a-uuid")),
+                "PAGE_LAYOUT_NOT_FOUND",
+            ),
+            (tab_not_found(&json!("abc")), "PAGE_LAYOUT_TAB_NOT_FOUND"),
+            (
+                widget_not_found(&json!("not-a-uuid")),
+                "PAGE_LAYOUT_WIDGET_NOT_FOUND",
+            ),
+        ] {
+            assert_eq!(error.code, NOT_FOUND, "{sub_code}");
+            assert_eq!(error.extensions["subCode"], sub_code, "{sub_code}");
+
+            let payload = error.to_json();
+
+            assert_eq!(
+                graphql_extension_keys(&error),
+                ["code", "userFriendlyMessage"]
+            );
+            assert_eq!(payload["extensions"]["subCode"], Value::Null);
+            assert_eq!(payload["extensions"]["code"], NOT_FOUND);
+            assert_eq!(
+                payload["extensions"]["userFriendlyMessage"],
+                "An error occurred."
+            );
+        }
+
+        assert_eq!(
+            layout_not_found(&json!("  not-a-uuid  ")).message,
+            "Page layout with ID \"not-a-uuid\" not found"
+        );
+        assert_eq!(
+            tab_not_found(&json!(null)).message,
+            "Page layout tab with ID \"null\" not found"
+        );
+        assert_eq!(
+            widget_not_found(&json!("abc")).message,
+            "Page layout widget with ID \"abc\" not found"
+        );
+    }
+
+    #[test]
+    fn read_root_ids_stay_opaque_strings_like_the_reference() {
+        let uuid = "11111111-1111-1111-1111-111111111111";
+
+        assert_eq!(layout_id(&json!(uuid)), Uuid::parse_str(uuid).ok());
+        assert_eq!(
+            tab_id(&json!(format!("  {uuid} "))),
+            Uuid::parse_str(uuid).ok()
+        );
+        assert_eq!(widget_id(&json!(uuid)), Uuid::parse_str(uuid).ok());
+
+        for requested in [json!("not-a-uuid"), json!("abc"), json!(null), json!(42)] {
+            assert_eq!(layout_id(&requested), None, "{requested}");
+            assert_eq!(tab_id(&requested), None, "{requested}");
+            assert_eq!(widget_id(&requested), None, "{requested}");
+        }
+    }
+
+    #[test]
+    fn write_root_not_found_messages_come_from_the_upstream_utils() {
+        for (error, message, sub_code) in [
+            (
+                parent_layout_not_found(),
+                "Page layout not found",
+                "PAGE_LAYOUT_NOT_FOUND",
+            ),
+            (
+                parent_tab_not_found(),
+                "Page layout tab not found",
+                "PAGE_LAYOUT_TAB_NOT_FOUND",
+            ),
+            (
+                layout_to_update_not_found(),
+                "Page layout to update not found",
+                "PAGE_LAYOUT_NOT_FOUND",
+            ),
+            (
+                layout_to_destroy_not_found(),
+                "Page layout to destroy not found",
+                "PAGE_LAYOUT_NOT_FOUND",
+            ),
+            (
+                tab_to_update_not_found(),
+                "Page layout tab to update not found",
+                "PAGE_LAYOUT_TAB_NOT_FOUND",
+            ),
+            (
+                tab_to_destroy_not_found(),
+                "Page layout tab to destroy not found",
+                "PAGE_LAYOUT_TAB_NOT_FOUND",
+            ),
+            (
+                widget_to_destroy_not_found(),
+                "Page layout widget to destroy not found",
+                "PAGE_LAYOUT_WIDGET_NOT_FOUND",
+            ),
+        ] {
+            assert_eq!(error.message, message);
+            assert_eq!(error.code, NOT_FOUND, "{message}");
+            assert_eq!(error.extensions["subCode"], sub_code, "{message}");
+            assert_eq!(
+                graphql_extension_keys(&error),
+                ["code", "userFriendlyMessage"]
+            );
+        }
+    }
 
     #[test]
     fn widget_configuration_rejects_the_cases_the_reference_rejects() {

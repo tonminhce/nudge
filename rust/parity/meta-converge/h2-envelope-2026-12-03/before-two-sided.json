@@ -1,0 +1,742 @@
+[
+ {
+  "side": "reference",
+  "case": "layout-malformed",
+  "query": "query{ getPageLayout(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": {
+   "getPageLayout": null
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayout"
+  ],
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout with ID \"not-a-uuid\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "layout-short",
+  "query": "query{ getPageLayout(id:\"abc\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": {
+   "getPageLayout": null
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayout"
+  ],
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout with ID \"abc\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "layout-absent-uuid",
+  "query": "query{ getPageLayout(id:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": {
+   "getPageLayout": null
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayout"
+  ],
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout with ID \"00000000-0000-4000-8000-000000000001\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "tab-malformed",
+  "query": "query{ getPageLayoutTab(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout tab with ID \"not-a-uuid\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "tab-absent-uuid",
+  "query": "query{ getPageLayoutTab(id:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout tab with ID \"00000000-0000-4000-8000-000000000001\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "widget-malformed",
+  "query": "query{ getPageLayoutWidget(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout widget with ID \"not-a-uuid\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "tabs-by-layout",
+  "query": "query{ getPageLayoutTabs(pageLayoutId:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data"
+  ],
+  "data": {
+   "getPageLayoutTabs": []
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayoutTabs"
+  ],
+  "code": null,
+  "subCode": null,
+  "extensionKeys": [],
+  "message": "",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "reference",
+  "case": "widgets-by-tab",
+  "query": "query{ getPageLayoutWidgets(pageLayoutTabId:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data"
+  ],
+  "data": {
+   "getPageLayoutWidgets": []
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayoutWidgets"
+  ],
+  "code": null,
+  "subCode": null,
+  "extensionKeys": [],
+  "message": "",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "reference",
+  "case": "tabs-by-absent-uuid",
+  "query": "query{ getPageLayoutTabs(pageLayoutId:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data"
+  ],
+  "data": {
+   "getPageLayoutTabs": []
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayoutTabs"
+  ],
+  "code": null,
+  "subCode": null,
+  "extensionKeys": [],
+  "message": "",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "reference",
+  "case": "widgets-by-absent-uuid",
+  "query": "query{ getPageLayoutWidgets(pageLayoutTabId:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data"
+  ],
+  "data": {
+   "getPageLayoutWidgets": []
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayoutWidgets"
+  ],
+  "code": null,
+  "subCode": null,
+  "extensionKeys": [],
+  "message": "",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "reference",
+  "case": "layout-missing-arg",
+  "query": "query{ getPageLayout{ id } }",
+  "http": 200,
+  "keys": [
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "Field \"getPageLayout\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "reference",
+  "case": "tab-missing-arg",
+  "query": "query{ getPageLayoutTab{ id } }",
+  "http": 200,
+  "keys": [
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "Field \"getPageLayoutTab\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "reference",
+  "case": "layout-alias",
+  "query": "query{ a: getPageLayout(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": {
+   "a": null
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "a"
+  ],
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout with ID \"not-a-uuid\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "layout-beside-good",
+  "query": "query{ getPageLayouts{ id } getPageLayout(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": {
+   "getPageLayouts": [
+    {
+     "id": "044284c2-2604-45e2-a433-7e9b291f1ca7"
+    },
+    {
+     "id": "fd29b588-194b-4e2a-a5bf-eb4ec6590008"
+    }
+   ],
+   "getPageLayout": null
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayout",
+   "getPageLayouts"
+  ],
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout with ID \"not-a-uuid\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "tab-beside-good",
+  "query": "query{ getPageLayouts{ id } getPageLayoutTab(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "NOT_FOUND",
+  "subCode": null,
+  "extensionKeys": [
+   "code",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout tab with ID \"not-a-uuid\" not found",
+  "userFriendlyMessage": "An error occurred."
+ },
+ {
+  "side": "reference",
+  "case": "existing-layout",
+  "query": "query{ getPageLayout(id:\"044284c2-2604-45e2-a433-7e9b291f1ca7\"){ id name } }",
+  "http": 200,
+  "keys": [
+   "data"
+  ],
+  "data": {
+   "getPageLayout": {
+    "id": "044284c2-2604-45e2-a433-7e9b291f1ca7",
+    "name": "Default Probe Layout"
+   }
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayout"
+  ],
+  "code": null,
+  "subCode": null,
+  "extensionKeys": [],
+  "message": "",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "reference",
+  "case": "existing-tab",
+  "query": "query{ getPageLayoutTab(id:\"d93e75b8-67c7-4977-a901-900f8c65c9a3\"){ id title } }",
+  "http": 200,
+  "keys": [
+   "data"
+  ],
+  "data": {
+   "getPageLayoutTab": {
+    "id": "d93e75b8-67c7-4977-a901-900f8c65c9a3",
+    "title": "Home"
+   }
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayoutTab"
+  ],
+  "code": null,
+  "subCode": null,
+  "extensionKeys": [],
+  "message": "",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "layout-malformed",
+  "query": "query{ getPageLayout(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "BAD_USER_INPUT",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "id must be a valid UUID",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "layout-short",
+  "query": "query{ getPageLayout(id:\"abc\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "BAD_USER_INPUT",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "id must be a valid UUID",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "layout-absent-uuid",
+  "query": "query{ getPageLayout(id:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "NOT_FOUND",
+  "subCode": "PAGE_LAYOUT_NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "subCode",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout not found",
+  "userFriendlyMessage": "Page layout not found."
+ },
+ {
+  "side": "port",
+  "case": "tab-malformed",
+  "query": "query{ getPageLayoutTab(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "BAD_USER_INPUT",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "id must be a valid UUID",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "tab-absent-uuid",
+  "query": "query{ getPageLayoutTab(id:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "NOT_FOUND",
+  "subCode": "PAGE_LAYOUT_TAB_NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "subCode",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout tab not found",
+  "userFriendlyMessage": "Page layout tab not found."
+ },
+ {
+  "side": "port",
+  "case": "widget-malformed",
+  "query": "query{ getPageLayoutWidget(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "BAD_USER_INPUT",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "id must be a valid UUID",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "tabs-by-layout",
+  "query": "query{ getPageLayoutTabs(pageLayoutId:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "BAD_USER_INPUT",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "pageLayoutId must be a valid UUID",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "widgets-by-tab",
+  "query": "query{ getPageLayoutWidgets(pageLayoutTabId:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "BAD_USER_INPUT",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "pageLayoutTabId must be a valid UUID",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "tabs-by-absent-uuid",
+  "query": "query{ getPageLayoutTabs(pageLayoutId:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "NOT_FOUND",
+  "subCode": "PAGE_LAYOUT_NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "subCode",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout not found",
+  "userFriendlyMessage": "Page layout not found."
+ },
+ {
+  "side": "port",
+  "case": "widgets-by-absent-uuid",
+  "query": "query{ getPageLayoutWidgets(pageLayoutTabId:\"00000000-0000-4000-8000-000000000001\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "NOT_FOUND",
+  "subCode": "PAGE_LAYOUT_TAB_NOT_FOUND",
+  "extensionKeys": [
+   "code",
+   "subCode",
+   "userFriendlyMessage"
+  ],
+  "message": "Page layout tab not found",
+  "userFriendlyMessage": "Page layout tab not found."
+ },
+ {
+  "side": "port",
+  "case": "layout-missing-arg",
+  "query": "query{ getPageLayout{ id } }",
+  "http": 200,
+  "keys": [
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "Field \"getPageLayout\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "tab-missing-arg",
+  "query": "query{ getPageLayoutTab{ id } }",
+  "http": 200,
+  "keys": [
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "Field \"getPageLayoutTab\" argument \"id\" of type \"String!\" is required, but it was not provided.",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "layout-alias",
+  "query": "query{ a: getPageLayout(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "data",
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "BAD_USER_INPUT",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "id must be a valid UUID",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "layout-beside-good",
+  "query": "query{ getPageLayouts{ id } getPageLayout(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "Operation \"query\" has more than one root field.",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "tab-beside-good",
+  "query": "query{ getPageLayouts{ id } getPageLayoutTab(id:\"not-a-uuid\"){ id } }",
+  "http": 200,
+  "keys": [
+   "errors"
+  ],
+  "data": null,
+  "dataIsNull": true,
+  "dataKeys": null,
+  "code": "GRAPHQL_VALIDATION_FAILED",
+  "subCode": null,
+  "extensionKeys": [
+   "code"
+  ],
+  "message": "Operation \"query\" has more than one root field.",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "existing-layout",
+  "query": "query{ getPageLayout(id:\"7b7b0000-0000-4000-8000-000000000001\"){ id name } }",
+  "http": 200,
+  "keys": [
+   "data"
+  ],
+  "data": {
+   "getPageLayout": {
+    "id": "7b7b0000-0000-4000-8000-000000000001",
+    "name": "Union Parity Board"
+   }
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayout"
+  ],
+  "code": null,
+  "subCode": null,
+  "extensionKeys": [],
+  "message": "",
+  "userFriendlyMessage": null
+ },
+ {
+  "side": "port",
+  "case": "existing-tab",
+  "query": "query{ getPageLayoutTab(id:\"7b7b0000-0000-4000-8000-000000000011\"){ id title } }",
+  "http": 200,
+  "keys": [
+   "data"
+  ],
+  "data": {
+   "getPageLayoutTab": {
+    "id": "7b7b0000-0000-4000-8000-000000000011",
+    "title": "Tab 1"
+   }
+  },
+  "dataIsNull": false,
+  "dataKeys": [
+   "getPageLayoutTab"
+  ],
+  "code": null,
+  "subCode": null,
+  "extensionKeys": [],
+  "message": "",
+  "userFriendlyMessage": null
+ }
+]

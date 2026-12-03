@@ -24,6 +24,7 @@ pub struct GraphQlError {
     pub code: &'static str,
     pub extensions: Value,
     pub locations: Option<Box<Value>>,
+    pub sub_code_for_rest_only: bool,
 }
 
 impl GraphQlError {
@@ -33,6 +34,7 @@ impl GraphQlError {
             code,
             extensions: json!({}),
             locations: None,
+            sub_code_for_rest_only: false,
         }
     }
 
@@ -63,6 +65,13 @@ impl GraphQlError {
         if let Some(object) = self.extensions.as_object_mut() {
             object.insert("subCode".to_string(), json!(sub_code));
         }
+
+        self
+    }
+
+    pub fn with_rest_sub_code(mut self, sub_code: &str) -> Self {
+        self = self.with_sub_code(sub_code);
+        self.sub_code_for_rest_only = true;
 
         self
     }
@@ -142,6 +151,7 @@ impl GraphQlError {
             code: METADATA_VALIDATION_FAILED,
             extensions,
             locations: None,
+            sub_code_for_rest_only: false,
         }
     }
 
@@ -164,6 +174,10 @@ impl GraphQlError {
         };
 
         let code = self.code.to_string();
+
+        if self.sub_code_for_rest_only {
+            extensions.remove("subCode");
+        }
 
         extensions.insert("code".to_string(), json!(code));
 
