@@ -2,14 +2,16 @@ use std::collections::HashMap;
 
 use chrono::{DateTime, NaiveDate, NaiveTime, SecondsFormat, Utc};
 use serde_json::{json, Map, Value};
+use uuid::Uuid;
 
 use crate::query::runner::QUERY_MAX_RECORDS;
 use crate::validation::values::js_to_number;
 use crate::workflow::runner::machine::{ActionOutput, RunMachine};
+use crate::workflow::runner::state::get_all_step_ids_in_loop;
 use crate::workflow::variable::resolve::resolve_input;
 use crate::workflow::variable::value::js_to_string;
 
-use super::action_type::{step_type_of, WorkflowActionType};
+use super::action_type::{step_id_of, step_type_of, WorkflowActionType};
 use super::email_document::empty_email_document;
 use super::email_document::resolve_email_body;
 use super::error::{WorkflowStepExecutorError, WorkflowStepExecutorErrorCode};
@@ -1910,4 +1912,230 @@ pub fn least_loaded_index(candidate_ids: &[String], count_by_id: &HashMap<String
 
 pub fn round_robin_index(next_cursor: i64, candidate_count: usize) -> usize {
     (next_cursor - 1).rem_euclid(candidate_count as i64) as usize
+}
+
+pub const CHAT_NOT_A_CHAT_ACTION: &str = "Step is not a send chat message action";
+pub const CHAT_RECIPIENT_NOT_MEMBER_MESSAGE: &str = "Recipient must be a workspace member";
+pub const CHAT_TEXT_REQUIRED_MESSAGE: &str = "Text is required";
+pub const CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE: &str =
+    "A conversation key is required to share a conversation by key";
+pub const CHAT_AWAITED_TOOL_CALL_MESSAGE: &str =
+    "Send chat message cannot await a tool call in this build";
+pub const CHAT_METADATA_MESSAGE: &str = "Workspace metadata could not be loaded";
+pub const CONVERSATION_SCOPE_RUN: &str = "RUN";
+pub const CONVERSATION_SCOPE_STEP: &str = "STEP";
+pub const CONVERSATION_SCOPE_KEY: &str = "KEY";
+pub const CONVERSATION_KEY_THREAD_PREFIX: &str = "key:";
+pub const CHAT_ID_NAMESPACE: Uuid = Uuid::from_u128(0x6e756467655f77665f73746570735f31);
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SendChatMessageRequest {
+    pub step_id: String,
+    pub run_id: String,
+    pub recipient_id: String,
+    pub title: String,
+    pub text: String,
+    pub thread_key: String,
+    pub idempotency_key: String,
+    pub fallback_thread_key: String,
+    pub tool_call: Option<Value>,
+}
+
+pub fn conversation_scope(conversation: Option<&Value>) -> Option<&str> {
+    conversation
+        .filter(|value| value.is_object())
+        .and_then(|value| value.get("scope"))
+        .and_then(Value::as_str)
+}
+
+pub fn build_step_execution_key(steps: &[Value], step_id: &str, context: &Value) -> String {
+    let mut iteration_keys = steps
+        .iter()
+        .filter(|step| step_type_of(step) == Some(WorkflowActionType::Iterator))
+        .filter_map(|iterator| {
+            let initial = iterator
+                .pointer("/settings/input/initialLoopStepIds")
+                .and_then(Value::as_array)
+                .map(|values| {
+                    values
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .map(String::from)
+                        .collect::<Vec<String>>()
+                })
+                .unwrap_or_default();
+
+            if initial.is_empty() {
+                return None;
+            }
+
+            let iterator_id = step_id_of(iterator);
+
+            if !get_all_step_ids_in_loop(iterator_id, &initial, steps)
+                .iter()
+                .any(|id| id == step_id)
+            {
+                return None;
+            }
+
+            let index = context
+                .get(iterator_id)
+                .and_then(|result| result.get("currentItemIndex"))
+                .and_then(Value::as_f64)
+                .map(|index| index.trunc() as i64)
+                .unwrap_or(0);
+
+            Some(format!("{iterator_id}={index}"))
+        })
+        .collect::<Vec<String>>();
+
+    iteration_keys.sort();
+
+    let mut parts = Vec::with_capacity(iteration_keys.len() + 1);
+    parts.push(step_id.to_string());
+    parts.extend(iteration_keys);
+    parts.join(":")
+}
+
+pub fn resolve_conversation_thread_key(
+    conversation: Option<&Value>,
+    default_scope: &str,
+    workflow_run_id: &str,
+    step_execution_key: &str,
+) -> Result<String, WorkflowStepExecutorError> {
+    let scope = conversation_scope(conversation).unwrap_or(default_scope);
+
+    match scope {
+        CONVERSATION_SCOPE_STEP => Ok(format!("{workflow_run_id}:{step_execution_key}")),
+        CONVERSATION_SCOPE_KEY => {
+            let key = conversation
+                .and_then(|value| value.get("key"))
+                .filter(|value| !value.is_null())
+                .map(js_to_string)
+                .unwrap_or_default();
+            let key = key.trim();
+
+            if key.is_empty() {
+                return Err(WorkflowStepExecutorError::invalid_step_input(
+                    CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE,
+                ));
+            }
+
+            Ok(format!("{CONVERSATION_KEY_THREAD_PREFIX}{key}"))
+        }
+        _ => Ok(workflow_run_id.to_string()),
+    }
+}
+
+pub fn send_chat_message_plan(
+    step: &Value,
+    context: &Value,
+    steps: &[Value],
+    workflow_run_id: &str,
+) -> Result<SendChatMessageRequest, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::SendChatMessage {
+        return Err(WorkflowStepExecutorError::new(
+            CHAT_NOT_A_CHAT_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let input = resolve_step_input(step, context);
+    let recipient_id = input
+        .get("workspaceMemberId")
+        .and_then(Value::as_str)
+        .filter(|value| is_valid_uuid(value))
+        .ok_or_else(|| {
+            WorkflowStepExecutorError::invalid_step_input(CHAT_RECIPIENT_NOT_MEMBER_MESSAGE)
+        })?;
+    let text = input
+        .get("text")
+        .filter(|value| is_non_empty_string(Some(value)))
+        .and_then(Value::as_str)
+        .ok_or_else(|| WorkflowStepExecutorError::invalid_step_input(CHAT_TEXT_REQUIRED_MESSAGE))?;
+    let step_id = step_id_of(step);
+    let execution_key = build_step_execution_key(steps, step_id, context);
+    let conversation = input.get("conversation").filter(|value| value.is_object());
+    let thread_key = resolve_conversation_thread_key(
+        conversation,
+        CONVERSATION_SCOPE_RUN,
+        workflow_run_id,
+        &execution_key,
+    )?;
+    let is_keyed = conversation_scope(conversation) == Some(CONVERSATION_SCOPE_KEY);
+    let idempotency_key = if is_keyed {
+        format!("{workflow_run_id}:{execution_key}")
+    } else {
+        execution_key
+    };
+    let title = read_string(input.get("title"))
+        .filter(|value| !value.is_empty())
+        .or_else(|| read_string(step.get("name")))
+        .unwrap_or_default();
+    let tool_call = input
+        .get("toolCall")
+        .filter(|value| value.is_object())
+        .cloned();
+
+    Ok(SendChatMessageRequest {
+        step_id: step_id.to_string(),
+        run_id: workflow_run_id.to_string(),
+        recipient_id: recipient_id.to_string(),
+        title,
+        text: text.to_string(),
+        fallback_thread_key: format!("{thread_key}:{workflow_run_id}:{step_id}"),
+        thread_key,
+        idempotency_key,
+        tool_call,
+    })
+}
+
+pub fn chat_thread_id(thread_key: &str) -> Uuid {
+    Uuid::new_v5(&CHAT_ID_NAMESPACE, thread_key.as_bytes())
+}
+
+pub fn chat_message_id(thread_id: Uuid, idempotency_key: &str) -> Uuid {
+    let seed = format!("{}:{idempotency_key}", thread_id.hyphenated());
+
+    Uuid::new_v5(&CHAT_ID_NAMESPACE, seed.as_bytes())
+}
+
+pub fn chat_message_output(thread_id: Uuid) -> ActionOutput {
+    ActionOutput::success(json!({ "threadId": thread_id.hyphenated().to_string() }))
+}
+
+pub fn chat_message_records(
+    request: &SendChatMessageRequest,
+) -> (Map<String, Value>, Map<String, Value>) {
+    let thread_id = chat_thread_id(&request.thread_key);
+    let message_id = chat_message_id(thread_id, &request.idempotency_key);
+    let mut thread = Map::new();
+
+    thread.insert(
+        String::from("id"),
+        json!(thread_id.hyphenated().to_string()),
+    );
+    thread.insert(String::from("subject"), json!(request.title));
+
+    let mut message = Map::new();
+
+    message.insert(
+        String::from("id"),
+        json!(message_id.hyphenated().to_string()),
+    );
+    message.insert(String::from("subject"), json!(request.title));
+    message.insert(String::from("text"), json!(request.text));
+    message.insert(
+        String::from("messageThreadId"),
+        json!(thread_id.hyphenated().to_string()),
+    );
+
+    (thread, message)
 }

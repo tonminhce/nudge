@@ -8,12 +8,16 @@ use super::email_document::{
 };
 use super::error::WorkflowStepExecutorErrorCode;
 use super::exec::{
-    compute_workflow_duration_in_ms, is_wait_event_name, iso_from_epoch_ms, least_loaded_index,
-    order_records_by_id, pick_record_plan, record_id_text, round_robin_index,
-    wait_for_event_action_output, PickRecordPlan, DURATION_NON_NEGATIVE_MESSAGE,
-    DURATION_ONE_YEAR_MESSAGE, INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, PICK_INVALID_INPUT_MESSAGE,
-    PICK_NOT_A_PICK_ACTION, PICK_NO_CANDIDATES_MESSAGE, ROUND_ROBIN_STRATEGY, WAIT_EVENT_SUFFIXES,
-    WAIT_NOT_A_WAIT_ACTION, WAIT_UNRESOLVED_RECORD_MESSAGE,
+    build_step_execution_key, chat_message_id, chat_message_output, chat_message_records,
+    chat_thread_id, compute_workflow_duration_in_ms, is_wait_event_name, iso_from_epoch_ms,
+    least_loaded_index, order_records_by_id, pick_record_plan, record_id_text,
+    resolve_conversation_thread_key, round_robin_index, send_chat_message_plan,
+    wait_for_event_action_output, PickRecordPlan, CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE,
+    CHAT_NOT_A_CHAT_ACTION, CHAT_RECIPIENT_NOT_MEMBER_MESSAGE, CHAT_TEXT_REQUIRED_MESSAGE,
+    CONVERSATION_SCOPE_RUN, DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE,
+    INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, PICK_INVALID_INPUT_MESSAGE, PICK_NOT_A_PICK_ACTION,
+    PICK_NO_CANDIDATES_MESSAGE, ROUND_ROBIN_STRATEGY, WAIT_EVENT_SUFFIXES, WAIT_NOT_A_WAIT_ACTION,
+    WAIT_UNRESOLVED_RECORD_MESSAGE,
 };
 use super::settings::*;
 
@@ -2234,4 +2238,309 @@ fn the_round_robin_cursor_wraps_the_candidate_count() {
     assert_eq!(round_robin_index(3, 3), 2);
     assert_eq!(round_robin_index(4, 3), 0);
     assert_eq!(round_robin_index(7, 1), 0);
+}
+
+const CHAT_STEP_ID: &str = "chat-1";
+const CHAT_RECIPIENT: &str = "05555555-5555-4555-8555-555555555555";
+const CHAT_RUN_ID: &str = "06666666-6666-4666-8666-666666666666";
+
+fn chat_step(input: Value) -> Value {
+    json!({
+        "id": CHAT_STEP_ID,
+        "name": "Send a chat message",
+        "type": "SEND_CHAT_MESSAGE",
+        "valid": true,
+        "settings": { "input": input }
+    })
+}
+
+fn chat_request(input: Value) -> super::exec::SendChatMessageRequest {
+    send_chat_message_plan(
+        &chat_step(input),
+        &trigger_context(),
+        &[chat_step(json!({}))],
+        CHAT_RUN_ID,
+    )
+    .expect("the step should be runnable")
+}
+
+fn chat_refusal(input: Value) -> String {
+    send_chat_message_plan(
+        &chat_step(input),
+        &trigger_context(),
+        &[chat_step(json!({}))],
+        CHAT_RUN_ID,
+    )
+    .expect_err("the step should refuse")
+    .message
+}
+
+#[test]
+fn a_send_chat_step_reads_recipient_title_and_text() {
+    let request = chat_request(json!({
+        "workspaceMemberId": CHAT_RECIPIENT,
+        "title": "A run needs you",
+        "text": "  Person 42 is hot again.  "
+    }));
+
+    assert_eq!(request.recipient_id, CHAT_RECIPIENT);
+    assert_eq!(request.title, "A run needs you");
+    assert_eq!(request.text, "  Person 42 is hot again.  ");
+    assert_eq!(request.step_id, CHAT_STEP_ID);
+    assert_eq!(request.run_id, CHAT_RUN_ID);
+    assert_eq!(request.tool_call, None);
+    assert_eq!(
+        request.thread_key, CHAT_RUN_ID,
+        "the default conversation scope is the run"
+    );
+    assert_eq!(request.idempotency_key, CHAT_STEP_ID);
+    assert_eq!(
+        request.fallback_thread_key,
+        format!("{CHAT_RUN_ID}:{CHAT_RUN_ID}:{CHAT_STEP_ID}")
+    );
+}
+
+#[test]
+fn a_send_chat_step_falls_back_to_the_step_name_for_the_title() {
+    let request = chat_request(json!({
+        "workspaceMemberId": CHAT_RECIPIENT,
+        "title": "",
+        "text": "hello"
+    }));
+
+    assert_eq!(
+        request.title, "Send a chat message",
+        "an empty title is answered by the step name"
+    );
+}
+
+#[test]
+fn a_send_chat_step_refuses_input_it_cannot_run() {
+    assert_eq!(
+        chat_refusal(json!({ "workspaceMemberId": "member-1", "text": "hello" })),
+        CHAT_RECIPIENT_NOT_MEMBER_MESSAGE,
+        "a recipient that is not a uuid is not a workspace member"
+    );
+    assert_eq!(
+        chat_refusal(json!({ "workspaceMemberId": CHAT_RECIPIENT })),
+        CHAT_TEXT_REQUIRED_MESSAGE,
+        "a missing text is refused"
+    );
+    assert_eq!(
+        chat_refusal(json!({ "workspaceMemberId": CHAT_RECIPIENT, "text": "" })),
+        CHAT_TEXT_REQUIRED_MESSAGE,
+        "an empty text is refused"
+    );
+    assert_eq!(
+        chat_refusal(json!({ "workspaceMemberId": CHAT_RECIPIENT, "text": 12 })),
+        CHAT_TEXT_REQUIRED_MESSAGE,
+        "a text that is not a string is refused"
+    );
+}
+
+#[test]
+fn a_send_chat_step_refuses_a_step_of_another_type() {
+    let error = send_chat_message_plan(
+        &pick_step(json!({ "objectName": "person" })),
+        &trigger_context(),
+        &[],
+        CHAT_RUN_ID,
+    )
+    .expect_err("a pick-record step is not a chat step");
+
+    assert_eq!(error.message, CHAT_NOT_A_CHAT_ACTION);
+    assert_eq!(error.code, WorkflowStepExecutorErrorCode::InvalidStepType);
+}
+
+#[test]
+fn the_conversation_scope_picks_the_thread_key() {
+    let keyed = json!({ "scope": "KEY", "key": "  deal-room  " });
+    let request = chat_request(json!({
+        "workspaceMemberId": CHAT_RECIPIENT,
+        "text": "hello",
+        "conversation": keyed
+    }));
+
+    assert_eq!(request.thread_key, "key:deal-room");
+    assert_eq!(
+        request.idempotency_key,
+        format!("{CHAT_RUN_ID}:{CHAT_STEP_ID}"),
+        "a shared conversation keys every message per run"
+    );
+
+    let stepped = chat_request(json!({
+        "workspaceMemberId": CHAT_RECIPIENT,
+        "text": "hello",
+        "conversation": { "scope": "STEP" }
+    }));
+
+    assert_eq!(stepped.thread_key, format!("{CHAT_RUN_ID}:{CHAT_STEP_ID}"));
+    assert_eq!(
+        stepped.idempotency_key, CHAT_STEP_ID,
+        "a step-scoped conversation is not run-keyed"
+    );
+
+    assert_eq!(
+        resolve_conversation_thread_key(
+            Some(&json!({ "scope": "KEY" })),
+            CONVERSATION_SCOPE_RUN,
+            CHAT_RUN_ID,
+            CHAT_STEP_ID
+        )
+        .expect_err("a key scope needs a key")
+        .message,
+        CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE
+    );
+    assert_eq!(
+        resolve_conversation_thread_key(
+            Some(&json!({ "scope": "KEY", "key": "   " })),
+            CONVERSATION_SCOPE_RUN,
+            CHAT_RUN_ID,
+            CHAT_STEP_ID
+        )
+        .expect_err("a blank key is no key")
+        .message,
+        CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE
+    );
+    assert_eq!(
+        resolve_conversation_thread_key(None, CONVERSATION_SCOPE_RUN, CHAT_RUN_ID, CHAT_STEP_ID)
+            .expect("a scopeless conversation defaults to the run"),
+        CHAT_RUN_ID
+    );
+}
+
+#[test]
+fn the_step_execution_key_follows_the_enclosing_iterator() {
+    let chat = chat_step(json!({}));
+    let iterator = json!({
+        "id": "loop-1",
+        "type": "ITERATOR",
+        "settings": { "input": { "initialLoopStepIds": [CHAT_STEP_ID] } }
+    });
+    let looped = [iterator.clone(), chat.clone()];
+
+    assert_eq!(
+        build_step_execution_key(&looped, CHAT_STEP_ID, &json!({})),
+        format!("{CHAT_STEP_ID}:loop-1=0"),
+        "an unstarted iterator still numbers the execution"
+    );
+    assert_eq!(
+        build_step_execution_key(
+            &looped,
+            CHAT_STEP_ID,
+            &json!({ "loop-1": { "currentItemIndex": 3 } })
+        ),
+        format!("{CHAT_STEP_ID}:loop-1=3"),
+        "each iteration gets its own execution key"
+    );
+    assert_eq!(
+        build_step_execution_key(
+            &[
+                json!({ "id": "loop-1", "type": "ITERATOR", "settings": { "input": { "initialLoopStepIds": [] } } }),
+                chat.clone()
+            ],
+            CHAT_STEP_ID,
+            &json!({})
+        ),
+        CHAT_STEP_ID,
+        "an empty loop holds no step"
+    );
+    assert_eq!(
+        build_step_execution_key(
+            &[iterator, chat],
+            "other-1",
+            &json!({ "loop-1": { "currentItemIndex": 2 } })
+        ),
+        "other-1",
+        "a step outside the loop is not numbered by it"
+    );
+}
+
+#[test]
+fn the_chat_ids_are_stable_per_thread_key() {
+    let thread_id = chat_thread_id(CHAT_RUN_ID);
+
+    assert_eq!(thread_id, chat_thread_id(CHAT_RUN_ID));
+    assert_ne!(thread_id, chat_thread_id("key:deal-room"));
+    assert_eq!(
+        chat_message_id(thread_id, CHAT_STEP_ID),
+        chat_message_id(thread_id, CHAT_STEP_ID),
+        "a retry re-uses the message id of the first attempt"
+    );
+    assert_ne!(
+        chat_message_id(thread_id, CHAT_STEP_ID),
+        chat_message_id(thread_id, "chat-2")
+    );
+
+    let (thread, message) = chat_message_records(
+        &send_chat_message_plan(
+            &chat_step(json!({
+                "workspaceMemberId": CHAT_RECIPIENT,
+                "title": "Ping",
+                "text": "hello"
+            })),
+            &trigger_context(),
+            &[],
+            CHAT_RUN_ID,
+        )
+        .expect("a runnable step"),
+    );
+
+    assert_eq!(
+        thread.keys().cloned().collect::<Vec<String>>(),
+        vec![String::from("id"), String::from("subject")]
+    );
+    assert_eq!(
+        message.keys().cloned().collect::<Vec<String>>(),
+        vec![
+            String::from("id"),
+            String::from("subject"),
+            String::from("text"),
+            String::from("messageThreadId")
+        ]
+    );
+    assert_eq!(
+        message["id"],
+        json!(chat_message_id(thread_id, CHAT_STEP_ID).to_string())
+    );
+    assert_eq!(thread["id"], json!(thread_id.to_string()));
+}
+
+#[test]
+fn the_send_chat_success_body_carries_only_the_thread_id() {
+    let output = chat_message_output(chat_thread_id(CHAT_RUN_ID));
+
+    assert_eq!(output.error, None);
+    assert!(!output.is_user_error);
+    assert!(output.wait.is_none());
+    assert_eq!(
+        output.result,
+        Some(json!({ "threadId": chat_thread_id(CHAT_RUN_ID).hyphenated().to_string() }))
+    );
+    assert_eq!(
+        output
+            .result
+            .as_ref()
+            .and_then(Value::as_object)
+            .expect("the success body is an object")
+            .keys()
+            .cloned()
+            .collect::<Vec<String>>(),
+        vec![String::from("threadId")],
+        "the delivered body holds nothing but the thread id"
+    );
+}
+
+#[test]
+fn an_awaited_tool_call_is_not_delivered_as_a_plain_message() {
+    let request = chat_request(json!({
+        "workspaceMemberId": CHAT_RECIPIENT,
+        "text": "approve this",
+        "toolCall": { "toolName": "approve", "arguments": { "recordId": "r-1" } }
+    }));
+
+    assert_eq!(
+        request.tool_call,
+        Some(json!({ "toolName": "approve", "arguments": { "recordId": "r-1" } }))
+    );
 }
