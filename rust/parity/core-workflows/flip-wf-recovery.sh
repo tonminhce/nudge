@@ -17,7 +17,13 @@ REC=workflow::repository::db_tests::only_a_stale_open_run_is_offered_for_recover
 echo "SNAPSHOT_MD5=$(/sbin/md5 -q "$SNAP")"
 
 /usr/bin/perl -0pi -e 's/AND \(\$2::uuid IS NULL OR id > \$2\)/AND (\$2::uuid IS NULL OR id >= \$2)/' "$FILE"
-echo "FLIP_LINES=$(/usr/bin/grep -c 'id >= \$2' "$FILE")"
+FLIP_LINES="$(/usr/bin/grep -c 'id >= \$2' "$FILE")"
+echo "FLIP_LINES=$FLIP_LINES"
+if [ "$FLIP_LINES" != "1" ]; then
+  /bin/cp "$SNAP" "$FILE"
+  echo "FLIP_NOT_APPLIED=$FLIP_LINES"
+  exit 1
+fi
 
 cd "$WT/rust" || exit 1
 cargo test -j 2 -p nudge-server --lib -- --test-threads=1 "$REC" > /tmp/wf-recovery-flip-red.log 2>&1
