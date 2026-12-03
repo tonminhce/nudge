@@ -1,0 +1,32 @@
+{
+ "position-leaf": {
+  "errors": [
+   "Field \"position\" of type \"PageLayoutWidgetPosition\" must have a selection of subfields."
+  ],
+  "data": null
+ },
+ "position-typename": {
+  "errors": [
+   "Missing authentication token"
+  ],
+  "data": null
+ },
+ "configuration-leaf": {
+  "errors": [
+   "Field \"configuration\" of type \"WidgetConfiguration!\" must have a selection of subfields."
+  ],
+  "data": null
+ },
+ "configuration-typename": {
+  "errors": [
+   "Missing authentication token"
+  ],
+  "data": null
+ },
+ "gridPosition-leaf": {
+  "errors": [
+   "Field \"gridPosition\" of type \"GridPosition\" must have a selection of subfields."
+  ],
+  "data": null
+ }
+}

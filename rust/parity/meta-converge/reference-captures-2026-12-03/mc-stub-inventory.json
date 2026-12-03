@@ -1,0 +1,5974 @@
+[
+ {
+  "name": "agentChatChannelRoles",
+  "kind": "Query",
+  "returnType": "[AgentChatChannelRole!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "agentChatChannelSummaries",
+  "kind": "Query",
+  "returnType": "[AgentChatChannelSummary!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "agentChatChannelThreadIds",
+  "kind": "Query",
+  "returnType": "AgentChatChannelThreadIds!",
+  "args": [
+   {
+    "name": "channelId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "status",
+    "type": "AgentChatChannelThreadStatus",
+    "required": false
+   },
+   {
+    "name": "assignment",
+    "type": "AgentChatChannelAssignmentFilter",
+    "required": false
+   },
+   {
+    "name": "filter",
+    "type": "AgentChatChannelThreadFilter",
+    "required": false
+   },
+   {
+    "name": "first",
+    "type": "Int",
+    "required": false
+   },
+   {
+    "name": "after",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AgentChatChannelThreadIds\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "agentChatChannels",
+  "kind": "Query",
+  "returnType": "[AgentChatChannel!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "agentChatOpenThreadsSummary",
+  "kind": "Query",
+  "returnType": "AgentChatOpenThreadsSummary!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AgentChatOpenThreadsSummary\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "agentRunInsights",
+  "kind": "Query",
+  "returnType": "AgentRunInsights!",
+  "args": [
+   {
+    "name": "agentId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "timeZone",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AgentRunInsights\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "agentRunSummaries",
+  "kind": "Query",
+  "returnType": "[AgentRunSummary!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "agentRuns",
+  "kind": "Query",
+  "returnType": "[AgentRun!]!",
+  "args": [
+   {
+    "name": "agentId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "limit",
+    "type": "Int!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": {
+   "limit": "100"
+  }
+ },
+ {
+  "name": "aiChatUsage",
+  "kind": "Query",
+  "returnType": "AiChatUsage",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "aiChatUserCreditsUsage",
+  "kind": "Query",
+  "returnType": "AiChatUserCreditsUsage",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "apiKey",
+  "kind": "Query",
+  "returnType": "ApiKey",
+  "args": [
+   {
+    "name": "input",
+    "type": "GetApiKeyInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "apiKeys",
+  "kind": "Query",
+  "returnType": "[ApiKey!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "appConnection",
+  "kind": "Query",
+  "returnType": "AppConnection!",
+  "args": [
+   {
+    "name": "id",
+    "type": "ID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AppConnection\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "appConnections",
+  "kind": "Query",
+  "returnType": "[AppConnection!]!",
+  "args": [
+   {
+    "name": "filter",
+    "type": "ListAppConnectionsInput",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "appKeyValue",
+  "kind": "Query",
+  "returnType": "AppKeyValue",
+  "args": [
+   {
+    "name": "key",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "scope",
+    "type": "AppKeyValueScope",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": {}
+ },
+ {
+  "name": "appMessageChannels",
+  "kind": "Query",
+  "returnType": "[MessageChannel!]!",
+  "args": [
+   {
+    "name": "filter",
+    "type": "ListAppMessageChannelsInput",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "appMessageFolders",
+  "kind": "Query",
+  "returnType": "[MessageFolder!]!",
+  "args": [
+   {
+    "name": "filter",
+    "type": "ListAppMessageFoldersInput",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "applicationConnectedAccounts",
+  "kind": "Query",
+  "returnType": "[ApplicationConnectedAccountDTO!]!",
+  "args": [
+   {
+    "name": "applicationId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "applicationConnectionProviders",
+  "kind": "Query",
+  "returnType": "[ApplicationConnectionProvider!]!",
+  "args": [
+   {
+    "name": "applicationId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "applicationCoreGraphqlSchema",
+  "kind": "Query",
+  "returnType": "String!",
+  "args": [
+   {
+    "name": "applicationUniversalIdentifier",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "\"\"",
+  "argDefaults": null
+ },
+ {
+  "name": "applicationRegistrationTarballUrl",
+  "kind": "Query",
+  "returnType": "String",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "applicationSdkClientChecksums",
+  "kind": "Query",
+  "returnType": "SdkClientChecksums",
+  "args": [
+   {
+    "name": "applicationId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "billingPartnerCode",
+  "kind": "Query",
+  "returnType": "BillingPartnerCode!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingPartnerCode\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "billingPlans",
+  "kind": "Query",
+  "returnType": "[BillingPlan!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "billingPortalSession",
+  "kind": "Query",
+  "returnType": "BillingSession!",
+  "args": [
+   {
+    "name": "returnUrlPath",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "forPaymentMethodUpdate",
+    "type": "Boolean",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingSession\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "calendarChannels",
+  "kind": "Query",
+  "returnType": "[PublicCalendarChannel!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "callRecordingIdForCalendarEvent",
+  "kind": "Query",
+  "returnType": "UUID",
+  "args": [
+   {
+    "name": "calendarEventId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "chatMessages",
+  "kind": "Query",
+  "returnType": "[AgentMessage!]!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "agentUniversalIdentifier",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "threadKey",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "chatStreamCatchupChunks",
+  "kind": "Query",
+  "returnType": "ChatStreamCatchupChunks!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "agentUniversalIdentifier",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "threadKey",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ChatStreamCatchupChunks\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "chatThread",
+  "kind": "Query",
+  "returnType": "AgentChatThread!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "checkWorkspaceInviteHashIsValid",
+  "kind": "Query",
+  "returnType": "WorkspaceInviteHashValid!",
+  "args": [
+   {
+    "name": "inviteHash",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"WorkspaceInviteHashValid\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "checkWorkspaceSubdomainAvailability",
+  "kind": "Query",
+  "returnType": "SubdomainAvailabilityDTO!",
+  "args": [
+   {
+    "name": "subdomain",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SubdomainAvailabilityDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "currentUserApplicationAuthorizations",
+  "kind": "Query",
+  "returnType": "[ApplicationAuthorization!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "enterpriseCheckoutSession",
+  "kind": "Query",
+  "returnType": "String",
+  "args": [
+   {
+    "name": "billingInterval",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "enterprisePortalSession",
+  "kind": "Query",
+  "returnType": "String",
+  "args": [
+   {
+    "name": "returnUrlPath",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "enterpriseSubscriptionStatus",
+  "kind": "Query",
+  "returnType": "EnterpriseSubscriptionStatusDTO",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "eventLogs",
+  "kind": "Query",
+  "returnType": "EventLogQueryResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "EventLogQueryInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EventLogQueryResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "exportApplication",
+  "kind": "Query",
+  "returnType": "ApplicationExport!",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "shouldIncludeDependencies",
+    "type": "Boolean",
+    "required": false
+   },
+   {
+    "name": "shouldIncludeSourceFiles",
+    "type": "Boolean",
+    "required": false
+   },
+   {
+    "name": "shouldIncludeSourceDependencies",
+    "type": "Boolean",
+    "required": false
+   },
+   {
+    "name": "shouldIncludeLogicFunctionSources",
+    "type": "Boolean",
+    "required": false
+   },
+   {
+    "name": "shouldIncludePublicAssets",
+    "type": "Boolean",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationExport\"}",
+  "argDefaults": {
+   "shouldIncludeDependencies": "false",
+   "shouldIncludeLogicFunctionSources": "false",
+   "shouldIncludePublicAssets": "false",
+   "shouldIncludeSourceDependencies": "false",
+   "shouldIncludeSourceFiles": "false"
+  }
+ },
+ {
+  "name": "findApplicationRegistrationByClientId",
+  "kind": "Query",
+  "returnType": "PublicApplicationRegistration",
+  "args": [
+   {
+    "name": "clientId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "findApplicationRegistrationByUniversalIdentifier",
+  "kind": "Query",
+  "returnType": "ApplicationRegistration",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "findApplicationRegistrationMonitoring",
+  "kind": "Query",
+  "returnType": "ApplicationMonitoring!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "periodStart",
+    "type": "DateTime",
+    "required": false
+   },
+   {
+    "name": "periodEnd",
+    "type": "DateTime",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationMonitoring\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findApplicationRegistrationStats",
+  "kind": "Query",
+  "returnType": "ApplicationRegistrationStats!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "periodStart",
+    "type": "DateTime",
+    "required": false
+   },
+   {
+    "name": "periodEnd",
+    "type": "DateTime",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationRegistrationStats\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findApplicationRegistrationVariables",
+  "kind": "Query",
+  "returnType": "[ApplicationRegistrationVariable!]!",
+  "args": [
+   {
+    "name": "applicationRegistrationId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "findClaimableApplicationRegistration",
+  "kind": "Query",
+  "returnType": "ClaimableApplicationRegistration",
+  "args": [
+   {
+    "name": "sourcePackage",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "universalIdentifier",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "findInstallApplicationJobStatus",
+  "kind": "Query",
+  "returnType": "JobStatus",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "jobId",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "findManyAgents",
+  "kind": "Query",
+  "returnType": "[Agent!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "findManyApplicationRegistrations",
+  "kind": "Query",
+  "returnType": "[ApplicationRegistration!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "findManyMarketplaceApps",
+  "kind": "Query",
+  "returnType": "[MarketplaceApp!]!",
+  "args": [
+   {
+    "name": "universalIdentifiers",
+    "type": "[String!]",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "findManyPublicDomains",
+  "kind": "Query",
+  "returnType": "[PublicDomain!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "findMarketplaceAppDetail",
+  "kind": "Query",
+  "returnType": "MarketplaceAppDetail!",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MarketplaceAppDetail\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findOneAgent",
+  "kind": "Query",
+  "returnType": "Agent!",
+  "args": [
+   {
+    "name": "input",
+    "type": "AgentIdInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Agent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findOneApplication",
+  "kind": "Query",
+  "returnType": "Application!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "universalIdentifier",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Application\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findOneApplicationRegistration",
+  "kind": "Query",
+  "returnType": "ApplicationRegistration!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationRegistration\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findOneLogicFunction",
+  "kind": "Query",
+  "returnType": "LogicFunction!",
+  "args": [
+   {
+    "name": "input",
+    "type": "LogicFunctionIdInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"LogicFunction\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findUninstallApplicationJobStatus",
+  "kind": "Query",
+  "returnType": "JobStatus",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "jobId",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "findUpgradeApplicationJobStatus",
+  "kind": "Query",
+  "returnType": "JobStatus",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "jobId",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "findWorkspaceAiStats",
+  "kind": "Query",
+  "returnType": "WorkspaceAiStats!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"WorkspaceAiStats\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findWorkspaceFromInviteHash",
+  "kind": "Query",
+  "returnType": "WorkspaceFromInviteHash!",
+  "args": [
+   {
+    "name": "inviteHash",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"WorkspaceFromInviteHash\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "findWorkspaceInvitations",
+  "kind": "Query",
+  "returnType": "[WorkspaceInvitation!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "frontComponent",
+  "kind": "Query",
+  "returnType": "FrontComponent",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "getAddressDetails",
+  "kind": "Query",
+  "returnType": "PlaceDetailsResult!",
+  "args": [
+   {
+    "name": "placeId",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "token",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"PlaceDetailsResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getAiSystemPromptPreview",
+  "kind": "Query",
+  "returnType": "AiSystemPromptPreview!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AiSystemPromptPreview\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getApiKeyRoles",
+  "kind": "Query",
+  "returnType": "[Role!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getApprovedAccessDomains",
+  "kind": "Query",
+  "returnType": "[ApprovedAccessDomain!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getAutoCompleteAddress",
+  "kind": "Query",
+  "returnType": "[AutocompleteResult!]!",
+  "args": [
+   {
+    "name": "address",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "token",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "country",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "isFieldCity",
+    "type": "Boolean",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getAvailablePackages",
+  "kind": "Query",
+  "returnType": "JSON!",
+  "args": [
+   {
+    "name": "input",
+    "type": "LogicFunctionIdInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"JSON\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getConnectedImapSmtpCaldavAccount",
+  "kind": "Query",
+  "returnType": "ConnectedImapSmtpCaldavAccount!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ConnectedImapSmtpCaldavAccount\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getEmailingDomains",
+  "kind": "Query",
+  "returnType": "[EmailingDomain!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getInviteSuggestions",
+  "kind": "Query",
+  "returnType": "[InviteSuggestion!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getJobs",
+  "kind": "Query",
+  "returnType": "[JobStatus!]!",
+  "args": [
+   {
+    "name": "jobIds",
+    "type": "[String!]!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getLogicFunctionSourceCode",
+  "kind": "Query",
+  "returnType": "String",
+  "args": [
+   {
+    "name": "input",
+    "type": "LogicFunctionIdInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "getPublicWorkspaceDataByDomain",
+  "kind": "Query",
+  "returnType": "PublicWorkspaceData!",
+  "args": [
+   {
+    "name": "origin",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"PublicWorkspaceData\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getPublicWorkspaceDataById",
+  "kind": "Query",
+  "returnType": "PublicWorkspaceDataSummary!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"PublicWorkspaceDataSummary\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getResourceCreditUsage",
+  "kind": "Query",
+  "returnType": "[BillingResourceCreditUsage!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getSSOIdentityProviders",
+  "kind": "Query",
+  "returnType": "[FindAvailableSSOIDP!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getToolIndex",
+  "kind": "Query",
+  "returnType": "[ToolIndexEntry!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "getToolInputSchema",
+  "kind": "Query",
+  "returnType": "JSON",
+  "args": [
+   {
+    "name": "toolName",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "getUsageAnalytics",
+  "kind": "Query",
+  "returnType": "UsageAnalytics!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UsageAnalyticsInput",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"UsageAnalytics\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getWorkspaceCreationDefaults",
+  "kind": "Query",
+  "returnType": "WorkspaceCreationDefaultsDTO!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"WorkspaceCreationDefaultsDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "gettingStartedProgress",
+  "kind": "Query",
+  "returnType": "GettingStartedProgress!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"GettingStartedProgress\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "gettingStartedWorkflowPreviews",
+  "kind": "Query",
+  "returnType": "[GettingStartedWorkflowPreview!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "githubClaimAuthorizationUrl",
+  "kind": "Query",
+  "returnType": "String!",
+  "args": [
+   {
+    "name": "applicationRegistrationId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "\"\"",
+  "argDefaults": null
+ },
+ {
+  "name": "isApplicationStopped",
+  "kind": "Query",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "applicationUniversalIdentifier",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "listPlans",
+  "kind": "Query",
+  "returnType": "[BillingPlan!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "mcpServer",
+  "kind": "Query",
+  "returnType": "McpServer",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "mcpServers",
+  "kind": "Query",
+  "returnType": "[McpServer!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "messageSuppressions",
+  "kind": "Query",
+  "returnType": "MessageSuppressionList!",
+  "args": [
+   {
+    "name": "input",
+    "type": "FindMessageSuppressionsInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageSuppressionList\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "metadataTranslations",
+  "kind": "Query",
+  "returnType": "[MetadataTranslation!]!",
+  "args": [
+   {
+    "name": "input",
+    "type": "MetadataTranslationsInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "mostlyEmptyFieldMetadataIds",
+  "kind": "Query",
+  "returnType": "[UUID!]!",
+  "args": [
+   {
+    "name": "objectMetadataId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "myApplicationPreferences",
+  "kind": "Query",
+  "returnType": "[ApplicationPreferences!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "myCalendarChannels",
+  "kind": "Query",
+  "returnType": "[CalendarChannel!]!",
+  "args": [
+   {
+    "name": "connectedAccountId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "myMessageChannels",
+  "kind": "Query",
+  "returnType": "[MessageChannel!]!",
+  "args": [
+   {
+    "name": "connectedAccountId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "myMessageFolders",
+  "kind": "Query",
+  "returnType": "[MessageFolder!]!",
+  "args": [
+   {
+    "name": "messageChannelId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "myUserApplicationVariables",
+  "kind": "Query",
+  "returnType": "[WorkspaceMemberApplicationVariables!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "objectRecordCounts",
+  "kind": "Query",
+  "returnType": "[ObjectRecordCount!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "previewMessageCampaignAudience",
+  "kind": "Query",
+  "returnType": "CampaignAudiencePreviewDTO!",
+  "args": [
+   {
+    "name": "input",
+    "type": "PreviewMessageCampaignAudienceInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"CampaignAudiencePreviewDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "previewMessageCampaignSend",
+  "kind": "Query",
+  "returnType": "PreviewMessageCampaignSendOutputDTO!",
+  "args": [
+   {
+    "name": "input",
+    "type": "PreviewMessageCampaignSendInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"PreviewMessageCampaignSendOutputDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "publicMarketplaceAppDetail",
+  "kind": "Query",
+  "returnType": "MarketplaceAppDetail!",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MarketplaceAppDetail\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "publicMarketplaceApps",
+  "kind": "Query",
+  "returnType": "[MarketplaceApp!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "recordPermissions",
+  "kind": "Query",
+  "returnType": "[RecordPermissionsResult!]!",
+  "args": [
+   {
+    "name": "targets",
+    "type": "[RecordTargetInput!]!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "recordSharing",
+  "kind": "Query",
+  "returnType": "RecordSharingDTO!",
+  "args": [
+   {
+    "name": "target",
+    "type": "RecordTargetInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"RecordSharingDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "relatedRecordPaths",
+  "kind": "Query",
+  "returnType": "[RelatedRecordPath!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "skill",
+  "kind": "Query",
+  "returnType": "Skill",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "skills",
+  "kind": "Query",
+  "returnType": "[Skill!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "timelineActivityTypes",
+  "kind": "Query",
+  "returnType": "[TimelineActivityType!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "twoFactorAuthenticationBackupCodeStatus",
+  "kind": "Query",
+  "returnType": "TwoFactorAuthenticationBackupCodeStatus!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TwoFactorAuthenticationBackupCodeStatus\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "twoFactorAuthenticationRecoveryStatus",
+  "kind": "Query",
+  "returnType": "TwoFactorAuthenticationRecoveryStatus!",
+  "args": [
+   {
+    "name": "userId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TwoFactorAuthenticationRecoveryStatus\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "unsubscribeTopics",
+  "kind": "Query",
+  "returnType": "[UnsubscribeTopic!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "usageLimits",
+  "kind": "Query",
+  "returnType": "[UsageLimit!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "usageQuotaDefinitions",
+  "kind": "Query",
+  "returnType": "UsageQuotaDefinitions!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"UsageQuotaDefinitions\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "usageQuotaScopeConsumption",
+  "kind": "Query",
+  "returnType": "UsageQuotaScopeConsumption",
+  "args": [
+   {
+    "name": "input",
+    "type": "UsageQuotaScopeInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "usageQuotasWithConsumption",
+  "kind": "Query",
+  "returnType": "[UsageQuotaWithConsumption!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "validatePasswordResetToken",
+  "kind": "Query",
+  "returnType": "ValidatePasswordResetToken!",
+  "args": [
+   {
+    "name": "passwordResetToken",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ValidatePasswordResetToken\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "workspaceApplicationAuthorizations",
+  "kind": "Query",
+  "returnType": "[ApplicationAuthorization!]!",
+  "args": [
+   {
+    "name": "applicationId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "workspaceApplicationConnectedMemberCounts",
+  "kind": "Query",
+  "returnType": "[ApplicationConnectedMemberCount!]!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "activateSkill",
+  "kind": "Mutation",
+  "returnType": "Skill!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Skill\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "activateWorkspace",
+  "kind": "Mutation",
+  "returnType": "Workspace!",
+  "args": [
+   {
+    "name": "data",
+    "type": "ActivateWorkspaceInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Workspace\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "addAgentChatMessageReaction",
+  "kind": "Mutation",
+  "returnType": "[AgentMessageReactionSummary!]!",
+  "args": [
+   {
+    "name": "messageId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "emoji",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "approveApplicationIframeMediaPermissions",
+  "kind": "Mutation",
+  "returnType": "Application!",
+  "args": [
+   {
+    "name": "applicationId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "approvedIframeMediaPermissions",
+    "type": "[IframeMediaPermissionInput!]!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Application\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "archiveInboxThread",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "ArchiveInboxThreadInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "assignAgentChatThread",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "assigneeWorkspaceMemberId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "assignRoleToAgent",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "agentId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "roleId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "assignRoleToApiKey",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "apiKeyId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "roleId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "attachRecordToInboxThread",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "InboxThreadRecordInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "authorizeApp",
+  "kind": "Mutation",
+  "returnType": "AuthorizeApp!",
+  "args": [
+   {
+    "name": "clientId",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "codeChallenge",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "redirectUrl",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "state",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "scope",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "issuer",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "resource",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AuthorizeApp\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "cancelMessageCampaign",
+  "kind": "Mutation",
+  "returnType": "CancelMessageCampaignOutputDTO!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CancelMessageCampaignInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"CancelMessageCampaignOutputDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "cancelSwitchBillingInterval",
+  "kind": "Mutation",
+  "returnType": "BillingUpdate!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingUpdate\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "cancelSwitchBillingPlan",
+  "kind": "Mutation",
+  "returnType": "BillingUpdate!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingUpdate\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "cancelSwitchResourceCreditPrice",
+  "kind": "Mutation",
+  "returnType": "BillingUpdate!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingUpdate\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "checkCustomDomainValidRecords",
+  "kind": "Mutation",
+  "returnType": "DomainValidRecords",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "checkPublicDomainValidRecords",
+  "kind": "Mutation",
+  "returnType": "DomainValidRecords",
+  "args": [
+   {
+    "name": "domain",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "checkoutSession",
+  "kind": "Mutation",
+  "returnType": "BillingSession!",
+  "args": [
+   {
+    "name": "recurringInterval",
+    "type": "SubscriptionInterval!",
+    "required": true
+   },
+   {
+    "name": "plan",
+    "type": "BillingPlanKey!",
+    "required": true
+   },
+   {
+    "name": "requirePaymentMethod",
+    "type": "Boolean!",
+    "required": true
+   },
+   {
+    "name": "successUrlPath",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingSession\"}",
+  "argDefaults": {
+   "requirePaymentMethod": "true"
+  }
+ },
+ {
+  "name": "claimApplicationRegistrationOwnership",
+  "kind": "Mutation",
+  "returnType": "ApplicationRegistration!",
+  "args": [
+   {
+    "name": "applicationRegistrationId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationRegistration\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "completeAppTarballUpload",
+  "kind": "Mutation",
+  "returnType": "ApplicationRegistration!",
+  "args": [
+   {
+    "name": "fileId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationRegistration\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "completeApplicationFileUploads",
+  "kind": "Mutation",
+  "returnType": "CompleteApplicationFileUploadsResult!",
+  "args": [
+   {
+    "name": "applicationUniversalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "fileIds",
+    "type": "[UUID!]!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"CompleteApplicationFileUploadsResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "completeBookCallOnboardingStep",
+  "kind": "Mutation",
+  "returnType": "OnboardingStepSuccess!",
+  "args": [
+   {
+    "name": "hasBookedCall",
+    "type": "Boolean!",
+    "required": true
+   },
+   {
+    "name": "isAutoSkipped",
+    "type": "Boolean!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"OnboardingStepSuccess\"}",
+  "argDefaults": {
+   "hasBookedCall": "false",
+   "isAutoSkipped": "false"
+  }
+ },
+ {
+  "name": "completeFileUpload",
+  "kind": "Mutation",
+  "returnType": "FileWithSignedUrl!",
+  "args": [
+   {
+    "name": "fileId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileWithSignedUrl\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "completeNewWorkspaceLogoUpload",
+  "kind": "Mutation",
+  "returnType": "FileWithSignedUrl!",
+  "args": [
+   {
+    "name": "workspaceId",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "fileId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileWithSignedUrl\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "completeWorkspaceLogoUpload",
+  "kind": "Mutation",
+  "returnType": "FileWithSignedUrl!",
+  "args": [
+   {
+    "name": "fileId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileWithSignedUrl\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "completeWorkspaceMemberProfilePictureUpload",
+  "kind": "Mutation",
+  "returnType": "FileWithSignedUrl!",
+  "args": [
+   {
+    "name": "fileId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileWithSignedUrl\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "connectApplicationWithApiKey",
+  "kind": "Mutation",
+  "returnType": "UUID!",
+  "args": [
+   {
+    "name": "input",
+    "type": "ConnectApplicationWithApiKeyInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "\"\"",
+  "argDefaults": null
+ },
+ {
+  "name": "createAgentChatChannel",
+  "kind": "Mutation",
+  "returnType": "AgentChatChannel!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateAgentChatChannelInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AgentChatChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createApiKey",
+  "kind": "Mutation",
+  "returnType": "ApiKey!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateApiKeyInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApiKey\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createAppMessageChannel",
+  "kind": "Mutation",
+  "returnType": "MessageChannel!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateAppMessageChannelInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createApplicationFileUploads",
+  "kind": "Mutation",
+  "returnType": "CreateApplicationFileUploadsResult!",
+  "args": [
+   {
+    "name": "applicationUniversalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "files",
+    "type": "[ApplicationFileUploadRequestInput!]!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"CreateApplicationFileUploadsResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createApplicationRegistration",
+  "kind": "Mutation",
+  "returnType": "CreateApplicationRegistration!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateApplicationRegistrationInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"CreateApplicationRegistration\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createApprovedAccessDomain",
+  "kind": "Mutation",
+  "returnType": "ApprovedAccessDomain!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateApprovedAccessDomainInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApprovedAccessDomain\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createBillingPaymentMethodSetupIntent",
+  "kind": "Mutation",
+  "returnType": "BillingPaymentIntent!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingPaymentIntent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createCalendarEvent",
+  "kind": "Mutation",
+  "returnType": "CreateCalendarEventOutput!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateCalendarEventInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"CreateCalendarEventOutput\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createChatThread",
+  "kind": "Mutation",
+  "returnType": "AgentChatThread!",
+  "args": [
+   {
+    "name": "channelId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "createDevelopmentApplication",
+  "kind": "Mutation",
+  "returnType": "DevelopmentApplication!",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "name",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"DevelopmentApplication\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createEmailGroupChannel",
+  "kind": "Mutation",
+  "returnType": "CreateEmailGroupChannelOutput!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateEmailGroupChannelInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"CreateEmailGroupChannelOutput\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createEmailingDomain",
+  "kind": "Mutation",
+  "returnType": "EmailingDomain!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateEmailingDomainInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EmailingDomain\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createFileUpload",
+  "kind": "Mutation",
+  "returnType": "FileUploadTarget!",
+  "args": [
+   {
+    "name": "filename",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "size",
+    "type": "Float!",
+    "required": true
+   },
+   {
+    "name": "fileFolder",
+    "type": "FileFolder!",
+    "required": true
+   },
+   {
+    "name": "fieldMetadataId",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "fieldMetadataUniversalIdentifier",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileUploadTarget\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createFrontComponent",
+  "kind": "Mutation",
+  "returnType": "FrontComponent!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateFrontComponentInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FrontComponent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createMcpServer",
+  "kind": "Mutation",
+  "returnType": "McpServer!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateMcpServerInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"McpServer\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createMessageSuppression",
+  "kind": "Mutation",
+  "returnType": "MessageSuppression!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateMessageSuppressionInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageSuppression\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createNewWorkspaceLogoUpload",
+  "kind": "Mutation",
+  "returnType": "FileUploadTarget!",
+  "args": [
+   {
+    "name": "workspaceId",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "filename",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "size",
+    "type": "Float!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileUploadTarget\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createOIDCIdentityProvider",
+  "kind": "Mutation",
+  "returnType": "SetupSso!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SetupOIDCSsoInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SetupSso\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createObjectEvent",
+  "kind": "Mutation",
+  "returnType": "Analytics!",
+  "args": [
+   {
+    "name": "event",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "recordId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "objectMetadataId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "properties",
+    "type": "JSON",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Analytics\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createOneAgent",
+  "kind": "Mutation",
+  "returnType": "Agent!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateAgentInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Agent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createOneLogicFunction",
+  "kind": "Mutation",
+  "returnType": "LogicFunction!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateLogicFunctionFromSourceInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"LogicFunction\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createPublicDomain",
+  "kind": "Mutation",
+  "returnType": "PublicDomain!",
+  "args": [
+   {
+    "name": "domain",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "applicationId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"PublicDomain\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createRelatedRecordPath",
+  "kind": "Mutation",
+  "returnType": "RelatedRecordPath!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateRelatedRecordPathInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"RelatedRecordPath\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createSAMLIdentityProvider",
+  "kind": "Mutation",
+  "returnType": "SetupSso!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SetupSAMLSsoInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SetupSso\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createSkill",
+  "kind": "Mutation",
+  "returnType": "Skill!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateSkillInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Skill\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createSubscriptionPaymentIntent",
+  "kind": "Mutation",
+  "returnType": "BillingPaymentIntent!",
+  "args": [
+   {
+    "name": "recurringInterval",
+    "type": "SubscriptionInterval!",
+    "required": true
+   },
+   {
+    "name": "plan",
+    "type": "BillingPlanKey!",
+    "required": true
+   },
+   {
+    "name": "requirePaymentMethod",
+    "type": "Boolean!",
+    "required": true
+   },
+   {
+    "name": "successUrlPath",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "idempotencyKey",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingPaymentIntent\"}",
+  "argDefaults": {
+   "requirePaymentMethod": "true"
+  }
+ },
+ {
+  "name": "createUnsubscribeTopic",
+  "kind": "Mutation",
+  "returnType": "UnsubscribeTopic!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateUnsubscribeTopicInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"UnsubscribeTopic\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "createUsageLimit",
+  "kind": "Mutation",
+  "returnType": "UsageLimit!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateUsageLimitInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"UsageLimit\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deactivateSkill",
+  "kind": "Mutation",
+  "returnType": "Skill!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Skill\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteAgentChatChannel",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "channelId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "destinationChannelId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteAppKeyValue",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "key",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "scope",
+    "type": "AppKeyValueScope",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": {}
+ },
+ {
+  "name": "deleteAppMessageChannel",
+  "kind": "Mutation",
+  "returnType": "MessageChannel!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteApplicationRegistration",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteApprovedAccessDomain",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "DeleteApprovedAccessDomainInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteConnectedAccount",
+  "kind": "Mutation",
+  "returnType": "ConnectedAccountPublicDTO!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ConnectedAccountPublicDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteCurrentWorkspace",
+  "kind": "Mutation",
+  "returnType": "Workspace!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Workspace\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteEmailGroupChannel",
+  "kind": "Mutation",
+  "returnType": "MessageChannel!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteEmailingDomain",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteFrontComponent",
+  "kind": "Mutation",
+  "returnType": "FrontComponent!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FrontComponent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteMcpServer",
+  "kind": "Mutation",
+  "returnType": "McpServer!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"McpServer\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteMessageSuppression",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteOneAgent",
+  "kind": "Mutation",
+  "returnType": "Agent!",
+  "args": [
+   {
+    "name": "input",
+    "type": "AgentIdInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Agent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteOneLogicFunction",
+  "kind": "Mutation",
+  "returnType": "LogicFunction!",
+  "args": [
+   {
+    "name": "input",
+    "type": "LogicFunctionIdInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"LogicFunction\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deletePublicDomain",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "domain",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteQueuedChatMessage",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "messageId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteRelatedRecordPath",
+  "kind": "Mutation",
+  "returnType": "RelatedRecordPath!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"RelatedRecordPath\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteSSOIdentityProvider",
+  "kind": "Mutation",
+  "returnType": "DeleteSso!",
+  "args": [
+   {
+    "name": "input",
+    "type": "DeleteSsoInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"DeleteSso\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteSkill",
+  "kind": "Mutation",
+  "returnType": "Skill!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Skill\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteTwoFactorAuthenticationMethod",
+  "kind": "Mutation",
+  "returnType": "DeleteTwoFactorAuthenticationMethod!",
+  "args": [
+   {
+    "name": "twoFactorAuthenticationMethodId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"DeleteTwoFactorAuthenticationMethod\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteUnsubscribeTopic",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteUsageLimit",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "usageLimitId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteUser",
+  "kind": "Mutation",
+  "returnType": "User!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"User\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteUserFromWorkspace",
+  "kind": "Mutation",
+  "returnType": "UserWorkspace!",
+  "args": [
+   {
+    "name": "workspaceMemberIdToDelete",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"UserWorkspace\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "deleteWorkspaceInvitation",
+  "kind": "Mutation",
+  "returnType": "String!",
+  "args": [
+   {
+    "name": "appTokenId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "\"\"",
+  "argDefaults": null
+ },
+ {
+  "name": "detachRecordFromInboxThread",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "InboxThreadRecordInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "disconnectConnectedAccount",
+  "kind": "Mutation",
+  "returnType": "ConnectedAccountPublicDTO!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ConnectedAccountPublicDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "duplicateDashboard",
+  "kind": "Mutation",
+  "returnType": "DuplicatedDashboard!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"DuplicatedDashboard\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "duplicateMessageList",
+  "kind": "Mutation",
+  "returnType": "DuplicatedMessageList!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"DuplicatedMessageList\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "editSSOIdentityProvider",
+  "kind": "Mutation",
+  "returnType": "EditSso!",
+  "args": [
+   {
+    "name": "input",
+    "type": "EditSsoInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EditSso\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "emailPasswordResetLink",
+  "kind": "Mutation",
+  "returnType": "EmailPasswordResetLink!",
+  "args": [
+   {
+    "name": "email",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "workspaceId",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "captchaToken",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EmailPasswordResetLink\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "endSubscriptionTrialPeriod",
+  "kind": "Mutation",
+  "returnType": "BillingEndTrialPeriod!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingEndTrialPeriod\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "enqueueJob",
+  "kind": "Mutation",
+  "returnType": "EnqueueJobResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "EnqueueJobInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EnqueueJobResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "enqueueJobs",
+  "kind": "Mutation",
+  "returnType": "EnqueueJobsResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "EnqueueJobsInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EnqueueJobsResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "enrichWorkspaceCompany",
+  "kind": "Mutation",
+  "returnType": "WorkspaceCompanyEnrichmentResult!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"WorkspaceCompanyEnrichmentResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "executeOneLogicFunction",
+  "kind": "Mutation",
+  "returnType": "LogicFunctionExecutionResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "ExecuteOneLogicFunctionInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"LogicFunctionExecutionResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "generate",
+  "kind": "Mutation",
+  "returnType": "GenerateResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "GenerateInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "generateApiKeyToken",
+  "kind": "Mutation",
+  "returnType": "ApiKeyToken!",
+  "args": [
+   {
+    "name": "apiKeyId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "expiresAt",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApiKeyToken\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "generateFrontComponentApplicationTokenPair",
+  "kind": "Mutation",
+  "returnType": "ApplicationTokenPair!",
+  "args": [
+   {
+    "name": "applicationId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationTokenPair\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "generatePlaygroundToken",
+  "kind": "Mutation",
+  "returnType": "AuthToken!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AuthToken\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "generateTransientToken",
+  "kind": "Mutation",
+  "returnType": "TransientToken!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TransientToken\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "generateTwoFactorAuthenticationBackupCodes",
+  "kind": "Mutation",
+  "returnType": "TwoFactorAuthenticationBackupCodes!",
+  "args": [
+   {
+    "name": "otp",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TwoFactorAuthenticationBackupCodes\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "generateTwoFactorAuthenticationRecoveryCode",
+  "kind": "Mutation",
+  "returnType": "TwoFactorAuthenticationRecoveryCode!",
+  "args": [
+   {
+    "name": "userId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "otp",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TwoFactorAuthenticationRecoveryCode\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getAuthTokensFromLoginToken",
+  "kind": "Mutation",
+  "returnType": "AuthTokens!",
+  "args": [
+   {
+    "name": "loginToken",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "origin",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AuthTokens\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getAuthTokensFromOTP",
+  "kind": "Mutation",
+  "returnType": "AuthTokens!",
+  "args": [
+   {
+    "name": "otp",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "loginToken",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "captchaToken",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "origin",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AuthTokens\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getAuthTokensFromSSOExchangeToken",
+  "kind": "Mutation",
+  "returnType": "AuthTokens!",
+  "args": [
+   {
+    "name": "ssoExchangeToken",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AuthTokens\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+  "kind": "Mutation",
+  "returnType": "TwoFactorAuthenticationRecoveryCodeRedemption!",
+  "args": [
+   {
+    "name": "recoveryCode",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "loginToken",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "captchaToken",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "origin",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TwoFactorAuthenticationRecoveryCodeRedemption\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getAuthorizationUrlForSSO",
+  "kind": "Mutation",
+  "returnType": "GetAuthorizationUrlForSSO!",
+  "args": [
+   {
+    "name": "input",
+    "type": "GetAuthorizationUrlForSSOInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"GetAuthorizationUrlForSSO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "getLoginTokenFromCredentials",
+  "kind": "Mutation",
+  "returnType": "LoginToken!",
+  "args": [
+   {
+    "name": "email",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "password",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "captchaToken",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "locale",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "verifyEmailRedirectPath",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "origin",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"LoginToken\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "goBackToPreviousOnboardingStep",
+  "kind": "Mutation",
+  "returnType": "OnboardingStepNavigation!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"OnboardingStepNavigation\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "grantApplicationCapabilities",
+  "kind": "Mutation",
+  "returnType": "ApplicationCapabilityGrant!",
+  "args": [
+   {
+    "name": "input",
+    "type": "GrantApplicationCapabilitiesInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationCapabilityGrant\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "impersonate",
+  "kind": "Mutation",
+  "returnType": "Impersonate!",
+  "args": [
+   {
+    "name": "userId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "workspaceId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Impersonate\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "ingestAppMessages",
+  "kind": "Mutation",
+  "returnType": "IngestAppMessagesOutput!",
+  "args": [
+   {
+    "name": "input",
+    "type": "IngestAppMessagesInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"IngestAppMessagesOutput\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "initiateOTPProvisioning",
+  "kind": "Mutation",
+  "returnType": "InitiateTwoFactorAuthenticationProvisioning!",
+  "args": [
+   {
+    "name": "loginToken",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "origin",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"InitiateTwoFactorAuthenticationProvisioning\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "initiateOTPProvisioningForAuthenticatedUser",
+  "kind": "Mutation",
+  "returnType": "InitiateTwoFactorAuthenticationProvisioning!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"InitiateTwoFactorAuthenticationProvisioning\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "installApplication",
+  "kind": "Mutation",
+  "returnType": "Application!",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "version",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Application\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "installMarketplaceApp",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "version",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "markAgentChatThreadAsDoneInChannel",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "markAppChannelThreadAsRead",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "MarkAppChannelThreadAsReadInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "moveAgentChatThreadToChannel",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "channelId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "openDirectMessage",
+  "kind": "Mutation",
+  "returnType": "UUID!",
+  "args": [
+   {
+    "name": "workspaceMemberId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "prepareGettingStartedWorkflow",
+  "kind": "Mutation",
+  "returnType": "GettingStartedWorkflow!",
+  "args": [
+   {
+    "name": "stepActionKey",
+    "type": "GettingStartedStepActionKey!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"GettingStartedWorkflow\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "refreshEnterpriseValidityToken",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "releaseEnterpriseServerBinding",
+  "kind": "Mutation",
+  "returnType": "EnterpriseLicenseInfoDTO!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EnterpriseLicenseInfoDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "removeAgentChatMessageReaction",
+  "kind": "Mutation",
+  "returnType": "[AgentMessageReactionSummary!]!",
+  "args": [
+   {
+    "name": "messageId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "emoji",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "removeRecordShare",
+  "kind": "Mutation",
+  "returnType": "RecordSharingDTO!",
+  "args": [
+   {
+    "name": "target",
+    "type": "RecordTargetInput!",
+    "required": true
+   },
+   {
+    "name": "principal",
+    "type": "RecordSharePrincipalInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"RecordSharingDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "removeRoleFromAgent",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "agentId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "renewApplicationToken",
+  "kind": "Mutation",
+  "returnType": "ApplicationTokenPair!",
+  "args": [
+   {
+    "name": "applicationRefreshToken",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationTokenPair\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "renewToken",
+  "kind": "Mutation",
+  "returnType": "AuthTokens!",
+  "args": [
+   {
+    "name": "appToken",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AuthTokens\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "reopenAgentChatThreadInChannel",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "reportAppConnectionAuthFailure",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "ReportAppConnectionAuthFailureInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "resendEmailVerificationToken",
+  "kind": "Mutation",
+  "returnType": "ResendEmailVerificationToken!",
+  "args": [
+   {
+    "name": "email",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "affiliatePartnerName",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "origin",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ResendEmailVerificationToken\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "resendWorkspaceInvitation",
+  "kind": "Mutation",
+  "returnType": "SendInvitations!",
+  "args": [
+   {
+    "name": "appTokenId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SendInvitations\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "resetAiChatAssistantProfile",
+  "kind": "Mutation",
+  "returnType": "AiChatAssistantProfile!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AiChatAssistantProfile\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "resetPageLayoutTabToDefault",
+  "kind": "Mutation",
+  "returnType": "PageLayoutTab!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"PageLayoutTab\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "resetPageLayoutToDefault",
+  "kind": "Mutation",
+  "returnType": "PageLayout!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"PageLayout\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "resetPageLayoutWidgetToDefault",
+  "kind": "Mutation",
+  "returnType": "PageLayoutWidget!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"PageLayoutWidget\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "resetTimelineActivityType",
+  "kind": "Mutation",
+  "returnType": "TimelineActivityType!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TimelineActivityType\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "retryChatMessage",
+  "kind": "Mutation",
+  "returnType": "SendChatMessageResult!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "modelId",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "revokeAllOtherUserSessions",
+  "kind": "Mutation",
+  "returnType": "Int!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "0",
+  "argDefaults": null
+ },
+ {
+  "name": "revokeApiKey",
+  "kind": "Mutation",
+  "returnType": "ApiKey",
+  "args": [
+   {
+    "name": "input",
+    "type": "RevokeApiKeyInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "revokeApplicationAuthorization",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "applicationAuthorizationId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "revokeTwoFactorAuthenticationRecoveryCode",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "userId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "revokeUserSession",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "userSessionId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "revokeWorkspaceApplicationAuthorization",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "applicationAuthorizationId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "rotateApplicationRegistrationClientSecret",
+  "kind": "Mutation",
+  "returnType": "RotateClientSecret!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"RotateClientSecret\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "runAgent",
+  "kind": "Mutation",
+  "returnType": "RunAgentResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "RunAgentInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "runApplicationHealthCheck",
+  "kind": "Mutation",
+  "returnType": "ApplicationHealthCheckResult",
+  "args": [
+   {
+    "name": "applicationId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "runMyApplicationHealthCheck",
+  "kind": "Mutation",
+  "returnType": "ApplicationHealthCheckResult",
+  "args": [
+   {
+    "name": "applicationId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "saveImapSmtpCaldavAccount",
+  "kind": "Mutation",
+  "returnType": "ImapSmtpCaldavConnectionSuccess!",
+  "args": [
+   {
+    "name": "handle",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "connectionParameters",
+    "type": "EmailAccountConnectionParameters!",
+    "required": true
+   },
+   {
+    "name": "id",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ImapSmtpCaldavConnectionSuccess\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "sendAppChannelMessage",
+  "kind": "Mutation",
+  "returnType": "SendAppChannelMessageOutput!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SendAppChannelMessageInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SendAppChannelMessageOutput\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "sendChatMessage",
+  "kind": "Mutation",
+  "returnType": "SendChatMessageResult!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "text",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "messageId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "browsingContext",
+    "type": "JSON",
+    "required": false
+   },
+   {
+    "name": "modelId",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "fileAttachments",
+    "type": "[FileAttachmentInput!]",
+    "required": false
+   },
+   {
+    "name": "mentionedWorkspaceMemberIds",
+    "type": "[UUID!]",
+    "required": false
+   },
+   {
+    "name": "channelId",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "shouldAssistantReply",
+    "type": "Boolean",
+    "required": false
+   },
+   {
+    "name": "isAssistantParticipant",
+    "type": "Boolean",
+    "required": false
+   },
+   {
+    "name": "isAssistantMentioned",
+    "type": "Boolean",
+    "required": false
+   },
+   {
+    "name": "recipientWorkspaceMemberIds",
+    "type": "[UUID!]",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "sendEmail",
+  "kind": "Mutation",
+  "returnType": "SendEmailOutput!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SendEmailInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SendEmailOutput\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "sendInboxMessage",
+  "kind": "Mutation",
+  "returnType": "SendInboxMessageResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SendInboxMessageInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SendInboxMessageResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "sendInvitations",
+  "kind": "Mutation",
+  "returnType": "SendInvitations!",
+  "args": [
+   {
+    "name": "emails",
+    "type": "[String!]!",
+    "required": true
+   },
+   {
+    "name": "roleId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SendInvitations\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "sendMessageCampaign",
+  "kind": "Mutation",
+  "returnType": "SendMessageCampaignOutputDTO!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SendMessageCampaignInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SendMessageCampaignOutputDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "sendMessageCampaignTest",
+  "kind": "Mutation",
+  "returnType": "SendEmailViaDomainOutput!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SendMessageCampaignTestInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SendEmailViaDomainOutput\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "setAppKeyValue",
+  "kind": "Mutation",
+  "returnType": "AppKeyValue!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SetAppKeyValueInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AppKeyValue\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "setBillingPartnerCode",
+  "kind": "Mutation",
+  "returnType": "BillingPartnerCode!",
+  "args": [
+   {
+    "name": "partnerCode",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingPartnerCode\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "setEnterpriseKey",
+  "kind": "Mutation",
+  "returnType": "EnterpriseLicenseInfoDTO!",
+  "args": [
+   {
+    "name": "enterpriseKey",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EnterpriseLicenseInfoDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "setRecordPrivate",
+  "kind": "Mutation",
+  "returnType": "RecordSharingDTO!",
+  "args": [
+   {
+    "name": "target",
+    "type": "RecordTargetInput!",
+    "required": true
+   },
+   {
+    "name": "isPrivate",
+    "type": "Boolean!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"RecordSharingDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "setRecordShare",
+  "kind": "Mutation",
+  "returnType": "RecordSharingDTO!",
+  "args": [
+   {
+    "name": "target",
+    "type": "RecordTargetInput!",
+    "required": true
+   },
+   {
+    "name": "principal",
+    "type": "RecordSharePrincipalInput!",
+    "required": true
+   },
+   {
+    "name": "accessLevel",
+    "type": "RecordShareAccessLevel!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"RecordSharingDTO\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "setResourceCreditSubscriptionPrice",
+  "kind": "Mutation",
+  "returnType": "BillingUpdate!",
+  "args": [
+   {
+    "name": "priceId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingUpdate\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "signOut",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "refreshToken",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "signUp",
+  "kind": "Mutation",
+  "returnType": "AvailableWorkspacesAndAccessTokens!",
+  "args": [
+   {
+    "name": "email",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "password",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "captchaToken",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "locale",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "verifyEmailRedirectPath",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "affiliatePartnerName",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AvailableWorkspacesAndAccessTokens\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "signUpInNewWorkspace",
+  "kind": "Mutation",
+  "returnType": "SignUp!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SignUpInNewWorkspaceInput",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SignUp\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "signUpInWorkspace",
+  "kind": "Mutation",
+  "returnType": "SignUp!",
+  "args": [
+   {
+    "name": "email",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "password",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "workspaceId",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "workspaceInviteHash",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "workspacePersonalInviteToken",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "captchaToken",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "locale",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "verifyEmailRedirectPath",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"SignUp\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "skipSyncEmailOnboardingStep",
+  "kind": "Mutation",
+  "returnType": "OnboardingStepSuccess!",
+  "args": [
+   {
+    "name": "isAutoSkipped",
+    "type": "Boolean!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"OnboardingStepSuccess\"}",
+  "argDefaults": {
+   "isAutoSkipped": "false"
+  }
+ },
+ {
+  "name": "snoozeAgentChatThreadInChannel",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "snoozedUntil",
+    "type": "DateTime!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "startChannelSync",
+  "kind": "Mutation",
+  "returnType": "ChannelSyncSuccess!",
+  "args": [
+   {
+    "name": "connectedAccountId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ChannelSyncSuccess\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "startWorkspaceSetupChat",
+  "kind": "Mutation",
+  "returnType": "StartWorkspaceSetupChatResult!",
+  "args": [
+   {
+    "name": "companyContext",
+    "type": "JSON",
+    "required": false
+   },
+   {
+    "name": "personContext",
+    "type": "JSON",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"StartWorkspaceSetupChatResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "stopAgentChatStream",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "stopGenerate",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "StopGenerateInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "earlier arm",
+  "genericDefault": null,
+  "argDefaults": null
+ },
+ {
+  "name": "stopImpersonation",
+  "kind": "Mutation",
+  "returnType": "StopImpersonation!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"StopImpersonation\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "switchBillingPlan",
+  "kind": "Mutation",
+  "returnType": "BillingUpdate!",
+  "args": [
+   {
+    "name": "plan",
+    "type": "BillingPlanKey",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingUpdate\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "switchSubscriptionInterval",
+  "kind": "Mutation",
+  "returnType": "BillingUpdate!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingUpdate\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "syncAppMessageFolders",
+  "kind": "Mutation",
+  "returnType": "[MessageFolder!]!",
+  "args": [
+   {
+    "name": "input",
+    "type": "SyncAppMessageFoldersInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "syncApplication",
+  "kind": "Mutation",
+  "returnType": "WorkspaceMigration!",
+  "args": [
+   {
+    "name": "manifest",
+    "type": "JSON!",
+    "required": true
+   },
+   {
+    "name": "dryRun",
+    "type": "Boolean",
+    "required": false
+   },
+   {
+    "name": "inferDeletionFromMissingEntities",
+    "type": "Boolean",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"WorkspaceMigration\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "syncMarketplaceCatalog",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "syncMcpServerTools",
+  "kind": "Mutation",
+  "returnType": "McpServer!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"McpServer\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "transferApplicationRegistrationOwnership",
+  "kind": "Mutation",
+  "returnType": "ApplicationRegistration!",
+  "args": [
+   {
+    "name": "applicationRegistrationId",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "targetWorkspaceSubdomain",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationRegistration\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "triggerAddPeopleToMessageListJob",
+  "kind": "Mutation",
+  "returnType": "TriggerAddPeopleToMessageListJobResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "TriggerAddPeopleToMessageListJobInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TriggerAddPeopleToMessageListJobResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "triggerInstallApplication",
+  "kind": "Mutation",
+  "returnType": "TriggerInstallApplicationResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "TriggerInstallApplicationInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TriggerInstallApplicationResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "triggerInstallApplicationJob",
+  "kind": "Mutation",
+  "returnType": "TriggerInstallApplicationJobResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "TriggerInstallApplicationJobInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TriggerInstallApplicationJobResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "triggerUninstallApplication",
+  "kind": "Mutation",
+  "returnType": "TriggerUninstallApplicationResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "TriggerUninstallApplicationInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TriggerUninstallApplicationResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "triggerUninstallApplicationJob",
+  "kind": "Mutation",
+  "returnType": "TriggerUninstallApplicationJobResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "TriggerUninstallApplicationJobInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TriggerUninstallApplicationJobResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "triggerUpgradeApplication",
+  "kind": "Mutation",
+  "returnType": "TriggerUpgradeApplicationResult!",
+  "args": [
+   {
+    "name": "input",
+    "type": "TriggerUpgradeApplicationInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TriggerUpgradeApplicationResult\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "uninstallApplication",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "universalIdentifier",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "updateAgentChatChannel",
+  "kind": "Mutation",
+  "returnType": "AgentChatChannel!",
+  "args": [
+   {
+    "name": "channelId",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "input",
+    "type": "UpdateAgentChatChannelInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AgentChatChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateAgentChatThreadInboxState",
+  "kind": "Mutation",
+  "returnType": "[AgentChatThreadParticipant!]!",
+  "args": [
+   {
+    "name": "threadIds",
+    "type": "[UUID!]!",
+    "required": true
+   },
+   {
+    "name": "action",
+    "type": "AgentChatInboxAction!",
+    "required": true
+   },
+   {
+    "name": "snoozedUntil",
+    "type": "DateTime",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "updateApiKey",
+  "kind": "Mutation",
+  "returnType": "ApiKey",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateApiKeyInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ },
+ {
+  "name": "updateAppMessageChannel",
+  "kind": "Mutation",
+  "returnType": "MessageChannel!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateAppMessageChannelInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateApplication",
+  "kind": "Mutation",
+  "returnType": "Application!",
+  "args": [
+   {
+    "name": "id",
+    "type": "UUID!",
+    "required": true
+   },
+   {
+    "name": "input",
+    "type": "UpdateApplicationInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Application\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateApplicationRegistration",
+  "kind": "Mutation",
+  "returnType": "ApplicationRegistration!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateApplicationRegistrationInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationRegistration\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateApplicationRegistrationVariable",
+  "kind": "Mutation",
+  "returnType": "ApplicationRegistrationVariable!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateApplicationRegistrationVariableInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationRegistrationVariable\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateCalendarChannel",
+  "kind": "Mutation",
+  "returnType": "CalendarChannel!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateCalendarChannelInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"CalendarChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateEmailGroupChannel",
+  "kind": "Mutation",
+  "returnType": "MessageChannel!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateEmailGroupChannelInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateFocusedTab",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateFocusedTabInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "updateFrontComponent",
+  "kind": "Mutation",
+  "returnType": "FrontComponent!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateFrontComponentInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FrontComponent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateGettingStarted",
+  "kind": "Mutation",
+  "returnType": "GettingStartedProgress!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateGettingStartedInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"GettingStartedProgress\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateInboxNotificationSettings",
+  "kind": "Mutation",
+  "returnType": "UserWorkspace!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateInboxNotificationSettingsInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"UserWorkspace\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateLabPublicFeatureFlag",
+  "kind": "Mutation",
+  "returnType": "FeatureFlag!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateLabPublicFeatureFlagInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FeatureFlag\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateMcpServer",
+  "kind": "Mutation",
+  "returnType": "McpServer!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateMcpServerInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"McpServer\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateMessageChannel",
+  "kind": "Mutation",
+  "returnType": "MessageChannel!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateMessageChannelInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageChannel\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateMessageFolder",
+  "kind": "Mutation",
+  "returnType": "MessageFolder!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateMessageFolderInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"MessageFolder\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateMessageFolders",
+  "kind": "Mutation",
+  "returnType": "[MessageFolder!]!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateMessageFoldersInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "updateMyUserApplicationVariable",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "applicationUniversalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "key",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "value",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "updateOneAgent",
+  "kind": "Mutation",
+  "returnType": "Agent!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateAgentInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Agent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateOneApplicationVariable",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "key",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "value",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "applicationId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "updateOneLogicFunction",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateLogicFunctionFromSourceInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "updatePasswordViaResetToken",
+  "kind": "Mutation",
+  "returnType": "InvalidatePassword!",
+  "args": [
+   {
+    "name": "passwordResetToken",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "newPassword",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"InvalidatePassword\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateSkill",
+  "kind": "Mutation",
+  "returnType": "Skill!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateSkillInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Skill\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateTimelineActivityType",
+  "kind": "Mutation",
+  "returnType": "TimelineActivityType!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateTimelineActivityTypeInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"TimelineActivityType\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateUnsubscribeTopic",
+  "kind": "Mutation",
+  "returnType": "UnsubscribeTopic!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateUnsubscribeTopicInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"UnsubscribeTopic\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateUsageLimit",
+  "kind": "Mutation",
+  "returnType": "UsageLimit!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpdateUsageLimitInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"UsageLimit\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateUserCreditsFallback",
+  "kind": "Mutation",
+  "returnType": "BillingCustomer!",
+  "args": [
+   {
+    "name": "userCreditsFallback",
+    "type": "UserCreditsFallback!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"BillingCustomer\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateUserEmail",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "newEmail",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "verifyEmailRedirectPath",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "updateWorkspace",
+  "kind": "Mutation",
+  "returnType": "Workspace!",
+  "args": [
+   {
+    "name": "data",
+    "type": "UpdateWorkspaceInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Workspace\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateWorkspaceAllowedEmbeddingOrigins",
+  "kind": "Mutation",
+  "returnType": "Workspace!",
+  "args": [
+   {
+    "name": "data",
+    "type": "UpdateWorkspaceAllowedEmbeddingOriginsInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Workspace\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "updateWorkspaceIframeMediaPermissions",
+  "kind": "Mutation",
+  "returnType": "Workspace!",
+  "args": [
+   {
+    "name": "data",
+    "type": "UpdateWorkspaceIframeMediaPermissionsInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"Workspace\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "uploadAppTarball",
+  "kind": "Mutation",
+  "returnType": "ApplicationRegistration!",
+  "args": [
+   {
+    "name": "file",
+    "type": "Upload!",
+    "required": true
+   },
+   {
+    "name": "universalIdentifier",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApplicationRegistration\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "uploadApplicationFile",
+  "kind": "Mutation",
+  "returnType": "File!",
+  "args": [
+   {
+    "name": "file",
+    "type": "Upload!",
+    "required": true
+   },
+   {
+    "name": "applicationUniversalIdentifier",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "fileFolder",
+    "type": "FileFolder!",
+    "required": true
+   },
+   {
+    "name": "filePath",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"File\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "uploadFilesFieldFileByUniversalIdentifier",
+  "kind": "Mutation",
+  "returnType": "FileWithSignedUrl!",
+  "args": [
+   {
+    "name": "file",
+    "type": "Upload!",
+    "required": true
+   },
+   {
+    "name": "fieldMetadataUniversalIdentifier",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileWithSignedUrl\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "uploadNewWorkspaceLogo",
+  "kind": "Mutation",
+  "returnType": "FileWithSignedUrl!",
+  "args": [
+   {
+    "name": "workspaceId",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "file",
+    "type": "Upload!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileWithSignedUrl\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "uploadWorkspaceLogo",
+  "kind": "Mutation",
+  "returnType": "FileWithSignedUrl!",
+  "args": [
+   {
+    "name": "file",
+    "type": "Upload!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileWithSignedUrl\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "uploadWorkspaceMemberProfilePicture",
+  "kind": "Mutation",
+  "returnType": "FileWithSignedUrl!",
+  "args": [
+   {
+    "name": "file",
+    "type": "Upload!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"FileWithSignedUrl\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "upsertFieldsWidget",
+  "kind": "Mutation",
+  "returnType": "View!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpsertFieldsWidgetInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"View\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "upsertViewWidget",
+  "kind": "Mutation",
+  "returnType": "View!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpsertViewWidgetInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"View\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "upsertWebPushSubscription",
+  "kind": "Mutation",
+  "returnType": "Boolean!",
+  "args": [
+   {
+    "name": "input",
+    "type": "UpsertWebPushSubscriptionInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "false",
+  "argDefaults": null
+ },
+ {
+  "name": "validateApprovedAccessDomain",
+  "kind": "Mutation",
+  "returnType": "ApprovedAccessDomain!",
+  "args": [
+   {
+    "name": "input",
+    "type": "ValidateApprovedAccessDomainInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"ApprovedAccessDomain\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "verifyEmailAndGetLoginToken",
+  "kind": "Mutation",
+  "returnType": "VerifyEmailAndGetLoginToken!",
+  "args": [
+   {
+    "name": "emailVerificationToken",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "email",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "captchaToken",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "origin",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"VerifyEmailAndGetLoginToken\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "verifyEmailAndGetWorkspaceAgnosticToken",
+  "kind": "Mutation",
+  "returnType": "AvailableWorkspacesAndAccessTokens!",
+  "args": [
+   {
+    "name": "emailVerificationToken",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "email",
+    "type": "String!",
+    "required": true
+   },
+   {
+    "name": "captchaToken",
+    "type": "String",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AvailableWorkspacesAndAccessTokens\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "verifyEmailingDomain",
+  "kind": "Mutation",
+  "returnType": "EmailingDomain!",
+  "args": [
+   {
+    "name": "id",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"EmailingDomain\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+  "kind": "Mutation",
+  "returnType": "VerifyTwoFactorAuthenticationMethod!",
+  "args": [
+   {
+    "name": "otp",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"VerifyTwoFactorAuthenticationMethod\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "eventLogsLive",
+  "kind": "Subscription",
+  "returnType": "[EventLogRecord!]",
+  "args": [
+   {
+    "name": "table",
+    "type": "EventLogTable!",
+    "required": true
+   },
+   {
+    "name": "fieldFilters",
+    "type": "[EventLogFieldFilterInput!]",
+    "required": false
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "[]",
+  "argDefaults": null
+ },
+ {
+  "name": "exportRecords",
+  "kind": "Subscription",
+  "returnType": "RecordExport!",
+  "args": [
+   {
+    "name": "input",
+    "type": "CreateRecordExportInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"RecordExport\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "logicFunctionLogs",
+  "kind": "Subscription",
+  "returnType": "LogicFunctionLogs!",
+  "args": [
+   {
+    "name": "input",
+    "type": "LogicFunctionLogsInput!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"LogicFunctionLogs\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "onAgentChatEvent",
+  "kind": "Subscription",
+  "returnType": "AgentChatEvent!",
+  "args": [
+   {
+    "name": "threadId",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "agentUniversalIdentifier",
+    "type": "UUID",
+    "required": false
+   },
+   {
+    "name": "threadKey",
+    "type": "String",
+    "required": false
+   },
+   {
+    "name": "runId",
+    "type": "UUID",
+    "required": false
+   }
+  ],
+  "argLess": true,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "{\"__typename\": \"AgentChatEvent\"}",
+  "argDefaults": null
+ },
+ {
+  "name": "onEventSubscription",
+  "kind": "Subscription",
+  "returnType": "EventSubscription",
+  "args": [
+   {
+    "name": "eventStreamId",
+    "type": "String!",
+    "required": true
+   }
+  ],
+  "argLess": false,
+  "answeredBy": "stub catch-all",
+  "genericDefault": "null",
+  "argDefaults": null
+ }
+]

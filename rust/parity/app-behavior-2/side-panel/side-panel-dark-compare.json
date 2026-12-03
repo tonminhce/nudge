@@ -1,0 +1,137 @@
+{
+  "scenario": "side-panel",
+  "theme": "dark",
+  "nodeCount": {
+    "ref": 60,
+    "port": 266
+  },
+  "rect": {
+    "ref": {
+      "x": 1040,
+      "y": 0,
+      "w": 400,
+      "h": 900
+    },
+    "port": {
+      "x": 1040,
+      "y": 0,
+      "w": 400,
+      "h": 900
+    }
+  },
+  "attrs": [
+    {
+      "attr": "data-state",
+      "ref": null,
+      "port": "open"
+    }
+  ],
+  "style": {
+    "compared": 42,
+    "same": 34,
+    "differing": [
+      {
+        "prop": "position",
+        "ref": "static",
+        "port": "fixed",
+        "deltaPx": null
+      },
+      {
+        "prop": "z-index",
+        "ref": "auto",
+        "port": "21",
+        "deltaPx": null
+      },
+      {
+        "prop": "inset",
+        "ref": "auto",
+        "port": "0px 0px 0px 1040px",
+        "deltaPx": null
+      },
+      {
+        "prop": "top",
+        "ref": "auto",
+        "port": "0px",
+        "deltaPx": null
+      },
+      {
+        "prop": "right",
+        "ref": "auto",
+        "port": "0px",
+        "deltaPx": null
+      },
+      {
+        "prop": "bottom",
+        "ref": "auto",
+        "port": "0px",
+        "deltaPx": null
+      },
+      {
+        "prop": "left",
+        "ref": "auto",
+        "port": "1040px",
+        "deltaPx": null
+      },
+      {
+        "prop": "min-height",
+        "ref": "auto",
+        "port": "0px",
+        "deltaPx": null
+      }
+    ]
+  },
+  "timing": {
+    "enterMs": {
+      "ref": 269,
+      "port": 309.1,
+      "delta": 40.1
+    },
+    "exitMs": {
+      "ref": 307.9,
+      "port": 312.1,
+      "delta": 4.2
+    },
+    "sampleMedianMs": {
+      "ref": 5.3,
+      "port": 5.9
+    },
+    "transition": {
+      "ref": "width / 0.3s / ease",
+      "port": "width / 0.3s / ease"
+    }
+  },
+  "wire": {
+    "refOps": [
+      "OnEventSubscription",
+      "GetCurrentUser",
+      "FindMinimalMetadata",
+      "GetPublicWorkspaceDataByDomain",
+      "FindManyApplications",
+      "MyConnectedAccounts",
+      "TrackAnalytics",
+      "AddQueryToEventStream",
+      "AggregatePeople",
+      "FindManyPeople",
+      "FindOneWorkspaceMember",
+      "FindOnePerson",
+      "RemoveQueryFromEventStream"
+    ],
+    "portOps": [
+      "PublicWorkspaceData",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindManyPeople",
+      "AggregatePeople",
+      "AddQueryToEventStream",
+      "RemoveQueryFromEventStream",
+      "OnEventSubscription"
+    ],
+    "refMutations": [],
+    "portMutations": []
+  },
+  "topNode": {
+    "ref": null,
+    "port": null
+  }
+}

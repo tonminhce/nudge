@@ -18,10 +18,16 @@ pub fn position_node(position: &Option<Value>) -> Option<Value> {
     Some(Value::Object(resolved))
 }
 
+pub fn configuration_typename(configuration: &Value) -> Option<&str> {
+    configuration
+        .get("configurationType")
+        .and_then(Value::as_str)
+        .and_then(super::selection::widget_configuration_typename)
+}
 #[cfg(test)]
 mod tests {
-    use super::position_node;
-    use serde_json::json;
+    use super::{configuration_typename, position_node};
+    use serde_json::{json, Value};
 
     #[test]
     fn position_node_names_the_union_member_the_layout_mode_selects() {
@@ -52,5 +58,29 @@ mod tests {
         );
         assert_eq!(position_node(&Some(json!(4.0))), Some(json!(4.0)));
         assert_eq!(position_node(&None), None);
+    }
+
+    #[test]
+    fn configuration_typename_names_the_member_without_touching_the_node() {
+        assert_eq!(
+            configuration_typename(&json!({
+                "configurationType": "BAR_CHART",
+                "layout": "VERTICAL",
+                "url": "https://leaked.invalid"
+            })),
+            Some("BarChartConfiguration")
+        );
+        assert_eq!(
+            configuration_typename(&json!({ "configurationType": "VIEW" })),
+            Some("ViewConfiguration")
+        );
+        assert_eq!(configuration_typename(&json!({ "body": "text" })), None);
+        assert_eq!(
+            configuration_typename(&json!({ "configurationType": "NOPE" })),
+            None,
+            "a discriminator with no registered member invents no __typename"
+        );
+        assert_eq!(configuration_typename(&Value::Null), None);
+        assert_eq!(configuration_typename(&json!(4.0)), None);
     }
 }

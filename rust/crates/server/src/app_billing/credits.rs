@@ -28,6 +28,7 @@ use super::throttle::CREDITS_BUCKET;
 use super::Principal;
 
 pub const APP_RESOURCE_TYPE: &str = "APP";
+pub const ALL_RESOURCE_TYPE: &str = "ALL";
 pub const ALL_OPERATION_TYPE: &str = "ALL";
 pub const SPENDER_TYPE_APPLICATION: &str = "application";
 pub const SPENDER_TYPE_WORKSPACE: &str = "workspace";
@@ -86,7 +87,7 @@ pub async fn route(State(state): State<AppState>, request: Request) -> Response 
         &principal,
         ALL_OPERATION_TYPE,
         None,
-        billing_enabled(),
+        billing_enabled(&state).await,
     )
     .await;
 
@@ -168,6 +169,7 @@ pub fn usage_spenders(principal: &Principal, user_workspace_id: Option<Uuid>) ->
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AppLimit {
+    pub resource_type: String,
     pub operation_type: String,
     pub spender_type: String,
     pub spender_id: String,
@@ -253,7 +255,7 @@ pub fn counters_for(
             let key = quota_counter_key(
                 workspace_id,
                 &QuotaKey {
-                    resource_type: APP_RESOURCE_TYPE,
+                    resource_type: limit.resource_type.as_str(),
                     operations: &[limit.operation_type.as_str()],
                     spender_type: &limit.spender_type,
                     spender_id: (!limit.spender_id.is_empty()).then_some(limit.spender_id.as_str()),
@@ -291,12 +293,16 @@ pub fn find_exhausted(
 
 pub(crate) async fn app_limits(pool: &sqlx::PgPool, workspace_id: Uuid) -> Vec<AppLimit> {
     let rows = sqlx::query(
-        "SELECT \"operationType\", \"spenderType\", \"spenderId\", unit, \"periodUnit\", \"limitValue\" \
+        "SELECT \"resourceType\", \"operationType\", \"spenderType\", \"spenderId\", unit, \
+         \"periodUnit\", \"limitValue\" \
          FROM core.\"usageLimit\" \
-         WHERE \"workspaceId\" = $1 AND \"limitKind\" = 'quota' AND \"resourceType\" = 'APP' \
-         ORDER BY \"createdAt\" ASC, id ASC",
+         WHERE \"workspaceId\" = $1 AND \"limitKind\" = 'quota' \
+           AND \"resourceType\" IN ($2, $3) \
+         ORDER BY (\"resourceType\" = $3)::int ASC, \"createdAt\" ASC, id ASC",
     )
     .bind(workspace_id)
+    .bind(APP_RESOURCE_TYPE)
+    .bind(ALL_RESOURCE_TYPE)
     .fetch_all(pool)
     .await
     .unwrap_or_default();
@@ -304,6 +310,7 @@ pub(crate) async fn app_limits(pool: &sqlx::PgPool, workspace_id: Uuid) -> Vec<A
     rows.iter()
         .filter_map(|row| {
             Some(AppLimit {
+                resource_type: row.try_get("resourceType").ok()?,
                 operation_type: row.try_get("operationType").ok()?,
                 spender_type: row.try_get("spenderType").ok()?,
                 spender_id: row.try_get("spenderId").ok()?,
@@ -408,14 +415,20 @@ pub(crate) async fn debit_counters(state: &AppState, debits: &[(AppCounter, i64)
 #[cfg(test)]
 mod db_tests {
     use super::*;
+    use crate::app_billing::test_support::clear_config_variable;
     use crate::app_billing::test_support::insert_app_limit;
+    use crate::app_billing::test_support::insert_scoped_limit;
+    use crate::app_billing::test_support::insert_user_workspace;
+    use crate::app_billing::test_support::put_config_variable;
     use crate::app_billing::test_support::redis_only_state;
     use crate::app_billing::test_support::seeded_billing;
     use crate::app_billing::test_support::seeded_principal;
     use crate::app_billing::test_support::set_activation_status;
+    use crate::app_billing::test_support::soft_delete_config_variable;
     use crate::app_billing::test_support::test_database_url;
     use crate::app_billing::test_support::test_redis_url;
     use crate::app_billing::test_support::SeededBilling;
+    use crate::app_billing::IS_BILLING_ENABLED_ENV;
     use crate::auth::jwt_service::TokenType;
     use crate::auth::middleware::ApplicationIdentity;
     use crate::auth::middleware::AuthContext;
@@ -738,6 +751,238 @@ mod db_tests {
 
         assert_eq!(read_consumed(&state, &counters).await, vec![None]);
     }
+
+    #[tokio::test]
+    async fn a_workspace_all_scoped_limit_refuses_the_app_credits_leg() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        insert_scoped_limit(
+            &seeded,
+            &LimitSpec {
+                resource_type: ALL_RESOURCE_TYPE,
+                operation_type: ALL_OPERATION_TYPE,
+                spender_type: SPENDER_TYPE_WORKSPACE,
+                spender_id: "",
+                unit: "INVOCATION",
+                period_unit: "day",
+                limit_value: 1,
+            },
+        )
+        .await;
+        let counters = counters_of(seeded.state(), &principal, Utc::now()).await;
+
+        assert_eq!(
+            counters.len(),
+            1,
+            "the ALL bucket joins the APP request scope"
+        );
+        assert!(
+            counters[0]
+                .key
+                .contains("quota-consumed:ALL:ALL:workspace:-:INVOCATION:day:"),
+            "the counter keeps the row's own resource bucket: {}",
+            counters[0].key
+        );
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
+            None,
+            "an absent counter has consumed nothing"
+        );
+
+        redis_set(seeded.state(), &physical_key(&counters[0].key), 1, 60_000)
+            .await
+            .expect("fill the all-scope counter");
+
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
+            Some(Refusal::NoCredits),
+            "an ALL row alone can refuse the credits leg for an app request"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_limit_of_another_resource_type_never_loads() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        insert_scoped_limit(
+            &seeded,
+            &LimitSpec {
+                resource_type: "AI",
+                operation_type: ALL_OPERATION_TYPE,
+                spender_type: SPENDER_TYPE_WORKSPACE,
+                spender_id: "",
+                unit: "CREDIT",
+                period_unit: "day",
+                limit_value: 1,
+            },
+        )
+        .await;
+
+        assert_eq!(
+            counters_of(seeded.state(), &principal, Utc::now()).await,
+            Vec::new(),
+            "findLimitsForResource reads only the requested bucket and the ALL bucket"
+        );
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
+            None
+        );
+    }
+
+    #[tokio::test]
+    async fn the_app_bucket_is_read_before_the_all_bucket() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        insert_scoped_limit(
+            &seeded,
+            &LimitSpec {
+                resource_type: ALL_RESOURCE_TYPE,
+                operation_type: ALL_OPERATION_TYPE,
+                spender_type: SPENDER_TYPE_WORKSPACE,
+                spender_id: "",
+                unit: "INVOCATION",
+                period_unit: "day",
+                limit_value: 9,
+            },
+        )
+        .await;
+        insert_app_limit(
+            &seeded,
+            ALL_OPERATION_TYPE,
+            SPENDER_TYPE_WORKSPACE,
+            "",
+            "INVOCATION",
+            "day",
+            5,
+        )
+        .await;
+        let limits = app_limits(&seeded.state().core_pool, seeded.seeded.workspace_id).await;
+
+        assert_eq!(
+            limits
+                .iter()
+                .map(|limit| limit.resource_type.as_str())
+                .collect::<Vec<&str>>(),
+            vec!["APP", "ALL"],
+            "the request scope is spread ahead of the all bucket even when the rows were written the other way round"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_user_workspace_scoped_limit_never_refuses_the_credits_leg() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let principal = seeded_principal(&seeded);
+        let attributed = insert_user_workspace(&seeded, "credits-scope").await;
+        insert_app_limit(
+            &seeded,
+            ALL_OPERATION_TYPE,
+            SPENDER_TYPE_USER_WORKSPACE,
+            &attributed.to_string(),
+            "INVOCATION",
+            "day",
+            1,
+        )
+        .await;
+
+        assert_eq!(
+            counters_of(seeded.state(), &principal, Utc::now()).await,
+            Vec::new(),
+            "the credits route offers only the application and workspace spenders"
+        );
+        assert_eq!(
+            find_usage_refusal(seeded.state(), &principal, ALL_OPERATION_TYPE, None, true).await,
+            None
+        );
+
+        let charge_counters = counters_for(
+            principal.workspace_id,
+            &matching_limits(
+                &app_limits(&seeded.state().core_pool, principal.workspace_id).await,
+                &usage_spenders(&principal, Some(attributed)),
+                ALL_OPERATION_TYPE,
+            ),
+            Utc::now(),
+        );
+
+        assert_eq!(
+            charge_counters.len(),
+            1,
+            "the same row is visible once the charge route attributes a user workspace"
+        );
+        assert!(
+            charge_counters[0]
+                .key
+                .contains("quota-consumed:APP:ALL:userWorkspace:"),
+            "{}",
+            charge_counters[0].key
+        );
+    }
+
+    #[tokio::test]
+    async fn a_config_variable_row_governs_the_billing_gate_without_the_environment() {
+        let _guard = DB_TEST_LOCK.lock().await;
+        let seeded = seeded().await;
+        let state = seeded.state();
+        clear_config_variable(state, IS_BILLING_ENABLED_ENV).await;
+        set_activation_status(&seeded, "SUSPENDED").await;
+
+        assert!(
+            !billing_enabled(state).await,
+            "with no row and no environment value the reference default keeps billing off"
+        );
+        assert_eq!(
+            verdict(credits_leg(&seeded).await).await,
+            "{\"hasAvailableCredits\":true}"
+        );
+
+        put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&json!(true))).await;
+
+        assert!(billing_enabled(state).await);
+        assert_eq!(
+            verdict(credits_leg(&seeded).await).await,
+            "{\"hasAvailableCredits\":false,\"reason\":\"workspace-suspended\"}",
+            "a stored config row changes the answer over the wire, and workspace-suspended is the reason the route can reach"
+        );
+
+        put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&json!("garbage"))).await;
+
+        assert!(
+            !billing_enabled(state).await,
+            "an undecodable value never enters the reference cache, so the environment default wins again"
+        );
+
+        put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&Value::Null)).await;
+
+        assert!(
+            !billing_enabled(state).await,
+            "loadAll skips a null value, so a null row is not a stored false"
+        );
+
+        put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&json!("no"))).await;
+
+        assert!(!billing_enabled(state).await);
+
+        put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&json!(1))).await;
+
+        assert!(
+            billing_enabled(state).await,
+            "the boolean transformer reads any non-zero number as true"
+        );
+
+        soft_delete_config_variable(state, IS_BILLING_ENABLED_ENV).await;
+
+        assert!(
+            billing_enabled(state).await,
+            "KeyValuePairEntity.deletedAt is a plain column, so the reference reader does not exclude it"
+        );
+
+        clear_config_variable(state, IS_BILLING_ENABLED_ENV).await;
+
+        assert!(!billing_enabled(state).await);
+    }
 }
 
 #[cfg(test)]
@@ -759,7 +1004,26 @@ mod tests {
         period_unit: &str,
         limit_value: i64,
     ) -> AppLimit {
+        scoped_limit(
+            APP_RESOURCE_TYPE,
+            operation_type,
+            spender_type,
+            spender_id,
+            period_unit,
+            limit_value,
+        )
+    }
+
+    fn scoped_limit(
+        resource_type: &str,
+        operation_type: &str,
+        spender_type: &str,
+        spender_id: &str,
+        period_unit: &str,
+        limit_value: i64,
+    ) -> AppLimit {
         AppLimit {
+            resource_type: resource_type.to_string(),
             operation_type: operation_type.to_string(),
             spender_type: spender_type.to_string(),
             spender_id: spender_id.to_string(),
@@ -992,6 +1256,105 @@ mod tests {
             subscription_refusal(Some("CREATED"), Some(false), false),
             None,
             "no stage of the predicate runs while billing is disabled"
+        );
+    }
+
+    #[test]
+    fn the_credits_leg_offers_only_the_application_and_workspace_spenders() {
+        assert_eq!(
+            usage_spenders(&principal(), None),
+            vec![
+                Spender {
+                    spender_type: SPENDER_TYPE_APPLICATION,
+                    spender_id: Uuid::nil().to_string(),
+                },
+                Spender {
+                    spender_type: SPENDER_TYPE_WORKSPACE,
+                    spender_id: String::new(),
+                },
+            ],
+            "the reference credits controller passes spenders of only applicationId"
+        );
+    }
+
+    #[test]
+    fn an_attributed_user_workspace_leads_the_spender_vector() {
+        let spenders = usage_spenders(&principal(), Some(Uuid::max()));
+
+        assert_eq!(
+            spenders
+                .iter()
+                .map(|spender| spender.spender_type)
+                .collect::<Vec<&str>>(),
+            vec![
+                SPENDER_TYPE_USER_WORKSPACE,
+                SPENDER_TYPE_APPLICATION,
+                SPENDER_TYPE_WORKSPACE
+            ],
+            "the map order of buildSpendersFromUsageSpenders puts userWorkspaceId first and the workspace last"
+        );
+    }
+
+    #[test]
+    fn a_workspace_all_limit_joins_the_app_scope_and_keys_under_its_own_bucket() {
+        let app = limit(ALL_OPERATION_TYPE, SPENDER_TYPE_WORKSPACE, "", "day", 5);
+        let all = scoped_limit(
+            ALL_RESOURCE_TYPE,
+            ALL_OPERATION_TYPE,
+            SPENDER_TYPE_WORKSPACE,
+            "",
+            "day",
+            9,
+        );
+        let spenders = usage_spenders(&principal(), None);
+        let limits = vec![app.clone(), all.clone()];
+        let matched = matching_limits(&limits, &spenders, ALL_OPERATION_TYPE);
+
+        assert_eq!(matched, vec![&app, &all]);
+
+        let counters = counters_for(Uuid::nil(), &matched, now());
+
+        assert_eq!(counters.len(), 2);
+        assert_eq!(
+            counters[0].key,
+            format!(
+                "{{{}}}:quota-consumed:APP:ALL:workspace:-:INVOCATION:day:{}",
+                Uuid::nil(),
+                calendar_day_period(now()).0.timestamp_millis()
+            )
+        );
+        assert_eq!(
+            counters[1].key,
+            format!(
+                "{{{}}}:quota-consumed:ALL:ALL:workspace:-:INVOCATION:day:{}",
+                Uuid::nil(),
+                calendar_day_period(now()).0.timestamp_millis()
+            )
+        );
+    }
+
+    #[test]
+    fn no_activation_status_reaches_the_subscription_verdict_without_a_producer() {
+        for status in [
+            Some("ONGOING_CREATION"),
+            Some("PENDING_CREATION"),
+            Some("CREATED"),
+            Some("ACTIVE"),
+            Some("INACTIVE"),
+            Some("SUSPENDED"),
+            None,
+        ] {
+            assert_ne!(
+                subscription_refusal(status, None, true),
+                Some(Refusal::NoSubscription),
+                "the credits route passes no subscription probe, so {status:?} cannot answer no-subscription"
+            );
+        }
+
+        assert_eq!(
+            serde_json::to_string(&availability(Some(Refusal::NoSubscription))).expect("json"),
+            "{\"hasAvailableCredits\":false,\"reason\":\"no-subscription\"}",
+            "the shape stays reachable in the writer even while no route can produce it"
         );
     }
 }

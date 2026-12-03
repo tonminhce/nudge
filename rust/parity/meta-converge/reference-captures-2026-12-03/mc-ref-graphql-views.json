@@ -1,0 +1,184 @@
+{
+ "errors": [
+  {
+   "message": "Cannot query field \"objectMetadataUniversalIdentifier\" on type \"View\". Did you mean \"universalIdentifier\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 70
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewFieldIds\" on type \"View\". Did you mean \"viewFields\", \"viewFilters\", or \"viewFieldGroups\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 104
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewFieldGroupIds\" on type \"View\". Did you mean \"viewFieldGroups\", \"viewFilterGroups\", \"viewFields\", or \"viewGroups\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 117
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewFilterIds\" on type \"View\". Did you mean \"viewFilters\", \"viewFields\", \"viewFilterGroups\", or \"viewFieldGroups\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 135
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewGroupIds\" on type \"View\". Did you mean \"viewGroups\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 149
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewFilterGroupIds\" on type \"View\". Did you mean \"viewFilterGroups\", \"viewFieldGroups\", \"viewFilters\", or \"viewGroups\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 162
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewSortIds\" on type \"View\". Did you mean \"viewSorts\", \"viewFields\", \"viewFilters\", or \"viewGroups\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 181
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewSortUniversalIdentifiers\" on type \"View\". Did you mean \"universalIdentifier\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 193
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"navigationMenuItemIds\" on type \"View\".",
+   "locations": [
+    {
+     "line": 1,
+     "column": 222
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"navigationMenuItemUniversalIdentifiers\" on type \"View\".",
+   "locations": [
+    {
+     "line": 1,
+     "column": 244
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewFieldUniversalIdentifiers\" on type \"View\". Did you mean \"universalIdentifier\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 283
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewFieldGroupUniversalIdentifiers\" on type \"View\".",
+   "locations": [
+    {
+     "line": 1,
+     "column": 313
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewFilterUniversalIdentifiers\" on type \"View\". Did you mean \"universalIdentifier\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 348
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewGroupUniversalIdentifiers\" on type \"View\". Did you mean \"universalIdentifier\"?",
+   "locations": [
+    {
+     "line": 1,
+     "column": 379
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  },
+  {
+   "message": "Cannot query field \"viewFilterGroupUniversalIdentifiers\" on type \"View\".",
+   "locations": [
+    {
+     "line": 1,
+     "column": 409
+    }
+   ],
+   "extensions": {
+    "code": "GRAPHQL_VALIDATION_FAILED"
+   }
+  }
+ ]
+}

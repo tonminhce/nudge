@@ -1,0 +1,8 @@
+== modal / light / ref   (2880x1800, 3 channels)
+   inside-frame                 changed=13064   (27.32% of band) changed pixels span x 1241..1428 y 132..361
+   below-frame-belt             changed=0       (0.00% of band)
+   page-control-left-of-frame   changed=0       (0.00% of band)
+== modal / light / port   (2880x1800, 3 channels)
+   inside-frame                 changed=9348    (19.55% of band) changed pixels span x 1241..1396 y 139..368
+   below-frame-belt             changed=0       (0.00% of band)
+   page-control-left-of-frame   changed=0       (0.00% of band)

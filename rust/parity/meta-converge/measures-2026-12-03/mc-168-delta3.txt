@@ -1,0 +1,13 @@
+== views accepted 13
+   accepted: applicationId, createdAt, createdByUserWorkspaceId, deletedAt, id, isActive, isSystemSideEffect, key, name, objectMetadataId, universalIdentifier, updatedAt, workspaceId
+   rejected (7): applicationUniversalIdentifier, objectMetadataUniversalIdentifier, overrides, viewFilterGroups, viewFilters, viewGroups, viewSorts
+   odd entries: {'viewFilters': ['rowCount', 'first'], 'viewFilterGroups': ['rowCount', 'first'], 'viewGroups': ['rowCount', 'first'], 'viewSorts': ['rowCount', 'first']}
+== viewFields accepted 19
+   accepted: aggregateOperation, applicationId, createdAt, deletedAt, fieldMetadataId, id, isActive, isCanonical, isOverridden, isSystemSideEffect, isVisible, position, relationTargetFieldMetadataId, size, universalIdentifier, updatedAt, viewFieldGroupId, viewId, workspaceId
+   rejected (0): 
+   odd entries: {}
+== port view_node_dto 30 ['__typename', 'anyFieldFilterValue', 'applicationId', 'applicationUniversalIdentifier', 'calendarEndFieldMetadataId', 'calendarFieldMetadataId', 'calendarLayout', 'createdAt', 'createdByUserWorkspaceId', 'groupLoadLimit', 'icon', 'id', 'isActive', 'isCompact', 'kanbanAggregateOperation', 'kanbanAggregateOperationFieldMetadataId', 'kanbanColumnWidth', 'key', 'mainGroupByFieldMetadataId', 'name', 'objectMetadataId', 'openRecordIn', 'overrides', 'position', 'shouldDisplayGroupsAsTabs', 'shouldHideEmptyGroups', 'type', 'universalIdentifier', 'updatedAt', 'visibility']
+Traceback (most recent call last):
+  File "<stdin>", line 29, in <module>
+  File "<stdin>", line 16, in block_keys
+ValueError: substring not found

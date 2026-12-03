@@ -1,0 +1,14 @@
+i,parent,depth,tag,cls,role,tabindex,aria_label,x,y,w,h
+0,-1,0,div,"s5e6ds0","",,"",471,88,150,33
+1,0,1,div,"header-cell record-table-column-field-1 s1jglerr","",,"",471,88,150,32
+2,1,2,div,"cursor-col-resize s16amq26","separator",,"",470,88,10,31
+3,1,2,div,"s15hjodz","button",0,"",471,88,149,31
+4,3,3,div,"","button",0,"",471,88,149,32
+5,4,4,div,"record-table-cell-content spk8ud6","",,"",471,88,149,32
+6,5,5,div,"s1huc87v","",,"",479,96,16,16
+7,6,6,svg,"tabler-icon tabler-icon-mail","",,"",479,96,16,16
+8,7,7,path,"","",,"",481,99.33,12,9.33
+9,7,7,path,"","",,"",481,100.67,12,4
+10,5,5,span,"s1ahrbok","",0,"",499,96,40.33,16
+11,5,5,span,"","",,"",0,0,0,0
+12,1,2,div,"cursor-col-resize s16amq26","separator",,"",611,88,10,31

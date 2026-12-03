@@ -18,7 +18,7 @@ use super::input::require_string;
 use super::input::require_uuid;
 use super::input::sanitize_select_options;
 use super::input::sanitize_string_fields;
-use super::page_layout_position::position_node;
+use super::page_layout_position::{configuration_typename, position_node};
 use crate::metadata::actions::comparable_properties;
 use crate::metadata::actions::MetadataName;
 use crate::metadata::actions::UniversalFlatEntity;
@@ -1428,6 +1428,14 @@ pub struct ViewFieldRow {
     pub aggregate_operation: Option<String>,
     pub view_field_group_id: Option<Uuid>,
     pub relation_target_field_metadata_id: Option<Uuid>,
+    pub universal_identifier: Uuid,
+    pub application_id: Uuid,
+    pub workspace_id: Uuid,
+    pub is_system_side_effect: bool,
+    pub overrides: Option<Value>,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
+    pub deleted_at: Option<DateTime<Utc>>,
 }
 
 #[derive(sqlx::FromRow)]
@@ -1536,6 +1544,14 @@ pub fn view_field_dto(view_field: &ViewFieldRow) -> Value {
         "aggregateOperation": view_field.aggregate_operation,
         "viewFieldGroupId": view_field.view_field_group_id.map(|id| id.to_string()),
         "relationTargetFieldMetadataId": view_field.relation_target_field_metadata_id.map(|id| id.to_string()),
+        "universalIdentifier": view_field.universal_identifier.to_string(),
+        "applicationId": view_field.application_id.to_string(),
+        "workspaceId": view_field.workspace_id.to_string(),
+        "isSystemSideEffect": view_field.is_system_side_effect,
+        "isOverridden": view_field.overrides.is_some(),
+        "createdAt": format_timestamp(view_field.created_at),
+        "updatedAt": format_timestamp(view_field.updated_at),
+        "deletedAt": view_field.deleted_at.map(format_timestamp),
     })
 }
 
@@ -2200,8 +2216,18 @@ pub fn project(base: &Value, selection: &[FieldSelection]) -> Value {
     }
 
     let mut result = Map::new();
+    let member_typename = base
+        .get("__typename")
+        .and_then(Value::as_str)
+        .or_else(|| configuration_typename(base));
 
     for field in selection {
+        if let Some(condition) = field.type_condition.as_deref() {
+            if member_typename.is_some_and(|name| name != condition) {
+                continue;
+            }
+        }
+
         let key = field.response_key().to_string();
 
         let value = match base.get(field.name.as_str()) {
@@ -2215,6 +2241,9 @@ pub fn project(base: &Value, selection: &[FieldSelection]) -> Value {
                 Value::Object(_) if !field.selection.is_empty() => project(child, &field.selection),
                 other => js_json(other),
             },
+            None if field.name == "__typename" => {
+                member_typename.map_or(Value::Null, |name| json!(name))
+            }
             None => Value::Null,
         };
 
@@ -3764,6 +3793,63 @@ mod db_tests {
         assert_eq!(projected["count"], json!(3));
         assert_eq!(projected["indexFieldMetadataList"][0]["order"], json!(1));
         assert_eq!(projected["absent"], Value::Null);
+    }
+
+    #[test]
+    fn project_skips_member_fragments_the_union_typename_does_not_match() {
+        let leaf = |name: &str| FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+            type_condition: None,
+        };
+        let member = |name: &str, condition: &str| FieldSelection {
+            type_condition: Some(condition.to_string()),
+            ..leaf(name)
+        };
+        let base = json!({
+            "configurationType": "BAR_CHART",
+            "layout": "VERTICAL",
+            "url": "https://leaked.invalid"
+        });
+
+        let projected = project(
+            &base,
+            &[
+                leaf("__typename"),
+                member("configurationType", "BarChartConfiguration"),
+                member("layout", "BarChartConfiguration"),
+                member("url", "IframeConfiguration"),
+            ],
+        );
+
+        assert_eq!(
+            projected,
+            json!({
+                "__typename": "BarChartConfiguration",
+                "configurationType": "BAR_CHART",
+                "layout": "VERTICAL"
+            }),
+            "the member name comes from the discriminator, so the stored node keeps no __typename"
+        );
+
+        let unknown = project(
+            &json!({ "body": "text" }),
+            &[
+                leaf("__typename"),
+                member("body", "ViewConfiguration"),
+                leaf("other"),
+            ],
+        );
+        assert_eq!(
+            unknown,
+            json!({ "__typename": null, "body": "text", "other": null }),
+            "a node with no union discriminator keeps every selected field"
+        );
     }
 
     async fn run_operation(
@@ -7770,6 +7856,101 @@ mod db_tests {
         assert_eq!(
             rejected.errors[0].message,
             "Value \"NOT_A_TYPE\" does not exist in \"ViewType\" enum."
+        );
+    }
+
+    #[tokio::test]
+    async fn the_view_and_view_field_nodes_answer_the_reference_workspace_keys() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let (application_id, object_id, field_id) =
+            view_fixture(&state, workspace_id, "person").await;
+        let view_id = ranked_id(workspace_id, 331);
+        let view_field_id = ranked_id(workspace_id, 332);
+
+        insert_view(
+            &state,
+            workspace_id,
+            application_id,
+            object_id,
+            ViewSeed {
+                id: view_id,
+                name: "Keyed view",
+                key: Some("INDEX"),
+                position: 0.0,
+                created_at: chrono::Utc::now(),
+                deleted: false,
+            },
+        )
+        .await;
+        insert_view_field(
+            &state,
+            workspace_id,
+            application_id,
+            ViewFieldSeed {
+                field_id,
+                view_id,
+                id: view_field_id,
+                position: 1.0,
+                deleted: false,
+            },
+        )
+        .await;
+
+        let payload = run_query_with_variables(
+            &state,
+            workspace_id,
+            "query ViewWorkspaceKeys($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { \
+             id workspaceId isSystemSideEffect deletedAt viewFields { id workspaceId applicationId \
+             universalIdentifier isSystemSideEffect isOverridden aggregateOperation createdAt \
+             updatedAt deletedAt } } }",
+            json!({ "viewTypes": ["TABLE"] }),
+        )
+        .await;
+        assert!(
+            payload.errors.is_empty(),
+            "the reference view keys must be selectable: {}",
+            payload.to_json()
+        );
+        let views = node(&payload, "getViews")
+            .as_array()
+            .expect("getViews returns a list")
+            .clone();
+        assert_eq!(views.len(), 1);
+        let view = &views[0];
+        assert_eq!(view["workspaceId"], workspace_id.to_string());
+        assert_eq!(view["isSystemSideEffect"], json!(false));
+        assert_eq!(view["deletedAt"], Value::Null);
+
+        let fields = view["viewFields"]
+            .as_array()
+            .expect("viewFields is a list");
+        assert_eq!(fields.len(), 1);
+        let field = &fields[0];
+        assert_eq!(field["workspaceId"], workspace_id.to_string());
+        assert_eq!(field["applicationId"], application_id.to_string());
+        assert_eq!(field["universalIdentifier"], view_field_id.to_string());
+        assert_eq!(field["isSystemSideEffect"], json!(false));
+        assert_eq!(field["isOverridden"], json!(false));
+        assert_eq!(field["deletedAt"], Value::Null);
+        assert_eq!(field["aggregateOperation"], Value::Null);
+        assert!(
+            field["createdAt"]
+                .as_str()
+                .is_some_and(|text| text.ends_with('Z')),
+            "createdAt must be the reference's ISO instant: {}",
+            field["createdAt"]
+        );
+        assert!(
+            field["updatedAt"]
+                .as_str()
+                .is_some_and(|text| text.ends_with('Z')),
+            "updatedAt must be the reference's ISO instant: {}",
+            field["updatedAt"]
         );
     }
 

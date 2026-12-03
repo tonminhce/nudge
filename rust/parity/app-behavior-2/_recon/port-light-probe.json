@@ -1,0 +1,5715 @@
+{
+  "meta": {
+    "side": "port",
+    "theme": "light",
+    "origin": "http://127.0.0.1:3000",
+    "at": "2026-12-03T04:50:20.225Z"
+  },
+  "steps": {
+    "tableContract": {
+      "rows": [
+        {
+          "sel": "[role=\"row\"]",
+          "n": 4
+        },
+        {
+          "sel": ".record-table-row",
+          "n": 1
+        }
+      ],
+      "cells": [
+        {
+          "sel": "[role=\"cell\"]",
+          "n": 12
+        },
+        {
+          "sel": ".record-table-cell",
+          "n": 8
+        },
+        {
+          "sel": "[class*=\"record-table-cell\"]",
+          "n": 24
+        }
+      ],
+      "grid": [],
+      "rowAttrs": {
+        "tag": "div",
+        "cls": "record-table-row record-row-link",
+        "role": "row",
+        "tabindex": "0",
+        "testid": null,
+        "children": [
+          {
+            "tag": "span",
+            "cls": "cell-drag",
+            "role": null,
+            "tabindex": null,
+            "testid": null,
+            "text": "",
+            "cursor": "auto",
+            "rect": {
+              "w": 12,
+              "h": 33,
+              "x": 221
+            }
+          },
+          {
+            "tag": "span",
+            "cls": "cell-checkbox",
+            "role": "cell",
+            "tabindex": null,
+            "testid": null,
+            "text": "",
+            "cursor": "auto",
+            "rect": {
+              "w": 28,
+              "h": 33,
+              "x": 233
+            }
+          },
+          {
+            "tag": "span",
+            "cls": "record-table-cell",
+            "role": "cell",
+            "tabindex": null,
+            "testid": null,
+            "text": "B Bob Diaz",
+            "cursor": "auto",
+            "rect": {
+              "w": 210,
+              "h": 33,
+              "x": 261
+            }
+          },
+          {
+            "tag": "span",
+            "cls": "record-table-cell",
+            "role": "cell",
+            "tabindex": null,
+            "testid": null,
+            "text": "",
+            "cursor": "auto",
+            "rect": {
+              "w": 150,
+              "h": 33,
+              "x": 471
+            }
+          },
+          {
+            "tag": "span",
+            "cls": "record-table-cell",
+            "role": "cell",
+            "tabindex": null,
+            "testid": null,
+            "text": "-",
+            "cursor": "auto",
+            "rect": {
+              "w": 150,
+              "h": 33,
+              "x": 621
+            }
+          },
+          {
+            "tag": "span",
+            "cls": "record-table-cell",
+            "role": "cell",
+            "tabindex": null,
+            "testid": null,
+            "text": "",
+            "cursor": "auto",
+            "rect": {
+              "w": 150,
+              "h": 33,
+              "x": 771
+            }
+          },
+          {
+            "tag": "span",
+            "cls": "record-table-cell",
+            "role": "cell",
+            "tabindex": null,
+            "testid": null,
+            "text": "",
+            "cursor": "auto",
+            "rect": {
+              "w": 150,
+              "h": 33,
+              "x": 921
+            }
+          },
+          {
+            "tag": "span",
+            "cls": "record-table-cell",
+            "role": "cell",
+            "tabindex": null,
+            "testid": null,
+            "text": "5 days ago",
+            "cursor": "auto",
+            "rect": {
+              "w": 150,
+              "h": 33,
+              "x": 1071
+            }
+          },
+          {
+            "tag": "span",
+            "cls": "record-table-cell",
+            "role": "cell",
+            "tabindex": null,
+            "testid": null,
+            "text": "",
+            "cursor": "auto",
+            "rect": {
+              "w": 150,
+              "h": 33,
+              "x": 1221
+            }
+          }
+        ]
+      },
+      "tabindexNodes": [
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitemradio",
+          "tabindex": "-1",
+          "text": "All People"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitemradio",
+          "tabindex": "0",
+          "text": "Table"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitemradio",
+          "tabindex": "-1",
+          "text": "Kanban"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitemradio",
+          "tabindex": "-1",
+          "text": "Calendar"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitemradio",
+          "tabindex": "-1",
+          "text": "List"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "0",
+          "text": "Create Person"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Lists"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Emails"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Phones"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Created by"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Opportunities"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Message Participants"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Company"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Tasks"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Updated by"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Notes"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Job Title"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Chats"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Avatar File"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Events"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Last update"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Emails"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Avatar"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Calendar Event Participant"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Calendar events"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Deleted at"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Name"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Linkedin"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Attachments"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Creation date"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "0",
+          "text": "Filter"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Sort"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Emails"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "0",
+          "text": "Filter"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Sort"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Move right"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Hide"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "text": "Created by"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "0",
+          "text": "Filter"
+        },
+        {
+          "tag": "button",
+          "cls": "t-menu-item",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "text": "Sort"
+        }
+      ],
+      "dragHandles": [
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "describedby": "dnd-kit-description-1",
+          "rect": {
+            "x": 471,
+            "y": 88,
+            "w": 149,
+            "h": 32
+          },
+          "cursor": "grab",
+          "transition": "all / 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "describedby": "dnd-kit-description-1",
+          "rect": {
+            "x": 621,
+            "y": 88,
+            "w": 149,
+            "h": 32
+          },
+          "cursor": "grab",
+          "transition": "all / 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "describedby": "dnd-kit-description-1",
+          "rect": {
+            "x": 771,
+            "y": 88,
+            "w": 149,
+            "h": 32
+          },
+          "cursor": "grab",
+          "transition": "all / 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "record-header-title",
+          "role": "button",
+          "tabindex": "0",
+          "describedby": "dnd-kit-description-1",
+          "rect": {
+            "x": 921,
+            "y": 88,
+            "w": 149,
+            "h": 32
+          },
+          "cursor": "grab",
+          "transition": "all / 0s"
+        }
+      ],
+      "cellDrag": [
+        {
+          "cls": "cell-drag",
+          "role": null,
+          "cursor": "auto",
+          "rect": {
+            "x": 221,
+            "w": 12,
+            "h": 32
+          }
+        },
+        {
+          "cls": "cell-drag",
+          "role": null,
+          "cursor": "auto",
+          "rect": {
+            "x": 221,
+            "w": 12,
+            "h": 33
+          }
+        }
+      ]
+    },
+    "modal": {
+      "clicked": "Add column",
+      "hits": [
+        {
+          "sel": "[role=\"dialog\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "div",
+              "cls": "t-popover-content record-column-add-popover",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1232,
+                "y": 127,
+                "w": 200,
+                "h": 256
+              },
+              "z": "2147483647",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "flex",
+              "children": 5,
+              "nodes": 156
+            }
+          ]
+        },
+        {
+          "sel": "[aria-label=\"Notifications\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "button",
+              "cls": "app-icon-button",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1336,
+                "y": 10,
+                "w": 28,
+                "h": 28
+              },
+              "z": "auto",
+              "pos": "static",
+              "op": "1",
+              "disp": "flex",
+              "children": 1,
+              "nodes": 3
+            }
+          ]
+        }
+      ],
+      "bodyKids": [
+        {
+          "tag": "noscript",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "children": 1,
+          "nodes": 796
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 157
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        }
+      ],
+      "focus": {
+        "tag": "input",
+        "attrs": {
+          "class": "record-column-add-search-input",
+          "aria-label": "Search fields",
+          "placeholder": "Search fields",
+          "type": "search"
+        },
+        "cls": "record-column-add-search-input",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "3px",
+          "outlineStyle": "none",
+          "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "all / 0s / ease",
+        "chain": [
+          {
+            "tag": "input",
+            "cls": "record-column-add-search-input",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "record-column-add-search",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "t-popover-content",
+            "role": "dialog",
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "role": null,
+            "testid": null
+          }
+        ]
+      },
+      "sample": {
+        "cls": "t-popover-content record-column-add-popover",
+        "role": "dialog",
+        "nodes": [
+          {
+            "tag": "div",
+            "cls": "record-column-add-search",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "input",
+            "cls": "record-column-add-search-input",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "div",
+            "cls": "t-separator",
+            "role": "separator",
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "div",
+            "cls": "record-column-add-group",
+            "role": "group",
+            "tabindex": null,
+            "text": "Lists Emails Opportunities"
+          },
+          {
+            "tag": "button",
+            "cls": "record-column-add-option",
+            "role": null,
+            "tabindex": null,
+            "text": "Lists"
+          },
+          {
+            "tag": "span",
+            "cls": "record-column-add-option-icon",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "span",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "svg",
+            "cls": "tabler-icon tabler-icon-users-group",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "path",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "path",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "path",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "path",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "path",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "path",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "span",
+            "cls": "record-column-add-option-label",
+            "role": null,
+            "tabindex": null,
+            "text": "Lists"
+          },
+          {
+            "tag": "button",
+            "cls": "record-column-add-option",
+            "role": null,
+            "tabindex": null,
+            "text": "Emails"
+          },
+          {
+            "tag": "span",
+            "cls": "record-column-add-option-icon",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "span",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "svg",
+            "cls": "tabler-icon tabler-icon-mail",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "path",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "path",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "span",
+            "cls": "record-column-add-option-label",
+            "role": null,
+            "tabindex": null,
+            "text": "Emails"
+          },
+          {
+            "tag": "button",
+            "cls": "record-column-add-option",
+            "role": null,
+            "tabindex": null,
+            "text": "Opportunities"
+          },
+          {
+            "tag": "span",
+            "cls": "record-column-add-option-icon",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          },
+          {
+            "tag": "span",
+            "cls": "",
+            "role": null,
+            "tabindex": null,
+            "text": ""
+          }
+        ]
+      }
+    },
+    "modalClosed": {
+      "hits": [
+        {
+          "sel": "[aria-label=\"Notifications\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "button",
+              "cls": "app-icon-button",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1336,
+                "y": 10,
+                "w": 28,
+                "h": 28
+              },
+              "z": "auto",
+              "pos": "static",
+              "op": "1",
+              "disp": "flex",
+              "children": 1,
+              "nodes": 3
+            }
+          ]
+        }
+      ],
+      "bodyKids": [
+        {
+          "tag": "noscript",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "children": 1,
+          "nodes": 796
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        }
+      ],
+      "focus": {
+        "tag": "button",
+        "attrs": {
+          "id": "t-popover-5-trigger",
+          "class": "t-popover-trigger",
+          "aria-expanded": "false",
+          "aria-haspopup": "dialog",
+          "data-state": "closed",
+          "type": "button"
+        },
+        "cls": "t-popover-trigger",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "1px",
+          "outlineStyle": "auto",
+          "outlineColor": "rgb(0, 95, 204)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "all / 0s / ease",
+        "chain": [
+          {
+            "tag": "button",
+            "cls": "t-popover-trigger",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "t-popover",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "header-cell",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "record-table-head",
+            "role": "row",
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "record-table",
+            "role": "table",
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "record-index",
+            "role": null,
+            "testid": null
+          }
+        ]
+      }
+    },
+    "sidePanel": {
+      "clicked": "span.t-chip-label",
+      "hits": [
+        {
+          "sel": "[role=\"dialog\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 264
+            }
+          ]
+        },
+        {
+          "sel": "[aria-modal=\"true\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 264
+            }
+          ]
+        },
+        {
+          "sel": "[data-side-panel]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "div",
+              "cls": "record-side-panel-shell routed-record-side-panel-shell",
+              "role": null,
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "21",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 265
+            }
+          ]
+        },
+        {
+          "sel": ".record-side-panel",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 264
+            }
+          ]
+        },
+        {
+          "sel": "[aria-label=\"Notifications\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "button",
+              "cls": "app-icon-button",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1336,
+                "y": 10,
+                "w": 28,
+                "h": 28
+              },
+              "z": "auto",
+              "pos": "static",
+              "op": "1",
+              "disp": "flex",
+              "children": 1,
+              "nodes": 3
+            }
+          ]
+        },
+        {
+          "sel": "[class*=\"side-panel\"]",
+          "total": 153,
+          "nodes": [
+            {
+              "tag": "div",
+              "cls": "side-panel-backdrop",
+              "role": null,
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 1440,
+                "h": 900
+              },
+              "z": "20",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 266
+            },
+            {
+              "tag": "div",
+              "cls": "record-side-panel-shell routed-record-side-panel-shell",
+              "role": null,
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "21",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 265
+            },
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 264
+            },
+            {
+              "tag": "div",
+              "cls": "side-panel-modal-container",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1041,
+                "y": 0,
+                "w": 399,
+                "h": 900
+              },
+              "z": "1",
+              "pos": "absolute",
+              "op": "1",
+              "disp": "block",
+              "children": 0,
+              "nodes": 0
+            }
+          ]
+        }
+      ],
+      "bodyKids": [
+        {
+          "tag": "noscript",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "children": 1,
+          "nodes": 1054
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        }
+      ],
+      "focus": {
+        "tag": "button",
+        "attrs": {
+          "class": "side-panel-icon-button side-panel-icon-button-outline",
+          "aria-label": "Close side panel"
+        },
+        "cls": "side-panel-icon-button side-panel-icon-button-outline",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "3px",
+          "outlineStyle": "none",
+          "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "background / 0.1s / ease",
+        "chain": [
+          {
+            "tag": "button",
+            "cls": "side-panel-icon-button",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "side-panel-actions",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "header",
+            "cls": "record-side-panel-header",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "side-panel-header-shell",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "side-panel-column",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "aside",
+            "cls": "record-side-panel",
+            "role": "dialog",
+            "testid": null
+          }
+        ]
+      },
+      "panel": {
+        "tag": "div",
+        "cls": "record-side-panel-shell routed-record-side-panel-shell",
+        "attrs": {
+          "data-side-panel": "",
+          "data-click-outside-id": "side-panel",
+          "role": null,
+          "aria-label": null,
+          "tabindex": null
+        },
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "items": [
+          {
+            "tag": "aside",
+            "cls": "record-side-panel routed-record-side-panel",
+            "label": "Record details",
+            "rect": {
+              "x": 1040,
+              "y": 0,
+              "w": 400
+            }
+          },
+          {
+            "tag": "a",
+            "cls": "side-panel-icon-button",
+            "label": "Expand record",
+            "rect": {
+              "x": 1380,
+              "y": 12,
+              "w": 24
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "side-panel-icon-button side-panel-icon-button-outline",
+            "label": "Close side panel",
+            "rect": {
+              "x": 1408,
+              "y": 12,
+              "w": 24
+            }
+          },
+          {
+            "tag": "button",
+            "cls": "side-panel-icon-button side-panel-icon-button-outline",
+            "label": "Options",
+            "rect": {
+              "x": 1396,
+              "y": 868,
+              "w": 24
+            }
+          },
+          {
+            "tag": "div",
+            "cls": "side-panel-resizer",
+            "label": "Resize side panel",
+            "rect": {
+              "x": 1041,
+              "y": 0,
+              "w": 8
+            }
+          }
+        ]
+      }
+    },
+    "sidePanelOptions": {
+      "clicked": "Options",
+      "hits": [
+        {
+          "sel": "[role=\"dialog\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 275
+            }
+          ]
+        },
+        {
+          "sel": "[aria-modal=\"true\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 275
+            }
+          ]
+        },
+        {
+          "sel": "[data-dropdown-content]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "div",
+              "cls": "side-panel-options-menu",
+              "role": "menu",
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1228,
+                "y": 790,
+                "w": 200,
+                "h": 70
+              },
+              "z": "3",
+              "pos": "absolute",
+              "op": "1",
+              "disp": "flex",
+              "children": 1,
+              "nodes": 11
+            }
+          ]
+        },
+        {
+          "sel": "[data-side-panel]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "div",
+              "cls": "record-side-panel-shell routed-record-side-panel-shell",
+              "role": null,
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "21",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 276
+            }
+          ]
+        },
+        {
+          "sel": ".record-side-panel",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 275
+            }
+          ]
+        },
+        {
+          "sel": "[aria-label=\"Notifications\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "button",
+              "cls": "app-icon-button",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1336,
+                "y": 10,
+                "w": 28,
+                "h": 28
+              },
+              "z": "auto",
+              "pos": "static",
+              "op": "1",
+              "disp": "flex",
+              "children": 1,
+              "nodes": 3
+            }
+          ]
+        },
+        {
+          "sel": "[class*=\"side-panel\"]",
+          "total": 157,
+          "nodes": [
+            {
+              "tag": "div",
+              "cls": "side-panel-backdrop",
+              "role": null,
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 1440,
+                "h": 900
+              },
+              "z": "20",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 277
+            },
+            {
+              "tag": "div",
+              "cls": "record-side-panel-shell routed-record-side-panel-shell",
+              "role": null,
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "21",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 276
+            },
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "open",
+              "rect": {
+                "x": 1040,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 275
+            },
+            {
+              "tag": "div",
+              "cls": "side-panel-modal-container",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1041,
+                "y": 0,
+                "w": 399,
+                "h": 900
+              },
+              "z": "1",
+              "pos": "absolute",
+              "op": "1",
+              "disp": "block",
+              "children": 0,
+              "nodes": 0
+            }
+          ]
+        }
+      ],
+      "bodyKids": [
+        {
+          "tag": "noscript",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "children": 1,
+          "nodes": 1065
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        }
+      ],
+      "focus": {
+        "tag": "button",
+        "attrs": {
+          "class": "side-panel-icon-button side-panel-icon-button-outline",
+          "aria-label": "Options",
+          "aria-expanded": "true",
+          "aria-haspopup": "menu"
+        },
+        "cls": "side-panel-icon-button side-panel-icon-button-outline",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "3px",
+          "outlineStyle": "none",
+          "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "background / 0.1s / ease",
+        "chain": [
+          {
+            "tag": "button",
+            "cls": "side-panel-icon-button",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "side-panel-footer-actions",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "footer",
+            "cls": "side-panel-footer",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "side-panel-show-body",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "side-panel-page-surface",
+            "role": null,
+            "testid": null
+          },
+          {
+            "tag": "div",
+            "cls": "record-side-panel-content",
+            "role": null,
+            "testid": null
+          }
+        ]
+      },
+      "menuItems": [
+        {
+          "tag": "button",
+          "text": "All People",
+          "role": "menuitemradio",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Table",
+          "role": "menuitemradio",
+          "tabindex": "0",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Kanban",
+          "role": "menuitemradio",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Calendar",
+          "role": "menuitemradio",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "List",
+          "role": "menuitemradio",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Create Person",
+          "role": "menuitem",
+          "tabindex": "0",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Lists",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Emails",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Phones",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Created by",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Opportunities",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Message Participants",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Company",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Tasks",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Updated by",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Notes",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Job Title",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Chats",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Avatar File",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        },
+        {
+          "tag": "button",
+          "text": "Events",
+          "role": "menuitem",
+          "tabindex": "-1",
+          "cls": "t-menu-item"
+        }
+      ]
+    },
+    "afterPanelEscape": {
+      "hits": [
+        {
+          "sel": "[role=\"dialog\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "closed",
+              "rect": {
+                "x": 1440,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 39
+            }
+          ]
+        },
+        {
+          "sel": "[aria-modal=\"true\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "closed",
+              "rect": {
+                "x": 1440,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 39
+            }
+          ]
+        },
+        {
+          "sel": "[data-side-panel]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "div",
+              "cls": "record-side-panel-shell routed-record-side-panel-shell",
+              "role": null,
+              "testid": null,
+              "state": "closed",
+              "rect": {
+                "x": 1440,
+                "y": 0,
+                "w": 0,
+                "h": 900
+              },
+              "z": "21",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 40
+            }
+          ]
+        },
+        {
+          "sel": ".record-side-panel",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "closed",
+              "rect": {
+                "x": 1440,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 39
+            }
+          ]
+        },
+        {
+          "sel": "[aria-label=\"Notifications\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "button",
+              "cls": "app-icon-button",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1336,
+                "y": 10,
+                "w": 28,
+                "h": 28
+              },
+              "z": "auto",
+              "pos": "static",
+              "op": "1",
+              "disp": "flex",
+              "children": 1,
+              "nodes": 3
+            }
+          ]
+        },
+        {
+          "sel": "[class*=\"side-panel\"]",
+          "total": 30,
+          "nodes": [
+            {
+              "tag": "div",
+              "cls": "side-panel-backdrop",
+              "role": null,
+              "testid": null,
+              "state": "closed",
+              "rect": {
+                "x": 0,
+                "y": 0,
+                "w": 1440,
+                "h": 900
+              },
+              "z": "20",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 41
+            },
+            {
+              "tag": "div",
+              "cls": "record-side-panel-shell routed-record-side-panel-shell",
+              "role": null,
+              "testid": null,
+              "state": "closed",
+              "rect": {
+                "x": 1440,
+                "y": 0,
+                "w": 0,
+                "h": 900
+              },
+              "z": "21",
+              "pos": "fixed",
+              "op": "1",
+              "disp": "block",
+              "children": 1,
+              "nodes": 40
+            },
+            {
+              "tag": "aside",
+              "cls": "record-side-panel routed-record-side-panel",
+              "role": "dialog",
+              "testid": null,
+              "state": "closed",
+              "rect": {
+                "x": 1440,
+                "y": 0,
+                "w": 400,
+                "h": 900
+              },
+              "z": "auto",
+              "pos": "relative",
+              "op": "1",
+              "disp": "flex",
+              "children": 3,
+              "nodes": 39
+            },
+            {
+              "tag": "div",
+              "cls": "side-panel-modal-container",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1441,
+                "y": 0,
+                "w": 399,
+                "h": 900
+              },
+              "z": "1",
+              "pos": "absolute",
+              "op": "1",
+              "disp": "block",
+              "children": 0,
+              "nodes": 0
+            }
+          ]
+        }
+      ],
+      "bodyKids": [
+        {
+          "tag": "noscript",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "children": 1,
+          "nodes": 837
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        }
+      ],
+      "focus": {
+        "tag": "body",
+        "attrs": {},
+        "cls": "",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "3px",
+          "outlineStyle": "none",
+          "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "all / 0s / ease",
+        "chain": []
+      }
+    },
+    "drag": {
+      "handle": {
+        "x": 545.5,
+        "y": 104,
+        "w": 149,
+        "h": 32,
+        "cursor": "grab"
+      },
+      "hits": [
+        {
+          "sel": "[aria-label=\"Notifications\"]",
+          "total": 1,
+          "nodes": [
+            {
+              "tag": "button",
+              "cls": "app-icon-button",
+              "role": null,
+              "testid": null,
+              "state": null,
+              "rect": {
+                "x": 1336,
+                "y": 10,
+                "w": 28,
+                "h": 28
+              },
+              "z": "auto",
+              "pos": "static",
+              "op": "1",
+              "disp": "flex",
+              "children": 1,
+              "nodes": 3
+            }
+          ]
+        }
+      ],
+      "bodyKids": [
+        {
+          "tag": "noscript",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "children": 1,
+          "nodes": 837
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "script",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 0,
+            "h": 0
+          },
+          "children": 0,
+          "nodes": 0
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        },
+        {
+          "tag": "div",
+          "cls": "",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 900,
+            "w": 1440,
+            "h": 0
+          },
+          "children": 1,
+          "nodes": 1
+        }
+      ],
+      "focus": {
+        "tag": "body",
+        "attrs": {
+          "class": "record-column-dragging"
+        },
+        "cls": "record-column-dragging",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "3px",
+          "outlineStyle": "none",
+          "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "all / 0s / ease",
+        "chain": []
+      },
+      "ghosts": [
+        {
+          "tag": "body",
+          "cls": "record-column-dragging",
+          "role": null,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "op": "1",
+          "shadow": "none",
+          "z": "auto",
+          "pos": "static",
+          "anim": "none 0s"
+        },
+        {
+          "tag": "span",
+          "cls": "cell-drag",
+          "role": null,
+          "rect": {
+            "x": 221,
+            "y": 88,
+            "w": 12,
+            "h": 32
+          },
+          "op": "0",
+          "shadow": "none",
+          "z": "auto",
+          "pos": "static",
+          "anim": "none 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "record-column-drag-clone",
+          "role": null,
+          "rect": {
+            "x": 711,
+            "y": 88,
+            "w": 150,
+            "h": 33
+          },
+          "op": "0.6",
+          "shadow": "none",
+          "z": "2147483647",
+          "pos": "fixed",
+          "anim": "none 0s"
+        },
+        {
+          "tag": "span",
+          "cls": "cell-drag",
+          "role": null,
+          "rect": {
+            "x": 221,
+            "y": 121,
+            "w": 12,
+            "h": 33
+          },
+          "op": "0",
+          "shadow": "none",
+          "z": "auto",
+          "pos": "static",
+          "anim": "none 0s"
+        }
+      ],
+      "body": "{\"cls\":\"record-column-dragging\",\"rects\":[{\"tag\":\"noscript\",\"cls\":\"\",\"nodes\":0},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":837},{\"tag\":\"script\",\"cls\":\"\",\"nodes\":0},{\"tag\":\"script\",\"cls\":\"\",\"nodes\":0},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1},{\"tag\":\"div\",\"cls\":\"\",\"nodes\":1}]}",
+      "released": {
+        "frames": [
+          {
+            "t": 0.1,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "raf"
+          },
+          {
+            "t": 442.6,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 1433.8,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 2434,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 3433.5,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 4433.7,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 5433.1,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 6433.4,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 7433.8,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 8433.8,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 9433,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 10433.6,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 11433,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 12433.5,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 13433.9,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 14433.5,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 15432.8,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 16433.7,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 17434.2,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 18433.6,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 19432.8,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 20432.3,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 21435.7,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 22433.9,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 23433.5,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 24434.8,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 25433.3,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 26434.9,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 27432.9,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 28436.8,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 29436.9,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 30433.6,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 31433.5,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 32436.7,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 33433.5,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 34433.8,
+            "mounted": true,
+            "w": 1425,
+            "h": 923,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 35433.7,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 6,
+            "src": "interval"
+          },
+          {
+            "t": 36439.3,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 37435.9,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 38435.3,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 39436.3,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 40526.6,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 40529.1,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 41447,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 42434.5,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 43434.2,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 44435.9,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 45439.1,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 46433.8,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 47441.3,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 48438.9,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 49435,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 50438,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 0,
+            "src": "interval"
+          },
+          {
+            "t": 52433.6,
+            "mounted": true,
+            "w": 1440,
+            "h": 900,
+            "x": 0,
+            "y": 0,
+            "opacity": "1",
+            "transform": "none",
+            "disp": "block",
+            "vis": "visible",
+            "anim": 3,
+            "src": "interval"
+          }
+        ],
+        "mutations": [
+          {
+            "t": 441,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "workspace-shell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 441,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "workspace-shell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 441,
+            "type": "childList",
+            "attr": null,
+            "tag": "title",
+            "cls": "",
+            "added": 1,
+            "removed": 1
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "class",
+            "tag": "body",
+            "cls": "record-column-dragging",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drop-slot",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drop-slot",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drop-slot",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drop-slot",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drop-slot",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drop-slot",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drop-slot",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drop-slot",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "record-table-head",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 10020.4,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "record-table-head",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 10020.8,
+            "type": "childList",
+            "attr": null,
+            "tag": "body",
+            "cls": "record-column-dragging",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 10020.8,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 15076.9,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 20140.7,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 25205.5,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 25205.5,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 25213.1,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 29401.6,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "view-picker",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29401.6,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "view-picker",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "span",
+            "cls": "record-aggregate-cell",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 29448.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "title",
+            "cls": "",
+            "added": 1,
+            "removed": 1
+          },
+          {
+            "t": 29449.2,
+            "type": "childList",
+            "attr": null,
+            "tag": "title",
+            "cls": "",
+            "added": 1,
+            "removed": 1
+          },
+          {
+            "t": 30286.3,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 35353.6,
+            "type": "attributes",
+            "attr": "data-state",
+            "tag": "div",
+            "cls": "t-tooltip-positioner t-tooltip-popup",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 35353.6,
+            "type": "attributes",
+            "attr": "aria-hidden",
+            "tag": "div",
+            "cls": "t-tooltip-positioner t-tooltip-popup",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 35353.6,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 35353.6,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 35362.7,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 40526.1,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 45833.6,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 51292.2,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 52187.9,
+            "type": "attributes",
+            "attr": "class",
+            "tag": "body",
+            "cls": "",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 52187.9,
+            "type": "attributes",
+            "attr": "style",
+            "tag": "div",
+            "cls": "record-column-drag-clone",
+            "added": 0,
+            "removed": 0
+          },
+          {
+            "t": 52187.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 52187.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "body",
+            "cls": "",
+            "added": 0,
+            "removed": 1
+          },
+          {
+            "t": 52187.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "record-table-head",
+            "added": 1,
+            "removed": 0
+          },
+          {
+            "t": 52187.9,
+            "type": "childList",
+            "attr": null,
+            "tag": "div",
+            "cls": "record-table-head",
+            "added": 0,
+            "removed": 1
+          }
+        ],
+        "styleEvents": [],
+        "firstMutationMs": 441,
+        "lastMutationMs": 52187.9,
+        "firstStyleEventMs": null,
+        "lastStyleEventMs": null,
+        "lastFrameChangeMs": 52433.6,
+        "sampleCount": 54,
+        "sampleIntervalMedianMs": 999.9,
+        "sampleIntervalMaxMs": 1995.6,
+        "wallT0": 1796273420236.2
+      },
+      "headerOrder": "[\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\"]"
+    },
+    "focus": [
+      {
+        "step": "initial",
+        "focus": {
+          "tag": "body",
+          "attrs": {},
+          "cls": "",
+          "text": "",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": []
+        }
+      },
+      {
+        "step": "tab1",
+        "focus": {
+          "tag": "a",
+          "attrs": {
+            "class": "header-logo",
+            "href": "/objects/people"
+          },
+          "cls": "header-logo",
+          "text": "Nudge",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "1px",
+            "outlineStyle": "auto",
+            "outlineColor": "rgb(0, 95, 204)",
+            "outlineOffset": "1px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "a",
+              "cls": "header-logo",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "header-brand",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "header",
+              "cls": "app-header",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "workspace-shell",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "",
+              "role": null,
+              "testid": null
+            }
+          ]
+        },
+        "rovingActive": null
+      },
+      {
+        "step": "tab2",
+        "focus": {
+          "tag": "button",
+          "attrs": {
+            "class": "global-search"
+          },
+          "cls": "global-search",
+          "text": "Search⌘ K",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "1px",
+            "outlineStyle": "auto",
+            "outlineColor": "rgb(0, 95, 204)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "button",
+              "cls": "global-search",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "header",
+              "cls": "app-header",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "workspace-shell",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "",
+              "role": null,
+              "testid": null
+            }
+          ]
+        },
+        "rovingActive": null
+      },
+      {
+        "step": "tab3",
+        "focus": {
+          "tag": "button",
+          "attrs": {
+            "class": "app-icon-button",
+            "aria-label": "Notifications"
+          },
+          "cls": "app-icon-button",
+          "text": "",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "2px",
+            "outlineStyle": "solid",
+            "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+            "outlineOffset": "1px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "button",
+              "cls": "app-icon-button",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "header-actions",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "header",
+              "cls": "app-header",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "workspace-shell",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "",
+              "role": null,
+              "testid": null
+            }
+          ]
+        },
+        "rovingActive": null
+      },
+      {
+        "step": "tab4",
+        "focus": {
+          "tag": "button",
+          "attrs": {
+            "class": "app-icon-button theme-toggle",
+            "aria-label": "Toggle theme"
+          },
+          "cls": "app-icon-button theme-toggle",
+          "text": "",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "2px",
+            "outlineStyle": "solid",
+            "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+            "outlineOffset": "1px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "button",
+              "cls": "app-icon-button",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "header-actions",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "header",
+              "cls": "app-header",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "workspace-shell",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "",
+              "role": null,
+              "testid": null
+            }
+          ]
+        },
+        "rovingActive": false
+      },
+      {
+        "step": "focusedHeader",
+        "focus": {
+          "tag": "div",
+          "attrs": {
+            "class": "record-header-title",
+            "role": "button",
+            "tabindex": "0",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-expanded": "false",
+            "aria-roledescription": "draggable",
+            "aria-haspopup": "menu"
+          },
+          "cls": "record-header-title",
+          "text": "EmailsContact's Emails",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "2px",
+            "outlineStyle": "solid",
+            "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+            "outlineOffset": "-2px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "div",
+              "cls": "record-header-title",
+              "role": "button",
+              "testid": null
+            },
+            {
+              "tag": "span",
+              "cls": "record-header-cell",
+              "role": "columnheader",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-table-head",
+              "role": "row",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-table",
+              "role": "table",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-index",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "main",
+              "cls": "workspace-main",
+              "role": null,
+              "testid": null
+            }
+          ]
+        }
+      },
+      {
+        "step": "key-Space",
+        "focus": {
+          "tag": "div",
+          "attrs": {
+            "class": "record-header-title",
+            "role": "button",
+            "tabindex": "0",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-expanded": "false",
+            "aria-roledescription": "draggable",
+            "aria-haspopup": "menu"
+          },
+          "cls": "record-header-title",
+          "text": "EmailsContact's Emails",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "2px",
+            "outlineStyle": "solid",
+            "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+            "outlineOffset": "-2px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "div",
+              "cls": "record-header-title",
+              "role": "button",
+              "testid": null
+            },
+            {
+              "tag": "span",
+              "cls": "record-header-cell",
+              "role": "columnheader",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-table-head",
+              "role": "row",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-table",
+              "role": "table",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-index",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "main",
+              "cls": "workspace-main",
+              "role": null,
+              "testid": null
+            }
+          ]
+        },
+        "dragNodes": 4
+      },
+      {
+        "step": "key-ArrowRight",
+        "focus": {
+          "tag": "div",
+          "attrs": {
+            "class": "record-header-title",
+            "role": "button",
+            "tabindex": "0",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-expanded": "false",
+            "aria-roledescription": "draggable",
+            "aria-haspopup": "menu"
+          },
+          "cls": "record-header-title",
+          "text": "EmailsContact's Emails",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "2px",
+            "outlineStyle": "solid",
+            "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+            "outlineOffset": "-2px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "div",
+              "cls": "record-header-title",
+              "role": "button",
+              "testid": null
+            },
+            {
+              "tag": "span",
+              "cls": "record-header-cell",
+              "role": "columnheader",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-table-head",
+              "role": "row",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-table",
+              "role": "table",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-index",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "main",
+              "cls": "workspace-main",
+              "role": null,
+              "testid": null
+            }
+          ]
+        },
+        "dragNodes": 4
+      },
+      {
+        "step": "key-Escape",
+        "focus": {
+          "tag": "div",
+          "attrs": {
+            "class": "record-header-title",
+            "role": "button",
+            "tabindex": "0",
+            "aria-describedby": "dnd-kit-description-1",
+            "aria-expanded": "false",
+            "aria-roledescription": "draggable",
+            "aria-haspopup": "menu"
+          },
+          "cls": "record-header-title",
+          "text": "EmailsContact's Emails",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "2px",
+            "outlineStyle": "solid",
+            "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+            "outlineOffset": "-2px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "div",
+              "cls": "record-header-title",
+              "role": "button",
+              "testid": null
+            },
+            {
+              "tag": "span",
+              "cls": "record-header-cell",
+              "role": "columnheader",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-table-head",
+              "role": "row",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-table",
+              "role": "table",
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "record-index",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "main",
+              "cls": "workspace-main",
+              "role": null,
+              "testid": null
+            }
+          ]
+        },
+        "dragNodes": 2
+      }
+    ],
+    "toastAuthPath": {
+      "path": "/welcome",
+      "afterContinue": {
+        "path": "/welcome",
+        "hits": [],
+        "bodyKids": [
+          {
+            "tag": "noscript",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "children": 0,
+            "nodes": 0
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900
+            },
+            "children": 1,
+            "nodes": 33
+          },
+          {
+            "tag": "script",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "children": 0,
+            "nodes": 0
+          },
+          {
+            "tag": "script",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "children": 0,
+            "nodes": 0
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 900,
+              "w": 1440,
+              "h": 0
+            },
+            "children": 1,
+            "nodes": 1
+          }
+        ],
+        "focus": {
+          "tag": "input",
+          "attrs": {
+            "class": "t-input auth-input",
+            "tabindex": "0",
+            "placeholder": "Email"
+          },
+          "cls": "t-input auth-input",
+          "text": "",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "input",
+              "cls": "t-input",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "auth-input-wrap",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "auth-field",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "form",
+              "cls": "auth-form",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "auth-form-inner",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "auth-form-wrap",
+              "role": null,
+              "testid": null
+            }
+          ]
+        }
+      },
+      "forgot": {
+        "hits": [
+          {
+            "sel": ".t-toast-viewport",
+            "total": 1,
+            "nodes": [
+              {
+                "tag": "div",
+                "cls": "t-toast-viewport",
+                "role": "region",
+                "testid": null,
+                "state": null,
+                "rect": {
+                  "x": 1132,
+                  "y": 888,
+                  "w": 296,
+                  "h": 0
+                },
+                "z": "2147483647",
+                "pos": "fixed",
+                "op": "1",
+                "disp": "flex",
+                "children": 1,
+                "nodes": 18
+              }
+            ]
+          },
+          {
+            "sel": "[aria-label=\"Notifications\"]",
+            "total": 1,
+            "nodes": [
+              {
+                "tag": "div",
+                "cls": "t-toast-viewport",
+                "role": "region",
+                "testid": null,
+                "state": null,
+                "rect": {
+                  "x": 1132,
+                  "y": 888,
+                  "w": 296,
+                  "h": 0
+                },
+                "z": "2147483647",
+                "pos": "fixed",
+                "op": "1",
+                "disp": "flex",
+                "children": 1,
+                "nodes": 18
+              }
+            ]
+          },
+          {
+            "sel": "[class*=\"toast\"]",
+            "total": 13,
+            "nodes": [
+              {
+                "tag": "div",
+                "cls": "t-toast-viewport",
+                "role": "region",
+                "testid": null,
+                "state": null,
+                "rect": {
+                  "x": 1132,
+                  "y": 888,
+                  "w": 296,
+                  "h": 0
+                },
+                "z": "2147483647",
+                "pos": "fixed",
+                "op": "1",
+                "disp": "flex",
+                "children": 1,
+                "nodes": 18
+              },
+              {
+                "tag": "div",
+                "cls": "t-toast-item",
+                "role": null,
+                "testid": null,
+                "state": null,
+                "rect": {
+                  "x": 1132,
+                  "y": 928,
+                  "w": 296,
+                  "h": 0
+                },
+                "z": "auto",
+                "pos": "static",
+                "op": "0",
+                "disp": "grid",
+                "children": 1,
+                "nodes": 17
+              },
+              {
+                "tag": "div",
+                "cls": "t-toast-item-content",
+                "role": null,
+                "testid": null,
+                "state": null,
+                "rect": {
+                  "x": 1132,
+                  "y": 928,
+                  "w": 296,
+                  "h": 0
+                },
+                "z": "auto",
+                "pos": "static",
+                "op": "1",
+                "disp": "flex",
+                "children": 1,
+                "nodes": 16
+              },
+              {
+                "tag": "div",
+                "cls": "t-toast",
+                "role": "status",
+                "testid": null,
+                "state": null,
+                "rect": {
+                  "x": 1132,
+                  "y": 936,
+                  "w": 296,
+                  "h": 46
+                },
+                "z": "auto",
+                "pos": "relative",
+                "op": "1",
+                "disp": "block",
+                "children": 2,
+                "nodes": 15
+              }
+            ]
+          }
+        ],
+        "bodyKids": [
+          {
+            "tag": "noscript",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "children": 0,
+            "nodes": 0
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 1440,
+              "h": 900
+            },
+            "children": 1,
+            "nodes": 52
+          },
+          {
+            "tag": "script",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "children": 0,
+            "nodes": 0
+          },
+          {
+            "tag": "script",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0
+            },
+            "children": 0,
+            "nodes": 0
+          },
+          {
+            "tag": "div",
+            "cls": "",
+            "role": null,
+            "rect": {
+              "x": 0,
+              "y": 900,
+              "w": 1440,
+              "h": 0
+            },
+            "children": 1,
+            "nodes": 1
+          }
+        ],
+        "focus": {
+          "tag": "input",
+          "attrs": {
+            "class": "t-input auth-input",
+            "tabindex": "0",
+            "placeholder": "Email"
+          },
+          "cls": "t-input auth-input",
+          "text": "",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": [
+            {
+              "tag": "input",
+              "cls": "t-input",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "auth-input-wrap",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "auth-field",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "form",
+              "cls": "auth-form",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "auth-form-inner",
+              "role": null,
+              "testid": null
+            },
+            {
+              "tag": "div",
+              "cls": "auth-form-wrap",
+              "role": null,
+              "testid": null
+            }
+          ]
+        }
+      },
+      "toastNodes": [
+        {
+          "tag": "div",
+          "cls": "t-toast-viewport",
+          "role": "region",
+          "text": "If this email is registered, a password reset link has been ",
+          "rect": {
+            "x": 1132,
+            "y": 888,
+            "w": 296,
+            "h": 0
+          },
+          "op": "1",
+          "transition": "all / 0s / ease",
+          "anim": "none 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "t-toast-item",
+          "role": null,
+          "text": "If this email is registered, a password reset link has been ",
+          "rect": {
+            "x": 1132,
+            "y": 928,
+            "w": 296,
+            "h": 0
+          },
+          "op": "0",
+          "transition": "grid-template-rows, opacity, transform / 0.5s, 0.5s, 0.5s / ease-in-out, ease-in-out, ease-in-out",
+          "anim": "none 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "t-toast-item-content",
+          "role": null,
+          "text": "If this email is registered, a password reset link has been ",
+          "rect": {
+            "x": 1132,
+            "y": 928,
+            "w": 296,
+            "h": 0
+          },
+          "op": "1",
+          "transition": "all / 0s / ease",
+          "anim": "none 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "t-toast",
+          "role": "status",
+          "text": "If this email is registered, a password reset link has been ",
+          "rect": {
+            "x": 1132,
+            "y": 936,
+            "w": 296,
+            "h": 46
+          },
+          "op": "1",
+          "transition": "all / 0s / ease",
+          "anim": "none 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "t-toast-progress",
+          "role": null,
+          "text": "",
+          "rect": {
+            "x": 1132,
+            "y": 936,
+            "w": 296,
+            "h": 46
+          },
+          "op": "1",
+          "transition": "all / 0s / ease",
+          "anim": "none 0s"
+        },
+        {
+          "tag": "div",
+          "cls": "t-toast-countdown",
+          "role": null,
+          "text": "",
+          "rect": {
+            "x": 1132,
+            "y": 936,
+            "w": 296,
+            "h": 46
+          },
+          "op": "1",
+          "transition": "all / 0s / ease",
+          "anim": "_toastCountdown_1vuo8_1 6s"
+        }
+      ]
+    }
+  }
+}

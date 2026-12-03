@@ -1,0 +1,256 @@
+{
+ "viewIdUsed": "148d2140-bd38-58e1-8796-da4dc40bf457",
+ "views": {
+  "id": {
+   "values": [
+    "148d2140-bd38-58e1-8796-da4dc40bf457",
+    "2104df6c-e1d3-5a04-871a-68b73629487f",
+    "2279e685-e801-5b96-971c-e84d7da74cd0"
+   ]
+  },
+  "name": {
+   "values": [
+    "All Blocklists",
+    "All Workspace Members",
+    "All Call Recordings"
+   ]
+  },
+  "key": {
+   "values": [
+    "INDEX",
+    "INDEX",
+    "INDEX"
+   ]
+  },
+  "workspaceId": {
+   "values": [
+    "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+    "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+    "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"
+   ]
+  },
+  "isSystemSideEffect": {
+   "values": [
+    true,
+    true,
+    true
+   ]
+  },
+  "universalIdentifier": {
+   "values": [
+    "2ee7be0b-4112-5543-9f29-04c933fd4f98",
+    "55546e30-498e-51f8-bcf2-14617c1fd8aa",
+    "6676d746-71e4-5dff-9bf1-418b92c26253"
+   ]
+  },
+  "applicationId": {
+   "values": [
+    "8f0ee64d-19bd-4909-b673-653649978652",
+    "8f0ee64d-19bd-4909-b673-653649978652",
+    "8f0ee64d-19bd-4909-b673-653649978652"
+   ]
+  },
+  "applicationUniversalIdentifier": {
+   "rejected": "Cannot query field \"applicationUniversalIdentifier\" on type \"View\". Did you mean \"universalIdentifier\"?"
+  },
+  "objectMetadataUniversalIdentifier": {
+   "rejected": "Cannot query field \"objectMetadataUniversalIdentifier\" on type \"View\". Did you mean \"universalIdentifier\"?"
+  },
+  "createdAt": {
+   "values": [
+    "2026-11-29T14:56:50.595Z",
+    "2026-11-29T14:56:50.595Z",
+    "2026-11-29T14:56:50.595Z"
+   ]
+  },
+  "updatedAt": {
+   "values": [
+    "2026-11-29T14:56:50.595Z",
+    "2026-11-29T14:56:50.595Z",
+    "2026-11-29T14:56:50.595Z"
+   ]
+  },
+  "deletedAt": {
+   "values": [
+    null,
+    null,
+    null
+   ]
+  },
+  "createdByUserWorkspaceId": {
+   "values": [
+    null,
+    null,
+    null
+   ]
+  },
+  "isActive": {
+   "values": [
+    true,
+    true,
+    true
+   ]
+  },
+  "objectMetadataId": {
+   "values": [
+    "0f3b9cef-ce48-4432-841f-eb50f95252b1",
+    "12e043fb-7213-4aed-a5ec-7dd637a639f8",
+    "a7e1a037-15a8-45de-9d01-b05be4913394"
+   ]
+  },
+  "overrides": {
+   "rejected": "Cannot query field \"overrides\" on type \"View\"."
+  },
+  "viewFilters": {
+   "rowCount": 0,
+   "first": []
+  },
+  "viewFilterGroups": {
+   "rowCount": 0,
+   "first": []
+  },
+  "viewGroups": {
+   "rowCount": 0,
+   "first": []
+  },
+  "viewSorts": {
+   "rowCount": 0,
+   "first": []
+  }
+ },
+ "viewFields": {
+  "id": {
+   "values": [
+    "fc0fe474-d277-5613-8a07-d58bc46dcef3",
+    "7b12edc4-9798-5133-994c-a1d6cbe74dd3",
+    "da44566f-a453-50ad-81db-38a72da7a13b"
+   ]
+  },
+  "workspaceId": {
+   "values": [
+    "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+    "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+    "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2"
+   ]
+  },
+  "applicationId": {
+   "values": [
+    "8f0ee64d-19bd-4909-b673-653649978652",
+    "8f0ee64d-19bd-4909-b673-653649978652",
+    "8f0ee64d-19bd-4909-b673-653649978652"
+   ]
+  },
+  "universalIdentifier": {
+   "values": [
+    "07282d15-ed89-5504-9904-cd242125e9f2",
+    "20253618-79e4-57e8-b18f-f506657d5132",
+    "fc86c1d0-a6f1-58c4-b32c-ddbffdeda2da"
+   ]
+  },
+  "isSystemSideEffect": {
+   "values": [
+    true,
+    true,
+    true
+   ]
+  },
+  "isCanonical": {
+   "values": [
+    true,
+    true,
+    true
+   ]
+  },
+  "isVisible": {
+   "values": [
+    true,
+    true,
+    true
+   ]
+  },
+  "isOverridden": {
+   "values": [
+    false,
+    false,
+    false
+   ]
+  },
+  "position": {
+   "values": [
+    0,
+    1,
+    2
+   ]
+  },
+  "size": {
+   "values": [
+    150,
+    150,
+    150
+   ]
+  },
+  "aggregateOperation": {
+   "values": [
+    null,
+    null,
+    null
+   ]
+  },
+  "viewFieldGroupId": {
+   "values": [
+    null,
+    null,
+    null
+   ]
+  },
+  "relationTargetFieldMetadataId": {
+   "values": [
+    null,
+    null,
+    null
+   ]
+  },
+  "fieldMetadataId": {
+   "values": [
+    "3bd1c1a3-f6ac-4c51-b77f-ab664fa46a36",
+    "f45c93ab-9155-4674-9219-87114d4e3767",
+    "4805665c-435c-4aa1-a691-8f011163ac0b"
+   ]
+  },
+  "viewId": {
+   "values": [
+    "148d2140-bd38-58e1-8796-da4dc40bf457",
+    "148d2140-bd38-58e1-8796-da4dc40bf457",
+    "148d2140-bd38-58e1-8796-da4dc40bf457"
+   ]
+  },
+  "isActive": {
+   "values": [
+    true,
+    true,
+    true
+   ]
+  },
+  "createdAt": {
+   "values": [
+    "2026-11-29T14:56:50.595Z",
+    "2026-11-29T14:56:50.595Z",
+    "2026-11-29T14:56:50.595Z"
+   ]
+  },
+  "updatedAt": {
+   "values": [
+    "2026-11-29T14:56:50.595Z",
+    "2026-11-29T14:56:50.595Z",
+    "2026-11-29T14:56:50.595Z"
+   ]
+  },
+  "deletedAt": {
+   "values": [
+    null,
+    null,
+    null
+   ]
+  }
+ }
+}

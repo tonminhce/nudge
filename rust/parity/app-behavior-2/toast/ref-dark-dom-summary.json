@@ -1,0 +1,906 @@
+{
+  "meta": {
+    "side": "ref",
+    "theme": "dark",
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T06:36:21.734Z",
+    "tool": "capture-app-behavior-2.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "toast",
+  "sel": "[role=region][aria-label=\"Notifications\"]",
+  "steps": [
+    {
+      "rep": 0,
+      "appearedMs": 171,
+      "settle": {
+        "settledMs": 567,
+        "stable": true,
+        "nodes": 18
+      },
+      "triggerMs": 2853,
+      "trigger": {
+        "trigger": "email+continue+forgot",
+        "email": "no-such-user-mx76kqni@nowhere.test"
+      },
+      "closeHow": "dismiss-clicked",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": null,
+        "readyMs": 0,
+        "reauth": "none"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834,
+            "w": 296,
+            "h": 54
+          },
+          "attrs": {
+            "class": "_root_1q2cc_1",
+            "role": "region",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "_r_5_",
+              "class": "s1hpd1gt",
+              "tabindex": "0",
+              "aria-describedby": "_r_5_-hint",
+              "placeholder": "Password",
+              "type": "password"
+            },
+            "kind": "input[type=password][placeholder=Password]",
+            "cls": "s1hpd1gt",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.922 0.922 0.922)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "s1hpd1gt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sf3g6mt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1njwogi",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1vn401o",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1773qnc",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "s5om775",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "10002",
+            "inset": "834px 12px 12px 1132px",
+            "top": "834px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "54px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 27px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834.13,
+            "w": 296,
+            "h": 53.88
+          },
+          "attrs": {
+            "class": "_root_1q2cc_1",
+            "role": "region",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "_r_5_",
+              "class": "s1hpd1gt",
+              "tabindex": "0",
+              "aria-describedby": "_r_5_-hint",
+              "placeholder": "Password",
+              "type": "password"
+            },
+            "kind": "input[type=password][placeholder=Password]",
+            "cls": "s1hpd1gt",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.922 0.922 0.922)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "s1hpd1gt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sf3g6mt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1njwogi",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1vn401o",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1773qnc",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "s5om775",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "10002",
+            "inset": "834.125px 12px 12px 1132px",
+            "top": "834.125px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "53.875px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 26.9375px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": true,
+          "nodeCount": 1,
+          "rect": {
+            "x": 1428,
+            "y": 888,
+            "w": 0,
+            "h": 0
+          },
+          "attrs": {
+            "class": "_root_1q2cc_1",
+            "role": "region",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "_r_5_",
+              "class": "s1hpd1gt",
+              "tabindex": "0",
+              "aria-describedby": "_r_5_-hint",
+              "placeholder": "Password",
+              "type": "password"
+            },
+            "kind": "input[type=password][placeholder=Password]",
+            "cls": "s1hpd1gt",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.922 0.922 0.922)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "s1hpd1gt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sf3g6mt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1njwogi",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1vn401o",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1773qnc",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "s5om775",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "10002",
+            "inset": "888px 12px 12px 1428px",
+            "top": "888px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1428px",
+            "width": "0px",
+            "height": "0px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "0px 0px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        }
+      ]
+    },
+    {
+      "rep": 1,
+      "appearedMs": 154,
+      "settle": {
+        "settledMs": 515,
+        "stable": true,
+        "nodes": 18
+      },
+      "triggerMs": 2818,
+      "trigger": {
+        "trigger": "email+continue+forgot",
+        "email": "no-such-user-mx76lmqv@nowhere.test"
+      },
+      "closeHow": "dismiss-clicked",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": null,
+        "readyMs": 0,
+        "reauth": "ref"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834,
+            "w": 296,
+            "h": 54
+          },
+          "attrs": {
+            "class": "_root_1q2cc_1",
+            "role": "region",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "_r_5_",
+              "class": "s1hpd1gt",
+              "tabindex": "0",
+              "aria-describedby": "_r_5_-hint",
+              "placeholder": "Password",
+              "type": "password"
+            },
+            "kind": "input[type=password][placeholder=Password]",
+            "cls": "s1hpd1gt",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.922 0.922 0.922)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "s1hpd1gt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sf3g6mt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1njwogi",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1vn401o",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1773qnc",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "s5om775",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "10002",
+            "inset": "834px 12px 12px 1132px",
+            "top": "834px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "54px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 27px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834,
+            "w": 296,
+            "h": 54
+          },
+          "attrs": {
+            "class": "_root_1q2cc_1",
+            "role": "region",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "_r_5_",
+              "class": "s1hpd1gt",
+              "tabindex": "0",
+              "aria-describedby": "_r_5_-hint",
+              "placeholder": "Password",
+              "type": "password"
+            },
+            "kind": "input[type=password][placeholder=Password]",
+            "cls": "s1hpd1gt",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.922 0.922 0.922)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "s1hpd1gt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sf3g6mt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1njwogi",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1vn401o",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1773qnc",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "s5om775",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "10002",
+            "inset": "834px 12px 12px 1132px",
+            "top": "834px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "54px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 27px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": true,
+          "nodeCount": 1,
+          "rect": {
+            "x": 1428,
+            "y": 888,
+            "w": 0,
+            "h": 0
+          },
+          "attrs": {
+            "class": "_root_1q2cc_1",
+            "role": "region",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "_r_5_",
+              "class": "s1hpd1gt",
+              "tabindex": "0",
+              "aria-describedby": "_r_5_-hint",
+              "placeholder": "Password",
+              "type": "password"
+            },
+            "kind": "input[type=password][placeholder=Password]",
+            "cls": "s1hpd1gt",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.922 0.922 0.922)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "s1hpd1gt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sf3g6mt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1njwogi",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1vn401o",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1773qnc",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "s5om775",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "10002",
+            "inset": "888px 12px 12px 1428px",
+            "top": "888px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1428px",
+            "width": "0px",
+            "height": "0px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "0px 0px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        }
+      ]
+    }
+  ]
+}
