@@ -5109,3 +5109,8 @@ consumer on that instance, including this lane's own parity server (`/tmp/ci-ser
 Open, unmeasured: which consumer on `:6380` drains the pending webhook jobs. The legs used db indices 21/22
 while the lane server uses the default db, so the thief is not this lane's server and is not identified.
 Do not record this test as flaky; record it as needing an exclusive Redis instance.
+
+The full `query::entry::graphql::tests` module on the same merged tree and the same private instance
+(`/tmp/ci283-modpriv.log`, tip `629e694f`) is `test result: ok. 67 passed; 0 failed; ... finished in
+66.65s`, `MODULE_RC=0`, `DROPDB_RC=0`. That replaces the `MODULE_RC=101` in `/tmp/ci2-283.log`, which was
+this same collision rather than a code failure.
