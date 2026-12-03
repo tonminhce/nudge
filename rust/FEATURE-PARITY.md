@@ -4472,3 +4472,55 @@ with `id`, `createdBy`, `createdAt`); that belongs to the declared-order family,
 `:3000` at 09:51Z, so they carry the same staleness risk #262 was raised for. The first three causes are confirmed
 in source at `965dc9b0` and therefore stand as live defects; the counts must be re-run against the batch tip, with
 the port rebuilt from the tree being scored, before anyone uses 664 as an acceptance target.
+
+## REST batch segment order is inverted against the reference (#280)
+
+Measured 2026-12-03T11:58Z, read-only GET legs on both sides, no request bodies, no row written
+(`rust/parity/backend/rest-batch-route/2026-12-03-batch-order.json`). The control leg
+`GET /rest/companies?limit=1` answers 200 with the list on both sides, so the delta below is not an
+auth or seeding artifact.
+
+| leg | reference (2.61.0, :3001) | port (main@`29ae882d`, build 17:54, :3023) |
+| --- | --- | --- |
+| `GET /rest/batch/companies?limit=1` | 200, the companies list | 400 `object 'batch' not found. eg: companies` |
+| `GET /rest/companies/batch?limit=1` | 400 `'batch' is not a valid UUID` | 405 `Method not supported.` |
+
+The reference puts `batch` FIRST and strips it during path parsing, not during routing:
+`packages/twenty-server/src/engine/api/rest/core/controllers/rest-api-core.controller.ts:55`
+registers `@Post('batch/*path')` for `createMany`, and
+`packages/twenty-server/src/engine/api/rest/input-request-parsers/path-parser-utils/parse-core-path.utils.ts:38`
+returns `{object: queryAction[1]}` whenever `queryAction[0] === 'batch'`. Because `parseCorePath` is
+shared by every core method, a GET to `/rest/batch/companies` matches `@Get('*path')`, is still
+stripped, and answers the list — which is exactly the 200 above. The same file gives the second leg:
+`/rest/companies/batch` falls to `:63-67`, `isValidUuid('batch')` fails and the response is the 400
+UUID message.
+
+The port tests the second segment instead of the first:
+`rust/crates/server/src/query/entry/rest.rs:376-383` takes `reserved = path.get(1)`, and when that is
+`"batch"` resolves the object from `path[0]` and requires `Method::POST`. So the port only serves the
+spelling the reference rejects, and rejects the spelling the reference serves. The dispatcher's own
+error text already advertises the reference order —
+`rust/crates/server/src/query/entry/rest.rs:450` and `:630` print
+`Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies` — so the parser and
+its message disagree inside one file. The route mount is
+`rust/crates/server/src/query/entry/rest.rs:76-78` (`/{*path}` under a `/rest` nest), so the tail
+arrives as `["batch","companies"]` and the fix stays inside `dispatch_rest`.
+
+Two consequences the fix must carry, not just the swap:
+
+- The batch strip is method-independent. After the swap, `GET /rest/batch/companies` must answer the
+  list (the reserved word is consumed, the remaining segments parse as object-only), while
+  `POST /rest/batch/companies` keeps the `createMany` body contract. A 405 for a non-POST batch leg
+  is the port's invention and is what the second measured row above shows.
+- The sibling reserved segments live at the same place: `parse-core-path.utils.ts:42-48` treats
+  `duplicates`, `groupBy` and `merge` as LAST-segment suffixes (object stays `queryAction[0]`), and
+  `:16-20` allows a third segment only for `PATCH .../restore`. That is #251's last-segment rule; the
+  batch rule is its first-segment counterpart and the two should be ported as one parse, otherwise a
+  path with three segments still diverges.
+
+Instrument gap, recorded as part of this row: `rust/tools/api-surface-diff.py` has no batch-route leg
+at all — a grep for `batch` over the tool returns only comment prose, and zero rows in
+`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json` mention batch. So the 139-row
+ledger count does not contain this divergence; it is invisible to the instrument, not passing. A
+differ leg that probes both spellings on both sides has to land with the fix, otherwise the closing
+measurement is an assertion rather than a capture.
