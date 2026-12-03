@@ -131,3 +131,23 @@ sh rust/parity/workflow-wake/run-db-tests.sh          # expects `running 3 tests
 sh rust/parity/workflow-wake/flip-220.sh 1            # FLIP1_RED_RC=101, FLIP1_GREEN_RC=0
 sh rust/parity/workflow-wake/flip-220.sh 2            # FLIP2_RED_RC=101, FLIP2_GREEN_RC=0
 ```
+
+## SUPERSEDED (2026-12-03, coordinator stand-down)
+
+`feature/workflow-wake` is **superseded** by `feature/auth-flow-pages`, which landed the same
+`workflow/**` block through batch N (`450375f3`). Batch O excludes this branch by design. Do not
+merge, rebase, push or open a PR from it; nobody downstream should pick it up. Its content is
+already in main — `git diff feature/workflow-wake main -- rust/crates/server/src/workflow`
+prints nothing (see `MISSING-ON-MAIN.md`) — so the branch holds evidence and documentation only.
+
+**Correction to the "Mount: proven" section above, found after the stand-down.** The line
+`lib.rs:85 consumers::start` is inside `run_worker()` (`lib.rs:71`), not `run_api()` (`lib.rs:34`).
+`main.rs:3` runs `run_api`, which only calls `consumers::register_producers` (`lib.rs:48` →
+`consumers.rs:29 install(state, false)`), and `worker.rs:3` runs `run_worker` (`consumers.rs:73
+install(state, true)`). So the four `tokio::spawn`s at `dispatcher.rs:703-706` start in the
+**`nudge-worker` binary only** — the `nudge-server` binary registers producers and consumes
+nothing. The 162 `/tmp` logs carrying `"workflow trigger dispatcher installed"` are worker (or
+harness) process starts, which is consistent with that split and does not contradict it. The
+mount is therefore proven for the worker and absent from the API process; whether any shipped
+deployment launches `nudge-worker` is the open question the coordinator tracked as #247, and the
+wake-resume proof now belongs to task #242 on a fresh branch.
