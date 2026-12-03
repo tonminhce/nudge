@@ -4146,13 +4146,7 @@ fn input_object_spec(name: String, fields: Vec<(String, String)>) -> Value {
 }
 
 fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
-    let mut specs = vec![
-        field_entry("queryType", non_null(named_type("Query"))),
-        field_entry("mutationType", named_type("Mutation")),
-        field_entry("subscriptionType", Value::Null),
-        field_entry("types", list(non_null(named_type("__Type")))),
-        field_entry("directives", list(non_null(named_type("__Directive")))),
-    ];
+    let mut specs = Vec::new();
 
     specs.push(json!({
         "kind": "OBJECT",
@@ -7359,6 +7353,526 @@ mod tests {
         );
         assert_eq!(actor["fields"][0]["type"]["kind"], "ENUM");
         assert_eq!(actor["fields"][1]["type"]["name"], "UUID");
+    }
+
+    fn core_introspect(schema: &WorkspaceSchema, query: &str) -> Value {
+        let request = parse_request_lenient(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: None,
+            extensions: None,
+        })
+        .expect("parsing the core introspection query");
+        let selected = select_operation(&request).expect("selecting the introspection operation");
+        introspection_value(&selected.field, schema)
+    }
+
+    fn empty_schema() -> WorkspaceSchema {
+        WorkspaceSchema::build(&FlatWorkspaceMaps::default())
+    }
+
+    fn workflow_run_schema() -> WorkspaceSchema {
+        let workspace_id = Uuid::new_v4();
+        let object_id = Uuid::new_v4();
+        let status = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Select,
+            name: String::from("status"),
+            label: String::from("Workflow run status"),
+            is_nullable: false,
+            options: Some(json!([
+                {"value": "NOT_STARTED", "position": 0},
+                {"value": "RUNNING", "position": 1},
+                {"value": "COMPLETED", "position": 2},
+                {"value": "FAILED", "position": 3},
+                {"value": "ENQUEUED", "position": 4},
+                {"value": "STOPPING", "position": 5},
+                {"value": "STOPPED", "position": 6}
+            ])),
+            ..Default::default()
+        };
+        let name_field = FlatFieldMetadata {
+            id: Uuid::new_v4(),
+            object_metadata_id: object_id,
+            field_type: FieldMetadataType::Text,
+            name: String::from("name"),
+            label: String::from("Name"),
+            ..Default::default()
+        };
+        let object = FlatObjectMetadata {
+            id: object_id,
+            workspace_id,
+            universal_identifier: String::from("workflow-run-object"),
+            name_singular: String::from("workflowRun"),
+            name_plural: String::from("workflowRuns"),
+            field_ids: vec![status.id.to_string(), name_field.id.to_string()],
+            ..Default::default()
+        };
+        let mut maps = FlatWorkspaceMaps::default();
+        for field in [&status, &name_field] {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        maps.object_metadata_maps.add(
+            object.id.to_string(),
+            object.clone(),
+            object.universal_identifier.clone(),
+            workspace_id.to_string(),
+        );
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    fn answer_type_names(schema: &WorkspaceSchema) -> Vec<(String, String)> {
+        let answer = core_introspect(schema, "query { __schema { types { kind name } } }");
+        answer["types"]
+            .as_array()
+            .expect("__schema.types array")
+            .iter()
+            .map(|entry| {
+                (
+                    entry["name"].as_str().unwrap_or_default().to_string(),
+                    entry["kind"].as_str().unwrap_or_default().to_string(),
+                )
+            })
+            .collect::<Vec<_>>()
+    }
+
+    fn meta_type_field_names(schema: &WorkspaceSchema, name: &str) -> Vec<String> {
+        let answer = core_introspect(
+            schema,
+            &format!(
+                "query {{ __type(name: \"{name}\") {{ kind name fields(includeDeprecated: true) \
+                 {{ name }} }} }}"
+            ),
+        );
+        answer["fields"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{name} publishes no fields: {answer}"))
+            .iter()
+            .map(|entry| entry["name"].as_str().unwrap_or_default().to_string())
+            .collect::<Vec<_>>()
+    }
+
+    fn meta_type_enum_names(schema: &WorkspaceSchema, name: &str) -> Vec<String> {
+        let answer = core_introspect(
+            schema,
+            &format!("query {{ __type(name: \"{name}\") {{ kind name enumValues {{ name }} }} }}"),
+        );
+        answer["enumValues"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{name} publishes no enum values: {answer}"))
+            .iter()
+            .map(|entry| entry["name"].as_str().unwrap_or_default().to_string())
+            .collect::<Vec<_>>()
+    }
+
+    fn meta_field_type_chain(schema: &WorkspaceSchema, type_name: &str, field_name: &str) -> String {
+        let answer = core_introspect(
+            schema,
+            &format!(
+                "query {{ __type(name: \"{type_name}\") {{ fields(includeDeprecated: true) {{ \
+                 name type {{ kind name ofType {{ kind name ofType {{ kind name ofType {{ kind \
+                 name }} }} }} }} }} }} }}"
+            ),
+        );
+        let field = answer["fields"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{type_name} publishes no fields: {answer}"))
+            .iter()
+            .find(|entry| entry["name"] == json!(field_name))
+            .unwrap_or_else(|| panic!("{type_name} does not publish {field_name}: {answer}"));
+        let mut chain = Vec::new();
+        let mut current = field["type"].clone();
+        while current.is_object() {
+            chain.push(format!(
+                "{}:{}",
+                current["kind"].as_str().unwrap_or_default(),
+                current["name"].as_str().unwrap_or("null")
+            ));
+            current = current["ofType"].clone();
+        }
+        chain.join(" -> ")
+    }
+
+    fn meta_field_arg(schema: &WorkspaceSchema, type_name: &str, field_name: &str) -> Value {
+        let answer = core_introspect(
+            schema,
+            &format!(
+                "query {{ __type(name: \"{type_name}\") {{ fields(includeDeprecated: true) {{ \
+                 name args(includeDeprecated: true) {{ name defaultValue type {{ kind name ofType \
+                 {{ kind name }} }} }} }} }} }}"
+            ),
+        );
+        answer["fields"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{type_name} publishes no fields: {answer}"))
+            .iter()
+            .find(|entry| entry["name"] == json!(field_name))
+            .unwrap_or_else(|| panic!("{type_name} does not publish {field_name}: {answer}"))
+            .get("args")
+            .and_then(Value::as_array)
+            .and_then(|args| args.first())
+            .cloned()
+            .unwrap_or(Value::Null)
+    }
+
+    #[test]
+    fn core_schema_types_answer_carries_no_schema_field_names() {
+        let schema = empty_schema();
+        let entries = answer_type_names(&schema);
+        for leaked in [
+            "queryType",
+            "mutationType",
+            "subscriptionType",
+            "types",
+            "directives",
+        ] {
+            assert!(
+                !entries.iter().any(|(name, _)| name == leaked),
+                "{leaked} is a __Schema field name leaked into the __schema.types answer: {entries:?}"
+            );
+        }
+        assert!(
+            !entries.iter().any(|(_, kind)| kind.is_empty()),
+            "the __schema.types answer carries entries with no kind: {entries:?}"
+        );
+        for required in [
+            "Query",
+            "Mutation",
+            "PageInfo",
+            "User",
+            "ObjectRecordFilterInput",
+        ] {
+            assert!(
+                entries.iter().any(|(name, _)| name == required),
+                "{required} dropped out of the __schema.types answer: {entries:?}"
+            );
+        }
+
+        let roots = core_introspect(
+            &schema,
+            "query { __schema { queryType { name kind } mutationType { name } subscriptionType { \
+             name } directives { name } } }",
+        );
+        assert_eq!(roots["queryType"]["name"], "Query");
+        assert_eq!(roots["queryType"]["kind"], "OBJECT");
+        assert_eq!(roots["mutationType"]["name"], "Mutation");
+        assert_eq!(roots["subscriptionType"], Value::Null);
+        assert!(
+            roots["directives"].is_array(),
+            "the directives arm stopped answering: {roots}"
+        );
+    }
+
+    #[test]
+    fn core_schema_publishes_the_eight_introspection_meta_types() {
+        let entries = answer_type_names(&empty_schema());
+        let kinds = entries
+            .iter()
+            .filter(|(name, _)| name.starts_with("__"))
+            .cloned()
+            .collect::<HashMap<String, String>>();
+        for (name, kind) in [
+            ("__Schema", "OBJECT"),
+            ("__Type", "OBJECT"),
+            ("__TypeKind", "ENUM"),
+            ("__Field", "OBJECT"),
+            ("__InputValue", "OBJECT"),
+            ("__EnumValue", "OBJECT"),
+            ("__Directive", "OBJECT"),
+            ("__DirectiveLocation", "ENUM"),
+        ] {
+            assert_eq!(
+                kinds.get(name).map(String::as_str),
+                Some(kind),
+                "{name} is not published as {kind}: {kinds:?}"
+            );
+        }
+        assert_eq!(
+            kinds.len(),
+            8,
+            "the core plane publishes non-meta types with __ names: {kinds:?}"
+        );
+    }
+
+    #[test]
+    fn core_schema_meta_type_field_shapes_match_the_reference() {
+        let schema = empty_schema();
+        assert_eq!(
+            meta_type_field_names(&schema, "__Schema"),
+            [
+                "description",
+                "types",
+                "queryType",
+                "mutationType",
+                "subscriptionType",
+                "directives"
+            ]
+        );
+        assert_eq!(
+            meta_type_field_names(&schema, "__Type"),
+            [
+                "kind",
+                "name",
+                "description",
+                "specifiedByURL",
+                "fields",
+                "interfaces",
+                "possibleTypes",
+                "enumValues",
+                "inputFields",
+                "ofType",
+                "isOneOf"
+            ]
+        );
+        assert_eq!(
+            meta_type_field_names(&schema, "__Field"),
+            [
+                "name",
+                "description",
+                "args",
+                "type",
+                "isDeprecated",
+                "deprecationReason"
+            ]
+        );
+        assert_eq!(
+            meta_type_field_names(&schema, "__InputValue"),
+            [
+                "name",
+                "description",
+                "type",
+                "defaultValue",
+                "isDeprecated",
+                "deprecationReason"
+            ]
+        );
+        assert_eq!(
+            meta_type_field_names(&schema, "__EnumValue"),
+            ["name", "description", "isDeprecated", "deprecationReason"]
+        );
+        assert_eq!(
+            meta_type_field_names(&schema, "__Directive"),
+            [
+                "name",
+                "description",
+                "isRepeatable",
+                "locations",
+                "args",
+                "isDeprecated",
+                "deprecationReason"
+            ]
+        );
+        assert_eq!(
+            meta_type_enum_names(&schema, "__TypeKind"),
+            [
+                "SCALAR",
+                "OBJECT",
+                "INTERFACE",
+                "UNION",
+                "ENUM",
+                "INPUT_OBJECT",
+                "LIST",
+                "NON_NULL"
+            ]
+        );
+        assert_eq!(
+            meta_type_enum_names(&schema, "__DirectiveLocation"),
+            [
+                "QUERY",
+                "MUTATION",
+                "SUBSCRIPTION",
+                "FIELD",
+                "FRAGMENT_DEFINITION",
+                "FRAGMENT_SPREAD",
+                "INLINE_FRAGMENT",
+                "VARIABLE_DEFINITION",
+                "SCHEMA",
+                "SCALAR",
+                "OBJECT",
+                "FIELD_DEFINITION",
+                "ARGUMENT_DEFINITION",
+                "INTERFACE",
+                "UNION",
+                "ENUM",
+                "ENUM_VALUE",
+                "INPUT_OBJECT",
+                "INPUT_FIELD_DEFINITION",
+                "DIRECTIVE_DEFINITION"
+            ]
+        );
+    }
+
+    #[test]
+    fn core_schema_meta_type_type_refs_and_args_match_the_reference() {
+        let schema = empty_schema();
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Schema", "types"),
+            "NON_NULL:null -> LIST:null -> NON_NULL:null -> OBJECT:__Type"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Schema", "queryType"),
+            "NON_NULL:null -> OBJECT:__Type"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Schema", "mutationType"),
+            "OBJECT:__Type"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Schema", "description"),
+            "SCALAR:String"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Type", "kind"),
+            "NON_NULL:null -> ENUM:__TypeKind"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Type", "fields"),
+            "LIST:null -> NON_NULL:null -> OBJECT:__Field"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Type", "ofType"),
+            "OBJECT:__Type"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Field", "args"),
+            "NON_NULL:null -> LIST:null -> NON_NULL:null -> OBJECT:__InputValue"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Field", "isDeprecated"),
+            "NON_NULL:null -> SCALAR:Boolean"
+        );
+        assert_eq!(
+            meta_field_type_chain(&schema, "__Directive", "locations"),
+            "NON_NULL:null -> LIST:null -> NON_NULL:null -> ENUM:__DirectiveLocation"
+        );
+
+        for (type_name, field_name, nullable) in [
+            ("__Schema", "directives", false),
+            ("__Type", "fields", true),
+            ("__Type", "enumValues", true),
+            ("__Type", "inputFields", true),
+            ("__Field", "args", false),
+            ("__Directive", "args", false),
+        ] {
+            let arg = meta_field_arg(&schema, type_name, field_name);
+            assert_eq!(
+                arg["name"],
+                json!("includeDeprecated"),
+                "{type_name}.{field_name} lost its includeDeprecated argument: {arg}"
+            );
+            assert_eq!(
+                arg["defaultValue"],
+                json!("false"),
+                "{type_name}.{field_name} includeDeprecated default drifted: {arg}"
+            );
+            if nullable {
+                assert_eq!(arg["type"]["kind"], "SCALAR", "{type_name}.{field_name}: {arg}");
+                assert_eq!(arg["type"]["name"], "Boolean", "{type_name}.{field_name}: {arg}");
+            } else {
+                assert_eq!(arg["type"]["kind"], "NON_NULL", "{type_name}.{field_name}: {arg}");
+                assert_eq!(arg["type"]["ofType"]["kind"], "SCALAR");
+                assert_eq!(arg["type"]["ofType"]["name"], "Boolean");
+            }
+        }
+    }
+
+    #[test]
+    fn core_schema_publishes_the_five_builtin_scalars() {
+        let schema = empty_schema();
+        let entries = answer_type_names(&schema);
+        for name in ["String", "Boolean", "Int", "Float", "ID"] {
+            assert!(
+                entries
+                    .iter()
+                    .any(|(entry, kind)| entry == name && kind == "SCALAR"),
+                "{name} is not published as a SCALAR in the core type list: {entries:?}"
+            );
+        }
+        for name in ["String", "Boolean", "Int", "Float", "ID"] {
+            let answer = core_introspect(
+                &schema,
+                &format!(
+                    "query {{ __type(name: \"{name}\") {{ kind name fields(includeDeprecated: \
+                     true) {{ name }} inputFields {{ name }} enumValues {{ name }} }} }}"
+                ),
+            );
+            assert_eq!(answer["kind"], "SCALAR", "{name} must answer as SCALAR: {answer}");
+            assert_eq!(answer["name"], name);
+            assert_eq!(answer["fields"], Value::Null, "{name} scalar publishes fields");
+            assert_eq!(answer["inputFields"], Value::Null);
+            assert_eq!(answer["enumValues"], Value::Null);
+        }
+    }
+
+    #[test]
+    fn core_schema_declares_workflow_run_status_as_its_enum() {
+        let schema = workflow_run_schema();
+        let specs = schema_type_specs(&schema);
+        let run = specs
+            .iter()
+            .find(|spec| spec["name"] == "WorkflowRun")
+            .expect("WorkflowRun type");
+        let status = run["fields"]
+            .as_array()
+            .expect("workflow run fields")
+            .iter()
+            .find(|entry| entry["name"] == json!("status"))
+            .expect("status field");
+
+        assert_eq!(status["type"]["kind"], "NON_NULL");
+        assert_eq!(status["type"]["ofType"]["kind"], "ENUM");
+        assert_eq!(status["type"]["ofType"]["name"], "WorkflowRunStatusEnum");
+
+        let answer = core_introspect(
+            &schema,
+            "query { __type(name: \"WorkflowRun\") { fields { name type { kind name ofType { kind \
+             name ofType { kind name } } } } } }",
+        );
+        let live_status = answer["fields"]
+            .as_array()
+            .expect("workflow run fields")
+            .iter()
+            .find(|entry| entry["name"] == json!("status"))
+            .expect("status field through the core introspection answer");
+        assert_eq!(
+            live_status["type"],
+            json!({"kind": "NON_NULL", "name": Value::Null, "ofType": {
+                "kind": "ENUM",
+                "name": "WorkflowRunStatusEnum",
+                "ofType": Value::Null
+            }}),
+            "the core plane answers WorkflowRun.status with {live_status}"
+        );
+
+        let enum_spec = specs
+            .iter()
+            .find(|spec| spec["name"] == "WorkflowRunStatusEnum")
+            .expect("WorkflowRunStatusEnum");
+        assert_eq!(enum_spec["kind"], "ENUM");
+        assert_eq!(
+            enum_spec["enumValues"]
+                .as_array()
+                .expect("enum values")
+                .iter()
+                .map(|entry| entry["name"].as_str().unwrap_or_default())
+                .collect::<Vec<_>>(),
+            [
+                "NOT_STARTED",
+                "RUNNING",
+                "COMPLETED",
+                "FAILED",
+                "ENQUEUED",
+                "STOPPING",
+                "STOPPED"
+            ]
+        );
     }
 
     #[test]
