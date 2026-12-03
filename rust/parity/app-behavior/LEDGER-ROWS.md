@@ -153,7 +153,7 @@ was discarded, and the guard never fired.
   293.8 / 293.1 vs 299 / 296.3 ms, unmount 110 vs 106 ms.
 - What actually differs is the URL encoding: the port writes `/objects/people/<uuid>`
   (`rust/crates/front-app/src/record_index.rs:1913` -> `rust/crates/front-app/src/side_panel.rs:185`,
-  mounted by the router at `rust/crates/front-app/src/layout.rs:564`), the reference stays on
+  mounted by the router at `rust/crates/front-app/src/layout.rs:1121`), the reference stays on
   `/objects/people` and encodes the panel in `?panel=%2Fobject%2Fperson%2F<uuid>`. Both shapes are inside
   the scenario's legal set, so neither side is rejected — this is a real, stated divergence for shareable
   URLs and back-navigation, not a failed pair. enter is 37 / 38 ms later on the port at the same declared
