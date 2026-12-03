@@ -6,7 +6,7 @@ CAP = os.path.join(HERE, "captures")
 os.makedirs(os.path.join(CAP, "ref"), exist_ok=True)
 os.makedirs(os.path.join(CAP, "port"), exist_ok=True)
 
-REF = json.load(open('/tmp/ref-token-creds.json'))
+REF = json.load(open(os.environ.get("REF_TOKEN_FILE", "/tmp/ref-token-creds.json")))
 rp = urlparse(REF['origin'])
 REF_BASE = f"{rp.scheme}://{rp.hostname}:{rp.port}"
 REF_HOST = rp.netloc
@@ -35,7 +35,8 @@ PROVENANCE = {
     "capturedAtUtc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "branch": sh(["git", "-C", HERE, "rev-parse", "--abbrev-ref", "HEAD"]),
     "headSha": sh(["git", "-C", HERE, "rev-parse", "--short", "HEAD"]),
-    "reference": {"base": REF_BASE, "hostHeader": REF_HOST, "methods": "GET only"},
+    "reference": {"base": REF_BASE, "hostHeader": REF_HOST, "methods": "GET only",
+                  "tokenFile": os.environ.get("REF_TOKEN_FILE", "/tmp/ref-token-creds.json")},
     "port": {
         "base": PORT_BASE,
         "tokenFile": PORT_TOKEN_FILE,
