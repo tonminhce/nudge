@@ -2,22 +2,26 @@
   "meta": {
     "side": "port",
     "theme": "light",
-    "origin": "http://127.0.0.1:3000",
+    "origin": "http://127.0.0.1:3081",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "at": "2026-12-03T04:45:26.063Z"
+    "at": "2026-12-03T05:51:21.836Z"
+  },
+  "landedUrls": {
+    "people": "http://127.0.0.1:3081/objects/people",
+    "welcome": "http://127.0.0.1:3081/welcome"
   },
   "peopleRows": [
     "Name Emails Created by Company Phones Creation date Job Titl",
-    "B Bob Diaz - 5 days ago",
+    "B Bob Diaz S System 5 days ago",
     "Add New",
     "Calculate Unique of Emails 0 Empty of Phones 100% Earliest o"
   ],
   "people": {
-    "url": "http://127.0.0.1:3000/objects/people",
+    "url": "http://127.0.0.1:3081/objects/people",
     "pathname": "/objects/people",
     "scheme": "light|rgb(252, 252, 252)",
     "focus": {
@@ -52,7 +56,7 @@
     ],
     "overlays": [
       {
-        "sel": "[role=\"dialog\"]",
+        "sel": "[role=dialog]",
         "total": 0,
         "visible": 0
       },
@@ -377,7 +381,7 @@
         "roledesc": null,
         "draggable": null,
         "tabindex": "0",
-        "text": "BBob Diaz-5 days ago",
+        "text": "BBob DiazSSystem5 days a",
         "cursor": "auto",
         "rect": {
           "x": 221,
@@ -470,7 +474,7 @@
       },
       {
         "tag": "button",
-        "label": "Sign out Workspace member",
+        "label": "Sign out probe",
         "testid": null,
         "cls": "user-avatar",
         "rect": {
@@ -482,25 +486,25 @@
       },
       {
         "tag": "button",
-        "label": "CCW203PRE",
+        "label": "MMy Workspace",
         "testid": null,
         "cls": "t-popover-trigger",
         "rect": {
           "x": 8,
           "y": 9.5,
-          "w": 127.73,
+          "w": 149.33,
           "h": 28
         }
       },
       {
         "tag": "div",
-        "label": "CCW203PRE",
+        "label": "MMy Workspace",
         "testid": "workspace-dropdown",
         "cls": "workspace-switcher",
         "rect": {
           "x": 8,
           "y": 9.5,
-          "w": 127.73,
+          "w": 149.33,
           "h": 28
         }
       },
@@ -745,6 +749,18 @@
         }
       },
       {
+        "tag": "input",
+        "label": "Select visible records",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 237.5,
+          "y": 97,
+          "w": 14,
+          "h": 14
+        }
+      },
+      {
         "tag": "div",
         "label": "EmailsContact's Emails",
         "testid": null,
@@ -850,6 +866,18 @@
           "y": 95.5,
           "w": 16,
           "h": 16
+        }
+      },
+      {
+        "tag": "input",
+        "label": "Select record bc41a498-9c3b-44b7-a7b4-29d3",
+        "testid": null,
+        "cls": "",
+        "rect": {
+          "x": 238,
+          "y": 130,
+          "w": 14,
+          "h": 14
         }
       },
       {
@@ -976,7 +1004,7 @@
           "role": "row",
           "cls": "record-table-row record-row-link",
           "tabindex": "0",
-          "text": "BBob Diaz-5 days ago"
+          "text": "BBob DiazSSystem5 days ago"
         },
         {
           "role": "row",
@@ -1020,7 +1048,7 @@
         "tag": "span",
         "cls": "record-table-cell",
         "role": "cell",
-        "text": "-",
+        "text": "SSystem",
         "link": false
       },
       {
@@ -1047,7 +1075,7 @@
     ]
   },
   "welcome": {
-    "url": "http://127.0.0.1:3000/welcome",
+    "url": "http://127.0.0.1:3081/welcome",
     "pathname": "/welcome",
     "scheme": "light|color(display-p3 0.945 0.945 0.945)",
     "focus": {
@@ -1123,7 +1151,7 @@
     ],
     "overlays": [
       {
-        "sel": "[role=\"dialog\"]",
+        "sel": "[role=dialog]",
         "total": 0,
         "visible": 0
       },

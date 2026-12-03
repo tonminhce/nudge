@@ -44,7 +44,7 @@ const CDP_PORT = Number(args.port ?? 9700 + (process.pid % 90));
 const ROOT = args.out ?? join(HERE, '..', 'parity', 'app-behavior-2');
 const REF_CREDS = args.creds ?? '/tmp/nudge-ref-creds.json';
 const PORT_TOKEN = args.token ?? '/tmp/beh-port-token.json';
-const SCENARIOS = (args.scenarios ?? 'modal,side-panel,drag,focus,toast')
+const SCENARIOS = (args.scenarios ?? 'command-menu,modal,side-panel,drag,focus,toast')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
@@ -449,6 +449,23 @@ async function ev(expr) {
 const q = async (fnBody, arg) => ev(`window.__Q.${fnBody}${arg === undefined ? '()' : `(${JSON.stringify(arg)})`}`);
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 const median = (a) => (a.length ? a.slice().sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)] : null);
+// The landed url is the only proof that a rep measured the route it was asked for; an
+// unrecorded redirect otherwise shows up as a silently empty overlay sample.
+const hrefNow = async () => {
+  try {
+    return await ev('location.href');
+  } catch {
+    return null;
+  }
+};
+const pathnameOf = (u) => {
+  try {
+    return new URL(u).pathname;
+  } catch {
+    return null;
+  }
+};
+const expectedRoute = (cfg) => cfg.route || cfg.page || '/objects/people';
 function spread(nums) {
   const v = nums.filter((n) => typeof n === 'number' && Number.isFinite(n));
   if (!v.length) return null;
@@ -711,13 +728,14 @@ async function recon() {
   else await authRef();
   await ev(INSTALL);
   await gotoPeople();
+  const peopleUrl = await hrefNow();
   const people = await q('domProbe');
   const rowTexts = await ev('JSON.stringify([...document.querySelectorAll("tr,[role=\\"row\\"]")].slice(0,6).map((r)=>r.innerText.replace(/\\s+/g," ").trim().slice(0,60)))');
   await session.goto(`${ORIGIN}/welcome`);
   await delay(2500);
   await ev(INSTALL);
   const welcome = await q('domProbe');
-  const out = { meta: { side: SIDE, theme: THEME, origin: ORIGIN, viewport: { w: WIDTH, h: HEIGHT, dpr: 2 }, at: new Date().toISOString() }, peopleRows: JSON.parse(rowTexts), people, welcome };
+  const out = { meta: { side: SIDE, theme: THEME, origin: ORIGIN, viewport: { w: WIDTH, h: HEIGHT, dpr: 2 }, at: new Date().toISOString() }, landedUrls: { people: peopleUrl, welcome: await hrefNow() }, peopleRows: JSON.parse(rowTexts), people, welcome };
   const file = join(ROOT, '_recon', `${SIDE}-${THEME}-recon.json`);
   writeFileSync(file, JSON.stringify(out, null, 2));
   process.stdout.write(`wrote ${file}\n`);
@@ -905,6 +923,7 @@ const SEL = {
   'side-panel': '[data-side-panel]',
   toast: '[role=region][aria-label="Notifications"]',
   drag: '[data-qnew="top"]',
+  'command-menu': '.command-menu-panel,[data-testid="command-menu"],[data-testid="command-menu-search"]',
 };
 
 const STYLE_CSV_PROPS = [
@@ -1038,6 +1057,21 @@ async function gotoAuthFresh() {
 
 // -- trigger implementations --------------------------------------------------------
 const ADD_COLUMN_SEL = '[aria-label="Add column"],.record-table-column-add-column-button,[data-testid*=add-column],[class*=add-column]';
+// The palette opens on a chord; which chord is app state, not a guess, so both masks are tried
+// and the one that actually grew the panel is the one recorded for the rep.
+async function triggerCommandMenu() {
+  const count = () => ev(`document.querySelectorAll(${JSON.stringify(SEL['command-menu'])}).length`);
+  const before = await count();
+  const tried = [];
+  for (const mods of [4, 2]) {
+    await key('k', 'KeyK', 75, mods, 'k');
+    await delay(220);
+    const n = await count();
+    tried.push({ mods, n });
+    if (n > before) return { ok: true, how: mods === 4 ? 'meta+k' : 'ctrl+k', before, tried };
+  }
+  return { ok: false, how: 'no-panel', before, tried, url: await hrefNow() };
+}
 async function triggerAddColumn() {
   const up = await waitForSel(ADD_COLUMN_SEL, 15000);
   if (up === null) return { error: 'NO_ADD_COLUMN_BUTTON' };
@@ -1130,6 +1164,12 @@ async function releaseDrag(point, backToOrigin) {
 }
 
 const SCENARIOS_CFG = {
+  'command-menu': {
+    page: '/objects/people',
+    sel: SEL['command-menu'],
+    trigger: triggerCommandMenu,
+    close: async () => pressEscape(),
+  },
   modal: {
     page: '/objects/people',
     sel: SEL.modal,
@@ -1192,6 +1232,7 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
   const ready = await resetTo(cfg.page || '/objects/people', cfg.fresh ? null : TABLE_READY);
   r.ready = ready;
   if (cfg.fresh) await gotoAuthFresh();
+  r.urlBeforeTrigger = await hrefNow();
   if (name === 'drag') await ev('window.__Q.markPre()');
   await recordOpen(cfg.sel, phases);
   const from = Date.now();
@@ -1230,6 +1271,8 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
   const opened = await grabStep(capSel, 'opened');
   if (rep === 0) await shoot(dir, `${prefix}--${name}`, opened);
   steps.push(opened);
+  r.landedUrl = await hrefNow();
+  r.landedRoute = pathnameOf(r.landedUrl);
   if (name === 'drag') {
     r.midDragInventory = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-qnew],[class*="drag-clone"],[class*="drop-slot"],[class*="drag-select"],[class*="dragging"]')].slice(0, 10).map((el) => { const b = el.getBoundingClientRect(); const st = getComputedStyle(el); return { tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') || '').toString().slice(0, 60), qnew: el.getAttribute('data-qnew'), rect: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }, pos: st.position, z: st.zIndex, opacity: st.opacity, transform: st.transform, shadow: st.boxShadow.slice(0, 80), transition: [st.transitionProperty, st.transitionDuration, st.transitionTimingFunction].join(' / '), anim: st.animationName + ' ' + st.animationDuration }; }))`));
     r.bodyClassMidDrag = await ev('document.body.className');
@@ -1264,6 +1307,7 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
       writeFileSync(join(dir, `${prefix}--${name}--closed-full.png`), Buffer.from(full.data, 'base64'));
     }
   }
+  r.landedUrlAfterClose = await hrefNow();
   if (name === 'drag') {
     r.headerOrderAfter = await headerOrder();
     r.midDragStyle = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-qnew="1"],[class*=drag-clone],[class*=drop-slot]')].slice(0, 8).map((el) => {
@@ -1367,6 +1411,8 @@ async function runFocusRep(dir, prefix, rep) {
     const rec = await recordStop(SEL['side-panel'], phases, 'panel-close');
     r.panelExit = summaryOfTiming(rec);
   }
+  r.landedUrl = await hrefNow();
+  r.landedRoute = pathnameOf(r.landedUrl);
   await drainWire();
   r.wire = wireSnapshot(phases);
   return r;
@@ -1413,9 +1459,21 @@ async function capture() {
         reps.push({ rep: i, error: String(e.message || e) });
       }
     }
-    out.scenarios[name] = { page: cfg.page || '/objects/people', sel: cfg.sel, reps };
+    const route = expectedRoute(cfg);
+    const offRoute = reps.filter((x) => x.landedRoute !== route).map((x) => ({ rep: x.rep, landed: x.landedRoute || null, url: x.landedUrl || null, error: x.error || null }));
+    out.scenarios[name] = {
+      page: cfg.page || '/objects/people',
+      route,
+      sel: cfg.sel,
+      landedUrls: reps.map((x) => x.landedUrl || null),
+      landedRoutes: reps.map((x) => x.landedRoute || null),
+      routesAtRest: reps.map((x) => pathnameOf(x.urlBeforeTrigger) || null),
+      routeOk: offRoute.length === 0,
+      offRoute,
+      reps,
+    };
     const found = reps.filter((x) => (name === 'focus' ? x.initialFocus && x.trail.length : x.steps && x.steps.some((s) => s.label === 'opened' && s.found))).length;
-    process.stdout.write(`${name.padEnd(12)} found=${found}/${REPS} enter=${JSON.stringify(spread(reps.map((x) => x.open?.lastVisualChangeMs)))} exit=${JSON.stringify(spread(reps.map((x) => x.exit?.lastVisualChangeMs)))} nodes=${JSON.stringify(spread(reps.map((x) => x.steps?.[0]?.nodeCount)))} sampleMs=${JSON.stringify(spread(reps.map((x) => x.open?.sampleIntervalMedianMs)))}\n`);
+    process.stdout.write(`${name.padEnd(12)} found=${found}/${REPS} route=${route} routeOk=${offRoute.length === 0 ? 'yes' : `NO landed=${JSON.stringify(offRoute.map((o) => o.landed))}`} enter=${JSON.stringify(spread(reps.map((x) => x.open?.lastVisualChangeMs)))} exit=${JSON.stringify(spread(reps.map((x) => x.exit?.lastVisualChangeMs)))} nodes=${JSON.stringify(spread(reps.map((x) => x.steps?.[0]?.nodeCount)))} sampleMs=${JSON.stringify(spread(reps.map((x) => x.open?.sampleIntervalMedianMs)))}\n`);
   }
   const file = join(dir, `${SIDE}-${THEME}-capture.json`);
   writeFileSync(file, JSON.stringify(out, null, 2));
@@ -1426,7 +1484,7 @@ async function capture() {
     const timing = [];
     const wire = [];
     for (const rep of sc.reps) {
-      steps.push({ rep: rep.rep, error: rep.error, appearedMs: rep.appearedMs, trigger: rep.trigger, closeHow: rep.closeHow, topNode: rep.topNode, newNodeCount: (rep.newNodes || []).length, headerOrderBefore: rep.headerOrderBefore, headerOrderAfter: rep.headerOrderAfter, ready: rep.ready, steps: (rep.steps || []).map((s) => ({ label: s.label, found: s.found, nodeCount: s.nodeCount, rect: s.root && s.root.rect, attrs: s.root && s.root.attrs, focus: s.focus, transition: s.root && s.root.panelTransition, style: s.root && s.root.style })) });
+      steps.push({ rep: rep.rep, error: rep.error, appearedMs: rep.appearedMs, landedUrl: rep.landedUrl || null, landedRoute: rep.landedRoute || null, urlBeforeTrigger: rep.urlBeforeTrigger || null, landedUrlAfterClose: rep.landedUrlAfterClose || null, trigger: rep.trigger, closeHow: rep.closeHow, topNode: rep.topNode, newNodeCount: (rep.newNodes || []).length, headerOrderBefore: rep.headerOrderBefore, headerOrderAfter: rep.headerOrderAfter, ready: rep.ready, steps: (rep.steps || []).map((s) => ({ label: s.label, found: s.found, nodeCount: s.nodeCount, rect: s.root && s.root.rect, attrs: s.root && s.root.attrs, focus: s.focus, transition: s.root && s.root.panelTransition, style: s.root && s.root.style })) });
       timing.push({ rep: rep.rep, open: rep.open, exit: rep.exit, trail: rep.trail ? rep.trail.length : null, keyboardDragTiming: rep.keyboardDragTiming, panelExit: rep.panelExit });
       wire.push({ rep: rep.rep, phases: rep.phases, entries: rep.wire });
       if (rep.rep === 0 && rep.steps) {
@@ -1448,11 +1506,18 @@ async function capture() {
     if (name === 'focus') {
       writeFileSync(join(sdir, `${SIDE}-${THEME}-focus-trail.json`), JSON.stringify({ meta: metaBlock(), reps: sc.reps.map((r) => ({ rep: r.rep, initialFocus: r.initialFocus, tableContract: r.tableContract, trail: r.trail, keyboardDragOrder: r.keyboardDragOrder })) }, null, 2));
     }
-    writeFileSync(join(sdir, `${SIDE}-${THEME}-dom-summary.json`), JSON.stringify({ meta: metaBlock(), scenario: name, sel: sc.sel, steps }, null, 2));
+    writeFileSync(join(sdir, `${SIDE}-${THEME}-dom-summary.json`), JSON.stringify({ meta: metaBlock(), scenario: name, sel: sc.sel, route: sc.route, routeOk: sc.routeOk, offRoute: sc.offRoute, landedUrls: sc.landedUrls, steps }, null, 2));
     writeFileSync(join(sdir, `${SIDE}-${THEME}-timing.json`), JSON.stringify({ meta: metaBlock(), scenario: name, timing }, null, 2));
     writeFileSync(join(sdir, `${SIDE}-${THEME}-wire.json`), JSON.stringify({ meta: metaBlock(), scenario: name, wire }, null, 2));
   }
   process.stdout.write(`wrote ${file} (${Math.round(JSON.stringify(out).length / 1024)} KB)\n`);
+  const bad = Object.entries(out.scenarios).filter(([, sc]) => sc.routeOk === false);
+  if (bad.length) {
+    for (const [n, sc] of bad) {
+      process.stdout.write(`ROUTE_MISMATCH ${n} expected=${sc.route} landed=${JSON.stringify(sc.landedRoutes)} errors=${JSON.stringify(sc.reps.filter((x) => x.error).map((x) => `${x.rep}:${x.error}`))}\n`);
+    }
+    process.exitCode = 1;
+  }
 }
 
 function summaryOfTiming(rec) {
