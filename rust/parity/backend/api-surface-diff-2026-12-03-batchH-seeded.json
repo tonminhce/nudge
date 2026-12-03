@@ -1,0 +1,2584 @@
+{
+ "coverage": {
+  "core": {
+   "argOrder": {
+    "pct": 100.0,
+    "portMatches": 268,
+    "referenceDeclared": 268
+   },
+   "args": {
+    "pct": 100.0,
+    "portMatches": 1296,
+    "referenceDeclared": 1296
+   },
+   "dtoFields": {
+    "pct": 100.0,
+    "portMatches": 15226,
+    "referenceDeclared": 15226
+   },
+   "dtoTypes": {
+    "pct": 100.0,
+    "portMatches": 534,
+    "referenceDeclared": 534
+   },
+   "mismatched": {
+    "argOrder": 0,
+    "args": 0,
+    "dtoFields": 0
+   },
+   "ops": {
+    "pct": 100.0,
+    "portMatches": 534,
+    "referenceDeclared": 534
+   }
+  },
+  "enumValues": {
+   "core": {
+    "compared": 21,
+    "deprecatedReferenceValues": 0,
+    "deprecationRows": 0,
+    "portSuppliesDeprecation": true,
+    "referenceDeclared": 21,
+    "rowsEmitted": 0,
+    "valueOrderDiffers": 0,
+    "valueOrderMatches": 21
+   },
+   "metadata": {
+    "compared": 110,
+    "deprecatedReferenceValues": 1,
+    "deprecationRows": 0,
+    "portSuppliesDeprecation": false,
+    "referenceDeclared": 110,
+    "rowsEmitted": 0,
+    "valueOrderDiffers": 0,
+    "valueOrderMatches": 110
+   }
+  },
+  "errorBattery": {
+   "byField": {
+    "code": 2,
+    "extensionKeys": 2,
+    "hasData": 1,
+    "http": 0,
+    "httpExtension": 0,
+    "message": 2,
+    "subCode": 2,
+    "userFriendlyMessage": 2
+   },
+   "casesExecuted": 42,
+   "casesWithAnyDifference": 2,
+   "writeGuard": {
+    "portAfter": 1,
+    "portBefore": 1,
+    "referenceAfter": 1,
+    "referenceBefore": 1
+   }
+  },
+  "metadata": {
+   "argOrder": {
+    "pct": 100.0,
+    "portMatches": 92,
+    "referenceDeclared": 92
+   },
+   "args": {
+    "pct": 100.0,
+    "portMatches": 569,
+    "referenceDeclared": 569
+   },
+   "dtoFields": {
+    "pct": 100.0,
+    "portMatches": 3777,
+    "referenceDeclared": 3777
+   },
+   "dtoTypes": {
+    "pct": 100.0,
+    "portMatches": 356,
+    "referenceDeclared": 356
+   },
+   "mismatched": {
+    "argOrder": 0,
+    "args": 0,
+    "dtoFields": 0
+   },
+   "ops": {
+    "pct": 100.0,
+    "portMatches": 477,
+    "referenceDeclared": 477
+   }
+  }
+ },
+ "ledger": [
+  {
+   "count": 39,
+   "dataDerived": false,
+   "distinctPortCount": 4,
+   "distinctReferenceCount": 34,
+   "example": "missing-route:/application-registration-claim/github/callback",
+   "examples": [
+    "missing-route:/application-registration-claim/github/callback",
+    "missing-route:/rest/ai-front-components/drafts/:draftId",
+    "missing-route:/rest/ai-front-components/drafts/:draftId/preview-error"
+   ],
+   "family": "rest-route-missing",
+   "kind": "route-missing",
+   "known": "the AI generate-text surface is a tracked todo cluster",
+   "note": null,
+   "port": "no .route() registers this path (probed http 200 (the SPA shell) on th (4 distinct)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/app (34 distinct)",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:completeFileUpload",
+   "examples": [
+    "extra-op:completeFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves FileWithSignedUrl!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4260",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:createFileUpload",
+   "examples": [
+    "extra-op:createFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves FileUploadTarget!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4289",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:abortFileUpload",
+   "examples": [
+    "extra-op:abortFileUpload"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves Boolean!",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3578",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:currentWorkspace",
+   "examples": [
+    "extra-op:currentWorkspace"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves Workspace!",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:250",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:recordPermissions",
+   "examples": [
+    "extra-op:recordPermissions"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves [RecordPermissionsResult!]!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4205",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-op:search",
+   "examples": [
+    "extra-op:search"
+   ],
+   "family": "root-op-extra",
+   "kind": "op-extra",
+   "known": null,
+   "note": null,
+   "port": "port serves SearchResultConnection!",
+   "portFileLine": "rust/crates/server/src/metadata/builders.rs:96",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:core/code",
+   "examples": [
+    "expired-token:core/code"
+   ],
+   "family": "error-code",
+   "kind": "error-code",
+   "known": null,
+   "note": null,
+   "port": "UNAUTHENTICATED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:16",
+   "reference": "GRAPHQL_VALIDATION_FAILED",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:core/extensionKeys",
+   "examples": [
+    "expired-token:core/extensionKeys"
+   ],
+   "family": "error-extensionKeys",
+   "kind": "error-extensionKeys",
+   "known": null,
+   "note": null,
+   "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "[\"code\"]",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:core/message",
+   "examples": [
+    "expired-token:core/message"
+   ],
+   "family": "error-message",
+   "kind": "error-message",
+   "known": null,
+   "note": null,
+   "port": "Token has expired.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "Cannot query field \"findManyPeople\" on type \"Query\".",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:core/subCode",
+   "examples": [
+    "expired-token:core/subCode"
+   ],
+   "family": "error-subCode",
+   "kind": "error-subCode",
+   "known": null,
+   "note": null,
+   "port": "UNAUTHENTICATED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:core/userFriendlyMessage",
+   "examples": [
+    "expired-token:core/userFriendlyMessage"
+   ],
+   "family": "error-userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "known": null,
+   "note": null,
+   "port": "You must be authenticated to perform this action.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:67",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "union:CommandMenuItemPayload",
+   "examples": [
+    "union:CommandMenuItemPayload"
+   ],
+   "family": "union-absent",
+   "kind": "union-absent",
+   "known": "the union types whose selections are still unvalidated",
+   "note": null,
+   "port": "no TYPE_REGISTRY entry, so a selection under the union cannot be validated (searched rust/crates/server/src: the name appears nowhere)",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:34",
+   "reference": "reference declares UNION with possibleTypes PathCommandMenuItemPayload,ObjectMetadataCommandMenuItemPayload",
+   "surface": "metadata/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "union:PageLayoutWidgetPosition",
+   "examples": [
+    "union:PageLayoutWidgetPosition"
+   ],
+   "family": "union-unvalidated",
+   "kind": "union-unvalidated",
+   "known": "the union types whose selections are still unvalidated",
+   "note": null,
+   "port": "TYPE_REGISTRY declares no members at all, so a selection under the union is unvalidated",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:695",
+   "reference": "reference declares UNION with possibleTypes PageLayoutWidgetGridPosition,PageLayoutWidgetVerticalListPosition,PageLayoutWidgetCanvasPosition",
+   "surface": "metadata/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "union:WidgetConfiguration",
+   "examples": [
+    "union:WidgetConfiguration"
+   ],
+   "family": "union-unvalidated",
+   "kind": "union-unvalidated",
+   "known": "the union types whose selections are still unvalidated",
+   "note": null,
+   "port": "TYPE_REGISTRY declares no members at all, so a selection under the union is unvalidated",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:882",
+   "reference": "reference declares UNION with possibleTypes AggregateChartConfiguration,StandaloneRichTextConfiguration,PieChartConfiguration,LineChartConfiguration,IframeConfiguration,BarChartConfiguration,CalendarConfiguration,FrontComponentConfiguration,EmailsConfiguration,EmailThreadConfiguration,CallRecordingSummaryConfiguration,CallRecordingTranscriptConfiguration,ChatThreadsConfiguration,ChatConfiguration,MessageCampaignBodyConfiguration,MessageCampaignDetailsConfiguration,FieldConfiguration,FieldRichTextConfiguration,FieldsConfiguration,FormFieldConfiguration,FilesConfiguration,NotesConfiguration,TasksConfiguration,TimelineConfiguration,ViewConfiguration,RecordTableConfiguration,WorkflowConfiguration,WorkflowRunConfiguration,WorkflowVersionConfiguration",
+   "surface": "metadata/dto"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:metadata/code",
+   "examples": [
+    "expired-token:metadata/code"
+   ],
+   "family": "error-code",
+   "kind": "error-code",
+   "known": null,
+   "note": null,
+   "port": "UNAUTHENTICATED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:16",
+   "reference": "null",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:metadata/extensionKeys",
+   "examples": [
+    "expired-token:metadata/extensionKeys"
+   ],
+   "family": "error-extensionKeys",
+   "kind": "error-extensionKeys",
+   "known": null,
+   "note": null,
+   "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "[]",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:metadata/hasData",
+   "examples": [
+    "expired-token:metadata/hasData"
+   ],
+   "family": "error-hasData",
+   "kind": "error-hasData",
+   "known": null,
+   "note": null,
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:metadata/message",
+   "examples": [
+    "expired-token:metadata/message"
+   ],
+   "family": "error-message",
+   "kind": "error-message",
+   "known": null,
+   "note": null,
+   "port": "Token has expired.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:metadata/subCode",
+   "examples": [
+    "expired-token:metadata/subCode"
+   ],
+   "family": "error-subCode",
+   "kind": "error-subCode",
+   "known": null,
+   "note": null,
+   "port": "UNAUTHENTICATED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "null",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "expired-token:metadata/userFriendlyMessage",
+   "examples": [
+    "expired-token:metadata/userFriendlyMessage"
+   ],
+   "family": "error-userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "known": null,
+   "note": null,
+   "port": "You must be authenticated to perform this action.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:67",
+   "reference": "null",
+   "surface": "metadata/error"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "introspection-surface",
+   "examples": [
+    "introspection-surface"
+   ],
+   "family": "introspection",
+   "kind": "introspection",
+   "known": null,
+   "note": "the port models META_TYPES for validation only and never serves an introspection result",
+   "port": "__schema and __type rejected as unknown root fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12276",
+   "reference": "__schema + __type available to an authenticated caller",
+   "surface": "port/metadata"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/verify-email",
+   "examples": [
+    "extra-route:/auth/verify-email"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/verify-email (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/resend-email-verification-token",
+   "examples": [
+    "extra-route:/auth/resend-email-verification-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/resend-email-verification-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/email-password-reset-link",
+   "examples": [
+    "extra-route:/auth/email-password-reset-link"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/email-password-reset-link (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:63",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/validate-password-reset-token",
+   "examples": [
+    "extra-route:/auth/validate-password-reset-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/validate-password-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/update-password-via-reset-token",
+   "examples": [
+    "extra-route:/auth/update-password-via-reset-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/update-password-via-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations",
+   "examples": [
+    "extra-route:/auth/workspace-invitations"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/resend",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/resend"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/resend (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/delete",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/delete"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invitations/accept",
+   "examples": [
+    "extra-route:/auth/workspace-invitations/accept"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-invite-hash-valid",
+   "examples": [
+    "extra-route:/auth/workspace-invite-hash-valid"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-invite-hash-valid (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace-from-invite-hash",
+   "examples": [
+    "extra-route:/auth/workspace-from-invite-hash"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace-from-invite-hash (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/check-user",
+   "examples": [
+    "extra-route:/auth/check-user"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/check-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-up",
+   "examples": [
+    "extra-route:/auth/sign-up"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/login-token",
+   "examples": [
+    "extra-route:/auth/login-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/login-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:23",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/tokens",
+   "examples": [
+    "extra-route:/auth/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/token",
+   "examples": [
+    "extra-route:/auth/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sign-out",
+   "examples": [
+    "extra-route:/auth/sign-out"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/me",
+   "examples": [
+    "extra-route:/auth/me"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/me (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/roles",
+   "examples": [
+    "extra-route:/auth/roles"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/roles (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys",
+   "examples": [
+    "extra-route:/auth/api-keys"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys/token",
+   "examples": [
+    "extra-route:/auth/api-keys/token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/api-keys/revoke",
+   "examples": [
+    "extra-route:/auth/api-keys/revoke"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/sso/exchange-token",
+   "examples": [
+    "extra-route:/auth/sso/exchange-token"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/provision",
+   "examples": [
+    "extra-route:/auth/otp/provision"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/provision-user",
+   "examples": [
+    "extra-route:/auth/otp/provision-user"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/provision-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/verify",
+   "examples": [
+    "extra-route:/auth/otp/verify"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/tokens",
+   "examples": [
+    "extra-route:/auth/otp/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/tokens",
+   "examples": [
+    "extra-route:/auth/otp/recovery/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/backup-codes",
+   "examples": [
+    "extra-route:/auth/otp/backup-codes"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1850",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/backup-codes/status",
+   "examples": [
+    "extra-route:/auth/otp/backup-codes/status"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/backup-codes/status (get)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1851",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/method/delete",
+   "examples": [
+    "extra-route:/auth/otp/method/delete"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/method/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1852",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/otp/recovery/generate",
+   "examples": [
+    "extra-route:/auth/otp/recovery/generate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace",
+   "examples": [
+    "extra-route:/auth/workspace"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1575",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/workspace/activate",
+   "examples": [
+    "extra-route:/auth/workspace/activate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /auth/workspace/activate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1576",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonate",
+   "examples": [
+    "extra-route:/auth/impersonate"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1577",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/impersonation/tokens",
+   "examples": [
+    "extra-route:/auth/impersonation/tokens"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1578",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/auth/stop-impersonation",
+   "examples": [
+    "extra-route:/auth/stop-impersonation"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "note": null,
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1579",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/{*path}",
+   "examples": [
+    "extra-route:/{*path}"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /{*path} (delete,get,head,options,patch,post,put,trace)",
+   "portFileLine": "rust/crates/server/src/query/entry/rest.rs:77",
+   "reference": "no upstream controller declares this path (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "count": 1,
+   "dataDerived": false,
+   "distinctPortCount": 1,
+   "distinctReferenceCount": 1,
+   "example": "extra-route:/webhooks/cloudflare",
+   "examples": [
+    "extra-route:/webhooks/cloudflare"
+   ],
+   "family": "rest-route-extra",
+   "kind": "route-extra",
+   "known": null,
+   "note": null,
+   "port": "port registers /webhooks/cloudflare (delete,get,head,options,patch,post,put,trace)",
+   "portFileLine": "rust/crates/server/src/routes/rest_clusters/mod.rs:49",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  }
+ ],
+ "measuredAt": "2026-12-03-batchH-seeded",
+ "port": {
+  "core": "http://127.0.0.1:3021/graphql",
+  "metadata": "http://127.0.0.1:3021/metadata"
+ },
+ "portMetadataRegistries": {
+  "ARG_DEFAULTS": 10,
+  "ENUM_VALUES": 110,
+  "INPUT_TYPES": 225,
+  "ROOT_FIELDS": 477,
+  "TYPE_REGISTRY": 246,
+  "dispatchArms": 126
+ },
+ "reference": {
+  "core": "http://127.0.0.1:3001/graphql",
+  "metadata": "http://127.0.0.1:3001/metadata"
+ },
+ "rest": {
+  "catchAllCoveredMissing": [
+   {
+    "mount": "/rest",
+    "path": "/rest/ai-front-components/drafts/:draftId",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/ai-front-components/drafts/:draftId/preview-error",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/ai/generate-text",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/apiKeys",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/apiKeys/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/dashboards/:id/duplicate",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/front-component-shared-dependencies/:applicationId",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/front-components/:frontComponentId",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/apiKeys",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/apiKeys/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/fields",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/fields/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/objects",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/objects/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/pageLayoutTabs",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/pageLayoutTabs/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/pageLayoutWidgets",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/pageLayoutWidgets/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/pageLayouts",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/pageLayouts/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewFields",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewFields/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewFilterGroups",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewFilterGroups/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewFilters",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewFilters/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewGroups",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewGroups/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewSorts",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/viewSorts/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/views",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/views/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/webhooks",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/metadata/webhooks/:id",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/sdk-client/:applicationId/:moduleName",
+    "portHttp": null,
+    "probed": false
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/sdk-client/metadata",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/webhooks",
+    "portHttp": 200,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/webhooks/:id",
+    "portHttp": null,
+    "probed": false
+   }
+  ],
+  "catchAllHarvested": [
+   {
+    "declared": "/{*path}",
+    "file": "rust/crates/server/src/query/entry/rest.rs",
+    "line": "rust/crates/server/src/query/entry/rest.rs:77",
+    "methods": [
+     "delete",
+     "get",
+     "head",
+     "options",
+     "patch",
+     "post",
+     "put",
+     "trace"
+    ],
+    "path": "/{}"
+   }
+  ],
+  "catchAllMounts": [
+   "/rest"
+  ],
+  "pairedTemplated": [
+   "/auth/oidc/login/{}",
+   "/auth/saml/callback/{}",
+   "/auth/saml/login/{}",
+   "/auth/saml/metadata/{}",
+   "/emailing/c/{}",
+   "/emailing/o/{}",
+   "/file-upload/{}",
+   "/file/{}/{}",
+   "/oauth/register/{}",
+   "/webhooks/workflows/{}/{}"
+  ],
+  "portAuth": "token",
+  "portDeclared": 94,
+  "portHasCatchAll": true,
+  "portTemplated": 0,
+  "portTokenFile": "/tmp/nudge-token-differ.json",
+  "probed": 56,
+  "referenceAuth": "token",
+  "referenceDeclared": 93,
+  "referencePrefixes": [
+   ".well-known",
+   "app",
+   "application-registration-claim",
+   "apps",
+   "auth",
+   "cloudflare",
+   "emailing",
+   "file",
+   "file-upload",
+   "oauth",
+   "open-api",
+   "rest"
+  ],
+  "referenceServesOutsideControllers": [],
+  "referenceTemplated": 31,
+  "referenceTokenFile": "/tmp/ref-token-creds.json",
+  "testRegionFiles": [
+   {
+    "file": "rust/crates/server/src/api_rate_limit/middleware.rs",
+    "markerLine": 115,
+    "parsed": 2,
+    "sites": 2
+   },
+   {
+    "file": "rust/crates/server/src/routes/connection_provider.rs",
+    "markerLine": 103,
+    "parsed": 8,
+    "sites": 8
+   },
+   {
+    "file": "rust/crates/server/src/routes/cors.rs",
+    "markerLine": 106,
+    "parsed": 5,
+    "sites": 5
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_charset.rs",
+    "markerLine": 39,
+    "parsed": 9,
+    "sites": 9
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_etag.rs",
+    "markerLine": 117,
+    "parsed": 5,
+    "sites": 5
+   },
+   {
+    "file": "rust/crates/server/src/routes/json_framing.rs",
+    "markerLine": 94,
+    "parsed": 7,
+    "sites": 7
+   },
+   {
+    "file": "rust/crates/server/src/routes/mod.rs",
+    "markerLine": 133,
+    "parsed": 2,
+    "sites": 2
+   },
+   {
+    "file": "rust/crates/server/src/routes/oauth_server.rs",
+    "markerLine": 204,
+    "parsed": 10,
+    "sites": 10
+   },
+   {
+    "file": "rust/crates/server/src/routes/provider_webhooks.rs",
+    "markerLine": 157,
+    "parsed": 8,
+    "sites": 9
+   },
+   {
+    "file": "rust/crates/server/src/routes/server_signature.rs",
+    "markerLine": 19,
+    "parsed": 3,
+    "sites": 3
+   }
+  ],
+  "testRegionParsedExcluded": 59,
+  "testRegionRoutesExcluded": 60,
+  "unauthenticatedSwitch": false,
+  "unparsedRouteCalls": [
+   {
+    "file": "rust/crates/server/src/rest_metadata/mod.rs",
+    "parsed": 0,
+    "sites": 6
+   }
+  ]
+ },
+ "rows": [
+  {
+   "case": "introspection-surface",
+   "kind": "introspection",
+   "note": "the port models META_TYPES for validation only and never serves an introspection result",
+   "port": "__schema and __type rejected as unknown root fields",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:12276",
+   "reference": "__schema + __type available to an authenticated caller",
+   "surface": "port/metadata"
+  },
+  {
+   "case": "union:CommandMenuItemPayload",
+   "kind": "union-absent",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "no TYPE_REGISTRY entry, so a selection under the union cannot be validated (searched rust/crates/server/src: the name appears nowhere)",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:34",
+   "reference": "reference declares UNION with possibleTypes PathCommandMenuItemPayload,ObjectMetadataCommandMenuItemPayload",
+   "surface": "metadata/dto"
+  },
+  {
+   "case": "union:PageLayoutWidgetPosition",
+   "kind": "union-unvalidated",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "TYPE_REGISTRY declares no members at all, so a selection under the union is unvalidated",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:695",
+   "reference": "reference declares UNION with possibleTypes PageLayoutWidgetGridPosition,PageLayoutWidgetVerticalListPosition,PageLayoutWidgetCanvasPosition",
+   "surface": "metadata/dto"
+  },
+  {
+   "case": "union:WidgetConfiguration",
+   "kind": "union-unvalidated",
+   "known": "the union types whose selections are still unvalidated",
+   "port": "TYPE_REGISTRY declares no members at all, so a selection under the union is unvalidated",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:882",
+   "reference": "reference declares UNION with possibleTypes AggregateChartConfiguration,StandaloneRichTextConfiguration,PieChartConfiguration,LineChartConfiguration,IframeConfiguration,BarChartConfiguration,CalendarConfiguration,FrontComponentConfiguration,EmailsConfiguration,EmailThreadConfiguration,CallRecordingSummaryConfiguration,CallRecordingTranscriptConfiguration,ChatThreadsConfiguration,ChatConfiguration,MessageCampaignBodyConfiguration,MessageCampaignDetailsConfiguration,FieldConfiguration,FieldRichTextConfiguration,FieldsConfiguration,FormFieldConfiguration,FilesConfiguration,NotesConfiguration,TasksConfiguration,TimelineConfiguration,ViewConfiguration,RecordTableConfiguration,WorkflowConfiguration,WorkflowRunConfiguration,WorkflowVersionConfiguration",
+   "surface": "metadata/dto"
+  },
+  {
+   "case": "extra-op:currentWorkspace",
+   "kind": "op-extra",
+   "port": "port serves Workspace!",
+   "portFileLine": "rust/crates/server/src/metadata/api/handlers.rs:250",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:recordPermissions",
+   "kind": "op-extra",
+   "port": "port serves [RecordPermissionsResult!]!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4205",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:search",
+   "kind": "op-extra",
+   "port": "port serves SearchResultConnection!",
+   "portFileLine": "rust/crates/server/src/metadata/builders.rs:96",
+   "reference": "no reference counterpart",
+   "surface": "core/Query"
+  },
+  {
+   "case": "extra-op:abortFileUpload",
+   "kind": "op-extra",
+   "port": "port serves Boolean!",
+   "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3578",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "extra-op:completeFileUpload",
+   "kind": "op-extra",
+   "port": "port serves FileWithSignedUrl!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4260",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "extra-op:createFileUpload",
+   "kind": "op-extra",
+   "port": "port serves FileUploadTarget!",
+   "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:4289",
+   "reference": "no reference counterpart",
+   "surface": "core/Mutation"
+  },
+  {
+   "case": "expired-token:metadata/code",
+   "kind": "error-code",
+   "port": "UNAUTHENTICATED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:16",
+   "reference": "null",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "expired-token:metadata/subCode",
+   "kind": "error-subCode",
+   "port": "UNAUTHENTICATED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "null",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "expired-token:metadata/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "[]",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "expired-token:metadata/userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "port": "You must be authenticated to perform this action.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:67",
+   "reference": "null",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "expired-token:metadata/hasData",
+   "kind": "error-hasData",
+   "port": "false",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "true",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "expired-token:metadata/message",
+   "kind": "error-message",
+   "port": "Token has expired.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "",
+   "surface": "metadata/error"
+  },
+  {
+   "case": "expired-token:core/code",
+   "kind": "error-code",
+   "port": "UNAUTHENTICATED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:16",
+   "reference": "GRAPHQL_VALIDATION_FAILED",
+   "surface": "core/error"
+  },
+  {
+   "case": "expired-token:core/subCode",
+   "kind": "error-subCode",
+   "port": "UNAUTHENTICATED",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "case": "expired-token:core/extensionKeys",
+   "kind": "error-extensionKeys",
+   "port": "[\"code\", \"subCode\", \"userFriendlyMessage\"]",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "[\"code\"]",
+   "surface": "core/error"
+  },
+  {
+   "case": "expired-token:core/userFriendlyMessage",
+   "kind": "error-userFriendlyMessage",
+   "port": "You must be authenticated to perform this action.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:67",
+   "reference": "null",
+   "surface": "core/error"
+  },
+  {
+   "case": "expired-token:core/message",
+   "kind": "error-message",
+   "port": "Token has expired.",
+   "portFileLine": "rust/crates/server/src/metadata/api/errors.rs:151",
+   "reference": "Cannot query field \"findManyPeople\" on type \"Query\".",
+   "surface": "core/error"
+  },
+  {
+   "case": "missing-route:/application-registration-claim/github/callback",
+   "kind": "route-missing",
+   "port": "no .route() registers this path (probed http 200 (the SPA shell) on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/application/application-registration/application-registration-claim.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/api-keys",
+   "kind": "route-extra",
+   "port": "port registers /auth/api-keys (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/revoke",
+   "kind": "route-extra",
+   "port": "port registers /auth/api-keys/revoke (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/api-keys/token",
+   "kind": "route-extra",
+   "port": "port registers /auth/api-keys/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/check-user",
+   "kind": "route-extra",
+   "port": "port registers /auth/check-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/email-password-reset-link",
+   "kind": "route-extra",
+   "port": "port registers /auth/email-password-reset-link (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:63",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/impersonate",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/impersonate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1577",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/impersonation/tokens",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/impersonation/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1578",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/login-token",
+   "kind": "route-extra",
+   "port": "port registers /auth/login-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:23",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/me",
+   "kind": "route-extra",
+   "port": "port registers /auth/me (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/backup-codes (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1850",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/backup-codes/status",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/backup-codes/status (get)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1851",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/method/delete",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/method/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1852",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/provision (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/provision-user",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/provision-user (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/generate",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/recovery/generate (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/recovery/tokens",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/recovery/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/tokens",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/otp/verify",
+   "kind": "route-extra",
+   "port": "port registers /auth/otp/verify (post)",
+   "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/resend-email-verification-token",
+   "kind": "route-extra",
+   "port": "port registers /auth/resend-email-verification-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/roles",
+   "kind": "route-extra",
+   "port": "port registers /auth/roles (get)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sign-out",
+   "kind": "route-extra",
+   "port": "port registers /auth/sign-out (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sign-up",
+   "kind": "route-extra",
+   "port": "port registers /auth/sign-up (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/sso/exchange-token",
+   "kind": "route-extra",
+   "port": "port registers /auth/sso/exchange-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/stop-impersonation",
+   "kind": "route-extra",
+   "known": "the port's /auth/impersonate* routes have no reference counterpart",
+   "port": "port registers /auth/stop-impersonation (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1579",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/token",
+   "kind": "route-extra",
+   "port": "port registers /auth/token (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/tokens",
+   "kind": "route-extra",
+   "port": "port registers /auth/tokens (post)",
+   "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/update-password-via-reset-token",
+   "kind": "route-extra",
+   "port": "port registers /auth/update-password-via-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/validate-password-reset-token",
+   "kind": "route-extra",
+   "port": "port registers /auth/validate-password-reset-token (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/verify-email",
+   "kind": "route-extra",
+   "port": "port registers /auth/verify-email (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1575",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-from-invite-hash",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace-from-invite-hash (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace-invitations (get,post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/accept",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace-invitations/accept (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/delete",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace-invitations/delete (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invitations/resend",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace-invitations/resend (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace-invite-hash-valid",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace-invite-hash-valid (post)",
+   "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/auth/workspace/activate",
+   "kind": "route-extra",
+   "port": "port registers /auth/workspace/activate (post)",
+   "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1576",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/ai-front-components/drafts/:draftId",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/ai-front-components/drafts/:draftId/preview-error",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/ai/generate-text",
+   "kind": "route-missing",
+   "known": "the AI generate-text surface is a tracked todo cluster",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 400 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 400 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 400 [authenticated] on the reference (src/engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/apiKeys",
+   "kind": "route-missing",
+   "known": "api-key REST aliases for the GraphQL apiKey mutations",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/apiKeys/:id",
+   "kind": "route-missing",
+   "known": "api-key REST aliases for the GraphQL apiKey mutations",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/dashboards/:id/duplicate",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/modules/dashboard/controllers/dashboard.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/front-component-shared-dependencies/:applicationId",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/core-modules/application/front-component-shared-dependencies/front-component-shared-dependencies.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/front-components/:frontComponentId",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/front-component/controllers/front-component.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/apiKeys",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/api-key/controllers/api-key.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/apiKeys/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/core-modules/api-key/controllers/api-key.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/fields",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/fields/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/field-metadata/controllers/field-metadata.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/objects",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/objects/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/object-metadata/controllers/object-metadata.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutTabs",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 400 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 400 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 400 [authenticated] on the reference (src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutTabs/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutWidgets",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 400 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 400 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 400 [authenticated] on the reference (src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayoutWidgets/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayouts",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/pageLayouts/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/page-layout/controllers/page-layout.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFields",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-field/controllers/view-field.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFields/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/view-field/controllers/view-field.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilterGroups",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilterGroups/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/view-filter-group/controllers/view-filter-group.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilters",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewFilters/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/view-filter/controllers/view-filter.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewGroups",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-group/controllers/view-group.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewGroups/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/view-group/controllers/view-group.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewSorts",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/viewSorts/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/view-sort/controllers/view-sort.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/views",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/view/controllers/view.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/views/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/view/controllers/view.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/webhooks",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/metadata/webhooks/:id",
+   "kind": "route-missing",
+   "known": "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/sdk-client/metadata",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 400 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 400 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/sdk-client/:applicationId/:moduleName",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/webhooks",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) and a GET on the port answers http 200 here (not 404, not the SPA shell), so the port reaches a handler; route-missing from the declaration scan is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (probed http 200 on the port)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 [authenticated] on the reference (src/engine/metadata-modules/webhook/controllers/webhook.controller.ts)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/webhooks/:id",
+   "kind": "route-missing",
+   "note": "measurement gap: the port nests a catch-all router under /rest (declared in rust/crates/server/src/query/entry/rest.rs) that the declaration scanner cannot attribute to this templated alias; the port may answer it through that catch-all, so route-missing is unproven and the alias contract needs a two-sided REST capture",
+   "port": "no .route() registers this path (declaration comparison only)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "declared by src/engine/metadata-modules/webhook/controllers/webhook.controller.ts (templated, never probed)",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/webhooks/cloudflare",
+   "kind": "route-extra",
+   "port": "port registers /webhooks/cloudflare (delete,get,head,options,patch,post,put,trace)",
+   "portFileLine": "rust/crates/server/src/routes/rest_clusters/mod.rs:49",
+   "reference": "http 404 [authenticated] for GET on the reference, no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "extra-route:/{*path}",
+   "kind": "route-extra",
+   "port": "port registers /{*path} (delete,get,head,options,patch,post,put,trace)",
+   "portFileLine": "rust/crates/server/src/query/entry/rest.rs:77",
+   "reference": "no upstream controller declares this path (templated, never probed)",
+   "surface": "rest"
+  }
+ ],
+ "totals": {
+  "apiDivergences": 61,
+  "argOrder": {
+   "core": {
+    "argumentsShapeMatched": 1296,
+    "argumentsShapeTotal": 1296,
+    "declarationOrderDiffers": 0,
+    "declarationOrderMatches": 268,
+    "orderRowsEmitted": 0,
+    "rootsWithTwoOrMoreArgs": 268
+   },
+   "metadata": {
+    "argumentsShapeMatched": 569,
+    "argumentsShapeTotal": 569,
+    "declarationOrderDiffers": 0,
+    "declarationOrderMatches": 92,
+    "orderRowsEmitted": 0,
+    "rootsWithTwoOrMoreArgs": 92
+   }
+  },
+  "byFamily": {
+   "core/Mutation/root-op-extra": 3,
+   "core/Query/root-op-extra": 3,
+   "core/error/error-code": 1,
+   "core/error/error-extensionKeys": 1,
+   "core/error/error-message": 1,
+   "core/error/error-subCode": 1,
+   "core/error/error-userFriendlyMessage": 1,
+   "metadata/dto/union-absent": 1,
+   "metadata/dto/union-unvalidated": 2,
+   "metadata/error/error-code": 1,
+   "metadata/error/error-extensionKeys": 1,
+   "metadata/error/error-hasData": 1,
+   "metadata/error/error-message": 1,
+   "metadata/error/error-subCode": 1,
+   "metadata/error/error-userFriendlyMessage": 1,
+   "port/metadata/introspection": 1,
+   "rest/rest-route-extra": 39,
+   "rest/rest-route-missing": 39
+  },
+  "byKind": {
+   "error-code": 2,
+   "error-extensionKeys": 2,
+   "error-hasData": 1,
+   "error-message": 2,
+   "error-subCode": 2,
+   "error-userFriendlyMessage": 2,
+   "introspection": 1,
+   "op-extra": 6,
+   "route-extra": 39,
+   "route-missing": 39,
+   "union-absent": 1,
+   "union-unvalidated": 2
+  },
+  "bySurface": {
+   "core/Mutation": 3,
+   "core/Query": 3,
+   "core/error": 5,
+   "metadata/dto": 3,
+   "metadata/error": 6,
+   "port/metadata": 1,
+   "rest": 78
+  },
+  "dataDerived": 0,
+  "groups": 61,
+  "measurementGaps": 38,
+  "metaFieldsExcluded": {
+   "portCore": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 0
+   },
+   "portMetadataSource": {
+    "args": 0,
+    "ops": 0,
+    "registryFields": 0,
+    "registryTypes": 0
+   },
+   "referenceCore": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   },
+   "referenceMetadata": {
+    "fields": 0,
+    "inputFields": 0,
+    "rootArgs": 0,
+    "rootFields": 0,
+    "types": 8
+   }
+  },
+  "oneSidedUserObjects": {
+   "port": [],
+   "reference": []
+  },
+  "portCoreRoots": {
+   "Mutation": 421,
+   "Query": 119
+  },
+  "portMetadataOpsServed": 477,
+  "rawCountsBeforeMetaExclusion": {
+   "portCoreRootFields": 540,
+   "portCoreTypes": 629,
+   "portMetadataOps": 477,
+   "referenceCoreRootFields": 534,
+   "referenceCoreTypes": 664,
+   "referenceMetadataRootFields": 477,
+   "referenceMetadataTypes": 730
+  },
+  "referenceCoreRoots": {
+   "Mutation": 418,
+   "Query": 116
+  },
+  "referenceRoots": {
+   "Mutation": 309,
+   "Query": 163,
+   "Subscription": 5
+  },
+  "rows": 99,
+  "workspaceDataRows": 0
+ }
+}
