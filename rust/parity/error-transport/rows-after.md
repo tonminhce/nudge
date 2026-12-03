@@ -39,7 +39,7 @@
 | /graphql | syntax-error | garbage | yes | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /graphql | syntax-error | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /graphql | syntax-error | none | yes | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Authentication required | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Authentication required |
-| /graphql | syntax-error | valid | NO | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Unexpected <EOF>. |
+| /graphql | syntax-error | valid | yes | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. |
 | /graphql | typename | bad-signature | yes | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /graphql | typename | garbage | yes | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /graphql | typename | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
@@ -69,7 +69,7 @@
 | /graphql | unused-variable | garbage | yes | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /graphql | unused-variable | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /graphql | unused-variable | none | yes | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Authentication required | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Authentication required |
-| /graphql | unused-variable | valid | NO | 200 | (no errors) \| - | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$first" is never used. |
+| /graphql | unused-variable | valid | NO | 200 | (no errors) \| - | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$first" is never used in operation "Unused". |
 | /metadata | bad-enum-literal | bad-signature | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | bad-enum-literal | garbage | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | bad-enum-literal | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
@@ -104,12 +104,12 @@
 | /metadata | read-baseline | garbage | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | read-baseline | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | read-baseline | none | yes | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Missing authentication token | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Missing authentication token |
-| /metadata | read-baseline | valid | yes | 200 | (no errors) \| - | 200 | (no errors) \| - |
+| /metadata | read-baseline | valid | NO | 200 | (no errors) \| - | 200 | INTERNAL_SERVER_ERROR \| error occurred while decoding column "user_workspace_id": unexpected n |
 | /metadata | syntax-error | bad-signature | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | syntax-error | garbage | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | syntax-error | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
-| /metadata | syntax-error | none | NO | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Unexpected <EOF>. |
-| /metadata | syntax-error | valid | NO | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Unexpected <EOF>. |
+| /metadata | syntax-error | none | yes | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. |
+| /metadata | syntax-error | valid | yes | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. | 200 | GRAPHQL_PARSE_FAILED \| Syntax Error: Expected Name, found <EOF>. |
 | /metadata | typename | bad-signature | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | typename | garbage | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | typename | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
@@ -118,8 +118,8 @@
 | /metadata | undeclared-variable | bad-signature | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | undeclared-variable | garbage | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | undeclared-variable | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
-| /metadata | undeclared-variable | none | NO | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is not defined. | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is not defined. |
-| /metadata | undeclared-variable | valid | NO | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is not defined. | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is not defined. |
+| /metadata | undeclared-variable | none | yes | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is not defined. | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is not defined. |
+| /metadata | undeclared-variable | valid | yes | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is not defined. | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is not defined. |
 | /metadata | unknown-arg | bad-signature | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | unknown-arg | garbage | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | unknown-arg | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
@@ -138,5 +138,5 @@
 | /metadata | unused-variable | bad-signature | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | unused-variable | garbage | NO | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
 | /metadata | unused-variable | garbage-jwt | NO | 200 | INTERNAL_SERVER_ERROR \| Internal Server Error | 200 | UNAUTHENTICATED/UNAUTHENTICATED \| Token invalid. |
-| /metadata | unused-variable | none | NO | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is never used in operation "Unused". | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is never used. |
-| /metadata | unused-variable | valid | NO | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is never used in operation "Unused". | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is never used. |
+| /metadata | unused-variable | none | yes | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is never used in operation "Unused". | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is never used in operation "Unused". |
+| /metadata | unused-variable | valid | yes | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is never used in operation "Unused". | 200 | GRAPHQL_VALIDATION_FAILED \| Variable "$id" is never used in operation "Unused". |

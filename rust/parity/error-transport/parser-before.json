@@ -1,0 +1,1528 @@
+{
+  "captured_from": "probe-error-transport.py --extra-queries",
+  "plane": "/metadata",
+  "token_state": "valid",
+  "row_count": 30,
+  "results": [
+    {
+      "plane": "/metadata",
+      "case": "trunc-args",
+      "token_state": "valid",
+      "query": "query { getView(id:",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 430,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 118,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF> at position 19.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Unexpected <EOF> at position 19.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "deep"
+    },
+    {
+      "plane": "/metadata",
+      "case": "trunc-object",
+      "token_state": "valid",
+      "query": "query { objects(paging: { first: 1",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 26,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 128,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found <EOF> at position 34.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found <EOF> at position 34.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "deep"
+    },
+    {
+      "plane": "/metadata",
+      "case": "anon-unused-var",
+      "token_state": "valid",
+      "query": "query ($id: String) { currentUser { id } }",
+      "variables": {
+        "id": "x"
+      },
+      "status": 200,
+      "elapsed_ms": 16,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 108,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$id\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Variable \"$id\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "deep"
+    },
+    {
+      "plane": "/metadata",
+      "case": "two-unused-vars",
+      "token_state": "valid",
+      "query": "query Two($a: String, $b: Int) { currentUser { id } }",
+      "variables": {
+        "a": "x",
+        "b": 1
+      },
+      "status": 200,
+      "elapsed_ms": 13,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 202,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$a\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$b\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 2,
+        "errors": [
+          {
+            "message": "Variable \"$a\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$b\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "deep"
+    },
+    {
+      "plane": "/metadata",
+      "case": "undeclared-named",
+      "token_state": "valid",
+      "query": "query Named($unused: Int) { getView(id: $missing) { id } }",
+      "variables": {
+        "unused": 1
+      },
+      "status": 200,
+      "elapsed_ms": 8,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 214,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$missing\\\" is not defined.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$unused\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 2,
+        "errors": [
+          {
+            "message": "Variable \"$missing\" is not defined.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$unused\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "deep"
+    },
+    {
+      "plane": "/metadata",
+      "case": "deep-12",
+      "token_state": "valid",
+      "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } } } } } } } } } } } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 6,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 129,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found \\\"}\\\" at position 225.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found \"}\" at position 225.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "deep"
+    },
+    {
+      "plane": "/metadata",
+      "case": "multiline-trunc",
+      "token_state": "valid",
+      "query": "query {\n  currentUser {\n    id",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 20,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 103,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Unexpected <EOF>.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "multiline"
+    },
+    {
+      "plane": "/metadata",
+      "case": "multiline-unused",
+      "token_state": "valid",
+      "query": "query Two($a: String,\n  $b: Int) {\n  currentUser { id }\n}",
+      "variables": {
+        "a": "x",
+        "b": 1
+      },
+      "status": 200,
+      "elapsed_ms": 22,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 202,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$a\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$b\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 2,
+        "errors": [
+          {
+            "message": "Variable \"$a\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$b\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "multiline"
+    },
+    {
+      "plane": "/metadata",
+      "case": "deep-5",
+      "token_state": "valid",
+      "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { type { fields { name } } } } } } } } } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 14,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 129,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found \\\"}\\\" at position 116.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found \"}\" at position 116.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "multiline"
+    },
+    {
+      "plane": "/metadata",
+      "case": "kw-junk",
+      "token_state": "valid",
+      "query": "banana",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 2989,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 118,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected banana at position 6.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Unexpected banana at position 6.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "keyword"
+    },
+    {
+      "plane": "/metadata",
+      "case": "args-eof",
+      "token_state": "valid",
+      "query": "query { getView(",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 57,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 103,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Unexpected <EOF>.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "keyword"
+    },
+    {
+      "plane": "/metadata",
+      "case": "vardef-eof",
+      "token_state": "valid",
+      "query": "query Two($a: String,",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 13,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 129,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected \\\"$\\\", found <EOF> at position 21.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected \"$\", found <EOF> at position 21.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "keyword"
+    },
+    {
+      "plane": "/metadata",
+      "case": "op-name-eof",
+      "token_state": "valid",
+      "query": "query",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 9,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 128,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected \\\"{\\\", found <EOF> at position 5.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected \"{\", found <EOF> at position 5.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "keyword"
+    },
+    {
+      "plane": "/metadata",
+      "case": "empty-doc",
+      "token_state": "valid",
+      "query": "",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 11,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 113,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found <EOF>.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found <EOF>.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "keyword"
+    },
+    {
+      "plane": "/metadata",
+      "case": "anon-undeclared-named-op",
+      "token_state": "valid",
+      "query": "query Named { getView(id: $missing) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 59,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 114,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$missing\\\" is not defined.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Variable \"$missing\" is not defined.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "keyword"
+    },
+    {
+      "plane": "/metadata",
+      "case": "name-after-kw",
+      "token_state": "valid",
+      "query": "query foo bar { currentUser { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 433,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 129,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected \\\"{\\\", found \\\"b\\\" at position 10.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected \"{\", found \"b\" at position 10.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "lit-close-paren",
+      "token_state": "valid",
+      "query": "query { getView(id: ) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 24,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 118,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected \\\")\\\" at position 20.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Unexpected \")\" at position 20.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "stray-brace-r",
+      "token_state": "valid",
+      "query": "query { currentUser { id } } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 13,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 128,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found \\\"}\\\" at position 29.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found \"}\" at position 29.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "type-eof",
+      "token_state": "valid",
+      "query": "query Two($a: ",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 13,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 128,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found <EOF> at position 14.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found <EOF> at position 14.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "bare-dollar",
+      "token_state": "valid",
+      "query": "query { getView(id: $) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 9,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 128,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found \\\")\\\" at position 21.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found \")\" at position 21.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "unterm-string",
+      "token_state": "valid",
+      "query": "query { getView(id: \"abc) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 27,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 106,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Unterminated string.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Unterminated string.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "bad-lit-char",
+      "token_state": "valid",
+      "query": "query { getView(id: @x) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 13,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 118,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected \\\"@\\\" at position 20.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Unexpected \"@\" at position 20.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "alias-eof",
+      "token_state": "valid",
+      "query": "query { getView: ",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 17,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 128,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found <EOF> at position 17.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found <EOF> at position 17.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "stray-paren",
+      "token_state": "valid",
+      "query": "query { ) }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 18,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 127,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found \\\")\\\" at position 8.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found \")\" at position 8.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "expect"
+    },
+    {
+      "plane": "/metadata",
+      "case": "selset-eof",
+      "token_state": "valid",
+      "query": "query { currentUser {",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 446,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 103,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Unexpected <EOF>.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Unexpected <EOF>.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "variables"
+    },
+    {
+      "plane": "/metadata",
+      "case": "objlit-eof",
+      "token_state": "valid",
+      "query": "query { objects(paging: {",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 159,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 128,
+      "raw": "{\"errors\":[{\"message\":\"Syntax Error: Expected Name, found <EOF> at position 25.\",\"extensions\":{\"code\":\"GRAPHQL_PARSE_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Syntax Error: Expected Name, found <EOF> at position 25.",
+            "extensions": {
+              "code": "GRAPHQL_PARSE_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "variables"
+    },
+    {
+      "plane": "/metadata",
+      "case": "two-undeclared",
+      "token_state": "valid",
+      "query": "query N($x: Int) { objects(paging: { first: $a, after: $b }) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 84,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 299,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$a\\\" is not defined.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$b\\\" is not defined.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$x\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 3,
+        "errors": [
+          {
+            "message": "Variable \"$a\" is not defined.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$b\" is not defined.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$x\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "variables"
+    },
+    {
+      "plane": "/metadata",
+      "case": "same-var-twice",
+      "token_state": "valid",
+      "query": "query N($x: Int) { objects(paging: { first: $a, after: $a }) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 7,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 203,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$a\\\" is not defined.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$x\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 2,
+        "errors": [
+          {
+            "message": "Variable \"$a\" is not defined.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$x\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "variables"
+    },
+    {
+      "plane": "/metadata",
+      "case": "undef-and-used-order",
+      "token_state": "valid",
+      "query": "query N($b: Int, $a: Int) { objects(paging: { first: $z, after: $y }) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 394,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$z\\\" is not defined.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$y\\\" is not defined.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$b\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$a\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 4,
+        "errors": [
+          {
+            "message": "Variable \"$z\" is not defined.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$y\" is not defined.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$b\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$a\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "variables"
+    },
+    {
+      "plane": "/metadata",
+      "case": "anon-def-and-use",
+      "token_state": "valid",
+      "query": "query ($a: Int) { objects(paging: { first: $b }) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "raw_chars": 203,
+      "raw": "{\"errors\":[{\"message\":\"Variable \\\"$b\\\" is not defined.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}},{\"message\":\"Variable \\\"$a\\\" is never used.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 2,
+        "errors": [
+          {
+            "message": "Variable \"$b\" is not defined.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          },
+          {
+            "message": "Variable \"$a\" is never used.",
+            "extensions": {
+              "code": "GRAPHQL_VALIDATION_FAILED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          },
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      },
+      "battery": "variables"
+    }
+  ]
+}

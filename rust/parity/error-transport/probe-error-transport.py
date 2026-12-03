@@ -268,6 +268,10 @@ def main():
     parser.add_argument("--states", default=",".join(TOKEN_STATES))
     parser.add_argument("--out", required=True)
     parser.add_argument("--planes", default=",".join(PLANES))
+    parser.add_argument(
+        "--extra-queries",
+        help="JSON list of {plane,case,query,variables,operationName}; replaces PROBES",
+    )
     args = parser.parse_args()
 
     token = None
@@ -290,8 +294,22 @@ def main():
     states = [s.strip() for s in args.states.split(",") if s.strip()]
     tampered = tamper_signature(token)
     results = []
+    if args.extra_queries:
+        extra = json.load(open(args.extra_queries))
+        battery = {plane: [] for plane in planes}
+        for row in extra:
+            battery.setdefault(row["plane"], []).append(
+                (
+                    row["case"],
+                    row["query"],
+                    row.get("variables"),
+                    row.get("operationName"),
+                )
+            )
+    else:
+        battery = {plane: PROBES[plane] for plane in planes}
     for plane in planes:
-        for case, query, variables, operation_name in PROBES[plane]:
+        for case, query, variables, operation_name in battery[plane]:
             for state in states:
                 if state == "expired" and not expired:
                     continue
@@ -318,6 +336,7 @@ def main():
                         "elapsed_ms": elapsed,
                         "transport_error": transport_error,
                         "content_type": headers.get("content-type"),
+                        "raw_chars": len(raw),
                         "raw": redacted[:3000],
                         "summary": compact(payload),
                         "shape": error_shapes(payload),

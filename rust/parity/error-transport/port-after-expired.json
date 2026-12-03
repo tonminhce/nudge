@@ -1,10 +1,10 @@
 {
-  "captured_at": "2026-12-03T08:11:48+0700",
+  "captured_at": "2026-12-03T09:22:47+0700",
   "target": "port",
   "base": "http://127.0.0.1:3022",
   "workspace_id": "225e7928-607e-438c-b6c2-950a7b675206",
-  "token_iat": 1796260303,
-  "token_exp": 1796262103,
+  "token_iat": 1796264523,
+  "token_exp": 1796266323,
   "token_ttl_seconds": 1800,
   "row_count": 28,
   "results": [
@@ -15,9 +15,10 @@
       "query": "query CoreRead { people(first: 2) { id name { firstName lastName } } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 23,
+      "elapsed_ms": 19,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -65,9 +66,10 @@
       "query": "query { __typename }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 7,
+      "elapsed_ms": 8,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -115,9 +117,10 @@
       "query": "query { thisRootFieldDoesNotExist { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 9,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -167,9 +170,10 @@
         "first": "not-a-number"
       },
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 9,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -219,9 +223,10 @@
         "first": "not-a-number"
       },
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 8,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -269,9 +274,10 @@
       "query": "query { people(orderBy: [{ title: NOT_A_DIRECTION }]) { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 10,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -319,9 +325,10 @@
       "query": "query { people(filter: { name: { notARealOperator: \"a\" } }) { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 10,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -369,9 +376,10 @@
       "query": "query { task { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 9,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -419,9 +427,10 @@
       "query": "query { __type(name: \"Person\") { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } } } } } } } } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 8,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -469,9 +478,10 @@
       "query": "query { people(first: 1",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 11,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -519,9 +529,10 @@
       "query": "query { people(notAnArg: 1) { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 9,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -569,9 +580,10 @@
       "query": "query { people(filter: { notAField: \"x\" }) { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 11,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -619,9 +631,10 @@
       "query": "query { people(first: $first) { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 8,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -671,9 +684,10 @@
         "first": 1
       },
       "status": 200,
-      "elapsed_ms": 6,
+      "elapsed_ms": 10,
       "transport_error": null,
       "content_type": "application/json",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -724,6 +738,7 @@
       "elapsed_ms": 4,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -771,9 +786,10 @@
       "query": "query { __typename }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 5,
+      "elapsed_ms": 4,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -821,9 +837,10 @@
       "query": "query { thisRootFieldDoesNotExist { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 3,
+      "elapsed_ms": 4,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -873,9 +890,10 @@
         "id": 5
       },
       "status": 200,
-      "elapsed_ms": 4,
+      "elapsed_ms": 3,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -930,6 +948,7 @@
       "elapsed_ms": 3,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -980,6 +999,7 @@
       "elapsed_ms": 3,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -1027,9 +1047,10 @@
       "query": "query { objects(paging: { first: 1 }, filter: { notARealOperator: \"a\" }) { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 3,
+      "elapsed_ms": 4,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -1077,9 +1098,10 @@
       "query": "query { getView { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 4,
+      "elapsed_ms": 7,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -1127,9 +1149,10 @@
       "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } } } } } } } } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 4,
+      "elapsed_ms": 5,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -1177,9 +1200,10 @@
       "query": "query { currentUser { id",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 3,
+      "elapsed_ms": 6,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -1230,6 +1254,7 @@
       "elapsed_ms": 4,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -1277,9 +1302,10 @@
       "query": "query { objects(paging: { notAField: 1 }, filter: {}) { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 3,
+      "elapsed_ms": 4,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -1327,9 +1353,10 @@
       "query": "query { getView(id: $id) { id } }",
       "variables": null,
       "status": 200,
-      "elapsed_ms": 3,
+      "elapsed_ms": 4,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
@@ -1379,9 +1406,10 @@
         "id": "x"
       },
       "status": 200,
-      "elapsed_ms": 3,
+      "elapsed_ms": 7,
       "transport_error": null,
       "content_type": "application/json; charset=utf-8",
+      "raw_chars": 213,
       "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
       "summary": {
         "keys": [
