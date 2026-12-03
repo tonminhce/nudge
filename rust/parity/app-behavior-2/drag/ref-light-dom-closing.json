@@ -8,9 +8,10 @@
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:41:42.551Z",
+    "reps": 5,
+    "at": "2026-12-03T08:46:56.112Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "drag",
@@ -434,7 +435,7 @@
       "d": 3,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_2q_",
+        "id": "base-ui-_r_3m_",
         "role": "button",
         "tabindex": "0",
         "aria-expanded": "false",
@@ -914,10 +915,10 @@
       "d": 5,
       "tag": "span",
       "attrs": {
-        "id": "base-ui-_r_2s_",
+        "id": "base-ui-_r_3o_",
         "class": "s1ahrbok",
         "tabindex": "0",
-        "aria-describedby": "_r_2r_"
+        "aria-describedby": "_r_3n_"
       },
       "cls": "s1ahrbok",
       "text": "Emails",
@@ -997,7 +998,7 @@
       "d": 5,
       "tag": "span",
       "attrs": {
-        "id": "_r_2r_"
+        "id": "_r_3n_"
       },
       "cls": "",
       "text": "Contact's Emails",

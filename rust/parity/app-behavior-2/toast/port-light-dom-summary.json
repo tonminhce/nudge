@@ -2,32 +2,57 @@
   "meta": {
     "side": "port",
     "theme": "light",
-    "origin": "http://127.0.0.1:3000",
+    "origin": "http://127.0.0.1:3081",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:32:49.920Z",
+    "reps": 5,
+    "at": "2026-12-03T08:41:13.804Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "toast",
   "sel": "[role=region][aria-label=\"Notifications\"]",
+  "route": "/welcome",
+  "routes": [
+    "/welcome"
+  ],
+  "landedShapeCounts": {
+    "/welcome": 5
+  },
+  "timingPath": "open/exit-frames",
+  "recordMode": "SIDE_PANEL",
+  "routeOk": true,
+  "offRoute": [],
+  "landedUrls": [
+    "http://127.0.0.1:3081/welcome",
+    "http://127.0.0.1:3081/welcome",
+    "http://127.0.0.1:3081/welcome",
+    "http://127.0.0.1:3081/welcome",
+    "http://127.0.0.1:3081/welcome"
+  ],
   "steps": [
     {
       "rep": 0,
-      "appearedMs": 155,
+      "appearedMs": 111,
+      "landedUrl": "http://127.0.0.1:3081/welcome",
+      "landedRoute": "/welcome",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/welcome",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/welcome",
+      "capSource": "primary",
+      "behindList": null,
       "settle": {
-        "settledMs": 554,
+        "settledMs": 562,
         "stable": true,
         "nodes": 18
       },
-      "triggerMs": 3176,
+      "triggerMs": 2789,
       "trigger": {
         "trigger": "email+continue+forgot",
-        "email": "no-such-user-mx76gnvg@nowhere.test"
+        "email": "no-such-user-mx7b19hq@nowhere.test"
       },
       "closeHow": "dismiss-clicked",
       "newNodeCount": 0,
@@ -181,9 +206,9 @@
           "nodeCount": 19,
           "rect": {
             "x": 1132,
-            "y": 834,
+            "y": 834.13,
             "w": 296,
-            "h": 54
+            "h": 53.88
           },
           "attrs": {
             "class": "t-toast-viewport",
@@ -254,13 +279,13 @@
           "style": {
             "position": "fixed",
             "z-index": "2147483647",
-            "inset": "834px 12px 12px 1132px",
-            "top": "834px",
+            "inset": "834.125px 12px 12px 1132px",
+            "top": "834.125px",
             "right": "12px",
             "bottom": "12px",
             "left": "1132px",
             "width": "296px",
-            "height": "54px",
+            "height": "53.875px",
             "max-width": "none",
             "max-height": "none",
             "min-width": "0px",
@@ -293,7 +318,7 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "148px 27px",
+            "transform-origin": "148px 26.9375px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",
@@ -380,16 +405,22 @@
     },
     {
       "rep": 1,
-      "appearedMs": 2371,
+      "appearedMs": 108,
+      "landedUrl": "http://127.0.0.1:3081/welcome",
+      "landedRoute": "/welcome",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/welcome",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/welcome",
+      "capSource": "primary",
+      "behindList": null,
       "settle": {
-        "settledMs": 536,
+        "settledMs": 559,
         "stable": true,
         "nodes": 18
       },
-      "triggerMs": 4735,
+      "triggerMs": 2802,
       "trigger": {
         "trigger": "email+continue+forgot",
-        "email": "no-such-user-mx76h00w@nowhere.test"
+        "email": "no-such-user-mx7b1i6l@nowhere.test"
       },
       "closeHow": "dismiss-clicked",
       "newNodeCount": 0,
@@ -543,6 +574,236 @@
           "nodeCount": 19,
           "rect": {
             "x": 1132,
+            "y": 834.13,
+            "w": 296,
+            "h": 53.88
+          },
+          "attrs": {
+            "class": "t-toast-viewport",
+            "role": "region",
+            "tabindex": "-1",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "834.125px 12px 12px 1132px",
+            "top": "834.125px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "53.875px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 26.9375px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rep": 2,
+      "appearedMs": 109,
+      "landedUrl": "http://127.0.0.1:3081/welcome",
+      "landedRoute": "/welcome",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/welcome",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/welcome",
+      "capSource": "primary",
+      "behindList": null,
+      "settle": {
+        "settledMs": 561,
+        "stable": true,
+        "nodes": 18
+      },
+      "triggerMs": 2796,
+      "trigger": {
+        "trigger": "email+continue+forgot",
+        "email": "no-such-user-mx7b1qot@nowhere.test"
+      },
+      "closeHow": "dismiss-clicked",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": null,
+        "readyMs": 0,
+        "reauth": "port"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
             "y": 834,
             "w": 296,
             "h": 54
@@ -656,6 +917,880 @@
             "opacity": "1",
             "transform": "none",
             "transform-origin": "148px 27px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834.13,
+            "w": 296,
+            "h": 53.88
+          },
+          "attrs": {
+            "class": "t-toast-viewport",
+            "role": "region",
+            "tabindex": "-1",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "834.125px 12px 12px 1132px",
+            "top": "834.125px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "53.875px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 26.9375px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rep": 3,
+      "appearedMs": 95,
+      "landedUrl": "http://127.0.0.1:3081/welcome",
+      "landedRoute": "/welcome",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/welcome",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/welcome",
+      "capSource": "primary",
+      "behindList": null,
+      "settle": {
+        "settledMs": 569,
+        "stable": true,
+        "nodes": 18
+      },
+      "triggerMs": 2791,
+      "trigger": {
+        "trigger": "email+continue+forgot",
+        "email": "no-such-user-mx7b1z6s@nowhere.test"
+      },
+      "closeHow": "dismiss-clicked",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": null,
+        "readyMs": 0,
+        "reauth": "port"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834,
+            "w": 296,
+            "h": 54
+          },
+          "attrs": {
+            "class": "t-toast-viewport",
+            "role": "region",
+            "tabindex": "-1",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "834px 12px 12px 1132px",
+            "top": "834px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "54px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 27px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834.13,
+            "w": 296,
+            "h": 53.88
+          },
+          "attrs": {
+            "class": "t-toast-viewport",
+            "role": "region",
+            "tabindex": "-1",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "834.125px 12px 12px 1132px",
+            "top": "834.125px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "53.875px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 26.9375px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rep": 4,
+      "appearedMs": 110,
+      "landedUrl": "http://127.0.0.1:3081/welcome",
+      "landedRoute": "/welcome",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/welcome",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/welcome",
+      "capSource": "primary",
+      "behindList": null,
+      "settle": {
+        "settledMs": 557,
+        "stable": true,
+        "nodes": 18
+      },
+      "triggerMs": 2784,
+      "trigger": {
+        "trigger": "email+continue+forgot",
+        "email": "no-such-user-mx7b27qc@nowhere.test"
+      },
+      "closeHow": "dismiss-clicked",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": null,
+        "readyMs": 0,
+        "reauth": "port"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834,
+            "w": 296,
+            "h": 54
+          },
+          "attrs": {
+            "class": "t-toast-viewport",
+            "role": "region",
+            "tabindex": "-1",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "834px 12px 12px 1132px",
+            "top": "834px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "54px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 27px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834.13,
+            "w": 296,
+            "h": 53.88
+          },
+          "attrs": {
+            "class": "t-toast-viewport",
+            "role": "region",
+            "tabindex": "-1",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "class": "t-input auth-input",
+              "tabindex": "0",
+              "placeholder": "Email"
+            },
+            "kind": "input[type=text][placeholder=Email]",
+            "cls": "t-input auth-input",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "t-input",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-input-wrap",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-field",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "form",
+                "cls": "auth-form",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-inner",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "auth-form-wrap",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "834.125px 12px 12px 1132px",
+            "top": "834.125px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "53.875px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 26.9375px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",

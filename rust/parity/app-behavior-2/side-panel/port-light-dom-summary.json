@@ -2,42 +2,73 @@
   "meta": {
     "side": "port",
     "theme": "light",
-    "origin": "http://127.0.0.1:3000",
+    "origin": "http://127.0.0.1:3081",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:32:49.904Z",
+    "reps": 5,
+    "at": "2026-12-03T08:41:13.800Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "side-panel",
   "sel": "[data-side-panel]",
+  "route": "/objects/people",
+  "routes": [
+    "/objects/people",
+    "/objects/people/:id"
+  ],
+  "landedShapeCounts": {
+    "/objects/people/:id": 5
+  },
+  "timingPath": "open/exit-frames",
+  "recordMode": "SIDE_PANEL",
+  "routeOk": true,
+  "offRoute": [],
+  "landedUrls": [
+    "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+  ],
   "steps": [
     {
       "rep": 0,
-      "appearedMs": 180,
-      "settle": {
-        "settledMs": 275,
-        "stable": true,
-        "nodes": 265
+      "appearedMs": 40,
+      "landedUrl": "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "landedRoute": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": "primary",
+      "behindList": {
+        "rows": 4,
+        "grid": 1,
+        "handles": 7,
+        "search": ""
       },
-      "triggerMs": 134,
+      "settle": {
+        "settledMs": 435,
+        "stable": true,
+        "nodes": 123
+      },
+      "triggerMs": 90,
       "trigger": "span.t-chip-label",
       "closeHow": "escape-pressed",
       "newNodeCount": 0,
       "ready": {
         "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 2514,
+        "readyMs": 473,
         "reauth": "none"
       },
       "steps": [
         {
           "label": "opened",
           "found": true,
-          "nodeCount": 266,
+          "nodeCount": 124,
           "rect": {
             "x": 1040,
             "y": 0,
@@ -175,9 +206,9 @@
           "found": true,
           "nodeCount": 41,
           "rect": {
-            "x": 1128.55,
+            "x": 1055.42,
             "y": 0,
-            "w": 311.45,
+            "w": 384.58,
             "h": 900
           },
           "attrs": {
@@ -207,12 +238,12 @@
           "style": {
             "position": "fixed",
             "z-index": "21",
-            "inset": "0px 0px 0px 1128.55px",
+            "inset": "0px 0px 0px 1055.42px",
             "top": "0px",
             "right": "0px",
             "bottom": "0px",
-            "left": "1128.55px",
-            "width": "311.453px",
+            "left": "1055.42px",
+            "width": "384.578px",
             "height": "900px",
             "max-width": "none",
             "max-height": "none",
@@ -246,7 +277,7 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "155.727px 450px",
+            "transform-origin": "192.289px 450px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",
@@ -292,26 +323,37 @@
     },
     {
       "rep": 1,
-      "appearedMs": 10,
+      "appearedMs": 36,
+      "landedUrl": "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "landedRoute": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": "primary",
+      "behindList": {
+        "rows": 4,
+        "grid": 1,
+        "handles": 7,
+        "search": ""
+      },
       "settle": {
         "settledMs": 437,
         "stable": true,
-        "nodes": 265
+        "nodes": 123
       },
-      "triggerMs": 124,
+      "triggerMs": 84,
       "trigger": "span.t-chip-label",
       "closeHow": "escape-pressed",
       "newNodeCount": 0,
       "ready": {
         "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 1978,
+        "readyMs": 474,
         "reauth": "none"
       },
       "steps": [
         {
           "label": "opened",
           "found": true,
-          "nodeCount": 266,
+          "nodeCount": 124,
           "rect": {
             "x": 1040,
             "y": 0,
@@ -449,9 +491,9 @@
           "found": true,
           "nodeCount": 41,
           "rect": {
-            "x": 1178.44,
+            "x": 1055.23,
             "y": 0,
-            "w": 261.56,
+            "w": 384.77,
             "h": 900
           },
           "attrs": {
@@ -481,12 +523,12 @@
           "style": {
             "position": "fixed",
             "z-index": "21",
-            "inset": "0px 0px 0px 1178.44px",
+            "inset": "0px 0px 0px 1055.23px",
             "top": "0px",
             "right": "0px",
             "bottom": "0px",
-            "left": "1178.44px",
-            "width": "261.562px",
+            "left": "1055.23px",
+            "width": "384.766px",
             "height": "900px",
             "max-width": "none",
             "max-height": "none",
@@ -520,7 +562,862 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "130.781px 450px",
+            "transform-origin": "192.383px 450px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "hidden",
+            "overflow-y": "hidden",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "width",
+            "transition-duration": "0.3s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {},
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        }
+      ]
+    },
+    {
+      "rep": 2,
+      "appearedMs": 21,
+      "landedUrl": "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "landedRoute": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": "primary",
+      "behindList": {
+        "rows": 4,
+        "grid": 1,
+        "handles": 7,
+        "search": ""
+      },
+      "settle": {
+        "settledMs": 434,
+        "stable": true,
+        "nodes": 123
+      },
+      "triggerMs": 93,
+      "trigger": "span.t-chip-label",
+      "closeHow": "escape-pressed",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 502,
+        "reauth": "none"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 124,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "attrs": {
+            "class": "record-side-panel-shell routed-record-side-panel-shell",
+            "data-state": "open",
+            "data-side-panel": "",
+            "data-click-outside-id": "side-panel"
+          },
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "class": "side-panel-icon-button side-panel-icon-button-outline",
+              "aria-label": "Close side panel"
+            },
+            "kind": "button",
+            "cls": "side-panel-icon-button side-panel-icon-button-outline",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "side-panel-icon-button",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-actions",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "header",
+                "cls": "record-side-panel-header",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-header-shell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-column",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "aside",
+                "cls": "record-side-panel",
+                "role": "dialog",
+                "testid": null
+              }
+            ]
+          },
+          "transition": "width / 0.3s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "21",
+            "inset": "0px 0px 0px 1040px",
+            "top": "0px",
+            "right": "0px",
+            "bottom": "0px",
+            "left": "1040px",
+            "width": "400px",
+            "height": "900px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "200px 450px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "hidden",
+            "overflow-y": "hidden",
+            "cursor": "auto",
+            "pointer-events": "auto",
+            "transition-property": "width",
+            "transition-duration": "0.3s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 41,
+          "rect": {
+            "x": 1085.16,
+            "y": 0,
+            "w": 354.84,
+            "h": 900
+          },
+          "attrs": {
+            "class": "record-side-panel-shell routed-record-side-panel-shell",
+            "data-state": "closed",
+            "data-side-panel": "",
+            "data-click-outside-id": "side-panel"
+          },
+          "focus": {
+            "tag": "body",
+            "attrs": {},
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          },
+          "transition": "width / 0.3s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "21",
+            "inset": "0px 0px 0px 1085.16px",
+            "top": "0px",
+            "right": "0px",
+            "bottom": "0px",
+            "left": "1085.16px",
+            "width": "354.844px",
+            "height": "900px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "177.422px 450px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "hidden",
+            "overflow-y": "hidden",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "width",
+            "transition-duration": "0.3s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {},
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        }
+      ]
+    },
+    {
+      "rep": 3,
+      "appearedMs": 36,
+      "landedUrl": "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "landedRoute": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": "primary",
+      "behindList": {
+        "rows": 4,
+        "grid": 1,
+        "handles": 7,
+        "search": ""
+      },
+      "settle": {
+        "settledMs": 437,
+        "stable": true,
+        "nodes": 123
+      },
+      "triggerMs": 74,
+      "trigger": "span.t-chip-label",
+      "closeHow": "escape-pressed",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 472,
+        "reauth": "none"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 124,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "attrs": {
+            "class": "record-side-panel-shell routed-record-side-panel-shell",
+            "data-state": "open",
+            "data-side-panel": "",
+            "data-click-outside-id": "side-panel"
+          },
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "class": "side-panel-icon-button side-panel-icon-button-outline",
+              "aria-label": "Close side panel"
+            },
+            "kind": "button",
+            "cls": "side-panel-icon-button side-panel-icon-button-outline",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "side-panel-icon-button",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-actions",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "header",
+                "cls": "record-side-panel-header",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-header-shell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-column",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "aside",
+                "cls": "record-side-panel",
+                "role": "dialog",
+                "testid": null
+              }
+            ]
+          },
+          "transition": "width / 0.3s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "21",
+            "inset": "0px 0px 0px 1040px",
+            "top": "0px",
+            "right": "0px",
+            "bottom": "0px",
+            "left": "1040px",
+            "width": "400px",
+            "height": "900px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "200px 450px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "hidden",
+            "overflow-y": "hidden",
+            "cursor": "auto",
+            "pointer-events": "auto",
+            "transition-property": "width",
+            "transition-duration": "0.3s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 41,
+          "rect": {
+            "x": 1055.3,
+            "y": 0,
+            "w": 384.7,
+            "h": 900
+          },
+          "attrs": {
+            "class": "record-side-panel-shell routed-record-side-panel-shell",
+            "data-state": "closed",
+            "data-side-panel": "",
+            "data-click-outside-id": "side-panel"
+          },
+          "focus": {
+            "tag": "body",
+            "attrs": {},
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          },
+          "transition": "width / 0.3s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "21",
+            "inset": "0px 0px 0px 1055.3px",
+            "top": "0px",
+            "right": "0px",
+            "bottom": "0px",
+            "left": "1055.3px",
+            "width": "384.703px",
+            "height": "900px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "192.352px 450px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "hidden",
+            "overflow-y": "hidden",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "width",
+            "transition-duration": "0.3s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {},
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        }
+      ]
+    },
+    {
+      "rep": 4,
+      "appearedMs": 38,
+      "landedUrl": "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "landedRoute": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": "primary",
+      "behindList": {
+        "rows": 4,
+        "grid": 1,
+        "handles": 7,
+        "search": ""
+      },
+      "settle": {
+        "settledMs": 436,
+        "stable": true,
+        "nodes": 123
+      },
+      "triggerMs": 85,
+      "trigger": "span.t-chip-label",
+      "closeHow": "escape-pressed",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 479,
+        "reauth": "none"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 124,
+          "rect": {
+            "x": 1040,
+            "y": 0,
+            "w": 400,
+            "h": 900
+          },
+          "attrs": {
+            "class": "record-side-panel-shell routed-record-side-panel-shell",
+            "data-state": "open",
+            "data-side-panel": "",
+            "data-click-outside-id": "side-panel"
+          },
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "class": "side-panel-icon-button side-panel-icon-button-outline",
+              "aria-label": "Close side panel"
+            },
+            "kind": "button",
+            "cls": "side-panel-icon-button side-panel-icon-button-outline",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "side-panel-icon-button",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-actions",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "header",
+                "cls": "record-side-panel-header",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-header-shell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "side-panel-column",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "aside",
+                "cls": "record-side-panel",
+                "role": "dialog",
+                "testid": null
+              }
+            ]
+          },
+          "transition": "width / 0.3s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "21",
+            "inset": "0px 0px 0px 1040px",
+            "top": "0px",
+            "right": "0px",
+            "bottom": "0px",
+            "left": "1040px",
+            "width": "400px",
+            "height": "900px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "200px 450px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "hidden",
+            "overflow-y": "hidden",
+            "cursor": "auto",
+            "pointer-events": "auto",
+            "transition-property": "width",
+            "transition-duration": "0.3s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": true,
+          "nodeCount": 41,
+          "rect": {
+            "x": 1055.28,
+            "y": 0,
+            "w": 384.72,
+            "h": 900
+          },
+          "attrs": {
+            "class": "record-side-panel-shell routed-record-side-panel-shell",
+            "data-state": "closed",
+            "data-side-panel": "",
+            "data-click-outside-id": "side-panel"
+          },
+          "focus": {
+            "tag": "body",
+            "attrs": {},
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          },
+          "transition": "width / 0.3s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "21",
+            "inset": "0px 0px 0px 1055.28px",
+            "top": "0px",
+            "right": "0px",
+            "bottom": "0px",
+            "left": "1055.28px",
+            "width": "384.719px",
+            "height": "900px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.2 0.2 0.2)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.2 0.2 0.2)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.2 0.2 0.2)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "192.359px 450px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",

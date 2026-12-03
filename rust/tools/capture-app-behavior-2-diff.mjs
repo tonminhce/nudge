@@ -16,7 +16,7 @@ for (let i = 0; i < argv.length; i += 1) {
   }
 }
 const ROOT = args.root ?? join(HERE, '..', 'parity', 'app-behavior-2');
-const SCENARIOS = (args.scenarios ?? 'modal,side-panel,toast,drag,focus').split(',').map((s) => s.trim()).filter(Boolean);
+const SCENARIOS = (args.scenarios ?? 'command-menu,modal,side-panel,drag,focus,toast').split(',').map((s) => s.trim()).filter(Boolean);
 const THEMES = (args.themes ?? 'light,dark').split(',').map((s) => s.trim()).filter(Boolean);
 const SIDES = ['ref', 'port'];
 
@@ -168,6 +168,16 @@ function sideBlock(scenario, side, theme) {
   out.headerOrderBefore = parseMaybe(rep ? rep.headerOrderBefore ?? (rep.trigger && rep.trigger.headerOrderBefore) : null);
   out.headerOrderAfter = parseMaybe(rep ? rep.headerOrderAfter : null);
   out.sel = sum.sel;
+  out.route = sum.route || null;
+  out.routes = sum.routes || null;
+  out.shapeCounts = sum.landedShapeCounts || null;
+  out.timingPath = sum.timingPath || null;
+  out.recordMode = sum.recordMode || null;
+  out.routeOk = sum.routeOk !== false;
+  out.landedUrls = sum.landedUrls || null;
+  out.offRoute = sum.offRoute || null;
+  out.capSources = [...new Set((sum.steps || []).map((s) => s.capSource).filter(Boolean))];
+  out.behindList = rep ? rep.behindList || null : null;
   for (const label of ['opened', 'closing', 'closed']) {
     const st = firstStep(rep, label);
     out[label] = st ? { found: st.found, nodeCount: st.nodeCount, rect: st.rect, attrs: st.attrs, style: st.style, focus: st.focus ? { tag: st.focus.tag, cls: st.focus.cls, attrs: st.focus.attrs, insideOverlay: st.focus.insideOverlay, ring: st.focus.ring } : null, transition: st.transition } : null;
@@ -264,7 +274,7 @@ function focusBlock(scenario, side, theme) {
     outline: t.focus && t.focus.ring ? `${t.focus.ring.outlineWidth} ${t.focus.ring.outlineStyle} ${t.focus.ring.outlineColor}` : null,
     roving: t.roving ? { total: t.roving.total, zero: t.roving.zeroCount, minus1: t.roving.minusOneCount, active: t.roving.activeInRoot } : null,
   }));
-  return { side, theme, initial: rep.initialFocus ? `${rep.initialFocus.tag}.${rep.initialFocus.cls || ''}` : null, tableContract: rep.tableContract || null, steps };
+  return { side, theme, initial: rep.initialFocus ? `${rep.initialFocus.tag}.${rep.initialFocus.cls || ''}` : null, tableContract: rep.tableContract || null, landedUrl: rep.landedUrl || null, landedRoute: rep.landedRoute || null, steps };
 }
 
 function linesForFocus(scenario, theme) {
@@ -275,6 +285,12 @@ function linesForFocus(scenario, theme) {
     L.push(`Two-sided: ${ref ? 'reference captured' : 'BLOCKED: ref leg missing'} / ${port ? 'port captured' : 'BLOCKED: port leg missing'}`);
     return { L, json: { scenario, theme, kind: 'focus', ref: Boolean(ref), port: Boolean(port) } };
   }
+  const fr = load('focus', `ref-${theme}-dom-summary.json`) || {};
+  const fp = load('focus', `port-${theme}-dom-summary.json`) || {};
+  const focusRoute = fr.route || fp.route || '/objects/people';
+  const focusOff = (u) => (u === focusRoute ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(u)}`);
+  L.push(`landed url: expected=${focusRoute} ref=${focusOff(ref.landedRoute)} port=${focusOff(port.landedRoute)}`);
+  L.push('timing: focus legs sample hop destinations after a 200 ms settle per keypress, so they carry no open/exit latency - the evidence here is the order, not the milliseconds.');
   const n = Math.max(ref.steps.length, port.steps.length);
   let sameTag = 0;
   let sameExact = 0;
@@ -329,6 +345,7 @@ function linesForFocus(scenario, theme) {
       kind: 'focus',
       trailLength: { ref: ref.steps.length, port: port.steps.length },
       matchingHops: { tagMatch: sameTag, exact: sameExact, total: n },
+      route: { expected: focusRoute, refOk: ref.landedRoute === focusRoute, portOk: port.landedRoute === focusRoute, refLandedUrls: [ref.landedUrl], portLandedUrls: [port.landedUrl] },
       totalHops: n,
       initial: { ref: ref.initial, port: port.initial },
       rows,
@@ -384,6 +401,10 @@ function linesFor(scenario, theme) {
 
   L.push(`trigger: ref=${JSON.stringify(ref.trigger)} | port=${JSON.stringify(port.trigger)}`);
   L.push(`closed by: ref=${JSON.stringify(ref.closeHow)} | port=${JSON.stringify(port.closeHow)}`);
+  L.push(`landed url: legal=${JSON.stringify(ref.routes || port.routes || null)} ref=${ref.routeOk ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(ref.offRoute)}`} port=${port.routeOk ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(port.offRoute)}`}`);
+  L.push(`landed shapes: ref=${JSON.stringify(ref.shapeCounts)} port=${JSON.stringify(port.shapeCounts)} | recordMode ref=${ref.recordMode || '-'} port=${port.recordMode || '-'} | timing ${ref.timingPath || '-'}`);
+  if (ref.behindList || port.behindList) L.push(`behind the panel: ref=${JSON.stringify(ref.behindList)} port=${JSON.stringify(port.behindList)} (handles>0 = the index is still mounted, so the panel is an overlay; rows is a port-side spelling and reads 0 on the reference even at rest)`);
+  if (ref.capSources.length || port.capSources.length) L.push(`overlay resolved from: ref=${JSON.stringify(ref.capSources)} port=${JSON.stringify(port.capSources)} (fallback = the pinned selector missed and the panel was found structurally)`);
   L.push('');
   L.push('## Node / geometry (opened step)');
   const nc = [ro && ro.nodeCount, po && po.nodeCount];
@@ -490,6 +511,22 @@ function linesFor(scenario, theme) {
       },
       wire: { refOps: ref.wireOps, portOps: port.wireOps, refMutations: ref.wireMutations, portMutations: port.wireMutations },
       topNode: { ref: ref.topNode, port: port.topNode },
+      route: {
+        expected: ref.route || port.route || null,
+        legal: ref.routes || port.routes || null,
+        recordMode: { ref: ref.recordMode, port: port.recordMode },
+        timingPath: ref.timingPath || port.timingPath || null,
+        refShapes: ref.shapeCounts,
+        portShapes: port.shapeCounts,
+        refOk: ref.routeOk,
+        portOk: port.routeOk,
+        refLandedUrls: ref.landedUrls,
+        portLandedUrls: port.landedUrls,
+        refOffRoute: ref.offRoute,
+        portOffRoute: port.offRoute,
+        refCapSources: ref.capSources,
+        portCapSources: port.capSources,
+      },
     },
   };
 }

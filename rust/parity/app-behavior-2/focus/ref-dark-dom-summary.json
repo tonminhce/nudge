@@ -8,30 +8,112 @@
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:36:21.732Z",
+    "reps": 5,
+    "at": "2026-12-03T08:55:32.928Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "focus",
   "sel": null,
+  "route": "/objects/people",
+  "routes": [
+    "/objects/people"
+  ],
+  "landedShapeCounts": {
+    "/objects/people": 5
+  },
+  "timingPath": "focus-hops-only, floor=200ms/keypress",
+  "recordMode": [
+    "SIDE_PANEL",
+    "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
+  ],
+  "routeOk": true,
+  "offRoute": [],
+  "landedUrls": [
+    "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+    "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+  ],
   "steps": [
     {
       "rep": 0,
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
       "newNodeCount": 0,
       "ready": {
         "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 94,
+        "readyMs": 571,
         "reauth": "none"
       },
       "steps": []
     },
     {
       "rep": 1,
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
       "newNodeCount": 0,
       "ready": {
         "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 310,
+        "readyMs": 312,
+        "reauth": "none"
+      },
+      "steps": []
+    },
+    {
+      "rep": 2,
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 298,
+        "reauth": "none"
+      },
+      "steps": []
+    },
+    {
+      "rep": 3,
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 297,
+        "reauth": "none"
+      },
+      "steps": []
+    },
+    {
+      "rep": 4,
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 323,
         "reauth": "none"
       },
       "steps": []

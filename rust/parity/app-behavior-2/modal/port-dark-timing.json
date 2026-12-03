@@ -2,15 +2,16 @@
   "meta": {
     "side": "port",
     "theme": "dark",
-    "origin": "http://127.0.0.1:3000",
+    "origin": "http://127.0.0.1:3081",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:37:33.997Z",
+    "reps": 5,
+    "at": "2026-12-03T08:49:42.117Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "modal",
@@ -18,16 +19,16 @@
     {
       "rep": 0,
       "open": {
-        "appearedMs": 1,
-        "firstDomMutationMs": 87.2,
-        "lastDomMutationMs": 100.2,
-        "firstStyleEventMs": 115.9,
-        "lastStyleEventMs": 266.1,
-        "firstVisualChangeMs": 99.5,
-        "lastVisualChangeMs": 266.2,
-        "enterWindowMs": 166.7,
-        "sampleCount": 92,
-        "sampleIntervalMedianMs": 5.5,
+        "appearedMs": 2,
+        "firstDomMutationMs": 74.7,
+        "lastDomMutationMs": 78.4,
+        "firstStyleEventMs": 95.7,
+        "lastStyleEventMs": 230,
+        "firstVisualChangeMs": 78.2,
+        "lastVisualChangeMs": 230.1,
+        "enterWindowMs": 151.9,
+        "sampleCount": 63,
+        "sampleIntervalMedianMs": 6.3,
         "sampleIntervalMaxMs": 16.9,
         "mutationCount": 12,
         "styleEventCount": 2,
@@ -37,18 +38,67 @@
         ]
       },
       "exit": {
-        "goneMs": 1,
+        "goneMs": 0,
         "closingState": null,
-        "firstDomMutationMs": 1.7,
-        "lastDomMutationMs": 153.9,
-        "firstStyleEventMs": 4,
-        "lastStyleEventMs": 4,
-        "firstVisualChangeMs": 4.1,
-        "lastVisualChangeMs": 161.8,
-        "enterWindowMs": 157.7,
+        "firstDomMutationMs": 1.1,
+        "lastDomMutationMs": 152.9,
+        "firstStyleEventMs": 1.9,
+        "lastStyleEventMs": 152.2,
+        "firstVisualChangeMs": 1.9,
+        "lastVisualChangeMs": 162.5,
+        "enterWindowMs": 160.6,
+        "sampleCount": 33,
+        "sampleIntervalMedianMs": 6.4,
+        "sampleIntervalMaxMs": 10.2,
+        "mutationCount": 5,
+        "styleEventCount": 2,
+        "styleEventNames": [
+          "transitionrun:opacity",
+          "transitionend:opacity"
+        ]
+      },
+      "trail": null
+    },
+    {
+      "rep": 1,
+      "open": {
+        "appearedMs": 2,
+        "firstDomMutationMs": 76.8,
+        "lastDomMutationMs": 78.9,
+        "firstStyleEventMs": 93.1,
+        "lastStyleEventMs": 228.4,
+        "firstVisualChangeMs": 78.7,
+        "lastVisualChangeMs": 228.5,
+        "enterWindowMs": 149.8,
         "sampleCount": 43,
-        "sampleIntervalMedianMs": 5.7,
-        "sampleIntervalMaxMs": 11.8,
+        "sampleIntervalMedianMs": 6,
+        "sampleIntervalMaxMs": 16.4,
+        "mutationCount": 12,
+        "styleEventCount": 2,
+        "styleEventNames": [
+          "transitionrun:opacity",
+          "transitionend:opacity"
+        ]
+      },
+      "exit": {
+        "goneMs": 116,
+        "closingState": {
+          "m": true,
+          "w": 200,
+          "op": "0.979221",
+          "disp": "flex",
+          "anim": 1
+        },
+        "firstDomMutationMs": 1.3,
+        "lastDomMutationMs": 152.8,
+        "firstStyleEventMs": 12.8,
+        "lastStyleEventMs": 12.8,
+        "firstVisualChangeMs": 12.9,
+        "lastVisualChangeMs": 147,
+        "enterWindowMs": 134.1,
+        "sampleCount": 29,
+        "sampleIntervalMedianMs": 6.7,
+        "sampleIntervalMaxMs": 12.8,
         "mutationCount": 5,
         "styleEventCount": 1,
         "styleEventNames": [
@@ -58,18 +108,114 @@
       "trail": null
     },
     {
-      "rep": 1,
+      "rep": 2,
       "open": {
-        "appearedMs": 1,
-        "firstDomMutationMs": 82.6,
-        "lastDomMutationMs": 86.5,
-        "firstStyleEventMs": 102.9,
-        "lastStyleEventMs": 102.9,
-        "firstVisualChangeMs": 86.3,
-        "lastVisualChangeMs": 218.8,
-        "enterWindowMs": 132.5,
-        "sampleCount": 42,
-        "sampleIntervalMedianMs": 5.2,
+        "appearedMs": 0,
+        "firstDomMutationMs": 79.7,
+        "lastDomMutationMs": 84.3,
+        "firstStyleEventMs": 100.9,
+        "lastStyleEventMs": 250.8,
+        "firstVisualChangeMs": 84.2,
+        "lastVisualChangeMs": 250.8,
+        "enterWindowMs": 166.6,
+        "sampleCount": 51,
+        "sampleIntervalMedianMs": 6.5,
+        "sampleIntervalMaxMs": 15.6,
+        "mutationCount": 12,
+        "styleEventCount": 2,
+        "styleEventNames": [
+          "transitionrun:opacity",
+          "transitionend:opacity"
+        ]
+      },
+      "exit": {
+        "goneMs": 128,
+        "closingState": {
+          "m": true,
+          "w": 200,
+          "op": "0.979164",
+          "disp": "flex",
+          "anim": 1
+        },
+        "firstDomMutationMs": 0.8,
+        "lastDomMutationMs": 154.4,
+        "firstStyleEventMs": 5.8,
+        "lastStyleEventMs": 5.8,
+        "firstVisualChangeMs": 5.8,
+        "lastVisualChangeMs": 156.9,
+        "enterWindowMs": 151.1,
+        "sampleCount": 31,
+        "sampleIntervalMedianMs": 5.8,
+        "sampleIntervalMaxMs": 10.2,
+        "mutationCount": 5,
+        "styleEventCount": 1,
+        "styleEventNames": [
+          "transitionrun:opacity"
+        ]
+      },
+      "trail": null
+    },
+    {
+      "rep": 3,
+      "open": {
+        "appearedMs": 0,
+        "firstDomMutationMs": 75.3,
+        "lastDomMutationMs": 78.6,
+        "firstStyleEventMs": 95.2,
+        "lastStyleEventMs": 245.1,
+        "firstVisualChangeMs": 78.6,
+        "lastVisualChangeMs": 245.2,
+        "enterWindowMs": 166.6,
+        "sampleCount": 50,
+        "sampleIntervalMedianMs": 6.1,
+        "sampleIntervalMaxMs": 16.5,
+        "mutationCount": 12,
+        "styleEventCount": 2,
+        "styleEventNames": [
+          "transitionrun:opacity",
+          "transitionend:opacity"
+        ]
+      },
+      "exit": {
+        "goneMs": 129,
+        "closingState": {
+          "m": true,
+          "w": 200,
+          "op": "0.979389",
+          "disp": "flex",
+          "anim": 1
+        },
+        "firstDomMutationMs": 0.8,
+        "lastDomMutationMs": 154.8,
+        "firstStyleEventMs": 6.5,
+        "lastStyleEventMs": 6.5,
+        "firstVisualChangeMs": 6.6,
+        "lastVisualChangeMs": 161.6,
+        "enterWindowMs": 155,
+        "sampleCount": 31,
+        "sampleIntervalMedianMs": 6.2,
+        "sampleIntervalMaxMs": 10.1,
+        "mutationCount": 5,
+        "styleEventCount": 1,
+        "styleEventNames": [
+          "transitionrun:opacity"
+        ]
+      },
+      "trail": null
+    },
+    {
+      "rep": 4,
+      "open": {
+        "appearedMs": 2,
+        "firstDomMutationMs": 79.6,
+        "lastDomMutationMs": 82,
+        "firstStyleEventMs": 99.4,
+        "lastStyleEventMs": 99.4,
+        "firstVisualChangeMs": 81.9,
+        "lastVisualChangeMs": 214.5,
+        "enterWindowMs": 132.6,
+        "sampleCount": 40,
+        "sampleIntervalMedianMs": 5.9,
         "sampleIntervalMaxMs": 16.6,
         "mutationCount": 12,
         "styleEventCount": 1,
@@ -78,25 +224,25 @@
         ]
       },
       "exit": {
-        "goneMs": 110,
+        "goneMs": 126,
         "closingState": {
           "m": true,
           "w": 200,
-          "op": "0.902549",
+          "op": "0.90212",
           "disp": "flex",
           "anim": 1
         },
-        "firstDomMutationMs": 0.9,
-        "lastDomMutationMs": 0.9,
-        "firstStyleEventMs": 13.2,
-        "lastStyleEventMs": 146.4,
-        "firstVisualChangeMs": 13.3,
-        "lastVisualChangeMs": 146.4,
-        "enterWindowMs": 133.1,
-        "sampleCount": 28,
-        "sampleIntervalMedianMs": 5.5,
-        "sampleIntervalMaxMs": 13.3,
-        "mutationCount": 3,
+        "firstDomMutationMs": 0.8,
+        "lastDomMutationMs": 153.5,
+        "firstStyleEventMs": 14.6,
+        "lastStyleEventMs": 147.9,
+        "firstVisualChangeMs": 14.6,
+        "lastVisualChangeMs": 148,
+        "enterWindowMs": 133.4,
+        "sampleCount": 29,
+        "sampleIntervalMedianMs": 6.7,
+        "sampleIntervalMaxMs": 14.6,
+        "mutationCount": 5,
         "styleEventCount": 3,
         "styleEventNames": [
           "transitioncancel:opacity",

@@ -8,9 +8,10 @@
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:36:21.725Z",
+    "reps": 5,
+    "at": "2026-12-03T08:55:32.919Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "side-panel",
@@ -1491,7 +1492,7 @@
       "d": 13,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_cg_",
+        "id": "base-ui-_r_gp_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -1971,7 +1972,7 @@
       "d": 11,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_b2_",
+        "id": "base-ui-_r_ev_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -2212,7 +2213,7 @@
       "d": 6,
       "tag": "button",
       "attrs": {
-        "id": "base-ui-_r_b4_",
+        "id": "base-ui-_r_f1_",
         "class": "_button_1tycy_1 _button_1qwl0_1",
         "tabindex": "0",
         "aria-label": "Expand record",
@@ -2929,7 +2930,7 @@
       "d": 6,
       "tag": "button",
       "attrs": {
-        "id": "base-ui-_r_b6_",
+        "id": "base-ui-_r_f3_",
         "class": "_button_1tycy_1 _button_1qwl0_1",
         "tabindex": "0",
         "aria-label": "Close side panel",
@@ -4132,7 +4133,7 @@
       "d": 9,
       "tag": "button",
       "attrs": {
-        "id": "base-ui-_r_ci_",
+        "id": "base-ui-_r_gr_",
         "class": "_button_1tycy_1 _button_1qwl0_1",
         "tabindex": "0",
         "aria-label": "Options",

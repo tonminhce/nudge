@@ -4,7 +4,7 @@ i,parent,depth,tag,cls,role,tabindex,aria_label,x,y,w,h
 2,1,2,div,"t-toast-item-content","",,"",1132,834,296,54
 3,2,3,div,"t-toast","status",,"",1132,842,296,46
 4,3,4,div,"t-toast-progress","",,"",1132,842,296,46
-5,4,5,div,"t-toast-countdown","",,"",1132,842,263.94,46
+5,4,5,div,"t-toast-countdown","",,"",1132,842,263.92,46
 6,3,4,div,"t-toast-header","",,"",1140,850,280,30
 7,6,5,div,"t-toast-icon","",,"",1140,857,16,16
 8,7,6,svg,"tabler-icon tabler-icon-square-rounded-check","",,"Success",1140,857,16,16

@@ -1,4 +1,6 @@
 # focus / dark (keyboard trail)
+landed url: expected=/objects/people ref=ON-ROUTE port=ON-ROUTE
+timing: focus legs sample hop destinations after a 200 ms settle per keypress, so they carry no open/exit latency - the evidence here is the order, not the milliseconds.
 1. ref=tab:div.s1jucczu | port=tab:a.header-logo   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
 2. ref=tab:button._button_1tycy_1 _button_1qwl0_1 _button_prhtf_1 | port=tab:button.global-search
 3. ref=tab:button._button_1tycy_1 _button_1qwl0_1 _button_prhtf_1 | port=tab:button.app-icon-button
@@ -25,7 +27,7 @@ table contract (what each side exposes to keyboard a11y):
 - roleCells: ref=0 port=12  delta=12
 - grid: ref=0 port=0  equal
 - tabbable: ref=44 port=26  delta=-18
-- tabbableMinus1: ref=3 port=55  delta=52
+- tabbableMinus1: ref=3 port=57  delta=54
 - dragHandles: ref=8 port=7  delta=-1
 aria-activedescendant: ref=[] port=[]
 handles tabindex: ref=["0","0","0","0","0","0","0","0"] port=["0","0","0","0","0","0","0"]

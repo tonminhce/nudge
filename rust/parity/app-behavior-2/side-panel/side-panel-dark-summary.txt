@@ -2,21 +2,25 @@
 selector: ref=[data-side-panel] | port=[data-side-panel]
 trigger: ref="a._chip_i928o_1" | port="span.t-chip-label"
 closed by: ref="escape-pressed" | port="escape-pressed"
+landed url: legal=["/objects/people","/objects/people/:id"] ref=ON-ROUTE port=ON-ROUTE
+landed shapes: ref={"/objects/people":5} port={"/objects/people/:id":5} | recordMode ref=SIDE_PANEL,USER_CHOICE|SIDE_PANEL|RECORD_PAGE port=SIDE_PANEL | timing open/exit-frames
+behind the panel: ref={"rows":0,"grid":0,"handles":8,"search":"?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"} port={"rows":4,"grid":1,"handles":7,"search":""} (handles>0 = the index is still mounted, so the panel is an overlay; rows is a port-side spelling and reads 0 on the reference even at rest)
+overlay resolved from: ref=["primary"] port=["primary"] (fallback = the pinned selector missed and the panel was found structurally)
 
 ## Node / geometry (opened step)
-node count: ref=60 port=266 delta=206 (port bigger)
+node count: ref=60 port=124 delta=64 (port bigger)
 rect.x: ref=1040 port=1040 delta=0px equal
 rect.y: ref=0 port=0 delta=0px equal
 rect.w: ref=400 port=400 delta=0px equal
 rect.h: ref=900 port=900 delta=0px equal
-snapshot taken once the box and its subtree stopped changing: ref=337ms stable=true nodes=59 port=436ms stable=true nodes=265
+snapshot taken once the box and its subtree stopped changing: ref=386ms stable=true nodes=59 port=435ms stable=true nodes=123
 
 ## Subtree shape (dom-opened)
-nodes: ref=60 port=266 delta=206
+nodes: ref=60 port=124 delta=64
 max depth: ref=14 port=13 delta=-1
 interactive nodes: ref=5 port=3 delta=-2
-non-empty text nodes: ref=3 port=42
-tag histogram (ref vs port): a 0/1, aside 1/1, button 4/2, div 30/97, footer 0/1, h3 2/1, header 0/1, input 1/0, path 9/88, span 10/51, svg 3/23
+non-empty text nodes: ref=3 port=16
+tag histogram (ref vs port): a 0/1, aside 1/1, button 4/2, div 30/46, footer 0/1, h3 2/1, header 0/1, input 1/0, path 9/37, span 10/24, svg 3/10
 
 ## Attributes (opened root)
 - data-state: ref=null port="open"
@@ -33,7 +37,7 @@ compared 42 decision properties, 34 agree, 8 differ
 - min-height: ref="auto" port="0px"
 
 ## Per-node style diff (nodes paired by visible text)
-paired nodes: 2 (ref subtree 60, port subtree 266); 0 fully agree on the 44 decision properties; 1 paired across a different tag
+paired nodes: 2 (ref subtree 60, port subtree 124); 0 fully agree on the 44 decision properties; 1 paired across a different tag
 - "B" <span> ref._fallback_1bbob_107 vs port.t-avatar-fallback: 1/42 props differ
     cursor: ref="pointer" port="auto"
 - "Bob Diaz" <div vs <span> ref._typography_qms7s_1 vs port.side-panel-title-value: 3/42 props differ
@@ -42,14 +46,14 @@ paired nodes: 2 (ref subtree 60, port subtree 266); 0 fully agree on the 44 deci
     cursor: ref="pointer" port="auto"
 
 ## Timing
-appeared (trigger -> overlay measurable): ref=41ms port=30ms
-enter (first->last visual change): ref=269ms port=309.1ms delta=40.1ms port later
-exit (last visual change after close): ref=307.9ms port=312.1ms delta=4.2ms port later
-node removed from DOM at: ref=3ms port=2ms (0 = unmounted immediately, null = still mounted when the wait ended)
+appeared (trigger -> overlay measurable): ref=26ms port=48ms
+enter (first->last visual change): ref=276.8ms port=315ms delta=38.2ms port later
+exit (last visual change after close): ref=296.3ms port=293.1ms delta=-3.2ms ref later
+node removed from DOM at: ref=112ms port=90ms (0 = unmounted immediately, null = still mounted when the wait ended)
 transition (opened root): ref="width / 0.3s / ease" port="width / 0.3s / ease"
-style sampling: ref median=5.3ms port=5.9ms (<=16ms required)
-mutations: ref open=59 close=3 | port open=111 close=149
-style events: ref=["animationstart:animated-container-animatedContainerFadeIn-c1xchbee","animationend:animated-container-animatedContainerFadeIn-c1xchbee","transitionrun:width","animationstart:_skeletonShimmer_17v1i_1","transitionend:width"] port=["transitionrun:background-color","transitionrun:opacity","transitionrun:color","transitionrun:width","transitionend:background-color","transitionend:color","transitionend:width"]
+style sampling: ref median=5.3ms port=6ms (<=16ms required)
+mutations: ref open=53 close=3 | port open=111 close=149
+style events: ref=["animationstart:animated-container-animatedContainerFadeIn-c1xchbee","transitionrun:width","animationend:animated-container-animatedContainerFadeIn-c1xchbee","animationstart:_skeletonShimmer_17v1i_1","transitionend:width"] port=["transitionrun:background-color","transitionrun:opacity","transitionrun:color","transitionrun:width","transitionend:background-color","transitionend:color","transitionend:width"]
 
 ## Focus on open
 ref focus target: body. (insideOverlay=null, outline=3px none)
@@ -57,10 +61,10 @@ port focus target: button.side-panel-icon-button side-panel-icon-button-outline 
 same focused control kind: NO (ref=body port=button)
 
 ## Wire
-ref requests=55 ops=["OnEventSubscription","GetCurrentUser","FindMinimalMetadata","GetPublicWorkspaceDataByDomain","FindManyApplications","MyConnectedAccounts","TrackAnalytics","AddQueryToEventStream","AggregatePeople","FindManyPeople","FindOneWorkspaceMember","FindOnePerson"]
-port requests=62 ops=["PublicWorkspaceData","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","AddQueryToEventStream","RemoveQueryFromEventStream","OnEventSubscription"]
+ref requests=145 ops=["OnEventSubscription","GetCurrentUser","FindMinimalMetadata","GetPublicWorkspaceDataByDomain","FindManyApplications","MyConnectedAccounts","AddQueryToEventStream","TrackAnalytics","AggregatePeople","FindManyPeople","FindOneWorkspaceMember","FindOnePerson"]
+port requests=155 ops=["PublicWorkspaceData","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","AddQueryToEventStream","RemoveQueryFromEventStream","OnEventSubscription"]
 non-read ops seen: ref=[] port=[] (empty proves the scenario committed no write)
 
 ## Pixel
-ref: crop=15757B full=83286B bbox rows=60
-port: crop=104109B full=203473B bbox rows=266
+ref: crop=15757B full=86663B bbox rows=60
+port: crop=44614B full=136334B bbox rows=124

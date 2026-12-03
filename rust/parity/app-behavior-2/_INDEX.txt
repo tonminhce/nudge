@@ -1,10 +1,12 @@
-modal/light: node count: ref=176 port=157 delta=-19 (ref bigger) | enter (first->last visual change): ref=174.8ms port=166.7ms delta=-8.1ms ref later | both legs present
-modal/dark: node count: ref=176 port=157 delta=-19 (ref bigger) | enter (first->last visual change): ref=179ms port=166.7ms delta=-12.3ms ref later | both legs present
-side-panel/light: node count: ref=60 port=266 delta=206 (port bigger) | enter (first->last visual change): ref=284.7ms port=309.1ms delta=24.4ms port later | both legs present
-side-panel/dark: node count: ref=60 port=266 delta=206 (port bigger) | enter (first->last visual change): ref=269ms port=309.1ms delta=40.1ms port later | both legs present
-toast/light: node count: ref=19 port=19 delta=0 (equal) | enter (first->last visual change): ref=506.5ms port=507.8ms delta=1.3ms port later | both legs present
-toast/dark: node count: ref=19 port=19 delta=0 (equal) | enter (first->last visual change): ref=517.6ms port=520.1ms delta=2.5ms port later | both legs present
+command-menu/light: node count: ref=578 port=358 delta=-220 (ref bigger) | enter (first->last visual change): ref=-ms port=300.9ms delta=-ms  | both legs present
+command-menu/dark: node count: ref=578 port=358 delta=-220 (ref bigger) | enter (first->last visual change): ref=-ms port=317.3ms delta=-ms  | both legs present
+modal/light: node count: ref=176 port=157 delta=-19 (ref bigger) | enter (first->last visual change): ref=181.6ms port=164.3ms delta=-17.3ms ref later | both legs present
+modal/dark: node count: ref=176 port=157 delta=-19 (ref bigger) | enter (first->last visual change): ref=188.8ms port=151.9ms delta=-36.9ms ref later | both legs present
+side-panel/light: node count: ref=60 port=124 delta=64 (port bigger) | enter (first->last visual change): ref=277.2ms port=314.2ms delta=37ms port later | both legs present
+side-panel/dark: node count: ref=60 port=124 delta=64 (port bigger) | enter (first->last visual change): ref=276.8ms port=315ms delta=38.2ms port later | both legs present
 drag/light: node count: ref=13 port=42 delta=29 (port bigger) | enter (first->last visual change): ref=0ms port=0ms delta=0ms equal | both legs present
 drag/dark: node count: ref=13 port=42 delta=29 (port bigger) | enter (first->last visual change): ref=0ms port=0ms delta=0ms equal | both legs present
 focus/light: no data |  | both legs present
 focus/dark: no data |  | both legs present
+toast/light: node count: ref=19 port=19 delta=0 (equal) | enter (first->last visual change): ref=517.9ms port=523.5ms delta=5.6ms port later | both legs present
+toast/dark: node count: ref=19 port=19 delta=0 (equal) | enter (first->last visual change): ref=491.8ms port=514.7ms delta=22.9ms port later | both legs present

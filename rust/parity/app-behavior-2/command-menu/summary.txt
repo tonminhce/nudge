@@ -1,0 +1,203 @@
+# command-menu / light
+selector: ref=.command-menu-panel,[data-testid="command-menu"],[data-testid="command-menu-search"] | port=.command-menu-panel,[data-testid="command-menu"],[data-testid="command-menu-search"]
+trigger: ref={"ok":true,"how":"meta+k:focus-signal","before":0,"tried":[{"mods":4,"n":0,"focusInput":true}]} | port={"ok":true,"how":"meta+k","before":0,"tried":[{"mods":4,"n":1,"focusInput":true}]}
+closed by: ref=undefined | port=undefined
+landed url: legal=["/objects/people"] ref=ON-ROUTE port=ON-ROUTE
+landed shapes: ref={"/objects/people":5} port={"/objects/people":5} | recordMode ref=SIDE_PANEL,USER_CHOICE|SIDE_PANEL|RECORD_PAGE port=SIDE_PANEL | timing open/exit-frames
+overlay resolved from: ref=["fallback:portal-root-of-focused-input"] port=["primary"] (fallback = the pinned selector missed and the panel was found structurally)
+
+## Node / geometry (opened step)
+node count: ref=578 port=358 delta=-220 (ref bigger)
+rect.x: ref=0 port=1040 delta=1040px port bigger
+rect.y: ref=0 port=0 delta=0px equal
+rect.w: ref=1440 port=400 delta=-1040px ref bigger
+rect.h: ref=900 port=900 delta=0px equal
+snapshot taken once the box and its subtree stopped changing: ref=128ms stable=true nodes=577 port=259ms stable=true nodes=357
+
+## Subtree shape (dom-opened)
+nodes: ref=578 port=358 delta=-220
+max depth: ref=29 port=8 delta=-21
+interactive nodes: ref=60 port=35 delta=-25
+non-empty text nodes: ref=50 port=71
+tag histogram (ref vs port): a 3/0, aside 1/1, button 15/34, div 336/12, header 0/1, input 4/1, kbd 0/1, path 84/111, span 100/164, style 1/0, svg 34/33
+
+## Attributes (opened root)
+- data-state: ref=null port="open"
+- data-click-outside-id: ref=null port="command-menu"
+
+## Computed style (opened root)
+compared 42 decision properties, 27 agree, 15 differ
+- position: ref="static" port="fixed"
+- z-index: ref="auto" port="21"
+- inset: ref="auto" port="0px 0px 0px 1040px"
+- top: ref="auto" port="0px"
+- right: ref="auto" port="0px"
+- bottom: ref="auto" port="0px"
+- left: ref="auto" port="1040px"
+- width: ref="1440px" port="400px" delta=-1040px
+- max-width: ref="none" port="1440px"
+- display: ref="block" port="flex"
+- flex-direction: ref="row" port="column"
+- background-color: ref="rgba(0, 0, 0, 0)" port="color(display-p3 1 1 1)" delta=3px
+- transform: ref="none" port="matrix(1, 0, 0, 1, 0, 0)"
+- transition-property: ref="all" port="transform"
+- transition-duration: ref="0s" port="0.3s" delta=0.3px
+
+## Per-node style diff (nodes paired by visible text)
+paired nodes: 6 (ref subtree 578, port subtree 358); 0 fully agree on the 44 decision properties; 0 paired across a different tag
+- "Settings" <span> ref.s5v93od vs port.command-menu-item-description: 2/42 props differ | rect dx=1067.11 dy=88.5 dw=57.84 dh=0
+    width: ref="0px" port="57.8438px" delta=57.84px
+    font-weight: ref="500" port="400" delta=-100
+- "People" <span> ref.salp3gg vs port.command-menu-item-text: 8/42 props differ | rect dx=1040 dy=914 dw=-0.4 dh=0
+    width: ref="auto" port="42.2969px"
+    height: ref="auto" port="16px"
+    max-width: ref="none" port="100%"
+    min-width: ref="0px" port="auto"
+    min-height: ref="0px" port="auto"
+    display: ref="inline" port="block"
+- "Workspace" <div> ref._typography_qms7s_1 vs port.command-menu-section-label: 5/42 props differ | rect dx=1037 dy=965 dw=307.31 dh=12
+    width: ref="60.6875px" port="368px" delta=307.31px
+    height: ref="14px" port="26px" delta=12px
+    min-width: ref="auto" port="0px"
+    min-height: ref="auto" port="0px"
+    padding: ref="0px" port="8px 4px 4px" delta=8px
+- "Probes" <span> ref.salp3gg vs port.command-menu-item-text: 8/42 props differ | rect dx=1040 dy=878 dw=-0.47 dh=0
+    width: ref="auto" port="43.1875px"
+    height: ref="auto" port="16px"
+    max-width: ref="none" port="100%"
+    min-width: ref="0px" port="auto"
+    min-height: ref="0px" port="auto"
+    display: ref="inline" port="block"
+- "B" <span> ref._fallback_1bbob_107 vs port.t-avatar-fallback: 3/42 props differ | rect dx=780.35 dy=-40.5 dw=1.31 dh=3
+    width: ref="6.57812px" port="7.89062px" delta=1.31px
+    height: ref="12px" port="15px" delta=3px
+    font-size: ref="10px" port="12px" delta=2px
+- "Bob Diaz" <span> ref._typography_qms7s_1 vs port.command-menu-item-text: 1/42 props differ | rect dx=786 dy=-39 dw=0 dh=0
+    min-width: ref="0px" port="auto"
+
+## Timing
+appeared (trigger -> overlay measurable): ref=1ms port=0ms
+enter (first->last visual change): ref=-ms port=300.9ms delta=-ms 
+exit (last visual change after close): ref=324.3ms port=308.1ms delta=-16.2ms ref later
+node removed from DOM at: ref=-ms port=70ms (0 = unmounted immediately, null = still mounted when the wait ended)
+transition (opened root): ref="all / 0s / ease" port="transform / 0.3s / ease"
+style sampling: ref median=6.1ms port=5.7ms (<=16ms required)
+mutations: ref open=9 close=6 | port open=22 close=22
+style events: ref=["transitionrun:width","transitionrun:background-color","transitionend:background-color","transitionend:width"] port=["transitionrun:transform","transitionend:transform"]
+
+## Focus on open
+ref focus target: input._input_9s89k_1 _sm_9s89k_64 (insideOverlay=null, outline=3px none)
+port focus target: input.command-menu-input (insideOverlay=null, outline=3px none)
+same focused control kind: YES (ref=input port=input)
+  note: class strings differ because the reference build is hashed; not a parity signal
+
+## Wire
+ref requests=216 ops=["GetPublicWorkspaceDataByDomain","TrackAnalytics","CheckUserExists","GetLoginTokenFromCredentials","getAuthTokensFromLoginToken","GetCurrentUser","MyConnectedAccounts","FindMinimalMetadata","FindManyApplications","ObjectMetadataItems","FindAllViews","FindFieldsWidgetViews"]
+port requests=136 ops=["PublicWorkspaceData","GetPublicWorkspaceDataByDomain","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream","Search"]
+non-read ops seen: ref=[] port=[] (empty proves the scenario committed no write)
+
+## Pixel
+ref: crop=119937B full=119938B bbox rows=578
+port: crop=164769B full=289646B bbox rows=358
+
+# command-menu / dark
+selector: ref=.command-menu-panel,[data-testid="command-menu"],[data-testid="command-menu-search"] | port=.command-menu-panel,[data-testid="command-menu"],[data-testid="command-menu-search"]
+trigger: ref={"ok":true,"how":"meta+k:focus-signal","before":0,"tried":[{"mods":4,"n":0,"focusInput":true}]} | port={"ok":true,"how":"meta+k","before":0,"tried":[{"mods":4,"n":1,"focusInput":true}]}
+closed by: ref=undefined | port=undefined
+landed url: legal=["/objects/people"] ref=ON-ROUTE port=ON-ROUTE
+landed shapes: ref={"/objects/people":5} port={"/objects/people":5} | recordMode ref=SIDE_PANEL,USER_CHOICE|SIDE_PANEL|RECORD_PAGE port=SIDE_PANEL | timing open/exit-frames
+overlay resolved from: ref=["fallback:portal-root-of-focused-input"] port=["primary"] (fallback = the pinned selector missed and the panel was found structurally)
+
+## Node / geometry (opened step)
+node count: ref=578 port=358 delta=-220 (ref bigger)
+rect.x: ref=0 port=1040 delta=1040px port bigger
+rect.y: ref=0 port=0 delta=0px equal
+rect.w: ref=1440 port=400 delta=-1040px ref bigger
+rect.h: ref=900 port=900 delta=0px equal
+snapshot taken once the box and its subtree stopped changing: ref=127ms stable=true nodes=577 port=249ms stable=true nodes=357
+
+## Subtree shape (dom-opened)
+nodes: ref=578 port=358 delta=-220
+max depth: ref=29 port=8 delta=-21
+interactive nodes: ref=60 port=35 delta=-25
+non-empty text nodes: ref=50 port=71
+tag histogram (ref vs port): a 3/0, aside 1/1, button 15/34, div 336/12, header 0/1, input 4/1, kbd 0/1, path 84/111, span 100/164, style 1/0, svg 34/33
+
+## Attributes (opened root)
+- data-state: ref=null port="open"
+- data-click-outside-id: ref=null port="command-menu"
+
+## Computed style (opened root)
+compared 42 decision properties, 27 agree, 15 differ
+- position: ref="static" port="fixed"
+- z-index: ref="auto" port="21"
+- inset: ref="auto" port="0px 0px 0px 1040px"
+- top: ref="auto" port="0px"
+- right: ref="auto" port="0px"
+- bottom: ref="auto" port="0px"
+- left: ref="auto" port="1040px"
+- width: ref="1440px" port="400px" delta=-1040px
+- max-width: ref="none" port="1440px"
+- display: ref="block" port="flex"
+- flex-direction: ref="row" port="column"
+- background-color: ref="rgba(0, 0, 0, 0)" port="color(display-p3 0.09 0.09 0.09)" delta=3px
+- transform: ref="none" port="matrix(1, 0, 0, 1, 0, 0)"
+- transition-property: ref="all" port="transform"
+- transition-duration: ref="0s" port="0.3s" delta=0.3px
+
+## Per-node style diff (nodes paired by visible text)
+paired nodes: 6 (ref subtree 578, port subtree 358); 0 fully agree on the 44 decision properties; 0 paired across a different tag
+- "Settings" <span> ref.s5v93od vs port.command-menu-item-description: 2/42 props differ | rect dx=1067.11 dy=88.5 dw=57.84 dh=0
+    width: ref="0px" port="57.8438px" delta=57.84px
+    font-weight: ref="500" port="400" delta=-100
+- "People" <span> ref.salp3gg vs port.command-menu-item-text: 8/42 props differ | rect dx=1040 dy=914 dw=-0.4 dh=0
+    width: ref="auto" port="42.2969px"
+    height: ref="auto" port="16px"
+    max-width: ref="none" port="100%"
+    min-width: ref="0px" port="auto"
+    min-height: ref="0px" port="auto"
+    display: ref="inline" port="block"
+- "Workspace" <div> ref._typography_qms7s_1 vs port.command-menu-section-label: 5/42 props differ | rect dx=1037 dy=965 dw=307.31 dh=12
+    width: ref="60.6875px" port="368px" delta=307.31px
+    height: ref="14px" port="26px" delta=12px
+    min-width: ref="auto" port="0px"
+    min-height: ref="auto" port="0px"
+    padding: ref="0px" port="8px 4px 4px" delta=8px
+- "Probes" <span> ref.salp3gg vs port.command-menu-item-text: 8/42 props differ | rect dx=1040 dy=878 dw=-0.47 dh=0
+    width: ref="auto" port="43.1875px"
+    height: ref="auto" port="16px"
+    max-width: ref="none" port="100%"
+    min-width: ref="0px" port="auto"
+    min-height: ref="0px" port="auto"
+    display: ref="inline" port="block"
+- "B" <span> ref._fallback_1bbob_107 vs port.t-avatar-fallback: 3/42 props differ | rect dx=780.35 dy=-40.5 dw=1.31 dh=3
+    width: ref="6.57812px" port="7.89062px" delta=1.31px
+    height: ref="12px" port="15px" delta=3px
+    font-size: ref="10px" port="12px" delta=2px
+- "Bob Diaz" <span> ref._typography_qms7s_1 vs port.command-menu-item-text: 1/42 props differ | rect dx=786 dy=-39 dw=0 dh=0
+    min-width: ref="0px" port="auto"
+
+## Timing
+appeared (trigger -> overlay measurable): ref=2ms port=1ms
+enter (first->last visual change): ref=-ms port=317.3ms delta=-ms 
+exit (last visual change after close): ref=332.6ms port=312ms delta=-20.6ms ref later
+node removed from DOM at: ref=-ms port=76ms (0 = unmounted immediately, null = still mounted when the wait ended)
+transition (opened root): ref="all / 0s / ease" port="transform / 0.3s / ease"
+style sampling: ref median=5.9ms port=6.3ms (<=16ms required)
+mutations: ref open=9 close=6 | port open=22 close=22
+style events: ref=["transitionrun:width","transitionrun:background-color","transitionend:background-color","transitionend:width"] port=["transitionrun:transform","transitionend:transform"]
+
+## Focus on open
+ref focus target: input._input_9s89k_1 _sm_9s89k_64 (insideOverlay=null, outline=3px none)
+port focus target: input.command-menu-input (insideOverlay=null, outline=3px none)
+same focused control kind: YES (ref=input port=input)
+  note: class strings differ because the reference build is hashed; not a parity signal
+
+## Wire
+ref requests=216 ops=["GetPublicWorkspaceDataByDomain","TrackAnalytics","CheckUserExists","GetLoginTokenFromCredentials","getAuthTokensFromLoginToken","GetCurrentUser","MyConnectedAccounts","FindMinimalMetadata","FindManyApplications","ObjectMetadataItems","FindAllViews","FindFieldsWidgetViews"]
+port requests=136 ops=["PublicWorkspaceData","GetPublicWorkspaceDataByDomain","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream","Search"]
+non-read ops seen: ref=[] port=[] (empty proves the scenario committed no write)
+
+## Pixel
+ref: crop=121837B full=121810B bbox rows=578
+port: crop=167241B full=292156B bbox rows=358

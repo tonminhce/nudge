@@ -22,7 +22,7 @@
   "attrs": [
     {
       "attr": "aria-labelledby",
-      "ref": "base-ui-_r_39_",
+      "ref": "base-ui-_r_4i_",
       "port": "t-popover-5-trigger"
     },
     {
@@ -91,9 +91,9 @@
       },
       {
         "prop": "opacity",
-        "ref": "0.924646",
-        "port": "0.924629",
-        "deltaPx": 0
+        "ref": "0.844348",
+        "port": "0.924374",
+        "deltaPx": 0.08
       },
       {
         "prop": "overflow",
@@ -105,18 +105,18 @@
   },
   "timing": {
     "enterMs": {
-      "ref": 174.8,
-      "port": 166.7,
-      "delta": -8.1
+      "ref": 181.6,
+      "port": 164.3,
+      "delta": -17.3
     },
     "exitMs": {
-      "ref": 170.1,
-      "port": 154.5,
-      "delta": -15.6
+      "ref": 171.5,
+      "port": 162.6,
+      "delta": -8.9
     },
     "sampleMedianMs": {
-      "ref": 6.5,
-      "port": 5.9
+      "ref": 6.1,
+      "port": 5.8
     },
     "transition": {
       "ref": "opacity / 0.15s / ease-out",
@@ -125,36 +125,20 @@
   },
   "wire": {
     "refOps": [
-      "GetPublicWorkspaceDataByDomain",
-      "TrackAnalytics",
-      "CheckUserExists",
-      "GetLoginTokenFromCredentials",
-      "getAuthTokensFromLoginToken",
-      "GetCurrentUser",
-      "MyConnectedAccounts",
-      "FindMinimalMetadata",
-      "FindManyApplications",
-      "ObjectMetadataItems",
-      "FindAllViews",
-      "FindFieldsWidgetViews",
-      "FindTableWidgetViews",
-      "FindAllRecordPageLayouts",
-      "FindAllRecordFormPageLayouts",
-      "FindManyLogicFunctions",
-      "FindManyNavigationMenuItems",
-      "FindManyCommandMenuItems",
-      "FindManyFrontComponents",
       "OnEventSubscription",
+      "GetCurrentUser",
+      "FindMinimalMetadata",
+      "GetPublicWorkspaceDataByDomain",
+      "FindManyApplications",
+      "MyConnectedAccounts",
       "AddQueryToEventStream",
-      "AggregateProbes",
-      "FindManyProbes",
-      "FindOneWorkspaceMember",
+      "TrackAnalytics",
       "AggregatePeople",
-      "FindManyPeople"
+      "FindManyPeople",
+      "FindOneWorkspaceMember"
     ],
     "portOps": [
       "PublicWorkspaceData",
-      "GetPublicWorkspaceDataByDomain",
       "FindAllViews",
       "FindFieldsWidgetViews",
       "FindTableWidgetViews",
@@ -169,5 +153,49 @@
   "topNode": {
     "ref": null,
     "port": null
+  },
+  "route": {
+    "expected": "/objects/people",
+    "legal": [
+      "/objects/people"
+    ],
+    "recordMode": {
+      "ref": [
+        "SIDE_PANEL",
+        "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
+      ],
+      "port": "SIDE_PANEL"
+    },
+    "timingPath": "open/exit-frames",
+    "refShapes": {
+      "/objects/people": 5
+    },
+    "portShapes": {
+      "/objects/people": 5
+    },
+    "refOk": true,
+    "portOk": true,
+    "refLandedUrls": [
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+    ],
+    "portLandedUrls": [
+      "http://127.0.0.1:3081/objects/people",
+      "http://127.0.0.1:3081/objects/people",
+      "http://127.0.0.1:3081/objects/people",
+      "http://127.0.0.1:3081/objects/people",
+      "http://127.0.0.1:3081/objects/people"
+    ],
+    "refOffRoute": [],
+    "portOffRoute": [],
+    "refCapSources": [
+      "primary"
+    ],
+    "portCapSources": [
+      "primary"
+    ]
   }
 }

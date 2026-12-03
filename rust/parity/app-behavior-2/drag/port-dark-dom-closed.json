@@ -2,15 +2,16 @@
   "meta": {
     "side": "port",
     "theme": "dark",
-    "origin": "http://127.0.0.1:3000",
+    "origin": "http://127.0.0.1:3081",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:37:34.001Z",
+    "reps": 5,
+    "at": "2026-12-03T08:49:42.121Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "drag",

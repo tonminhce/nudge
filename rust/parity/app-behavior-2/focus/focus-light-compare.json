@@ -7,9 +7,20 @@
     "port": 15
   },
   "matchingHops": {
-    "tagMatch": 8,
+    "tagMatch": 7,
     "exact": 0,
     "total": 15
+  },
+  "route": {
+    "expected": "/objects/people",
+    "refOk": true,
+    "portOk": true,
+    "refLandedUrls": [
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    ],
+    "portLandedUrls": [
+      "http://127.0.0.1:3081/objects/people"
+    ]
   },
   "totalHops": 15,
   "initial": {
@@ -83,8 +94,8 @@
     {
       "hop": 10,
       "ref": "modal-open:input._input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
-      "port": "modal-open:input.record-column-add-search-input",
-      "tagMatch": true,
+      "port": "modal-open:button.t-popover-trigger",
+      "tagMatch": false,
       "exactMatch": false
     },
     {
@@ -152,7 +163,7 @@
       "describedby": [
         {
           "cls": "s1ahrbok",
-          "id": "_r_2n_"
+          "id": "_r_3j_"
         },
         {
           "cls": "s15hjodz",
@@ -160,7 +171,7 @@
         },
         {
           "cls": "s1ahrbok",
-          "id": "_r_2r_"
+          "id": "_r_3n_"
         },
         {
           "cls": "s15hjodz",
@@ -168,7 +179,7 @@
         },
         {
           "cls": "s1ahrbok",
-          "id": "_r_2v_"
+          "id": "_r_3r_"
         },
         {
           "cls": "s15hjodz",
@@ -182,7 +193,7 @@
       "grid": 0,
       "ariaActive": [],
       "tabbable": 26,
-      "tabbableMinus1": 55,
+      "tabbableMinus1": 57,
       "dragHandles": 7,
       "handlesTabindex": [
         "0",

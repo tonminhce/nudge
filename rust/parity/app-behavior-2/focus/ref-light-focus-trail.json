@@ -8,9 +8,10 @@
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:41:42.554Z",
+    "reps": 5,
+    "at": "2026-12-03T08:46:56.113Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "reps": [
@@ -61,7 +62,7 @@
         "describedby": [
           {
             "cls": "s1ahrbok",
-            "id": "_r_2n_"
+            "id": "_r_3j_"
           },
           {
             "cls": "s15hjodz",
@@ -69,7 +70,7 @@
           },
           {
             "cls": "s1ahrbok",
-            "id": "_r_2r_"
+            "id": "_r_3n_"
           },
           {
             "cls": "s15hjodz",
@@ -77,7 +78,7 @@
           },
           {
             "cls": "s1ahrbok",
-            "id": "_r_2v_"
+            "id": "_r_3r_"
           },
           {
             "cls": "s15hjodz",
@@ -1946,7 +1947,7 @@
           "focus": {
             "tag": "div",
             "attrs": {
-              "id": "base-ui-_r_3m_",
+              "id": "base-ui-_r_4i_",
               "class": "s153snif",
               "role": "button",
               "tabindex": "0",
@@ -2018,7 +2019,7 @@
                 "text": "",
                 "focused": false,
                 "rect": {
-                  "x": 1392.25,
+                  "x": 1764.67,
                   "y": 11.5,
                   "w": 24,
                   "h": 24
@@ -2031,7 +2032,7 @@
                 "text": "",
                 "focused": false,
                 "rect": {
-                  "x": 1420.25,
+                  "x": 1792.67,
                   "y": 11.5,
                   "w": 24,
                   "h": 24
@@ -2107,7 +2108,9 @@
           }
         }
       ],
-      "keyboardDragOrder": "[\"Emails\",\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\",\"\"]"
+      "keyboardDragOrder": "[\"Emails\",\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\",\"\"]",
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "landedRoute": "/objects/people"
     },
     {
       "rep": 1,
@@ -2156,7 +2159,7 @@
         "describedby": [
           {
             "cls": "s1ahrbok",
-            "id": "_r_1t_"
+            "id": "_r_4k_"
           },
           {
             "cls": "s15hjodz",
@@ -2164,7 +2167,7 @@
           },
           {
             "cls": "s1ahrbok",
-            "id": "_r_21_"
+            "id": "_r_4o_"
           },
           {
             "cls": "s15hjodz",
@@ -2172,7 +2175,7 @@
           },
           {
             "cls": "s1ahrbok",
-            "id": "_r_25_"
+            "id": "_r_4s_"
           },
           {
             "cls": "s15hjodz",
@@ -2809,7 +2812,7 @@
           "focus": {
             "tag": "input",
             "attrs": {
-              "id": "base-ui-_r_bs_",
+              "id": "base-ui-_r_e5_",
               "class": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
               "aria-label": "Search fields",
               "placeholder": "Search fields",
@@ -3118,7 +3121,7 @@
           "focus": {
             "tag": "button",
             "attrs": {
-              "id": "_r_bt_",
+              "id": "_r_e6_",
               "class": "_root_fylp5_2",
               "tabindex": "0",
               "type": "button"
@@ -3426,7 +3429,7 @@
           "focus": {
             "tag": "button",
             "attrs": {
-              "id": "_r_c0_",
+              "id": "_r_e9_",
               "class": "_root_fylp5_2",
               "tabindex": "0",
               "type": "button"
@@ -3734,7 +3737,7 @@
           "focus": {
             "tag": "button",
             "attrs": {
-              "id": "_r_c3_",
+              "id": "_r_ec_",
               "class": "_root_fylp5_2",
               "tabindex": "0",
               "type": "button"
@@ -4041,7 +4044,7 @@
           "focus": {
             "tag": "div",
             "attrs": {
-              "id": "base-ui-_r_2s_",
+              "id": "base-ui-_r_5j_",
               "class": "s153snif",
               "role": "button",
               "tabindex": "0",
@@ -4113,7 +4116,7 @@
                 "text": "",
                 "focused": false,
                 "rect": {
-                  "x": 1734.95,
+                  "x": 1734.94,
                   "y": 11.5,
                   "w": 24,
                   "h": 24
@@ -4126,7 +4129,7 @@
                 "text": "",
                 "focused": false,
                 "rect": {
-                  "x": 1762.95,
+                  "x": 1762.94,
                   "y": 11.5,
                   "w": 24,
                   "h": 24
@@ -4202,7 +4205,6300 @@
           }
         }
       ],
-      "keyboardDragOrder": "[\"Emails\",\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\",\"\"]"
+      "keyboardDragOrder": "[\"Emails\",\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\",\"\"]",
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people"
+    },
+    {
+      "rep": 2,
+      "initialFocus": {
+        "tag": "body",
+        "attrs": {},
+        "kind": "body",
+        "cls": "",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "3px",
+          "outlineStyle": "none",
+          "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "all / 0s / ease",
+        "chain": []
+      },
+      "tableContract": {
+        "roleRows": 0,
+        "roleCells": 0,
+        "grid": 0,
+        "ariaActive": [],
+        "tabbable": 44,
+        "tabbableMinus1": 3,
+        "dragHandles": 8,
+        "handlesTabindex": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "rowTabindex": [
+          {
+            "cls": "slojy2m",
+            "tabindex": null,
+            "role": null
+          }
+        ],
+        "describedby": [
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_3u_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          },
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_42_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          },
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_46_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          }
+        ]
+      },
+      "trail": [
+        {
+          "kind": "tab",
+          "hop": 1,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "id": "base-ui-_r_4_",
+              "class": "s1jucczu",
+              "role": "button",
+              "tabindex": "0",
+              "aria-expanded": "false",
+              "aria-haspopup": "menu"
+            },
+            "kind": "div",
+            "cls": "s1jucczu",
+            "text": "MMy Workspace",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s1jucczu",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1wp4mbq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 2,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+              "tabindex": "0",
+              "aria-label": "Search",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_button_1tycy_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "strockt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 3,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_6_",
+              "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+              "tabindex": "0",
+              "aria-label": "Collapse sidebar",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_button_1tycy_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "strockt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 4,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_8_",
+              "class": "s1uu8zwp",
+              "aria-label": "Home",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "s1uu8zwp",
+            "text": "Home",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background, color, gap / 0.15s, 0.15s, 0.3s / ease, ease, ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "s1uu8zwp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1359mz0",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sdcwa6d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1tv9kvt",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 5,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_a_",
+              "class": "s1uu8zwp",
+              "aria-label": "Settings",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "s1uu8zwp",
+            "text": "Settings",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background, color, gap / 0.15s, 0.15s, 0.3s / ease, ease, ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "s1uu8zwp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1359mz0",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sdcwa6d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1tv9kvt",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 6,
+          "focus": {
+            "tag": "a",
+            "attrs": {
+              "id": "nav-item-people-objects-people-viewid-538996b0-c9a",
+              "class": "navigation-drawer-item  ssah544",
+              "draggable": "false",
+              "href": "/objects/people?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e"
+            },
+            "kind": "a",
+            "cls": "navigation-drawer-item  ssah544",
+            "text": "People",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "a",
+                "cls": "navigation-drawer-item",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jqciu",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_panel_i9x0u_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "handle-focus",
+          "hop": 0,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "space",
+          "hop": 1,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "dragNodes": [
+            {
+              "cls": "record-index-container-gater-for-drag-select",
+              "rect": {
+                "x": 221,
+                "y": 88,
+                "w": 1219,
+                "h": 812
+              },
+              "op": "1",
+              "z": "auto",
+              "pos": "static"
+            },
+            {
+              "cls": "header-cell",
+              "rect": {
+                "x": 221,
+                "y": 88,
+                "w": 12,
+                "h": 32
+              },
+              "op": "1",
+              "z": "14",
+              "pos": "sticky"
+            },
+            {
+              "cls": "table-cell",
+              "rect": {
+                "x": 221,
+                "y": 121,
+                "w": 12,
+                "h": 33
+              },
+              "op": "1",
+              "z": "8",
+              "pos": "sticky"
+            },
+            {
+              "cls": "record-table-column-drag-and-drop",
+              "rect": {
+                "x": 221,
+                "y": 154,
+                "w": 12,
+                "h": 32
+              },
+              "op": "1",
+              "z": "auto",
+              "pos": "sticky"
+            }
+          ]
+        },
+        {
+          "kind": "arrow-right-x2",
+          "hop": 2,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "modal-open",
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "base-ui-_r_df_",
+              "class": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
+              "aria-label": "Search fields",
+              "placeholder": "Search fields",
+              "type": "search"
+            },
+            "kind": "input[type=search][placeholder=Search fields]",
+            "cls": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "_input_9s89k_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_searchContainer_wvat8_100",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": true,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 1,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_dg_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Calendar events",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Calendar events",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 2,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_dj_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Notes",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Notes",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 3,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_dm_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Message Participants",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Message Participants",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "panel-open",
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "id": "base-ui-_r_4t_",
+              "class": "s153snif",
+              "role": "button",
+              "tabindex": "0",
+              "aria-label": "Add column",
+              "aria-expanded": "false",
+              "aria-haspopup": "dialog"
+            },
+            "kind": "div",
+            "cls": "s153snif",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s153snif",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sd8bg2s",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": null,
+            "ariaActivedescendant": null,
+            "count": 2,
+            "tabindexes": [
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1691.75,
+                  "y": 11.5,
+                  "w": 24,
+                  "h": 24
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1719.75,
+                  "y": 11.5,
+                  "w": 24,
+                  "h": 24
+                }
+              }
+            ],
+            "zeroCount": 2,
+            "minusOneCount": 0,
+            "activeInRoot": false
+          }
+        },
+        {
+          "kind": "panel-tab",
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s1f5mhhy",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-2",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s1f5mhhy",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s1f5mhhy",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "table-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "slojy2m",
+                "role": null,
+                "testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+              },
+              {
+                "tag": "div",
+                "cls": "si3e5pu",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s7zmklp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "so46kut",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        }
+      ],
+      "keyboardDragOrder": "[\"Emails\",\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\",\"\"]",
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people"
+    },
+    {
+      "rep": 3,
+      "initialFocus": {
+        "tag": "body",
+        "attrs": {},
+        "kind": "body",
+        "cls": "",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "3px",
+          "outlineStyle": "none",
+          "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "all / 0s / ease",
+        "chain": []
+      },
+      "tableContract": {
+        "roleRows": 0,
+        "roleCells": 0,
+        "grid": 0,
+        "ariaActive": [],
+        "tabbable": 44,
+        "tabbableMinus1": 3,
+        "dragHandles": 8,
+        "handlesTabindex": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "rowTabindex": [
+          {
+            "cls": "slojy2m",
+            "tabindex": null,
+            "role": null
+          }
+        ],
+        "describedby": [
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_4k_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          },
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_4o_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          },
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_4s_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          }
+        ]
+      },
+      "trail": [
+        {
+          "kind": "tab",
+          "hop": 1,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "id": "base-ui-_r_4_",
+              "class": "s1jucczu",
+              "role": "button",
+              "tabindex": "0",
+              "aria-expanded": "false",
+              "aria-haspopup": "menu"
+            },
+            "kind": "div",
+            "cls": "s1jucczu",
+            "text": "MMy Workspace",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s1jucczu",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1wp4mbq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 2,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+              "tabindex": "0",
+              "aria-label": "Search",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_button_1tycy_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "strockt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 3,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_6_",
+              "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+              "tabindex": "0",
+              "aria-label": "Collapse sidebar",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_button_1tycy_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "strockt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 4,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_8_",
+              "class": "s1uu8zwp",
+              "aria-label": "Home",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "s1uu8zwp",
+            "text": "Home",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background, color, gap / 0.15s, 0.15s, 0.3s / ease, ease, ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "s1uu8zwp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1359mz0",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sdcwa6d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1tv9kvt",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 5,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_a_",
+              "class": "s1uu8zwp",
+              "aria-label": "Settings",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "s1uu8zwp",
+            "text": "Settings",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background, color, gap / 0.15s, 0.15s, 0.3s / ease, ease, ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "s1uu8zwp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1359mz0",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sdcwa6d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1tv9kvt",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 6,
+          "focus": {
+            "tag": "a",
+            "attrs": {
+              "id": "nav-item-people-objects-people-viewid-538996b0-c9a",
+              "class": "navigation-drawer-item  ssah544",
+              "draggable": "false",
+              "href": "/objects/people?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e"
+            },
+            "kind": "a",
+            "cls": "navigation-drawer-item  ssah544",
+            "text": "People",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "a",
+                "cls": "navigation-drawer-item",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jqciu",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_panel_i9x0u_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "handle-focus",
+          "hop": 0,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "space",
+          "hop": 1,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "dragNodes": [
+            {
+              "cls": "record-index-container-gater-for-drag-select",
+              "rect": {
+                "x": 221,
+                "y": 88,
+                "w": 1219,
+                "h": 812
+              },
+              "op": "1",
+              "z": "auto",
+              "pos": "static"
+            },
+            {
+              "cls": "header-cell",
+              "rect": {
+                "x": 221,
+                "y": 88,
+                "w": 12,
+                "h": 32
+              },
+              "op": "1",
+              "z": "14",
+              "pos": "sticky"
+            },
+            {
+              "cls": "table-cell",
+              "rect": {
+                "x": 221,
+                "y": 121,
+                "w": 12,
+                "h": 33
+              },
+              "op": "1",
+              "z": "8",
+              "pos": "sticky"
+            },
+            {
+              "cls": "record-table-column-drag-and-drop",
+              "rect": {
+                "x": 221,
+                "y": 154,
+                "w": 12,
+                "h": 32
+              },
+              "op": "1",
+              "z": "auto",
+              "pos": "sticky"
+            }
+          ]
+        },
+        {
+          "kind": "arrow-right-x2",
+          "hop": 2,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "modal-open",
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "base-ui-_r_e5_",
+              "class": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
+              "aria-label": "Search fields",
+              "placeholder": "Search fields",
+              "type": "search"
+            },
+            "kind": "input[type=search][placeholder=Search fields]",
+            "cls": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "_input_9s89k_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_searchContainer_wvat8_100",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": true,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 1,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_e6_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Calendar events",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Calendar events",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 2,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_e9_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Notes",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Notes",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 3,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_ec_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Message Participants",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Message Participants",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "panel-open",
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "id": "base-ui-_r_5j_",
+              "class": "s153snif",
+              "role": "button",
+              "tabindex": "0",
+              "aria-label": "Add column",
+              "aria-expanded": "false",
+              "aria-haspopup": "dialog"
+            },
+            "kind": "div",
+            "cls": "s153snif",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s153snif",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sd8bg2s",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": null,
+            "ariaActivedescendant": null,
+            "count": 2,
+            "tabindexes": [
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1764.67,
+                  "y": 11.5,
+                  "w": 24,
+                  "h": 24
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1792.67,
+                  "y": 11.5,
+                  "w": 24,
+                  "h": 24
+                }
+              }
+            ],
+            "zeroCount": 2,
+            "minusOneCount": 0,
+            "activeInRoot": false
+          }
+        },
+        {
+          "kind": "panel-tab",
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s1f5mhhy",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-2",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s1f5mhhy",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s1f5mhhy",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "table-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "slojy2m",
+                "role": null,
+                "testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+              },
+              {
+                "tag": "div",
+                "cls": "si3e5pu",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s7zmklp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "so46kut",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        }
+      ],
+      "keyboardDragOrder": "[\"Emails\",\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\",\"\"]",
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "landedRoute": "/objects/people"
+    },
+    {
+      "rep": 4,
+      "initialFocus": {
+        "tag": "body",
+        "attrs": {},
+        "kind": "body",
+        "cls": "",
+        "text": "",
+        "insideOverlay": null,
+        "ring": {
+          "outlineWidth": "3px",
+          "outlineStyle": "none",
+          "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+          "outlineOffset": "0px",
+          "boxShadow": "none"
+        },
+        "transition": "all / 0s / ease",
+        "chain": []
+      },
+      "tableContract": {
+        "roleRows": 0,
+        "roleCells": 0,
+        "grid": 0,
+        "ariaActive": [],
+        "tabbable": 44,
+        "tabbableMinus1": 3,
+        "dragHandles": 8,
+        "handlesTabindex": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "rowTabindex": [
+          {
+            "cls": "slojy2m",
+            "tabindex": null,
+            "role": null
+          }
+        ],
+        "describedby": [
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_41_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          },
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_45_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          },
+          {
+            "cls": "s1ahrbok",
+            "id": "_r_49_"
+          },
+          {
+            "cls": "s15hjodz",
+            "id": "dnd-kit-description-1"
+          }
+        ]
+      },
+      "trail": [
+        {
+          "kind": "tab",
+          "hop": 1,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "id": "base-ui-_r_4_",
+              "class": "s1jucczu",
+              "role": "button",
+              "tabindex": "0",
+              "aria-expanded": "false",
+              "aria-haspopup": "menu"
+            },
+            "kind": "div",
+            "cls": "s1jucczu",
+            "text": "MMy Workspace",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s1jucczu",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1wp4mbq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 2,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+              "tabindex": "0",
+              "aria-label": "Search",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_button_1tycy_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "strockt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 3,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_6_",
+              "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+              "tabindex": "0",
+              "aria-label": "Collapse sidebar",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.1s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_button_1tycy_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "strockt",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s11i4dxq",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "szp2qr4",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sv8w7uw",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sufr6t7",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 4,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_8_",
+              "class": "s1uu8zwp",
+              "aria-label": "Home",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "s1uu8zwp",
+            "text": "Home",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background, color, gap / 0.15s, 0.15s, 0.3s / ease, ease, ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "s1uu8zwp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1359mz0",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sdcwa6d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1tv9kvt",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 5,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "base-ui-_r_a_",
+              "class": "s1uu8zwp",
+              "aria-label": "Settings",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "s1uu8zwp",
+            "text": "Settings",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background, color, gap / 0.15s, 0.15s, 0.3s / ease, ease, ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "s1uu8zwp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1359mz0",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sdcwa6d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1tv9kvt",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "tab",
+          "hop": 6,
+          "focus": {
+            "tag": "a",
+            "attrs": {
+              "id": "nav-item-people-objects-people-viewid-538996b0-c9a",
+              "class": "navigation-drawer-item  ssah544",
+              "draggable": "false",
+              "href": "/objects/people?viewId=538996b0-c9a9-5aa3-984b-d089e618e53e"
+            },
+            "kind": "a",
+            "cls": "navigation-drawer-item  ssah544",
+            "text": "People",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "a",
+                "cls": "navigation-drawer-item",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jqciu",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1i3kk9u",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sj5kk0d",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_panel_i9x0u_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "handle-focus",
+          "hop": 0,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "space",
+          "hop": 1,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "dragNodes": [
+            {
+              "cls": "record-index-container-gater-for-drag-select",
+              "rect": {
+                "x": 221,
+                "y": 88,
+                "w": 1219,
+                "h": 812
+              },
+              "op": "1",
+              "z": "auto",
+              "pos": "static"
+            },
+            {
+              "cls": "header-cell",
+              "rect": {
+                "x": 221,
+                "y": 88,
+                "w": 12,
+                "h": 32
+              },
+              "op": "1",
+              "z": "14",
+              "pos": "sticky"
+            },
+            {
+              "cls": "table-cell",
+              "rect": {
+                "x": 221,
+                "y": 121,
+                "w": 12,
+                "h": 33
+              },
+              "op": "1",
+              "z": "8",
+              "pos": "sticky"
+            },
+            {
+              "cls": "record-table-column-drag-and-drop",
+              "rect": {
+                "x": 221,
+                "y": 154,
+                "w": 12,
+                "h": 32
+              },
+              "op": "1",
+              "z": "auto",
+              "pos": "sticky"
+            }
+          ]
+        },
+        {
+          "kind": "arrow-right-x2",
+          "hop": 2,
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s15hjodz",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-1",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s15hjodz",
+            "text": "EmailsContact's Emails",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "2px",
+              "outlineStyle": "solid",
+              "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+              "outlineOffset": "-2px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s15hjodz",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s5e6ds0",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        },
+        {
+          "kind": "modal-open",
+          "focus": {
+            "tag": "input",
+            "attrs": {
+              "id": "base-ui-_r_di_",
+              "class": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
+              "aria-label": "Search fields",
+              "placeholder": "Search fields",
+              "type": "search"
+            },
+            "kind": "input[type=search][placeholder=Search fields]",
+            "cls": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "input",
+                "cls": "_input_9s89k_1",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_searchContainer_wvat8_100",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": true,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 1,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_dj_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Calendar events",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Calendar events",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 2,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_dm_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Notes",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Notes",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Message Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "modal-arrow-down",
+          "hop": 3,
+          "focus": {
+            "tag": "button",
+            "attrs": {
+              "id": "_r_dp_",
+              "class": "_root_fylp5_2",
+              "tabindex": "0",
+              "type": "button"
+            },
+            "kind": "button",
+            "cls": "_root_fylp5_2",
+            "text": "Message Participants",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+              "outlineOffset": "1px",
+              "boxShadow": "none"
+            },
+            "transition": "background / 0.075s / ease",
+            "chain": [
+              {
+                "tag": "button",
+                "cls": "_root_fylp5_2",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_group_wvat8_28",
+                "role": "group",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_page_wvat8_17",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_popup_zlrze_5",
+                "role": "dialog",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "_positioner_zlrze_1",
+                "role": "presentation",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": "dialog",
+            "ariaActivedescendant": null,
+            "count": 18,
+            "tabindexes": [
+              {
+                "tag": "input",
+                "role": null,
+                "tabindex": null,
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1241,
+                  "y": 131.5,
+                  "w": 182,
+                  "h": 15
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 162,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Notes",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 196,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "Message Participants",
+                "focused": true,
+                "rect": {
+                  "x": 1237,
+                  "y": 230,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Calendar Event Participants",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 264,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Opportunities",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 298,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar File",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 332,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Avatar",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 366,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Events",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 400,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Updated by",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 434,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Attachments",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 468,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Lists",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 502,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Last update",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 536,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Chats",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 570,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Deleted at",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 604,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Tasks",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 638,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Emails",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 672,
+                  "w": 175,
+                  "h": 32
+                }
+              },
+              {
+                "tag": "a",
+                "role": null,
+                "tabindex": "-1",
+                "text": "Customize fields",
+                "focused": false,
+                "rect": {
+                  "x": 1237,
+                  "y": 339,
+                  "w": 190,
+                  "h": 32
+                }
+              }
+            ],
+            "zeroCount": 1,
+            "minusOneCount": 16,
+            "activeInRoot": true
+          }
+        },
+        {
+          "kind": "panel-open",
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "id": "base-ui-_r_50_",
+              "class": "s153snif",
+              "role": "button",
+              "tabindex": "0",
+              "aria-label": "Add column",
+              "aria-expanded": "false",
+              "aria-haspopup": "dialog"
+            },
+            "kind": "div",
+            "cls": "s153snif",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s153snif",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "sd8bg2s",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "header-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s1jb8d3w",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s16b0281",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s17csglx",
+                "role": null,
+                "testid": null
+              }
+            ]
+          },
+          "roving": {
+            "rootTag": "div",
+            "rootRole": null,
+            "ariaActivedescendant": null,
+            "count": 2,
+            "tabindexes": [
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1764.67,
+                  "y": 11.5,
+                  "w": 24,
+                  "h": 24
+                }
+              },
+              {
+                "tag": "button",
+                "role": null,
+                "tabindex": "0",
+                "text": "",
+                "focused": false,
+                "rect": {
+                  "x": 1792.67,
+                  "y": 11.5,
+                  "w": 24,
+                  "h": 24
+                }
+              }
+            ],
+            "zeroCount": 2,
+            "minusOneCount": 0,
+            "activeInRoot": false
+          }
+        },
+        {
+          "kind": "panel-tab",
+          "focus": {
+            "tag": "div",
+            "attrs": {
+              "class": "s1f5mhhy",
+              "role": "button",
+              "tabindex": "0",
+              "aria-describedby": "dnd-kit-description-2",
+              "aria-roledescription": "draggable"
+            },
+            "kind": "div",
+            "cls": "s1f5mhhy",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "1px",
+              "outlineStyle": "auto",
+              "outlineColor": "rgb(0, 95, 204)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": [
+              {
+                "tag": "div",
+                "cls": "s1f5mhhy",
+                "role": "button",
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "table-cell",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "slojy2m",
+                "role": null,
+                "testid": "row-id-bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+              },
+              {
+                "tag": "div",
+                "cls": "si3e5pu",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "s7zmklp",
+                "role": null,
+                "testid": null
+              },
+              {
+                "tag": "div",
+                "cls": "so46kut",
+                "role": null,
+                "testid": null
+              }
+            ]
+          }
+        }
+      ],
+      "keyboardDragOrder": "[\"Emails\",\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\",\"\"]",
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "landedRoute": "/objects/people"
     }
   ]
 }

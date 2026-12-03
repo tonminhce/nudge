@@ -2,6 +2,8 @@
 selector: ref=[data-qnew="top"] | port=[data-qnew="top"]
 trigger: ref={"ok":true,"point":{"x":545.5,"y":103.5,"w":149,"h":31,"cursor":"grab","hint":"Email"},"target":{"x":701.5,"y":107.5},"up":0,"handleCount":9} | port={"ok":true,"point":{"x":545.5,"y":104,"w":149,"h":32,"cursor":"grab","hint":"Email"},"target":{"x":701.5,"y":108},"up":1,"handleCount":8}
 closed by: ref="escape-cancel-then-release-at-origin" | port="escape-cancel-then-release-at-origin"
+landed url: legal=["/objects/people"] ref=ON-ROUTE port=ON-ROUTE
+landed shapes: ref={"/objects/people":5} port={"/objects/people":5} | recordMode ref=SIDE_PANEL,USER_CHOICE|SIDE_PANEL|RECORD_PAGE port=SIDE_PANEL | timing open/exit-frames
 
 ## Node / geometry (opened step)
 node count: ref=13 port=42 delta=29 (port bigger)
@@ -13,7 +15,7 @@ drag ghost: ref=div.s5e6ds0 150x33 @483,88 z=2147483647 op=0.6 port=div.record-c
 ghost mechanism: ref=EXISTING node restyled in place (tier 2, moved=12px) | port=NEW node inserted (tier 6)
 new overlay candidates seen: ref=12 port=18
 read-only check (column order before == after): ref=["Emails","Created by","Company","Phones","Creation date","Job Title","Linkedin",""] -> ["Emails","Created by","Company","Phones","Creation date","Job Title","Linkedin",""] UNCHANGED | port=["Emails","Created by","Company","Phones","Creation date","Job Title","Linkedin"] -> ["Emails","Created by","Company","Phones","Creation date","Job Title","Linkedin"] UNCHANGED
-ghost first observable at: ref=17ms after the drag input sequence ended (harness settle gate 1227ms, drag input dispatched over 455ms) | port=15ms (gate 15ms, input 420ms)
+ghost first observable at: ref=15ms after the drag input sequence ended (harness settle gate 1209ms, drag input dispatched over 446ms) | port=11ms (gate 11ms, input 394ms)
 
 ## Subtree shape (dom-opened)
 nodes: ref=13 port=42 delta=29
@@ -48,14 +50,14 @@ paired nodes: 2 (ref subtree 13, port subtree 42); 0 fully agree on the 44 decis
     pointer-events: ref="auto" port="none"
 
 ## Timing
-appeared (trigger -> overlay measurable): ref=17ms port=15ms (first detection tick: ref=17ms port=15ms; the drag leg keeps polling to a 1227ms/15ms settle gate, so appearedMs is detection latency, not render latency)
+appeared (trigger -> overlay measurable): ref=15ms port=11ms (first detection tick: ref=15ms port=11ms; the drag leg keeps polling to a 1209ms/11ms settle gate, so appearedMs is detection latency, not render latency)
 enter (first->last visual change): ref=0ms port=0ms delta=0ms equal
-exit (last visual change after close): ref=-ms port=5ms delta=-ms 
+exit (last visual change after close): ref=-ms port=6.2ms delta=-ms 
 node removed from DOM at: ref=-ms port=0ms (0 = unmounted immediately, null = still mounted when the wait ended)
 transition (opened root): ref="none / 0s / ease" port="all / 0s / ease"
-style sampling: ref median=6ms port=5.9ms (<=16ms required)
-mutations: ref open=77 close=12 | port open=32 close=6
-style events: ref=["transitionrun:background-color","transitionrun:transform","transitionrun:opacity","transitioncancel:background-color","transitioncancel:transform","transitioncancel:opacity","transitionend:background-color","transitionend:opacity","transitionend:transform"] port=["transitionrun:background-color","transitionrun:transform","transitionrun:opacity","transitionend:background-color","transitionend:opacity","transitionend:transform","transitioncancel:background-color","transitioncancel:transform","transitioncancel:opacity"]
+style sampling: ref median=5.8ms port=6.4ms (<=16ms required)
+mutations: ref open=93 close=12 | port open=32 close=6
+style events: ref=["transitionrun:transform","transitionrun:opacity","transitionrun:background-color","transitioncancel:transform","transitioncancel:opacity","transitioncancel:background-color","transitionend:background-color","transitionend:opacity","transitionend:transform"] port=["transitionrun:transform","transitionrun:opacity","transitionrun:background-color","transitionend:background-color","transitionend:opacity","transitionend:transform","transitioncancel:transform","transitioncancel:opacity","transitioncancel:background-color"]
 
 ## Focus on open
 ref focus target: div. (insideOverlay=null, outline=3px none)
@@ -63,10 +65,10 @@ port focus target: body.record-column-dragging (insideOverlay=null, outline=3px 
 same focused control kind: NO (ref=div port=body)
 
 ## Wire
-ref requests=52 ops=["OnEventSubscription","GetCurrentUser","FindMinimalMetadata","GetPublicWorkspaceDataByDomain","FindManyApplications","MyConnectedAccounts","TrackAnalytics","AggregatePeople","FindManyPeople","AddQueryToEventStream","FindOneWorkspaceMember"]
-port requests=32 ops=["PublicWorkspaceData","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream"]
+ref requests=130 ops=["OnEventSubscription","GetCurrentUser","FindMinimalMetadata","GetPublicWorkspaceDataByDomain","FindManyApplications","MyConnectedAccounts","AddQueryToEventStream","TrackAnalytics","AggregatePeople","FindManyPeople","FindOneWorkspaceMember"]
+port requests=80 ops=["PublicWorkspaceData","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream"]
 non-read ops seen: ref=[] port=[] (empty proves the scenario committed no write)
 
 ## Pixel
 ref: crop=2999B full=91286B bbox rows=13
-port: crop=3852B full=119239B bbox rows=42
+port: crop=3864B full=123461B bbox rows=42

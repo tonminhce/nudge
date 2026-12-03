@@ -8,9 +8,10 @@
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:36:21.722Z",
+    "reps": 5,
+    "at": "2026-12-03T08:55:32.917Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "modal",
@@ -21,11 +22,11 @@
     "tag": "div",
     "cls": "_popup_zlrze_5 _content_wvat8_1",
     "attrs": {
-      "id": "_r_21_",
+      "id": "_r_6j_",
       "class": "_popup_zlrze_5 _content_wvat8_1",
       "role": "dialog",
       "tabindex": "-1",
-      "aria-labelledby": "base-ui-_r_22_",
+      "aria-labelledby": "base-ui-_r_6k_",
       "data-align": "end",
       "data-dropdown-content": ""
     },
@@ -75,7 +76,7 @@
       "font-size": "13px",
       "font-weight": "400",
       "line-height": "normal",
-      "opacity": "0.979074",
+      "opacity": "0.979221",
       "transform": "none",
       "transform-origin": "100px 128px",
       "filter": "none",
@@ -124,11 +125,11 @@
       "d": 0,
       "tag": "div",
       "attrs": {
-        "id": "_r_21_",
+        "id": "_r_6j_",
         "class": "_popup_zlrze_5 _content_wvat8_1",
         "role": "dialog",
         "tabindex": "-1",
-        "aria-labelledby": "base-ui-_r_22_",
+        "aria-labelledby": "base-ui-_r_6k_",
         "data-align": "end",
         "data-dropdown-content": ""
       },
@@ -181,7 +182,7 @@
         "font-size": "13px",
         "font-weight": "400",
         "line-height": "normal",
-        "opacity": "0.979074",
+        "opacity": "0.979221",
         "transform": "none",
         "transform-origin": "100px 128px",
         "filter": "none",
@@ -380,7 +381,7 @@
       "d": 3,
       "tag": "input",
       "attrs": {
-        "id": "base-ui-_r_b1_",
+        "id": "base-ui-_r_f5_",
         "class": "_input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
         "aria-label": "Search fields",
         "placeholder": "Search fields",
@@ -627,7 +628,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_b2_",
+        "id": "_r_f6_",
         "class": "_root_fylp5_2",
         "tabindex": "0",
         "type": "button"
@@ -1498,7 +1499,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_b4_",
+        "id": "base-ui-_r_f8_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -1579,7 +1580,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_b5_",
+        "id": "_r_f9_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -2294,7 +2295,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_b7_",
+        "id": "base-ui-_r_fb_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -2375,7 +2376,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_b8_",
+        "id": "_r_fc_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -3012,7 +3013,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_ba_",
+        "id": "base-ui-_r_fe_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -3093,7 +3094,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_bb_",
+        "id": "_r_ff_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -3964,7 +3965,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_bd_",
+        "id": "base-ui-_r_fh_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -4045,7 +4046,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_be_",
+        "id": "_r_fi_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -4838,7 +4839,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_bg_",
+        "id": "base-ui-_r_fk_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -4919,7 +4920,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_bh_",
+        "id": "_r_fl_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -5634,7 +5635,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_bj_",
+        "id": "base-ui-_r_fn_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -5715,7 +5716,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_bk_",
+        "id": "_r_fo_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -6430,7 +6431,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_bm_",
+        "id": "base-ui-_r_fq_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -6511,7 +6512,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_bn_",
+        "id": "_r_fr_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -7226,7 +7227,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_bp_",
+        "id": "base-ui-_r_ft_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -7307,7 +7308,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_bq_",
+        "id": "_r_fu_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -7944,7 +7945,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_bs_",
+        "id": "base-ui-_r_g0_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -8025,7 +8026,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_bt_",
+        "id": "_r_g1_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -8506,7 +8507,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_bv_",
+        "id": "base-ui-_r_g3_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -8587,7 +8588,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_c0_",
+        "id": "_r_g4_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -9458,7 +9459,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_c2_",
+        "id": "base-ui-_r_g6_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -9539,7 +9540,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_c3_",
+        "id": "_r_g7_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -10410,7 +10411,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_c5_",
+        "id": "base-ui-_r_g9_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -10491,7 +10492,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_c6_",
+        "id": "_r_ga_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -11128,7 +11129,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_c8_",
+        "id": "base-ui-_r_gc_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -11209,7 +11210,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_c9_",
+        "id": "_r_gd_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -12002,7 +12003,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_cb_",
+        "id": "base-ui-_r_gf_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -12083,7 +12084,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_cc_",
+        "id": "_r_gg_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -12642,7 +12643,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_ce_",
+        "id": "base-ui-_r_gi_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -12723,7 +12724,7 @@
       "d": 3,
       "tag": "button",
       "attrs": {
-        "id": "_r_cf_",
+        "id": "_r_gj_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "type": "button"
@@ -13282,7 +13283,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_ch_",
+        "id": "base-ui-_r_gl_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",
@@ -13526,7 +13527,7 @@
       "d": 3,
       "tag": "a",
       "attrs": {
-        "id": "_r_ci_",
+        "id": "_r_gm_",
         "class": "_root_fylp5_2",
         "tabindex": "-1",
         "href": "/settings/objects/people"
@@ -14085,7 +14086,7 @@
       "d": 6,
       "tag": "div",
       "attrs": {
-        "id": "base-ui-_r_ck_",
+        "id": "base-ui-_r_go_",
         "class": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24"
       },
       "cls": "_typography_qms7s_1 _truncate_qms7s_44 _overflowingText_1fi6s_24",

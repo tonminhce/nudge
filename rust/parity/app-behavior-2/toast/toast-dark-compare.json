@@ -40,18 +40,18 @@
   },
   "timing": {
     "enterMs": {
-      "ref": 517.6,
-      "port": 520.1,
-      "delta": 2.5
+      "ref": 491.8,
+      "port": 514.7,
+      "delta": 22.9
     },
     "exitMs": {
-      "ref": 506.5,
-      "port": 514.2,
-      "delta": 7.7
+      "ref": 503.6,
+      "port": 493,
+      "delta": -10.6
     },
     "sampleMedianMs": {
-      "ref": 6.1,
-      "port": 5.9
+      "ref": 5.9,
+      "port": 6
     },
     "transition": {
       "ref": "all / 0s / ease",
@@ -60,6 +60,8 @@
   },
   "wire": {
     "refOps": [
+      "RemoveQueryFromEventStream",
+      "OnEventSubscription",
       "GetCurrentUser",
       "GetPublicWorkspaceDataByDomain",
       "MyConnectedAccounts",
@@ -68,13 +70,12 @@
       "AddQueryToEventStream",
       "AggregateProbes",
       "FindManyProbes",
+      "FindOneWorkspaceMember",
       "TrackAnalytics",
       "CheckUserExists",
       "EmailPasswordResetLink",
       "GetLoginTokenFromCredentials",
-      "getAuthTokensFromLoginToken",
-      "OnEventSubscription",
-      "FindOneWorkspaceMember"
+      "getAuthTokensFromLoginToken"
     ],
     "portOps": [
       "PublicWorkspaceData",
@@ -93,5 +94,49 @@
   "topNode": {
     "ref": null,
     "port": null
+  },
+  "route": {
+    "expected": "/welcome",
+    "legal": [
+      "/welcome"
+    ],
+    "recordMode": {
+      "ref": [
+        "SIDE_PANEL",
+        "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
+      ],
+      "port": "SIDE_PANEL"
+    },
+    "timingPath": "open/exit-frames",
+    "refShapes": {
+      "/welcome": 5
+    },
+    "portShapes": {
+      "/welcome": 5
+    },
+    "refOk": true,
+    "portOk": true,
+    "refLandedUrls": [
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome"
+    ],
+    "portLandedUrls": [
+      "http://127.0.0.1:3081/welcome",
+      "http://127.0.0.1:3081/welcome",
+      "http://127.0.0.1:3081/welcome",
+      "http://127.0.0.1:3081/welcome",
+      "http://127.0.0.1:3081/welcome"
+    ],
+    "refOffRoute": [],
+    "portOffRoute": [],
+    "refCapSources": [
+      "primary"
+    ],
+    "portCapSources": [
+      "primary"
+    ]
   }
 }

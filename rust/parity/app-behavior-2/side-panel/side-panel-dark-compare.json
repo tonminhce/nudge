@@ -3,7 +3,7 @@
   "theme": "dark",
   "nodeCount": {
     "ref": 60,
-    "port": 266
+    "port": 124
   },
   "rect": {
     "ref": {
@@ -82,18 +82,18 @@
   },
   "timing": {
     "enterMs": {
-      "ref": 269,
-      "port": 309.1,
-      "delta": 40.1
+      "ref": 276.8,
+      "port": 315,
+      "delta": 38.2
     },
     "exitMs": {
-      "ref": 307.9,
-      "port": 312.1,
-      "delta": 4.2
+      "ref": 296.3,
+      "port": 293.1,
+      "delta": -3.2
     },
     "sampleMedianMs": {
       "ref": 5.3,
-      "port": 5.9
+      "port": 6
     },
     "transition": {
       "ref": "width / 0.3s / ease",
@@ -108,8 +108,8 @@
       "GetPublicWorkspaceDataByDomain",
       "FindManyApplications",
       "MyConnectedAccounts",
-      "TrackAnalytics",
       "AddQueryToEventStream",
+      "TrackAnalytics",
       "AggregatePeople",
       "FindManyPeople",
       "FindOneWorkspaceMember",
@@ -133,5 +133,50 @@
   "topNode": {
     "ref": null,
     "port": null
+  },
+  "route": {
+    "expected": "/objects/people",
+    "legal": [
+      "/objects/people",
+      "/objects/people/:id"
+    ],
+    "recordMode": {
+      "ref": [
+        "SIDE_PANEL",
+        "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
+      ],
+      "port": "SIDE_PANEL"
+    },
+    "timingPath": "open/exit-frames",
+    "refShapes": {
+      "/objects/people": 5
+    },
+    "portShapes": {
+      "/objects/people/:id": 5
+    },
+    "refOk": true,
+    "portOk": true,
+    "refLandedUrls": [
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    ],
+    "portLandedUrls": [
+      "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
+    ],
+    "refOffRoute": [],
+    "portOffRoute": [],
+    "refCapSources": [
+      "primary"
+    ],
+    "portCapSources": [
+      "primary"
+    ]
   }
 }

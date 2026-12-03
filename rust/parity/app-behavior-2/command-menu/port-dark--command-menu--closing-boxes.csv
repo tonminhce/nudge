@@ -1,0 +1,350 @@
+i,parent,depth,tag,cls,role,tabindex,aria_label,x,y,w,h
+0,-1,0,aside,"command-menu-panel","",,"",1055.32,0,400,900
+1,0,1,header,"command-menu-search","",,"",1056.32,0,399,48
+2,1,2,input,"command-menu-input","",,"Search",1064.32,15.5,283,16
+3,1,2,button,"command-menu-filter","",,"Filter by object type",1363.32,11.5,24,24
+4,3,3,svg,"tabler-icon tabler-icon-filter","",,"",1369.32,15.5,12,16
+5,4,4,path,"","",,"",1371.32,19.5,8,8.5
+6,1,2,button,"app-icon-button command-menu-close","",,"Close side panel",1403.32,9.5,28,28
+7,6,3,svg,"tabler-icon tabler-icon-x","",,"",1409.32,15.5,16,16
+8,7,4,path,"","",,"",1413.32,19.5,8,8
+9,7,4,path,"","",,"",1413.32,19.5,8,8
+10,1,2,span,"","",,"",1447.32,23.5,0,0
+11,0,1,div,"command-menu-content","",,"",1056.32,48,399,852
+12,11,2,span,"","",,"",1064.32,56,0,0
+13,11,2,div,"","listbox",,"Commands and records",1064.32,56,368,1150
+14,13,3,div,"command-menu-section","group",,"Commands",1064.32,56,368,500
+15,14,4,div,"command-menu-section-label","",,"",1064.32,56,368,26
+16,14,4,button,"command-menu-item selected","option",,"",1064.32,82,368,32
+17,16,5,span,"command-menu-item-start","",,"",1068.32,88.5,16,19
+18,17,6,span,"command-menu-dynamic-icon","",,"",1068.32,88.5,16,19
+19,18,7,svg,"tabler-icon tabler-icon-settings","",,"",1068.32,88.5,16,16
+20,19,8,path,"","",,"",1070.32,90.5,12,12
+21,19,8,path,"","",,"",1074.32,94.5,4,4
+22,16,5,span,"command-menu-item-label","",,"",1092.32,90,319.06,16
+23,22,6,span,"command-menu-item-text","",,"",1092.32,90,86.83,16
+24,22,6,span,"command-menu-item-description","",,"",1183.15,90,57.84,16
+25,16,5,kbd,"command-menu-item-hotkey","",,"",1419.38,90.5,8.94,15
+26,14,4,button,"command-menu-item","option",,"",1064.32,116,368,32
+27,26,5,span,"command-menu-item-start","",,"",1068.32,122.5,16,19
+28,27,6,span,"command-menu-dynamic-icon","",,"",1068.32,122.5,16,19
+29,28,7,svg,"tabler-icon tabler-icon-color-swatch","",,"",1068.32,122.5,16,16
+30,29,8,path,"","",,"",1076.98,124.5,5.33,12
+31,29,8,path,"","",,"",1071.49,125.68,6.39,10.16
+32,29,8,path,"","",,"",1070.32,131.17,9.33,5.33
+33,29,8,path,"","",,"",1079.65,133.83,0,0.01
+34,26,5,span,"command-menu-item-label","",,"",1092.32,124,336,16
+35,34,6,span,"command-menu-item-text","",,"",1092.32,124,159.36,16
+36,34,6,span,"command-menu-item-description","",,"",1255.68,124,76.64,16
+37,14,4,button,"command-menu-item","option",,"",1064.32,150,368,32
+38,37,5,span,"command-menu-item-start","",,"",1068.32,156.5,16,19
+39,38,6,span,"command-menu-dynamic-icon","",,"",1068.32,156.5,16,19
+40,39,7,svg,"tabler-icon tabler-icon-settings","",,"",1068.32,156.5,16,16
+41,40,8,path,"","",,"",1070.32,158.5,12,12
+42,40,8,path,"","",,"",1074.32,162.5,4,4
+43,37,5,span,"command-menu-item-label","",,"",1092.32,158,336,16
+44,43,6,span,"command-menu-item-text","",,"",1092.32,158,138.36,16
+45,43,6,span,"command-menu-item-description","",,"",1234.68,158,55.64,16
+46,14,4,button,"command-menu-item","option",,"",1064.32,184,368,32
+47,46,5,span,"command-menu-item-start","",,"",1068.32,190.5,16,19
+48,47,6,span,"command-menu-dynamic-icon","",,"",1068.32,190.5,16,19
+49,48,7,svg,"tabler-icon tabler-icon-hierarchy","",,"",1068.32,190.5,16,16
+50,49,8,path,"","",,"",1074.98,192.5,2.67,2.67
+51,49,8,path,"","",,"",1070.32,201.83,2.67,2.67
+52,49,8,path,"","",,"",1079.65,201.83,2.67,2.67
+53,49,8,path,"","",,"",1072.65,199.17,7.33,3
+54,49,8,path,"","",,"",1076.32,195.17,0,4
+55,46,5,span,"command-menu-item-label","",,"",1092.32,192,336,16
+56,55,6,span,"command-menu-item-text","",,"",1092.32,192,160.66,16
+57,55,6,span,"command-menu-item-description","",,"",1256.97,192,77.94,16
+58,14,4,button,"command-menu-item","option",,"",1064.32,218,368,32
+59,58,5,span,"command-menu-item-start","",,"",1068.32,224.5,16,19
+60,59,6,span,"command-menu-dynamic-icon","",,"",1068.32,224.5,16,19
+61,60,7,svg,"tabler-icon tabler-icon-users","",,"",1068.32,224.5,16,16
+62,61,8,path,"","",,"",1071.65,226.5,5.33,5.33
+63,61,8,path,"","",,"",1070.32,234.5,8,4
+64,61,8,path,"","",,"",1078.98,226.59,2.01,5.17
+65,61,8,path,"","",,"",1080.32,234.6,2,3.9
+66,58,5,span,"command-menu-item-label","",,"",1092.32,226,336,16
+67,66,6,span,"command-menu-item-text","",,"",1092.32,226,148.48,16
+68,66,6,span,"command-menu-item-description","",,"",1244.8,226,65.77,16
+69,14,4,button,"command-menu-item","option",,"",1064.32,252,368,32
+70,69,5,span,"command-menu-item-start","",,"",1068.32,258.5,16,19
+71,70,6,span,"command-menu-dynamic-icon","",,"",1068.32,258.5,16,19
+72,71,7,svg,"tabler-icon tabler-icon-lock","",,"",1068.32,258.5,16,16
+73,72,8,path,"","",,"",1071.65,265.83,9.33,6.67
+74,72,8,path,"","",,"",1075.65,268.5,1.33,1.33
+75,72,8,path,"","",,"",1073.65,260.5,5.33,5.33
+76,69,5,span,"command-menu-item-label","",,"",1092.32,260,336,16
+77,76,6,span,"command-menu-item-text","",,"",1092.32,260,124.05,16
+78,76,6,span,"command-menu-item-description","",,"",1220.36,260,41.31,16
+79,14,4,button,"command-menu-item","option",,"",1064.32,286,368,32
+80,79,5,span,"command-menu-item-start","",,"",1068.32,292.5,16,19
+81,80,6,span,"command-menu-dynamic-icon","",,"",1068.32,292.5,16,19
+82,81,7,svg,"tabler-icon tabler-icon-world","",,"",1068.32,292.5,16,16
+83,82,8,path,"","",,"",1070.32,294.5,12,12
+84,82,8,path,"","",,"",1070.72,298.5,11.2,0
+85,82,8,path,"","",,"",1070.72,302.5,11.2,0
+86,82,8,path,"","",,"",1074.27,294.5,1.72,12
+87,82,8,path,"","",,"",1076.65,294.5,1.72,12
+88,79,5,span,"command-menu-item-label","",,"",1092.32,294,336,16
+89,88,6,span,"command-menu-item-text","",,"",1092.32,294,144.03,16
+90,88,6,span,"command-menu-item-description","",,"",1240.35,294,61.31,16
+91,14,4,button,"command-menu-item","option",,"",1064.32,320,368,32
+92,91,5,span,"command-menu-item-start","",,"",1068.32,326.5,16,19
+93,92,6,span,"command-menu-dynamic-icon","",,"",1068.32,326.5,16,19
+94,93,7,svg,"tabler-icon tabler-icon-credit-card","",,"",1068.32,326.5,16,16
+95,94,8,path,"","",,"",1070.32,329.83,12,9.33
+96,94,8,path,"","",,"",1070.32,333.17,12,0
+97,94,8,path,"","",,"",1072.98,336.5,0.01,0
+98,94,8,path,"","",,"",1075.65,336.5,1.33,0
+99,91,5,span,"command-menu-item-label","",,"",1092.32,328,336,16
+100,99,6,span,"command-menu-item-text","",,"",1092.32,328,127.23,16
+101,99,6,span,"command-menu-item-description","",,"",1223.55,328,44.52,16
+102,14,4,button,"command-menu-item","option",,"",1064.32,354,368,32
+103,102,5,span,"command-menu-item-start","",,"",1068.32,360.5,16,19
+104,103,6,span,"command-menu-dynamic-icon","",,"",1068.32,360.5,16,19
+105,104,7,svg,"tabler-icon tabler-icon-code","",,"",1068.32,360.5,16,16
+106,105,8,path,"","",,"",1070.32,365.83,2.67,5.33
+107,105,8,path,"","",,"",1079.65,365.83,2.67,5.33
+108,105,8,path,"","",,"",1074.98,363.17,2.67,10.67
+109,102,5,span,"command-menu-item-label","",,"",1092.32,362,336,16
+110,109,6,span,"command-menu-item-text","",,"",1092.32,362,160.06,16
+111,109,6,span,"command-menu-item-description","",,"",1256.38,362,77.33,16
+112,14,4,button,"command-menu-item","option",,"",1064.32,388,368,32
+113,112,5,span,"command-menu-item-start","",,"",1068.32,394.5,16,19
+114,113,6,span,"command-menu-dynamic-icon","",,"",1068.32,394.5,16,19
+115,114,7,svg,"tabler-icon tabler-icon-apps","",,"",1068.32,394.5,16,16
+116,115,8,path,"","",,"",1070.98,397.17,4,4
+117,115,8,path,"","",,"",1070.98,403.83,4,4
+118,115,8,path,"","",,"",1077.65,403.83,4,4
+119,115,8,path,"","",,"",1077.65,399.17,4,0
+120,115,8,path,"","",,"",1079.65,397.17,0,4
+121,112,5,span,"command-menu-item-label","",,"",1092.32,396,336,16
+122,121,6,span,"command-menu-item-text","",,"",1092.32,396,122.23,16
+123,121,6,span,"command-menu-item-description","",,"",1218.55,396,39.52,16
+124,14,4,button,"command-menu-item","option",,"",1064.32,422,368,32
+125,124,5,span,"command-menu-item-start","",,"",1068.32,428.5,16,19
+126,125,6,span,"command-menu-dynamic-icon","",,"",1068.32,428.5,16,19
+127,126,7,svg,"tabler-icon tabler-icon-sparkles","",,"",1068.32,428.5,16,16
+128,127,8,path,"","",,"",1070.32,431.17,11.33,10.67
+129,124,5,span,"command-menu-item-label","",,"",1092.32,430,336,16
+130,129,6,span,"command-menu-item-text","",,"",1092.32,430,102.94,16
+131,129,6,span,"command-menu-item-description","",,"",1199.26,430,20.22,16
+132,14,4,button,"command-menu-item","option",,"",1064.32,456,368,32
+133,132,5,span,"command-menu-item-start","",,"",1068.32,462.5,16,19
+134,133,6,span,"command-menu-dynamic-icon","",,"",1068.32,462.5,16,19
+135,134,7,svg,"tabler-icon tabler-icon-key","",,"",1068.32,462.5,16,16
+136,135,8,path,"","",,"",1070.32,464.5,12,12
+137,135,8,path,"","",,"",1078.32,468.5,0.01,0
+138,132,5,span,"command-menu-item-label","",,"",1092.32,464,336,16
+139,138,6,span,"command-menu-item-text","",,"",1092.32,464,141.5,16
+140,138,6,span,"command-menu-item-description","",,"",1237.82,464,58.78,16
+141,14,4,button,"command-menu-item","option",,"",1064.32,490,368,32
+142,141,5,span,"command-menu-item-start","",,"",1068.32,496.5,16,19
+143,142,6,span,"command-menu-dynamic-icon","",,"",1068.32,496.5,16,19
+144,143,7,svg,"tabler-icon tabler-icon-server","",,"",1068.32,496.5,16,16
+145,144,8,path,"","",,"",1070.32,499.17,12,5.33
+146,144,8,path,"","",,"",1070.32,504.5,12,5.33
+147,144,8,path,"","",,"",1072.98,501.83,0,0.01
+148,144,8,path,"","",,"",1072.98,507.17,0,0.01
+149,141,5,span,"command-menu-item-label","",,"",1092.32,498,336,16
+150,149,6,span,"command-menu-item-text","",,"",1092.32,498,167.3,16
+151,149,6,span,"command-menu-item-description","",,"",1263.61,498,84.58,16
+152,14,4,button,"command-menu-item","option",,"",1064.32,524,368,32
+153,152,5,span,"command-menu-item-start","",,"",1068.32,530.5,16,19
+154,153,6,span,"command-menu-dynamic-icon","",,"",1068.32,530.5,16,19
+155,154,7,svg,"tabler-icon tabler-icon-users","",,"",1068.32,530.5,16,16
+156,155,8,path,"","",,"",1071.65,532.5,5.33,5.33
+157,155,8,path,"","",,"",1070.32,540.5,8,4
+158,155,8,path,"","",,"",1078.98,532.59,2.01,5.17
+159,155,8,path,"","",,"",1080.32,540.6,2,3.9
+160,152,5,span,"command-menu-item-label","",,"",1092.32,532,336,16
+161,160,6,span,"command-menu-item-text","",,"",1092.32,532,160.88,16
+162,160,6,span,"command-menu-item-description","",,"",1257.19,532,78.16,16
+163,13,3,div,"command-menu-section","group",,"Create",1064.32,556,368,262
+164,163,4,div,"command-menu-section-label","",,"",1064.32,556,368,26
+165,163,4,button,"command-menu-item","option",,"",1064.32,582,368,32
+166,165,5,span,"command-menu-item-start","",,"",1068.32,588.5,16,19
+167,166,6,span,"command-menu-dynamic-icon","",,"",1068.32,588.5,16,19
+168,167,7,svg,"tabler-icon tabler-icon-building-skyscraper","",,"",1068.32,588.5,16,16
+169,168,8,path,"","",,"",1070.32,602.5,12,0
+170,168,8,path,"","",,"",1071.65,590.5,5.33,12
+171,168,8,path,"","",,"",1076.98,593.17,4,9.33
+172,168,8,path,"","",,"",1074.32,594.5,0,0.01
+173,168,8,path,"","",,"",1074.32,596.5,0,0.01
+174,168,8,path,"","",,"",1074.32,598.5,0,0.01
+175,168,8,path,"","",,"",1074.32,600.5,0,0.01
+176,165,5,span,"command-menu-item-label","",,"",1092.32,590,336,16
+177,176,6,span,"command-menu-item-text","",,"",1092.32,590,90.3,16
+178,176,6,span,"command-menu-item-description","",,"",1186.61,590,120.05,16
+179,163,4,button,"command-menu-item","option",,"",1064.32,616,368,32
+180,179,5,span,"command-menu-item-start","",,"",1068.32,622.5,16,19
+181,180,6,span,"command-menu-dynamic-icon","",,"",1068.32,622.5,16,19
+182,181,7,svg,"tabler-icon tabler-icon-layout-dashboard","",,"",1068.32,622.5,16,16
+183,182,8,path,"","",,"",1070.98,625.17,4,5.33
+184,182,8,path,"","",,"",1070.98,633.17,4,2.67
+185,182,8,path,"","",,"",1077.65,630.5,4,5.33
+186,182,8,path,"","",,"",1077.65,625.17,4,2.67
+187,179,5,span,"command-menu-item-label","",,"",1092.32,624,336,16
+188,187,6,span,"command-menu-item-text","",,"",1092.32,624,98.48,16
+189,187,6,span,"command-menu-item-description","",,"",1194.8,624,128.89,16
+190,163,4,button,"command-menu-item","option",,"",1064.32,650,368,32
+191,190,5,span,"command-menu-item-start","",,"",1068.32,656.5,16,19
+192,191,6,span,"command-menu-dynamic-icon","",,"",1068.32,656.5,16,19
+193,192,7,svg,"tabler-icon tabler-icon-notes","",,"",1068.32,656.5,16,16
+194,193,8,path,"","",,"",1071.65,658.5,9.33,12
+195,193,8,path,"","",,"",1074.32,661.17,4,0
+196,193,8,path,"","",,"",1074.32,663.83,4,0
+197,193,8,path,"","",,"",1074.32,666.5,2.67,0
+198,190,5,span,"command-menu-item-label","",,"",1092.32,658,336,16
+199,198,6,span,"command-menu-item-text","",,"",1092.32,658,60.73,16
+200,198,6,span,"command-menu-item-description","",,"",1157.05,658,90.44,16
+201,163,4,button,"command-menu-item","option",,"",1064.32,684,368,32
+202,201,5,span,"command-menu-item-start","",,"",1068.32,690.5,16,19
+203,202,6,span,"command-menu-dynamic-icon","",,"",1068.32,690.5,16,19
+204,203,7,svg,"tabler-icon tabler-icon-target-arrow","",,"",1068.32,690.5,16,16
+205,204,8,path,"","",,"",1075.65,697.83,1.33,1.33
+206,204,8,path,"","",,"",1072.98,695.17,6.67,6.67
+207,204,8,path,"","",,"",1070.32,692.5,12,12
+208,204,8,path,"","",,"",1078.32,692.5,4,4
+209,204,8,path,"","",,"",1076.32,696.5,2,2
+210,201,5,span,"command-menu-item-label","",,"",1092.32,692,336,16
+211,210,6,span,"command-menu-item-text","",,"",1092.32,692,104.78,16
+212,210,6,span,"command-menu-item-description","",,"",1201.1,692,134.44,16
+213,163,4,button,"command-menu-item","option",,"",1064.32,718,368,32
+214,213,5,span,"command-menu-item-start","",,"",1068.32,724.5,16,19
+215,214,6,span,"command-menu-dynamic-icon","",,"",1068.32,724.5,16,19
+216,215,7,svg,"tabler-icon tabler-icon-user","",,"",1068.32,724.5,16,16
+217,216,8,path,"","",,"",1073.65,726.5,5.33,5.33
+218,216,8,path,"","",,"",1072.32,734.5,8,4
+219,213,5,span,"command-menu-item-label","",,"",1092.32,726,336,16
+220,219,6,span,"command-menu-item-text","",,"",1092.32,726,74.48,16
+221,219,6,span,"command-menu-item-description","",,"",1170.8,726,106.03,16
+222,163,4,button,"command-menu-item","option",,"",1064.32,752,368,32
+223,222,5,span,"command-menu-item-start","",,"",1068.32,758.5,16,19
+224,223,6,span,"command-menu-dynamic-icon","",,"",1068.32,758.5,16,19
+225,224,7,svg,"tabler-icon tabler-icon-file","",,"",1068.32,758.5,16,16
+226,225,8,path,"","",,"",1077.65,760.5,3.33,3.33
+227,225,8,path,"","",,"",1071.65,760.5,9.33,12
+228,222,5,span,"command-menu-item-label","",,"",1092.32,760,336,16
+229,228,6,span,"command-menu-item-text","",,"",1092.32,760,67.75,16
+230,228,6,span,"command-menu-item-description","",,"",1164.07,760,99.23,16
+231,163,4,button,"command-menu-item","option",,"",1064.32,786,368,32
+232,231,5,span,"command-menu-item-start","",,"",1068.32,792.5,16,19
+233,232,6,span,"command-menu-dynamic-icon","",,"",1068.32,792.5,16,19
+234,233,7,svg,"tabler-icon tabler-icon-checkbox","",,"",1068.32,792.5,16,16
+235,234,8,path,"","",,"",1074.32,796.5,7.33,5.33
+236,234,8,path,"","",,"",1070.98,795.17,10.67,10.67
+237,231,5,span,"command-menu-item-label","",,"",1092.32,794,336,16
+238,237,6,span,"command-menu-item-text","",,"",1092.32,794,60.17,16
+239,237,6,span,"command-menu-item-description","",,"",1156.49,794,88.88,16
+240,13,3,div,"command-menu-section","group",,"Objects",1064.32,818,368,262
+241,240,4,div,"command-menu-section-label","",,"",1064.32,818,368,26
+242,240,4,button,"command-menu-item","option",,"",1064.32,844,368,32
+243,242,5,span,"command-menu-item-start","",,"",1068.32,850.5,16,19
+244,243,6,span,"command-menu-dynamic-icon","",,"",1068.32,850.5,16,19
+245,244,7,svg,"tabler-icon tabler-icon-building-skyscraper","",,"",1068.32,850.5,16,16
+246,245,8,path,"","",,"",1070.32,864.5,12,0
+247,245,8,path,"","",,"",1071.65,852.5,5.33,12
+248,245,8,path,"","",,"",1076.98,855.17,4,9.33
+249,245,8,path,"","",,"",1074.32,856.5,0,0.01
+250,245,8,path,"","",,"",1074.32,858.5,0,0.01
+251,245,8,path,"","",,"",1074.32,860.5,0,0.01
+252,245,8,path,"","",,"",1074.32,862.5,0,0.01
+253,242,5,span,"command-menu-item-label","",,"",1092.32,852,336,16
+254,253,6,span,"command-menu-item-text","",,"",1092.32,852,69.34,16
+255,253,6,span,"command-menu-item-description","",,"",1165.66,852,152,16
+256,240,4,button,"command-menu-item","option",,"",1064.32,878,368,32
+257,256,5,span,"command-menu-item-start","",,"",1068.32,884.5,16,19
+258,257,6,span,"command-menu-dynamic-icon","",,"",1068.32,884.5,16,19
+259,258,7,svg,"tabler-icon tabler-icon-layout-dashboard","",,"",1068.32,884.5,16,16
+260,259,8,path,"","",,"",1070.98,887.17,4,5.33
+261,259,8,path,"","",,"",1070.98,895.17,4,2.67
+262,259,8,path,"","",,"",1077.65,892.5,4,5.33
+263,259,8,path,"","",,"",1077.65,887.17,4,2.67
+264,256,5,span,"command-menu-item-label","",,"",1092.32,886,336,16
+265,264,6,span,"command-menu-item-text","",,"",1092.32,886,73.92,16
+266,264,6,span,"command-menu-item-description","",,"",1170.24,886,160.84,16
+267,240,4,button,"command-menu-item","option",,"",1064.32,912,368,32
+268,267,5,span,"command-menu-item-start","",,"",1068.32,918.5,16,19
+269,268,6,span,"command-menu-dynamic-icon","",,"",1068.32,918.5,16,19
+270,269,7,svg,"tabler-icon tabler-icon-notes","",,"",1068.32,918.5,16,16
+271,270,8,path,"","",,"",1071.65,920.5,9.33,12
+272,270,8,path,"","",,"",1074.32,923.17,4,0
+273,270,8,path,"","",,"",1074.32,925.83,4,0
+274,270,8,path,"","",,"",1074.32,928.5,2.67,0
+275,267,5,span,"command-menu-item-label","",,"",1092.32,920,336,16
+276,275,6,span,"command-menu-item-text","",,"",1092.32,920,36.16,16
+277,275,6,span,"command-menu-item-description","",,"",1132.47,920,122.39,16
+278,240,4,button,"command-menu-item","option",,"",1064.32,946,368,32
+279,278,5,span,"command-menu-item-start","",,"",1068.32,952.5,16,19
+280,279,6,span,"command-menu-dynamic-icon","",,"",1068.32,952.5,16,19
+281,280,7,svg,"tabler-icon tabler-icon-target-arrow","",,"",1068.32,952.5,16,16
+282,281,8,path,"","",,"",1075.65,959.83,1.33,1.33
+283,281,8,path,"","",,"",1072.98,957.17,6.67,6.67
+284,281,8,path,"","",,"",1070.32,954.5,12,12
+285,281,8,path,"","",,"",1078.32,954.5,4,4
+286,281,8,path,"","",,"",1076.32,958.5,2,2
+287,278,5,span,"command-menu-item-label","",,"",1092.32,954,336,16
+288,287,6,span,"command-menu-item-text","",,"",1092.32,954,83.38,16
+289,287,6,span,"command-menu-item-description","",,"",1179.69,954,166.39,16
+290,240,4,button,"command-menu-item","option",,"",1064.32,980,368,32
+291,290,5,span,"command-menu-item-start","",,"",1068.32,986.5,16,19
+292,291,6,span,"command-menu-dynamic-icon","",,"",1068.32,986.5,16,19
+293,292,7,svg,"tabler-icon tabler-icon-user","",,"",1068.32,986.5,16,16
+294,293,8,path,"","",,"",1073.65,988.5,5.33,5.33
+295,293,8,path,"","",,"",1072.32,996.5,8,4
+296,290,5,span,"command-menu-item-label","",,"",1092.32,988,336,16
+297,296,6,span,"command-menu-item-text","",,"",1092.32,988,42.3,16
+298,296,6,span,"command-menu-item-description","",,"",1138.61,988,137.98,16
+299,240,4,button,"command-menu-item","option",,"",1064.32,1014,368,32
+300,299,5,span,"command-menu-item-start","",,"",1068.32,1020.5,16,19
+301,300,6,span,"command-menu-dynamic-icon","",,"",1068.32,1020.5,16,19
+302,301,7,svg,"tabler-icon tabler-icon-file","",,"",1068.32,1020.5,16,16
+303,302,8,path,"","",,"",1077.65,1022.5,3.33,3.33
+304,302,8,path,"","",,"",1071.65,1022.5,9.33,12
+305,299,5,span,"command-menu-item-label","",,"",1092.32,1022,336,16
+306,305,6,span,"command-menu-item-text","",,"",1092.32,1022,43.19,16
+307,305,6,span,"command-menu-item-description","",,"",1139.51,1022,131.19,16
+308,240,4,button,"command-menu-item","option",,"",1064.32,1048,368,32
+309,308,5,span,"command-menu-item-start","",,"",1068.32,1054.5,16,19
+310,309,6,span,"command-menu-dynamic-icon","",,"",1068.32,1054.5,16,19
+311,310,7,svg,"tabler-icon tabler-icon-checkbox","",,"",1068.32,1054.5,16,16
+312,311,8,path,"","",,"",1074.32,1058.5,7.33,5.33
+313,311,8,path,"","",,"",1070.98,1057.17,10.67,10.67
+314,308,5,span,"command-menu-item-label","",,"",1092.32,1056,336,16
+315,314,6,span,"command-menu-item-text","",,"",1092.32,1056,35.61,16
+316,314,6,span,"command-menu-item-description","",,"",1131.93,1056,120.83,16
+317,13,3,div,"command-menu-section","group",,"Workspace",1064.32,1080,368,126
+318,317,4,div,"command-menu-section-label","",,"",1064.32,1080,368,26
+319,317,4,button,"command-menu-item","option",,"",1064.32,1106,368,32
+320,319,5,span,"command-menu-item-start","",,"",1068.32,1112.5,16,19
+321,320,6,span,"command-menu-dynamic-icon","",,"",1068.32,1112.5,16,19
+322,321,7,svg,"tabler-icon tabler-icon-settings-automation","",,"",1068.32,1112.5,16,16
+323,322,8,path,"","",,"",1070.32,1114.5,12,12
+324,322,8,path,"","",,"",1074.98,1118.5,3.33,4
+325,319,5,span,"command-menu-item-label","",,"",1092.32,1114,336,16
+326,325,6,span,"command-menu-item-text","",,"",1092.32,1114,65.2,16
+327,325,6,span,"command-menu-item-description","",,"",1161.52,1114,108.03,16
+328,317,4,button,"command-menu-item","option",,"",1064.32,1140,368,32
+329,328,5,span,"command-menu-item-start","",,"",1068.32,1146.5,16,19
+330,329,6,span,"command-menu-dynamic-icon","",,"",1068.32,1146.5,16,19
+331,330,7,svg,"tabler-icon tabler-icon-lego","",,"",1068.32,1146.5,16,16
+332,331,8,path,"","",,"",1074.65,1153.83,0.01,0
+333,331,8,path,"","",,"",1077.98,1153.83,0.01,0
+334,331,8,path,"","",,"",1074.65,1156.5,3.33,0.7
+335,331,8,path,"","",,"",1070.98,1148.5,10.67,12
+336,328,5,span,"command-menu-item-label","",,"",1092.32,1148,336,16
+337,336,6,span,"command-menu-item-text","",,"",1092.32,1148,42.8,16
+338,336,6,span,"command-menu-item-description","",,"",1139.11,1148,87.36,16
+339,317,4,button,"command-menu-item","option",,"",1064.32,1174,368,32
+340,339,5,span,"command-menu-item-start","",,"",1068.32,1180.5,16,19
+341,340,6,span,"command-menu-dynamic-icon","",,"",1068.32,1180.5,16,19
+342,341,7,svg,"tabler-icon tabler-icon-settings","",,"",1068.32,1180.5,16,16
+343,342,8,path,"","",,"",1070.32,1182.5,12,12
+344,342,8,path,"","",,"",1074.32,1186.5,4,4
+345,339,5,span,"command-menu-item-label","",,"",1092.32,1182,336,16
+346,345,6,span,"command-menu-item-text","",,"",1092.32,1182,50.09,16
+347,345,6,span,"command-menu-item-description","",,"",1146.41,1182,164.53,16
+348,13,3,span,"","",,"",1064.32,1206,0,0
