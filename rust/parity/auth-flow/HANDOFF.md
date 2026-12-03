@@ -38,7 +38,28 @@ in). Reference paths are Twenty 2.61.0 at
 
 ## Frontend files this lane may not touch
 
-2b. **`/settings/legal/dpa` has no section in the port's settings router.**
+2a. **`pages/utility.rs` now has dead onboarding-gate code.** This lane repointed
+`/workspace-activation`, `/create/profile`, `/sync/emails`, `/invite-team`, `/book-call`
+and `/plan-required` at `auth_pages`, so `GatedStep` (
+`rust/crates/front-app/src/pages/utility.rs:26-42`), `step_gate_target` (`:44-49`),
+`ONBOARDING_STATUS_DOCUMENT` (`:20-21`) and `OnboardingStepGate` (`:124-156`) have no
+production caller left, and `cargo clippy -p nudge-front-app --all-targets -- -D warnings`
+fails on them. Needed: delete those four items plus the `use` lines they alone require
+(`:3` `use_navigate` stays — `HomePage`, `InboxRedirect` and `PageLayoutGate` still call it)
+and the `step_gate_releases_only_users_past_the_step` test (`:257-283`), which pins the
+deleted rule; `GatedStep::status_token` is still used by `auth_pages/steps.rs`, so keep the
+enum or move only its token table. `onboarding_status_of` (`:67-72`) and `HOME_TARGET`
+(`:16`) stay — `auth_pages` imports both.
+
+2b. **The step pages cannot be verified two-sided yet.** `currentUser` answers
+`onboardingStatus` (`rust/crates/server/src/metadata/api/handlers.rs:2274`) but the reference
+fixture user is `COMPLETED`, so all four gated steps redirect to the landing route on the
+reference side (see the redirect-only note at the end of this file) and the port's step
+content has no counterpart to diff against. The rendering here comes from the upstream
+sources named in each component; it needs a re-capture against a workspace whose user is
+mid-onboarding, which the read-only reference cannot give.
+
+2c. **`/settings/legal/dpa` has no section in the port's settings router.**
 `/dpa` resolves the right path (upstream
 `packages/twenty-front/src/modules/app/hooks/usePageChangeEffectNavigateLocation.ts:211-212`
 maps `AppPath.Dpa` → `getSettingsPath(SettingsPath.LegalDpa)`), but
@@ -50,7 +71,7 @@ its default tab. Measured: the port's authed `/dpa` capture lands on
 (`rust/parity/auth-flow/dpa/port.json` vs `dpa/reference.json`). Needed: a legal section
 in the settings model plus the DPA page body.
 
-2c. **Where `/dpa`'s redirect reads the onboarding status.** Upstream's status rules
+2d. **Where `/dpa`'s redirect reads the onboarding status.** Upstream's status rules
 (`usePageChangeEffectNavigateLocation.ts:144-176`) run before the `/dpa` rule and use the
 already-loaded current user, so an in-progress user who opens `/dpa` goes to their step,
 not to the legal page. The port's `fetch_current_user` query
@@ -77,10 +98,48 @@ that round-trip; the behaviour is equivalent as written.
    mutation `VerifyEmailAndGetLoginToken` — the reference document bodies are in
    `rust/parity/frontend/reference-graphql-documents.json`.
 
-5. **Onboarding-step gate components.** `rust/crates/front-app/src/pages/utility.rs`
-   holds `OnboardingStepGate` / `GatedStep`, which this lane repoints away from in
-   `app.rs` but does not edit. If the step routes need a shared redirect table, it lives
-   there.
+5. **Onboarding-step gate components.** See item 2a — the shared redirect table now lives
+   in `rust/crates/front-app/src/auth_pages/steps.rs` (`OnboardingRoute`, `next_status`,
+   `onboarding_route_target`); the `pages/utility.rs` copies are unreferenced.
+
+## Server roots behind the step pages (all in the forbidden `crates/server/**`)
+
+Every op the step pages call resolves on the port, but most are shape-only. The table below
+is the `STUB_ROOTS` list (`rust/crates/server/src/metadata/api/service.rs:10755`) with the
+dispatch that answers them (`rust/crates/server/src/metadata/api/handlers.rs:254`
+`name if stub_root(name).is_some() => stub_root(ctx)`), so each call returns the reference's
+envelope with a null or empty payload and no row is written:
+
+| root | stub entry | reference document |
+| --- | --- | --- |
+| `gettingStartedProgress` | `service.rs:11152` | `getting-started/graphql/queries/gettingStartedProgress.ts` |
+| `updateGettingStarted` | `service.rs:12302` | `getting-started/graphql/mutations/updateGettingStarted.ts` |
+| `listPlans` | `service.rs:11172` | `settings/billing/graphql/queries/listPlans.ts` |
+| `activateWorkspace` | `service.rs:11337` | `workspace/graphql/mutations/activateWorkspace.ts` (`data: $input`) |
+| `completeBookCallOnboardingStep` | `service.rs:11432` | `onboarding/graphql/mutations/completeBookCallOnboardingStep.ts` |
+| `sendInvitations` | `service.rs:12077` | `workspace-invitation/graphql/mutations/sendInvitations.ts` (`emails`, `roleId`, not an input object) |
+| `skipSyncEmailOnboardingStep` | `service.rs:12142` | `onboarding/graphql/mutations/skipSyncEmailOnboardingStep.ts` |
+
+`gettingStartedProgress` returning an empty step list is what makes `/getting-started` render
+an empty stack: the reference fills it from the AI-workspace-onboarding service
+(`modules/getting-started/hooks/useGettingStartedProgress.ts`), which has no port counterpart.
+
+Two roots the step pages deliberately do NOT call, because Twenty 2.61.0 has no such operation
+(`grep -rl upgradeFreeTrial packages/twenty-server/src` and the equivalent for
+`completeInviteTeamOnboardingStep` both return nothing): the invite and plan CTAs advance the
+status client-side (`onboarding/hooks/useSetNextOnboardingStatus.ts` writes
+`currentUserState` and navigates), and the trial upgrade goes through a Stripe checkout session
+(`pages/onboarding/UpgradeFreeTrial.tsx:328-336`). `/plan-required`'s checkout leg therefore
+needs the billing REST transport (`/billing/auth/checkout-session`), which the port does not
+mount — the port has no billing settings section at all
+(`rust/crates/front-core/src/access_context.rs:188-200` lists 12 sections, none for billing).
+
+`/getting-started` also hides two upstream legs that are not ported: the trial countdown digits
+(`components/GettingStartedPageContent.tsx:124-137`, driven by
+`currentWorkspace.currentBillingSubscription` plus `useSubscriptionStatus`) and the animated
+step stack with its prev/next ticks (`components/GettingStartedStepStack.tsx`,
+`utils/getGettingStartedAdjacentSteps.ts`). This lane renders the static stack geometry only
+(44px rows, 6px overlap, 720px content width, `spacing 20/10/12` page padding).
 
 ## Environment / recipe notes for whoever re-runs this lane's captures
 

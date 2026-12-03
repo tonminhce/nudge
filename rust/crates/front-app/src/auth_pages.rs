@@ -21,10 +21,19 @@ use crate::pages::core_index::query_graph_data;
 use crate::pages::utility::HOME_TARGET;
 use crate::pages::utility::NOT_FOUND_TARGET;
 
+mod steps;
+
+pub use steps::BookCallPage;
+pub use steps::CreateProfilePage;
+pub use steps::InviteTeamPage;
+pub use steps::PlanRequiredPage;
+pub use steps::SyncEmailsPage;
+pub use steps::WorkspaceActivationPage;
+
 const STYLE_HOST_ATTRIBUTE: &str = "data-auth-page-styles";
 const AUTH_PAGES_CSS: &str = include_str!("../assets/auth-pages.css");
 
-const SIGN_IN_TARGET: &str = "/welcome";
+pub(super) const SIGN_IN_TARGET: &str = "/welcome";
 const LEGAL_DPA_TARGET: &str = "/settings/legal/dpa";
 const WORKSPACE_ACTIVATION_TARGET: &str = "/workspace-activation";
 const CREATE_PROFILE_TARGET: &str = "/create/profile";
@@ -43,6 +52,17 @@ const REGISTRATION_DOCUMENT: &str = concat!(
 const WORKSPACE_DOCUMENT: &str = concat!(
     "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) ",
     "{ id displayName logo } }"
+);
+const GETTING_STARTED_PROGRESS_DOCUMENT: &str = concat!(
+    "query GettingStartedProgress { gettingStartedProgress { ",
+    "steps { actionKey kind title doneTitle description doneDescription } ",
+    "completedStepActionKeys selectedStepActionKey isHidden } }"
+);
+const UPDATE_GETTING_STARTED_DOCUMENT: &str = concat!(
+    "mutation UpdateGettingStarted($input: UpdateGettingStartedInput!) { ",
+    "updateGettingStarted(input: $input) { ",
+    "steps { actionKey kind title doneTitle description doneDescription } ",
+    "completedStepActionKeys selectedStepActionKey isHidden } }"
 );
 
 pub const SCOPE_API: &str = "api";
@@ -299,14 +319,14 @@ pub fn dpa_target(status: Option<&str>) -> &'static str {
         .unwrap_or(LEGAL_DPA_TARGET)
 }
 
-pub fn current_theme() -> String {
+pub(super) fn current_theme() -> String {
     read_storage("nudge.theme")
         .filter(|theme| theme == "dark")
         .unwrap_or_else(|| "light".to_string())
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-fn ensure_auth_pages_css() {
+pub(super) fn ensure_auth_pages_css() {
     let Some(document) = web_sys::window().and_then(|window| window.document()) else {
         return;
     };
@@ -694,6 +714,299 @@ pub fn AuthorizePage() -> impl IntoView {
     }
 }
 
+pub const GETTING_STARTED_HEADING: &str = "Finish your setup";
+pub const GETTING_STARTED_TRIAL_SINGULAR: &str = "day left in your trial";
+pub const GETTING_STARTED_TRIAL_PLURAL: &str = "days left in your trial";
+pub const GETTING_STARTED_LOADING_LABEL: &str = "Loading your progress";
+pub const GETTING_STARTED_ERROR_TITLE: &str = "Could not load Getting started.";
+pub const GETTING_STARTED_RETRY_LABEL: &str = "Try again";
+pub const GETTING_STARTED_STEPS_LABEL: &str = "Getting started steps";
+pub const GETTING_STARTED_STACK_MAX: usize = 3;
+
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct GettingStartedStep {
+    pub action_key: String,
+    pub title: String,
+    pub done_title: String,
+    pub description: String,
+    pub done_description: String,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug, Default)]
+pub struct GettingStartedProgress {
+    pub steps: Vec<GettingStartedStep>,
+    pub completed: Vec<String>,
+    pub selected: Option<String>,
+}
+
+impl GettingStartedProgress {
+    pub fn action_keys(&self) -> Vec<String> {
+        self.steps
+            .iter()
+            .map(|step| step.action_key.clone())
+            .collect()
+    }
+
+    pub fn step(&self, action_key: Option<&str>) -> Option<&GettingStartedStep> {
+        let action_key = action_key?;
+        self.steps.iter().find(|step| step.action_key == action_key)
+    }
+
+    pub fn is_completed(&self, action_key: Option<&str>) -> bool {
+        action_key.is_some_and(|key| self.completed.iter().any(|done| done == key))
+    }
+}
+
+pub fn trial_heading(days_left: Option<u32>) -> String {
+    match days_left {
+        None => GETTING_STARTED_HEADING.to_string(),
+        Some(1) => format!("1 {}", GETTING_STARTED_TRIAL_SINGULAR),
+        Some(days) => format!("{} {}", days, GETTING_STARTED_TRIAL_PLURAL),
+    }
+}
+
+pub fn displayed_step(
+    keys: &[String],
+    completed: &[String],
+    selected: Option<&str>,
+) -> Option<String> {
+    let current = keys
+        .iter()
+        .find(|key| !completed.iter().any(|done| done == *key))
+        .or_else(|| keys.first())
+        .cloned();
+    selected.map(str::to_string).or(current)
+}
+
+pub struct StackedStep {
+    pub depth: usize,
+    pub step: GettingStartedStep,
+}
+
+pub fn stacked_steps(steps: &[GettingStartedStep], selected: Option<&str>) -> Vec<StackedStep> {
+    let index = selected
+        .and_then(|key| steps.iter().position(|step| step.action_key == key))
+        .unwrap_or_default();
+    let mut rotated: Vec<&GettingStartedStep> = steps[index + 1..].iter().collect();
+    rotated.extend(steps[..index].iter());
+    rotated
+        .into_iter()
+        .take(GETTING_STARTED_STACK_MAX)
+        .enumerate()
+        .map(|(depth, step)| StackedStep {
+            depth: depth + 1,
+            step: step.clone(),
+        })
+        .collect()
+}
+
+pub fn progress_from(data: &Value) -> GettingStartedProgress {
+    let progress = data
+        .get("gettingStartedProgress")
+        .cloned()
+        .unwrap_or_default();
+    let text = |step: &Value, key: &str| {
+        step.get(key)
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .to_string()
+    };
+    let steps = progress
+        .get("steps")
+        .and_then(Value::as_array)
+        .map(|rows| {
+            rows.iter()
+                .map(|step| GettingStartedStep {
+                    action_key: text(step, "actionKey"),
+                    title: text(step, "title"),
+                    done_title: text(step, "doneTitle"),
+                    description: text(step, "description"),
+                    done_description: text(step, "doneDescription"),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    GettingStartedProgress {
+        steps,
+        completed: progress
+            .get("completedStepActionKeys")
+            .and_then(Value::as_array)
+            .map(|rows| {
+                rows.iter()
+                    .filter_map(Value::as_str)
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default(),
+        selected: progress
+            .get("selectedStepActionKey")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+    }
+}
+
+#[component]
+fn GettingStartedSteps(progress: RwSignal<GettingStartedProgress>) -> impl IntoView {
+    let select = Callback::new(move |key: String| {
+        let token = read_storage("nudge.token").unwrap_or_default();
+        if token.is_empty() {
+            return;
+        }
+        spawn_scoped(async move {
+            let result = query_graph_data(
+                UPDATE_GETTING_STARTED_DOCUMENT,
+                "UpdateGettingStarted",
+                Endpoint::Metadata,
+                json!({ "input": { "selectedStepActionKey": key } }),
+                &token,
+            )
+            .await;
+            if let Ok(data) = result {
+                progress.set(progress_from(&data));
+            }
+        });
+    });
+
+    view! {
+        <div class="getting-started-body">
+            {move || {
+                let current = progress.get();
+                let keys = current.action_keys();
+                let selected = displayed_step(&keys, &current.completed, current.selected.as_deref());
+                let stack = stacked_steps(&current.steps, selected.as_deref());
+                let active = current.step(selected.as_deref());
+                let active_done = current.is_completed(selected.as_deref());
+                let active_title = active
+                    .map(|step| {
+                        if active_done {
+                            step.done_title.clone()
+                        } else {
+                            step.title.clone()
+                        }
+                    })
+                    .unwrap_or_default();
+                let active_description = active
+                    .map(|step| {
+                        if active_done {
+                            step.done_description.clone()
+                        } else {
+                            step.description.clone()
+                        }
+                    })
+                    .unwrap_or_default();
+                view! {
+                    <nav class="getting-started-stack" aria-label=GETTING_STARTED_STEPS_LABEL>
+                        {stack
+                            .into_iter()
+                            .map(|item| {
+                                let done = current.is_completed(Some(&item.step.action_key));
+                                let label = if done {
+                                    item.step.done_title.clone()
+                                } else {
+                                    item.step.title.clone()
+                                };
+                                let key = item.step.action_key.clone();
+                                let on_click = move |_| select.run(key.clone());
+                                view! {
+                                    <button
+                                        type="button"
+                                        class="getting-started-stacked-step"
+                                        data-depth=item.depth.to_string()
+                                        data-completed=done.then_some("true")
+                                        on:click=on_click
+                                    >
+                                        <span class="getting-started-step-icon"></span>
+                                        <span class="getting-started-step-label">{label}</span>
+                                    </button>
+                                }
+                            })
+                            .collect_view()}
+                    </nav>
+                    <div class="getting-started-active">
+                        <p class="getting-started-active-title">{active_title}</p>
+                        <p class="getting-started-active-description">{active_description}</p>
+                    </div>
+                }
+            }}
+        </div>
+    }
+}
+
+#[component]
+pub fn GettingStartedPage() -> impl IntoView {
+    ensure_auth_pages_css();
+    let navigate = use_navigate();
+    let progress = RwSignal::new(GettingStartedProgress::default());
+    let settled = RwSignal::new(false);
+    let failed = RwSignal::new(false);
+    let reload = RwSignal::new(0_u32);
+
+    let navigate_for_effect = navigate.clone();
+    Effect::new(move |_| {
+        reload.get();
+        failed.set(false);
+        settled.set(false);
+        let token = read_storage("nudge.token").unwrap_or_default();
+        if token.is_empty() {
+            navigate_for_effect(SIGN_IN_TARGET, Default::default());
+            return;
+        }
+        spawn_scoped(async move {
+            let result = query_graph_data(
+                GETTING_STARTED_PROGRESS_DOCUMENT,
+                "GettingStartedProgress",
+                Endpoint::Metadata,
+                json!({}),
+                &token,
+            )
+            .await;
+            match result {
+                Ok(data) => progress.set(progress_from(&data)),
+                Err(_) => failed.set(true),
+            }
+            settled.set(true);
+        });
+    });
+
+    view! {
+        <div class="getting-started-page">
+            <div class="getting-started-content">
+                <div class="getting-started-heading">
+                    <div class="getting-started-countdown">
+                        <p class="getting-started-step-title">{trial_heading(None)}</p>
+                    </div>
+                </div>
+                {move || {
+                    if failed.get() {
+                        return view! {
+                            <div class="getting-started-error" role="alert">
+                                <p class="getting-started-error-title">{GETTING_STARTED_ERROR_TITLE}</p>
+                                <Button
+                                    variant=ButtonVariant::Outline
+                                    on_click=Callback::new(move |_: leptos::web_sys::MouseEvent| {
+                                        reload.update(|count| *count += 1)
+                                    })
+                                >
+                                    {GETTING_STARTED_RETRY_LABEL}
+                                </Button>
+                            </div>
+                        }
+                        .into_any();
+                    }
+                    if !settled.get() {
+                        return view! {
+                            <div class="getting-started-loader" role="status" aria-label={GETTING_STARTED_LOADING_LABEL}>
+                            </div>
+                        }
+                        .into_any();
+                    }
+                    view! { <GettingStartedSteps progress=progress /> }.into_any()
+                }}
+            </div>
+        </div>
+    }
+}
+
 #[cfg(target_arch = "wasm32")]
 fn current_search() -> String {
     web_sys::window()
@@ -863,5 +1176,103 @@ mod tests {
             redirect_url_from(&json!({ "authorizeApp": { "redirectUrl": "" } })),
             None
         );
+    }
+
+    #[test]
+    fn getting_started_heading_follows_the_trial_visibility_rule() {
+        assert_eq!(trial_heading(None), "Finish your setup");
+        assert_eq!(trial_heading(Some(1)), "1 day left in your trial");
+        assert_eq!(trial_heading(Some(12)), "12 days left in your trial");
+    }
+
+    #[test]
+    fn getting_started_selection_prefers_the_first_remaining_step() {
+        let keys: Vec<String> = ["a", "b", "c"].iter().map(ToString::to_string).collect();
+        let one_done = vec![String::from("a")];
+        assert_eq!(displayed_step(&keys, &one_done, None).as_deref(), Some("b"));
+        assert_eq!(
+            displayed_step(&keys, &one_done, Some("c")).as_deref(),
+            Some("c")
+        );
+        let all_done: Vec<String> = ["a", "b", "c"].iter().map(ToString::to_string).collect();
+        assert_eq!(displayed_step(&keys, &all_done, None).as_deref(), Some("a"));
+        assert_eq!(displayed_step(&[], &[], None), None);
+    }
+
+    #[test]
+    fn getting_started_progress_reads_the_progress_envelope() {
+        let data = json!({
+            "gettingStartedProgress": {
+                "steps": [
+                    { "actionKey": "CONNECT_GMAIL", "title": "Connect Gmail",
+                      "doneTitle": "Gmail connected", "description": "Read your inbox",
+                      "doneDescription": "Inbox is syncing" },
+                    { "actionKey": "CREATE_WORKFLOW", "title": "Create a workflow",
+                      "doneTitle": "Workflow created", "description": "Automate a task",
+                      "doneDescription": "Workflow is live" }
+                ],
+                "completedStepActionKeys": ["CONNECT_GMAIL"],
+                "selectedStepActionKey": null
+            }
+        });
+        let progress = progress_from(&data);
+        assert_eq!(progress.steps.len(), 2);
+        assert_eq!(
+            progress.action_keys(),
+            vec!["CONNECT_GMAIL", "CREATE_WORKFLOW"]
+        );
+        assert!(progress.is_completed(Some("CONNECT_GMAIL")));
+        assert!(!progress.is_completed(Some("CREATE_WORKFLOW")));
+        assert_eq!(
+            progress
+                .step(Some("CONNECT_GMAIL"))
+                .map(|s| s.done_title.as_str()),
+            Some("Gmail connected")
+        );
+        assert_eq!(progress.selected, None);
+    }
+
+    #[test]
+    fn getting_started_stack_rotates_after_the_active_step() {
+        let steps: Vec<GettingStartedStep> = ["a", "b", "c", "d", "e"]
+            .iter()
+            .map(|key| GettingStartedStep {
+                action_key: (*key).to_string(),
+                ..Default::default()
+            })
+            .collect();
+        let stack = stacked_steps(&steps, Some("b"));
+        assert_eq!(
+            stack
+                .iter()
+                .map(|item| (item.step.action_key.as_str(), item.depth))
+                .collect::<Vec<_>>(),
+            vec![("c", 1), ("d", 2), ("e", 3)]
+        );
+        let from_last = stacked_steps(&steps, Some("e"));
+        assert_eq!(
+            from_last
+                .iter()
+                .map(|item| item.step.action_key.as_str())
+                .collect::<Vec<_>>(),
+            vec!["a", "b", "c"]
+        );
+        assert_eq!(stacked_steps(&steps, None).len(), GETTING_STARTED_STACK_MAX);
+    }
+
+    #[test]
+    fn an_empty_or_absent_progress_answer_yields_no_steps() {
+        for data in [
+            json!({ "gettingStartedProgress": null }),
+            json!({ "gettingStartedProgress": { "steps": [] } }),
+            json!({}),
+        ] {
+            let progress = progress_from(&data);
+            assert!(progress.steps.is_empty());
+            assert_eq!(
+                displayed_step(&progress.action_keys(), &progress.completed, None),
+                None
+            );
+        }
     }
 }

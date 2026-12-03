@@ -18,7 +18,14 @@ use serde_json::Value;
 
 use crate::auth::AuthPage;
 use crate::auth_pages::AuthorizePage;
+use crate::auth_pages::BookCallPage;
+use crate::auth_pages::CreateProfilePage;
 use crate::auth_pages::DpaPage;
+use crate::auth_pages::GettingStartedPage;
+use crate::auth_pages::InviteTeamPage;
+use crate::auth_pages::PlanRequiredPage;
+use crate::auth_pages::SyncEmailsPage;
+use crate::auth_pages::WorkspaceActivationPage;
 use crate::command_menu::CommandMenu;
 use crate::dashboard::DashboardPage;
 use crate::head::PageFavicon;
@@ -34,10 +41,8 @@ use crate::pages::core_index::WorkflowShowPage;
 use crate::pages::onboarding::InvitePage;
 use crate::pages::onboarding::PasswordResetPage;
 use crate::pages::onboarding::VerifyEmailPage;
-use crate::pages::utility::GatedStep;
 use crate::pages::utility::HomePage;
 use crate::pages::utility::InboxRedirect;
-use crate::pages::utility::OnboardingStepGate;
 use crate::pages::utility::PageLayoutGate;
 use crate::pages::NotFoundPage;
 use crate::pages::RecordShowPage;
@@ -298,12 +303,12 @@ pub fn App() -> impl IntoView {
                 <Route path=path!("/verify-email") view=VerifyEmailPage />
                 <Route path=path!("/reset-password/:token") view=PasswordResetPage />
                 <Route path=path!("/invite/:hash") view=InvitePage />
-                <Route path=path!("/workspace-activation") view=|| view! { <StubPage title="Activate workspace" /> } />
-                <Route path=path!("/create/profile") view=|| view! { <StubPage title="Create profile" /> } />
-                <Route path=path!("/sync/emails") view=|| view! { <OnboardingStepGate step=GatedStep::SyncEmails /> } />
-                <Route path=path!("/invite-team") view=|| view! { <OnboardingStepGate step=GatedStep::InviteTeam /> } />
-                <Route path=path!("/book-call") view=|| view! { <OnboardingStepGate step=GatedStep::BookCall /> } />
-                <Route path=path!("/plan-required") view=|| view! { <OnboardingStepGate step=GatedStep::PlanRequired /> } />
+                <Route path=path!("/workspace-activation") view=WorkspaceActivationPage />
+                <Route path=path!("/create/profile") view=CreateProfilePage />
+                <Route path=path!("/sync/emails") view=SyncEmailsPage />
+                <Route path=path!("/invite-team") view=InviteTeamPage />
+                <Route path=path!("/book-call") view=BookCallPage />
+                <Route path=path!("/plan-required") view=PlanRequiredPage />
                 <Route path=path!("/authorize") view=AuthorizePage />
                 <Route path=path!("/gallery") view=GalleryPage />
                 <ParentRoute path=path!("") view=WorkspaceLayout>
@@ -313,7 +318,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("/object/dashboard/:id") view=DashboardPage />
                     <Route path=path!("/object/:singular/:id") view=RecordShowPage />
                     <Route path=path!("/settings/*rest") view=SettingsPage />
-                    <Route path=path!("/getting-started") view=|| view! { <PageTitle title="Getting started" /> <StubPage title="Getting started" /> } />
+                    <Route path=path!("/getting-started") view=|| view! { <PageTitle title="Getting started" /> <GettingStartedPage /> } />
                     <Route path=path!("/workflows") view=WorkflowIndexPage />
                     <Route path=path!("/workflow/:id") view=WorkflowShowPage />
                     <Route path=path!("/agents") view=AgentIndexPage />
