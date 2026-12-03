@@ -4685,3 +4685,46 @@ Open residual for #249: locations on the OTHER validation error kinds — unknow
 the scalar-coercion refusals still answer location-less while the reference attaches a root-field location; the
 command-menu family rows recorded near the top of this file (`root-field position locations`) need a fresh
 two-sided capture before that half can close.
+
+## Top-level validation errors carry the reference's token positions on /metadata (#249 residual, measured 2026-12-03, port `:3051` from the working tree)
+
+The eleven remaining measured kinds now answer the same 1-based (line, column) token as the reference, and the
+two-sided capture `rust/parity/meta-converge/loc-249/loc-capture-2026-12-03.json` shows 11 of 12 legs identical
+on http/code/message/locations/dataKey. The token rules measured off `:3001`: unknown-argument points at the
+argument NAME (1,38 for `bogusArg` on getPageLayout); missing-required at the FIELD name (1,7); scalar coercion
+("String cannot represent...") at the VALUE token (1,24 for `id:5`, `id:null`, and the list literal `id:["x"]`
+which is NOT recursed into); enum literals at the VALUE (1,24/1,29/1,30); unknown-field at the FIELD name
+(1,38); must-have-selection at the FIELD name (1,7); must-NOT-have-selection at the SELECTION-SET `{` (1,21 for
+`query{currentUser{id{x}}}` — graphql-js locates the selectionSet node, not the field name); variable-mismatch
+keeps its two-location definition+use form from the half landed at `23c887c6`. The unknown-fragment-spread leg
+is the neutral control (both sides answer a data error, both location-less) — its agreement voids the verdict
+if either side's fixture drifts.
+
+Mechanics: the parser already records every argument as an `ArgumentNode` (name, value, line, column,
+value_line, value_column — `metadata/api/graphql.rs`), so argument-level arms locate themselves; the
+selection-set position is NOT stored on `FieldSelection` because that struct is constructed in
+`query/entry/graphql.rs` (core-introspection's file) and adding fields would break their builds. Instead
+`validate_selection` threads the raw document and `selection_set_offset` (in `metadata/api/selection.rs`) scans
+from the field's recorded offset — skipping the alias/`:`, the argument group (string-aware, so `)` inside a
+literal cannot unbalance it), and directives — to the field's own `{`, converted back to a (line, column) via
+the existing `source_position`. A scan miss degrades to a location-less error rather than a wrong one. The
+`push` helper attaches a location only when it is not a variable-coercion transport (`BAD_USER_INPUT`), keeping
+the #249 variable-half contract intact.
+
+Non-vacuity: `rust/parity/meta-converge/flip-249.sh` grew three legs (log `/tmp/mc-flip-249.log`).
+`FLIP_RED_RC[f3-unknown-argument-position]=101` and `FLIP_RED_RC[f4-nested-unknown-field-position]=101` each
+name `validation_errors_carry_the_reference_positions`. The first F5 attempt
+(`FLIP_RED_RC[f5-must-not-selection-scan]=0`, stamp 12:57:47Z) flipped the ROOT-level must-not arm in
+`validate()` and went vacuous — a measured dead end, not a bug: `currentUser` does not resolve through
+`ROOT_TYPE_TEXTS` (selection.rs:4579), so the (1,21) pin is produced entirely by the nested must-not site in
+`validate_selection`. The corrected `FLIP_RED_RC[f5-nested-must-not-selection-scan]=101` (stamp 12:59:45Z)
+removes that site's scan and the test fails exactly on `query{currentUser{id{x}}}` — `left: Some([])` vs
+`right: Some([{"line":1,"column":21}])` — then restores with `RESTORED_DIFF_LINES=0` and GREEN 0. The dead-end
+leg and its correction are both in the log.
+
+Open divergence recorded, deliberately NOT changed in this batch: `mutation{trackAnalytics(type:5)}` — the
+reference answers TWO errors (must-have-selection at (1,10) for the Analytics object root + the enum refusal
+at (1,30)) while the port answers only the enum refusal at (1,30), because `trackAnalytics` is absent from
+`ROOT_TYPE_TEXTS` (`selection.rs:4579`). Adding it changes `root_declares_nullable_data` and
+`is_validated_root` semantics — a separate concern with its own flip. The capture row
+`enum-literal-int-track` is the 1 differing leg of 12.
