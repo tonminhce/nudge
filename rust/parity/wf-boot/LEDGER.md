@@ -35,3 +35,29 @@ owner applies when the chain is not in flight.
 - Still OPEN: any two-sided reference capture of a WAIT, impossible read-only — 0 `workflowRun` rows in
   all 63 reference schemas and 0 rows in `core."pendingWakeUp"`
   (`rust/parity/wf-boot/reference-workflow-run-census-2026-12-03.txt`).
+
+### #240 — the 41-row REST cluster, mapped to declared upstream surface
+
+- Evidence: `rust/parity/wf-boot/rest-surface-census-2026-12-03.json` (45 controllers parsed from the
+  shipped engine dist, base paths resolved against the twenty-shared `ApiPath` enum, guards + filters +
+  per-file `@license` markers) and `rust/parity/wf-boot/REST-CENSUS-240-225.md` (the mapping prose).
+- The 41 REST rows in `rust/parity/backend/api-surface-diff-2026-12-03-batchM.json` are 37
+  `route-extra` + 4 `route-missing`. The 37 `/auth/*` extras are already closed as class (a) by
+  `rust/parity/backend/REST-AUTH-CENSUS.md`; this census confirms it structurally — upstream's `/auth`
+  is exactly 17 redirect/callback routes, none of them the port's 37.
+- The 4 `route-missing` rows: `/rest/open-api/core` + `/rest/open-api/metadata` are declared
+  (`OpenApiController`, baseless, 2 GETs) with live captures already on main
+  (`rest-routes/ref_rest_open-api_{core,metadata}_{authed,unauth}.txt` — authed 200 / unauth 403), so
+  both rows are a real port gap with reference evidence on disk; `/rest/ai/generate-text` is declared
+  (`POST`, JwtAuthGuard + AccessPolicyGuard) but entitlement-gated upstream — status-equivalent 400s,
+  success-path uncapturable read-only (ceiling); `/file` is a bare-path artifact — the baseless
+  `FileController` declares only subpath routes, so the reference's 404 there is cannot-route.
+
+### #225 — `/app/billing` declared surface, capture legs stay ceiling
+
+- Declared half closed by the same census: `app-billing.controller.js` (Enterprise-licensed) declares
+  `GET /app/billing/credits` and `POST /app/billing/charge`, guarded `JwtAuthGuard` +
+  `AccessPolicyGuard` (application-principal-only config quoted in the lane's probe notes).
+- Capture half unchanged: 0 billing tables in any reference schema, `core."apiKey"` rows carry no
+  token-hash or applicationId column, `applicationAuthorization` 0 rows — an APPLICATION_ACCESS token
+  is unmintable read-only, so the five guarded legs stay labelled CEILING, not closed.

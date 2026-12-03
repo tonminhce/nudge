@@ -1,0 +1,2182 @@
+{
+ "provenance": {
+  "date": "2026-12-03",
+  "source": "docker cp twenty-ref:/app/packages/twenty-server/dist/engine -> /tmp/wfboot-ref-dist/engine (45 *.controller.js)",
+  "api_path_enum_source": "docker exec twenty-ref cat /app/packages/twenty-shared/dist/types/ApiPath.cjs",
+  "parser": "/tmp/wfboot-census.py (regex over _ts_decorate blocks)",
+  "differ_reference": "rust/parity/backend/api-surface-diff-2026-12-03-batchM.json (78 rows measured; route rows: 37 route-extra + 4 route-missing)",
+  "method_note": "SELECT/parse-only; no request was sent to the reference during this census"
+ },
+ "api_path_enum": {
+  "AdminPanel": "admin-panel",
+  "App": "app",
+  "ApplicationRegistrationClaim": "application-registration-claim",
+  "Apps": "apps",
+  "Auth": "auth",
+  "ClientConfig": "client-config",
+  "Cloudflare": "cloudflare",
+  "Emailing": "emailing",
+  "File": "file",
+  "FileUpload": "file-upload",
+  "Files": "files",
+  "GraphQL": "graphql",
+  "Health": "healthz",
+  "Mcp": "mcp",
+  "Metadata": "metadata",
+  "OAuth": "oauth",
+  "OpenApi": "open-api",
+  "PublicAssets": "public-assets",
+  "Rest": "rest",
+  "RouteTrigger": "s",
+  "Webhooks": "webhooks",
+  "WellKnown": ".well-known"
+ },
+ "totals": {
+  "controllers": 45,
+  "method_decorated_routes": 141,
+  "concrete_route_instances_method_x_base": 151,
+  "enterprise_licensed_files": 4
+ },
+ "differ_route_row_kinds": {
+  "introspection": 1,
+  "union-root-unreachable": 1,
+  "union-field-without-leaf-pin": 1,
+  "op-extra": 6,
+  "error-code": 2,
+  "error-extensionKeys": 4,
+  "error-hasData": 2,
+  "error-message": 4,
+  "error-subCode": 2,
+  "error-userFriendlyMessage": 2,
+  "route-extra": 37,
+  "route-missing": 4,
+  "framing": 12
+ },
+ "controllers": [
+  {
+   "file": "api/mcp/controllers/mcp-core.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "POST",
+     "path": "",
+     "name": "handleMcpCore",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "McpCoreController",
+    "guards": [
+     "AccessPolicyGuard",
+     "McpAuthGuard",
+     "WorkspaceNotSuspendedGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "RestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "_types.ApiPath.Mcp",
+    "base_paths": "/mcp"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.Mcp"
+   ]
+  },
+  {
+   "file": "api/rest/core/controllers/rest-api-core.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "POST",
+     "path": "/batch/*path",
+     "name": "handleApiPostBatch",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/*path/duplicates",
+     "name": "handleApiFindDuplicates",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/*path",
+     "name": "handleApiPost",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/*path/groupBy",
+     "name": "handleApiGroupBy",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/*path",
+     "name": "handleApiGet",
+     "guards": []
+    },
+    {
+     "method": "DELETE",
+     "path": "/*path",
+     "name": "handleApiDelete",
+     "guards": []
+    },
+    {
+     "method": "PATCH",
+     "path": "/*path/restore",
+     "name": "handleApiRestore",
+     "guards": []
+    },
+    {
+     "method": "PATCH",
+     "path": "/*path/merge",
+     "name": "handleApiMerge",
+     "guards": []
+    },
+    {
+     "method": "PATCH",
+     "path": "/*path",
+     "name": "handleApiPatch",
+     "guards": []
+    },
+    {
+     "method": "PUT",
+     "path": "/*path",
+     "name": "handleApiPut",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "RestApiCoreController",
+    "guards": [
+     "AccessPolicyGuard",
+     "CustomPermissionGuard",
+     "JwtAuthGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "RestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "_types.ApiPath.Rest",
+    "base_paths": "/rest"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.Rest"
+   ]
+  },
+  {
+   "file": "core-modules/api-key/controllers/api-key.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findAll",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "remove",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ApiKeyController",
+    "guards": [
+     "JwtAuthGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "RestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "[\n        `${_types.ApiPath.Rest}/apiKeys`,\n        `${_types.ApiPath.Rest}/metadata/apiKeys`\n    ]",
+    "base_paths": [
+     "/rest/apiKeys",
+     "/rest/metadata/apiKeys"
+    ]
+   },
+   "class_controller_raw": [
+    "[\n        `${_types.ApiPath.Rest}/apiKeys`,\n        `${_types.ApiPath.Rest}/metadata/apiKeys`\n    ]"
+   ]
+  },
+  {
+   "file": "core-modules/application/application-oauth/controllers/oauth-discovery.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/oauth-authorization-server",
+     "name": "getAuthorizationServerMetadata",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/oauth-protected-resource",
+     "name": "getProtectedResourceMetadataRoot",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/oauth-protected-resource/mcp",
+     "name": "getProtectedResourceMetadataMcp",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "OAuthDiscoveryController",
+    "guards": [],
+    "filters": [],
+    "controller_arg": "_types.ApiPath.WellKnown",
+    "base_paths": "/.well-known"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.WellKnown"
+   ]
+  },
+  {
+   "file": "core-modules/application/application-oauth/controllers/oauth-registration.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "POST",
+     "path": "/register",
+     "name": "register",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/register/:clientId",
+     "name": "readRegistration",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "OAuthRegistrationController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "_types.ApiPath.OAuth",
+    "base_paths": "/oauth"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.OAuth"
+   ]
+  },
+  {
+   "file": "core-modules/application/application-oauth/controllers/oauth-token.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "POST",
+     "path": "/token",
+     "name": "token",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/revoke",
+     "name": "revoke",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/introspect",
+     "name": "introspect",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "OAuthTokenController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "_types.ApiPath.OAuth",
+    "base_paths": "/oauth"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.OAuth"
+   ]
+  },
+  {
+   "file": "core-modules/application/application-registration/application-registration-claim.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/github/callback",
+     "name": "githubCallback",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ApplicationRegistrationClaimController",
+    "guards": [],
+    "filters": [],
+    "controller_arg": "_types.ApiPath.ApplicationRegistrationClaim",
+    "base_paths": "/application-registration-claim"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.ApplicationRegistrationClaim"
+   ]
+  },
+  {
+   "file": "core-modules/application/connection-provider/connection-provider-custom.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/callback",
+     "name": "callback",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/callback",
+     "name": "callbackNotification",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "ConnectionProviderCustomController",
+    "guards": [
+     "NoPermissionGuard",
+     "PublicEndpointGuard"
+    ],
+    "filters": [],
+    "controller_arg": "`${_types.ApiPath.Auth}/apps/custom`",
+    "base_paths": "/auth/apps/custom"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Auth}/apps/custom`"
+   ]
+  },
+  {
+   "file": "core-modules/application/connection-provider/connection-provider-oauth.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/client-metadata.json",
+     "name": "clientMetadata",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/authorize",
+     "name": "authorize",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/callback",
+     "name": "callback",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "ConnectionProviderOAuthController",
+    "guards": [
+     "NoPermissionGuard",
+     "PublicEndpointGuard"
+    ],
+    "filters": [],
+    "controller_arg": "`${_types.ApiPath.Auth}/apps`",
+    "base_paths": "/auth/apps"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Auth}/apps`"
+   ]
+  },
+  {
+   "file": "core-modules/application/connection-provider/connections/application-connections.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "POST",
+     "path": "/list",
+     "name": "list",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/get",
+     "name": "get",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "ApplicationConnectionsController",
+    "guards": [
+     "AccessPolicyGuard",
+     "JwtAuthGuard"
+    ],
+    "filters": [
+     "ConnectionProviderRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Apps}/connections`",
+    "base_paths": "/apps/connections"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Apps}/connections`"
+   ]
+  },
+  {
+   "file": "core-modules/application/front-component-shared-dependencies/front-component-shared-dependencies.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": [],
+     "name": "getBuiltSharedDependencies",
+     "guards": [
+      "ApplicationTargetGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "FrontComponentSharedDependenciesController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "ApplicationRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/front-component-shared-dependencies`",
+    "base_paths": "/rest/front-component-shared-dependencies"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/front-component-shared-dependencies`"
+   ]
+  },
+  {
+   "file": "core-modules/auth/controllers/google-apis-auth.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "googleAuth",
+     "guards": [
+      "GoogleAPIsOauthRequestCodeGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/get-access-token",
+     "name": "googleAuthGetAccessToken",
+     "guards": [
+      "GoogleAPIsOauthExchangeCodeForTokenGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "GoogleAPIsAuthController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Auth}/google-apis`",
+    "base_paths": "/auth/google-apis"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Auth}/google-apis`"
+   ]
+  },
+  {
+   "file": "core-modules/auth/controllers/google-auth.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "googleAuth",
+     "guards": [
+      "GoogleOauthGuard",
+      "GoogleProviderEnabledGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/redirect",
+     "name": "googleAuthRedirect",
+     "guards": [
+      "GoogleOauthGuard",
+      "GoogleProviderEnabledGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "GoogleAuthController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Auth}/google`",
+    "base_paths": "/auth/google"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Auth}/google`"
+   ]
+  },
+  {
+   "file": "core-modules/auth/controllers/microsoft-apis-auth.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "MicrosoftAuth",
+     "guards": [
+      "MicrosoftAPIsOauthRequestCodeGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/get-access-token",
+     "name": "MicrosoftAuthGetAccessToken",
+     "guards": [
+      "MicrosoftAPIsOauthExchangeCodeForTokenGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "MicrosoftAPIsAuthController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Auth}/microsoft-apis`",
+    "base_paths": "/auth/microsoft-apis"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Auth}/microsoft-apis`"
+   ]
+  },
+  {
+   "file": "core-modules/auth/controllers/microsoft-auth.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "microsoftAuth",
+     "guards": [
+      "MicrosoftOAuthGuard",
+      "MicrosoftProviderEnabledGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/redirect",
+     "name": "microsoftAuthRedirect",
+     "guards": [
+      "MicrosoftOAuthGuard",
+      "MicrosoftProviderEnabledGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "MicrosoftAuthController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Auth}/microsoft`",
+    "base_paths": "/auth/microsoft"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Auth}/microsoft`"
+   ]
+  },
+  {
+   "file": "core-modules/auth/controllers/oauth-propagator.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/callback",
+     "name": "propagateOAuthCallback",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "OAuthPropagatorController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Auth}/oauth-propagator`",
+    "base_paths": "/auth/oauth-propagator"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Auth}/oauth-propagator`"
+   ]
+  },
+  {
+   "file": "core-modules/auth/controllers/sso-auth.controller.js",
+   "class": "__esModule",
+   "licence": "Enterprise",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/saml/metadata/:identityProviderId",
+     "name": "generateMetadata",
+     "guards": [
+      "EnterpriseFeaturesEnabledGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/oidc/login/:identityProviderId",
+     "name": "oidcAuth",
+     "guards": [
+      "EnterpriseFeaturesEnabledGuard",
+      "NoPermissionGuard",
+      "OidcAuthGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/saml/login/:identityProviderId",
+     "name": "samlAuth",
+     "guards": [
+      "EnterpriseFeaturesEnabledGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard",
+      "SamlAuthGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/oidc/callback",
+     "name": "oidcAuthCallback",
+     "guards": [
+      "EnterpriseFeaturesEnabledGuard",
+      "NoPermissionGuard",
+      "OidcAuthGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "/saml/callback/:identityProviderId",
+     "name": "samlAuthCallback",
+     "guards": [
+      "EnterpriseFeaturesEnabledGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard",
+      "SamlAuthGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "SsoAuthController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "_types.ApiPath.Auth",
+    "base_paths": "/auth"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.Auth"
+   ]
+  },
+  {
+   "file": "core-modules/billing-webhook/billing-webhook.controller.js",
+   "class": "__esModule",
+   "licence": "Enterprise",
+   "methods": [
+    {
+     "method": "POST",
+     "path": "/webhooks/stripe",
+     "name": "handleWebhooks",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "BillingWebhookController",
+    "guards": [],
+    "filters": [
+     "BillingRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "",
+    "base_paths": [
+     ""
+    ]
+   },
+   "class_controller_raw": [
+    ""
+   ]
+  },
+  {
+   "file": "core-modules/billing/app-billing/app-billing.controller.js",
+   "class": "__esModule",
+   "licence": "Enterprise",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/credits",
+     "name": "credits",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/charge",
+     "name": "charge",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "AppBillingController",
+    "guards": [
+     "AccessPolicyGuard",
+     "JwtAuthGuard"
+    ],
+    "filters": [],
+    "controller_arg": "`${_types.ApiPath.App}/billing`",
+    "base_paths": "/app/billing"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.App}/billing`"
+   ]
+  },
+  {
+   "file": "core-modules/client-config/client-config.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "getClientConfig",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ClientConfigController",
+    "guards": [],
+    "filters": [],
+    "controller_arg": "_types.ApiPath.ClientConfig",
+    "base_paths": "/client-config"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.ClientConfig"
+   ]
+  },
+  {
+   "file": "core-modules/cloudflare/controllers/dns-cloudflare.controller.js",
+   "class": "__esModule",
+   "licence": "Enterprise",
+   "methods": [
+    {
+     "method": "POST",
+     "path": [],
+     "name": "customHostnameWebhooks",
+     "guards": [
+      "CloudflareSecretMatchGuard",
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "DnsCloudflareController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "DnsManagerExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "",
+    "base_paths": [
+     ""
+    ]
+   },
+   "class_controller_raw": [
+    ""
+   ]
+  },
+  {
+   "file": "core-modules/file/controllers/file.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/files/application-registrations/:applicationRegistrationId/*path",
+     "name": "getApplicationRegistrationAsset",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/public-assets/:workspaceId/:applicationId/*path",
+     "name": "getPublicAssets",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/file/${_types.FileFolder.RecordExport}/:id",
+     "name": "downloadRecordExport",
+     "guards": [
+      "AccessPolicyGuard",
+      "CustomPermissionGuard",
+      "JwtAuthGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/file/:fileFolder/:id",
+     "name": "getFileById",
+     "guards": [
+      "FileByIdGuard",
+      "NoPermissionGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "FileController",
+    "guards": [],
+    "filters": [
+     "FileApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "",
+    "base_paths": [
+     ""
+    ]
+   },
+   "class_controller_raw": [
+    ""
+   ]
+  },
+  {
+   "file": "core-modules/file/file-upload/controllers/file-upload.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "PUT",
+     "path": "/file-upload/:id",
+     "name": "uploadFileById",
+     "guards": [
+      "FileUploadTokenGuard",
+      "NoPermissionGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "FileUploadController",
+    "guards": [],
+    "filters": [
+     "FileUploadApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "",
+    "base_paths": [
+     ""
+    ]
+   },
+   "class_controller_raw": [
+    ""
+   ]
+  },
+  {
+   "file": "core-modules/health/controllers/health.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "check",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "HealthController",
+    "guards": [],
+    "filters": [],
+    "controller_arg": "_types.ApiPath.Health",
+    "base_paths": "/healthz"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.Health"
+   ]
+  },
+  {
+   "file": "core-modules/open-api/open-api.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": [],
+     "name": "generateOpenApiSchemaCore",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": [],
+     "name": "generateOpenApiSchemaMetaData",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "OpenApiController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "",
+    "base_paths": [
+     ""
+    ]
+   },
+   "class_controller_raw": [
+    ""
+   ]
+  },
+  {
+   "file": "core-modules/sdk-client/controllers/sdk-client.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": [],
+     "name": "getInstanceSdkMetadataModule",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": [],
+     "name": "getSdkModule",
+     "guards": [
+      "ApplicationTargetGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "SdkClientController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "ApplicationRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/sdk-client`",
+    "base_paths": "/rest/sdk-client"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/sdk-client`"
+   ]
+  },
+  {
+   "file": "core-modules/server-route-trigger/server-route-trigger.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/:resolverApplicationRegistrationId/:resolverLogicFunctionIdentifier",
+     "name": "getInApplicationRegistration",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/:resolverApplicationRegistrationId/:resolverLogicFunctionIdentifier",
+     "name": "postInApplicationRegistration",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/:resolverLogicFunctionIdentifier",
+     "name": "get",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/:resolverLogicFunctionIdentifier",
+     "name": "post",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "ServerRouteTriggerController",
+    "guards": [
+     "NoPermissionGuard",
+     "PublicEndpointGuard"
+    ],
+    "filters": [
+     "BillingRestApiExceptionFilter",
+     "MessageQueueRestApiExceptionFilter",
+     "ServerRouteTriggerRestApiExceptionFilter",
+     "UsageLimitRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "_serverroutepathconstant.SERVER_ROUTE_PATH",
+    "base_paths": "/_serverroutepathconstant.SERVER_ROUTE_PATH"
+   },
+   "class_controller_raw": [
+    "_serverroutepathconstant.SERVER_ROUTE_PATH"
+   ]
+  },
+  {
+   "file": "core-modules/well-known/controllers/well-known.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/mcp/server-card.json",
+     "name": "getMcpServerCard",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/api-catalog",
+     "name": "getApiCatalog",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "WellKnownController",
+    "guards": [],
+    "filters": [],
+    "controller_arg": "_types.ApiPath.WellKnown",
+    "base_paths": "/.well-known"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.WellKnown"
+   ]
+  },
+  {
+   "file": "core-modules/workflow/controllers/workflow-trigger.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "POST",
+     "path": "/workflows/:workspaceId/:workflowId",
+     "name": "runWorkflowByPostRequest",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/workflows/:workspaceId/:workflowId",
+     "name": "runWorkflowByGetRequest",
+     "guards": [
+      "NoPermissionGuard",
+      "PublicEndpointGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "WorkflowTriggerController",
+    "guards": [],
+    "filters": [
+     "PermissionsGraphqlApiExceptionFilter",
+     "UseFilter",
+     "WorkflowTriggerRestApiExceptionFilter"
+    ],
+    "controller_arg": "_types.ApiPath.Webhooks",
+    "base_paths": "/webhooks"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.Webhooks"
+   ]
+  },
+  {
+   "file": "metadata-modules/ai/ai-front-component/ai-front-component.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/drafts/:draftId",
+     "name": "getPreview",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/drafts/:draftId/preview-error",
+     "name": "reportPreviewError",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "AiFrontComponentController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "ApplicationRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/ai-front-components`",
+    "base_paths": "/rest/ai-front-components"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/ai-front-components`"
+   ]
+  },
+  {
+   "file": "metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "POST",
+     "path": "/generate-text",
+     "name": "handleGenerateText",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "AiGenerateTextController",
+    "guards": [
+     "AccessPolicyGuard",
+     "JwtAuthGuard"
+    ],
+    "filters": [
+     "AiRestApiExceptionFilter",
+     "AuthRestApiExceptionFilter",
+     "BillingRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "RestApiExceptionFilter",
+     "UsageLimitRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/ai`",
+    "base_paths": "/rest/ai"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/ai`"
+   ]
+  },
+  {
+   "file": "metadata-modules/field-metadata/controllers/field-metadata.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "createOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "updateOnePatch",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/:id",
+     "name": "updateOnePut",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "deleteOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "FieldMetadataController",
+    "guards": [
+     "JwtAuthGuard"
+    ],
+    "filters": [
+     "ApplicationRestApiExceptionFilter",
+     "AuthRestApiExceptionFilter",
+     "FieldMetadataRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/fields`",
+    "base_paths": "/rest/metadata/fields"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/fields`"
+   ]
+  },
+  {
+   "file": "metadata-modules/front-component/controllers/front-component.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": [],
+     "name": "getBuiltJs",
+     "guards": [
+      "ApplicationTargetGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "FrontComponentController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "ApplicationRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "FrontComponentRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/front-components`",
+    "base_paths": "/rest/front-components"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/front-components`"
+   ]
+  },
+  {
+   "file": "metadata-modules/object-metadata/controllers/object-metadata.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "createOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "updateOnePatch",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PUT",
+     "path": "/:id",
+     "name": "updateOnePut",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "deleteOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ObjectMetadataController",
+    "guards": [
+     "JwtAuthGuard"
+    ],
+    "filters": [
+     "ApplicationRestApiExceptionFilter",
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "ObjectMetadataRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/objects`",
+    "base_paths": "/rest/metadata/objects"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/objects`"
+   ]
+  },
+  {
+   "file": "metadata-modules/page-layout-tab/controllers/page-layout-tab.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "destroy",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "PageLayoutTabController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PageLayoutTabRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/pageLayoutTabs`",
+    "base_paths": "/rest/metadata/pageLayoutTabs"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/pageLayoutTabs`"
+   ]
+  },
+  {
+   "file": "metadata-modules/page-layout-widget/controllers/page-layout-widget.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "destroy",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "PageLayoutWidgetController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PageLayoutWidgetRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/pageLayoutWidgets`",
+    "base_paths": "/rest/metadata/pageLayoutWidgets"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/pageLayoutWidgets`"
+   ]
+  },
+  {
+   "file": "metadata-modules/page-layout/controllers/page-layout.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "destroy",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "PageLayoutController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PageLayoutRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/pageLayouts`",
+    "base_paths": "/rest/metadata/pageLayouts"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/pageLayouts`"
+   ]
+  },
+  {
+   "file": "metadata-modules/route-trigger/route-trigger.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "/*path",
+     "name": "get",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "/*path",
+     "name": "post",
+     "guards": []
+    },
+    {
+     "method": "PUT",
+     "path": "/*path",
+     "name": "put",
+     "guards": []
+    },
+    {
+     "method": "PATCH",
+     "path": "/*path",
+     "name": "patch",
+     "guards": []
+    },
+    {
+     "method": "DELETE",
+     "path": "/*path",
+     "name": "delete",
+     "guards": []
+    }
+   ],
+   "class_decorators": {
+    "target": "RouteTriggerController",
+    "guards": [
+     "NoPermissionGuard",
+     "PublicEndpointGuard"
+    ],
+    "filters": [
+     "BillingRestApiExceptionFilter",
+     "RouteTriggerRestApiExceptionFilter",
+     "UsageLimitRestApiExceptionFilter",
+     "UseFilter"
+    ],
+    "controller_arg": "_types.ApiPath.RouteTrigger",
+    "base_paths": "/s"
+   },
+   "class_controller_raw": [
+    "_types.ApiPath.RouteTrigger"
+   ]
+  },
+  {
+   "file": "metadata-modules/view-field/controllers/view-field.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": []
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "CreateViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "delete",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ViewFieldController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "ViewFieldRestApiExceptionFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/viewFields`",
+    "base_paths": "/rest/metadata/viewFields"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/viewFields`"
+   ]
+  },
+  {
+   "file": "metadata-modules/view-filter-group/controllers/view-filter-group.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "CreateViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "delete",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ViewFilterGroupController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "ViewFilter",
+     "ViewFilterGroupRestApiExceptionFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/viewFilterGroups`",
+    "base_paths": "/rest/metadata/viewFilterGroups"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/viewFilterGroups`"
+   ]
+  },
+  {
+   "file": "metadata-modules/view-filter/controllers/view-filter.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "CreateViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "delete",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ViewFilterController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "ViewFilter",
+     "ViewFilterRestApiExceptionFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/viewFilters`",
+    "base_paths": "/rest/metadata/viewFilters"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/viewFilters`"
+   ]
+  },
+  {
+   "file": "metadata-modules/view-group/controllers/view-group.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "CreateViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "delete",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ViewGroupController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "ViewGroupRestApiExceptionFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/viewGroups`",
+    "base_paths": "/rest/metadata/viewGroups"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/viewGroups`"
+   ]
+  },
+  {
+   "file": "metadata-modules/view-sort/controllers/view-sort.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": []
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": []
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "CreateViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "delete",
+     "guards": [
+      "ViewChildEntityPermissionGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ViewSortController",
+    "guards": [
+     "AccessPolicyGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "ViewSortRestApiExceptionFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/viewSorts`",
+    "base_paths": "/rest/metadata/viewSorts"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/viewSorts`"
+   ]
+  },
+  {
+   "file": "metadata-modules/view/controllers/view.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findMany",
+     "guards": [
+      "AccessPolicyGuard",
+      "CustomPermissionGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "AccessPolicyGuard",
+      "CreateViewPermissionGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "AccessPolicyGuard",
+      "ViewPermissionGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "delete",
+     "guards": [
+      "AccessPolicyGuard",
+      "ViewPermissionGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "ViewController",
+    "guards": [],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "UseFilter",
+     "ViewRestApiExceptionFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "`${_types.ApiPath.Rest}/metadata/views`",
+    "base_paths": "/rest/metadata/views"
+   },
+   "class_controller_raw": [
+    "`${_types.ApiPath.Rest}/metadata/views`"
+   ]
+  },
+  {
+   "file": "metadata-modules/webhook/controllers/webhook.controller.js",
+   "class": "__esModule",
+   "licence": "none",
+   "methods": [
+    {
+     "method": "GET",
+     "path": "",
+     "name": "findAll",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "GET",
+     "path": "/:id",
+     "name": "findOne",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "POST",
+     "path": "",
+     "name": "create",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "PATCH",
+     "path": "/:id",
+     "name": "update",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    },
+    {
+     "method": "DELETE",
+     "path": "/:id",
+     "name": "remove",
+     "guards": [
+      "AccessPolicyGuard"
+     ]
+    }
+   ],
+   "class_decorators": {
+    "target": "WebhookController",
+    "guards": [
+     "JwtAuthGuard"
+    ],
+    "filters": [
+     "AuthRestApiExceptionFilter",
+     "FlatEntityMapsRestApiExceptionFilter",
+     "PermissionsRestApiExceptionFilter",
+     "RestApiExceptionFilter",
+     "UseFilter",
+     "WorkspaceMigrationRunnerRestApiExceptionFilter"
+    ],
+    "controller_arg": "[\n        `${_types.ApiPath.Rest}/webhooks`,\n        `${_types.ApiPath.Rest}/metadata/webhooks`\n    ]",
+    "base_paths": [
+     "/rest/webhooks",
+     "/rest/metadata/webhooks"
+    ]
+   },
+   "class_controller_raw": [
+    "[\n        `${_types.ApiPath.Rest}/webhooks`,\n        `${_types.ApiPath.Rest}/metadata/webhooks`\n    ]"
+   ]
+  }
+ ]
+}
