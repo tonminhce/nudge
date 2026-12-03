@@ -9711,3 +9711,96 @@ reference file; `rust/parity/app-behavior-2/_recon/*.json` carry `meta`, `people
   :1165) in the same rep, otherwise emit the row as UNPROVEN.
 - The command-menu / side-panel / add-column-dialog timings that do exist are single-sided and may
   not be quoted as parity numbers in any report until the opposite side is captured.
+
+
+## People-index DOM pair audit (2026-12-03, tree `9be12a93`) — evidence VALID, deltas partially UNLEDGERED
+
+`rust/parity/people-index/diff-after.json` passes the capture-validity rule that failed the auth-flow
+and app-behavior blocks: both sides name the same route (`/objects/people`), the pair set is 51 named
+DOM nodes, each row carries a computed-style leg, and the census is real — **390 differences**
+(309 style, 36 aria, 34 structure, 8 geometry, 2 text, 1 reference-missing). `diff-before.json`
+(427) and `diff-main-vs-reference-2026-12-02.json` (427) are the same instrument on earlier trees.
+
+`grep -c flexDirection rust/UI_PARITY.md` = 0 and `grep -c 'people-index/diff-after'` = 0, so the
+layout-family rows below were never written up. Open tasks (all measured, none yet ledgered):
+
+**`gridShell`** (5 rows)
+  - `display` style: reference `flex` vs port `block`
+  - `minWidth` style: reference `auto` vs port `1340px`
+  - `flexDirection` style: reference `column` vs port `row`
+  - `role` aria: reference `None` vs port `table`
+  - `aria-label` aria: reference `None` vs port `Records`
+
+**`headCellCheckbox`** (18 rows)
+  - `display` style: reference `block` vs port `flex`
+  - `position` style: reference `sticky` vs port `relative`
+  - `zIndex` style: reference `14` vs port `auto`
+  - `left` style: reference `12px` vs port `0px`
+  - `minWidth` style: reference `28px` vs port `auto`
+  - `alignItems` style: reference `normal` vs port `center`
+  - `justifyContent` style: reference `normal` vs port `center`
+  - `gap` style: reference `normal` vs port `4px`
+  - `padding` style: reference `0px` vs port `1px 0px 0px`
+  - (9 more rows on this node)
+
+**`footerCellText`** (16 rows)
+  - `y` geometry: reference `186` vs port `192`
+  - `w` geometry: reference `209` vs port `183`
+  - `h` geometry: reference `32` vs port `20`
+  - `position` style: reference `relative` vs port `static`
+  - `zIndex` style: reference `1` vs port `auto`
+  - `top` style: reference `0px` vs port `auto`
+  - `left` style: reference `0px` vs port `auto`
+  - `width` style: reference `209px` vs port `183px`
+  - `height` style: reference `32px` vs port `20px`
+  - (7 more rows on this node)
+
+**`headCellDrag`** (13 rows)
+  - `position` style: reference `sticky` vs port `static`
+  - `zIndex` style: reference `14` vs port `auto`
+  - `left` style: reference `0px` vs port `auto`
+  - `minWidth` style: reference `12px` vs port `auto`
+  - `color` style: reference `color(display-p3 0.2 0.2 0.2)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `borderBottomWidth` style: reference `1px` vs port `0px`
+  - `borderBottomColor` style: reference `color(display-p3 1 1 1)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `borderRightColor` style: reference `color(display-p3 0.2 0.2 0.2)` vs port `color(display-p3 0.6 0.6 0.6)`
+  - `opacity` style: reference `1` vs port `0`
+  - (4 more rows on this node)
+
+**`footerCellField7`** (13 rows)
+  - `display` style: reference `block` vs port `flex`
+  - `position` style: reference `sticky` vs port `relative`
+  - `zIndex` style: reference `8` vs port `auto`
+  - `top` style: reference `auto` vs port `0px`
+  - `left` style: reference `auto` vs port `0px`
+  - `minWidth` style: reference `150px` vs port `0px`
+  - `alignItems` style: reference `normal` vs port `center`
+  - `gap` style: reference `normal` vs port `4px`
+  - `fontWeight` style: reference `400` vs port `500`
+  - (4 more rows on this node)
+
+**Structure family (34 rows, first 8)**
+  - `headCellDrag` tag: reference `div.header-cell.record-table-column-drag` vs port `span.cell-drag`
+  - `headCellCheckbox` tag: reference `div.header-cell.record-table-column-chec` vs port `span.cell-checkbox`
+  - `headCellField0` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField1` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField2` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField3` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField4` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+  - `headCellField5` tag: reference `div.header-cell.record-table-column-fiel` vs port `span.record-header-cell`
+
+The `gridShell` family is the highest-signal group: the port lays the grid shell out as
+`display: block` + `flexDirection: row` + `minWidth: 1340px` where the reference is
+`display: flex` + `flexDirection: column` + `minWidth: auto`, and the port puts
+`role="table"` on the same node the reference leaves without a role. The `headPosition` pair shows the
+reference header band is `position: sticky` while the port answers `position: relative` — the sticky
+band is claimed CLOSED at `rust/UI_PARITY.md:3719` (item 5) and `:3313`, which contradicts this
+capture; that row RE-OPENS unless the capture is from a tree before the fix landed (`capturedAt` in
+the artifact is 2026-12-02, tree `da1faacb`-era), so the first step is a re-run on the current main.
+
+### Open tasks
+- Re-run `rust/tools/*people-index*` capture on the post-batch-N build, then re-attribute each of the
+  390 rows: sticky/`flexDirection`/`role` rows that reproduce are product fixes, rows that vanish are
+  historical. Until then the people-index section may not be quoted as parity evidence.
+- Land the grid-shell layout delta (`display`/`flexDirection`/`minWidth`) and the `role="table"`
+  aria delta as one lane task against the record-table shell; both are node-pair measured here.
