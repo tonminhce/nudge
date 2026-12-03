@@ -16,7 +16,9 @@ case "$variant" in
   CREATE_CALENDAR_EVENT) arm=CreateCalendarEvent ;;
   CLASSIFY) arm=Classify ;;
   AI_AGENT) arm=AiAgent ;;
-  *) echo "usage: flip.sh <CREATE_CALENDAR_EVENT|CLASSIFY|AI_AGENT> <test-name>" ; exit 2 ;;
+  CODE) arm=Code ;;
+  LOGIC_FUNCTION) arm=LogicFunction ;;
+  *) echo "usage: flip.sh <CREATE_CALENDAR_EVENT|CLASSIFY|AI_AGENT|CODE|LOGIC_FUNCTION> <test-name>" ; exit 2 ;;
 esac
 
 if [ -z "$pin" ]; then
@@ -33,7 +35,16 @@ report_restored() {
   echo "RESTORED_DIFF_LINES[$variant]=$restored identical_to_pre_flip=$identical" | tee -a "$LOG"
 }
 
-trap 'cp "$LIVE.flipbak" "$LIVE"; rm -f "$LIVE.flipbak"; report_restored' EXIT
+restore_live() {
+  if [ -f "$LIVE.flipbak" ]; then
+    cp "$LIVE.flipbak" "$LIVE"
+    rm -f "$LIVE.flipbak"
+    report_restored
+  fi
+}
+
+trap 'restore_live' EXIT
+trap 'restore_live; exit 143' INT TERM HUP
 
 python3 - "$LIVE" "$arm" <<'PY'
 import sys
