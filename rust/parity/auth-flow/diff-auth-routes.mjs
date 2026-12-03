@@ -68,18 +68,27 @@ const loadPair = (directory) => {
   return { state: 'partial', reference: only('reference')?.payload ?? null, port: only('port')?.payload ?? null };
 };
 
-const textNodes = (capture) =>
-  (capture?.dom?.elements ?? []).filter((element) => element.text !== '');
+const elementsOf = (payload) => (payload?.dom?.elements ?? []).filter(
+  (element) => typeof element?.tag === 'string',
+);
+
+const textNodes = (payload) => elementsOf(payload).filter((element) => element.text !== '');
 
 const textKey = (node) => `${node.depth}|${node.tag}|${node.text.slice(0, 48).toLowerCase()}`;
 
-const indexByText = (capture) => {
+const indexByText = (payload) => {
   const map = new Map();
-  for (const node of textNodes(capture?.dom)) {
+  for (const node of textNodes(payload)) {
     const key = textKey(node);
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(node);
   }
+  return map;
+};
+
+const tagCounts = (payload) => {
+  const map = new Map();
+  for (const node of elementsOf(payload)) map.set(node.tag, (map.get(node.tag) ?? 0) + 1);
   return map;
 };
 
@@ -114,11 +123,20 @@ const compare = (reference, port) => {
     }
   }
   for (const key of portIndex.keys()) if (!refIndex.has(key)) extra.push(key);
+  const refTags = tagCounts(reference);
+  const portTags = tagCounts(port);
+  const structure = [];
+  for (const tag of new Set([...refTags.keys(), ...portTags.keys()])) {
+    const left = refTags.get(tag) ?? 0;
+    const right = portTags.get(tag) ?? 0;
+    if (left !== right) structure.push({ tag, reference: left, nudge: right });
+  }
   const animations = (capture) =>
     (capture?.dom?.animations ?? []).map((animation) => `${animation.duration}:${animation.easing}`);
   return {
     referenceNodes: reference?.dom?.nodeCount ?? null,
     portNodes: port?.dom?.nodeCount ?? null,
+    structure,
     referenceText: (reference?.dom?.text ?? '').replace(/\s+/g, ' ').trim(),
     portText: (port?.dom?.text ?? '').replace(/\s+/g, ' ').trim(),
     missing,
@@ -131,22 +149,23 @@ const compare = (reference, port) => {
 const rows = [];
 for (const route of ROUTES) {
   const directory = join(HERE, route);
-  const reference = load(directory, 'reference');
-  const port = load(directory, 'port');
-  if (!reference || !port) {
+  const pair = loadPair(directory);
+  if (!pair.reference || !pair.port) {
     rows.push({
       route,
-      referenceNodes: reference?.payload?.dom?.nodeCount ?? null,
-      portNodes: port?.payload?.dom?.nodeCount ?? null,
+      side: pair.reference ? 'reference only' : pair.port ? 'port only' : 'no capture',
+      referenceNodes: pair.reference?.dom?.nodeCount ?? null,
+      portNodes: pair.port?.dom?.nodeCount ?? null,
+      structure: [],
       missing: [],
       extra: [],
       styled: [],
-      open: `missing ${reference ? '' : 'reference '}${port ? '' : 'port'} capture`,
+      open: 'no comparable pair',
     });
     continue;
   }
-  const result = compare(reference.payload, port.payload);
-  rows.push({ route, referenceFile: reference.file, portFile: port.file, ...result });
+  const result = compare(pair.reference, pair.port);
+  rows.push({ route, side: pair.state, ...result });
 }
 
 writeFileSync(
@@ -159,17 +178,41 @@ writeFileSync(
 );
 
 const lines = [
-  '| route | reference nodes | port nodes | style deltas | verdict |',
-  '| --- | --- | --- | --- | --- |',
+  '| route | pair | reference nodes | port nodes | style deltas | verdict |',
+  '| --- | --- | --- | --- | --- | --- |',
 ];
 for (const row of rows) {
-  const deltas = (row.styled?.length ?? 0) + (row.missing?.length ?? 0) + (row.extra?.length ?? 0);
-  const verdict = row.open ? `OPEN — ${row.open}` : deltas === 0 ? 'MATCH' : `DELTA (${deltas})`;
+  const style = row.styled?.length ?? 0;
+  const words = (row.missing?.length ?? 0) + (row.extra?.length ?? 0);
+  const shape = row.structure?.length ?? 0;
+  const deltas = style + words + shape;
+  const parts = [];
+  if (style) parts.push(`${style} style`);
+  if (words) parts.push(`${words} text`);
+  if (shape) parts.push(`${shape} tag-count`);
+  const verdict = row.open
+    ? `OPEN — ${row.open}`
+    : deltas === 0
+      ? 'MATCH'
+      : `DELTA (${style} style, ${words} text, ${shape} tags)`;
   lines.push(
-    `| /${routePath(row.route)} | ${row.referenceNodes ?? '—'} | ${row.portNodes ?? '—'} | ${deltas} | ${verdict} |`,
+    `| /${routePath(row.route)} | ${row.side ?? '—'} | ${row.referenceNodes ?? '—'} | ${row.portNodes ?? '—'} | ${style} | ${verdict} |`,
   );
 }
 console.log(lines.join('\n'));
+
+const detail = [];
+for (const row of rows) {
+  if (row.open || (!row.styled?.length && !row.missing?.length && !row.extra?.length)) continue;
+  detail.push(`### /${routePath(row.route)} (${row.side})`);
+  for (const key of row.missing ?? []) detail.push(`- reference-only node: ${key}`);
+  for (const key of row.extra ?? []) detail.push(`- port-only node: ${key}`);
+  for (const entry of row.styled ?? []) {
+    const keys = Object.keys(entry.delta).join(', ');
+    detail.push(`- ${entry.key}: ${keys}`);
+  }
+}
+writeFileSync(join(HERE, 'diff-detail.md'), `${detail.join('\n')}\n`);
 
 function routePath(route) {
   if (route === 'reset-password-token') return 'reset-password/:token';

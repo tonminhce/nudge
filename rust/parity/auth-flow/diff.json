@@ -1,14 +1,24 @@
 {
-  "generatedAt": "2026-12-03T02:04:08.667Z",
+  "generatedAt": "2026-12-03T02:09:50.191Z",
   "routes": [
     {
       "route": "verify-email",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1584,
+      "side": "guest",
+      "referenceNodes": 1198,
       "portNodes": 91,
-      "missing": [],
-      "extra": [],
+      "structure": [
+        {
+          "tag": "path",
+          "reference": 7,
+          "nudge": 8
+        }
+      ],
+      "missing": [
+        "6|div|there is an issue with your token. please try ag"
+      ],
+      "extra": [
+        "8|div|invalid email verification token"
+      ],
       "styled": [],
       "animations": {
         "reference": [
@@ -21,12 +31,58 @@
     },
     {
       "route": "reset-password-token",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1593,
+      "side": "guest",
+      "referenceNodes": 1271,
       "portNodes": 76,
-      "missing": [],
-      "extra": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 32,
+          "nudge": 15
+        },
+        {
+          "tag": "span",
+          "reference": 7,
+          "nudge": 5
+        },
+        {
+          "tag": "button",
+          "reference": 2,
+          "nudge": 1
+        },
+        {
+          "tag": "svg",
+          "reference": 2,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service",
+        "6|div|you do not have permission to perform this actio"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [
@@ -37,12 +93,37 @@
     },
     {
       "route": "invite-hash",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1613,
+      "side": "guest",
+      "referenceNodes": 1237,
       "portNodes": 76,
-      "missing": [],
-      "extra": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|join my workspace team",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
@@ -51,12 +132,63 @@
     },
     {
       "route": "workspace-activation",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1600,
+      "side": "guest",
+      "referenceNodes": 1237,
       "portNodes": 52,
-      "missing": [],
-      "extra": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 2
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "3|h1|activate workspace",
+        "3|p|this route is reserved by the nudge-compatible a"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
@@ -65,30 +197,114 @@
     },
     {
       "route": "create/profile",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1580,
+      "side": "guest",
+      "referenceNodes": 1239,
       "portNodes": 52,
-      "missing": [],
-      "extra": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 2
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "3|h1|create profile",
+        "3|p|this route is reserved by the nudge-compatible a"
+      ],
       "styled": [],
       "animations": {
-        "reference": [
-          "1500:linear",
-          "1500:linear",
-          "1500:linear",
-          "1500:linear"
-        ],
+        "reference": [],
         "port": []
       }
     },
     {
       "route": "sync/emails",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1602,
+      "side": "guest",
+      "referenceNodes": 1239,
       "portNodes": 53,
-      "missing": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 4
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
       "extra": [],
       "styled": [],
       "animations": {
@@ -100,11 +316,49 @@
     },
     {
       "route": "invite-team",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1602,
+      "side": "guest",
+      "referenceNodes": 1239,
       "portNodes": 53,
-      "missing": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 4
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
       "extra": [],
       "styled": [],
       "animations": {
@@ -116,11 +370,49 @@
     },
     {
       "route": "book-call",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1602,
+      "side": "guest",
+      "referenceNodes": 1239,
       "portNodes": 53,
-      "missing": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 4
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
       "extra": [],
       "styled": [],
       "animations": {
@@ -132,25 +424,53 @@
     },
     {
       "route": "plan-required",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1318,
+      "side": "guest",
+      "referenceNodes": 1239,
       "portNodes": 53,
-      "missing": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 4
+        },
+        {
+          "tag": "a",
+          "reference": 3,
+          "nudge": 0
+        },
+        {
+          "tag": "span",
+          "reference": 5,
+          "nudge": 0
+        },
+        {
+          "tag": "form",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "input",
+          "reference": 1,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 1,
+          "nudge": 0
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
       "extra": [],
       "styled": [],
       "animations": {
-        "reference": [
-          "1500:linear",
-          "1500:linear",
-          "1500:linear",
-          "1500:linear",
-          "1500:linear",
-          "1500:linear",
-          "1500:linear",
-          "1500:linear",
-          "1500:linear"
-        ],
+        "reference": [],
         "port": [
           "800:linear"
         ]
@@ -158,12 +478,37 @@
     },
     {
       "route": "authorize",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1212,
+      "side": "guest",
+      "referenceNodes": 1243,
       "portNodes": 75,
-      "missing": [],
-      "extra": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
@@ -172,12 +517,37 @@
     },
     {
       "route": "getting-started",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1593,
+      "side": "guest",
+      "referenceNodes": 1270,
       "portNodes": 75,
-      "missing": [],
-      "extra": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
@@ -186,12 +556,37 @@
     },
     {
       "route": "dpa",
-      "referenceFile": "reference.json",
-      "portFile": "port-guest.json",
-      "referenceNodes": 1635,
+      "side": "guest",
+      "referenceNodes": 1250,
       "portNodes": 75,
-      "missing": [],
-      "extra": [],
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|f",
+        "6|div|welcome, fk scalar proof.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
