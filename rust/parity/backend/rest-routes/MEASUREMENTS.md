@@ -1,10 +1,16 @@
 # Route-missing measurements — the four `/rest`-adjacent rows
 
-Ledger source: `rust/parity/backend/api-surface-diff-2026-12-03-batchM.json`, `kind == "route-missing"`
-(4 rows). Measured 2026-12-03 against the live reference `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`
-(reached as `127.0.0.1:3001` with a `Host:` header, read-only) and the local port build on
-`127.0.0.1:3000`. Raw request/response pairs for both sides, unauthenticated and authenticated, are in
-`captures/ref/` and `captures/port/`; the condensed comparison is `rust/parity/backend/rest-routes/SUMMARY.json`. Provenance of the
+Ledger source: the `rest-route-missing` group in
+`rust/parity/backend/api-surface-diff-2026-12-03-batchM-ledger.md:33` (count 4). The differ also writes a
+per-row JSON, but `api-surface-diff-2026-12-03-batchM.json` is committed on no ref
+(`git log --all --diff-filter=A -- <path>` is empty), so the per-row detail lives in
+`rust/parity/backend/rest-routes/LEDGER-ROWS.md`. Measured 2026-12-03 against the live reference
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (reached as `127.0.0.1:3001` with a `Host:` header, read-only)
+and against `127.0.0.1:3000`, which is **not** this branch: `lsof` + `ps` resolve that listener to
+`pid 21317 /tmp/nudge-target-envelope/debug/nudge-server`, a pre-change build from another lane. The port
+legs below are therefore "the port before this change", and no row may be called closed from them. Raw
+request/response pairs for both sides, unauthenticated and authenticated, are in `captures/ref/` and
+`captures/port/`; the condensed comparison is `rust/parity/backend/rest-routes/SUMMARY.json`. Provenance of the
 probe scripts: `capture.py` (drives both sides), `ref_probe.py`, `port_probe.py`, `openapi_probe.py`.
 
 The differ's route-missing leg probes with an authed `GET`, so every verdict below is stated for
