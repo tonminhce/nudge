@@ -17,6 +17,14 @@ assumed:
 - `git diff refs/heads/main HEAD -- rust/crates/server/src/metadata/api/service.rs` → **IDENTICAL**. My
   `cargo fmt --all` collapse (`a109abfc`) is the same edit main made independently in
   `4996db01 Collapse the reformatted viewFields assertion`, so there is no residual code delta to take.
+- All four pins are on main, one per file as written:
+  `project_skips_member_fragments_the_union_typename_does_not_match` and
+  `the_view_and_view_field_nodes_answer_the_reference_workspace_keys` in `metadata/api/service.rs`,
+  `the_view_field_keys_the_reference_answers_report_their_measured_types` in `metadata/api/selection.rs`,
+  and `configuration_typename_names_the_member_without_touching_the_node` in
+  `metadata/api/page_layout_position.rs:64` — that last one is easy to miss in a `service.rs` grep.
+  So the flip evidence in this lane describes tests main already runs, and main's
+  `4996db01` fmt fix proves it compiles the test target.
 
 What is still **not** on main is the evidence: `git diff --stat refs/heads/main HEAD -- rust/parity/meta-converge`
 = 11 files, +4,689/-16, plus this session's 9 untracked artefacts (below). Landing those is a docs-only
