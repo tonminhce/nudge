@@ -10169,9 +10169,20 @@ under `metadata/api/**`, whose exclusive owner is the live meta-converge session
 upstream has no core-plane `commandMenuItems` — and the remaining blocker is a fixture that actually reaches
 `selection::validate`, since `metadata/api/test_support.rs:160` never calls it).
 
+Correction (2026-12-03 ~08:35Z, `e633adb9`): that last blocker was resolved after this verdict was written. The
+parked branch now carries the fixture and the validated-root flip (`d8af725c`, pushed, fmt 0 / selection 83-0 /
+`metadata::api` 333-0 / clippy 0, with three named red proofs including `BYPASS_RC=101`), so `feature/md-error-envelope`
+is no longer held by a missing fixture. It is held because its H2/H5 copies are now WORSE than
+`feature/meta-converge-2`'s — it keeps the UUID parse, keys the partial-data arm on a literal root-name list and
+echoes the message it was fixing — so only its command-menu rows (`getRoles` bypass, the location-less envelope
+for #249, the H6.1 arity entry) are still unique. See the `feature/meta-converge-2` block below.
+
 Gate legs on this tree: `cargo fmt --all --check` rc=0, `cargo clippy -j 2 --workspace
---all-targets -- -D warnings` rc=0, `bash rust/tools/test-workspace.sh` rc=0 with passed=3239 failed=.
-Net code applied by this batch versus `6f0e20b7`: 0 `rust/crates` files (none).
+--all-targets -- -D warnings` rc=0, `bash rust/tools/test-workspace.sh` rc=0 with passed=3239 failed=0 across 11 `test result:` blocks (recomputed from the harness log; the chain's
+awk printed an empty failed field because the sum of zero matches renders blank).
+Net code applied by this batch versus its start tip `eb1ae633`: 0 `rust/crates` files (none). The chain
+logged this as `net_crates_vs_6f0e20b7 count=0` because the re-arm ran after the merges, so its `$PREV` was
+the already-merged tip; the hand measurement against `eb1ae633` is also 0, which is the number that matters.
 Differ re-measure rc=deferred: differ deferred to a hand leg with OUT_DIR/UI_PARITY_MD pointing at /tmp against the corrected 103-row baseline (the earlier
 78/56 figure came from the pre-fix instrument).
 
