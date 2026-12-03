@@ -889,6 +889,44 @@ async function probe() {
 // ---- capture: two-sided legs per scenario -----------------------------------------
 const INSTALL_MARK = `(() => {
   window.__Q.markPre = () => { let i = 0; for (const el of document.querySelectorAll('*')) el.setAttribute('data-qpre', String(i++)); return i; };
+  window.__Q.snapPre = () => {
+    const snap = {};
+    for (const el of document.querySelectorAll('[data-qpre]')) {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      snap[el.getAttribute('data-qpre')] = { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), tr: s.transform, op: s.opacity, z: s.zIndex, cur: s.cursor, sh: s.boxShadow.slice(0, 40) };
+    }
+    window.__Q._snap = snap;
+    return Object.keys(snap).length;
+  };
+  // One app restyles the dragged header in place and publishes no clone, so "a node was added" is not
+  // the only drag signal. This reports pre-existing nodes whose paint actually changed, and says so.
+  window.__Q.tagDelta = (hintArg) => {
+    const needle = String(hintArg || '').trim();
+    const snap = window.__Q._snap || {};
+    const dragCls = /drag|clone|ghost|placeholder|drop|dragging/i;
+    const out = [];
+    for (const el of document.querySelectorAll('[data-qpre]')) {
+      const b = snap[el.getAttribute('data-qpre')];
+      if (!b) continue;
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const moved = Math.max(Math.abs(Math.round(r.x) - b.x), Math.abs(Math.round(r.y) - b.y));
+      const styleChanged = s.transform !== b.tr || s.opacity !== b.op || s.zIndex !== b.z || s.cursor !== b.cur || s.boxShadow.slice(0, 40) !== b.sh;
+      if (!styleChanged && moved < 2) continue;
+      if (r.width < 4 && r.height < 4) continue;
+      const cls = (el.getAttribute('class') || '').toString();
+      out.push({ el, tag: el.tagName.toLowerCase(), cls: cls.slice(0, 60), role: el.getAttribute('role'), text: (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 40), rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }, pos: s.position, z: s.zIndex, op: s.opacity, transform: s.transform, shadow: s.boxShadow.slice(0, 60), cursor: s.cursor, moved, styleChanged, dragish: dragCls.test(cls) ? 1 : 0, hintHit: needle && (el.innerText || '').indexOf(needle) >= 0 ? 1 : 0, kids: el.querySelectorAll('*').length });
+    }
+    out.forEach((o) => { o.tier = o.hintHit && o.dragish ? 3 : o.hintHit && o.styleChanged ? 2 : o.dragish ? 1 : 0; });
+    out.sort((a, b) => (b.tier - a.tier) || (b.moved - a.moved) || (b.kids - a.kids));
+    const plain = [];
+    out.slice(0, 8).forEach((o, idx) => {
+      o.el.setAttribute('data-qnew', idx === 0 ? 'top' : 'other');
+      plain.push({ tag: o.tag, cls: o.cls, role: o.role, text: o.text, rect: o.rect, pos: o.pos, z: o.z, op: o.op, transform: o.transform, shadow: o.shadow, cursor: o.cursor, moved: o.moved, styleChanged: o.styleChanged ? 1 : 0, dragish: o.dragish, hintHit: o.hintHit, tier: o.tier, source: 'style-delta', rank: idx === 0 ? 'top' : 'other' });
+    });
+    return plain;
+  };
   window.__Q.tagNew = (hintArg) => {
     const needle = String(hintArg || '').trim();
     const out = [];
@@ -1030,9 +1068,16 @@ async function resolveOverlayFallback() {
     const focus = ae ? ae.tagName.toLowerCase() + '.' + String(ae.getAttribute('class') || '').slice(0, 24) : null;
     let hit = null, how = null;
     if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) {
-      for (let n = ae.parentElement; n && n !== document.body; n = n.parentElement) {
+      // Both apps mount overlays as a direct child of body, so the portal root is the panel whether or
+      // not it is itself positioned; a positioned ancestor alone misses a container that only offsets.
+      for (let n = ae.parentElement; n && n !== document.documentElement; n = n.parentElement) {
         const s = getComputedStyle(n);
-        if ((s.position === 'fixed' || s.position === 'absolute') && vis(n)) { hit = n; how = 'focused-input-ancestor'; break; }
+        const anchored = n.parentElement === document.body;
+        if ((anchored && vis(n)) || ((s.position === 'fixed' || s.position === 'absolute') && vis(n))) {
+          hit = n;
+          how = anchored ? 'portal-root-of-focused-input' : 'focused-input-ancestor';
+          break;
+        }
       }
     }
     if (!hit) {
@@ -1060,6 +1105,32 @@ async function resolveOverlayFallback() {
   return JSON.parse(raw);
 }
 
+// A drag layer counts only if it was absent before the drag started, so the scan skips pre-marked
+// nodes and reports both what it tagged and everything drag-named it saw: `all` is the audit trail
+// for a rep where no ghost was produced.
+const DRAG_CLASS_SCAN = `(() => {
+  const rx = /drag|clone|ghost|drop|placeholder/i;
+  const all = [];
+  const ranked = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.hasAttribute('data-qpre')) continue;
+    const cls = (el.getAttribute('class') || '').toString();
+    if (!rx.test(cls)) continue;
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    const vis = r.width >= 16 && r.height >= 8 ? 1 : 0;
+    if (all.length < 24) all.push({ tag: el.tagName.toLowerCase(), cls: cls.slice(0, 60), text: (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 40), rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }, pos: s.position, z: s.zIndex, op: s.opacity, vis, kids: el.querySelectorAll('*').length });
+    if (vis) ranked.push({ el, r, s });
+  }
+  ranked.sort((a, b) => (b.el.querySelectorAll('*').length - a.el.querySelectorAll('*').length) || (a.r.width * a.r.height - b.r.width * b.r.height));
+  const plain = [];
+  ranked.slice(0, 8).forEach((o, idx) => {
+    o.el.setAttribute('data-qnew', idx === 0 ? 'top' : 'other');
+    plain.push({ tag: o.el.tagName.toLowerCase(), cls: o.el.getAttribute('class').toString().slice(0, 60), role: o.el.getAttribute('role'), text: (o.el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 40), rect: { x: Math.round(o.r.x), y: Math.round(o.r.y), w: Math.round(o.r.width), h: Math.round(o.r.height) }, pos: o.s.position, z: o.s.zIndex, op: o.s.opacity, transform: o.s.transform, shadow: o.s.boxShadow.slice(0, 60), kids: o.el.querySelectorAll('*').length, source: 'class-scan', rank: idx === 0 ? 'top' : 'other' });
+  });
+  return JSON.stringify({ tagged: plain, all });
+})()`;
+
 // The reference's column reorder runs on the HTML5 drag backend, which a synthetic mouse move never
 // starts, so dispatch the drag event sequence itself against the real header elements.
 async function syntheticDragStep(phase) {
@@ -1073,7 +1144,7 @@ async function syntheticDragStep(phase) {
       const r = el.getBoundingClientRect();
       el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: window.__Q_dt, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
     };
-    if (phase === 'start') fire('dragstart', src);
+    if (${JSON.stringify(phase)} === 'start') fire('dragstart', src);
     fire('dragenter', dst);
     fire('dragover', dst);
     const rc = src.getBoundingClientRect();
@@ -1243,6 +1314,7 @@ async function triggerDrag() {
   const h = JSON.parse(handle);
   const hint = await ev(`(() => { const el = document.querySelector('[aria-roledescription="draggable"]'); return el ? (el.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 24) : ''; })()`);
   await ev('window.__Q.markPre()');
+  await ev('window.__Q.snapPre()');
   lastDrag = h;
   lastDrag.hint = hint || '';
   await session.cdp('Input.dispatchMouseEvent', { type: 'mouseMoved', x: h.x, y: h.y });
@@ -1379,6 +1451,28 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
       r.topNode = tagged[0] || null;
       appearedMs = Date.now() - t0;
       capSel = tagged.length ? SEL.drag : cfg.sel;
+      if (!tagged.length) {
+        // Neither transport added a node, so look for the other honest signal: a node that was already
+        // there and changed paint. It is recorded as a style delta, never as an overlay geometry pair.
+        const t2 = Date.now();
+        while (Date.now() - t2 < 1200) {
+          await syntheticDragStep('over');
+          const delta = JSON.parse(await ev(`JSON.stringify(window.__Q.tagDelta(${JSON.stringify((lastDrag && lastDrag.hint) || '')}))`));
+          if (delta.length && delta[0].styleChanged) {
+            tagged = delta;
+            r.newNodes = delta;
+            r.topNode = delta[0];
+            r.dragTransport = 'style-delta';
+            capSel = SEL.drag;
+            break;
+          }
+          await delay(90);
+        }
+        if (!tagged.length) {
+          const scanned = JSON.parse(await ev(DRAG_CLASS_SCAN));
+          r.dragClassInventory = scanned.all;
+        }
+      }
     } else {
       appearedMs = Date.now() - t0;
     }
