@@ -5646,15 +5646,17 @@ the upload flow in a browser plus `build-frontend.sh` and a wasm-clippy leg, sin
 `cfg(target_arch = "wasm32")` code the host lint cannot see. Steps 2 and 3 are this lane's and the
 frontend's; step 1 is not, so #289 stays open pending the metadata handlers rather than being half-landed.
 
-**One instrument note while this was measured.** In the published ledger the two metadata-anchored
-extra-op rows — `extra-op:completeFileUpload` at `metadata/api/selection.rs:4279` and
-`extra-op:createFileUpload` at `metadata/api/selection.rs:4308` — are scored on surface
-`core/Mutation`, while the sibling `extra-op:abortFileUpload` anchors to the core emitter
-(`query/entry/graphql.rs:3590`). For the first two, the row's surface says the core plane and its
-`portFileLine` points at the metadata registry, so a reviewer following the anchor lands on a
-declaration that is not the code emitting the row (`graphql.rs:5037`). Deleting the core
-`field_entry` would therefore leave those two anchors describing the wrong emitter. That is a
-differ-fidelity attribution item, not a reason to leave #289 open.
+**One instrument note while this was measured.** None of the three extra-op anchors points at the code that
+emits the row. `extra-op:completeFileUpload` (`metadata/api/selection.rs:4279` — verified: that line is
+the metadata `ROOT_FIELDS` tuple `("completeFileUpload", "FileWithSignedUrl")`) and
+`extra-op:createFileUpload` (`metadata/api/selection.rs:4308`, same registry) are scored on surface
+`core/Mutation` with a `portFileLine` in the **metadata** registry, and `extra-op:abortFileUpload`
+(`query/entry/graphql.rs:3590`) lands inside an argument-reading helper — `git show
+origin/main:…/graphql.rs` at that line is `field.argument(name).and_then(Value::as_str)`. The actual core
+emitters for the three are `graphql.rs:3659`/`:3661` (root-name list), `:3713`/`:3737` (dispatch arm) and
+`:5037`/`:5055` (`field_entry` on the `Mutation` spec). So a reviewer following any of these anchors lands
+on a declaration that is not the emitting code, and deleting the core `field_entry` would leave all three
+describing the wrong site. That is a differ-fidelity attribution item, not a reason to leave #289 open.
 
 ## Flip legs re-run on the folded tree (measured 2026-12-03, lane `feature/core-introspection`, tree `bd826627`)
 
