@@ -1,0 +1,25 @@
+{
+  "writtenAt": "2026-12-03T11:39:51.489Z",
+  "lane": "feature/relative-tz",
+  "laneTipSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
+  "laneBaseSha": "7e378b07",
+  "originMainAtWrite": "a6320560b0ceb9b0ea77c5cb2d693690106d306e",
+  "gateMarkers": {
+    "flipRed": "/tmp/relative-tz-flip.log FLIP_RED_RC[...]=101 x3",
+    "flipGreen": "FLIP_GREEN_RC=0 (162 passed) /tmp/flip-green-relative-tz.log",
+    "fmt": "FMT_RC=0",
+    "clippy": "CLIPPY_RC=0",
+    "wasm": "WASM_RC=0 /tmp/relative-tz-wasm.log (trunk 0.22.2, release 2m19s)"
+  },
+  "upstreamAnchors": {
+    "labelPath": "twenty-front/src/utils/date-utils.ts:96-120 beautifyPastDateRelativeToNow (formatDistanceToNow, includeSeconds:true, no timeZone parameter)",
+    "labelConsumers": [
+      "twenty-front/src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx:40-52",
+      "twenty-front/src/modules/object-core/components/CoreObjectIdentifierBar.tsx:136",
+      "twenty-front/src/modules/pages/object-core/WorkflowCoreShowPage.tsx:183",
+      "twenty-front/src/modules/object-core/agents/components/CoreAgentFormContent.tsx:171"
+    ],
+    "fieldDisplayPath": "twenty-front/src/modules/localization/utils/formatDateISOStringToRelativeDate.ts:6-61 (timeZone-aware, Temporal)"
+  },
+  "browserCapture": "blocked \u2014 see browser-capture-blocked.md"
+}
