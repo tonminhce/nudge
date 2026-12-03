@@ -4,7 +4,7 @@ i,parent,depth,tag,cls,role,tabindex,aria_label,x,y,w,h
 2,1,2,div,"_itemContent_1q2cc_47","",,"",1132,834,296,54
 3,2,3,div,"_root_181ka_1","status",,"",1132,842,296,46
 4,3,4,div,"_progress_181ka_19","",,"",1132,842,296,46
-5,4,5,div,"_countdown_1vuo8_1","",,"",1132,842,263.11,46
+5,4,5,div,"_countdown_1vuo8_1","",,"",1132,842,263.92,46
 6,3,4,div,"_header_181ka_30","",,"",1140,850,280,30
 7,6,5,div,"_icon_181ka_45","",,"",1140,857,16,16
 8,7,6,svg,"tabler-icon tabler-icon-square-rounded-check","",,"Success",1140,857,16,16

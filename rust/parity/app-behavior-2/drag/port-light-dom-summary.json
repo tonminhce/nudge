@@ -2,26 +2,51 @@
   "meta": {
     "side": "port",
     "theme": "light",
-    "origin": "http://127.0.0.1:3000",
+    "origin": "http://127.0.0.1:3081",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:32:49.912Z",
+    "reps": 5,
+    "at": "2026-12-03T08:41:13.801Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "drag",
   "sel": "[data-qnew=\"top\"]",
+  "route": "/objects/people",
+  "routes": [
+    "/objects/people"
+  ],
+  "landedShapeCounts": {
+    "/objects/people": 5
+  },
+  "timingPath": "open/exit-frames",
+  "recordMode": "SIDE_PANEL",
+  "routeOk": true,
+  "offRoute": [],
+  "landedUrls": [
+    "http://127.0.0.1:3081/objects/people",
+    "http://127.0.0.1:3081/objects/people",
+    "http://127.0.0.1:3081/objects/people",
+    "http://127.0.0.1:3081/objects/people",
+    "http://127.0.0.1:3081/objects/people"
+  ],
   "steps": [
     {
       "rep": 0,
-      "appearedMs": 14,
-      "firstDetectedMs": 14,
-      "settleGateMs": 14,
-      "triggerMs": 421,
+      "appearedMs": 11,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": null,
+      "behindList": null,
+      "firstDetectedMs": 11,
+      "settleGateMs": 11,
+      "triggerMs": 388,
       "trigger": {
         "ok": true,
         "point": {
@@ -87,7 +112,7 @@
       ],
       "ready": {
         "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 1146,
+        "readyMs": 467,
         "reauth": "none"
       },
       "steps": [
@@ -238,10 +263,16 @@
     },
     {
       "rep": 1,
-      "appearedMs": 13,
-      "firstDetectedMs": 13,
-      "settleGateMs": 13,
-      "triggerMs": 439,
+      "appearedMs": 10,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": null,
+      "behindList": null,
+      "firstDetectedMs": 10,
+      "settleGateMs": 10,
+      "triggerMs": 399,
       "trigger": {
         "ok": true,
         "point": {
@@ -307,7 +338,685 @@
       ],
       "ready": {
         "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 1076,
+        "readyMs": 464,
+        "reauth": "none"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 42,
+          "rect": {
+            "x": 483,
+            "y": 88,
+            "w": 150,
+            "h": 33
+          },
+          "attrs": {
+            "class": "record-column-drag-clone"
+          },
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": "record-column-dragging"
+            },
+            "kind": "body",
+            "cls": "record-column-dragging",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "88px 819px 779px 471px",
+            "top": "88px",
+            "right": "819px",
+            "bottom": "779px",
+            "left": "471px",
+            "width": "150px",
+            "height": "33px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.6 0.6 0.6)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.6 0.6 0.6)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.6 0.6 0.6)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.6 0.6 0.6)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "0.6",
+            "transform": "none",
+            "transform-origin": "75px 16.5px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "grabbing",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": ""
+            },
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": ""
+            },
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        }
+      ]
+    },
+    {
+      "rep": 2,
+      "appearedMs": 10,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": null,
+      "behindList": null,
+      "firstDetectedMs": 10,
+      "settleGateMs": 10,
+      "triggerMs": 408,
+      "trigger": {
+        "ok": true,
+        "point": {
+          "x": 545.5,
+          "y": 104,
+          "w": 149,
+          "h": 32,
+          "cursor": "grab",
+          "hint": "Email"
+        },
+        "target": {
+          "x": 701.5,
+          "y": 108
+        },
+        "up": 0,
+        "handleCount": 8
+      },
+      "closeHow": "escape-cancel-then-release-at-origin",
+      "topNode": {
+        "tag": "div",
+        "cls": "record-column-drag-clone",
+        "role": null,
+        "text": "Email",
+        "rect": {
+          "x": 483,
+          "y": 88,
+          "w": 150,
+          "h": 33
+        },
+        "pos": "fixed",
+        "z": "2147483647",
+        "op": "0.6",
+        "transform": "none",
+        "shadow": "none",
+        "area": 4950,
+        "kids": 41,
+        "isNew": true,
+        "moved": 0,
+        "styleChanged": false,
+        "dragish": 1,
+        "hintHit": 1,
+        "tier": 6,
+        "rank": "top"
+      },
+      "newNodeCount": 18,
+      "headerOrderBefore": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "headerOrderAfter": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 471,
+        "reauth": "none"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 42,
+          "rect": {
+            "x": 483,
+            "y": 88,
+            "w": 150,
+            "h": 33
+          },
+          "attrs": {
+            "class": "record-column-drag-clone"
+          },
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": "record-column-dragging"
+            },
+            "kind": "body",
+            "cls": "record-column-dragging",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "88px 819px 779px 471px",
+            "top": "88px",
+            "right": "819px",
+            "bottom": "779px",
+            "left": "471px",
+            "width": "150px",
+            "height": "33px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.6 0.6 0.6)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.6 0.6 0.6)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.6 0.6 0.6)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.6 0.6 0.6)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "0.6",
+            "transform": "none",
+            "transform-origin": "75px 16.5px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "grabbing",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": ""
+            },
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": ""
+            },
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        }
+      ]
+    },
+    {
+      "rep": 3,
+      "appearedMs": 12,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": null,
+      "behindList": null,
+      "firstDetectedMs": 12,
+      "settleGateMs": 12,
+      "triggerMs": 393,
+      "trigger": {
+        "ok": true,
+        "point": {
+          "x": 545.5,
+          "y": 104,
+          "w": 149,
+          "h": 32,
+          "cursor": "grab",
+          "hint": "Email"
+        },
+        "target": {
+          "x": 701.5,
+          "y": 108
+        },
+        "up": 2,
+        "handleCount": 8
+      },
+      "closeHow": "escape-cancel-then-release-at-origin",
+      "topNode": {
+        "tag": "div",
+        "cls": "record-column-drag-clone",
+        "role": null,
+        "text": "Email",
+        "rect": {
+          "x": 483,
+          "y": 88,
+          "w": 150,
+          "h": 33
+        },
+        "pos": "fixed",
+        "z": "2147483647",
+        "op": "0.6",
+        "transform": "none",
+        "shadow": "none",
+        "area": 4950,
+        "kids": 41,
+        "isNew": true,
+        "moved": 0,
+        "styleChanged": false,
+        "dragish": 1,
+        "hintHit": 1,
+        "tier": 6,
+        "rank": "top"
+      },
+      "newNodeCount": 18,
+      "headerOrderBefore": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "headerOrderAfter": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 464,
+        "reauth": "none"
+      },
+      "steps": [
+        {
+          "label": "opened",
+          "found": true,
+          "nodeCount": 42,
+          "rect": {
+            "x": 483,
+            "y": 88,
+            "w": 150,
+            "h": 33
+          },
+          "attrs": {
+            "class": "record-column-drag-clone"
+          },
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": "record-column-dragging"
+            },
+            "kind": "body",
+            "cls": "record-column-dragging",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "88px 819px 779px 471px",
+            "top": "88px",
+            "right": "819px",
+            "bottom": "779px",
+            "left": "471px",
+            "width": "150px",
+            "height": "33px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "block",
+            "flex-direction": "row",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.6 0.6 0.6)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.6 0.6 0.6)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.6 0.6 0.6)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.6 0.6 0.6)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "0.6",
+            "transform": "none",
+            "transform-origin": "75px 16.5px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "grabbing",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
+          }
+        },
+        {
+          "label": "closing",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": ""
+            },
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        },
+        {
+          "label": "closed",
+          "found": false,
+          "nodeCount": 0,
+          "focus": {
+            "tag": "body",
+            "attrs": {
+              "class": ""
+            },
+            "kind": "body",
+            "cls": "",
+            "text": "",
+            "insideOverlay": null,
+            "ring": {
+              "outlineWidth": "3px",
+              "outlineStyle": "none",
+              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+              "outlineOffset": "0px",
+              "boxShadow": "none"
+            },
+            "transition": "all / 0s / ease",
+            "chain": []
+          }
+        }
+      ]
+    },
+    {
+      "rep": 4,
+      "appearedMs": 11,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "capSource": null,
+      "behindList": null,
+      "firstDetectedMs": 11,
+      "settleGateMs": 11,
+      "triggerMs": 406,
+      "trigger": {
+        "ok": true,
+        "point": {
+          "x": 545.5,
+          "y": 104,
+          "w": 149,
+          "h": 32,
+          "cursor": "grab",
+          "hint": "Email"
+        },
+        "target": {
+          "x": 701.5,
+          "y": 108
+        },
+        "up": 0,
+        "handleCount": 8
+      },
+      "closeHow": "escape-cancel-then-release-at-origin",
+      "topNode": {
+        "tag": "div",
+        "cls": "record-column-drag-clone",
+        "role": null,
+        "text": "Email",
+        "rect": {
+          "x": 483,
+          "y": 88,
+          "w": 150,
+          "h": 33
+        },
+        "pos": "fixed",
+        "z": "2147483647",
+        "op": "0.6",
+        "transform": "none",
+        "shadow": "none",
+        "area": 4950,
+        "kids": 41,
+        "isNew": true,
+        "moved": 0,
+        "styleChanged": false,
+        "dragish": 1,
+        "hintHit": 1,
+        "tier": 6,
+        "rank": "top"
+      },
+      "newNodeCount": 18,
+      "headerOrderBefore": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "headerOrderAfter": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 456,
         "reauth": "none"
       },
       "steps": [

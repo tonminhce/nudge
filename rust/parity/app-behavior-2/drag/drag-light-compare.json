@@ -100,11 +100,11 @@
     },
     "exitMs": {
       "ref": null,
-      "port": 15.2,
+      "port": 13.2,
       "delta": null
     },
     "sampleMedianMs": {
-      "ref": 5.9,
+      "ref": 5.8,
       "port": 6.1
     },
     "transition": {
@@ -120,10 +120,10 @@
       "GetPublicWorkspaceDataByDomain",
       "FindManyApplications",
       "MyConnectedAccounts",
+      "AddQueryToEventStream",
       "TrackAnalytics",
       "AggregatePeople",
       "FindManyPeople",
-      "AddQueryToEventStream",
       "FindOneWorkspaceMember"
     ],
     "portOps": [
@@ -192,5 +192,45 @@
       "tier": 6,
       "rank": "top"
     }
+  },
+  "route": {
+    "expected": "/objects/people",
+    "legal": [
+      "/objects/people"
+    ],
+    "recordMode": {
+      "ref": [
+        "SIDE_PANEL",
+        "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
+      ],
+      "port": "SIDE_PANEL"
+    },
+    "timingPath": "open/exit-frames",
+    "refShapes": {
+      "/objects/people": 5
+    },
+    "portShapes": {
+      "/objects/people": 5
+    },
+    "refOk": true,
+    "portOk": true,
+    "refLandedUrls": [
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+    ],
+    "portLandedUrls": [
+      "http://127.0.0.1:3081/objects/people",
+      "http://127.0.0.1:3081/objects/people",
+      "http://127.0.0.1:3081/objects/people",
+      "http://127.0.0.1:3081/objects/people",
+      "http://127.0.0.1:3081/objects/people"
+    ],
+    "refOffRoute": [],
+    "portOffRoute": [],
+    "refCapSources": [],
+    "portCapSources": []
   }
 }

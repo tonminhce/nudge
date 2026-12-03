@@ -2,36 +2,115 @@
   "meta": {
     "side": "port",
     "theme": "light",
-    "origin": "http://127.0.0.1:3000",
+    "origin": "http://127.0.0.1:3081",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:32:49.913Z",
+    "reps": 5,
+    "at": "2026-12-03T08:41:13.803Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "focus",
   "sel": null,
+  "route": "/objects/people",
+  "routes": [
+    "/objects/people"
+  ],
+  "landedShapeCounts": {
+    "/objects/people": 5
+  },
+  "timingPath": "focus-hops-only, floor=200ms/keypress",
+  "recordMode": "SIDE_PANEL",
+  "routeOk": true,
+  "offRoute": [],
+  "landedUrls": [
+    "http://127.0.0.1:3081/objects/people",
+    "http://127.0.0.1:3081/objects/people",
+    "http://127.0.0.1:3081/objects/people",
+    "http://127.0.0.1:3081/objects/people",
+    "http://127.0.0.1:3081/objects/people"
+  ],
   "steps": [
     {
       "rep": 0,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
       "newNodeCount": 0,
       "ready": {
         "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 961,
+        "readyMs": 488,
         "reauth": "none"
       },
       "steps": []
     },
     {
       "rep": 1,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
       "newNodeCount": 0,
       "ready": {
         "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 2188,
+        "readyMs": 477,
+        "reauth": "none"
+      },
+      "steps": []
+    },
+    {
+      "rep": 2,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 505,
+        "reauth": "none"
+      },
+      "steps": []
+    },
+    {
+      "rep": 3,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 554,
+        "reauth": "none"
+      },
+      "steps": []
+    },
+    {
+      "rep": 4,
+      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedRoute": "/objects/people",
+      "urlBeforeTrigger": null,
+      "landedUrlAfterClose": null,
+      "capSource": null,
+      "behindList": null,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 519,
         "reauth": "none"
       },
       "steps": []

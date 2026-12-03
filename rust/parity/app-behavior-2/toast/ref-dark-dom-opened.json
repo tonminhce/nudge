@@ -8,9 +8,10 @@
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:36:21.732Z",
+    "reps": 5,
+    "at": "2026-12-03T08:55:32.929Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "toast",
@@ -587,7 +588,7 @@
       "rect": {
         "x": 1132,
         "y": 842,
-        "w": 263.11,
+        "w": 263.92,
         "h": 46
       },
       "vis": true,
@@ -599,7 +600,7 @@
         "right": "auto",
         "bottom": "auto",
         "left": "auto",
-        "width": "263.109px",
+        "width": "263.922px",
         "height": "46px",
         "max-width": "none",
         "max-height": "none",
@@ -633,7 +634,7 @@
         "line-height": "normal",
         "opacity": "1",
         "transform": "none",
-        "transform-origin": "131.555px 23px",
+        "transform-origin": "131.961px 23px",
         "filter": "none",
         "backdrop-filter": "none",
         "visibility": "visible",

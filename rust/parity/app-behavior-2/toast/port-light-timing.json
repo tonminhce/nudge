@@ -2,15 +2,16 @@
   "meta": {
     "side": "port",
     "theme": "light",
-    "origin": "http://127.0.0.1:3000",
+    "origin": "http://127.0.0.1:3081",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 2,
-    "at": "2026-12-03T06:32:49.921Z",
+    "reps": 5,
+    "at": "2026-12-03T08:41:13.804Z",
     "tool": "capture-app-behavior-2.mjs",
+    "sha": "8e3c7de9",
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "toast",
@@ -18,17 +19,17 @@
     {
       "rep": 0,
       "open": {
-        "appearedMs": 155,
-        "firstDomMutationMs": 696.2,
-        "lastDomMutationMs": 3232.7,
-        "firstStyleEventMs": 3243.3,
-        "lastStyleEventMs": 3749.7,
-        "firstVisualChangeMs": 3242.2,
-        "lastVisualChangeMs": 3750,
-        "enterWindowMs": 507.8,
-        "sampleCount": 1226,
-        "sampleIntervalMedianMs": 6.1,
-        "sampleIntervalMaxMs": 74,
+        "appearedMs": 111,
+        "firstDomMutationMs": 585.1,
+        "lastDomMutationMs": 2799.8,
+        "firstStyleEventMs": 2810,
+        "lastStyleEventMs": 3326.2,
+        "firstVisualChangeMs": 2802.8,
+        "lastVisualChangeMs": 3326.3,
+        "enterWindowMs": 523.5,
+        "sampleCount": 668,
+        "sampleIntervalMedianMs": 6,
+        "sampleIntervalMaxMs": 14.6,
         "mutationCount": 14,
         "styleEventCount": 7,
         "styleEventNames": [
@@ -42,7 +43,7 @@
         ]
       },
       "exit": {
-        "goneMs": 335,
+        "goneMs": 347,
         "closingState": {
           "m": true,
           "w": 296,
@@ -50,16 +51,16 @@
           "disp": "flex",
           "anim": 4
         },
-        "firstDomMutationMs": 1.4,
-        "lastDomMutationMs": 507.9,
-        "firstStyleEventMs": 41.5,
-        "lastStyleEventMs": 41.5,
-        "firstVisualChangeMs": 41.7,
-        "lastVisualChangeMs": 513.6,
-        "enterWindowMs": 471.9,
-        "sampleCount": 93,
-        "sampleIntervalMedianMs": 6.3,
-        "sampleIntervalMaxMs": 41.6,
+        "firstDomMutationMs": 0.7,
+        "lastDomMutationMs": 506.5,
+        "firstStyleEventMs": 9.3,
+        "lastStyleEventMs": 9.3,
+        "firstVisualChangeMs": 9.4,
+        "lastVisualChangeMs": 509.1,
+        "enterWindowMs": 499.7,
+        "sampleCount": 97,
+        "sampleIntervalMedianMs": 5.7,
+        "sampleIntervalMaxMs": 11.6,
         "mutationCount": 4,
         "styleEventCount": 3,
         "styleEventNames": [
@@ -73,17 +74,17 @@
     {
       "rep": 1,
       "open": {
-        "appearedMs": 2371,
-        "firstDomMutationMs": 2517.6,
-        "lastDomMutationMs": 6856.6,
-        "firstStyleEventMs": 6981,
-        "lastStyleEventMs": 7534.9,
-        "firstVisualChangeMs": 6981.2,
-        "lastVisualChangeMs": 7581.8,
-        "enterWindowMs": 600.6,
-        "sampleCount": 1016,
-        "sampleIntervalMedianMs": 5.7,
-        "sampleIntervalMaxMs": 562.6,
+        "appearedMs": 108,
+        "firstDomMutationMs": 604,
+        "lastDomMutationMs": 2808.7,
+        "firstStyleEventMs": 2815.9,
+        "lastStyleEventMs": 3315.9,
+        "firstVisualChangeMs": 2809.9,
+        "lastVisualChangeMs": 3316.1,
+        "enterWindowMs": 506.2,
+        "sampleCount": 642,
+        "sampleIntervalMedianMs": 6,
+        "sampleIntervalMaxMs": 18.7,
         "mutationCount": 14,
         "styleEventCount": 7,
         "styleEventNames": [
@@ -97,7 +98,7 @@
         ]
       },
       "exit": {
-        "goneMs": 489,
+        "goneMs": 491,
         "closingState": {
           "m": true,
           "w": 296,
@@ -105,16 +106,181 @@
           "disp": "flex",
           "anim": 4
         },
-        "firstDomMutationMs": 4.8,
-        "lastDomMutationMs": 534.8,
-        "firstStyleEventMs": 31.1,
-        "lastStyleEventMs": 31.1,
-        "firstVisualChangeMs": 18.6,
-        "lastVisualChangeMs": 535.8,
-        "enterWindowMs": 517.2,
-        "sampleCount": 73,
-        "sampleIntervalMedianMs": 5.4,
-        "sampleIntervalMaxMs": 61.5,
+        "firstDomMutationMs": 0.5,
+        "lastDomMutationMs": 505.2,
+        "firstStyleEventMs": 8.6,
+        "lastStyleEventMs": 8.7,
+        "firstVisualChangeMs": 8.8,
+        "lastVisualChangeMs": 508.8,
+        "enterWindowMs": 500,
+        "sampleCount": 96,
+        "sampleIntervalMedianMs": 6.1,
+        "sampleIntervalMaxMs": 10.3,
+        "mutationCount": 4,
+        "styleEventCount": 3,
+        "styleEventNames": [
+          "transitionrun:transform",
+          "transitionrun:grid-template-rows",
+          "transitionrun:opacity"
+        ]
+      },
+      "trail": null
+    },
+    {
+      "rep": 2,
+      "open": {
+        "appearedMs": 109,
+        "firstDomMutationMs": 594.5,
+        "lastDomMutationMs": 2800.6,
+        "firstStyleEventMs": 2816.5,
+        "lastStyleEventMs": 3333.9,
+        "firstVisualChangeMs": 2810.4,
+        "lastVisualChangeMs": 3334,
+        "enterWindowMs": 523.6,
+        "sampleCount": 639,
+        "sampleIntervalMedianMs": 6.1,
+        "sampleIntervalMaxMs": 24.1,
+        "mutationCount": 14,
+        "styleEventCount": 7,
+        "styleEventNames": [
+          "transitionrun:transform",
+          "transitionrun:grid-template-rows",
+          "transitionrun:opacity",
+          "animationstart:_toastCountdown_1vuo8_1",
+          "transitionend:grid-template-rows",
+          "transitionend:opacity",
+          "transitionend:transform"
+        ]
+      },
+      "exit": {
+        "goneMs": 486,
+        "closingState": {
+          "m": true,
+          "w": 296,
+          "op": "1",
+          "disp": "flex",
+          "anim": 4
+        },
+        "firstDomMutationMs": 0.5,
+        "lastDomMutationMs": 507.2,
+        "firstStyleEventMs": 11.1,
+        "lastStyleEventMs": 11.1,
+        "firstVisualChangeMs": 10.1,
+        "lastVisualChangeMs": 510.3,
+        "enterWindowMs": 500.2,
+        "sampleCount": 96,
+        "sampleIntervalMedianMs": 5.9,
+        "sampleIntervalMaxMs": 10.2,
+        "mutationCount": 4,
+        "styleEventCount": 3,
+        "styleEventNames": [
+          "transitionrun:transform",
+          "transitionrun:grid-template-rows",
+          "transitionrun:opacity"
+        ]
+      },
+      "trail": null
+    },
+    {
+      "rep": 3,
+      "open": {
+        "appearedMs": 95,
+        "firstDomMutationMs": 587.8,
+        "lastDomMutationMs": 2798.6,
+        "firstStyleEventMs": 2802.5,
+        "lastStyleEventMs": 3301.3,
+        "firstVisualChangeMs": 2802.7,
+        "lastVisualChangeMs": 3301.7,
+        "enterWindowMs": 499,
+        "sampleCount": 639,
+        "sampleIntervalMedianMs": 6.2,
+        "sampleIntervalMaxMs": 17,
+        "mutationCount": 14,
+        "styleEventCount": 7,
+        "styleEventNames": [
+          "transitionrun:transform",
+          "transitionrun:grid-template-rows",
+          "transitionrun:opacity",
+          "animationstart:_toastCountdown_1vuo8_1",
+          "transitionend:grid-template-rows",
+          "transitionend:opacity",
+          "transitionend:transform"
+        ]
+      },
+      "exit": {
+        "goneMs": 484,
+        "closingState": {
+          "m": true,
+          "w": 296,
+          "op": "1",
+          "disp": "flex",
+          "anim": 4
+        },
+        "firstDomMutationMs": 0.4,
+        "lastDomMutationMs": 507.7,
+        "firstStyleEventMs": 7.4,
+        "lastStyleEventMs": 7.4,
+        "firstVisualChangeMs": 7.6,
+        "lastVisualChangeMs": 506.5,
+        "enterWindowMs": 498.9,
+        "sampleCount": 95,
+        "sampleIntervalMedianMs": 6.4,
+        "sampleIntervalMaxMs": 10.6,
+        "mutationCount": 4,
+        "styleEventCount": 3,
+        "styleEventNames": [
+          "transitionrun:transform",
+          "transitionrun:grid-template-rows",
+          "transitionrun:opacity"
+        ]
+      },
+      "trail": null
+    },
+    {
+      "rep": 4,
+      "open": {
+        "appearedMs": 110,
+        "firstDomMutationMs": 583.7,
+        "lastDomMutationMs": 2789,
+        "firstStyleEventMs": 2798.5,
+        "lastStyleEventMs": 3313.6,
+        "firstVisualChangeMs": 2795.1,
+        "lastVisualChangeMs": 3313.9,
+        "enterWindowMs": 518.8,
+        "sampleCount": 639,
+        "sampleIntervalMedianMs": 5.9,
+        "sampleIntervalMaxMs": 16.1,
+        "mutationCount": 14,
+        "styleEventCount": 7,
+        "styleEventNames": [
+          "transitionrun:transform",
+          "transitionrun:grid-template-rows",
+          "transitionrun:opacity",
+          "animationstart:_toastCountdown_1vuo8_1",
+          "transitionend:grid-template-rows",
+          "transitionend:opacity",
+          "transitionend:transform"
+        ]
+      },
+      "exit": {
+        "goneMs": 488,
+        "closingState": {
+          "m": true,
+          "w": 296,
+          "op": "1",
+          "disp": "flex",
+          "anim": 4
+        },
+        "firstDomMutationMs": 0.6,
+        "lastDomMutationMs": 509.6,
+        "firstStyleEventMs": 10.1,
+        "lastStyleEventMs": 10.1,
+        "firstVisualChangeMs": 9.9,
+        "lastVisualChangeMs": 513.3,
+        "enterWindowMs": 503.4,
+        "sampleCount": 96,
+        "sampleIntervalMedianMs": 5.7,
+        "sampleIntervalMaxMs": 10.4,
         "mutationCount": 4,
         "styleEventCount": 3,
         "styleEventNames": [

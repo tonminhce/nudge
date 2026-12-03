@@ -1,7 +1,10 @@
 # toast / light
 selector: ref=[role=region][aria-label="Notifications"] | port=[role=region][aria-label="Notifications"]
-trigger: ref={"trigger":"email+continue+forgot","email":"no-such-user-mx76ro7v@nowhere.test"} | port={"trigger":"email+continue+forgot","email":"no-such-user-mx76gnvg@nowhere.test"}
+trigger: ref={"trigger":"email+continue+forgot","email":"no-such-user-mx7b7nrl@nowhere.test"} | port={"trigger":"email+continue+forgot","email":"no-such-user-mx7b19hq@nowhere.test"}
 closed by: ref="dismiss-clicked" | port="dismiss-clicked"
+landed url: legal=["/welcome"] ref=ON-ROUTE port=ON-ROUTE
+landed shapes: ref={"/welcome":5} port={"/welcome":5} | recordMode ref=SIDE_PANEL,USER_CHOICE|SIDE_PANEL|RECORD_PAGE port=SIDE_PANEL | timing open/exit-frames
+overlay resolved from: ref=["primary"] port=["primary"] (fallback = the pinned selector missed and the panel was found structurally)
 
 ## Node / geometry (opened step)
 node count: ref=19 port=19 delta=0 (equal)
@@ -9,7 +12,7 @@ rect.x: ref=1132 port=1132 delta=0px equal
 rect.y: ref=834 port=834 delta=0px equal
 rect.w: ref=296 port=296 delta=0px equal
 rect.h: ref=54 port=54 delta=0px equal
-snapshot taken once the box and its subtree stopped changing: ref=524ms stable=true nodes=18 port=554ms stable=true nodes=18
+snapshot taken once the box and its subtree stopped changing: ref=560ms stable=true nodes=18 port=562ms stable=true nodes=18
 
 ## Subtree shape (dom-opened)
 nodes: ref=19 port=19 delta=0
@@ -30,12 +33,12 @@ paired nodes: 1 (ref subtree 19, port subtree 19); 1 fully agree on the 44 decis
 - "If this email is registe" <div> ref._message_181ka_40 vs port.t-toast-message: 0/42 props differ
 
 ## Timing
-appeared (trigger -> overlay measurable): ref=154ms port=155ms
-enter (first->last visual change): ref=506.5ms port=507.8ms delta=1.3ms port later
-exit (last visual change after close): ref=536ms port=513.6ms delta=-22.4ms ref later
-node removed from DOM at: ref=344ms port=335ms (0 = unmounted immediately, null = still mounted when the wait ended)
+appeared (trigger -> overlay measurable): ref=106ms port=111ms
+enter (first->last visual change): ref=517.9ms port=523.5ms delta=5.6ms port later
+exit (last visual change after close): ref=524.4ms port=509.1ms delta=-15.3ms ref later
+node removed from DOM at: ref=359ms port=347ms (0 = unmounted immediately, null = still mounted when the wait ended)
 transition (opened root): ref="all / 0s / ease" port="all / 0s / ease"
-style sampling: ref median=5.9ms port=6.1ms (<=16ms required)
+style sampling: ref median=5.9ms port=6ms (<=16ms required)
 mutations: ref open=34 close=3 | port open=14 close=4
 style events: ref=["transitionrun:transform","transitionrun:grid-template-rows","transitionrun:opacity","animationstart:_toastCountdown_1vuo8_1","transitionend:grid-template-rows","transitionend:opacity","transitionend:transform"] port=["transitionrun:transform","transitionrun:grid-template-rows","transitionrun:opacity","animationstart:_toastCountdown_1vuo8_1","transitionend:grid-template-rows","transitionend:opacity","transitionend:transform"]
 
@@ -46,18 +49,21 @@ same focused control kind: YES (ref=input port=input)
   note: class strings differ because the reference build is hashed; not a parity signal
 
 ## Wire
-ref requests=92 ops=["RemoveQueryFromEventStream","OnEventSubscription","GetCurrentUser","GetPublicWorkspaceDataByDomain","MyConnectedAccounts","FindMinimalMetadata","FindManyApplications","AddQueryToEventStream","AggregateProbes","FindManyProbes","TrackAnalytics","FindOneWorkspaceMember"]
-port requests=76 ops=["PublicWorkspaceData","GetPublicWorkspaceDataByDomain","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream"]
+ref requests=275 ops=["RemoveQueryFromEventStream","OnEventSubscription","GetCurrentUser","GetPublicWorkspaceDataByDomain","MyConnectedAccounts","FindMinimalMetadata","FindManyApplications","AddQueryToEventStream","AggregateProbes","FindManyProbes","FindOneWorkspaceMember","TrackAnalytics"]
+port requests=184 ops=["PublicWorkspaceData","GetPublicWorkspaceDataByDomain","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream"]
 non-read ops seen: ref=[] port=[] (empty proves the scenario committed no write)
 
 ## Pixel
-ref: crop=15138B full=77756B bbox rows=19
-port: crop=15119B full=76361B bbox rows=19
+ref: crop=15138B full=76943B bbox rows=19
+port: crop=15119B full=76806B bbox rows=19
 
 # toast / dark
 selector: ref=[role=region][aria-label="Notifications"] | port=[role=region][aria-label="Notifications"]
-trigger: ref={"trigger":"email+continue+forgot","email":"no-such-user-mx76kqni@nowhere.test"} | port={"trigger":"email+continue+forgot","email":"no-such-user-mx76mxvn@nowhere.test"}
+trigger: ref={"trigger":"email+continue+forgot","email":"no-such-user-mx7bips9@nowhere.test"} | port={"trigger":"email+continue+forgot","email":"no-such-user-mx7bc5co@nowhere.test"}
 closed by: ref="dismiss-clicked" | port="dismiss-clicked"
+landed url: legal=["/welcome"] ref=ON-ROUTE port=ON-ROUTE
+landed shapes: ref={"/welcome":5} port={"/welcome":5} | recordMode ref=SIDE_PANEL,USER_CHOICE|SIDE_PANEL|RECORD_PAGE port=SIDE_PANEL | timing open/exit-frames
+overlay resolved from: ref=["primary"] port=["primary"] (fallback = the pinned selector missed and the panel was found structurally)
 
 ## Node / geometry (opened step)
 node count: ref=19 port=19 delta=0 (equal)
@@ -65,7 +71,7 @@ rect.x: ref=1132 port=1132 delta=0px equal
 rect.y: ref=834 port=834 delta=0px equal
 rect.w: ref=296 port=296 delta=0px equal
 rect.h: ref=54 port=54 delta=0px equal
-snapshot taken once the box and its subtree stopped changing: ref=567ms stable=true nodes=18 port=568ms stable=true nodes=18
+snapshot taken once the box and its subtree stopped changing: ref=566ms stable=true nodes=18 port=560ms stable=true nodes=18
 
 ## Subtree shape (dom-opened)
 nodes: ref=19 port=19 delta=0
@@ -86,13 +92,13 @@ paired nodes: 1 (ref subtree 19, port subtree 19); 1 fully agree on the 44 decis
 - "If this email is registe" <div> ref._message_181ka_40 vs port.t-toast-message: 0/42 props differ
 
 ## Timing
-appeared (trigger -> overlay measurable): ref=171ms port=111ms
-enter (first->last visual change): ref=517.6ms port=520.1ms delta=2.5ms port later
-exit (last visual change after close): ref=506.5ms port=514.2ms delta=7.7ms port later
-node removed from DOM at: ref=325ms port=366ms (0 = unmounted immediately, null = still mounted when the wait ended)
+appeared (trigger -> overlay measurable): ref=102ms port=113ms
+enter (first->last visual change): ref=491.8ms port=514.7ms delta=22.9ms port later
+exit (last visual change after close): ref=503.6ms port=493ms delta=-10.6ms ref later
+node removed from DOM at: ref=344ms port=341ms (0 = unmounted immediately, null = still mounted when the wait ended)
 transition (opened root): ref="all / 0s / ease" port="all / 0s / ease"
-style sampling: ref median=6.1ms port=5.9ms (<=16ms required)
-mutations: ref open=34 close=3 | port open=14 close=4
+style sampling: ref median=5.9ms port=6ms (<=16ms required)
+mutations: ref open=33 close=3 | port open=14 close=4
 style events: ref=["transitionrun:transform","transitionrun:grid-template-rows","transitionrun:opacity","animationstart:_toastCountdown_1vuo8_1","transitionend:grid-template-rows","transitionend:opacity","transitionend:transform"] port=["transitionrun:transform","transitionrun:grid-template-rows","transitionrun:opacity","animationstart:_toastCountdown_1vuo8_1","transitionend:grid-template-rows","transitionend:opacity","transitionend:transform"]
 
 ## Focus on open
@@ -102,10 +108,10 @@ same focused control kind: YES (ref=input port=input)
   note: class strings differ because the reference build is hashed; not a parity signal
 
 ## Wire
-ref requests=91 ops=["GetCurrentUser","GetPublicWorkspaceDataByDomain","MyConnectedAccounts","FindMinimalMetadata","FindManyApplications","AddQueryToEventStream","AggregateProbes","FindManyProbes","TrackAnalytics","CheckUserExists","EmailPasswordResetLink","GetLoginTokenFromCredentials"]
-port requests=76 ops=["PublicWorkspaceData","GetPublicWorkspaceDataByDomain","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream"]
+ref requests=275 ops=["RemoveQueryFromEventStream","OnEventSubscription","GetCurrentUser","GetPublicWorkspaceDataByDomain","MyConnectedAccounts","FindMinimalMetadata","FindManyApplications","AddQueryToEventStream","AggregateProbes","FindManyProbes","FindOneWorkspaceMember","TrackAnalytics"]
+port requests=184 ops=["PublicWorkspaceData","GetPublicWorkspaceDataByDomain","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream"]
 non-read ops seen: ref=[] port=[] (empty proves the scenario committed no write)
 
 ## Pixel
-ref: crop=13558B full=75199B bbox rows=19
-port: crop=15083B full=69549B bbox rows=19
+ref: crop=13558B full=75159B bbox rows=19
+port: crop=15083B full=69954B bbox rows=19

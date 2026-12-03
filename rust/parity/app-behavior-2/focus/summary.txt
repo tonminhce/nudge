@@ -1,44 +1,6 @@
 # focus / light (keyboard trail)
-1. ref=tab:div.s1jucczu | port=tab:a.header-logo   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
-2. ref=tab:button._button_1tycy_1 _button_1qwl0_1 _button_prhtf_1 | port=tab:button.global-search
-3. ref=tab:button._button_1tycy_1 _button_1qwl0_1 _button_prhtf_1 | port=tab:button.app-icon-button
-4. ref=tab:button.s1uu8zwp | port=tab:button.app-icon-button theme-toggle
-5. ref=tab:button.s1uu8zwp | port=tab:button.user-avatar
-6. ref=tab:a.navigation-drawer-item  ssah544 | port=tab:button.t-popover-trigger   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
-7. ref=handle-focus:div.s15hjodz | port=handle-focus:div.record-header-title
-8. ref=space:div.s15hjodz | port=space:div.record-header-title
-9. ref=arrow-right-x2:div.s15hjodz | port=arrow-right-x2:div.record-header-title
-10. ref=modal-open:input._input_9s89k_1 _md_9s89k_68 _search_wvat8_100 | port=modal-open:input.record-column-add-search-input
-11. ref=modal-arrow-down:button._root_fylp5_2 | port=modal-arrow-down:input.record-column-add-search-input   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
-12. ref=modal-arrow-down:button._root_fylp5_2 | port=modal-arrow-down:input.record-column-add-search-input   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
-13. ref=modal-arrow-down:button._root_fylp5_2 | port=modal-arrow-down:input.record-column-add-search-input   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
-14. ref=panel-open:div.s153snif | port=panel-open:button.side-panel-icon-button side-panel-icon-button-outline   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
-15. ref=panel-tab:div.s1f5mhhy | port=panel-tab:button.side-panel-icon-button side-panel-icon-button-outline   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
-
-initial focus: ref=body. port=body.
-trail length: ref=15 port=15 delta=0
-same element type at the same hop: 8/15
-identical tag+class at the same hop: 0/15 (0 is expected: the reference classes are hashed)
-
-table contract (what each side exposes to keyboard a11y):
-- roleRows: ref=0 port=4  delta=4
-- roleCells: ref=0 port=12  delta=12
-- grid: ref=0 port=0  equal
-- tabbable: ref=44 port=26  delta=-18
-- tabbableMinus1: ref=3 port=55  delta=52
-- dragHandles: ref=8 port=7  delta=-1
-aria-activedescendant: ref=[] port=[]
-handles tabindex: ref=["0","0","0","0","0","0","0","0"] port=["0","0","0","0","0","0","0"]
-
-roving inside the modal:
-  ref: {"zero":1,"minus1":16,"active":true} (first sampled at modal-open hop undefined)
-  port: {"zero":0,"minus1":0,"active":true} (first sampled at modal-open hop undefined)
-
-focus ring on the first 3 stops:
-  ref: ["1px auto rgb(0, 95, 204)","2px solid color(display-p3 0.276 0.384 0.837)","2px solid color(display-p3 0.276 0.384 0.837)"]
-  port: ["1px auto rgb(0, 95, 204)","1px auto rgb(0, 95, 204)","2px solid color(display-p3 0.276 0.384 0.837)"]
-
-# focus / dark (keyboard trail)
+landed url: expected=/objects/people ref=ON-ROUTE port=ON-ROUTE
+timing: focus legs sample hop destinations after a 200 ms settle per keypress, so they carry no open/exit latency - the evidence here is the order, not the milliseconds.
 1. ref=tab:div.s1jucczu | port=tab:a.header-logo   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
 2. ref=tab:button._button_1tycy_1 _button_1qwl0_1 _button_prhtf_1 | port=tab:button.global-search
 3. ref=tab:button._button_1tycy_1 _button_1qwl0_1 _button_prhtf_1 | port=tab:button.app-icon-button
@@ -65,7 +27,49 @@ table contract (what each side exposes to keyboard a11y):
 - roleCells: ref=0 port=12  delta=12
 - grid: ref=0 port=0  equal
 - tabbable: ref=44 port=26  delta=-18
-- tabbableMinus1: ref=3 port=55  delta=52
+- tabbableMinus1: ref=3 port=57  delta=54
+- dragHandles: ref=8 port=7  delta=-1
+aria-activedescendant: ref=[] port=[]
+handles tabindex: ref=["0","0","0","0","0","0","0","0"] port=["0","0","0","0","0","0","0"]
+
+roving inside the modal:
+  ref: {"zero":1,"minus1":16,"active":true} (first sampled at modal-open hop undefined)
+  port: {"zero":0,"minus1":0,"active":false} (first sampled at modal-open hop undefined)
+
+focus ring on the first 3 stops:
+  ref: ["1px auto rgb(0, 95, 204)","2px solid color(display-p3 0.276 0.384 0.837)","2px solid color(display-p3 0.276 0.384 0.837)"]
+  port: ["1px auto rgb(0, 95, 204)","1px auto rgb(0, 95, 204)","2px solid color(display-p3 0.276 0.384 0.837)"]
+
+# focus / dark (keyboard trail)
+landed url: expected=/objects/people ref=ON-ROUTE port=ON-ROUTE
+timing: focus legs sample hop destinations after a 200 ms settle per keypress, so they carry no open/exit latency - the evidence here is the order, not the milliseconds.
+1. ref=tab:div.s1jucczu | port=tab:a.header-logo   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
+2. ref=tab:button._button_1tycy_1 _button_1qwl0_1 _button_prhtf_1 | port=tab:button.global-search
+3. ref=tab:button._button_1tycy_1 _button_1qwl0_1 _button_prhtf_1 | port=tab:button.app-icon-button
+4. ref=tab:button.s1uu8zwp | port=tab:button.app-icon-button theme-toggle
+5. ref=tab:button.s1uu8zwp | port=tab:button.user-avatar
+6. ref=tab:a.navigation-drawer-item  ssah544 | port=tab:button.t-popover-trigger   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
+7. ref=handle-focus:div.s15hjodz | port=handle-focus:div.record-header-title
+8. ref=space:div.s15hjodz | port=space:div.record-header-title
+9. ref=arrow-right-x2:div.s15hjodz | port=arrow-right-x2:div.record-header-title
+10. ref=modal-open:input._input_9s89k_1 _md_9s89k_68 _search_wvat8_100 | port=modal-open:button.t-popover-trigger   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
+11. ref=modal-arrow-down:button._root_fylp5_2 | port=modal-arrow-down:input.record-column-add-search-input   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
+12. ref=modal-arrow-down:button._root_fylp5_2 | port=modal-arrow-down:input.record-column-add-search-input   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
+13. ref=modal-arrow-down:button._root_fylp5_2 | port=modal-arrow-down:input.record-column-add-search-input   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
+14. ref=panel-open:div.s153snif | port=panel-open:button.side-panel-icon-button side-panel-icon-button-outline   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
+15. ref=panel-tab:div.s1f5mhhy | port=panel-tab:button.side-panel-icon-button side-panel-icon-button-outline   <-- DIFFERENT ELEMENT TYPE AT THIS HOP
+
+initial focus: ref=body. port=body.
+trail length: ref=15 port=15 delta=0
+same element type at the same hop: 7/15
+identical tag+class at the same hop: 0/15 (0 is expected: the reference classes are hashed)
+
+table contract (what each side exposes to keyboard a11y):
+- roleRows: ref=0 port=4  delta=4
+- roleCells: ref=0 port=12  delta=12
+- grid: ref=0 port=0  equal
+- tabbable: ref=44 port=26  delta=-18
+- tabbableMinus1: ref=3 port=57  delta=54
 - dragHandles: ref=8 port=7  delta=-1
 aria-activedescendant: ref=[] port=[]
 handles tabindex: ref=["0","0","0","0","0","0","0","0"] port=["0","0","0","0","0","0","0"]
