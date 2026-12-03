@@ -4991,14 +4991,43 @@ def batch_route_side_line(resp):
         (resp.get("bodyHead") or "").replace("\n", " ")[:90])
 
 
+def batch_route_message(resp):
+    """The error body the status alone hides, measured rather than recalled.
+
+    The head is a prefix, so an unparseable fragment is compared as text at the same length on both
+    sides; that keeps a tail-only difference invisible and says so in the row rather than guessing."""
+    raw = (resp.get("bodyHead") or "").strip()
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        return "body=%s" % raw[:90]
+    if isinstance(parsed, dict):
+        parts = []
+        for key in ("message", "messages", "error", "code"):
+            value = parsed.get(key)
+            if isinstance(value, (list, tuple)):
+                value = ",".join(str(v) for v in value)
+            if value:
+                parts.append("%s=%s" % (key, value))
+        if parts:
+            return " ".join(parts)[:140]
+    return "body=%s" % raw[:90]
+
+
 def batch_route_axis(ref, port):
-    """The one axis the #280 claim rests on: does this segment order resolve to a route at all.
+    """The axis the #280 claim rests on: does this segment order resolve to a route, and does the
+    refusal say the same thing when both sides refuse?
 
     A GET writes nothing, so a status delta is a route-shape fact rather than a data fact, and two
-    sides agreeing on 404 is a pass, not a missing measurement."""
-    if ref["status"] == port["status"]:
-        return None
-    return "status ref=%s port=%s" % (ref["status"], port["status"])
+    sides agreeing on 404 is a pass, not a missing measurement. A 200 pair is a data comparison, so
+    only an error status gets its body read."""
+    if ref["status"] != port["status"]:
+        return "status ref=%s port=%s" % (ref["status"], port["status"])
+    if ref["status"] >= 400:
+        ref_body, port_body = batch_route_message(ref), batch_route_message(port)
+        if ref_body != port_body:
+            return "%s | body %s vs %s" % ("error-body", ref_body, port_body)
+    return None
 
 
 def run_rest_batch_route(add, ref_creds, ref_token, port_token):
@@ -5015,8 +5044,11 @@ def run_rest_batch_route(add, ref_creds, ref_token, port_token):
         port = framing_probe("GET", PORT_ORIGIN + path, None,
                              framing_headers(PORT_ORIGIN, port_token, "get"))
         axis = batch_route_axis(ref, port)
-        results.append({"path": path, "reference": {"status": ref["status"], "bodyLen": ref["bodyLen"]},
-                        "port": {"status": port["status"], "bodyLen": port["bodyLen"]},
+        results.append({"path": path,
+                        "reference": {"status": ref["status"], "bodyLen": ref["bodyLen"],
+                                      "message": batch_route_message(ref)},
+                        "port": {"status": port["status"], "bodyLen": port["bodyLen"],
+                                 "message": batch_route_message(port)},
                         "axis": axis})
         if axis is None:
             continue
@@ -5052,6 +5084,23 @@ def batch_route_selftest():
         failures.append("two sides resolving the same order produced a row")
     if batch_route_axis(unroutable, unroutable) is not None:
         failures.append("two sides refusing the same order produced a row")
+    uuid_refusal = {"status": 400, "bodyLen": 71, "contentType": "application/json",
+                    "bodyHead": '{"message":"\\"batch\\" is not a valid UUID",'
+                                '"error":"Bad Request","statusCode":400}'}
+    object_refusal = {"status": 400, "bodyLen": 88, "contentType": "application/json",
+                      "bodyHead": '{"statusCode":400,"error":"Error",'
+                                  '"messages":["object \'batch\' not found. eg: companies"]}'}
+    list_answer = {"status": 200, "bodyLen": 3120, "contentType": "application/json",
+                   "bodyHead": '{"data":[{"id":"22222222-2222-2222-2222-222222222222"}'}
+    if batch_route_axis(uuid_refusal, object_refusal) is None:
+        failures.append("two http 400 refusals saying different things produced no axis")
+    if batch_route_axis(uuid_refusal, uuid_refusal) is not None:
+        failures.append("the same http 400 refusal on both sides produced a row")
+    if batch_route_axis(resolved, list_answer) is not None:
+        failures.append("two http 200 answers with different rows produced a route row")
+    if "not a valid UUID" not in batch_route_message(uuid_refusal):
+        failures.append("batch_route_message lost the reference wording: %r"
+                        % batch_route_message(uuid_refusal))
     anchor = str(ANCHORS.get("rest_batch") or "")
     if not anchor or anchor.endswith(":0"):
         failures.append("rest_batch anchor unresolved: %r" % anchor)
@@ -5067,8 +5116,9 @@ def batch_route_selftest():
         for failure in failures:
             log("FAIL batch-route-selftest: %s" % failure)
         raise SystemExit(1)
-    log("batch-route-selftest: a status delta on either order emits exactly one row, agreement in "
-        "either direction emits none, and the anchor resolves to %s" % anchor)
+    log("batch-route-selftest: a status delta or a differing http 400 body on either order emits "
+        "exactly one row, agreement in either direction and a 200-vs-200 body difference emit none, "
+        "and the anchor resolves to %s" % anchor)
     return 0
 
 
