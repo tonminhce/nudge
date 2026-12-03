@@ -1813,12 +1813,8 @@ mod tests {
         raw[6] = (raw[6] & 0x0f) | 0x70;
         raw[8] = (raw[8] & 0x3f) | 0x80;
         let seven = Uuid::from_bytes(raw);
-        let token = URL_SAFE_NO_PAD.encode(format!(
-            "{}.{}.{}",
-            seven,
-            Uuid::new_v4(),
-            Uuid::new_v4()
-        ));
+        let token =
+            URL_SAFE_NO_PAD.encode(format!("{}.{}.{}", seven, Uuid::new_v4(), Uuid::new_v4()));
 
         assert_eq!(seven.get_version_num(), 7);
         assert_eq!(
