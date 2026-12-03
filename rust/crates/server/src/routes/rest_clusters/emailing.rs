@@ -485,7 +485,8 @@ async fn insert_open(
 
     sqlx::query(
         "INSERT INTO core.\"messageView\" \
-         (\"workspaceId\", \"messageCampaignId\", \"deliveryId\", \"eventId\", \"occurredAt\", activityClass) \
+         (\"workspaceId\", \"messageCampaignId\", \"deliveryId\", \"eventId\", \"occurredAt\", \
+          \"activityClass\") \
          VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING",
     )
     .bind(workspace_id)
@@ -510,7 +511,8 @@ async fn insert_click(
 
     sqlx::query(
         "INSERT INTO core.\"shortLinkClick\" \
-         (\"workspaceId\", \"messageCampaignId\", \"shortLinkId\", \"deliveryId\", \"eventId\", \"occurredAt\", activityClass) \
+         (\"workspaceId\", \"messageCampaignId\", \"shortLinkId\", \"deliveryId\", \"eventId\", \
+          \"occurredAt\", \"activityClass\") \
          VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING",
     )
     .bind(workspace_id)
@@ -2183,7 +2185,7 @@ mod tests {
         assert_eq!(decode_identifiers(&pair), None);
     }
 
-    fn mint_token(workspace_id: Uuid, payload: &str) -> String {
+    async fn mint_token(workspace_id: Uuid, payload: &str) -> String {
         let state = state_without_services();
         let raw_key = state
             .config
@@ -2197,11 +2199,11 @@ mod tests {
         ))
     }
 
-    fn test_keys() -> Vec<String> {
+    async fn test_keys() -> Vec<String> {
         raw_encryption_keys(&state_without_services())
     }
 
-    fn sealed(issued_at: i64, extra: &str) -> (Uuid, String) {
+    async fn sealed(issued_at: i64, extra: &str) -> (Uuid, String) {
         let workspace_id = Uuid::new_v4();
 
         (
@@ -2212,15 +2214,16 @@ mod tests {
                     "{{\"workspaceId\":\"{workspace_id}\",\"emailAddress\":\"bob@example.com\",\
                      {extra}\"issuedAt\":{issued_at}}}"
                 ),
-            ),
+            )
+            .await,
         )
     }
 
-    #[test]
-    fn a_workspace_sealed_token_round_trips_to_its_payload() {
+    #[tokio::test]
+    async fn a_workspace_sealed_token_round_trips_to_its_payload() {
         let issued_at = now_millis();
-        let (workspace_id, token) = sealed(issued_at, "");
-        let (payload, is_expired) = verify_unsubscribe_token(&test_keys(), &token, issued_at)
+        let (workspace_id, token) = sealed(issued_at, "").await;
+        let (payload, is_expired) = verify_unsubscribe_token(&test_keys().await, &token, issued_at)
             .expect("a token sealed with the workspace key opens");
 
         assert_eq!(payload.workspace_id, workspace_id);
@@ -2232,22 +2235,22 @@ mod tests {
         );
     }
 
-    #[test]
-    fn the_expiry_window_is_exclusive_at_seven_hundred_thirty_days() {
+    #[tokio::test]
+    async fn the_expiry_window_is_exclusive_at_seven_hundred_thirty_days() {
         let now = now_millis();
-        let (_, boundary) = sealed(now - UNSUBSCRIBE_TOKEN_MAX_AGE_MS, "");
-        let (_, past) = sealed(now - UNSUBSCRIBE_TOKEN_MAX_AGE_MS - 1, "");
+        let (_, boundary) = sealed(now - UNSUBSCRIBE_TOKEN_MAX_AGE_MS, "").await;
+        let (_, past) = sealed(now - UNSUBSCRIBE_TOKEN_MAX_AGE_MS - 1, "").await;
         let (_payload, at_boundary) =
-            verify_unsubscribe_token(&test_keys(), &boundary, now).expect("boundary opens");
+            verify_unsubscribe_token(&test_keys().await, &boundary, now).expect("boundary opens");
         let (_payload, beyond) =
-            verify_unsubscribe_token(&test_keys(), &past, now).expect("past opens");
+            verify_unsubscribe_token(&test_keys().await, &past, now).expect("past opens");
 
         assert!(!at_boundary, "now minus the age is not yet expired");
         assert!(beyond, "one millisecond past the age is expired");
     }
 
-    #[test]
-    fn a_token_is_rejected_before_decryption_when_its_shape_is_wrong() {
+    #[tokio::test]
+    async fn a_token_is_rejected_before_decryption_when_its_shape_is_wrong() {
         assert!(!is_well_formed_token(""));
         assert!(!is_well_formed_token("has a space"));
         assert!(!is_well_formed_token("dots.are.not.in.the.alphabet"));
@@ -2258,14 +2261,14 @@ mod tests {
             &"a".repeat(UNSUBSCRIBE_TOKEN_MAX_LENGTH)
         ));
         assert!(
-            verify_unsubscribe_token(&test_keys(), &"a".repeat(64), now_millis()).is_none(),
+            verify_unsubscribe_token(&test_keys().await, &"a".repeat(64), now_millis()).is_none(),
             "a well formed alphabet with no envelope separator cannot be verified"
         );
-        assert!(verify_unsubscribe_token(&test_keys(), "bmFobg", now_millis()).is_none());
+        assert!(verify_unsubscribe_token(&test_keys().await, "bmFobg", now_millis()).is_none());
     }
 
-    #[test]
-    fn a_payload_naming_another_workspace_is_rejected() {
+    #[tokio::test]
+    async fn a_payload_naming_another_workspace_is_rejected() {
         let prefix_id = Uuid::new_v4();
         let payload_id = Uuid::new_v4();
         let token = mint_token(
@@ -2275,27 +2278,29 @@ mod tests {
                  \"issuedAt\":{}}}",
                 now_millis()
             ),
-        );
+        )
+        .await;
 
         assert!(
-            verify_unsubscribe_token(&test_keys(), &token, now_millis()).is_none(),
+            verify_unsubscribe_token(&test_keys().await, &token, now_millis()).is_none(),
             "the sealed workspaceId must equal the token prefix"
         );
     }
 
-    #[test]
-    fn the_preview_field_only_accepts_the_true_literal() {
-        let (workspace_id, truthy) = sealed(now_millis(), "\"preview\":true,");
+    #[tokio::test]
+    async fn the_preview_field_only_accepts_the_true_literal() {
+        let (workspace_id, truthy) = sealed(now_millis(), "\"preview\":true,").await;
         let (payload, _expired) =
-            verify_unsubscribe_token(&test_keys(), &truthy, now_millis()).expect("true opens");
+            verify_unsubscribe_token(&test_keys().await, &truthy, now_millis())
+                .expect("true opens");
 
         assert_eq!(payload.workspace_id, workspace_id);
         assert!(payload.is_preview);
 
-        let (_, numeric) = sealed(now_millis(), "\"preview\":1,");
+        let (_, numeric) = sealed(now_millis(), "\"preview\":1,").await;
 
         assert!(
-            verify_unsubscribe_token(&test_keys(), &numeric, now_millis()).is_none(),
+            verify_unsubscribe_token(&test_keys().await, &numeric, now_millis()).is_none(),
             "zod rejects a preview that is not the true literal"
         );
     }
@@ -2609,13 +2614,26 @@ mod tests {
 
     #[test]
     fn the_preferences_style_matches_the_upstream_block() {
+        assert_eq!(
+            PREFERENCES_PAGE_STYLE.len(),
+            1_067,
+            "the style block is upstream's PAGE_STYLE byte for byte"
+        );
         assert!(PREFERENCES_PAGE_STYLE.starts_with(
             "body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fafafa"
         ));
         assert!(PREFERENCES_PAGE_STYLE.contains(
             ".topic input{width:18px;height:18px;accent-color:color(display-p3 0.276 0.384 0.837)}"
         ));
-        assert!(!PREFERENCES_PAGE_STYLE.contains("text-align:center}"));
+        assert!(
+            PREFERENCES_PAGE_STYLE.contains(".topics{text-align:left;margin:0 0 28px}"),
+            "the topic list stays left aligned"
+        );
+        assert_eq!(
+            PREFERENCES_PAGE_STYLE.matches("text-align:center}").count(),
+            1,
+            "the divider is the only centred rule in the block"
+        );
     }
 
     #[tokio::test]
@@ -2790,6 +2808,13 @@ mod db_tests {
         rows.iter()
             .map(|(_, activity_class)| activity_class.as_str())
             .collect()
+    }
+
+    fn sorted_rows(rows: &[(String, Option<Uuid>)]) -> Vec<(String, Option<Uuid>)> {
+        let mut sorted = rows.to_vec();
+
+        sorted.sort();
+        sorted
     }
 
     async fn click_rows(state: &AppState, campaign_id: Uuid) -> Vec<(Uuid, Uuid)> {
@@ -3195,14 +3220,20 @@ mod db_tests {
             .expect("the first save settles");
 
         let after_drop = suppressions(&state, seeded.workspace_id, email).await;
+        let expected_drop = vec![
+            (REASON_UNSUBSCRIBE.to_string(), Some(dropped)),
+            (REASON_UNSUBSCRIBE.to_string(), Some(kept)),
+        ];
 
         assert_eq!(
-            after_drop,
-            vec![
-                (REASON_UNSUBSCRIBE.to_string(), Some(dropped)),
-                (REASON_UNSUBSCRIBE.to_string(), Some(kept)),
-            ],
+            sorted_rows(&after_drop),
+            sorted_rows(&expected_drop),
             "a topic id outside the public set is not a kept topic"
+        );
+        assert_eq!(
+            after_drop.len(),
+            expected_drop.len(),
+            "no third suppression row appeared"
         );
 
         set_topic_opt_outs(&state, seeded.workspace_id, email, &[kept], true)
@@ -3322,7 +3353,7 @@ mod db_tests {
             .clone()
             .unwrap_or_else(|| state.config.app_secret.clone());
         let token = URL_SAFE_NO_PAD.encode(format!(
-            "{}{}",
+            "{}.{}",
             seeded.workspace_id,
             encrypt_versioned_for_workspace(
                 &raw_key,
@@ -3403,7 +3434,7 @@ mod db_tests {
         );
 
         let preview = URL_SAFE_NO_PAD.encode(format!(
-            "{}{}",
+            "{}.{}",
             seeded.workspace_id,
             encrypt_versioned_for_workspace(
                 &raw_key,
@@ -3461,7 +3492,7 @@ mod db_tests {
         );
 
         let expired = URL_SAFE_NO_PAD.encode(format!(
-            "{}{}",
+            "{}.{}",
             seeded.workspace_id,
             encrypt_versioned_for_workspace(
                 &raw_key,
