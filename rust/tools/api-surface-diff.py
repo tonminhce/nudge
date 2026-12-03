@@ -1667,6 +1667,9 @@ def render_ledger(artifact, ledger):
             dispatch_control_entry.get("path"), dispatch_control_entry.get("axis")))
     dispatch_gap_paths = ", ".join("`%s` (%s)" % (e["path"], e["gapAxis"])
                                    for e in (rest.get("dispatchGapMissing") or [])[:4])
+    n_scan_miss = len(rest.get("referenceScanMisses") or [])
+    scan_miss_paths = ", ".join("`%s` (%s, http %s)" % (e["path"], e["why"], e["refHttp"])
+                                for e in (rest.get("referenceScanMisses") or [])[:4])
     deprecation_blocks = OrderedDict(
         (plane, (cov.get(plane) or {}).get("deprecation"))
         for plane in ("metadata", "core") if (cov.get(plane) or {}).get("deprecation"))
@@ -1969,6 +1972,13 @@ def render_ledger(artifact, ledger):
         "(#251 for the last-segment identifier rule). %s"
         % (n_dispatch_gap, dispatch_gap_paths or "none on this run",
            "A diverging control also lands here, since the fixture cannot prove agreement either way."),
+        "- **reference paths the reference refuses** (%d rows): %s. A harvested decorator whose live "
+        "answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim "
+        "about the port, so the row is filed against the collector at `%s` as a measurement gap instead. "
+        "This is the shape the #253 phantom took: the scan filed `/file` while the reference answered "
+        "`Cannot GET /file`."
+        % (n_scan_miss, scan_miss_paths or "none on this run",
+           rest.get("referenceScanAnchor") or "not resolved"),
         "- **union fidelity classes** (%d rows): %s. The leg reads `UNION_REGISTRY` before "
         "`TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's "
         "`TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone "
@@ -2177,6 +2187,48 @@ def route_selftest():
             check("record-export-methods", sorted(record["methods"]), ["get"])
             check("record-export-declared", record["declared"], "/file/record-export/:id")
         check("reference-decorators-all-resolved", REF_SCAN_UNRESOLVED, [])
+
+    # A harvested route the running reference refuses is the collector's problem, not the port's.
+    phantom = reference_handler_for(
+        404, '{"message":"Cannot GET /file","error":"Not Found","statusCode":404}')
+    check("scan-miss-sees-a-framework-refusal", phantom, (False, "cannot-route"))
+    genuine = reference_handler_for(404, '{"message":"Export not found."}')
+    check("control-real-handler-404-is-not-a-scan-miss", genuine, (True, "handler http 404"))
+    shell = reference_handler_for(200, "<!DOCTYPE html><html><body><div id=root></body></html>")
+    check("scan-miss-sees-the-spa-shell", shell, (False, "spa-shell"))
+    if not re.fullmatch(r"rust/tools/api-surface-diff\.py:\d+", REF_SCAN_ANCHOR):
+        failures.append("the scan-miss anchor is not a self-resolved differ file:line: %r" % REF_SCAN_ANCHOR)
+    else:
+        anchor_line = int(REF_SCAN_ANCHOR.rsplit(":", 1)[1])
+        anchor_source = load_source(os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "api-surface-diff.py")).splitlines()
+        if "def collect_reference_routes" not in anchor_source[anchor_line - 1]:
+            failures.append("the scan-miss anchor points at %r, not at the collector"
+                            % anchor_source[anchor_line - 1][:48])
+    source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               "api-surface-diff.py"), encoding="utf-8").read()
+    leg_start = re.search(r"^def run_rest_surface\(", source, re.M)
+    if not leg_start:
+        failures.append("the REST leg definition was not found, so its scan check cannot be pinned")
+        leg_body = ""
+    else:
+        leg_body = source[leg_start.start():].split("\ndef ", 1)[0]
+    for fragment in ('if not ref_ok and ref_why in ("cannot-route", "spa-shell"):',
+                     '"reference-scan-miss:%s" % path', "reference_scan_misses.append(",
+                     'note="measurement gap: the reference\'s own answer contradicts the harvested route"'):
+        if fragment not in leg_body:
+            failures.append("the reference-side scan check is not wired into the REST leg: missing %r"
+                            % fragment)
+    ledger_body = source.split("def render_ledger")[1].split("\ndef ", 1)[0]
+    if leg_body.count('summary["referenceScanMisses"]') != 1:
+        failures.append("the REST leg files referenceScanMisses %d time(s) instead of once"
+                        % leg_body.count('summary["referenceScanMisses"]'))
+    if ledger_body.count('"referenceScanMisses"') < 1:
+        failures.append("referenceScanMisses is written but the ledger never reads it back")
+    if ledger_body.count("referenceScanAnchor") < 1:
+        failures.append("the ledger bullet never names the collector the row is filed against")
+    if "the reference refuses" not in ledger_body:
+        failures.append("a scan miss has no ledger bullet, so the row would sit in the artifact unseen")
 
     for line in failures:
         log("FAIL %s" % line)
@@ -4834,6 +4886,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     dispatch_covered = []
     dispatch_gaps = []
     reference_reached = []
+    reference_scan_misses = []
     inconclusive = []
     catch_all_covered = []
     extra_rows = 0
@@ -4904,6 +4957,23 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
         port_status, port_body = http_probe("GET", PORT_ORIGIN + probe_path, None, port_headers)
         ref_status, ref_body = get(ref_origin + probe_path, ref_host, ref_headers)
         probed += 1
+        ref_ok, ref_why = reference_handler_for(ref_status, ref_body)
+        if not ref_ok and ref_why in ("cannot-route", "spa-shell"):
+            reference_scan_misses.append({
+                "path": path, "declared": entry.get("declared", path),
+                "file": entry.get("file", ""), "refHttp": ref_status, "why": ref_why,
+                "portHttp": port_status, "referenceHead": (ref_body or "")[:120]})
+            add("rest", "reference-scan-miss:%s" % path,
+                "the decorator scan files %s as a reference route from %s, but the running reference "
+                "refuses it (http %s, %s): either the collector mis-harvested the path or the module "
+                "is not mounted upstream" % (
+                    path, entry.get("file", "an upstream controller"), ref_status, ref_why),
+                "port answers http %s; a refusal on BOTH sides says nothing about the port, so this "
+                "row is attributed to the scan" % port_status,
+                REF_SCAN_ANCHOR, "reference-scan-miss",
+                note="measurement gap: the reference's own answer contradicts the harvested route",
+                known=rest_group_note(path))
+            continue
         served, why = port_specific_handler(port_status, port_body)
         static_dispatch = path in meta_routes
         gap_axis = None
@@ -4941,6 +5011,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
             known=rest_group_note(path))
     summary = rest_summary(port_routes, ref_routes, probed, reference_reached,
                            paired_templated)
+    summary["referenceScanMisses"] = sorted(reference_scan_misses, key=lambda e: e["path"])
     summary["referenceUnresolvedDecoratorPaths"] = sorted(
         REF_SCAN_UNRESOLVED, key=lambda e: (e["file"], e["kind"], e["argument"]))
     summary["referenceWildcardMounts"] = sorted(
@@ -5870,6 +5941,11 @@ def collect_reference_routes():
     return out
 
 
+# The scan-miss row points at the collector itself, so the anchor is read from the function rather than
+# typed as a line number that rots the next time the file changes.
+REF_SCAN_ANCHOR = "rust/tools/api-surface-diff.py:%d" % collect_reference_routes.__code__.co_firstlineno
+
+
 def rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
                  paired_templated):
     return {"portDeclared": len(port_routes), "referenceDeclared": len(ref_routes),
@@ -5878,6 +5954,7 @@ def rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
             "pairedTemplated": sorted(paired_templated),
             "probed": probed,
             "unparsedRouteCalls": sorted(ROUTE_SCAN_MISSES, key=lambda e: e["file"]),
+            "referenceScanAnchor": REF_SCAN_ANCHOR,
             "referenceServesOutsideControllers": sorted(entry["path"] for entry in served_outside_controllers),
             "referencePrefixes": sorted({p.split("/")[1] for p in ref_routes if "/" in p[1:]})[:12]}
 
