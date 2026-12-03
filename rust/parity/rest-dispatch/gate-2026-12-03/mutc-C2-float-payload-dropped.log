@@ -1,0 +1,2 @@
+FAIL fidelity: the coercion leg does not probe a float at the Int-shaped `first`, so the #294 payload stays unanswered
+differ-fidelity-selftest: 1 check(s) failed

@@ -5664,3 +5664,111 @@ not port surface gained), `/file/record-export/{}` present as either a `dispatch
 non-empty bucket there means the resolver still invents paths. No Rust file changed in `090a451b` or
 `81285126`, so the gate stamped on `a84d63b7` (`FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC=0`, "test result: ok. 215
 passed; 0 failed; 0 ignored; 0 measured; 2341 filtered out") still describes this tree.
+
+## #281 closes on the live router, and the routes leg builds the router once per test (measured 2026-12-03T14:25:03Z–14:37:36Z, lane `feature/rest-dispatch`, base tip `11ae90cb`)
+
+The battery is `rust/parity/rest-dispatch/gate-2026-12-03/flip-281-batchX2.log`. It replicates the
+canonical harness env inside its own wrapper — `CREATEDB_RC=0 DB=nudge_lane_rd2_82352`,
+`DB_REACHABLE=1`, `REDIS_MAIN=PONG`, `REDIS_META=PONG`, `NUDGE_TEST_DATABASE_URL`, `TEST_REDIS_URL`,
+`TEST_METADATA_REDIS_URL` — and never binds 3040. Disk moved from `avail_KiB=8868560` at start to
+`avail_KiB=35019928` at 14:27:52Z once the coordinator's orphaned target was removed, so every leg
+below ran on the usable volume, not the 100%-full one.
+
+- `BASELINE_RC=0` over `-- routes::` ("test result: ok. 181 passed; 0 failed", `BASELINE_ELAPSED_S=169`,
+  `BASELINE_SLOW_WARN=0`) with the neutral sibling leg `BASELINE_CONTROL_RC=0` over
+  `-- query::entry::rest::` (34 passed).
+- `FLIP_A_APPLIED=pre-fix router plus pre-fix tag layer, flattened tests` → `RED_A_RC=101`,
+  `RED_A_RESULT="test result: FAILED. 175 passed; 5 failed"`, `RED_A_COULD_NOT_COMPILE=0`,
+  `RED_A_ERROR_CODE_LINES=0`, `RED_A_PANIC_LINES=5`, and the leg names its five failures:
+  `routes::json_etag::tests::a_linkset_leg_with_a_charset_parameter_carries_the_weak_tag`,
+  `routes::json_etag::tests::an_html_leg_with_a_charset_parameter_carries_the_weak_tag`,
+  `routes::tests::a_live_preflight_leg_carries_no_method_declaration`,
+  `routes::tests::a_method_mismatch_on_a_live_route_answers_the_not_found_envelope`,
+  `routes::tests::a_write_method_outside_the_graphql_plane_answers_the_not_found_envelope`.
+  The sibling stayed green under the same flip: `RED_A_CONTROL_RC=0`.
+- `RESTORE_RC[A]=0 mod_matches_head=yes etag_matches_head=yes` → `GREEN_A_RC=0` (181 passed).
+- `FLIP_B_APPLIED=framing trio outside planes` → `RED_B_RC=101` naming exactly one test,
+  `routes::tests::a_head_leg_on_a_registered_route_keeps_the_tag_of_its_get_body`, with
+  `RED_B_CONTROL_RC=0`; restore → `GREEN_B_RC=0` (181 passed).
+- The combined leg the coordinator asked for: `TEST_COMBINED_RC=0` over `-- routes:: query::entry::rest::`
+  ("test result: ok. 215 passed; 0 failed; 2341 filtered out", 99.27s, `TEST_COMBINED_SLOW_WARN=0`),
+  `FMT_CHECK_RC=0`, `FINAL_DIRTY_LINES=2` (the router and the differ), `DROPDB_RC=0`.
+
+The slow-leg fix is in `rust/crates/server/src/routes/mod.rs`: `live_leg` now takes `&Router` and each
+of the five live tests calls `live_app()` once (`MOD_LIVE_APP_BUILDS=5`), so a case loop no longer
+rebuilds the production router per request. No assertion changed — the same five body/etag/allow
+pins run, and `SLOW_WARN=0` on both the baseline and the combined leg is what the change buys. The
+fixtures used for the flips were regenerated from `/tmp/rd/flatten.patch` so the red legs test the
+pre-fix product code against the post-fix tests rather than a drifted copy.
+
+## The framing leg now gates itself, and the gate's own pins are gated (same run, `rust/tools/api-surface-diff.py`)
+
+`run_rest_framing` used to certify its own verdict: it emitted a `rest-framing` row for every
+divergence it observed with nothing checking that the two sides were compared over the same fixture.
+The leg now defers emission (`pending`) until `framing_fixture_control` has read the two pins it
+always probes — `GET /healthz` and `GET /totally-made-up-xyz` — and any divergence there turns every
+framing row of the run into `measurement gap: the framing fixture control diverged (...)`
+(`rowsReleased`/`rowsVoided` in `summary.restFraming`, and the ledger sentence at
+`render_ledger`'s framing paragraph). The pins were chosen because the published measure shows both
+clean on both sides, while `POST /healthz` and `OPTIONS /healthz` are genuine findings the leg must
+keep.
+
+Mutant battery `rust/parity/rest-dispatch/gate-2026-12-03/mut-framing-ctrl.log`: M1 (control
+hardcoded usable) RC=1, M2 (`note=row_note` → `None`) RC=1, M3 (a row emitted inside the probe loop)
+RC=1, M4 (ledger stops reporting the control) RC=1, M5 (empty pin list) RC=1; after restore
+`RESTORED_IDENTICAL=1`, `FINAL_FIDELITY_SELFTEST_RC=0`, `FINAL_ROUTE_SELFTEST_RC=0`,
+`FINAL_BATCH_ROUTE_SELFTEST_RC=0`, `FINAL_DISPATCH_CLEAR_SELFTEST_RC=0`.
+
+Two disclosures about how that battery was run. The first pass used `--route-selftest`, which returns
+at `main`'s flag dispatch (`api-surface-diff.py:3387`) and never reaches `fidelity_selftest`
+(`:2255`) where these pins live — all five mutants read RC=0, which was a measurement of the wrong
+function, not a vacuous gate (`gate-2026-12-03/mut-framing-ctrl-wrongflag.log`). Re-running against
+`--differ-fidelity-selftest` is the table above. Second, the pre-existing pin that was supposed to
+prove the summary reaches the artifact read
+`if 'summary["restFraming"]' not in differ_src` — the searched literal sits inside the check's own
+source, so that pin can never fail. It now matches the write site with a whitespace-tolerant regex
+(`"restFraming":\s*framing_leg`), and the coercion pins below were written the same way to avoid
+inheriting the defect.
+
+## #294: the coercion leg probes the payloads, and the tracked float answer is not attributable (`graphql-coercion`)
+
+The differ carried no coercion leg at all (`grep -n -i 'coercion' rust/tools/api-surface-diff.py`
+returned nothing before this change), so nothing in the published ledger answered what the reference
+does for `people(first: 2.5)`. The new
+`run_graphql_coercion` posts a fixed case list at both core endpoints — `float-at-first`
+(`first:2.5`), `literal-list-at-first` (`first:[1,2]`), `list-at-offset` (`offset:[1,2], first:1`) —
+plus two harness controls (`control-null-at-first`, `control-valid-first`), compares
+status/`extensions.code`/`subCode`/message/`data`-key presence (`COERCION_SHAPE_KEYS`), and emits a
+row per divergence only when the controls agree. When a responder is unreachable it falls back to the
+newest tracked two-sided capture and stamps `source=tracked-capture:<file>@<sha>`; when neither a
+live pair nor a capture exists it files a `coercion:unmeasured` gap row, so the leg cannot go quiet.
+Anchors resolve through `text_line`, so a moved shape-check literal yields `...graphql.rs:0` and the
+pin refuses it rather than publishing a stale citation: `float-at-int` cites the `is_number` arm
+(`rust/crates/server/src/query/entry/graphql.rs:1614`), the list family cites
+`fn validate_connection_arguments` (`:1608`).
+
+What the tracked captures already say, measured over their own payloads
+(`rust/parity/core-introspection/var-coercion-2026-12-03-{before,after}.json`, port shas `da9d5494`
+at 12:14:18Z and `8f10f267` at 12:42:51Z): 26 legs, **21 divergent before, 3 divergent after**, i.e.
+the shape family closes but three residuals remain — `float-at-first`, `list-at-string-bang-in-file-folder`,
+`string-var-at-composite-name-position`. The float residual is the interesting one: the reference answers
+HTTP 200 `BAD_USER_INPUT` with `invalid input syntax for type bigint: "2.5"` (the value reaches SQL and
+Postgres rejects it) while the port returns rows, because `validate_connection_arguments` accepts any
+`is_number()`, including a fraction. **Those files cannot carry the #294 claim as filed**: the leg named
+`float-at-first` stores the query `people(first:1.5)` in both captures while its reference answer quotes
+`"2.5"`, so the payload and the answer do not belong to the same request. `coercion_payload_consistency`
+is in the instrument precisely to refuse that pairing — it reports the offender and turns its row into a
+`measurement gap`, which is why no coercion closure is claimed from these artifacts.
+
+Live re-capture is blocked, not skipped: a `curl -X POST` against
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql/metadata` returned `REF_HTTP=000` during this
+battery window (14:25:03Z–14:37:36Z) and `lsof -nP -iTCP` showed no listener on 3021 or 3027, so
+neither side of the pair is reachable from this tree. The
+leg is therefore exercised against the tracked capture, and its selftest pins (`gate-2026-12-03/coercion-selftest-2.log`,
+`FIDELITY_RC=0`) plus the mutant battery (`gate-2026-12-03/mut-coercion.log`, `mut-coercion-r2.log`:
+C1 control hardcoded usable RC=1 with 3 coercion-named failures, C2 float payload dropped RC=1,
+C3 list payloads dropped RC=1, C4 unreachable made silent RC=1, C5 status-only comparator RC=1,
+C6 summary not archived RC=1, C7 anchor literal moved RC=1, C8 renderer silenced RC=1) are what
+currently stands behind it. The count change for the published ledger cannot be stamped until a
+seeded run reaches both cores; the expectation for that run is `summary.graphqlCoercion.source=live`
+and `payloadMismatch=[]`.

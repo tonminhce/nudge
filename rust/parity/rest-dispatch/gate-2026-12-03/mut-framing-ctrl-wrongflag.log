@@ -1,0 +1,21 @@
+=== M1-control-always-usable ===
+RC=0 fail_lines=0
+M1-control-always-usable_RC=0
+=== M2-note-never-applied ===
+RC=0 fail_lines=0
+M2-note-never-applied_RC=0
+=== M3-row-emitted-before-control ===
+RC=0 fail_lines=0
+M3-row-emitted-before-control_RC=0
+=== M4-ledger-silence ===
+RC=0 fail_lines=0
+M4-ledger-silence_RC=0
+=== M5-empty-fixture-pins ===
+RC=0 fail_lines=0
+M5-empty-fixture-pins_RC=0
+RESTORED_IDENTICAL=1
+FINAL_ROUTE_SELFTEST_RC=0
+FINAL_BATCH_ROUTE_SELFTEST_RC=0
+FINAL_DISPATCH_CLEAR_SELFTEST_RC=0
+FINAL_DIFFER_DIRTY_LINES=1
+MUTFC_DONE=2026-12-03T14:29:41Z

@@ -1,0 +1,36 @@
+C1-control-always-usable=ANCHOR-MISS
+=== C2-float-payload-dropped ===
+RC=1 fail_lines=1
+FAIL fidelity: the coercion leg does not probe a float at the Int-shaped `first`, so the #294 payload stays unanswered
+C2-float-payload-dropped_RC=1
+=== C3-list-payloads-dropped ===
+RC=1 fail_lines=1
+FAIL fidelity: the coercion leg does not probe a list at a scalar argument, so it cannot tell a coerced rejection from a silently dropped argument
+C3-list-payloads-dropped_RC=1
+=== C4-unreachable-silent ===
+RC=0 fail_lines=0
+C4-unreachable-silent_RC=0
+=== C5-status-only-comparator ===
+RC=1 fail_lines=2
+FAIL fidelity: a coercion answer differing only in extensions.code is not reported as a code divergence: []
+FAIL fidelity: a coercion answer differing in status and message reports ['status ref=200 port=400'], so a message-only divergence could hide behind the status
+C5-status-only-comparator_RC=1
+=== C6-summary-not-archived ===
+RC=1 fail_lines=1
+FAIL fidelity: the coercion leg's summary is never keyed into the artifact, so the ledger cannot read the control outcome back
+C6-summary-not-archived_RC=1
+=== C7-anchor-not-resolved ===
+RC=1 fail_lines=1
+FAIL fidelity: the coercion anchor for float-at-int is 'rust/crates/server/src/query/entry/graphql.rs:0', which cites no live line in the argument-shape checker — the literal the leg cites has moved
+C7-anchor-not-resolved_RC=1
+=== C8-ledger-silence ===
+RC=1 fail_lines=1
+FAIL fidelity: the renderer never reports the coercion leg, so a run whose responders were unreachable reads as silence
+C8-ledger-silence_RC=1
+RESTORED_IDENTICAL=1
+FINAL_FIDELITY_SELFTEST_RC=0
+FINAL_ROUTE_SELFTEST_RC=0
+FINAL_BATCH_ROUTE_SELFTEST_RC=0
+FINAL_DISPATCH_CLEAR_SELFTEST_RC=0
+FINAL_DIFFER_DIRTY_LINES=1
+MUTC_DONE=2026-12-03T14:37:02Z
