@@ -2282,14 +2282,14 @@ lines captured by `rust/tools/ai-agent-parity.py` into
 | root | plane | port | reference | verdict |
 |---|---|---|---|---|
 | `chatThread` | Query `/metadata` | `ai/thread.rs:172` | `ai-chat/resolvers/agent-chat.resolver.ts:86` | **CLOSED** |
-| `createChatThread` | Mutation `/metadata` | `ai/chat.rs:502`, routed by `metadata/api/handlers.rs:254` | `agent-chat.resolver.ts:114` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (port answers `NOT_FOUND`/`Thread not found`; the reference's entitlement gate answers `FORBIDDEN`, so no two-sided pair) |
-| `openDirectMessage` | Mutation `/metadata` | `ai/chat.rs:517`, routed by `metadata/api/handlers.rs:255` | `agent-chat.resolver.ts:100` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (same gate) |
-| `sendChatMessage` | Mutation `/metadata` | `ai/chat.rs:1122`, routed by `metadata/api/handlers.rs:256` | `agent-chat.resolver.ts:128` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (same gate) |
-| `retryChatMessage` | Mutation `/metadata` | `ai/chat.rs:1528`, routed by `metadata/api/handlers.rs:257` | `agent-chat.resolver.ts:205` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (same gate) |
-| `stopAgentChatStream` | Mutation `/metadata` | `ai/chat.rs:1567`, routed by `metadata/api/handlers.rs:258` | `agent-chat.resolver.ts:244` | **OPEN — reachable over `/metadata` since #196, behaviour one-sided** (same gate) |
-| `runAgent` | Mutation `/metadata` | `ai/agent_run.rs:851`, routed by `metadata/api/handlers.rs:259` | `ai-agent-execution/resolvers/agent-run.resolver.ts:64` | **OPEN — input-object leg two-sided** (`GRAPHQL_VALIDATION_FAILED` byte-identical for `input: {}`; the handler leg `BAD_USER_INPUT` is port-only, the reference is not written to) |
-| `generate` | Mutation `/metadata` | `ai/agent_run.rs:969`, routed by `metadata/api/handlers.rs:260` | `agent-run.resolver.ts:86` | **OPEN — input-object leg two-sided** (same shape as `runAgent`) |
-| `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080`, routed by `metadata/api/handlers.rs:261` | `agent-run.resolver.ts:108` | **OPEN — input-object leg two-sided** (same shape; the handler leg answers `GRAPHQL_VALIDATION_FAILED`/`runId must be a valid UUID` port-only) |
+| `createChatThread` | Mutation `/metadata` | `ai/chat.rs:502` | `agent-chat.resolver.ts:114` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `openDirectMessage` | Mutation `/metadata` | `ai/chat.rs:517` | `agent-chat.resolver.ts:100` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `sendChatMessage` | Mutation `/metadata` | `ai/chat.rs:1122` | `agent-chat.resolver.ts:128` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `retryChatMessage` | Mutation `/metadata` | `ai/chat.rs:1528` | `agent-chat.resolver.ts:205` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `stopAgentChatStream` | Mutation `/metadata` | `ai/chat.rs:1567` | `agent-chat.resolver.ts:244` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `runAgent` | Mutation `/metadata` | `ai/agent_run.rs:851` | `ai-agent-execution/resolvers/agent-run.resolver.ts:64` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `generate` | Mutation `/metadata` | `ai/agent_run.rs:969` | `agent-run.resolver.ts:86` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
+| `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080` | `agent-run.resolver.ts:108` | **OPEN — resolver complete, unreachable over `/metadata`** (stub responder answers it; tracker #196) |
 | `onAgentChatEvent` | Subscription `/metadata` SSE | `ai/subscription.rs:488`, transport `metadata/api.rs:297` | `ai-chat/resolvers/agent-chat-subscription.resolver.ts:67` | **CLOSED** |
 | `answerToolCall` | Mutation core `/graphql` | `ai/answer.rs:548` | `ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:31,60` | **OPEN — body ported and live-tested, root not reachable**: `@CoreResolver`, so it must be registered in `query/entry/graphql.rs` + `query/entry/schema.rs`, both forbidden to this lane. Handover: `rust/parity/ai/registration-patch-2.txt`, "Core-plane seam" section. |
 
@@ -2306,19 +2306,6 @@ with a real leg: the query arm above, and `metadata/api.rs:379` →
 (`registration-patch-2.txt`, plus the core-plane seam for `answerToolCall`) are
 tracked as one task: #196, owned by the lane that holds `handlers.rs` and
 `service.rs` in this batch.
-
-**#196 changed the routing, not the resolvers.** A single arm
-(`metadata/api/handlers.rs:254-262`, guarded `if !ctx.is_query`) now forwards the five chat
-mutations and the three agent mutations to `crate::ai::dispatch`, above the `stub_root` match at
-`:266`. No `STUB_ROOTS` row was removed — `stub_root` is also what `metadata/api.rs:272` and
-`operation_kind::root_kind` use to decide the root exists on this plane, so deleting a row would
-drop the root rather than re-route it. The eight before/after bodies, the eight control rows that
-must not move, and the reproduction commands are in
-`rust/parity/ai/routing-2026-12-03.md` (capture `rust/parity/ai/routing-2026-12-03.json`,
-instrument `rust/parity/ai/probe-routing-2026-12-03.py`). In-process pins are the four db_tests at
-`metadata/api/service.rs:8052`, `:8115`, `:8172`, `:8212`; the first two go red with the arm
-removed. The remaining open half of these rows is behaviour, which needs a reference workspace
-whose role carries the AI flag.
 
 **Evidence ceiling on the AI plane (two open rows).** First, `rust/parity/ai/`
 contains no DOM capture at all (a `find` for png/html in that directory answers
@@ -2585,13 +2572,6 @@ full-surface numbers are `rust/parity/backend/api-surface-diff-2026-12-03-re-mea
    `/getting-started`, `/home`, `/page/:id`, `/inbox/*rest`, `/dpa`). Handed to a dedicated lane with
    exclusive `app.rs` ownership, because three lanes previously needed that one mount table and
    produced zero commits.
-   - **Stale as of 2026-12-03, measured on this base and on `origin/main` identically.** All 20 routes
-     above exist, and only **5** still render `StubPage`: `/workspace-activation`, `/create/profile`,
-     `/getting-started`, `/chat/*rest`, `/dpa` (`front-app/src/app.rs:300`, `:301`, `:315`, `:320`, `:324`;
-     the sixth `StubPage` hit in the file is the `use` at `:43`). The other 15 are real pages — including
-     `/workflows` (`WorkflowIndexPage`, `app.rs:316`) and `/workflow/:id` (`WorkflowShowPage`, `:317`),
-     which is the pair this lane's server work feeds. The mount table was closed by the merged
-     `fe-stub-pages` lane (`5bba6946`), so this row should not task a new lane for those 15.
 3. **REST surface: the 80 `route-missing` rows decompose into 13 clusters** (grouped out of
    `rust/parity/backend/api-surface-diff-2026-12-03-merged.json`, `kind=route-missing`; the reference
    status column is what the differ probed on `:3001`, so a 403/404 there means the controller exists
@@ -3679,34 +3659,6 @@ Artifact set: `rust/parity/backend/api-surface-diff-2026-12-03-envelope-tip.{jso
   and `isSystemSideEffect = false` (`31dbf99f-…`, workspace `7314bbe4-…`, application/webhook-targeted).
   `currentWorkspace` and `objects` succeed on the same token. No owner assigned; the differ has no leg
   that executes a resolver, so no ledger row moves while this root is failing.
-  - **Taken by `feature/core-workflows` (`e9de35a6`), on the two parts the row already named.**
-    `metadata/api/handlers.rs:1982` decodes `rt."userWorkspaceId"` as `Option<Uuid>` and
-    `metadata/api/handlers.rs:2024-2033` binds `rt."workspaceId" = $1` to the caller's workspace, matching
-    the `userWorkspace` join nine lines above it and `events/acl.rs:110-118`. Both are required:
-    `insert_webhook_role_target` (`metadata/api/handlers.rs:4588-4618`, reached from `create_webhook` and
-    `update_webhook`) writes a role target with no `userWorkspaceId` into the caller's *own* workspace, so
-    scoping the read alone still meets a NULL. Evidence in `rust/parity/current-user-fix/`: the port before
-    (`2026-12-03-port-before.json`, `data: null` + the decode message), the port after
-    (`2026-12-03-port-after.json`, the root answers with its member row and that member's `Admin` role), the
-    reference on the same selection (`2026-12-03-reference.json`) and the read-only database census that
-    decided part (b) (`2026-12-03-db-evidence.json`). No row was moved or deleted in the parity database.
-  - **The scoping is not only a read-cost change.** With the `Option` half in place and the bind removed,
-    `the_current_user_member_roles_are_scoped_to_the_callers_workspace` fails because a role target owned by
-    a *second* workspace, pointing at the caller's `userWorkspace` id, attaches its role to the caller's
-    member row (`[Member, Foreign admin]`). Each new test was measured red before the change and green after,
-    and each names the constraint that fired (`metadata/api/service.rs::db_tests`, the two cases added
-    beside `the_current_user_lists_carry_the_workspace_members`).
-  - **It also unblocks tests that were already red.** In a harness database holding 17 ownerless,
-    non-system-side-effect role targets left by other suites' fixtures, three of main's existing cases —
-    `the_current_user_lists_carry_the_workspace_members`, `…_dto_carries_the_user_preferences`,
-    `…_lists_the_available_workspaces` — fail on this decode (`/tmp/cw-lib-full.log`, and reproduced on the
-    pre-fix binary here). All five `the_current_user*` cases pass on the fixed tree with no assertion
-    changed. This is the attribution the `#214` note in `rust/UI_PARITY.md` left open as "4 reds,
-    unattributed".
-  - **Same defect class, still open:** `current_workspace_member` reads roles at
-    `metadata/api/handlers.rs:2196-2205` with `rt."userWorkspaceId" = $1` and no `workspaceId` predicate. It
-    decodes only `r.id`/`r.label`, so it cannot fail the way `MemberRoleOwnerRow` did, but a colliding
-    `userWorkspace` id across tenants would still attach the wrong role.
 - **Six `rest / route-extra` rows are collector inflation, not endpoints.** Five come from
   `#[cfg(test)]` routers the source scan reads as declarations:
   `routes/cors.rs:120` (module `:106`), `routes/json_framing.rs:152` (module `:94`),
@@ -3773,89 +3725,3 @@ popup - `rust/parity/popover/popover-anchor-filter-reference.json` records a nod
 (`front-app/src/record_index.rs:4087`) and the same step on the port yields `"popups": []`
 (`rust/parity/popover/popover-anchor-filters-port-after.json:11`). That is a component-architecture
 difference, not a positioning race, and it is tracked as task #202.
-
-## coreWorkflows root family on the core plane (lane `feature/core-workflows`, measured 2026-12-03)
-
-The reference frontend's `GetCoreWorkflows` document now resolves on the port:
-`crates/server/src/workflow/core_list.rs:764` (`core_workflows`), declared in `CORE_ROOT_FIELDS` at
-`crates/server/src/query/entry/graphql.rs:3576` and dispatched at `:3614`, module at
-`crates/server/src/workflow/mod.rs:4`. Nothing in the response is a stub: runs are read from the workspace
-schema's own `"<schema>"."workflowRun"` table, `statuses` follows the reference's aggregate rule (ACTIVE
-outranks DRAFT, DEACTIVATED only when nothing is active), `runCountLast14Days` counts rows inside the 14-day
-window with `isRunCountLowerBound` when the window is truncated, `recentRuns` is capped at 10 per workflow,
-pagination is keyset on base64 `{sortValue,id}` cursors with `LIMIT first + 1`, and the visibility gate
-reuses the `events/gate.rs` idiom over `core."workflow".visibility`, the reader's user workspace and the
-installed application.
-
-**The differ cannot see this family, so a re-measure moves no rows.** The reference hides it from
-introspection on both planes — 0 occurrences of `coreWorkflows` in
-`rust/parity/workflow/reference-workflow-schema-2026-12-03.json` (664 types on `/graphql`, 730 on
-`/metadata`) — and the core leg of the instrument reads a live schema snapshot. Parity therefore rests on
-wire captures plus unit/DB tests, recorded in `rust/parity/workflow-roots/` with its `README.md`.
-
-Two-sided, against the reference at `:3001` (its workspace holds zero workflows and it is read-only): the
-empty envelope matches on top-level key order (`edges, pageInfo, totalCount, runSummaries`), `pageInfo` key
-order (`endCursor, hasNextPage`), `__typename`s (`CoreWorkflowConnection`, `CoreWorkflowPageInfo`), field
-types and HTTP 200 — `rust/parity/workflow-roots/2026-12-03-diff.json`. On `/metadata` both sides reject the
-family, and the port's message is the reference's own at the same location (`Cannot query field
-"coreWorkflows" on type "Query".`, line 4 column 3).
-
-Port-only, because a populated reference is unreachable: four marked workflows and twelve runs prove the
-populated branch, `after` continuation with a stable `totalCount`, the `IS_SYSTEM`/`NAME`/`STATUSES` filters,
-ASC and DESC ordering, the 14-day window (9 of 12 runs counted), and that a `PRIVATE` workflow created by
-another user workspace is hidden (`2026-12-03-port-graphql-*-port-only.json`). The seed was torn down
-afterwards — the parity database is back to 0 workflows and 0 seeded runs.
-
-What the measurement corrected: the resolver's first error wording was transcribed from upstream *source*,
-and the live reference speaks graphql-js validation instead — `Value "NOPE" does not exist in
-"CoreWorkflowFilterFieldKey" enum. Did you mean the enum value "NAME"?`,
-`Operand IS on field NAME requires a value`, `Int cannot represent non-integer value: 1.5`,
-`Expected type "CoreWorkflowFilterInput" to be an object.`. The suggestion suffix now goes through the
-shared helper (`crates/server/src/metadata/api/selection.rs:11766` `enum_suggestion_from`, delegated to by
-`enum_suggestion` at `:11762`) rather than a second implementation. Residuals the evidence does not close —
-no `CoreWorkflowVersion`/version roots, core-plane 200-vs-400 coercion status and one-error-per-response,
-literal-vs-variable wording (provenance is gone by the time a resolver sees `FieldSelection`), no
-`Unknown type` diagnostics — are listed in `rust/parity/workflow-roots/README.md` and in open task 1 of the
-stub-page cluster in `rust/UI_PARITY.md`.
-
-**Battery counts on the current build** (`rust/parity/workflow-roots/2026-12-03-wording-probes.json`,
-51 documents replayed against both sides and compared on three axes): **42 cases match the reference's
-messages**, 9 differ, **15 differ on `extensions.code`**, **32 differ on HTTP status**. The message
-differences are the literal-vs-variable split above. The code differences are every `var-*` case, where the
-reference reports request-level coercion as `BAD_USER_INPUT` and the port reports
-`GRAPHQL_VALIDATION_FAILED`, plus `lit-rule-missing-fieldkey` where the reference lists two missing fields
-and the port one. Four port-side captures in the same directory predate the wording alignment and are kept
-as its before half, marked as such in that `README.md`.
-
-A re-measure of the whole surface on this tree (`feature/core-workflows` at `b049c37c`, instance on `:3023`,
-`rust/parity/backend/api-surface-diff-2026-12-03-core-workflows.{json,-ledger.md}`) returns **76 rows /
-49 groups / 0 gaps** with `error battery: 0 cases differ` and 100% coverage on every axis
-(metadata 477/477 ops, core 534/534), and contains **0 rows mentioning `coreWorkflows`** — the ceiling
-described above, not a pass. The generated block's heading names the branch
-`feature/api-surface-diff` because that string is hardcoded at
-[rust/tools/api-surface-diff.py:1142](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/api-surface-diff.py#L1142);
-the file belongs to the differ lane, so it was left alone.
-
-## Union `project()` pruning — handoff status, corrected (2026-12-03)
-
-A patch was handed to this lane to prune non-matching inline fragments in
-`crates/server/src/metadata/api/service.rs::project` (`:2178`), because this lane owns that file. This
-note corrects the reason it was first declined: the claim made on the lane was that the union half the
-patch depends on (`UNION_REGISTRY`, `widget_configuration_typename`) was not on the base. That was wrong —
-both names are present in `crates/server/src/metadata/api/selection.rs` on this branch **and** on
-`origin/main` (4 matching lines each, measured with `grep -c`), and `FieldSelection.type_condition` is
-already produced by the parser and read at `selection.rs:11907` and `:11968`.
-
-What is actually true, and why the patch was still not applied here:
-
-- `project()` ignores `type_condition` entirely. It iterates `selection` by `field.name`
-  (`service.rs:2190-2207`), so a `… on PageLayoutChartWidgetConfiguration` fragment projects exactly like a
-  plain sub-selection. The divergence is real and unowned.
-- It cannot be closed from this lane. The discriminator lives inside a JSONB `configuration` column, so the
-  reference's `__typename` is wire-invisible, and the reference workspace has no dashboards and cannot be
-  given one (read-only). There is therefore no two-sided capture to pin the pruning against, and this
-  project's rule is that a parity row closes only with one.
-
-Handed back to the union lane (or to whoever next can produce a populated reference): the seam is
-`service.rs:2190`, the condition source is `field.type_condition`, and the evidence requirement is a
-reference response for a layout whose widget `configuration` resolves through a typed fragment.

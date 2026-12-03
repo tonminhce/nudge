@@ -6370,12 +6370,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-lane, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-batchL-round4, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **89** (89 API divergences, 0 data-derived), collapsed into **54 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-lane.json`.
+Rows: **92** (92 API divergences, 0 data-derived), collapsed into **54 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchL-round4.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6395,14 +6395,14 @@ REST surface: 101 routes parsed from the pinned upstream controllers (35 of them
 
 How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
 
-REST framing: 42 credentialed Origin-bearing comparisons over 14 paths and the GET/POST/OPTIONS methods, 11 of which diverge. caching-header 3, guard-order 2, header-set 3, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 28/28 reference and 28/28 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores not run. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 14 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 14 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 14 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
+REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 14 of which diverge. caching-header 3, empty-body-acceptance 2, guard-order 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 34/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
 
 Error battery: 47 cases executed across both planes, 4 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | rest | route-missing | rest-route-missing | reference declares /application-registration-claim/github/ca | port answers http 200 via spa-shell: <!doctype html> <html l | `rust/crates/server/src/routes/mod.rs:32` | 15 | the AI generate-text surface is a tracked todo cluster |
-| rest-framing | framing | framing | http 200 ct=application/linkset+json; profile="https://www.r | http 200 ct=application/linkset+json; profile="https://www.r | `rust/crates/server/src/routes/mod.rs:32` | 11 | the reference emits an etag for this response, the port does not |
+| rest-framing | framing | framing | http 200 ct=application/linkset+json; profile="https://www.r | http 200 ct=application/linkset+json; profile="https://www.r | `rust/crates/server/src/routes/mod.rs:32` | 14 | the reference emits an etag for this response, the port does not |
 | metadata/error | error-extensionKeys | error-extensionKeys | ["code", "userFriendlyMessage"] (2 distinct) | ["code", "subCode", "userFriendlyMessage"] (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:151` | 4 | the union types whose selections are still unvalidated |
 | metadata/error | error-message | error-message | Page layout widget with ID "11111111-1111-1111-1111-11111111 | Page layout widget not found (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:151` | 4 | the union types whose selections are still unvalidated |
 | metadata/dto | union-field-without-leaf-pin | union-field-without-leaf-pin | reference rejects a bare selection on PageLayoutWidget.posit | UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES ha | `rust/crates/server/src/metadata/api/selection.rs:2825` | 2 | union-typed fields with no leaf-rule pin in OBJECT_FIELD_TYPES |
@@ -6417,7 +6417,7 @@ Error battery: 47 cases executed across both planes, 4 differ. Every mutation ca
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4219` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
 | metadata/dto | union-root-unreachable | union-root-unreachable | reference reaches the union through CommandMenuItem.payload, | UNION_REGISTRY declares 2 member(s), but commandMenuItems re | `rust/crates/server/src/metadata/api/selection.rs:4001` | 1 | unions declared in the port's union table whose roots are never validated |
-| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12294` | 1 |  |
+| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12290` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/resend-email-verification-token | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/email-password-reset-link for a | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -8308,31 +8308,15 @@ ported shell; the reference documents they are pinned to are in `reference-graph
 
 ### Open tasks (clusters 1–2)
 
-1. **`coreWorkflows` now resolves on the core plane; `/metadata` still rejects it, which is what the
-   reference does there too.** The resolver is `rust/crates/server/src/workflow/core_list.rs`
-   (`core_workflows` at `:764`), declared in `CORE_ROOT_FIELDS` at `query/entry/graphql.rs:3576` and
-   dispatched at `:3614`. The contract it is pinned to is the reference frontend's own document
-   (`rust/parity/workflow-roots/get-core-workflows.graphql`, captured from `:3001`), which asks for node
-   `id,name,statuses,workspaceWorkflowId,isSystem,visibility,canChangeVisibility,updatedAt`,
-   `pageInfo{endCursor,hasNextPage}`, `totalCount` and
-   `runSummaries{coreWorkflowId,runCountLast14Days,isRunCountLowerBound,recentRuns{id,status,createdAt}}`.
-   The shape this row previously paraphrased — `hasPreviousPage`, `startCursor`,
-   `lastPublishedCoreWorkflowVersionId`, `applicationId`, `createdAt`, `trigger`, `workflowId`,
-   `successCount`, `failureCount`, `runtimeSeconds` — is in neither that document nor the reference's wire
-   response (`rust/parity/workflow-roots/2026-12-03-reference-graphql-empty.json`), so none of it is ported.
-   Introspection cannot pin any of it: the family is hidden on both planes (0 occurrences of `coreWorkflows`
-   in `rust/parity/workflow/reference-workflow-schema-2026-12-03.json`, 664 types on `/graphql` against 730
-   on `/metadata`), so the differ has no rows for it and the ledger evidence is live captures plus tests —
-   recipe and ceiling in `rust/parity/workflow-roots/README.md`. Still open here:
-   (a) `CoreWorkflowVersion` and the version roots have no port counterpart, so a workflow's version list and
-   the editor's version switching remain unbacked; (b) the reference answers request-level coercion with
-   HTTP 400 and reports 3-4 validation errors at once, the core plane answers 200 with the first one
-   (`query/entry/graphql.rs`, owned by the error-transport lane); (c) literals and variables are worded
-   differently by the reference (`Field "CoreWorkflowFilterInput.logicalOperator" of required type …` for a
-   literal, unqualified for a variable) and the port's parsed `FieldSelection` has already lost that
-   provenance, so the port pins the unqualified form; (d) the `/workflows` card's populated branch has not
-   been re-captured in a browser this lane — the page already issues `GetCoreWorkflows`
-   (`pages/core_index.rs:884`), but `rust/crates/front-app/**` is outside this lane's ownership.
+1. **Missing server roots block `/workflows` from its populated branch, its footer and its CTA.**
+   The port has no `coreWorkflows` on either plane. The reference answers `POST /graphql`
+   `GetCoreWorkflows` with `{coreWorkflows:{edges:[{node:{id,name,statuses,lastPublishedCoreWorkflowVersionId,
+   applicationId,visibility,canChangeVisibility,createdAt,updatedAt,trigger,...},cursor}],
+   pageInfo:{hasNextPage,hasPreviousPage,startCursor,endCursor},totalCount,
+   runSummaries:[{coreWorkflowId,workflowId,status,successCount,failureCount,runtimeSeconds,averageRuntimeSeconds}],
+   recentRuns:[{coreWorkflowId,workflowId,status,runtimeSeconds,...}]}}` with `totalCount:0` in the
+   reference workspace. Outside this lane's ownership (`rust/crates/server/src/workflow/`), so the page
+   ships on its error branch instead of faking a success shape.
 2. **No `/metadata` field `agents` on the port.** `FindManyAgents` reaches a workspace whose agents root is
    absent here, which is why the port `/agents` list renders the "Something went wrong" branch on the
    reference and the empty branch on the port. The reference's populated list cannot be paired either way
@@ -8755,65 +8739,12 @@ Canonical gate on the merged tree:
 What this batch does **not** claim: the API-surface ledger still reads **163 rows / 66 groups**,
 measured on `da1faacb` — that number is a floor from *before* these merges, and the re-baseline with
 `rust/tools/api-surface-diff.py` against a server built from this tree is owed next. Rows that stay
-open after batch K: #203
+open after batch K: #196 (eight stub-answering AI mutations), #154/#160/#168, #203
 (`answerToolCall` registration seam), #159 (nine workflow action types + three trigger kinds), #199
 (the untracked `crates/server/src/skill/` module), #185/#188 (expired-token envelope on both planes),
 #204 (`/app/billing`), #187 (differ route legs), #202 (Filter CTA popover + record-index drag), #208
 (twelve auth stub pages), #209 (four missing cell-renderer arms). No row here is closed without a
 two-sided capture.
-
-Carried on `feature/core-workflows` and waiting on that branch's merge plus the re-baseline above, so
-they stay out of the closed set: **#196** routes the implemented AI roots out of the stub responder into
-`crate::ai::dispatch` (`metadata/api/handlers.rs:253-266`, `rust/parity/ai/routing-2026-12-03.md`);
-**#154** enumerates the roots the stub responder still answers and pins the public discriminator
-(`rust/parity/core-workflows/stub-roots-2026-12-03.md` — five stub rows remain, plus the two
-`getPublicWorkspaceDataByDomain` gaps: the missing `workspaceUrls`/`authProviders`/`authBypassProviders`
-keys and the reference's origin-less `INTERNAL_SERVER_ERROR`); **#160** seeds the object-create search
-surface the way the reference's side-effect handler does (`metadata/api/service.rs:2592`, evidence and the
-four open residuals — the missing searchVector GIN index, the extra outbox event, label-change
-re-seeding, and the standard-seed multi-row fields — in
-`rust/parity/core-workflows/search-vector-seeding-2026-12-03.md`; that branch's
-`cargo test -j 2 -p nudge-server --lib metadata::api` leg reads 294 passed / 0 failed).
-**#168** is untouched as source; its measured key inventory is in
-`rust/parity/core-workflows/rest-metadata-dto-keys-2026-12-03.md`.
-
-### #186 differ re-measure, lane build vs the running build (2026-12-03 ~03:50Z)
-
-One instrument, one registry tree, one reference — only the port origin changes:
-
-| leg | command | result |
-| --- | --- | --- |
-| lane | `REPO_ROOT=<worktree> PORT_ORIGIN=http://127.0.0.1:3052 python3 rust/tools/api-surface-diff.py` (server built from `135ad8da`, `BUILD_RC=0`) | **89 rows / 54 groups / 0 gaps**, `DIFFER_RC=0`, artifact `rust/parity/backend/api-surface-diff-2026-12-03-lane.json` |
-| control | same tool, same `REPO_ROOT`, `PORT_ORIGIN=http://127.0.0.1:3000` (the build already running there) | **154 rows / 68 groups / 0 gaps**, `CONTROL_RC=0`, artifact `rust/parity/backend/api-surface-diff-2026-12-03-control.json` |
-
-Coverage on the lane leg: metadata ops 477/477, args 569/569, arg order 92/92, DTO fields
-3777/3777, DTO types 356/356; core ops 534/534, args 1296/1296, arg order 268/268, DTO fields
-15226/15226, DTO types 534/534; enums 110/110 (metadata) and 21/21 (core) in the reference's order.
-The control's 65 extra rows are exactly `dto-field-missing 50` plus `dto-field-type 15` (its core
-DTO-field coverage reads 15176/15226 = 99.7%), so outside the `core/dto` surface the two class sets
-agree row for row; the `:3000` build carries none of this branch's commits, which is what makes the
-89 shared rows pre-existing rather than branch-introduced. Both runs report the same 4 differing
-error-battery cases out of 47 (16 field-level rows, all on the union-probe error envelope, which lives
-in `metadata/api/errors.rs` — not this lane's file), and both report the same 3 union rows, 11 framing
-rows, 6 extra core root ops and 52 REST route rows.
-
-Why this number is not the ledger's 73: batch K's 73/46 came from the re-measure lane's own copy of
-`rust/tools/api-surface-diff.py` against that lane's server. This branch's copy is byte-identical to
-`origin/main`'s (`git diff --stat origin/main -- rust/tools/api-surface-diff.py` returns nothing), and
-main's copy is 48 insertions / 584 deletions away from the re-measure branch's copy (`origin/feature/re-measure-batchK-r2`),
-which has no `union-field-without-leaf-pin` or `union-root-unreachable` class at all — so the two
-counts are drawn from different class sets and are not comparable. Comparability comes from the A/B above:
-same tool, same tree, same reference, one variable. On the lane leg the 89 rows split as REST routes 52
-(37 extra + 15 missing), error battery 16, framing 11, core root ops 6, union DTO 3
-(1 `union-root-unreachable` for `CommandMenuItemPayload`, 2 `union-field-without-leaf-pin` for
-`PageLayoutWidgetPosition` and `WidgetConfiguration`) and 1 introspection row; the control adds
-`core/dto` 65 (50 `connection-aggregate-family` missing + 15 `enum-flattened-to-string` type) and nothing
-else — no `dto-field-*` row survives on the lane build.
-
-Both legs ran before batch L landed. `origin/main` is `92f7ee24`, whose round-4 block reads 92 rows /
-54 groups / 0 gaps against a `main@91d772b1` build, and the tool copy on this branch is still identical
-to main's after that fetch — so the merge owner re-runs the differ on the merged tree rather than
-adopting either of these two numbers.
 
 
 ## Post-batch-K sweep, the unlanded-work watch-list, and the #215 dispatch (2026-12-03 ~01:22Z)
@@ -9398,3 +9329,183 @@ behaviors now having clean two-sided data, the count moves from 1 (command menu
 smoke) to 2. The other 4 need selector fixes in `rust/parity/app-behavior/tools/capture.mjs`
 before they can be compared. The tool is now on main, so the fixes can be made
 directly without merging another branch.
+
+## Batch L round-4 re-measure: 92 rows / 54 groups / 0 gaps, on `main@91d772b1` (2026-12-03 ~10:20 +0700)
+
+### What ran, and against which code
+
+```
+python3 rust/tools/mint-port-token.py http://127.0.0.1:3040 /tmp/nudge-token-mine.json
+python3 rust/tools/mint-reference-token.py /tmp/nudge-ref-creds.json /tmp/ref-token-creds.json
+PORT_ORIGIN=http://127.0.0.1:3040 RUN_DATE=2026-12-03-batchL-round4 \
+  python3 rust/tools/api-surface-diff.py        # DIFF_RC=0
+```
+
+Artifacts: `rust/parity/backend/api-surface-diff-2026-12-03-batchL-round4-{ledger.md,json}`, run log
+`rust/parity/backend/batchL-round4-differ.log`, round-3-vs-round-4 comparison
+`rust/parity/backend/batchL-round4-vs-round3.txt`. The generated block above is this run's output; this
+section is the hand-written reading of it.
+
+The port half was served by the `:3040` process (`pid 55946`, binary
+`rust/target/debug/nudge-server`, mtime 09:20:53). Batch L's last `rust/crates` change is `bcee195c`
+(09:42:33) and `git diff 4255a549..main -- rust/crates` is one file, `crates/server/src/skill/tests.rs`
+(+3/−2) — a test file, so the wire surface the differ probed is `main`'s. The server was stopped with
+`/bin/kill 55946` after the run and `lsof -i :3040 -sTCP:LISTEN` read empty.
+
+Integrity: `errorBattery.writeGuard` recorded people `totalCount 1→1` on the reference and `1→1` on the
+port, so the battery persisted nothing; 47 cases ran and every mutation case is argument-less.
+
+### The number, and what moved in it
+
+| family | round 3 | round 4 | delta |
+| --- | --- | --- | --- |
+| `rest` / `route-extra` | 37 | 37 | 0 |
+| `rest` / `route-missing` | 15 | 15 | 0 |
+| `rest-framing` / `framing` | 14 | 14 | 0 |
+| `core/Query` + `core/Mutation` / `op-extra` | 6 | 6 | 0 |
+| `port/metadata` / `introspection` | 1 | 1 | 0 |
+| `metadata/dto` / `union-field-without-leaf-pin` | — | 2 | +2 |
+| `metadata/dto` / `union-root-unreachable` | — | 1 | +1 |
+| `metadata/error` / `error-*` (6 kinds) | — | 16 | +16 |
+| **rows** | **73** | **92** | **+19** |
+| **groups** | **46** | **54** | **+8** |
+| measurement gaps | 0 | 0 | 0 |
+
+Row-level: 0 of round 3's rows disappeared and 19 are new. Coverage is identical on both rounds —
+`metadata` 477/477 ops, 569/569 args, 92/92 arg order, 3777/3777 DTO fields, 356/356 DTO types; `core`
+534/534, 1296/1296, 268/268, 15226/15226, 534/534. The reference legs are the same shape as round 3
+(`/metadata` 163/309/5 roots, core 116/418), so the reference did not drift either.
+
+**Attribution that has to travel with the number: batch L's merges moved 0 previously-measured rows, and
+the +19 is the instrument gaining legs.** `f049f3fc` merged the differ-fidelity union tooling
+(`9e7660b7`, `ef2dcd36`) into `rust/tools/api-surface-diff.py`, and that is where all 19 rows come from:
+
+- `UNION_PROBE_ROOTS` gained the `CommandMenuItemPayload` root `commandMenuItems`
+  (`rust/tools/api-surface-diff.py:1075-1082`) — the round-3 tool (`c7340d88:rust/tools/api-surface-diff.py:937`)
+  listed only the two page-layout unions. 8 rows.
+- `metadata_union_cases()` gained the third condition, the bare `__typename` selection under the union
+  (`rust/tools/api-surface-diff.py:3340-3356`), which is what raised the case count 44 → 47. 8 rows.
+- the union DTO leg's defect classes were split into `union-unvalidated` / `union-absent` /
+  `union-root-unreachable` / `union-field-without-leaf-pin`. 3 rows.
+
+Name counts, same check as the one that caught the round-2 blind spot: in the round-3 tool
+`union-name-condition` appears 0 times, `union-root-unreachable` 0, `union-field-without-leaf-pin` 0; on
+`main` they appear 6, 5 and 4. So these rows were never invisible *and* unchanged — they are newly
+measured, and they are real divergences, not regressions.
+
+### The three clusters the new legs found, with their anchors
+
+**Cluster 1 — `commandMenuItems` is not a validated root (9 rows).**
+`UNION_REGISTRY` declares `CommandMenuItemPayload` with both members
+(`rust/crates/server/src/metadata/api/selection.rs:2620-2630`), but the root itself has no `ROOT_FIELDS`
+entry (`:4001`, the const declaration), so `is_validated_root` rejects it and the selection set under
+`payload` is never compiled. Reproduced live on this tree rather than read off the ledger:
+
+- port, `query{ commandMenuItems{ payload { ... on Nope { x } } } }` → `{"data":{"commandMenuItems":[]}}`
+- reference, same query → `Unknown type "Nope". Did you mean "Role"?` with `code: GRAPHQL_VALIDATION_FAILED`
+- port, `… on PathCommandMenuItemPayload { x }` → `{"data":{"commandMenuItems":[]}}`
+- reference, same query → `Cannot query field "x" on type "PathCommandMenuItemPayload".`, `GRAPHQL_VALIDATION_FAILED`
+
+That accounts for `error-code` ×2 (port `null` vs reference `GRAPHQL_VALIDATION_FAILED`, cited by the
+instrument at `metadata/api/errors.rs:9`), `error-extensionKeys` ×2 (port `[]` vs `["code"]`),
+`error-hasData` ×2 (port `true` vs `false`) and `error-message` ×2, plus the
+`union-root-unreachable:CommandMenuItemPayload` row at `selection.rs:4001`. The existing behaviour is
+pinned deliberately at `selection.rs:12722` — `assert!(!is_validated_root("commandMenuItems"))` inside
+the validated-root test — so whoever fixes this moves the pin with the fix; the pin is not the bug.
+Owner: no lane holds this region in the batch M list; `selection.rs` is union-configuration's and
+meta-converge's shared file, so it needs an explicit owner before a lane touches it.
+
+**Cluster 2 — the widget-not-found envelope (8 rows).**
+`union-name-condition:PageLayoutWidgetPosition` and `union-name-condition:WidgetConfiguration` both run
+`getPageLayoutWidget(id:"11111111-1111-1111-1111-111111111111")`, so what they measured is the missing-row
+error, not union behaviour: reference `Page layout widget with ID "11111111-…" not found` with
+`extensions: ["code","userFriendlyMessage"]`, `userFriendlyMessage: "An error occurred."`, no `subCode`;
+port `Page layout widget not found` with `["code","subCode","userFriendlyMessage"]`,
+`subCode: PAGE_LAYOUT_WIDGET_NOT_FOUND`, `userFriendlyMessage: "Page layout widget not found."`. The code
+that chooses those values is `rust/crates/server/src/metadata/api/page_layouts.rs:216-221`
+(`widget_not_found`), not the generic writer — the instrument's `portFileLine`
+(`metadata/api/errors.rs:151`, `:67`) points at `to_json`/`with_user_friendly_message`, which is the same
+first-quoted-string weakness already recorded for `portFileLine`. Do not route these 8 rows to the
+error-code-transport lane on the strength of that cite: `feature/error-code-transport` shapes parser and
+variable errors, and these rows are a page-layout resolver's own extension block.
+
+**Cluster 3 — union-typed fields with no leaf pin (2 rows).**
+`PageLayoutWidget` has 13 `OBJECT_FIELD_TYPES` triples (`selection.rs:3575-3592`) and none of them types
+`position` or `configuration`, so a bare selection on either answers `errors: null` where the reference
+rejects with `must have a selection of subfields`. Anchor as emitted: `selection.rs:2825` (the
+`OBJECT_FIELD_TYPES` const). `feature/union-configuration@f0148ed1` adds
+`("PageLayoutWidget", "configuration", "WidgetConfiguration!")` and the
+`widget_configuration_typename` resolver, so it closes the `WidgetConfiguration` row only — checked
+against its own diff, which carries no `position` triple. `union-leaf:PageLayoutWidgetPosition` stays
+open after that merge.
+
+### Carried families, unchanged, and their anchors
+
+- 37 `route-extra`: every one is an `/auth/*` credential endpoint with no upstream controller —
+  `auth/routes.rs:21-31` (`check-user`, `roles`, `sign-out`, `sign-up`, `token`, `tokens`, `api-keys`×3),
+  `auth/account_tokens.rs:58-95` (7 rows), `auth/two_factor.rs:1845-1853` (9 rows),
+  `auth/workspace_lifecycle.rs:1575-1579` (5 rows), `auth/sso.rs:135`. The reference answers
+  `cannot route` for every method the port registers, which is behaviour, not a scan artifact.
+- 15 `route-missing`: `/application-registration-claim/github/callback`, `/file`,
+  `/rest/ai-front-components/drafts/{}` (+`/preview-error`), `/rest/ai/generate-text`,
+  `/rest/front-component-shared-dependencies/{}` (+`{}/{}`), `/rest/front-components/{}` (+`{}/{}`),
+  `/rest/open-api/core`, `/rest/open-api/metadata`, `/rest/sdk-client/metadata` (+`/{}`),
+  `/rest/sdk-client/{}/{} (+`{}/{}/{}`). Router anchor `routes/mod.rs:32`, prefixes at `:30`.
+- 14 `framing`: causes unchanged from round 3 — header-set 4, caching-header 3, method-dispatch 3,
+  guard-order 2, empty-body-acceptance 2, over 51 credentialed comparisons on 17 paths. The
+  method-dispatch half of it is the port's 405-vs-reference-404 pair (`POST /auth/apps/authorize`,
+  `POST /healthz`, `GET /oauth/introspect`) and the port's 200-vs-reference-400 pair on
+  `POST /graphql` / `POST /metadata`.
+- 6 `op-extra` and 1 `introspection`: see the correction below — one of these six is not what its row
+  says.
+
+### Two ledger corrections this measurement produced
+
+1. **`extra-op:search` is not confirmed port-only.** The row's reference half comes from reference core
+   *introspection*, and a live probe contradicts it: `POST /graphql {"query":"query{ search }"}` against
+   the reference answers `Field "search" of type "SearchResultConnection!" must have a selection of
+   subfields`, i.e. graphql-js knows the field, while `fields(includeDeprecated: true)` on the same
+   endpoint lists 116 Query fields and `search` is not among them. The port's core plane does publish it
+   (540 root fields). So the measured divergence is *introspection visibility of a root the reference
+   hides*, not an operation the port invented. The other five roots — `currentWorkspace`,
+   `recordPermissions`, `createFileUpload`, `completeFileUpload`, `abortFileUpload` — were probed the
+   same way and the reference answers `Cannot query field … on type "Query"/"Mutation"`, so those rows
+   stand as port-only surface.
+2. **The batch M candidate list was stale in four places**, measured with `git merge-base
+   --is-ancestor` and `git rev-list --count main..<branch>`: `feature/app-behavior` (`6f2f1aeb`),
+   `feature/skill-plane` (`c4923fd1`), `feature/cell-renderers` (`4508bd05`) and `feature/record-drag`
+   (`0148ccba`) are all ancestors of `main` with 0 commits over it, and `feature/popover-anchor` has no
+   local or `origin/` ref at all (it landed as `3f2c7e53`). `feature/app-billing` is a different case:
+   it is *not* merged because `3c848de8` reverted `4f2f89d2`, and its `merge-tree` against `main` now
+   conflicts modify/delete on all five `app_billing/` files.
+
+### Task ledger for this round
+
+- **#213** (re-baseline the ledger on a server built from the merged tree): this section and the block
+  above are that re-baseline. The number that describes `main` today is 92 / 54 / 0.
+- **#217** (the differ's union leg never parsed `UNION_REGISTRY`): the run is the proof — `union leg:
+  CommandMenuItemPayload via UNION_REGISTRY (2/2 members), PageLayoutWidgetPosition via UNION_REGISTRY
+  (3/3), WidgetConfiguration via UNION_REGISTRY (29/29)`, against `selection.rs:2620`/`:2632`/`:2646`,
+  and the `unvalidated unions` cause text is gone from the block.
+- **#218** (the port core leg could not see `coreWorkflows`): the run reads the hand-dispatched table —
+  `handDispatched=6 unpublished=['coreWorkflows']` — from `CORE_ROOT_FIELDS`
+  (`rust/crates/server/src/query/entry/graphql.rs:3573`, consumed at `:3584`). The family is now
+  measurable; it still emits no row, which is the same finding the core-workflows lane recorded: the
+  reference hides the whole family from introspection on both planes.
+- **#219** (the expired-token case never reached the expiry branch): the port leg now mints its own
+  expired token from the server env (`rust/tools/api-surface-diff.py:3298`, dispatched at `:3506-3511`),
+  both envelopes agree, and `measurementGaps` is 0 — so the leg is no longer environmental.
+- Opened by this measurement, no tracker id assigned here: cluster 1 (`commandMenuItems` root
+  validation, 9 rows, `selection.rs:4001` + the pin at `:12722`), cluster 2 (widget-not-found envelope,
+  8 rows, `page_layouts.rs:216-221`), cluster 3's residual half (the `position` triple,
+  `selection.rs:3575-3592`), and the instrument gap behind correction 1 (absence must be probed live on
+  the reference core plane before an `op-extra` row can be read as port-only).
+- Still open from earlier rounds and untouched by this one: the 37 `/auth` route extras, the 15 route
+  misses (owner `feature/rest-app-routes`), the 14 framing rows, `#215`, `#216` (4 of the 6 app-behavior
+  reference legs still unrunnable), `#220` second half (the wake queue has no consumer),
+  `#203`/`#196`/`#154`/`#160`/`#168` (meta-converge and core-workflows handoffs).
+
+Batch M's merge order, per-lane owners and the predicted row movement are in
+`rust/parity/RESUME-2026-12-03-M.md`.
+
+
