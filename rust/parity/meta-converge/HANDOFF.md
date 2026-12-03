@@ -248,3 +248,19 @@ Two measured follow-ups this lane did NOT take, both outside its region:
 2. `/metadata` multi-error ordering: `query { chatThread { __nuke } }` produces the reference's two
    messages in the opposite sequence (the port validates arguments before selections). Same set, different
    order, predates #196. Captures: `reference-declared.json`, `post-fix-port-declared.json`.
+
+Reproducing this lane's measurements and gate legs:
+
+```
+export CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge          # the script also needs the relative path
+mkdir -p rust/target && ln -sfn "$CARGO_TARGET_DIR/debug" rust/target/debug   # test-workspace.sh hardcodes ./target/debug/nudge-server
+cd rust && cargo test -j 2 -p nudge-server --lib ai_root_routing_tests -- --test-threads=1 \
+  # needs NUDGE_TEST_DATABASE_URL + TEST_REDIS_URL + TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15
+bash rust/tools/test-workspace.sh          # refuses to start while port 3040 is held by another harness run
+```
+
+The routing arm follows the file's existing idiom: the sibling domain dispatchers
+(`validation_rules::dispatch` at `handlers.rs:134`, `page_layouts::dispatch` at `:211`, `menus::dispatch`
+at `:224`, `roles::dispatch` at `:237`, `collections::dispatch` at `:243`, `chart_data::dispatch` at `:245`)
+are all multi-name alternation arms placed ahead of the same `stub_root` catch-all. There is exactly one
+catch-all in the file, so `/rest/metadata` inherits this fix through its `/metadata` facade.

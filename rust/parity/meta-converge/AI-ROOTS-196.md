@@ -3,6 +3,12 @@
 Measured 2026-12-03 from the `feature/meta-converge` worktree at base `59ab276e`.
 Every row below cites a capture in this directory; no row is a code-reading claim.
 
+The tracker text is the commit body of ledger `6027a0b7`: "`handlers.rs:253` routes only the
+`chatThread` query to `crate::ai::dispatch`, and `:254` matches every name in `STUB_ROOTS`, which
+contains all eight mutations, before the AI arms declared in `ai/mod.rs` can run … the eight move to
+OPEN under tracker #196." That diagnosis is confirmed, including the count (eight, not seven) and the
+single-arm nature of the gap.
+
 Captures:
 
 | file | what it is |
@@ -303,6 +309,15 @@ AI roots must dispatch to the ai/** resolvers, not the metadata stub responder:
 Eight roots named, exactly the eight the tracker said were stubbed, and no ninth false alarm — the
 vacuity guard stayed silent, so every one of those documents did reach a handler. With the arm restored
 the same test passes (`/tmp/mc196-test5.log`).
+
+Gate legs, run from `<worktree>/rust` with `CARGO_TARGET_DIR=/tmp/nudge-target-meta-converge`:
+
+```
+cargo fmt --all --check                                      -> FMT_RC=0     (/tmp/mc196-fmt.log)
+cargo test -j 2 -p nudge-server --lib ai_root_routing_tests   -> TEST_RC=0    (/tmp/mc196-test5.log)
+cargo clippy -j 2 -p nudge-server --lib --tests -- -D warnings -> CLIPPY_RC=0 (/tmp/mc196-clippy.log)
+bash rust/tools/test-workspace.sh                            -> /tmp/mc196-harness.log (verdict below)
+```
 
 Capture commands (both planes unless noted; `wroteRows` is reported by the instrument itself):
 
