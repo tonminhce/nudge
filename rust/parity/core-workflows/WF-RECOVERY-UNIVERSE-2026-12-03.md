@@ -69,7 +69,37 @@ back against the same already-used scratch databases (`nudge_cw_test_main` twice
 twice), not with `bash rust/tools/test-workspace.sh`. That script cannot be used from a lane while the
 batch chain may start: it claims port 3040 and the harness's own port check happens at
 `rust/tools/test-workspace.sh:147`, after its build, so a prebuilt lane binary can steal the port from
-the canonical gate.
+the canonical gate. A single test leg needs no server: `workflow/test_support.rs:32-44` builds the state
+in-process (`test_config(url)` then `AppState::connect`) and the file carries no HTTP client or port
+reference.
+
+### The vacuous-ok trap these legs must clear
+
+`seeded_workflow_workspace` opens with `let redis_url = crate::test_support::test_redis_url()?;`
+(`rust/crates/server/src/workflow/test_support.rs:33`), and `test_redis_url()` returns `None` both when
+`TEST_REDIS_URL` is unset and when it is blank (`rust/crates/server/src/test_support.rs:4-10`, `:12-18`);
+it panics only when `NUDGE_REQUIRE_REDIS_TESTS` is also set. A test that early-returns on that `None`
+reports **ok**, so a filtered `workflow::` leg with the redis env missing prints a healthy-looking
+`test result: ok` for work that never ran, and the ok-count does not reveal it. Every leg here therefore:
+
+- exports `TEST_REDIS_URL=redis://127.0.0.1:6379/9` and
+  `TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15` (db index kept `<= 15`; above that ~62 suites fail
+  as env noise) and refuses to start when either value is unset, blank, or over index 15;
+- sets `NUDGE_REQUIRE_REDIS_TESTS=1` so a lost redis env becomes a panic instead of a silent skip;
+- stamps `MATCHED <marker>=<n>` read from the log's own `running N tests` line, and writes
+  `VACUOUS <marker> matched 0 tests, rc 0 is not a pass` when n is 0 — because
+  `cargo test -p nudge-server --lib -- <filter>` exits 0 when the filter matches nothing;
+- surfaces the first `test … ... ok|FAILED|ignored` lines beside each marker, so the log shows which test
+  produced the verdict rather than only a count.
+
+Database names were measured off `pg_database` rather than off a report: there is no `nudge_cw_wf` on the
+5444 server (`select count(*) from pg_database where datname = 'nudge_cw_wf'` → `0`). The lane's scratch
+set is `nudge_cw_test_main`, `nudge_cw_fresh`, `nudge_cw_203_wf`, `nudge_cw_203_rerun`,
+`nudge_cw_gate_fresh`, `nudge_cw_wf_fresh`.
+
+For the record, the same accumulation the test guards is visible at the server level: 140+
+`nudge_workspace_test_<pid>` databases from past harness runs sit on 5444 alongside the lane scratch DBs,
+and they are what a retained database turns into over a batch chain. This lane drops none of them.
 
 ## The reference sweep, counted off the upstream tree
 

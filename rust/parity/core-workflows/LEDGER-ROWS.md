@@ -39,6 +39,14 @@ artifact profile differs from the canonical gate build. The clippy leg, the reco
 `workflow::` slice and the flip are held until the batch N gate releases the volume; the batch verdict
 for this branch belongs to the batch P gate run.
 
+Vacuity caveat for anyone re-running these legs: `seeded_workflow_workspace` bails with `?` on
+`test_redis_url()` (`rust/crates/server/src/workflow/test_support.rs:33`), which returns `None` for an
+unset **or blank** `TEST_REDIS_URL` unless `NUDGE_REQUIRE_REDIS_TESTS` is set
+(`rust/crates/server/src/test_support.rs:4-18`). Without that env a filtered `workflow::` leg reports ok
+for tests that never ran. The legs here set `NUDGE_REQUIRE_REDIS_TESTS=1` and stamp a
+`MATCHED <marker>=<n>` line read from the log's own `running N tests`, so a 0-match leg is labelled
+`VACUOUS` instead of passing.
+
 OPEN rows, all measured against the upstream tree
 (`/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0/packages/twenty-server/src/modules/workflow/workflow-runner/workflow-run-queue/`),
 none of them closable by a port-side run alone:
