@@ -45,7 +45,10 @@ fn map(json: &str) -> Map<String, Value> {
 
 #[test]
 fn the_sanitiser_turns_every_whitespace_run_into_one_space() {
-    assert_eq!(inputs::collapse_whitespace("  Deep\u{a0} Diver  "), "Deep Diver");
+    assert_eq!(
+        inputs::collapse_whitespace("  Deep\u{a0} Diver  "),
+        "Deep Diver"
+    );
     assert_eq!(inputs::collapse_whitespace("a\n\t b"), "a b");
     assert_eq!(inputs::collapse_whitespace("keep  inner"), "keep inner");
 }
@@ -66,15 +69,18 @@ fn create_input_collapses_labels_but_only_trims_markdown_content() {
 
 #[test]
 fn create_input_reports_a_missing_or_null_required_field() {
-    let missing = inputs::parse_create(&map(r#"{"name":"n","content":"c"}"#))
-        .expect_err("label is required");
+    let missing =
+        inputs::parse_create(&map(r#"{"name":"n","content":"c"}"#)).expect_err("label is required");
 
     assert!(missing.message.contains("CreateSkillInput.label"));
 
     let nulled = inputs::parse_create(&map(r#"{"name":"n","label":null,"content":"c"}"#))
         .expect_err("null is not a string");
 
-    assert_eq!(nulled.message, "Expected value of type \"String!\", found null.");
+    assert_eq!(
+        nulled.message,
+        "Expected value of type \"String!\", found null."
+    );
 }
 
 #[test]
@@ -104,8 +110,12 @@ fn update_input_requires_the_id() {
 #[test]
 fn a_legacy_override_map_is_detected_by_its_entry_property_names() {
     assert!(overrides::is_legacy_non_authored(&json!({ "label": "x" })));
-    assert!(overrides::is_legacy_non_authored(&json!({ "translations": {} })));
-    assert!(!overrides::is_legacy_non_authored(&json!({ "0a9": { "label": "x" } })));
+    assert!(overrides::is_legacy_non_authored(
+        &json!({ "translations": {} })
+    ));
+    assert!(!overrides::is_legacy_non_authored(
+        &json!({ "0a9": { "label": "x" } })
+    ));
 }
 
 #[test]
@@ -127,8 +137,14 @@ fn a_legacy_override_map_is_wrapped_under_the_workspace_custom_application() {
 
 #[test]
 fn the_author_order_places_the_workspace_custom_application_first() {
-    assert_eq!(overrides::author_order("custom", Some("owner")), vec!["custom", "owner"]);
-    assert_eq!(overrides::author_order("custom", Some("custom")), vec!["custom"]);
+    assert_eq!(
+        overrides::author_order("custom", Some("owner")),
+        vec!["custom", "owner"]
+    );
+    assert_eq!(
+        overrides::author_order("custom", Some("custom")),
+        vec!["custom"]
+    );
 }
 
 #[test]
@@ -158,7 +174,12 @@ fn a_read_without_a_custom_application_context_orders_the_owner_last() {
         json!("mine")
     );
     assert_eq!(
-        overrides::effective_property(Some(&json!({"label": "legacy"})), None, "label", &json!("column")),
+        overrides::effective_property(
+            Some(&json!({"label": "legacy"})),
+            None,
+            "label",
+            &json!("column")
+        ),
         json!("legacy")
     );
     assert_eq!(
@@ -174,7 +195,8 @@ fn an_override_update_moves_the_property_out_of_the_column_record() {
 
     updates.insert("label".to_string(), json!("Renamed"));
 
-    let dispatch = overrides::dispatch_update(&columns, None, "custom", "custom", Some("owner"), &updates);
+    let dispatch =
+        overrides::dispatch_update(&columns, None, "custom", "custom", Some("owner"), &updates);
 
     assert!(dispatch.columns.is_empty());
     assert_eq!(
@@ -191,8 +213,14 @@ fn a_value_that_matches_the_entry_beneath_drops_the_override() {
 
     updates.insert("label".to_string(), json!("Deep Diver"));
 
-    let dispatch =
-        overrides::dispatch_update(&columns, Some(&existing), "custom", "custom", None, &updates);
+    let dispatch = overrides::dispatch_update(
+        &columns,
+        Some(&existing),
+        "custom",
+        "custom",
+        None,
+        &updates,
+    );
 
     assert!(dispatch.columns.is_empty());
     assert_eq!(dispatch.overrides, None);
@@ -206,8 +234,14 @@ fn an_override_reverting_to_the_owner_entry_keeps_the_owner_entry() {
 
     updates.insert("label".to_string(), json!("Owned"));
 
-    let dispatch =
-        overrides::dispatch_update(&columns, Some(&existing), "custom", "custom", Some("owner"), &updates);
+    let dispatch = overrides::dispatch_update(
+        &columns,
+        Some(&existing),
+        "custom",
+        "custom",
+        Some("owner"),
+        &updates,
+    );
 
     assert_eq!(dispatch.overrides, Some(existing));
     assert!(dispatch.columns.is_empty());
@@ -232,10 +266,7 @@ fn the_required_property_validator_names_the_failing_property() {
     assert_eq!(both.len(), 2);
     assert_eq!(both[1].message, "Content cannot be empty");
     assert!(validators::required_property_errors("l", "b").is_empty());
-    assert_eq!(
-        label_only[0].code,
-        errors::INVALID_SKILL_INPUT.to_string()
-    );
+    assert_eq!(label_only[0].code, errors::INVALID_SKILL_INPUT.to_string());
 }
 
 #[test]
@@ -243,7 +274,10 @@ fn a_taken_name_reports_the_skill_already_exists_code() {
     let errors = validators::name_uniqueness_errors("deep-diver", vec!["deep-diver".to_string()]);
 
     assert_eq!(errors[0].code, "SKILL_ALREADY_EXISTS");
-    assert_eq!(errors[0].message, "Skill with name \"deep-diver\" already exists");
+    assert_eq!(
+        errors[0].message,
+        "Skill with name \"deep-diver\" already exists"
+    );
     assert!(validators::name_uniqueness_errors("other", vec!["deep-diver"]).is_empty());
 }
 
@@ -266,9 +300,18 @@ fn a_failed_validation_carries_the_skill_metadata_name() {
 
 #[test]
 fn the_skill_mapper_orders_case_insensitively() {
-    assert_eq!(service::locale_compare("apple", "Banana"), std::cmp::Ordering::Less);
-    assert_eq!(service::locale_compare("B", "a"), std::cmp::Ordering::Greater);
-    assert_eq!(service::locale_compare("same", "SAME"), std::cmp::Ordering::Equal);
+    assert_eq!(
+        service::locale_compare("apple", "Banana"),
+        std::cmp::Ordering::Less
+    );
+    assert_eq!(
+        service::locale_compare("B", "a"),
+        std::cmp::Ordering::Greater
+    );
+    assert_eq!(
+        service::locale_compare("same", "SAME"),
+        std::cmp::Ordering::Equal
+    );
 }
 
 #[test]
@@ -284,10 +327,7 @@ fn the_dto_reports_effective_values_and_the_custom_application_flag() {
     assert_eq!(dto["isActive"], json!(false));
     assert_eq!(dto["isCustom"], json!(true));
     assert_eq!(dto["content"], json!("body"));
-    assert_eq!(
-        dto.as_object().expect("dto object").keys().len(),
-        12
-    );
+    assert_eq!(dto.as_object().expect("dto object").keys().len(), 12);
 
     let other = Uuid::new_v4();
     let owned = row(None, other);
@@ -333,7 +373,9 @@ async fn a_persisted_skill_reads_back_with_the_column_defaults() {
     let Some((state, workspace_id)) = seeded().await else {
         return;
     };
-    let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+    let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+        .lock()
+        .await;
     let pool = &state.core_pool;
     let applications = resolve_applications(&state, workspace_id)
         .await
@@ -377,10 +419,12 @@ async fn a_persisted_skill_reads_back_with_the_column_defaults() {
     assert!(stored.dto(applications.custom_id)["createdAt"]
         .as_str()
         .is_some());
-    assert!(service::taken_names(pool, workspace_id, Some(universal_identifier))
-        .await
-        .expect("taken names")
-        .is_empty());
+    assert!(
+        service::taken_names(pool, workspace_id, Some(universal_identifier))
+            .await
+            .expect("taken names")
+            .is_empty()
+    );
 
     service::delete_row(pool, workspace_id, id)
         .await
@@ -397,7 +441,9 @@ async fn an_override_update_persists_jsonb_without_touching_the_owner_columns() 
     let Some((state, workspace_id)) = seeded().await else {
         return;
     };
-    let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+    let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+        .lock()
+        .await;
     let pool = &state.core_pool;
     let applications = resolve_applications(&state, workspace_id)
         .await

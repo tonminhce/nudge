@@ -52,10 +52,7 @@ pub fn name_taken_error(name: &str) -> FlatEntityValidationError {
 pub fn migration_failure(outer_message: &str, failure: FailedFlatEntityValidation) -> GraphQlError {
     let mut report = OrchestratorFailureReport::default();
 
-    report.push_all(
-        crate::metadata::actions::MetadataName::Skill,
-        vec![failure],
-    );
+    report.push_all(crate::metadata::actions::MetadataName::Skill, vec![failure]);
 
     GraphQlError::builder_failure(outer_message, &report)
 }

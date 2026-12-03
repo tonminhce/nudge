@@ -1,18 +1,28 @@
 use serde_json::Map;
 use serde_json::Value;
 
-pub const OVERRIDABLE_PROPERTIES: &[&str] = &["label", "icon", "description", "content", "isActive"];
+pub const OVERRIDABLE_PROPERTIES: &[&str] =
+    &["label", "icon", "description", "content", "isActive"];
 
-pub const ENTRY_PROPERTY_NAMES: &[&str] = &["translations", "label", "icon", "description", "content", "isActive"];
+pub const ENTRY_PROPERTY_NAMES: &[&str] = &[
+    "translations",
+    "label",
+    "icon",
+    "description",
+    "content",
+    "isActive",
+];
 
 pub fn is_record(value: &Value) -> bool {
     value.is_object()
 }
 
 pub fn is_legacy_non_authored(overrides: &Value) -> bool {
-    overrides
-        .as_object()
-        .is_some_and(|object| object.keys().any(|key| ENTRY_PROPERTY_NAMES.contains(&key.as_str())))
+    overrides.as_object().is_some_and(|object| {
+        object
+            .keys()
+            .any(|key| ENTRY_PROPERTY_NAMES.contains(&key.as_str()))
+    })
 }
 
 pub fn normalize_authored(overrides: Option<&Value>, custom: &str) -> Map<String, Value> {
@@ -21,10 +31,7 @@ pub fn normalize_authored(overrides: Option<&Value>, custom: &str) -> Map<String
     };
 
     if !is_legacy_non_authored(overrides) {
-        return overrides
-            .as_object()
-            .cloned()
-            .unwrap_or_default();
+        return overrides.as_object().cloned().unwrap_or_default();
     }
 
     let mut authored = Map::new();

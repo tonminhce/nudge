@@ -38,17 +38,23 @@ pub struct SkillRow {
 
 impl SkillRow {
     pub fn owner_universal_identifier(&self) -> Option<String> {
-        self.application_universal_identifier.map(|identifier| identifier.to_string())
+        self.application_universal_identifier
+            .map(|identifier| identifier.to_string())
     }
 
     pub fn column_values(&self) -> Map<String, Value> {
         let mut columns = Map::new();
 
         columns.insert("label".to_string(), json!(self.label));
-        columns.insert("icon".to_string(), self.icon.clone().map_or(Value::Null, |value| json!(value)));
+        columns.insert(
+            "icon".to_string(),
+            self.icon.clone().map_or(Value::Null, |value| json!(value)),
+        );
         columns.insert(
             "description".to_string(),
-            self.description.clone().map_or(Value::Null, |value| json!(value)),
+            self.description
+                .clone()
+                .map_or(Value::Null, |value| json!(value)),
         );
         columns.insert("content".to_string(), json!(self.content));
         columns.insert("isActive".to_string(), json!(self.is_active));
@@ -107,7 +113,8 @@ impl SkillRow {
         dto.insert("label".to_string(), json!(self.effective_label()));
         dto.insert(
             "icon".to_string(),
-            self.effective_icon().map_or(Value::Null, |icon| json!(icon)),
+            self.effective_icon()
+                .map_or(Value::Null, |icon| json!(icon)),
         );
         dto.insert(
             "description".to_string(),
@@ -118,8 +125,14 @@ impl SkillRow {
         dto.insert("isSystem".to_string(), json!(self.is_system));
         dto.insert("isActive".to_string(), json!(self.effective_is_active()));
         dto.insert("applicationId".to_string(), json!(self.application_id));
-        dto.insert("createdAt".to_string(), json!(format_timestamp(self.created_at)));
-        dto.insert("updatedAt".to_string(), json!(format_timestamp(self.updated_at)));
+        dto.insert(
+            "createdAt".to_string(),
+            json!(format_timestamp(self.created_at)),
+        );
+        dto.insert(
+            "updatedAt".to_string(),
+            json!(format_timestamp(self.updated_at)),
+        );
         dto.insert(
             "isCustom".to_string(),
             json!(self.application_id == workspace_custom_application_id),

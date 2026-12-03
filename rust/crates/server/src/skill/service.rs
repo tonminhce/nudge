@@ -46,15 +46,13 @@ fn root_argument(ctx: &OperationContext<'_>, name: &str) -> Option<Value> {
         .or_else(|| ctx.variables.get(name).cloned())
 }
 
-fn root_uuid(ctx: &OperationContext<'_>)  -> Result<Uuid, GraphQlError> {
+fn root_uuid(ctx: &OperationContext<'_>) -> Result<Uuid, GraphQlError> {
     let Some(value) = root_argument(ctx, "id").filter(|value| !value.is_null()) else {
         return Err(GraphQlError::missing_argument("id", "UUID"));
     };
 
     match &value {
-        Value::String(text) => {
-            Uuid::parse_str(text).map_err(|_| errors::invalid_uuid(&value))
-        }
+        Value::String(text) => Uuid::parse_str(text).map_err(|_| errors::invalid_uuid(&value)),
         _ => Err(errors::uuid_must_be_a_string()),
     }
 }
@@ -144,7 +142,11 @@ pub async fn insert_row(
     Ok(())
 }
 
-fn text_column(columns: &Map<String, Value>, property: &str, current: Option<&str>) -> Option<String> {
+fn text_column(
+    columns: &Map<String, Value>,
+    property: &str,
+    current: Option<&str>,
+) -> Option<String> {
     match columns.get(property) {
         None => current.map(str::to_string),
         Some(Value::String(value)) => Some(value.clone()),
@@ -176,7 +178,11 @@ pub async fn apply_update(
     .bind(text_column(columns, "name", Some(&existing.name)))
     .bind(text_column(columns, "label", Some(&existing.label)))
     .bind(text_column(columns, "icon", existing.icon.as_deref()))
-    .bind(text_column(columns, "description", existing.description.as_deref()))
+    .bind(text_column(
+        columns,
+        "description",
+        existing.description.as_deref(),
+    ))
     .bind(text_column(columns, "content", Some(&existing.content)))
     .bind(bool_column(columns, "isActive", existing.is_active))
     .bind(next_overrides.cloned())
@@ -213,8 +219,13 @@ pub async fn skills(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
 
     dtos.sort_by(|left, right| {
         locale_compare(
-            left.get("label").and_then(Value::as_str).unwrap_or_default(),
-            right.get("label").and_then(Value::as_str).unwrap_or_default(),
+            left.get("label")
+                .and_then(Value::as_str)
+                .unwrap_or_default(),
+            right
+                .get("label")
+                .and_then(Value::as_str)
+                .unwrap_or_default(),
         )
     });
 
@@ -294,7 +305,12 @@ pub async fn update(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     let owner = existing.owner_universal_identifier();
     let should_override = owner.as_deref() != Some(custom);
 
-    if should_override && input.name.as_deref().is_some_and(|name| name != existing.name) {
+    if should_override
+        && input
+            .name
+            .as_deref()
+            .is_some_and(|name| name != existing.name)
+    {
         return Err(errors::rename_refused());
     }
 
@@ -368,10 +384,11 @@ fn effective_required_errors(
     owner: Option<&str>,
     existing: &SkillRow,
 ) -> Vec<FlatEntityValidationError> {
-    let label = overrides::effective_property(next_overrides, owner, "label", &json!(existing.label))
-        .as_str()
-        .unwrap_or_default()
-        .to_string();
+    let label =
+        overrides::effective_property(next_overrides, owner, "label", &json!(existing.label))
+            .as_str()
+            .unwrap_or_default()
+            .to_string();
     let content =
         overrides::effective_property(next_overrides, owner, "content", &json!(existing.content))
             .as_str()
@@ -465,7 +482,10 @@ pub async fn remove(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     Ok(dto)
 }
 
-pub async fn set_active(ctx: &OperationContext<'_>, is_active: bool) -> Result<Value, GraphQlError> {
+pub async fn set_active(
+    ctx: &OperationContext<'_>,
+    is_active: bool,
+) -> Result<Value, GraphQlError> {
     access::assert_write_access(ctx).await?;
     let applications = resolve_applications(ctx.state, ctx.workspace_id).await?;
     let pool = &ctx.state.core_pool;
@@ -506,7 +526,11 @@ pub async fn set_active(ctx: &OperationContext<'_>, is_active: bool) -> Result<V
     }
 
     if !failures.is_empty() {
-        let verb = if is_active { "activating" } else { "deactivating" };
+        let verb = if is_active {
+            "activating"
+        } else {
+            "deactivating"
+        };
 
         return Err(errors::migration_failure(
             &format!("Multiple validation errors occurred while {verb} skill"),
