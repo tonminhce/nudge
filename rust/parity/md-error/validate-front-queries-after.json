@@ -1,0 +1,1634 @@
+{
+ "port": {
+  "crates/front-app/src/auth_pages.rs::ONBOARDING_STATUS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "ONBOARDING_STATUS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
+   "root": "currentUser",
+   "variables": {}
+  },
+  "crates/front-app/src/dashboard.rs::BULK_SAVE_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"name\" of required type \"String!\" was not provided.",
+     "Field \"type\" of required type \"PageLayoutType!\" was not provided.",
+     "Field \"tabs\" of required type \"[UpdatePageLayoutTabWithWidgetsInput!]!\" was not provided."
+    ]
+   },
+   "const": "BULK_SAVE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"name\" of required type \"String!\" was not provided.",
+    "Field \"type\" of required type \"PageLayoutType!\" was not provided.",
+    "Field \"tabs\" of required type \"[UpdatePageLayoutTabWithWidgetsInput!]!\" was not provided."
+   ],
+   "query": "mutation UpdatePageLayoutWithTabsAndWidgets($id: String!, $input: UpdatePageLayoutWithTabsInput!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id } }",
+   "root": "updatePageLayoutWithTabsAndWidgets",
+   "variables": {
+    "id": "deadbeef",
+    "input": {}
+   }
+  },
+  "crates/front-app/src/dashboard.rs::CREATE_VIEW_FIELDS_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "CREATE_VIEW_FIELDS_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createManyViewFields",
+   "variables": {
+    "inputs": []
+   }
+  },
+  "crates/front-app/src/dashboard.rs::CREATE_VIEW_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"name\" of required type \"String!\" was not provided.",
+     "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"icon\" of required type \"String!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"name\" of required type \"String!\" was not provided.",
+    "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"icon\" of required type \"String!\" was not provided."
+   ],
+   "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }",
+   "root": "createView",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "DESTROY_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
+   "root": "destroyView",
+   "variables": {
+    "id": "deadbeef"
+   }
+  },
+  "crates/front-app/src/dashboard.rs::FRONT_COMPONENTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FRONT_COMPONENTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }",
+   "root": "frontComponents",
+   "variables": {}
+  },
+  "crates/front-app/src/dashboard.rs::GET_VIEW_FIELDS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "GET_VIEW_FIELDS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }",
+   "root": "getViewFields",
+   "variables": {
+    "viewId": "deadbeef"
+   }
+  },
+  "crates/front-app/src/dashboard.rs::PAGE_LAYOUT_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "PAGE_LAYOUT_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } ... on PageLayoutWidgetCanvasPosition { layoutMode } } configuration { __typename ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isCumulative } ... on LineChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isStacked isCumulative primaryAxisDateGranularity } ... on PieChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation groupByFieldMetadataId timezone firstDayOfTheWeek color displayDataLabel displayLegend showCenterMetric orderBy } ... on AggregateChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation timezone firstDayOfTheWeek label prefix suffix } ... on IframeConfiguration { configurationType url } ... on StandaloneRichTextConfiguration { configurationType body { tiptap markdown } } ... on FrontComponentConfiguration { configurationType frontComponentId headerCommandMenuItemUniversalIdentifiers } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on ViewConfiguration { configurationType } } } } } }",
+   "root": "getPageLayout",
+   "variables": {
+    "id": "deadbeef"
+   }
+  },
+  "crates/front-app/src/layout.rs::WORKSPACE_NAME_QUERY": {
+   "buckets": {},
+   "const": "WORKSPACE_NAME_QUERY",
+   "dataKeys": [
+    "getPublicWorkspaceDataByDomain"
+   ],
+   "file": "crates/front-app/src/layout.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [],
+   "query": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }",
+   "root": "getPublicWorkspaceDataByDomain",
+   "variables": {
+    "origin": "deadbeef"
+   }
+  },
+  "crates/front-app/src/pages/core_index.rs::CREATE_ONE_AGENT_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"label\" of required type \"String!\" was not provided.",
+     "Field \"modelId\" of required type \"String!\" was not provided.",
+     "Field \"prompt\" of required type \"String!\" was not provided."
+    ]
+   },
+   "const": "CREATE_ONE_AGENT_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"label\" of required type \"String!\" was not provided.",
+    "Field \"modelId\" of required type \"String!\" was not provided.",
+    "Field \"prompt\" of required type \"String!\" was not provided."
+   ],
+   "query": "mutation CreateOneAgent($input: CreateAgentInput!) { createOneAgent(input: $input) { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "createOneAgent",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/pages/core_index.rs::FIND_MANY_AGENTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FIND_MANY_AGENTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindManyAgents { findManyAgents { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "findManyAgents",
+   "variables": {}
+  },
+  "crates/front-app/src/pages/core_index.rs::FIND_ONE_AGENT_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FIND_ONE_AGENT_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindOneAgent($id: UUID!) { findOneAgent(input: {id: $id}) { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "findOneAgent",
+   "variables": {
+    "id": "00000000-0000-4000-8000-000000000000"
+   }
+  },
+  "crates/front-app/src/pages/onboarding.rs::LOGIN_TOKEN_EXCHANGE_MUTATION": {
+   "buckets": {
+    "resolver": [
+     "Token invalid."
+    ]
+   },
+   "const": "LOGIN_TOKEN_EXCHANGE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/onboarding.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Token invalid."
+   ],
+   "query": "mutation GetAuthTokensFromLoginToken($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } } } }",
+   "root": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "deadbeef",
+    "origin": "deadbeef"
+   }
+  },
+  "crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION": {
+   "buckets": {
+    "resolver": [
+     "Email is not a valid email address"
+    ]
+   },
+   "const": "SIGN_IN_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/onboarding.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Email is not a valid email address"
+   ],
+   "query": "mutation SignIn($email: String!, $password: String!) { signIn(email: $email, password: $password) { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }",
+   "root": "signIn",
+   "variables": {
+    "email": "deadbeef",
+    "password": "deadbeef"
+   }
+  },
+  "crates/front-app/src/pages/utility.rs::ONBOARDING_STATUS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "ONBOARDING_STATUS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/utility.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
+   "root": "currentUser",
+   "variables": {}
+  },
+  "crates/front-app/src/pages/utility.rs::PAGE_LAYOUT_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "PAGE_LAYOUT_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/utility.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query GetPageLayout($id: String!) { getPageLayout(id: $id) { id name type } }",
+   "root": "getPageLayout",
+   "variables": {
+    "id": "deadbeef"
+   }
+  },
+  "crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY": {
+   "buckets": {
+    "selection": [
+     "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+    ]
+   },
+   "const": "COMMAND_MENU_ITEMS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+   ],
+   "query": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }",
+   "root": "commandMenuItems",
+   "variables": {}
+  },
+  "crates/front-app/src/records.rs::CREATE_MANY_VIEW_FIELDS_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "CREATE_MANY_VIEW_FIELDS_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createManyViewFields",
+   "variables": {
+    "inputs": []
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_FIELD_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"viewId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_FIELD_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"viewId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createViewField",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"viewId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_FILTER_GROUP_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"viewId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) { createViewFilterGroup(input: $input) { id viewId parentViewFilterGroupId logicalOperator positionInViewFilterGroup } }",
+   "root": "createViewFilterGroup",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"value\" of required type \"JSON!\" was not provided.",
+     "Field \"viewId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_FILTER_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"value\" of required type \"JSON!\" was not provided.",
+    "Field \"viewId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }",
+   "root": "createViewFilter",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"name\" of required type \"String!\" was not provided.",
+     "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"icon\" of required type \"String!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"name\" of required type \"String!\" was not provided.",
+    "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"icon\" of required type \"String!\" was not provided."
+   ],
+   "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }",
+   "root": "createView",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_SORT_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"viewId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_SORT_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"viewId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }",
+   "root": "createViewSort",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"id\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "DESTROY_VIEW_FILTER_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"id\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }",
+   "root": "destroyViewFilter",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "DESTROY_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
+   "root": "destroyView",
+   "variables": {
+    "id": "deadbeef"
+   }
+  },
+  "crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"id\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "DESTROY_VIEW_SORT_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"id\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }",
+   "root": "destroyViewSort",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::OBJECTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "OBJECTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }",
+   "root": "objects",
+   "variables": {}
+  },
+  "crates/front-app/src/records.rs::UPDATE_VIEW_FIELD_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"id\" of required type \"UUID!\" was not provided.",
+     "Field \"update\" of required type \"UpdateViewFieldInputUpdates!\" was not provided."
+    ]
+   },
+   "const": "UPDATE_VIEW_FIELD_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"id\" of required type \"UUID!\" was not provided.",
+    "Field \"update\" of required type \"UpdateViewFieldInputUpdates!\" was not provided."
+   ],
+   "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "updateViewField",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::UPDATE_VIEW_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "UPDATE_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }",
+   "root": "updateView",
+   "variables": {
+    "id": "deadbeef",
+    "input": {}
+   }
+  },
+  "crates/front-app/src/settings.rs::CURRENT_USER_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "CURRENT_USER_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }",
+   "root": "currentUser",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::CURRENT_USER_SESSIONS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "CURRENT_USER_SESSIONS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }",
+   "root": "currentUserSessions",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::FRONT_COMPONENTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FRONT_COMPONENTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { frontComponents { id } }",
+   "root": "frontComponents",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::LAYOUT_NAVIGATION_MENU_ITEMS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "LAYOUT_NAVIGATION_MENU_ITEMS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { navigationMenuItems { id } }",
+   "root": "navigationMenuItems",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::LAYOUT_PAGE_LAYOUTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "LAYOUT_PAGE_LAYOUTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { getPageLayouts { id } }",
+   "root": "getPageLayouts",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::LAYOUT_VIEWS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "LAYOUT_VIEWS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { getViews { id } }",
+   "root": "getViews",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::ROLES_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "ROLES_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }",
+   "root": "getRoles",
+   "variables": {}
+  },
+  "crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"name\" of required type \"String!\" was not provided.",
+     "Field \"expression\" of required type \"String!\" was not provided.",
+     "Field \"message\" of required type \"String!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VALIDATION_RULE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/validation_rules.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"name\" of required type \"String!\" was not provided.",
+    "Field \"expression\" of required type \"String!\" was not provided.",
+    "Field \"message\" of required type \"String!\" was not provided."
+   ],
+   "query": "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id } }",
+   "root": "createValidationRule",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "DELETE_VALIDATION_RULE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/validation_rules.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation DeleteValidationRule($id: UUID!) { deleteValidationRule(id: $id) { id } }",
+   "root": "deleteValidationRule",
+   "variables": {
+    "id": "00000000-0000-4000-8000-000000000000"
+   }
+  },
+  "crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"id\" of required type \"UUID!\" was not provided.",
+     "Field \"update\" of required type \"UpdateValidationRuleInputUpdates!\" was not provided."
+    ]
+   },
+   "const": "UPDATE_VALIDATION_RULE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/validation_rules.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"id\" of required type \"UUID!\" was not provided.",
+    "Field \"update\" of required type \"UpdateValidationRuleInputUpdates!\" was not provided."
+   ],
+   "query": "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }",
+   "root": "updateValidationRule",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "VALIDATION_RULES_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/validation_rules.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+   "root": "validationRules",
+   "variables": {
+    "objectMetadataId": "00000000-0000-4000-8000-000000000000"
+   }
+  }
+ },
+ "reference": {
+  "crates/front-app/src/auth_pages.rs::ONBOARDING_STATUS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "ONBOARDING_STATUS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/auth_pages.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
+   "root": "currentUser",
+   "variables": {}
+  },
+  "crates/front-app/src/dashboard.rs::BULK_SAVE_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"name\" of required type \"String!\" was not provided.",
+     "Field \"type\" of required type \"PageLayoutType!\" was not provided.",
+     "Field \"tabs\" of required type \"[UpdatePageLayoutTabWithWidgetsInput!]!\" was not provided."
+    ]
+   },
+   "const": "BULK_SAVE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"name\" of required type \"String!\" was not provided.",
+    "Field \"type\" of required type \"PageLayoutType!\" was not provided.",
+    "Field \"tabs\" of required type \"[UpdatePageLayoutTabWithWidgetsInput!]!\" was not provided."
+   ],
+   "query": "mutation UpdatePageLayoutWithTabsAndWidgets($id: String!, $input: UpdatePageLayoutWithTabsInput!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id } }",
+   "root": "updatePageLayoutWithTabsAndWidgets",
+   "variables": {
+    "id": "deadbeef",
+    "input": {}
+   }
+  },
+  "crates/front-app/src/dashboard.rs::CREATE_VIEW_FIELDS_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "CREATE_VIEW_FIELDS_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createManyViewFields",
+   "variables": {
+    "inputs": []
+   }
+  },
+  "crates/front-app/src/dashboard.rs::CREATE_VIEW_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"name\" of required type \"String!\" was not provided.",
+     "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"icon\" of required type \"String!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"name\" of required type \"String!\" was not provided.",
+    "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"icon\" of required type \"String!\" was not provided."
+   ],
+   "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }",
+   "root": "createView",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "DESTROY_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
+   "root": "destroyView",
+   "variables": {
+    "id": "deadbeef"
+   }
+  },
+  "crates/front-app/src/dashboard.rs::FRONT_COMPONENTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FRONT_COMPONENTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }",
+   "root": "frontComponents",
+   "variables": {}
+  },
+  "crates/front-app/src/dashboard.rs::GET_VIEW_FIELDS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "GET_VIEW_FIELDS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }",
+   "root": "getViewFields",
+   "variables": {
+    "viewId": "deadbeef"
+   }
+  },
+  "crates/front-app/src/dashboard.rs::PAGE_LAYOUT_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "PAGE_LAYOUT_QUERY",
+   "dataKeys": [
+    "getPageLayout"
+   ],
+   "file": "crates/front-app/src/dashboard.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } ... on PageLayoutWidgetCanvasPosition { layoutMode } } configuration { __typename ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isCumulative } ... on LineChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isStacked isCumulative primaryAxisDateGranularity } ... on PieChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation groupByFieldMetadataId timezone firstDayOfTheWeek color displayDataLabel displayLegend showCenterMetric orderBy } ... on AggregateChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation timezone firstDayOfTheWeek label prefix suffix } ... on IframeConfiguration { configurationType url } ... on StandaloneRichTextConfiguration { configurationType body { tiptap markdown } } ... on FrontComponentConfiguration { configurationType frontComponentId headerCommandMenuItemUniversalIdentifiers } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on ViewConfiguration { configurationType } } } } } }",
+   "root": "getPageLayout",
+   "variables": {
+    "id": "deadbeef"
+   }
+  },
+  "crates/front-app/src/layout.rs::WORKSPACE_NAME_QUERY": {
+   "buckets": {
+    "resolver": [
+     "Invalid URL"
+    ]
+   },
+   "const": "WORKSPACE_NAME_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/layout.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Invalid URL"
+   ],
+   "query": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }",
+   "root": "getPublicWorkspaceDataByDomain",
+   "variables": {
+    "origin": "deadbeef"
+   }
+  },
+  "crates/front-app/src/pages/core_index.rs::CREATE_ONE_AGENT_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"label\" of required type \"String!\" was not provided.",
+     "Field \"prompt\" of required type \"String!\" was not provided.",
+     "Field \"modelId\" of required type \"String!\" was not provided."
+    ]
+   },
+   "const": "CREATE_ONE_AGENT_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"label\" of required type \"String!\" was not provided.",
+    "Field \"prompt\" of required type \"String!\" was not provided.",
+    "Field \"modelId\" of required type \"String!\" was not provided."
+   ],
+   "query": "mutation CreateOneAgent($input: CreateAgentInput!) { createOneAgent(input: $input) { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "createOneAgent",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/pages/core_index.rs::FIND_MANY_AGENTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FIND_MANY_AGENTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindManyAgents { findManyAgents { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "findManyAgents",
+   "variables": {}
+  },
+  "crates/front-app/src/pages/core_index.rs::FIND_ONE_AGENT_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FIND_ONE_AGENT_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query FindOneAgent($id: UUID!) { findOneAgent(input: {id: $id}) { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "findOneAgent",
+   "variables": {
+    "id": "00000000-0000-4000-8000-000000000000"
+   }
+  },
+  "crates/front-app/src/pages/onboarding.rs::LOGIN_TOKEN_EXCHANGE_MUTATION": {
+   "buckets": {
+    "resolver": [
+     "Token invalid."
+    ]
+   },
+   "const": "LOGIN_TOKEN_EXCHANGE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/onboarding.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Token invalid."
+   ],
+   "query": "mutation GetAuthTokensFromLoginToken($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } } } }",
+   "root": "getAuthTokensFromLoginToken",
+   "variables": {
+    "loginToken": "deadbeef",
+    "origin": "deadbeef"
+   }
+  },
+  "crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION": {
+   "buckets": {
+    "resolver": [
+     "email must be an email"
+    ]
+   },
+   "const": "SIGN_IN_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/onboarding.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "email must be an email"
+   ],
+   "query": "mutation SignIn($email: String!, $password: String!) { signIn(email: $email, password: $password) { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }",
+   "root": "signIn",
+   "variables": {
+    "email": "deadbeef",
+    "password": "deadbeef"
+   }
+  },
+  "crates/front-app/src/pages/utility.rs::ONBOARDING_STATUS_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "ONBOARDING_STATUS_DOCUMENT",
+   "dataKeys": [],
+   "file": "crates/front-app/src/pages/utility.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
+   "root": "currentUser",
+   "variables": {}
+  },
+  "crates/front-app/src/pages/utility.rs::PAGE_LAYOUT_DOCUMENT": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "PAGE_LAYOUT_DOCUMENT",
+   "dataKeys": [
+    "getPageLayout"
+   ],
+   "file": "crates/front-app/src/pages/utility.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query GetPageLayout($id: String!) { getPageLayout(id: $id) { id name type } }",
+   "root": "getPageLayout",
+   "variables": {
+    "id": "deadbeef"
+   }
+  },
+  "crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY": {
+   "buckets": {
+    "selection": [
+     "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+     "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
+     "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+    ]
+   },
+   "const": "COMMAND_MENU_ITEMS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+    "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
+    "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+   ],
+   "query": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }",
+   "root": "commandMenuItems",
+   "variables": {}
+  },
+  "crates/front-app/src/records.rs::CREATE_MANY_VIEW_FIELDS_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "CREATE_MANY_VIEW_FIELDS_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createManyViewFields",
+   "variables": {
+    "inputs": []
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_FIELD_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"viewId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_FIELD_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"viewId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createViewField",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"viewId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_FILTER_GROUP_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"viewId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) { createViewFilterGroup(input: $input) { id viewId parentViewFilterGroupId logicalOperator positionInViewFilterGroup } }",
+   "root": "createViewFilterGroup",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"value\" of required type \"JSON!\" was not provided.",
+     "Field \"viewId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_FILTER_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"value\" of required type \"JSON!\" was not provided.",
+    "Field \"viewId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }",
+   "root": "createViewFilter",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"name\" of required type \"String!\" was not provided.",
+     "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"icon\" of required type \"String!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"name\" of required type \"String!\" was not provided.",
+    "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"icon\" of required type \"String!\" was not provided."
+   ],
+   "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }",
+   "root": "createView",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::CREATE_VIEW_SORT_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"viewId\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VIEW_SORT_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"fieldMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"viewId\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }",
+   "root": "createViewSort",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"id\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "DESTROY_VIEW_FILTER_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"id\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }",
+   "root": "destroyViewFilter",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "DESTROY_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
+   "root": "destroyView",
+   "variables": {
+    "id": "deadbeef"
+   }
+  },
+  "crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"id\" of required type \"UUID!\" was not provided."
+    ]
+   },
+   "const": "DESTROY_VIEW_SORT_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"id\" of required type \"UUID!\" was not provided."
+   ],
+   "query": "mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }",
+   "root": "destroyViewSort",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::OBJECTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "OBJECTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }",
+   "root": "objects",
+   "variables": {}
+  },
+  "crates/front-app/src/records.rs::UPDATE_VIEW_FIELD_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"id\" of required type \"UUID!\" was not provided.",
+     "Field \"update\" of required type \"UpdateViewFieldInputUpdates!\" was not provided."
+    ]
+   },
+   "const": "UPDATE_VIEW_FIELD_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"id\" of required type \"UUID!\" was not provided.",
+    "Field \"update\" of required type \"UpdateViewFieldInputUpdates!\" was not provided."
+   ],
+   "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "updateViewField",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/records.rs::UPDATE_VIEW_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "UPDATE_VIEW_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/records.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }",
+   "root": "updateView",
+   "variables": {
+    "id": "deadbeef",
+    "input": {}
+   }
+  },
+  "crates/front-app/src/settings.rs::CURRENT_USER_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "CURRENT_USER_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }",
+   "root": "currentUser",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::CURRENT_USER_SESSIONS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "CURRENT_USER_SESSIONS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }",
+   "root": "currentUserSessions",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::FRONT_COMPONENTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "FRONT_COMPONENTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { frontComponents { id } }",
+   "root": "frontComponents",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::LAYOUT_NAVIGATION_MENU_ITEMS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "LAYOUT_NAVIGATION_MENU_ITEMS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { navigationMenuItems { id } }",
+   "root": "navigationMenuItems",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::LAYOUT_PAGE_LAYOUTS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "LAYOUT_PAGE_LAYOUTS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { getPageLayouts { id } }",
+   "root": "getPageLayouts",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::LAYOUT_VIEWS_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "LAYOUT_VIEWS_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query { getViews { id } }",
+   "root": "getViews",
+   "variables": {}
+  },
+  "crates/front-app/src/settings.rs::ROLES_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "ROLES_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/settings.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }",
+   "root": "getRoles",
+   "variables": {}
+  },
+  "crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+     "Field \"name\" of required type \"String!\" was not provided.",
+     "Field \"expression\" of required type \"String!\" was not provided.",
+     "Field \"message\" of required type \"String!\" was not provided."
+    ]
+   },
+   "const": "CREATE_VALIDATION_RULE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/validation_rules.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"objectMetadataId\" of required type \"UUID!\" was not provided.",
+    "Field \"name\" of required type \"String!\" was not provided.",
+    "Field \"expression\" of required type \"String!\" was not provided.",
+    "Field \"message\" of required type \"String!\" was not provided."
+   ],
+   "query": "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id } }",
+   "root": "createValidationRule",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "DELETE_VALIDATION_RULE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/validation_rules.rs",
+   "http": 200,
+   "kind": "mutation",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "mutation DeleteValidationRule($id: UUID!) { deleteValidationRule(id: $id) { id } }",
+   "root": "deleteValidationRule",
+   "variables": {
+    "id": "00000000-0000-4000-8000-000000000000"
+   }
+  },
+  "crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION": {
+   "buckets": {
+    "coercion": [
+     "Field \"id\" of required type \"UUID!\" was not provided.",
+     "Field \"update\" of required type \"UpdateValidationRuleInputUpdates!\" was not provided."
+    ]
+   },
+   "const": "UPDATE_VALIDATION_RULE_MUTATION",
+   "dataKeys": [],
+   "file": "crates/front-app/src/validation_rules.rs",
+   "http": 400,
+   "kind": "mutation",
+   "messages": [
+    "Field \"id\" of required type \"UUID!\" was not provided.",
+    "Field \"update\" of required type \"UpdateValidationRuleInputUpdates!\" was not provided."
+   ],
+   "query": "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }",
+   "root": "updateValidationRule",
+   "variables": {
+    "input": {}
+   }
+  },
+  "crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY": {
+   "buckets": {
+    "auth": [
+     "Missing authentication token"
+    ]
+   },
+   "const": "VALIDATION_RULES_QUERY",
+   "dataKeys": [],
+   "file": "crates/front-app/src/validation_rules.rs",
+   "http": 200,
+   "kind": "query",
+   "messages": [
+    "Missing authentication token"
+   ],
+   "query": "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+   "root": "validationRules",
+   "variables": {
+    "objectMetadataId": "00000000-0000-4000-8000-000000000000"
+   }
+  }
+ }
+}

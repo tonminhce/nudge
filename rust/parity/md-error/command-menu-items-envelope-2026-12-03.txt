@@ -1,0 +1,55 @@
+# full error objects for the frontend's own COMMAND_MENU_ITEMS_QUERY document, 2026-12-03
+# repro: python3 rust/parity/md-error/validate-front-queries.py 3112 after (per-row messages)
+#        plus one anonymous POST of frontend-metadata-queries.json::COMMAND_MENU_ITEMS_QUERY
+#        to http://127.0.0.1:3112/metadata and to http://127.0.0.1:3001/metadata with
+#        Host: ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001
+# the lane server was booted by
+#        bash rust/parity/meta-converge/run-port-server.sh /tmp/nudge-target-md-error 3112 /tmp/mderr-server.log
+== lane-3112 http=200
+[
+ {
+  "extensions": {
+   "code": "GRAPHQL_VALIDATION_FAILED"
+  },
+  "message": "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+ }
+]
+== reference-3001 http=200
+[
+ {
+  "extensions": {
+   "code": "GRAPHQL_VALIDATION_FAILED"
+  },
+  "locations": [
+   {
+    "column": 26,
+    "line": 1
+   }
+  ],
+  "message": "Unknown argument \"paging\" on field \"Query.commandMenuItems\"."
+ },
+ {
+  "extensions": {
+   "code": "GRAPHQL_VALIDATION_FAILED"
+  },
+  "locations": [
+   {
+    "column": 50,
+    "line": 1
+   }
+  ],
+  "message": "Unknown argument \"filter\" on field \"Query.commandMenuItems\"."
+ },
+ {
+  "extensions": {
+   "code": "GRAPHQL_VALIDATION_FAILED"
+  },
+  "locations": [
+   {
+    "column": 64,
+    "line": 1
+   }
+  ],
+  "message": "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+ }
+]

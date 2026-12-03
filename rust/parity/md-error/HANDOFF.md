@@ -1,6 +1,6 @@
 # md-error lane — handoffs and measured residuals
 
-Scope of the lane: the 16 `metadata/error` rows listed in `errrows.txt` (worktree root) plus the
+Scope of the lane: the 16 `metadata/error` rows listed in `rust/parity/md-error/errrows.txt`, with the ledger slice they came from in `rust/parity/md-error/mderr-rows.txt`, plus the
 union leaf/un-root rows they hang on. Files the lane may edit are
 `metadata/api/page_layouts.rs`, `metadata/api/errors.rs`, `metadata/api/selection.rs`. Everything
 below either needs a file another lane owns, or is a divergence this lane measured but did not
@@ -138,3 +138,53 @@ still shows `union-field-without-leaf-pin` needs the same one-line triple for it
 member-selection behaviour itself already routes through `UNION_REGISTRY`
 (`selection.rs:2620+`). `PageLayoutWidget.gridPosition` → `GridPosition` is not such a case: the
 reference does not declare `GridPosition` as a union (`reference-introspection.json`).
+
+
+## H6 — #246 release proof, and the correction to H4's first candidate fix
+
+Measured 2026-12-03, full evidence in `rust/parity/md-error/FRONT-QUERY-ACCEPTANCE.md`.
+
+H4 candidate fix 1 is wrong as written. The reference does serve a root-level `commandMenuItems` on
+`/metadata`: anonymous probes of the argless list document answered `Missing authentication token` on
+`:3001` (it passed validation, so the root exists) while `findManyApplications` is not a root on
+either plane. H4 candidate fix 2's `CommandMenuItemConnection` half is also wrong: the reference
+answers a list (`rust/parity/ui/reference-command-menu-items.json`, `payload-type` →
+`shape "list"`), and upstream declares `@Query(() => [CommandMenuItemDTO])` with no GraphQL args
+(`command-menu-item.resolver.ts:142-149`).
+
+The caller moved instead, which is what this handoff needs from the cmd-menu lane (#233):
+`feature/cmd-menu-callers` `47d5a228` rewrites `rust/crates/front-app/src/records.rs:63-71` as the
+argless list root plus a named `CommandMenuItemFields` fragment, and that document is accepted by
+both sides (`Missing authentication token`, no selection error; bogus field rejected identically). It
+is pinned in this lane by `the_command_menu_read_the_cmd_menu_lane_sends_validates`
+(`metadata/api/selection.rs:16182`), and every other metadata-plane document the frontend emits is
+pinned by `every_metadata_query_the_frontend_emits_meets_the_selection_validator`
+(`metadata/api/selection.rs:16066`), which reads
+`rust/parity/md-error/frontend-metadata-queries.json` (40 rows, 33 roots) and calls
+`selection::validate` directly rather than through `test_support::run` (`metadata/api/test_support.rs:160`).
+So #233 owns no part of the merge condition any more; it only has to land its own branch for the
+frontend to stop sending the rejected shape.
+
+Two rows this lane measured and did not take:
+
+1. **argument arity on `commandMenuItems`.** The port accepts `paging`/`filter` where the reference
+   emits `Unknown argument "paging" on field "Query.commandMenuItems".` and the same for `filter`
+   (`validate_arguments` returns early for a root with no `ARG_SPECS` entry, `selection.rs:12240-12246`;
+   wording from `:12256`). One line closes it — `("commandMenuItems", &[]),` beside the other zero-arg
+   metadata roots (`selection.rs:5221-5227`). It was left off because it changes a contract a live
+   caller uses: the service-layer command-menu tests drive the root through `run_query`
+   (`metadata/api/service.rs:5474`, `:5565`, `:5610`, `:5703`, `:5757`, `:5830`, `:5896`), which never
+   reaches `selection::validate`, so a red gate would not catch a caller that still sends the
+   arguments, and the differ battery gains three messages for the root. Whoever takes it should sweep
+   `Endpoint::Metadata` senders first (`python3 rust/parity/md-error/frontend-metadata-queries.py`).
+2. **`getRoles` bypasses the validator.** It is the only metadata root the frontend reads that is in
+   neither `ROOT_FIELDS` nor `ARG_SPECS`, so the router skips `selection::validate` for
+   `rust/crates/front-app/src/settings.rs` `ROLES_QUERY` entirely; the test pins that exception set at
+   `metadata/api/selection.rs:16177` so adding or dropping a root from the tables shows up as a red
+   run. Registering the root is meta-converge's (#168 owns the `/metadata` view/role read paths).
+3. **selection errors carry no `locations`.** For the same rejected document the reference emits
+   `locations: [{line: 1, column: 26}]` (and `:50`, `:64`) on each `GRAPHQL_VALIDATION_FAILED` error
+   while the port emits the `extensions.code` only
+   (`rust/parity/md-error/command-menu-items-envelope-2026-12-03.txt`). The field and the builder exist
+   (`metadata/api/errors.rs:26`, `:40`); `GraphQlError::validation` (`:97`) leaves it `None`, so this is
+   the error-transport lane's constructor work, not a table change.

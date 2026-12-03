@@ -1,0 +1,259 @@
+# selection-layer acceptance for the frontend's own /metadata operations,
+# captured 2026-12-03 against reference :3001 (Host ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001) and port :3112.
+# repro: python3 rust/parity/md-error/validate-front-queries.py 3112 after
+# rows: every frontend-metadata-queries.json entry attributed to Endpoint::Metadata.
+# anonymous on purpose: validation runs before the credential guard on both engines,
+# so a row that passes the selection layer answers the auth error instead of executing.
+
+== reference (http://127.0.0.1:3001/metadata, no Authorization header)
+  ONBOARDING_STATUS_DOCUMENT [currentUser/query] http=200 auth=1
+    auth: Missing authentication token
+  BULK_SAVE_MUTATION [updatePageLayoutWithTabsAndWidgets/mutation] http=400 coercion=3
+    coercion: Field "name" of required type "String!" was not provided.
+    coercion: Field "type" of required type "PageLayoutType!" was not provided.
+    coercion: Field "tabs" of required type "[UpdatePageLayoutTabWithWidgetsInput!]!" was not provided.
+  CREATE_VIEW_FIELDS_MUTATION [createManyViewFields/mutation] http=200 auth=1
+    auth: Missing authentication token
+  CREATE_VIEW_MUTATION [createView/mutation] http=400 coercion=3
+    coercion: Field "name" of required type "String!" was not provided.
+    coercion: Field "objectMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "icon" of required type "String!" was not provided.
+  DESTROY_VIEW_MUTATION [destroyView/mutation] http=200 auth=1
+    auth: Missing authentication token
+  FRONT_COMPONENTS_QUERY [frontComponents/query] http=200 auth=1
+    auth: Missing authentication token
+  GET_VIEW_FIELDS_QUERY [getViewFields/query] http=200 auth=1
+    auth: Missing authentication token
+  PAGE_LAYOUT_QUERY [getPageLayout/query] http=200 auth=1
+    auth: Missing authentication token
+  WORKSPACE_NAME_QUERY [getPublicWorkspaceDataByDomain/query] http=200 resolver=1
+    resolver: Invalid URL
+  CREATE_ONE_AGENT_MUTATION [createOneAgent/mutation] http=400 coercion=3
+    coercion: Field "label" of required type "String!" was not provided.
+    coercion: Field "prompt" of required type "String!" was not provided.
+    coercion: Field "modelId" of required type "String!" was not provided.
+  FIND_MANY_AGENTS_QUERY [findManyAgents/query] http=200 auth=1
+    auth: Missing authentication token
+  FIND_ONE_AGENT_QUERY [findOneAgent/query] http=200 auth=1
+    auth: Missing authentication token
+  LOGIN_TOKEN_EXCHANGE_MUTATION [getAuthTokensFromLoginToken/mutation] http=200 resolver=1
+    resolver: Token invalid.
+  SIGN_IN_MUTATION [signIn/mutation] http=200 resolver=1
+    resolver: email must be an email
+  ONBOARDING_STATUS_DOCUMENT [currentUser/query] http=200 auth=1
+    auth: Missing authentication token
+  PAGE_LAYOUT_DOCUMENT [getPageLayout/query] http=200 auth=1
+    auth: Missing authentication token
+  COMMAND_MENU_ITEMS_QUERY [commandMenuItems/query] http=200 selection=3
+    selection: Unknown argument "paging" on field "Query.commandMenuItems".
+    selection: Unknown argument "filter" on field "Query.commandMenuItems".
+    selection: Cannot query field "edges" on type "CommandMenuItem".
+  CREATE_MANY_VIEW_FIELDS_MUTATION [createManyViewFields/mutation] http=200 auth=1
+    auth: Missing authentication token
+  CREATE_VIEW_FIELD_MUTATION [createViewField/mutation] http=400 coercion=2
+    coercion: Field "fieldMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "viewId" of required type "UUID!" was not provided.
+  CREATE_VIEW_FILTER_GROUP_MUTATION [createViewFilterGroup/mutation] http=400 coercion=1
+    coercion: Field "viewId" of required type "UUID!" was not provided.
+  CREATE_VIEW_FILTER_MUTATION [createViewFilter/mutation] http=400 coercion=3
+    coercion: Field "fieldMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "value" of required type "JSON!" was not provided.
+    coercion: Field "viewId" of required type "UUID!" was not provided.
+  CREATE_VIEW_MUTATION [createView/mutation] http=400 coercion=3
+    coercion: Field "name" of required type "String!" was not provided.
+    coercion: Field "objectMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "icon" of required type "String!" was not provided.
+  CREATE_VIEW_SORT_MUTATION [createViewSort/mutation] http=400 coercion=2
+    coercion: Field "fieldMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "viewId" of required type "UUID!" was not provided.
+  DESTROY_VIEW_FILTER_MUTATION [destroyViewFilter/mutation] http=400 coercion=1
+    coercion: Field "id" of required type "UUID!" was not provided.
+  DESTROY_VIEW_MUTATION [destroyView/mutation] http=200 auth=1
+    auth: Missing authentication token
+  DESTROY_VIEW_SORT_MUTATION [destroyViewSort/mutation] http=400 coercion=1
+    coercion: Field "id" of required type "UUID!" was not provided.
+  OBJECTS_QUERY [objects/query] http=200 auth=1
+    auth: Missing authentication token
+  UPDATE_VIEW_FIELD_MUTATION [updateViewField/mutation] http=400 coercion=2
+    coercion: Field "id" of required type "UUID!" was not provided.
+    coercion: Field "update" of required type "UpdateViewFieldInputUpdates!" was not provided.
+  UPDATE_VIEW_MUTATION [updateView/mutation] http=200 auth=1
+    auth: Missing authentication token
+  CURRENT_USER_QUERY [currentUser/query] http=200 auth=1
+    auth: Missing authentication token
+  CURRENT_USER_SESSIONS_QUERY [currentUserSessions/query] http=200 auth=1
+    auth: Missing authentication token
+  FRONT_COMPONENTS_QUERY [frontComponents/query] http=200 auth=1
+    auth: Missing authentication token
+  LAYOUT_NAVIGATION_MENU_ITEMS_QUERY [navigationMenuItems/query] http=200 auth=1
+    auth: Missing authentication token
+  LAYOUT_PAGE_LAYOUTS_QUERY [getPageLayouts/query] http=200 auth=1
+    auth: Missing authentication token
+  LAYOUT_VIEWS_QUERY [getViews/query] http=200 auth=1
+    auth: Missing authentication token
+  ROLES_QUERY [getRoles/query] http=200 auth=1
+    auth: Missing authentication token
+  CREATE_VALIDATION_RULE_MUTATION [createValidationRule/mutation] http=400 coercion=4
+    coercion: Field "objectMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "name" of required type "String!" was not provided.
+    coercion: Field "expression" of required type "String!" was not provided.
+    coercion: Field "message" of required type "String!" was not provided.
+  DELETE_VALIDATION_RULE_MUTATION [deleteValidationRule/mutation] http=200 auth=1
+    auth: Missing authentication token
+  UPDATE_VALIDATION_RULE_MUTATION [updateValidationRule/mutation] http=400 coercion=2
+    coercion: Field "id" of required type "UUID!" was not provided.
+    coercion: Field "update" of required type "UpdateValidationRuleInputUpdates!" was not provided.
+  VALIDATION_RULES_QUERY [validationRules/query] http=200 auth=1
+    auth: Missing authentication token
+
+== port (http://127.0.0.1:3112/metadata, no Authorization header)
+  ONBOARDING_STATUS_DOCUMENT [currentUser/query] http=200 auth=1
+    auth: Missing authentication token
+  BULK_SAVE_MUTATION [updatePageLayoutWithTabsAndWidgets/mutation] http=400 coercion=3
+    coercion: Field "name" of required type "String!" was not provided.
+    coercion: Field "type" of required type "PageLayoutType!" was not provided.
+    coercion: Field "tabs" of required type "[UpdatePageLayoutTabWithWidgetsInput!]!" was not provided.
+  CREATE_VIEW_FIELDS_MUTATION [createManyViewFields/mutation] http=200 auth=1
+    auth: Missing authentication token
+  CREATE_VIEW_MUTATION [createView/mutation] http=400 coercion=3
+    coercion: Field "name" of required type "String!" was not provided.
+    coercion: Field "objectMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "icon" of required type "String!" was not provided.
+  DESTROY_VIEW_MUTATION [destroyView/mutation] http=200 auth=1
+    auth: Missing authentication token
+  FRONT_COMPONENTS_QUERY [frontComponents/query] http=200 auth=1
+    auth: Missing authentication token
+  GET_VIEW_FIELDS_QUERY [getViewFields/query] http=200 auth=1
+    auth: Missing authentication token
+  PAGE_LAYOUT_QUERY [getPageLayout/query] http=200 auth=1
+    auth: Missing authentication token
+  WORKSPACE_NAME_QUERY [getPublicWorkspaceDataByDomain/query] http=200 no-errors
+  CREATE_ONE_AGENT_MUTATION [createOneAgent/mutation] http=400 coercion=3
+    coercion: Field "label" of required type "String!" was not provided.
+    coercion: Field "modelId" of required type "String!" was not provided.
+    coercion: Field "prompt" of required type "String!" was not provided.
+  FIND_MANY_AGENTS_QUERY [findManyAgents/query] http=200 auth=1
+    auth: Missing authentication token
+  FIND_ONE_AGENT_QUERY [findOneAgent/query] http=200 auth=1
+    auth: Missing authentication token
+  LOGIN_TOKEN_EXCHANGE_MUTATION [getAuthTokensFromLoginToken/mutation] http=200 resolver=1
+    resolver: Token invalid.
+  SIGN_IN_MUTATION [signIn/mutation] http=200 resolver=1
+    resolver: Email is not a valid email address
+  ONBOARDING_STATUS_DOCUMENT [currentUser/query] http=200 auth=1
+    auth: Missing authentication token
+  PAGE_LAYOUT_DOCUMENT [getPageLayout/query] http=200 auth=1
+    auth: Missing authentication token
+  COMMAND_MENU_ITEMS_QUERY [commandMenuItems/query] http=200 selection=1
+    selection: Cannot query field "edges" on type "CommandMenuItem".
+  CREATE_MANY_VIEW_FIELDS_MUTATION [createManyViewFields/mutation] http=200 auth=1
+    auth: Missing authentication token
+  CREATE_VIEW_FIELD_MUTATION [createViewField/mutation] http=400 coercion=2
+    coercion: Field "fieldMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "viewId" of required type "UUID!" was not provided.
+  CREATE_VIEW_FILTER_GROUP_MUTATION [createViewFilterGroup/mutation] http=400 coercion=1
+    coercion: Field "viewId" of required type "UUID!" was not provided.
+  CREATE_VIEW_FILTER_MUTATION [createViewFilter/mutation] http=400 coercion=3
+    coercion: Field "fieldMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "value" of required type "JSON!" was not provided.
+    coercion: Field "viewId" of required type "UUID!" was not provided.
+  CREATE_VIEW_MUTATION [createView/mutation] http=400 coercion=3
+    coercion: Field "name" of required type "String!" was not provided.
+    coercion: Field "objectMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "icon" of required type "String!" was not provided.
+  CREATE_VIEW_SORT_MUTATION [createViewSort/mutation] http=400 coercion=2
+    coercion: Field "fieldMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "viewId" of required type "UUID!" was not provided.
+  DESTROY_VIEW_FILTER_MUTATION [destroyViewFilter/mutation] http=400 coercion=1
+    coercion: Field "id" of required type "UUID!" was not provided.
+  DESTROY_VIEW_MUTATION [destroyView/mutation] http=200 auth=1
+    auth: Missing authentication token
+  DESTROY_VIEW_SORT_MUTATION [destroyViewSort/mutation] http=400 coercion=1
+    coercion: Field "id" of required type "UUID!" was not provided.
+  OBJECTS_QUERY [objects/query] http=200 auth=1
+    auth: Missing authentication token
+  UPDATE_VIEW_FIELD_MUTATION [updateViewField/mutation] http=400 coercion=2
+    coercion: Field "id" of required type "UUID!" was not provided.
+    coercion: Field "update" of required type "UpdateViewFieldInputUpdates!" was not provided.
+  UPDATE_VIEW_MUTATION [updateView/mutation] http=200 auth=1
+    auth: Missing authentication token
+  CURRENT_USER_QUERY [currentUser/query] http=200 auth=1
+    auth: Missing authentication token
+  CURRENT_USER_SESSIONS_QUERY [currentUserSessions/query] http=200 auth=1
+    auth: Missing authentication token
+  FRONT_COMPONENTS_QUERY [frontComponents/query] http=200 auth=1
+    auth: Missing authentication token
+  LAYOUT_NAVIGATION_MENU_ITEMS_QUERY [navigationMenuItems/query] http=200 auth=1
+    auth: Missing authentication token
+  LAYOUT_PAGE_LAYOUTS_QUERY [getPageLayouts/query] http=200 auth=1
+    auth: Missing authentication token
+  LAYOUT_VIEWS_QUERY [getViews/query] http=200 auth=1
+    auth: Missing authentication token
+  ROLES_QUERY [getRoles/query] http=200 auth=1
+    auth: Missing authentication token
+  CREATE_VALIDATION_RULE_MUTATION [createValidationRule/mutation] http=400 coercion=4
+    coercion: Field "objectMetadataId" of required type "UUID!" was not provided.
+    coercion: Field "name" of required type "String!" was not provided.
+    coercion: Field "expression" of required type "String!" was not provided.
+    coercion: Field "message" of required type "String!" was not provided.
+  DELETE_VALIDATION_RULE_MUTATION [deleteValidationRule/mutation] http=200 auth=1
+    auth: Missing authentication token
+  UPDATE_VALIDATION_RULE_MUTATION [updateValidationRule/mutation] http=400 coercion=2
+    coercion: Field "id" of required type "UUID!" was not provided.
+    coercion: Field "update" of required type "UpdateValidationRuleInputUpdates!" was not provided.
+  VALIDATION_RULES_QUERY [validationRules/query] http=200 auth=1
+    auth: Missing authentication token
+
+== verdict
+  reference: 39/40 rows carry no selection-layer error
+    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Unknown argument "paging" on field "Query.commandMenuItems".
+    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Unknown argument "filter" on field "Query.commandMenuItems".
+    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Cannot query field "edges" on type "CommandMenuItem".
+  port: 39/40 rows carry no selection-layer error
+    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Cannot query field "edges" on type "CommandMenuItem".
+  selection-message disagreements between the two sides: 1
+    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY
+      reference=['Unknown argument "paging" on field "Query.commandMenuItems".', 'Unknown argument "filter" on field "Query.commandMenuItems".', 'Cannot query field "edges" on type "CommandMenuItem".']
+      port=['Cannot query field "edges" on type "CommandMenuItem".']
+
+== rows the selection layer cannot be read from on the port
+  crates/front-app/src/dashboard.rs::BULK_SAVE_MUTATION: Field "name" of required type "String!" was not provided. | Field "tabs" of required type "[UpdatePageLayoutTabWithWidgetsInput!]!" was not provided. | Field "type" of required type "PageLayoutType!" was not provided.
+  crates/front-app/src/dashboard.rs::CREATE_VIEW_MUTATION: Field "icon" of required type "String!" was not provided. | Field "name" of required type "String!" was not provided. | Field "objectMetadataId" of required type "UUID!" was not provided.
+  crates/front-app/src/pages/core_index.rs::CREATE_ONE_AGENT_MUTATION: Field "label" of required type "String!" was not provided. | Field "modelId" of required type "String!" was not provided. | Field "prompt" of required type "String!" was not provided.
+  crates/front-app/src/pages/onboarding.rs::LOGIN_TOKEN_EXCHANGE_MUTATION: Token invalid.
+  crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION: Email is not a valid email address
+  crates/front-app/src/records.rs::CREATE_VIEW_FIELD_MUTATION: Field "fieldMetadataId" of required type "UUID!" was not provided. | Field "viewId" of required type "UUID!" was not provided.
+  crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION: Field "viewId" of required type "UUID!" was not provided.
+  crates/front-app/src/records.rs::CREATE_VIEW_FILTER_MUTATION: Field "fieldMetadataId" of required type "UUID!" was not provided. | Field "value" of required type "JSON!" was not provided. | Field "viewId" of required type "UUID!" was not provided.
+  crates/front-app/src/records.rs::CREATE_VIEW_MUTATION: Field "icon" of required type "String!" was not provided. | Field "name" of required type "String!" was not provided. | Field "objectMetadataId" of required type "UUID!" was not provided.
+  crates/front-app/src/records.rs::CREATE_VIEW_SORT_MUTATION: Field "fieldMetadataId" of required type "UUID!" was not provided. | Field "viewId" of required type "UUID!" was not provided.
+  crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION: Field "id" of required type "UUID!" was not provided.
+  crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION: Field "id" of required type "UUID!" was not provided.
+  crates/front-app/src/records.rs::UPDATE_VIEW_FIELD_MUTATION: Field "id" of required type "UUID!" was not provided. | Field "update" of required type "UpdateViewFieldInputUpdates!" was not provided.
+  crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION: Field "expression" of required type "String!" was not provided. | Field "message" of required type "String!" was not provided. | Field "name" of required type "String!" was not provided. | Field "objectMetadataId" of required type "UUID!" was not provided.
+  crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION: Field "id" of required type "UUID!" was not provided. | Field "update" of required type "UpdateValidationRuleInputUpdates!" was not provided.
+
+== rows that stop at the credential guard (the selection layer accepted them)
+  crates/front-app/src/auth_pages.rs::ONBOARDING_STATUS_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/dashboard.rs::CREATE_VIEW_FIELDS_MUTATION: both sides -> Missing authentication token
+  crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION: both sides -> Missing authentication token
+  crates/front-app/src/dashboard.rs::FRONT_COMPONENTS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/dashboard.rs::GET_VIEW_FIELDS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/dashboard.rs::PAGE_LAYOUT_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/pages/core_index.rs::FIND_MANY_AGENTS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/pages/core_index.rs::FIND_ONE_AGENT_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/pages/utility.rs::ONBOARDING_STATUS_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/pages/utility.rs::PAGE_LAYOUT_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/records.rs::CREATE_MANY_VIEW_FIELDS_MUTATION: both sides -> Missing authentication token
+  crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION: both sides -> Missing authentication token
+  crates/front-app/src/records.rs::OBJECTS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/records.rs::UPDATE_VIEW_MUTATION: both sides -> Missing authentication token
+  crates/front-app/src/settings.rs::CURRENT_USER_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/settings.rs::CURRENT_USER_SESSIONS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/settings.rs::FRONT_COMPONENTS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/settings.rs::LAYOUT_NAVIGATION_MENU_ITEMS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/settings.rs::LAYOUT_PAGE_LAYOUTS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/settings.rs::LAYOUT_VIEWS_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/settings.rs::ROLES_QUERY: both sides -> Missing authentication token
+  crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION: both sides -> Missing authentication token
+  crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY: both sides -> Missing authentication token
