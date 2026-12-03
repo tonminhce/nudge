@@ -1,3 +1,4 @@
+pub mod billing;
 pub mod client_config;
 pub mod mcp;
 pub mod open_api;
@@ -36,6 +37,8 @@ pub fn routes() -> Router<AppState> {
         .route("/client-config", any(client_config_route))
         .route("/open-api/core", any(open_api_core_route))
         .route("/open-api/metadata", any(open_api_metadata_route))
+        .route("/app/billing/credits", any(billing::credits_route))
+        .route("/app/billing/charge", any(billing::charge_route))
         .route("/mcp", any(mcp::route))
         .route("/.well-known/api-catalog", any(api_catalog_route))
         .route("/.well-known/mcp/server-card.json", any(server_card_route))
@@ -51,7 +54,6 @@ pub fn routes() -> Router<AppState> {
             "/.well-known/oauth-protected-resource/mcp",
             any(protected_resource_mcp_route),
         )
-        .merge(crate::app_billing::routes())
 }
 
 pub(crate) async fn gate<F, Fut>(method: &Method, path: &str, allowed: Method, serve: F) -> Response
