@@ -403,7 +403,7 @@ function linesFor(scenario, theme) {
   L.push(`closed by: ref=${JSON.stringify(ref.closeHow)} | port=${JSON.stringify(port.closeHow)}`);
   L.push(`landed url: legal=${JSON.stringify(ref.routes || port.routes || null)} ref=${ref.routeOk ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(ref.offRoute)}`} port=${port.routeOk ? 'ON-ROUTE' : `OFF-ROUTE ${JSON.stringify(port.offRoute)}`}`);
   L.push(`landed shapes: ref=${JSON.stringify(ref.shapeCounts)} port=${JSON.stringify(port.shapeCounts)} | recordMode ref=${ref.recordMode || '-'} port=${port.recordMode || '-'} | timing ${ref.timingPath || '-'}`);
-  if (ref.behindList || port.behindList) L.push(`behind the panel: ref=${JSON.stringify(ref.behindList)} port=${JSON.stringify(port.behindList)} (rows>0 = the list is still mounted, so the panel is an overlay; rows=0 = the route replaced the page)`);
+  if (ref.behindList || port.behindList) L.push(`behind the panel: ref=${JSON.stringify(ref.behindList)} port=${JSON.stringify(port.behindList)} (handles>0 = the index is still mounted, so the panel is an overlay; rows is a port-side spelling and reads 0 on the reference even at rest)`);
   if (ref.capSources.length || port.capSources.length) L.push(`overlay resolved from: ref=${JSON.stringify(ref.capSources)} port=${JSON.stringify(port.capSources)} (fallback = the pinned selector missed and the panel was found structurally)`);
   L.push('');
   L.push('## Node / geometry (opened step)');

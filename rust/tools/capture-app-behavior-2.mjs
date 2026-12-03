@@ -1486,8 +1486,10 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
   r.landedRoute = pathnameOf(r.landedUrl);
   if (name === 'side-panel') {
     // A pathname difference alone cannot tell a panel-over-list from a full-page record, and both sides
-    // answer openRecordIn=SIDE_PANEL, so record what is actually still on screen behind the panel.
-    r.behindList = JSON.parse(await ev('JSON.stringify((() => ({ rows: document.querySelectorAll("[role=row]").length, grid: document.querySelectorAll("[role=grid],[role=table]").length, search: location.search.slice(0, 80) }))())'));
+    // answer openRecordIn=SIDE_PANEL, so record what is still on screen behind the panel. `role=row` is
+    // a port-side spelling (the reference's index exposes none even at rest), so the cross-side signal is
+    // the draggable column handles, which both apps render.
+    r.behindList = JSON.parse(await ev('JSON.stringify((() => ({ rows: document.querySelectorAll("[role=row]").length, grid: document.querySelectorAll("[role=grid],[role=table]").length, handles: document.querySelectorAll(\'[aria-roledescription="draggable"]\').length, search: location.search.slice(0, 80) }))())'));
   }
   if (name === 'drag') {
     r.midDragInventory = JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('[data-qnew],[class*="drag-clone"],[class*="drop-slot"],[class*="drag-select"],[class*="dragging"]')].slice(0, 10).map((el) => { const b = el.getBoundingClientRect(); const st = getComputedStyle(el); return { tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') || '').toString().slice(0, 60), qnew: el.getAttribute('data-qnew'), rect: { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }, pos: st.position, z: st.zIndex, opacity: st.opacity, transform: st.transform, shadow: st.boxShadow.slice(0, 80), transition: [st.transitionProperty, st.transitionDuration, st.transitionTimingFunction].join(' / '), anim: st.animationName + ' ' + st.animationDuration }; }))`));
