@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Canonical batch gate: three legs, each verdict echoed as a numeric rc marker into the log.
+# Usage: bash rust/tools/gate-batch.sh <batch-letter> [repo-path]
+# Nothing here commits or pushes. The `-legs-green` marker proves the three legs only; a
+# `/tmp/gate-<batch>-done` marker means the verdict was committed and pushed, and is written by the caller.
+set -u
+
+BATCH="${1:-}"
+REPO="${2:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+
+if [ -z "$BATCH" ]; then
+  echo "usage: gate-batch.sh <batch-letter> [repo-path]" >&2
+  exit 2
+fi
+
+GLOG="/tmp/gate-${BATCH}-chain.log"
+FLOG="/tmp/gate-${BATCH}-fmt.log"
+CLOG="/tmp/gate-${BATCH}-clippy.log"
+HLOG="/tmp/gate-${BATCH}-harness.log"
+: > "$GLOG"
+
+STAMP() { printf '[%s] %s\n' "$(/bin/date -u +%FT%TZ)" "$*" | /usr/bin/tee -a "$GLOG"; }
+FAIL() { STAMP "$1"; echo "GATE_RED" >> "$GLOG"; exit 1; }
+
+cd "$REPO" || FAIL "abort: cannot cd to $REPO"
+
+TIP=$(/usr/bin/git rev-parse --short HEAD)
+ORIGIN=$(/usr/bin/git rev-parse --short origin/main)
+STAMP "start batch=$BATCH tip=$TIP origin_main=$ORIGIN"
+/usr/bin/git merge-base --is-ancestor origin/main HEAD \
+  || FAIL "abort: local main ($TIP) does not contain origin/main ($ORIGIN)"
+
+(cd "$REPO/rust" && cargo fmt --all --check) > "$FLOG" 2>&1
+FRC=$?
+echo "FMT_RC=$FRC" >> "$GLOG"
+STAMP "fmt leg rc=$FRC ($(wc -l < "$FLOG" | tr -d ' ') output lines)"
+[ "$FRC" -eq 0 ] || FAIL "gate RED before clippy: fmt violation"
+
+/usr/bin/touch "$REPO/rust/crates/server/src/lib.rs"
+(cd "$REPO/rust" && cargo clippy -j 2 --workspace --all-targets -- -D warnings) > "$CLOG" 2>&1
+CRC=$?
+CHECKED=$(/usr/bin/grep -c 'Checking nudge-server' "$CLOG")
+if [ "$CRC" -eq 0 ] && [ "$CHECKED" -eq 0 ]; then
+  CRC=99
+  echo "clippy produced no nudge-server checking line: the leg replayed the warm cache and measured nothing" >> "$CLOG"
+fi
+echo "CLIPPY_RC=$CRC" >> "$GLOG"
+STAMP "clippy leg rc=$CRC ($(/usr/bin/grep -c 'error\[' "$CLOG") error tags, $CHECKED nudge-server checking lines)"
+[ "$CRC" -eq 0 ] || FAIL "gate RED before harness: clippy"
+
+FREE=$(/bin/df -k /System/Volumes/Data | /usr/bin/tail -1 | /usr/bin/awk '{print $4}')
+STAMP "harness precheck free_kib=$FREE"
+[ "$FREE" -ge 6000000 ] || FAIL "harness SKIPPED on disk guard (environment event, not a code verdict)"
+
+STAMP "harness leg start (canonical test-workspace.sh)"
+bash "$REPO/rust/tools/test-workspace.sh" > "$HLOG" 2>&1
+HRC=$?
+TALLY=$(/usr/bin/grep -E '^test result:' "$HLOG" | /usr/bin/awk '{p+=$4; f+=$6} END {print "passed="p" failed="f}')
+echo "HARNESS_RC=$HRC" >> "$GLOG"
+STAMP "harness leg rc=$HRC $TALLY"
+[ "$HRC" -eq 0 ] || FAIL "gate RED: harness, nothing to record as green"
+
+: > "/tmp/gate-${BATCH}-legs-green"
+STAMP "batch $BATCH legs GREEN, marker /tmp/gate-${BATCH}-legs-green written"
+STAMP "the caller writes /tmp/gate-${BATCH}-done only after the verdict commit and a PUSH_RC=0"
+echo "GATE_DONE" >> "$GLOG"

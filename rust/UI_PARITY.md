@@ -10521,3 +10521,14 @@ The rejecting code exists (`validate_arguments` `selection.rs:12238`, `position_
 `deleteView` at `selection.rs:12913`, so the variable check is reached for some roots and not for this
 one. The deciding call site is unmeasured — that is the task, not the message text. `is_validated_root`
 (`selection.rs:12539`) has no production caller, only `selection.rs:12754-12762`.
+
+### The gate chain is now a tracked script (#263)
+
+`rust/tools/gate-batch.sh <batch>` runs the same three legs the /tmp chains ran —
+`cargo fmt --all --check`, `cargo clippy -j 2 --workspace --all-targets -- -D warnings`,
+`bash rust/tools/test-workspace.sh` — and echoes `FMT_RC` / `CLIPPY_RC` / `HARNESS_RC` into
+`/tmp/gate-<batch>-chain.log`. Two invariants the batches kept losing: the clippy leg touches
+`crates/server/src/lib.rs` and forces `CLIPPY_RC=99` when the log has no `Checking nudge-server` line (the
+batch Q leg replayed the cache in 1.22 s and its green measured nothing), and the script writes only
+`/tmp/gate-<batch>-legs-green` — the `-done` marker that parked lanes release on belongs to the caller, after
+the verdict commit and a `PUSH_RC=0`. Nothing in it commits or pushes.
