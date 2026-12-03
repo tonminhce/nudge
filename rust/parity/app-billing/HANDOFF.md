@@ -43,6 +43,22 @@ None. `Cargo.toml` is untouched; the throttle reuses `crate::throttler`
 and the error bodies reuse `crate::routes::discovery::json_response` plus
 `nest_not_found`.
 
+## Gate markers on the branch tip
+
+Taken from the marker lines the gate script echoed, not from a wrapper exit code:
+
+| Leg | Command | Marker |
+|-----|---------|--------|
+| format | `cargo fmt --all --check` (from `<worktree>/rust`) | `FMT_RC=0` |
+| lint | `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | `CLIPPY_RC=0` |
+| binary | `cargo build -j 2 --bin nudge-server` | `BUILD_RC=0` |
+| workspace harness | `bash rust/tools/test-workspace.sh` with `TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15` | `HARNESS_RC=0`, **2,975 passed / 0 failed / 1 ignored** across 11 result blocks |
+
+The harness run is the branch's own: the isolated database it creates, the `2,240`-test
+`nudge-server --lib` block carries this module's 62 tests by name, and 13 of them are the
+`db_tests` legs, so the seeded rows ran rather than being skipped by a missing environment
+variable.
+
 ## Test infrastructure added
 
 62 test functions ship with the module: `charge.rs` 22, `credits.rs` 20, `mod.rs` 13,
