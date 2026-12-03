@@ -1,0 +1,376 @@
+{
+ "measuredAt": "2026-12-03T12:20:42.158Z",
+ "portSha": "100d9de3bd9ce2a66889c320c279d72edda9158f",
+ "referenceColumnSource": "rust/parity/relative-tz/reference-band-table.json (date-fns 4.4.0 in twenty-ref, addSuffix, includeSeconds:true)",
+ "portColumnSource": "python re-implementation of rust/crates/front-core/src/date_format.rs:249 relative_distance and :281-320 format_distance",
+ "comparedOffsets": 37,
+ "divergentOffsets": 15,
+ "divergentByCause": {
+  "seconds-tiers-absent": 5,
+  "utc-calendar-prebucket": 5,
+  "early-hours-to-days-flip": 3,
+  "long-band-prefix": 2
+ },
+ "mainLabelPinCheck": [
+  {
+   "targetIso": "2026-12-03T06:18:17.975Z",
+   "expected": "about 5 hours ago",
+   "computed": "about 5 hours ago"
+  },
+  {
+   "targetIso": "2026-12-02T05:18:17.975Z",
+   "expected": "1 day ago",
+   "computed": "1 day ago"
+  },
+  {
+   "targetIso": "2026-12-01T17:18:17.975Z",
+   "expected": "2 days ago",
+   "computed": "2 days ago"
+  },
+  {
+   "targetIso": "2026-11-26T11:18:17.975Z",
+   "expected": "7 days ago",
+   "computed": "7 days ago"
+  },
+  {
+   "targetIso": "2026-11-03T11:18:17.975Z",
+   "expected": "about 1 month ago",
+   "computed": "about 1 month ago"
+  }
+ ],
+ "rows": [
+  {
+   "offset": "5s",
+   "targetIso": "2026-12-03T11:18:12.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "less than 10 seconds ago",
+   "portLabel": "less than a minute ago",
+   "agree": false,
+   "cause": "seconds-tiers-absent"
+  },
+  {
+   "offset": "10s",
+   "targetIso": "2026-12-03T11:18:07.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "less than 20 seconds ago",
+   "portLabel": "less than a minute ago",
+   "agree": false,
+   "cause": "seconds-tiers-absent"
+  },
+  {
+   "offset": "20s",
+   "targetIso": "2026-12-03T11:17:57.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "half a minute ago",
+   "portLabel": "less than a minute ago",
+   "agree": false,
+   "cause": "seconds-tiers-absent"
+  },
+  {
+   "offset": "40s",
+   "targetIso": "2026-12-03T11:17:37.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "less than a minute ago",
+   "portLabel": "1 minute ago",
+   "agree": false,
+   "cause": "seconds-tiers-absent"
+  },
+  {
+   "offset": "59s",
+   "targetIso": "2026-12-03T11:17:18.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "less than a minute ago",
+   "portLabel": "1 minute ago",
+   "agree": false,
+   "cause": "seconds-tiers-absent"
+  },
+  {
+   "offset": "90s",
+   "targetIso": "2026-12-03T11:16:47.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "2 minutes ago",
+   "portLabel": "2 minutes ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "44m",
+   "targetIso": "2026-12-03T10:34:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "44 minutes ago",
+   "portLabel": "44 minutes ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "89m",
+   "targetIso": "2026-12-03T09:49:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 1 hour ago",
+   "portLabel": "about 1 hour ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "5h",
+   "targetIso": "2026-12-03T06:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 5 hours ago",
+   "portLabel": "about 5 hours ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "12h",
+   "targetIso": "2026-12-02T23:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 12 hours ago",
+   "portLabel": "1 day ago",
+   "agree": false,
+   "cause": "utc-calendar-prebucket"
+  },
+  {
+   "offset": "20h",
+   "targetIso": "2026-12-02T15:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 20 hours ago",
+   "portLabel": "1 day ago",
+   "agree": false,
+   "cause": "utc-calendar-prebucket"
+  },
+  {
+   "offset": "22h",
+   "targetIso": "2026-12-02T13:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 22 hours ago",
+   "portLabel": "1 day ago",
+   "agree": false,
+   "cause": "utc-calendar-prebucket"
+  },
+  {
+   "offset": "52h",
+   "targetIso": "2026-12-01T07:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "2 days ago",
+   "portLabel": "2 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "3d",
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "3 days ago",
+   "portLabel": "3 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "5d",
+   "targetIso": "2026-11-28T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "5 days ago",
+   "portLabel": "5 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "13d",
+   "targetIso": "2026-11-20T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "13 days ago",
+   "portLabel": "13 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "23h",
+   "targetIso": "2026-12-02T12:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 23 hours ago",
+   "portLabel": "1 day ago",
+   "agree": false,
+   "cause": "utc-calendar-prebucket"
+  },
+  {
+   "offset": "23h59m",
+   "targetIso": "2026-12-02T11:19:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 24 hours ago",
+   "portLabel": "1 day ago",
+   "agree": false,
+   "cause": "utc-calendar-prebucket"
+  },
+  {
+   "offset": "24h",
+   "targetIso": "2026-12-02T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabel": "1 day ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "26h",
+   "targetIso": "2026-12-02T09:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabel": "1 day ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "30h",
+   "targetIso": "2026-12-02T05:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabel": "1 day ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "35h",
+   "targetIso": "2026-12-02T00:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabel": "1 day ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "36h",
+   "targetIso": "2026-12-01T23:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabel": "2 days ago",
+   "agree": false,
+   "cause": "early-hours-to-days-flip"
+  },
+  {
+   "offset": "41h",
+   "targetIso": "2026-12-01T18:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabel": "2 days ago",
+   "agree": false,
+   "cause": "early-hours-to-days-flip"
+  },
+  {
+   "offset": "41h59m",
+   "targetIso": "2026-12-01T17:19:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabel": "2 days ago",
+   "agree": false,
+   "cause": "early-hours-to-days-flip"
+  },
+  {
+   "offset": "42h",
+   "targetIso": "2026-12-01T17:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "2 days ago",
+   "portLabel": "2 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "48h",
+   "targetIso": "2026-12-01T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "2 days ago",
+   "portLabel": "2 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "72h",
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "3 days ago",
+   "portLabel": "3 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "7d",
+   "targetIso": "2026-11-26T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "7 days ago",
+   "portLabel": "7 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "20d",
+   "targetIso": "2026-11-13T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "20 days ago",
+   "portLabel": "20 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "25d",
+   "targetIso": "2026-11-08T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "25 days ago",
+   "portLabel": "25 days ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "30d",
+   "targetIso": "2026-11-03T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 1 month ago",
+   "portLabel": "about 1 month ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "60d",
+   "targetIso": "2026-10-04T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "2 months ago",
+   "portLabel": "about 2 months ago",
+   "agree": false,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "300d",
+   "targetIso": "2026-02-06T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "10 months ago",
+   "portLabel": "about 10 months ago",
+   "agree": false,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "365d",
+   "targetIso": "2025-12-03T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 1 year ago",
+   "portLabel": "about 1 year ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "400d",
+   "targetIso": "2025-10-29T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 1 year ago",
+   "portLabel": "about 1 year ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  },
+  {
+   "offset": "800d",
+   "targetIso": "2024-09-24T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "about 2 years ago",
+   "portLabel": "about 2 years ago",
+   "agree": true,
+   "cause": "long-band-prefix"
+  }
+ ]
+}

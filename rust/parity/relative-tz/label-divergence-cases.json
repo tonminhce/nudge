@@ -1,0 +1,40 @@
+{
+  "measuredAt": "2026-12-03T11:18:40.052Z",
+  "referenceColumnSource": "rust/parity/relative-tz/reference-band-table.json (date-fns 4.4.0 formatDistanceToNow, addSuffix, includeSeconds:true, TZ=UTC in twenty-ref)",
+  "portColumnSource": "date_format.rs relative_distance + format_distance transcribed; the two zone columns are the values asserted by the passing tests named in portAssertion",
+  "rows": [
+    {
+      "case": "east_threading_changes_the_label",
+      "elapsedMillis": 151200000,
+      "elapsedHours": 42.0,
+      "referenceLabel": "2 days ago",
+      "referenceBandOffset": "42h",
+      "portAsMain": "2 days ago",
+      "PortThreadedPlus420": "1 day ago",
+      "PortThreadedMinus300": "2 days ago",
+      "portAssertion": "an_east_viewer_timezone_shortens_the_relative_distance_day_bucket"
+    },
+    {
+      "case": "west_threading_changes_the_label",
+      "elapsedMillis": 187200000,
+      "elapsedHours": 52.0,
+      "referenceLabel": "2 days ago",
+      "referenceBandOffset": "52h",
+      "portAsMain": "2 days ago",
+      "PortThreadedPlus420": "2 days ago",
+      "PortThreadedMinus300": "3 days ago",
+      "portAssertion": "a_west_viewer_timezone_lengthens_the_relative_distance_day_bucket"
+    },
+    {
+      "case": "sub_day_crossing_utc_midnight",
+      "elapsedMillis": 18000000,
+      "elapsedHours": 5.0,
+      "referenceLabel": "about 5 hours ago",
+      "referenceBandOffset": "5h",
+      "portAsMain": "1 day ago",
+      "PortThreadedPlus420": "about 5 hours ago",
+      "PortThreadedMinus300": "about 5 hours ago",
+      "portAssertion": "a_viewer_timezone_keeps_a_sub_day_relative_distance_in_hours"
+    }
+  ]
+}

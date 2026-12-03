@@ -622,6 +622,25 @@
    "surface": "rest"
   },
   {
+   "count": 2,
+   "dataDerived": false,
+   "distinctPortCount": 2,
+   "distinctReferenceCount": 2,
+   "example": "batch-route:GET /rest/batch/companies",
+   "examples": [
+    "batch-route:GET /rest/batch/companies",
+    "batch-route:GET /rest/companies/batch"
+   ],
+   "family": "rest-batch-segment-order",
+   "kind": "rest-batch-segment-order",
+   "known": "the two sides disagree on which segment order the REST dispatcher reserves",
+   "note": null,
+   "port": "http 400 ct=application/json; charset=utf-8 len=103 body={\"statusCode\" (2 distinct)",
+   "portFileLine": "rust/crates/server/src/query/entry/rest.rs:378",
+   "reference": "http 200 ct=application/json; charset=utf-8 len=1917 body={\"data\":{\"co (2 distinct)",
+   "surface": "rest-batch-route"
+  },
+  {
    "count": 1,
    "dataDerived": false,
    "distinctPortCount": 1,
@@ -2631,6 +2650,47 @@
    }
   ]
  },
+ "restBatchRoute": {
+  "anchor": "rust/crates/server/src/query/entry/rest.rs:378",
+  "comparisons": 2,
+  "credentialed": true,
+  "details": [
+   {
+    "axis": "status ref=200 port=400",
+    "path": "/rest/batch/companies",
+    "port": {
+     "bodyLen": 103,
+     "message": "messages=object 'batch' not found. eg: companies error=BadRequestException",
+     "status": 400
+    },
+    "reference": {
+     "bodyLen": 1917,
+     "message": "body={\"data\":{\"companies\":[{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"updatedBy\":{\"source\":\"",
+     "status": 200
+    }
+   },
+   {
+    "axis": "status ref=400 port=405",
+    "path": "/rest/companies/batch",
+    "port": {
+     "bodyLen": 91,
+     "message": "messages=Method not supported. error=MethodNotAllowedException",
+     "status": 405
+    },
+    "reference": {
+     "bodyLen": 91,
+     "message": "messages='batch' is not a valid UUID error=BadRequestException",
+     "status": 400
+    }
+   }
+  ],
+  "divergentComparisons": 2,
+  "parserRule": "twenty-server/src/engine/api/rest/input-request-parsers/path-parser-utils/parse-core-path.utils.ts:38",
+  "paths": [
+   "/rest/batch/companies",
+   "/rest/companies/batch"
+  ]
+ },
  "restFraming": {
   "anchor": "rust/crates/server/src/routes/cors.rs:44",
   "axes": {
@@ -4228,10 +4288,28 @@
    "portFileLine": "rust/crates/server/src/routes/mod.rs:41",
    "reference": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,connection,content-length,date,vary,x-powered-by",
    "surface": "rest-framing"
+  },
+  {
+   "case": "batch-route:GET /rest/batch/companies",
+   "kind": "rest-batch-segment-order",
+   "known": "the two sides disagree on which segment order the REST dispatcher reserves",
+   "port": "http 400 ct=application/json; charset=utf-8 len=103 body={\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'batch' not found. eg:",
+   "portFileLine": "rust/crates/server/src/query/entry/rest.rs:378",
+   "reference": "http 200 ct=application/json; charset=utf-8 len=1917 body={\"data\":{\"companies\":[{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"updatedBy\":{\"source\":\"",
+   "surface": "rest-batch-route"
+  },
+  {
+   "case": "batch-route:GET /rest/companies/batch",
+   "kind": "rest-batch-segment-order",
+   "known": "the two sides disagree on which segment order the REST dispatcher reserves",
+   "port": "http 405 ct=application/json; charset=utf-8 len=91 body={\"statusCode\":405,\"error\":\"MethodNotAllowedException\",\"messages\":[\"Method not supported.\"]",
+   "portFileLine": "rust/crates/server/src/query/entry/rest.rs:378",
+   "reference": "http 400 ct=application/json; charset=utf-8 len=91 body={\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'batch' is not a valid UUID\"]",
+   "surface": "rest-batch-route"
   }
  ],
  "totals": {
-  "apiDivergences": 130,
+  "apiDivergences": 132,
   "argOrder": {
    "core": {
     "argumentsShapeMatched": 1296,
@@ -4263,6 +4341,7 @@
    "metadata/input-field/input-field-deprecated": 7,
    "metadata/root-field/root-field-deprecated": 11,
    "port/metadata/introspection": 1,
+   "rest-batch-route/rest-batch-segment-order": 2,
    "rest-framing/framing": 12,
    "rest/rest-route-extra": 37,
    "rest/rest-route-missing": 2
@@ -4277,6 +4356,7 @@
    "input-field-deprecated": 7,
    "introspection": 1,
    "op-extra": 6,
+   "rest-batch-segment-order": 2,
    "root-field-deprecated": 11,
    "route-extra": 37,
    "route-missing": 2
@@ -4294,10 +4374,11 @@
    "metadata/root-field": 11,
    "port/metadata": 1,
    "rest": 39,
+   "rest-batch-route": 2,
    "rest-framing": 12
   },
   "dataDerived": 0,
-  "groups": 92,
+  "groups": 93,
   "measurementGaps": 9,
   "metaFieldsExcluded": {
    "portCore": {
@@ -4305,7 +4386,7 @@
     "inputFields": 0,
     "rootArgs": 0,
     "rootFields": 0,
-    "types": 0
+    "types": 8
    },
    "portMetadataSource": {
     "args": 0,
@@ -4339,7 +4420,7 @@
   "portMetadataOpsServed": 477,
   "rawCountsBeforeMetaExclusion": {
    "portCoreRootFields": 540,
-   "portCoreTypes": 629,
+   "portCoreTypes": 637,
    "portMetadataOps": 477,
    "referenceCoreRootFields": 534,
    "referenceCoreTypes": 664,
@@ -4355,7 +4436,7 @@
    "Query": 163,
    "Subscription": 5
   },
-  "rows": 139,
+  "rows": 141,
   "workspaceDataRows": 0
  }
 }

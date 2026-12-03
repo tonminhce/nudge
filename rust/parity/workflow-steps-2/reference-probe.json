@@ -1,0 +1,489 @@
+{
+  "enum": {
+    "data": {
+      "__type": {
+        "enumValues": [
+          {
+            "name": "CODE"
+          },
+          {
+            "name": "LOGIC_FUNCTION"
+          },
+          {
+            "name": "MCP_TOOL"
+          },
+          {
+            "name": "SEND_EMAIL"
+          },
+          {
+            "name": "SEND_CHAT_MESSAGE"
+          },
+          {
+            "name": "DRAFT_EMAIL"
+          },
+          {
+            "name": "CREATE_CALENDAR_EVENT"
+          },
+          {
+            "name": "CREATE_RECORD"
+          },
+          {
+            "name": "UPDATE_RECORD"
+          },
+          {
+            "name": "DELETE_RECORD"
+          },
+          {
+            "name": "UPSERT_RECORD"
+          },
+          {
+            "name": "FIND_RECORDS"
+          },
+          {
+            "name": "PICK_RECORD"
+          },
+          {
+            "name": "FORM"
+          },
+          {
+            "name": "FILTER"
+          },
+          {
+            "name": "IF_ELSE"
+          },
+          {
+            "name": "HTTP_REQUEST"
+          },
+          {
+            "name": "AI_AGENT"
+          },
+          {
+            "name": "CLASSIFY"
+          },
+          {
+            "name": "ITERATOR"
+          },
+          {
+            "name": "EMPTY"
+          },
+          {
+            "name": "DELAY"
+          },
+          {
+            "name": "WAIT_FOR_EVENT"
+          }
+        ],
+        "kind": "ENUM",
+        "name": "WorkflowActionType"
+      }
+    }
+  },
+  "introspection": [
+    {
+      "requested": "ConnectedAccount",
+      "response": {
+        "data": {
+          "__type": null
+        }
+      }
+    },
+    {
+      "requested": "CalendarChannel",
+      "response": {
+        "data": {
+          "__type": {
+            "enumValues": null,
+            "fields": [
+              {
+                "name": "id",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "handle",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "syncStatus",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "ENUM",
+                    "name": "CalendarChannelSyncStatus",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "syncStage",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "ENUM",
+                    "name": "CalendarChannelSyncStage",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "visibility",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "ENUM",
+                    "name": "CalendarChannelVisibility",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "isContactAutoCreationEnabled",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "contactAutoCreationPolicy",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "ENUM",
+                    "name": "CalendarChannelContactAutoCreationPolicy",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "excludePrivateEvents",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "isSyncEnabled",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "syncedAt",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "DateTime",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "syncStageStartedAt",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "DateTime",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "throttleFailureCount",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "Float",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "connectedAccountId",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "UUID",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "createdAt",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "updatedAt",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "DateTime",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "connectedAccount",
+                "type": {
+                  "kind": "OBJECT",
+                  "name": "ConnectedAccountPublicDTO",
+                  "ofType": null
+                }
+              }
+            ],
+            "inputFields": null,
+            "kind": "OBJECT",
+            "name": "CalendarChannel"
+          }
+        }
+      }
+    },
+    {
+      "requested": "WorkflowCreateCalendarEventActionInput",
+      "response": {
+        "data": {
+          "__type": null
+        }
+      }
+    },
+    {
+      "requested": "CreateCalendarEventInput",
+      "response": {
+        "data": {
+          "__type": {
+            "enumValues": null,
+            "fields": null,
+            "inputFields": [
+              {
+                "name": "connectedAccountId",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "title",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "description",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "location",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "startsAt",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "endsAt",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "String",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "isFullDay",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "timeZone",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "attendees",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "sendInvitations",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "addConferencing",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "Boolean",
+                  "ofType": null
+                }
+              }
+            ],
+            "kind": "INPUT_OBJECT",
+            "name": "CreateCalendarEventInput"
+          }
+        }
+      }
+    },
+    {
+      "requested": "CreateCalendarEventOutput",
+      "response": {
+        "data": {
+          "__type": {
+            "enumValues": null,
+            "fields": [
+              {
+                "name": "success",
+                "type": {
+                  "kind": "NON_NULL",
+                  "name": null,
+                  "ofType": {
+                    "kind": "SCALAR",
+                    "name": "Boolean",
+                    "ofType": null
+                  }
+                }
+              },
+              {
+                "name": "iCalUid",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "calendarEventId",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "conferenceLink",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              },
+              {
+                "name": "error",
+                "type": {
+                  "kind": "SCALAR",
+                  "name": "String",
+                  "ofType": null
+                }
+              }
+            ],
+            "inputFields": null,
+            "kind": "OBJECT",
+            "name": "CreateCalendarEventOutput"
+          }
+        }
+      }
+    },
+    {
+      "requested": "WorkflowAiAgentActionInput",
+      "response": {
+        "data": {
+          "__type": null
+        }
+      }
+    },
+    {
+      "requested": "WorkflowClassifyActionInput",
+      "response": {
+        "data": {
+          "__type": null
+        }
+      }
+    }
+  ],
+  "refOrigin": "http://127.0.0.1:3001"
+}

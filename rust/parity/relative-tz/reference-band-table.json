@@ -1,0 +1,269 @@
+{
+  "measuredAt": "2026-12-03T11:18:17.978Z",
+  "source": "twenty-ref container /app/node_modules/date-fns",
+  "dateFnsVersion": "4.4.0",
+  "processTZ": "UTC",
+  "api": "formatDistanceToNow(target, { addSuffix: true, includeSeconds })",
+  "anchor": "twenty-front/src/utils/date-utils.ts:96-120 beautifyPastDateRelativeToNow",
+  "rows": [
+    {
+      "offset": "5s",
+      "offsetMillis": 5000,
+      "targetIso": "2026-12-03T11:18:12.975Z",
+      "labelPath": "less than 10 seconds ago",
+      "fieldPath": "less than a minute ago"
+    },
+    {
+      "offset": "10s",
+      "offsetMillis": 10000,
+      "targetIso": "2026-12-03T11:18:07.975Z",
+      "labelPath": "less than 20 seconds ago",
+      "fieldPath": "less than a minute ago"
+    },
+    {
+      "offset": "20s",
+      "offsetMillis": 20000,
+      "targetIso": "2026-12-03T11:17:57.975Z",
+      "labelPath": "half a minute ago",
+      "fieldPath": "less than a minute ago"
+    },
+    {
+      "offset": "40s",
+      "offsetMillis": 40000,
+      "targetIso": "2026-12-03T11:17:37.975Z",
+      "labelPath": "less than a minute ago",
+      "fieldPath": "1 minute ago"
+    },
+    {
+      "offset": "59s",
+      "offsetMillis": 59000,
+      "targetIso": "2026-12-03T11:17:18.975Z",
+      "labelPath": "less than a minute ago",
+      "fieldPath": "1 minute ago"
+    },
+    {
+      "offset": "90s",
+      "offsetMillis": 90000,
+      "targetIso": "2026-12-03T11:16:47.975Z",
+      "labelPath": "2 minutes ago",
+      "fieldPath": "2 minutes ago"
+    },
+    {
+      "offset": "44m",
+      "offsetMillis": 2640000,
+      "targetIso": "2026-12-03T10:34:17.975Z",
+      "labelPath": "44 minutes ago",
+      "fieldPath": "44 minutes ago"
+    },
+    {
+      "offset": "89m",
+      "offsetMillis": 5340000,
+      "targetIso": "2026-12-03T09:49:17.975Z",
+      "labelPath": "about 1 hour ago",
+      "fieldPath": "about 1 hour ago"
+    },
+    {
+      "offset": "5h",
+      "offsetMillis": 18000000,
+      "targetIso": "2026-12-03T06:18:17.975Z",
+      "labelPath": "about 5 hours ago",
+      "fieldPath": "about 5 hours ago"
+    },
+    {
+      "offset": "12h",
+      "offsetMillis": 43200000,
+      "targetIso": "2026-12-02T23:18:17.975Z",
+      "labelPath": "about 12 hours ago",
+      "fieldPath": "about 12 hours ago"
+    },
+    {
+      "offset": "20h",
+      "offsetMillis": 72000000,
+      "targetIso": "2026-12-02T15:18:17.975Z",
+      "labelPath": "about 20 hours ago",
+      "fieldPath": "about 20 hours ago"
+    },
+    {
+      "offset": "22h",
+      "offsetMillis": 79200000,
+      "targetIso": "2026-12-02T13:18:17.975Z",
+      "labelPath": "about 22 hours ago",
+      "fieldPath": "about 22 hours ago"
+    },
+    {
+      "offset": "52h",
+      "offsetMillis": 187200000,
+      "targetIso": "2026-12-01T07:18:17.975Z",
+      "labelPath": "2 days ago",
+      "fieldPath": "2 days ago"
+    },
+    {
+      "offset": "3d",
+      "offsetMillis": 259200000,
+      "targetIso": "2026-11-30T11:18:17.975Z",
+      "labelPath": "3 days ago",
+      "fieldPath": "3 days ago"
+    },
+    {
+      "offset": "5d",
+      "offsetMillis": 432000000,
+      "targetIso": "2026-11-28T11:18:17.975Z",
+      "labelPath": "5 days ago",
+      "fieldPath": "5 days ago"
+    },
+    {
+      "offset": "13d",
+      "offsetMillis": 1123200000,
+      "targetIso": "2026-11-20T11:18:17.975Z",
+      "labelPath": "13 days ago",
+      "fieldPath": "13 days ago"
+    },
+    {
+      "offset": "23h",
+      "offsetMillis": 82800000,
+      "targetIso": "2026-12-02T12:18:17.975Z",
+      "labelPath": "about 23 hours ago",
+      "fieldPath": "about 23 hours ago"
+    },
+    {
+      "offset": "23h59m",
+      "offsetMillis": 86340000,
+      "targetIso": "2026-12-02T11:19:17.975Z",
+      "labelPath": "about 24 hours ago",
+      "fieldPath": "about 24 hours ago"
+    },
+    {
+      "offset": "24h",
+      "offsetMillis": 86400000,
+      "targetIso": "2026-12-02T11:18:17.975Z",
+      "labelPath": "1 day ago",
+      "fieldPath": "1 day ago"
+    },
+    {
+      "offset": "26h",
+      "offsetMillis": 93600000,
+      "targetIso": "2026-12-02T09:18:17.975Z",
+      "labelPath": "1 day ago",
+      "fieldPath": "1 day ago"
+    },
+    {
+      "offset": "30h",
+      "offsetMillis": 108000000,
+      "targetIso": "2026-12-02T05:18:17.975Z",
+      "labelPath": "1 day ago",
+      "fieldPath": "1 day ago"
+    },
+    {
+      "offset": "35h",
+      "offsetMillis": 126000000,
+      "targetIso": "2026-12-02T00:18:17.975Z",
+      "labelPath": "1 day ago",
+      "fieldPath": "1 day ago"
+    },
+    {
+      "offset": "36h",
+      "offsetMillis": 129600000,
+      "targetIso": "2026-12-01T23:18:17.975Z",
+      "labelPath": "1 day ago",
+      "fieldPath": "1 day ago"
+    },
+    {
+      "offset": "41h",
+      "offsetMillis": 147600000,
+      "targetIso": "2026-12-01T18:18:17.975Z",
+      "labelPath": "1 day ago",
+      "fieldPath": "1 day ago"
+    },
+    {
+      "offset": "41h59m",
+      "offsetMillis": 151140000,
+      "targetIso": "2026-12-01T17:19:17.975Z",
+      "labelPath": "1 day ago",
+      "fieldPath": "1 day ago"
+    },
+    {
+      "offset": "42h",
+      "offsetMillis": 151200000,
+      "targetIso": "2026-12-01T17:18:17.975Z",
+      "labelPath": "2 days ago",
+      "fieldPath": "2 days ago"
+    },
+    {
+      "offset": "48h",
+      "offsetMillis": 172800000,
+      "targetIso": "2026-12-01T11:18:17.975Z",
+      "labelPath": "2 days ago",
+      "fieldPath": "2 days ago"
+    },
+    {
+      "offset": "72h",
+      "offsetMillis": 259200000,
+      "targetIso": "2026-11-30T11:18:17.975Z",
+      "labelPath": "3 days ago",
+      "fieldPath": "3 days ago"
+    },
+    {
+      "offset": "7d",
+      "offsetMillis": 604800000,
+      "targetIso": "2026-11-26T11:18:17.975Z",
+      "labelPath": "7 days ago",
+      "fieldPath": "7 days ago"
+    },
+    {
+      "offset": "20d",
+      "offsetMillis": 1728000000,
+      "targetIso": "2026-11-13T11:18:17.975Z",
+      "labelPath": "20 days ago",
+      "fieldPath": "20 days ago"
+    },
+    {
+      "offset": "25d",
+      "offsetMillis": 2160000000,
+      "targetIso": "2026-11-08T11:18:17.975Z",
+      "labelPath": "25 days ago",
+      "fieldPath": "25 days ago"
+    },
+    {
+      "offset": "30d",
+      "offsetMillis": 2592000000,
+      "targetIso": "2026-11-03T11:18:17.975Z",
+      "labelPath": "about 1 month ago",
+      "fieldPath": "about 1 month ago"
+    },
+    {
+      "offset": "60d",
+      "offsetMillis": 5184000000,
+      "targetIso": "2026-10-04T11:18:17.975Z",
+      "labelPath": "2 months ago",
+      "fieldPath": "2 months ago"
+    },
+    {
+      "offset": "300d",
+      "offsetMillis": 25920000000,
+      "targetIso": "2026-02-06T11:18:17.975Z",
+      "labelPath": "10 months ago",
+      "fieldPath": "10 months ago"
+    },
+    {
+      "offset": "365d",
+      "offsetMillis": 31536000000,
+      "targetIso": "2025-12-03T11:18:17.975Z",
+      "labelPath": "about 1 year ago",
+      "fieldPath": "about 1 year ago"
+    },
+    {
+      "offset": "400d",
+      "offsetMillis": 34560000000,
+      "targetIso": "2025-10-29T11:18:17.975Z",
+      "labelPath": "about 1 year ago",
+      "fieldPath": "about 1 year ago"
+    },
+    {
+      "offset": "800d",
+      "offsetMillis": 69120000000,
+      "targetIso": "2024-09-24T11:18:17.975Z",
+      "labelPath": "about 2 years ago",
+      "fieldPath": "about 2 years ago"
+    }
+  ]
+}

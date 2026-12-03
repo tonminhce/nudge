@@ -1,0 +1,18 @@
+{
+  "fetchedAt": "2026-12-03T11:39:51.489Z",
+  "endpoint": "GET http://127.0.0.1:3000/rest/people?limit=5",
+  "note": "port-side wire read of the seeded mirror row (read-only)",
+  "workspaceId": "1a56a4e1-0982-4a52-861f-5b454c22118b",
+  "person": {
+    "id": "8136c07b-d9fe-4972-ba5e-a44ae47ae287",
+    "name": {
+      "firstName": "Bob",
+      "lastName": "Diaz"
+    },
+    "createdAt": "2026-11-28T16:44:12.635Z",
+    "updatedAt": "2026-11-28T16:44:12.635Z"
+  },
+  "totalCount": 1,
+  "laneTipSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
+  "laneBaseSha": "7e378b07"
+}

@@ -1,0 +1,104 @@
+{
+  "writtenAt": "2026-12-03T11:39:51.489Z",
+  "updatedAt": "2026-12-03T12:24:06.000Z",
+  "lane": "feature/relative-tz",
+  "laneTipSha": "631c7e8c",
+  "probeCommitSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
+  "laneBaseSha": "7e378b07",
+  "originMainAtWrite": "a6320560b0ceb9b0ea77c5cb2d693690106d306e",
+  "originMainAtDomLeg": "c1ff5f85",
+  "mainStateAtHandoff": {
+    "localMain": "e682bb29",
+    "threadingMergedIn": "d0450d94 (batch U)",
+    "threadingRevertedIn": "e682bb29",
+    "replacementPin": "main rust/crates/front-core/src/date_format.rs:533 the_relative_label_takes_no_viewer_timezone",
+    "branchAddsNoRust": true,
+    "branchStillUnlanded": ["a152e6ff (DOM-leg evidence)", "631c7e8c (write audit + ledger section)"],
+    "mergeTreeVsMain": "conflict in rust/FEATURE-PARITY.md only (both sides append at EOF); keep main's #276/#280/#281 sections and this lane's #271 section",
+    "branchLineMap": "on main: relative_distance :249 (2 args), relative_distance_in_zone :253, its call in format_date_time_at :213, format_distance :281, format_date :225, set_user_timezone :184, core_index.rs :1438 and :1634; record_fields.rs :316 and :349 identical on both"
+  },
+  "gateMarkers": {
+    "flipRed": "/tmp/relative-tz-flip.log FLIP_RED_RC[...]=101 x3",
+    "flipGreen": "FLIP_GREEN_RC=0 (162 passed) /tmp/flip-green-relative-tz.log",
+    "fmt": "FMT_RC=0",
+    "clippy": "CLIPPY_RC=0",
+    "wasm": "WASM_RC=0 /tmp/relative-tz-wasm.log (trunk 0.22.2, release 2m19s)",
+    "domLeg": [
+      "/tmp/reltz/port-UTC.log PORT_UTC_RC=0",
+      "/tmp/reltz/port-Asia_Tokyo.log PORT_Asia_Tokyo_RC=0",
+      "/tmp/reltz/port-Asia_Ho_Chi_Minh.log PORT_Asia_Ho_Chi_Minh_RC=0",
+      "/tmp/reltz/port-America_Los_Angeles.log PORT_America_Los_Angeles_RC=0",
+      "/tmp/reltz/ref-UTC.log REF_UTC_RC=0",
+      "/tmp/reltz/ref-Asia_Tokyo.log REF_Asia_Tokyo_RC=0",
+      "/tmp/reltz/ref-Asia_Ho_Chi_Minh.log REF_Asia_Ho_Chi_Minh_RC=0",
+      "/tmp/reltz/ref-America_Los_Angeles.log REF_America_Los_Angeles_RC=0"
+    ]
+  },
+  "upstreamAnchors": {
+    "labelPath": "twenty-front/src/utils/date-utils.ts:96-120 beautifyPastDateRelativeToNow (formatDistanceToNow, includeSeconds:true, no timeZone parameter)",
+    "labelConsumers": [
+      "twenty-front/src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx:40-52",
+      "twenty-front/src/modules/object-core/components/CoreObjectIdentifierBar.tsx:136",
+      "twenty-front/src/pages/object-core/WorkflowCoreShowPage.tsx:183",
+      "twenty-front/src/modules/object-core/agents/components/CoreAgentFormContent.tsx:171"
+    ],
+    "fieldDisplayPath": "twenty-front/src/modules/localization/utils/formatDateISOStringToRelativeDate.ts:6-61 (timeZone-aware, Temporal)",
+    "routeConstants": "twenty-shared/src/types/AppPath.ts:29 WorkflowCoreShowPage = '/workflow/:coreWorkflowId', :31 AgentShowPage = '/agent/:agentId'"
+  },
+  "browserCapture": {
+    "status": "complete",
+    "doc": "dom-leg.md",
+    "chromeBuild": "Google Chrome for Testing 158.0.8127.88 (mac_arm), bin ~/.cache/puppeteer/chrome/mac_arm-158.0.8127.88/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+    "earlierBlockCause": "the 158.0.8127.107 build exported as CHROME_BIN never completes an http(s) navigation; --dump-dom of the reference /welcome returns 155 bytes there and 106406 bytes on .88",
+    "tool": "rust/tools/capture-date-timezone.mjs over rust/tools/ui-parity-cdp.mjs (Emulation.setTimezoneOverride, 1440x900, dsf 2)",
+    "portServer": {
+      "origin": "http://127.0.0.1:3121",
+      "bind": "NODE_PORT=3121 (PORT is ignored)",
+      "frontendDist": "rust/crates/front-app/dist from the WASM_RC=0 leg",
+      "servedWasm": "nudge-front-app-f69726b4f5a0ea46_bg.wasm (confirmed from GET / )",
+      "binary": "/tmp/reltz-bin/nudge-server, sha256 d49e2d452e39aa46..., built 2026-12-03T17:54 from the main worktree; branch diff adds no server-crate file"
+    },
+    "portToken": "rust/tools/mint-port-token.py http://127.0.0.1:3121 /tmp/relative-tz-port-token.json -> workspace 225e7928-607e-438c-b6c2-950a7b675206, 590 chars",
+    "reference": {
+      "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+      "login": "app UI sign-in with /tmp/nudge-ref-creds.json; for the API read, signIn resolves on POST /metadata (the same call on POST /graphql returns UNAUTHENTICATED), token 668 chars in /tmp/ref-token-creds.json (0600)",
+      "writes": "none beyond signIn sessions - see reference-write-audit.json; the viewer zone came from CDP Emulation.setTimezoneOverride (browser-only), workspaceMember.timeZone still reads 'system' with updatedAt 2026-12-02T10:16.240Z, ~25 h before the capture window"
+    },
+    "rowIdentity": "grid-row-identity.json: reference bc41a498-9c3b-44b7-a7b4-29d3b31af2ed and port 8136c07b-d9fe-4972-ba5e-a44ae47ae287, both createdAt 2026-11-28T16:44:12.635Z, totalCount 1 on each side",
+    "result": {
+      "UTC": { "port": "5 days ago", "reference": "5 days ago", "agree": true },
+      "Asia/Tokyo": { "port": "4 days ago", "reference": "4 days ago", "agree": true },
+      "Asia/Ho_Chi_Minh": { "port": "5 days ago", "reference": "5 days ago", "agree": true },
+      "America/Los_Angeles": { "port": "5 days ago", "reference": "5 days ago", "agree": true }
+    },
+    "elapsedAtCapture": "4d19h25m (port) / 4d19h26-27m (reference)",
+    "surfaceCovered": "People record-index grid Creation date cell: record_fields.rs:349 display_date_time -> date_format.rs:212-213 format_date_time_at -> relative_distance_in_zone:259-276",
+    "surfaceNotCovered": "core_index.rs:1439 and :1635 (Created <label> on /workflow/:id and /agent/:id): coreWorkflows totalCount 0 on both sides and reference findManyAgents PERMISSION_DENIED, so no live row exists on either side; label-path evidence stays node-side (reference-band-table.json, label-zone-*.json, label-divergence-cases.json, band-function-vs-datefns.json)",
+    "referenceWrites": {
+      "artifact": "reference-write-audit.json",
+      "method": "SELECT-only psql inside the twenty-ref container: docker exec -i twenty-ref sh -lc 'psql \"$PG_DATABASE_URL\" -A -F\" | \"' -f <file>; no INSERT/UPDATE/DELETE was issued by the audit itself",
+      "viewerZoneMechanism": "CDP Emulation.setTimezoneOverride through rust/tools/ui-parity-cdp.mjs - browser-only, per-page, never persisted to the reference",
+      "preferenceWriteAttempted": false,
+      "preferenceWriteImpossible": "the reference core /graphql has no currentUser root and the metadata User type rejects timeZone and userPreferences, so no read-back of the viewer zone exists over GraphQL; the DB read below is the verification",
+      "memberRowAfterLastCapture": {
+        "id": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083",
+        "userId": "af0aa949-a253-4280-be73-20b9b655161c",
+        "timeZone": "system",
+        "updatedAt": "2026-12-02T10:16.240Z"
+      },
+      "personRowAfterLastCapture": {
+        "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "createdAt": "2026-11-28T16:44.635Z",
+        "updatedAt": "2026-11-28T16:44.635Z",
+        "deletedAt": null,
+        "rowCount": 1
+      },
+      "userRowAfterLastCapture": {
+        "id": "af0aa949-a253-4280-be73-20b9b655161c",
+        "createdAt": "2026-11-30T13:58.076Z",
+        "updatedAt": "2026-11-30T13:58.076Z"
+      },
+      "onlyWritesObserved": "13 rows added to core.userSession between 2026-12-03T11:47Z and 2026-12-03T12:13Z, one per sign-in (1152 for this user across all time); sign-in is the mutation the brief authorises"
+    }
+  }
+}

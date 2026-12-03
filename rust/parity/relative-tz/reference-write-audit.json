@@ -1,0 +1,50 @@
+{
+  "measuredAt": "2026-12-03T12:18:40Z",
+  "method": "SELECT-only psql through docker exec -i twenty-ref (psql \"$PG_DATABASE_URL\"), no writes, no DML",
+  "purpose": "proves the #271 DOM leg wrote nothing to the reference except sign-in sessions, and that no viewer-timezone preference was created, changed or needed restoring",
+  "referenceTimeZoneSurface": {
+    "upstreamReader": "twenty-front/src/modules/localization/utils/format-preferences/getTimeZoneFromWorkspaceMember.ts:5-11 reads workspaceMember.timeZone and only then detectTimeZone()",
+    "persistedIn": "workspace_17jjf9u2w16ju9hkk0noxopgi.\"workspaceMember\".\"timeZone\"",
+    "graphQLReadable": "no: /metadata User rejects timeZone, /graphql has no currentUser, __type(name:User|WorkspaceMember) returns an empty fieldList",
+    "myMemberRow": {
+      "id": "b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083",
+      "userId": "af0aa949-a253-4280-be73-20b9b655161c",
+      "timeZone": "system",
+      "createdAt": "2026-11-30T13:58.102Z",
+      "updatedAt": "2026-12-02T10:16.240Z",
+      "verdict": "timeZone is still the seeded 'system' and updatedAt (2026-12-02T10:16.240Z) predates the DOM leg window (2026-12-03T11:47Z-12:13Z) by ~25 h, so no preference write occurred and there was nothing to restore"
+    }
+  },
+  "recordPlaneUntouched": {
+    "personRow": {
+      "id": "bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+      "createdAt": "2026-11-28T16:44.635Z",
+      "updatedAt": "2026-11-28T16:44.635Z",
+      "deletedAt": "null"
+    },
+    "personRowCount": [
+      "1"
+    ],
+    "coreUserRow": {
+      "id": "af0aa949-a253-4280-be73-20b9b655161c",
+      "email": "parity-probe-55ec671a@refhq.test",
+      "createdAt": "2026-11-30T13:58.076Z",
+      "updatedAt": "2026-11-30T13:58.076Z"
+    },
+    "note": "person createdAt == updatedAt == 2026-11-28T16:44.635Z with deletedAt null and exactly one row; core.user createdAt == updatedAt == 2026-11-30T13:58.076Z"
+  },
+  "writesThatDidOccur": {
+    "class": "authentication sessions created by signIn (explicitly authorised by the coordinator)",
+    "table": "core.\"userSession\"",
+    "rowsInDomLegWindow": [
+      "13",
+      "2026-12-03T11:47Z",
+      "2026-12-03T12:13Z"
+    ],
+    "window": "2026-12-03T11:47Z .. 2026-12-03T12:13Z",
+    "allTimeForThisUser": [
+      "1152"
+    ],
+    "browser": "Chrome for Testing profile dirs under /tmp (removed) and per-tab localStorage written by the app itself; CDP Emulation.setTimezoneOverride is in-browser only and never reaches the server"
+  }
+}
