@@ -82,6 +82,24 @@ token-hash or applicationId columns (raw keys unrecoverable), and `applicationAu
 rows, so an APPLICATION_ACCESS token cannot be minted read-only and the guarded legs cannot be
 captured two-sided.
 
+## Cross-reference: the rest-routes lane measured the same four rows
+
+`feature/rest-routes` lane 2 (tip `1390cf46`, unmerged at the time of writing) drove live probes
+against the same `route-missing` rows and its results refine two verdicts above:
+
+- **open-api**: the port already serves the alias path — authed 200 carrying the port's seven
+  top-level keys, unauth byte-identical 403/92 B — so the routing half of those rows is closed
+  port-side. The residual is the document itself: 5,038/5,058 B vs the reference's 894,909/76,935 B,
+  missing `webhooks`/`tags` (Nest-scale OpenAPI generation). This census's "real declared gap, fix is
+  a port controller" should read "declared upstream; port answers with a far smaller document — the
+  gap is the document, not the route".
+- **`/file`**: the rest-routes lane proved both sides 404 byte-identical on the bare path and filed
+  the row as a phantom controller base path (differ fix, #253) — same verdict as the "bare-path
+  artifact" above, with the differ-side follow-up named.
+
+The structural census here (what the dist declares, with guards and licence markers) is unchanged by
+either refinement and remains the upstream-half evidence for both rows.
+
 ## What this census does not prove
 
 - Request/response parity for any declared route — the census never sends a request; every

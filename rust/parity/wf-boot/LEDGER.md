@@ -52,6 +52,10 @@ owner applies when the chain is not in flight.
   (`POST`, JwtAuthGuard + AccessPolicyGuard) but entitlement-gated upstream — status-equivalent 400s,
   success-path uncapturable read-only (ceiling); `/file` is a bare-path artifact — the baseless
   `FileController` declares only subpath routes, so the reference's 404 there is cannot-route.
+  Cross-reference: the `feature/rest-routes` lane 2 (`1390cf46`) probes the same rows live — the port
+  already answers the open-api alias authed-200 with a Nest-scale document (5,038 B vs 894,909 B, the
+  gap is the document not the route) and proved `/file` a phantom base path both sides 404 byte-identical
+  (differ fix #253); if that branch lands first, read the open-api rows as document-residual only.
 
 ### #225 — `/app/billing` declared surface, capture legs stay ceiling
 
