@@ -16,13 +16,15 @@ pub mod server_signature;
 use axum::extract::OriginalUri;
 use axum::extract::Request;
 use axum::http::header::CONTENT_TYPE;
+use axum::http::header::ETAG;
 use axum::http::HeaderMap;
+use axum::http::HeaderValue;
 use axum::http::Uri;
 use axum::http::{Method, StatusCode};
 use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
-use axum::{Json, Router};
+use axum::Router;
 use http_body::Body as _;
 use serde_json::json;
 use tower::ServiceExt;
@@ -86,28 +88,40 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::file::router())
         .merge(rest_clusters::routes())
         .merge(rest_app::routes())
+        .layer(middleware::from_fn(json_charset::json_content_charset))
+        .layer(middleware::from_fn(json_etag::json_entity_tag))
+        .layer(middleware::from_fn(json_framing::json_body_framing))
         .with_state(state);
 
     Router::new()
         .fallback_service(planes)
         .layer(middleware::from_fn(method_mismatch_as_not_found))
-        .layer(middleware::from_fn(json_charset::json_content_charset))
-        .layer(middleware::from_fn(json_etag::json_entity_tag))
-        .layer(middleware::from_fn(json_framing::json_body_framing))
         .layer(middleware::from_fn(cors::cors_headers))
         .layer(middleware::from_fn(server_signature::powered_by_header))
 }
 
 fn cannot_route_response(method: &Method, path: &str) -> Response {
-    (
+    let bytes = serde_json::to_vec(&json!({
+        "message": format!("Cannot {} {}", method, path),
+        "error": "Not Found",
+        "statusCode": 404,
+    }))
+    .expect("the envelope serialises");
+    let tag = json_etag::entity_tag(&bytes);
+    let mut response = (
         StatusCode::NOT_FOUND,
-        Json(json!({
-            "message": format!("Cannot {} {}", method, path),
-            "error": "Not Found",
-            "statusCode": 404,
-        })),
+        [(
+            CONTENT_TYPE,
+            HeaderValue::from_static(json_charset::CHARSET_JSON),
+        )],
+        bytes,
     )
-        .into_response()
+        .into_response();
+    response.headers_mut().insert(
+        ETAG,
+        HeaderValue::from_str(&tag).expect("the tag is header-safe"),
+    );
+    response
 }
 
 fn answered_without_a_body(response: &Response) -> bool {
@@ -171,6 +185,7 @@ mod tests {
     use axum::body::Body;
     use axum::http::header::ACCESS_CONTROL_ALLOW_METHODS;
     use axum::http::header::ALLOW;
+    use axum::http::header::CONTENT_LENGTH;
     use axum::http::header::CONTENT_TYPE;
     use axum::http::header::ETAG;
     use axum::routing::any;
@@ -392,6 +407,32 @@ mod tests {
             "application/json; charset=utf-8",
             "the refusal keeps its JSON framing"
         );
+    }
+
+    #[tokio::test]
+    async fn a_head_leg_on_a_registered_route_keeps_the_tag_of_its_get_body() {
+        let get = live_leg(Method::GET, "/healthz").await;
+        let head = live_leg(Method::HEAD, "/healthz").await;
+        assert_eq!(
+            head.status(),
+            StatusCode::OK,
+            "the live router answers a head leg on a route the get method declares"
+        );
+        assert_eq!(
+            head.headers().get(ETAG),
+            get.headers().get(ETAG),
+            "a head leg carries the tag of the body its get leg answers, headers: {:?}",
+            head.headers()
+        );
+        assert_eq!(
+            head.headers().get(CONTENT_LENGTH),
+            get.headers().get(CONTENT_LENGTH),
+            "the declared length names the get body while the bytes stay withheld"
+        );
+        let bytes = axum::body::to_bytes(head.into_body(), 512)
+            .await
+            .expect("readable body");
+        assert!(bytes.is_empty(), "a head leg answers without a body");
     }
 
     #[test]
