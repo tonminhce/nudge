@@ -29,10 +29,12 @@ unusable* credential beats parse and validation on both:
 | `/metadata` syntax error | `GRAPHQL_PARSE_FAILED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` | `GRAPHQL_PARSE_FAILED` |
 
 The two planes' guard payloads are not the same shape, which is why the client needs a token test rather
-than a string comparison: `code` and `subCode` are both `UNAUTHENTICATED`, but on `/metadata` the
-reference's `userFriendlyMessage` is an **object**
-`{"id":"z+7x/s","message":"You must be authenticated to perform this action."}` while on `/graphql` - and
-everywhere else - it is a plain string. `client.rs:856` pins that an object is not read as a message.
+than a string comparison. `userFriendlyMessage` is polymorphic by *answering layer*, not by plane: the
+credential guard emits the i18n descriptor `{"id":"z+7x/s","message":"You must be authenticated to
+perform this action."}` on **both** planes (42 `/graphql` rows across `none`/`garbage`/`bad-signature`,
+28 `/metadata` rows across `garbage`/`bad-signature`, and every `expired` row on each side), while a bare
+string appears only on the 7 `/graphql` `valid` `BAD_USER_INPUT` rows and the single
+`/metadata read-baseline none` row. `client.rs:856` pins that an object is not read as a message.
 
 ### Ledger classes measured from these captures
 

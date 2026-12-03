@@ -149,9 +149,22 @@ through to the document checks when none is. All 28 `expired` rows on both plane
 are content-identical between the sides and differ only in `extensions` key
 order, so they are counted as `ORD` rather than content rows in `rows-before.md`.
 
-`userFriendlyMessage` is polymorphic on the reference: an i18n descriptor
-`{"id": "z+7x/s", "message": "..."}` on the auth middleware path, a bare string
-on the metadata resolver path.
+`userFriendlyMessage` is polymorphic on the reference, and the split is by *which layer
+answered*, not by plane. Measured over `ref.json` + `ref-expired.json`: the credential-guard
+rows carry the i18n descriptor `{"id": "z+7x/s", "message": "You must be authenticated to
+perform this action."}` on **both** planes (42 `/graphql` rows - 14 cases x `none`/`garbage`/
+`bad-signature` - plus 28 `/metadata` rows for `garbage`/`bad-signature`, and all 14 expired
+rows on each plane), while a bare string appears in only two places: the 7 `/graphql` `valid`
+`BAD_USER_INPUT` rows (`"An error occurred."`, or the filter-help sentence on
+`unknown-input-field`) and the single `/metadata read-baseline none` row
+(`"You must be authenticated to perform this action."`). Comparing the shapes row by row,
+33 rows disagree: 28 are the `garbage-jwt` class, where the reference's
+`INTERNAL_SERVER_ERROR` body carries **no** `userFriendlyMessage` and the port answers the
+guard envelope with the descriptor; 4 are `/graphql valid` rows
+(`bad-variable`, `bad-variable-value`, `missing-required-arg`, `unknown-arg`) where the
+reference emits the string and the port emits no `extensions` at all; the last is
+`/graphql unknown-input-field valid`, where both are strings but the port says
+`"An error occurred."` for the reference's filter-help sentence.
 
 ## Corrections to the task brief
 
@@ -354,9 +367,10 @@ Ranked by rows closed, with the file each patch belongs in:
    `/graphql valid` `bad-enum-literal` and `bad-filter-operator`) the two sides
    order the same three keys in opposite ways:
    - *Guard* rows: reference `userFriendlyMessage, subCode, code` - where
-     `userFriendlyMessage` is an **object** `{"id":"z+7x/s","message":"You must be
-     authenticated to perform this action."}` on `/metadata` and a plain string on
-     `/graphql` - port `subCode, userFriendlyMessage, code`. Sites:
+     `userFriendlyMessage` is the **object** `{"id":"z+7x/s","message":"You must be
+     authenticated to perform this action."}` on both planes, the shape note above
+     measuring it as the guard layer's own decision rather than a per-plane one - port
+     `subCode, userFriendlyMessage, code`. Sites:
      `metadata/api.rs:76-105` (`from_auth_error`, core-workflows) and the core-plane
      auth error constructor. The reference's own `"Authentication required"` and
      `"Missing authentication token"` rows use `subCode` first, so even inside the
