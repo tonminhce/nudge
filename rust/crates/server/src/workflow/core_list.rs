@@ -1335,6 +1335,16 @@ mod tests {
     }
 
     #[test]
+    fn the_root_is_admitted_on_the_core_plane_and_rejected_on_the_metadata_plane() {
+        assert!(crate::query::entry::graphql::core_root_field(
+            "coreWorkflows"
+        ));
+        assert!(!crate::metadata::api::is_metadata_root_field(
+            "coreWorkflows"
+        ));
+    }
+
+    #[test]
     fn unknown_argument_is_a_validation_error_naming_the_root() {
         let field = test_field(vec![("bogus", json!(1))], Vec::new());
         let error = reject_unknown_arguments(&field).expect_err("unknown argument rejected");

@@ -3580,7 +3580,7 @@ const CORE_ROOT_FIELDS: [&str; 7] = [
     "__typename",
 ];
 
-fn core_root_field(name: &str) -> bool {
+pub(crate) fn core_root_field(name: &str) -> bool {
     CORE_ROOT_FIELDS.contains(&name)
 }
 
