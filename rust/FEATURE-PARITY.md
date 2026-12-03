@@ -2572,6 +2572,13 @@ full-surface numbers are `rust/parity/backend/api-surface-diff-2026-12-03-re-mea
    `/getting-started`, `/home`, `/page/:id`, `/inbox/*rest`, `/dpa`). Handed to a dedicated lane with
    exclusive `app.rs` ownership, because three lanes previously needed that one mount table and
    produced zero commits.
+   - **Stale as of 2026-12-03, measured on this base and on `origin/main` identically.** All 20 routes
+     above exist, and only **5** still render `StubPage`: `/workspace-activation`, `/create/profile`,
+     `/getting-started`, `/chat/*rest`, `/dpa` (`front-app/src/app.rs:300`, `:301`, `:315`, `:320`, `:324`;
+     the sixth `StubPage` hit in the file is the `use` at `:43`). The other 15 are real pages — including
+     `/workflows` (`WorkflowIndexPage`, `app.rs:316`) and `/workflow/:id` (`WorkflowShowPage`, `:317`),
+     which is the pair this lane's server work feeds. The mount table was closed by the merged
+     `fe-stub-pages` lane (`5bba6946`), so this row should not task a new lane for those 15.
 3. **REST surface: the 80 `route-missing` rows decompose into 13 clusters** (grouped out of
    `rust/parity/backend/api-surface-diff-2026-12-03-merged.json`, `kind=route-missing`; the reference
    status column is what the differ probed on `:3001`, so a 403/404 there means the controller exists
