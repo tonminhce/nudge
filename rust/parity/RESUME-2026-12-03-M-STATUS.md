@@ -112,3 +112,41 @@ currently 77 commits behind.
 Lanes live at the time of writing: queue-relay `f48be2c5-…` (#151/#152/#166), md-error-envelope
 `23ffbe78-…` (16 error rows + `commandMenuItems`), auth-flow `9cf51276-…` (compile fix, #208/#220/#222),
 billing-divergences `41bd05e8-…` (#226).
+
+## 7. Pre-merge audit of the live branch tips (measured 2026-12-03 ~04:32Z, main `b2e2377e`)
+
+| branch | commits ahead of main | file delta | `git merge-tree` vs main | worktree |
+| --- | --- | --- | --- | --- |
+| `feature/queue-relay` | 1 (`3b39b328`) | 5 files +198/−12 | clean | 0 modified |
+| `feature/md-error-envelope` | 0 | — | clean | 6 modified |
+| `feature/auth-flow-pages` | 15 | 67 files +63537/−969 | clean | 6 modified |
+| `feature/billing-divergences` | 0 | — | clean | 2 modified |
+| `feature/core-workflows` | 5 (`cf8a29fd`) | 8 files +7560/−187 | **CONFLICT in `rust/FEATURE-PARITY.md` only** | 7 modified |
+
+Two branches sit at `ahead=0` with a dirty worktree, so their work is uncommitted rather than landed —
+nothing to merge from them yet.
+
+The single `route-missing`-style hazard is the shared ledger. `feature/core-workflows` removes 142 lines
+from `rust/FEATURE-PARITY.md` relative to the merge base `3634710b`, and the removal is exactly two
+sections — `## coreWorkflows root family on the core plane` and `## Union project() pruning — handoff
+status` — i.e. the lane's own prose, moved out of the shared files on purpose (commit `88cec821`). It is
+not the batch-E pattern where a branch carried a truncated ledger as collateral damage. The replacement
+lives in `rust/parity/core-workflows/LANE-186-2026-12-03.md` (247 lines), whose `## Ledger rows to apply
+at merge` section numbers six edits to `FEATURE-PARITY.md` (AI roots table ~`:2282`, the 20-stub-route row
+~`:2585`, the `currentUser` row ~`:3679`, the two moved sections) and one to `UI_PARITY.md` (the open-set
+paragraph for #196/#154/#160/#168).
+
+Merge recipe therefore: resolve both shared files by taking **main's** copy, then apply the six numbered
+rows from the lane report by hand, keeping the lane's wording. Do not accept the branch version of either
+parity file — it predates the `9d9ff7b2` / `b2e2377e` / app-billing sections that only exist on main.
+
+Two premises this audit changes, for the record:
+- #220 was titled "wire the *unmounted* WAIT/wake-up pipeline". On `feature/auth-flow-pages` the modules
+  are declared (`rust/crates/server/src/workflow/mod.rs:9` `pub mod pending_wake_up;`, `:15` `pub mod wake;`)
+  and called (`rust/crates/server/src/workflow/executor.rs:144` `wake::cancel_run_waits`, `:205`
+  `wake::arm_step_wait`, `:223` `pending_wake_up::cancel_step_waits`), so the mounting half is done in the
+  branch. Whether a consumer drives `find_overdue_wake_ups` is #222 and is the lane's to report.
+- The 63k-line insertions on `feature/auth-flow-pages` are parity captures under
+  `rust/parity/auth-flow/**/port.json` (largest: `reset-password-token/port.json` 14742), not vendored
+  build output. Real source there is `auth_pages/steps.rs` (+1516), `workflow/pending_wake_up.rs` (+1244),
+  `assets/auth-pages.css` (+660), `workflow/wake.rs` (+614), `auth_pages.rs` (+416/−…).
