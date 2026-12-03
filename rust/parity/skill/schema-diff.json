@@ -1,0 +1,16 @@
+{
+ "extraColumns": [],
+ "extraIndexes": [],
+ "inputs": [
+  "reference-db-schema.json",
+  "port-db-schema.json"
+ ],
+ "instrument": "rust/parity/skill/diff-schema.py",
+ "match": true,
+ "missingColumns": [],
+ "missingIndexes": [],
+ "rowCounts": {
+  "port": 0,
+  "reference": 0
+ }
+}
