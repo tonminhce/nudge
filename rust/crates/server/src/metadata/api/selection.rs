@@ -2,6 +2,7 @@ use serde_json::{json, Map, Value};
 
 use super::errors::GraphQlError;
 use super::graphql::lit_from_json;
+use super::graphql::ArgumentNode;
 use super::graphql::FieldSelection;
 use super::graphql::Lit;
 use super::graphql::OperationKind;
@@ -11705,6 +11706,114 @@ fn source_position(raw: &str, offset: usize) -> (usize, usize) {
     (line, column)
 }
 
+fn field_start_offset(raw: &str, line: usize, column: usize) -> Option<usize> {
+    let mut start = 0;
+    for _ in 1..line {
+        let newline = raw.get(start..)?.find('\n')?;
+        start += newline + 1;
+    }
+    let offset = start + column.saturating_sub(1);
+    if offset > raw.len() {
+        return None;
+    }
+    Some(offset)
+}
+
+fn selection_set_offset(raw: &str, start: usize) -> Option<usize> {
+    let bytes = raw.as_bytes();
+
+    fn skip_insignificant(bytes: &[u8], mut cursor: usize) -> usize {
+        loop {
+            while cursor < bytes.len()
+                && (bytes[cursor].is_ascii_whitespace() || bytes[cursor] == b',')
+            {
+                cursor += 1;
+            }
+            if cursor < bytes.len() && bytes[cursor] == b'#' {
+                while cursor < bytes.len() && bytes[cursor] != b'\n' {
+                    cursor += 1;
+                }
+                continue;
+            }
+            return cursor;
+        }
+    }
+
+    fn skip_name(bytes: &[u8], mut cursor: usize) -> usize {
+        while cursor < bytes.len() && is_identifier_byte(bytes[cursor]) {
+            cursor += 1;
+        }
+        cursor
+    }
+
+    fn skip_string(bytes: &[u8], mut cursor: usize) -> usize {
+        if bytes.get(cursor..cursor + 3) == Some(b"\"\"\"".as_slice()) {
+            cursor += 3;
+            while cursor + 2 < bytes.len() && bytes[cursor..cursor + 3] != *"\"\"\"".as_bytes() {
+                cursor += 1;
+            }
+            return (cursor + 3).min(bytes.len());
+        }
+        cursor += 1;
+        while cursor < bytes.len() {
+            if bytes[cursor] == b'\\' {
+                cursor += 2;
+                continue;
+            }
+            if bytes[cursor] == b'"' {
+                return cursor + 1;
+            }
+            cursor += 1;
+        }
+        cursor
+    }
+
+    fn skip_group(bytes: &[u8], mut cursor: usize, open: u8, close: u8) -> usize {
+        let mut depth = 0;
+        while cursor < bytes.len() {
+            let byte = bytes[cursor];
+            if byte == b'"' {
+                cursor = skip_string(bytes, cursor);
+                continue;
+            }
+            if byte == open {
+                depth += 1;
+            } else if byte == close {
+                depth -= 1;
+                cursor += 1;
+                if depth == 0 {
+                    return cursor;
+                }
+                continue;
+            }
+            cursor += 1;
+        }
+        cursor
+    }
+
+    let mut cursor = skip_name(bytes, start);
+    cursor = skip_insignificant(bytes, cursor);
+    if bytes.get(cursor) == Some(&b':') {
+        cursor = skip_name(bytes, skip_insignificant(bytes, cursor + 1));
+        cursor = skip_insignificant(bytes, cursor);
+    }
+    if bytes.get(cursor) == Some(&b'(') {
+        cursor = skip_insignificant(bytes, skip_group(bytes, cursor, b'(', b')'));
+    }
+    while bytes.get(cursor) == Some(&b'@') {
+        cursor = skip_name(bytes, skip_insignificant(bytes, cursor + 1));
+        cursor = skip_insignificant(bytes, cursor);
+        if bytes.get(cursor) == Some(&b'(') {
+            cursor = skip_insignificant(bytes, skip_group(bytes, cursor, b'(', b')'));
+        }
+    }
+    if bytes.get(cursor) == Some(&b'{') {
+        Some(cursor)
+    } else {
+        None
+    }
+}
+
 fn is_identifier_byte(byte: u8) -> bool {
     byte == b'_' || byte.is_ascii_alphanumeric()
 }
@@ -11918,17 +12027,30 @@ pub fn hide_suggestions(errors: &mut [GraphQlError]) {
     }
 }
 
-fn push(outcome: &mut ValidationOutcome, from_var: bool, message: String) {
+fn push(
+    outcome: &mut ValidationOutcome,
+    from_var: bool,
+    message: String,
+    location: Option<(usize, usize)>,
+) {
     if from_var {
         outcome.coercion.push(GraphQlError::user_input(message));
+        return;
+    }
+
+    let error = GraphQlError::validation(message);
+
+    if let Some((line, column)) = location {
+        outcome.errors.push(error.with_locations(&[(line, column)]));
     } else {
-        outcome.errors.push(GraphQlError::validation(message));
+        outcome.errors.push(error);
     }
 }
 
 fn validate_selection(
     selection: &[FieldSelection],
     type_name: &str,
+    raw: &str,
     errors: &mut Vec<GraphQlError>,
 ) {
     if let Some(members) = union_members(type_name) {
@@ -11954,37 +12076,52 @@ fn validate_selection(
         }
 
         if !fields.contains(&field.name.as_str()) {
-            errors.push(GraphQlError::validation(format!(
-                "Cannot query field \"{}\" on type \"{type_name}\".{}",
-                field.name,
-                did_you_mean(&field.name, fields)
-            )));
+            errors.push(
+                GraphQlError::validation(format!(
+                    "Cannot query field \"{}\" on type \"{type_name}\".{}",
+                    field.name,
+                    did_you_mean(&field.name, fields)
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
             continue;
         }
 
         if field.selection.is_empty() {
             if let Some(type_text) = object_field_type(type_name, &field.name) {
-                errors.push(GraphQlError::validation(format!(
-                    "Field \"{}\" of type \"{type_text}\" must have a selection of subfields. \
-                     Did you mean \"{} {{ ... }}\"?",
-                    field.name, field.name
-                )));
+                errors.push(
+                    GraphQlError::validation(format!(
+                        "Field \"{}\" of type \"{type_text}\" must have a selection of subfields. \
+                         Did you mean \"{} {{ ... }}\"?",
+                        field.name, field.name
+                    ))
+                    .with_locations(&[(field.line, field.column)]),
+                );
             }
             continue;
         }
 
         if !field.selection.is_empty() {
             if let Some(type_text) = scalar_field_type(type_name, &field.name) {
-                errors.push(GraphQlError::validation(format!(
-                    "Field \"{}\" must not have a selection since type \"{type_text}\" has no subfields.",
-                    field.name
-                )));
+                let locations: Vec<(usize, usize)> =
+                    field_start_offset(raw, field.line, field.column)
+                        .and_then(|start| selection_set_offset(raw, start))
+                        .map(|offset| source_position(raw, offset))
+                        .into_iter()
+                        .collect();
+                errors.push(
+                    GraphQlError::validation(format!(
+                        "Field \"{}\" must not have a selection since type \"{type_text}\" has no subfields.",
+                        field.name
+                    ))
+                    .with_locations(&locations),
+                );
                 continue;
             }
         }
 
         if let Some(child) = child_type(children, &field.name) {
-            validate_selection(&field.selection, child, errors);
+            validate_selection(&field.selection, child, raw, errors);
         }
     }
 }
@@ -12008,12 +12145,18 @@ fn validate_union_selection(
         }
 
         let Some(condition) = field.type_condition.as_deref() else {
-            errors.push(union_field_error(&field.name, type_name, members));
+            errors.push(
+                union_field_error(&field.name, type_name, members)
+                    .with_locations(&[(field.line, field.column)]),
+            );
             continue;
         };
 
         if condition == type_name {
-            errors.push(union_field_error(&field.name, type_name, members));
+            errors.push(
+                union_field_error(&field.name, type_name, members)
+                    .with_locations(&[(field.line, field.column)]),
+            );
             continue;
         }
 
@@ -12030,11 +12173,14 @@ fn validate_union_selection(
         };
 
         if !member_fields.contains(&field.name.as_str()) {
-            errors.push(GraphQlError::validation(format!(
-                "Cannot query field \"{}\" on type \"{condition}\".{}",
-                field.name,
-                did_you_mean(&field.name, member_fields)
-            )));
+            errors.push(
+                GraphQlError::validation(format!(
+                    "Cannot query field \"{}\" on type \"{condition}\".{}",
+                    field.name,
+                    did_you_mean(&field.name, member_fields)
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
         }
     }
 }
@@ -12085,6 +12231,7 @@ fn validate_input_value(
     type_ref: &str,
     kind: &str,
     from_var: bool,
+    position: Option<(usize, usize)>,
     outcome: &mut ValidationOutcome,
 ) {
     if lit.value.is_null() {
@@ -12097,6 +12244,7 @@ fn validate_input_value(
                 } else {
                     format!("Expected value of type \"{type_ref}\", found null.")
                 },
+                position,
             );
         }
 
@@ -12106,10 +12254,17 @@ fn validate_input_value(
     if is_list_type(type_ref) {
         if lit.value.is_array() {
             for item in &lit.items {
-                validate_input_value(item, list_item_type(type_ref), kind, from_var, outcome);
+                validate_input_value(
+                    item,
+                    list_item_type(type_ref),
+                    kind,
+                    from_var,
+                    None,
+                    outcome,
+                );
             }
         } else {
-            validate_input_value(lit, list_item_type(type_ref), kind, from_var, outcome);
+            validate_input_value(lit, list_item_type(type_ref), kind, from_var, None, outcome);
         }
 
         return;
@@ -12125,6 +12280,7 @@ fn validate_input_value(
                         "Enum \"{enum_name}\" cannot represent non-enum value: {}.",
                         lit.value
                     ),
+                    position,
                 );
             } else if !enum_has(enum_name, text) {
                 push(
@@ -12134,6 +12290,7 @@ fn validate_input_value(
                         "Value \"{text}\" does not exist in \"{enum_name}\" enum.{}",
                         enum_suggestion(text, enum_name)
                     ),
+                    position,
                 );
             }
         } else if from_var {
@@ -12144,6 +12301,7 @@ fn validate_input_value(
                     "Enum \"{enum_name}\" cannot represent non-string value: {}.",
                     lit.value
                 ),
+                position,
             );
         } else {
             push(
@@ -12153,6 +12311,7 @@ fn validate_input_value(
                     "Enum \"{enum_name}\" cannot represent non-enum value: {}.",
                     lit.value
                 ),
+                position,
             );
         }
 
@@ -12165,7 +12324,7 @@ fn validate_input_value(
     }
 
     if let Some(message) = scalar_message(named_type(type_ref), &lit.value) {
-        push(outcome, from_var, message);
+        push(outcome, from_var, message, position);
     }
 }
 
@@ -12192,6 +12351,7 @@ fn validate_input_object(
                     lit.value
                 )
             },
+            None,
         );
 
         return;
@@ -12212,6 +12372,7 @@ fn validate_input_object(
                         format!("{input_name}.{name}")
                     }
                 ),
+                None,
             );
         }
     }
@@ -12227,19 +12388,21 @@ fn validate_input_object(
                     "Field \"{key}\" is not defined by type \"{input_name}\".{}",
                     did_you_mean(key, &known)
                 ),
+                None,
             );
             continue;
         };
 
         match lit.fields.iter().find(|(name, _)| name == key) {
             Some((_, child)) => {
-                validate_input_value(child, field_type, field_kind, from_var, outcome)
+                validate_input_value(child, field_type, field_kind, from_var, None, outcome)
             }
             None => validate_input_value(
                 &lit_from_json(item_value),
                 field_type,
                 field_kind,
                 from_var,
+                None,
                 outcome,
             ),
         }
@@ -12251,7 +12414,7 @@ fn validate_arguments(
     is_mutation: bool,
     raw: &str,
     variables: &Value,
-    arg_lits: &[(String, Lit)],
+    arg_lits: &[ArgumentNode],
     outcome: &mut ValidationOutcome,
 ) {
     let Some(spec) = ARG_SPECS
@@ -12266,11 +12429,19 @@ fn validate_arguments(
 
     for (name, _) in &field.arguments {
         if !spec.iter().any(|(arg, ..)| *arg == name) {
-            outcome.errors.push(GraphQlError::validation(format!(
-                "Unknown argument \"{name}\" on field \"{}\".{}",
-                owner(&field.name, is_mutation),
-                did_you_mean(name, &known)
-            )));
+            push(
+                outcome,
+                false,
+                format!(
+                    "Unknown argument \"{name}\" on field \"{}\".{}",
+                    owner(&field.name, is_mutation),
+                    did_you_mean(name, &known)
+                ),
+                arg_lits
+                    .iter()
+                    .find(|node| node.name == *name)
+                    .map(|node| (node.line, node.column)),
+            );
         }
     }
 
@@ -12280,22 +12451,31 @@ fn validate_arguments(
 
         let Some(value) = field.argument(arg) else {
             if *required && arg_default_text(&field.name, arg).is_none() {
-                outcome.errors.push(GraphQlError::validation(format!(
-                    "Field \"{}\" argument \"{arg}\" of type \"{type_ref}\" is required, but it was not provided.",
-                    field.name
-                )));
+                push(
+                    outcome,
+                    false,
+                    format!(
+                        "Field \"{}\" argument \"{arg}\" of type \"{type_ref}\" is required, but it was not provided.",
+                        field.name
+                    ),
+                    Some((field.line, field.column)),
+                );
             }
             continue;
         };
 
+        let inline = arg_lits.iter().find(|node| node.name == *arg);
         let lit = if from_var {
             lit_from_json(value)
         } else {
-            arg_lits
-                .iter()
-                .find(|(name, _)| name == arg)
-                .map(|(_, parsed)| parsed.clone())
+            inline
+                .map(|node| node.value.clone())
                 .unwrap_or_else(|| lit_from_json(value))
+        };
+        let literal_position = if from_var {
+            None
+        } else {
+            inline.map(|node| (node.value_line, node.value_column))
         };
 
         if let Some((name, use_offset)) = &variable {
@@ -12324,9 +12504,12 @@ fn validate_arguments(
                 continue;
             }
             let Some((name, _)) = &variable else {
-                outcome.errors.push(GraphQlError::validation(format!(
-                    "Expected value of type \"{type_ref}\", found null."
-                )));
+                push(
+                    outcome,
+                    false,
+                    format!("Expected value of type \"{type_ref}\", found null."),
+                    literal_position,
+                );
                 continue;
             };
             let message = if variables.get(name).is_some() {
@@ -12338,7 +12521,7 @@ fn validate_arguments(
             continue;
         }
 
-        validate_input_value(&lit, type_ref, kind, from_var, outcome);
+        validate_input_value(&lit, type_ref, kind, from_var, literal_position, outcome);
     }
 }
 
@@ -12482,11 +12665,14 @@ fn collect_meta_errors(
         }
 
         let Some((_, type_ref)) = fields.iter().find(|(name, _)| *name == field.name) else {
-            errors.push(GraphQlError::validation(format!(
-                "Cannot query field \"{}\" on type \"{type_name}\".{}",
-                field.name,
-                did_you_mean(&field.name, &names)
-            )));
+            errors.push(
+                GraphQlError::validation(format!(
+                    "Cannot query field \"{}\" on type \"{type_name}\".{}",
+                    field.name,
+                    did_you_mean(&field.name, &names)
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
             continue;
         };
 
@@ -12548,9 +12734,12 @@ fn introspection_errors_inner(
         )];
 
         if root_field != TYPENAME {
-            errors.push(GraphQlError::validation(format!(
-                "Cannot query field \"{root_field}\" on type \"Subscription\"."
-            )));
+            errors.push(
+                GraphQlError::validation(format!(
+                    "Cannot query field \"{root_field}\" on type \"Subscription\"."
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
         }
 
         return errors;
@@ -12687,7 +12876,7 @@ pub fn validate(
     kind: OperationKind,
     raw: &str,
     variables: &Value,
-    arg_lits: &[(String, Lit)],
+    arg_lits: &[ArgumentNode],
 ) -> ValidationOutcome {
     let mut outcome = ValidationOutcome {
         errors: Vec::new(),
@@ -12701,17 +12890,28 @@ pub fn validate(
                 .any(|(name, _)| *name == named_type(type_ref));
 
         if field.selection.is_empty() && !leaf {
-            outcome.errors.push(GraphQlError::validation(format!(
-                "Field \"{}\" of type \"{type_ref}\" must have a selection of subfields. Did you mean \"{} {{ ... }}\"?",
-                field.name, field.name
-            )));
+            outcome.errors.push(
+                GraphQlError::validation(format!(
+                    "Field \"{}\" of type \"{type_ref}\" must have a selection of subfields. Did you mean \"{} {{ ... }}\"?",
+                    field.name, field.name
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
         }
 
         if !field.selection.is_empty() && leaf {
-            outcome.errors.push(GraphQlError::validation(format!(
-                "Field \"{}\" must not have a selection since type \"{type_ref}\" has no subfields.",
-                field.name
-            )));
+            let locations: Vec<(usize, usize)> = field_start_offset(raw, field.line, field.column)
+                .and_then(|start| selection_set_offset(raw, start))
+                .map(|offset| source_position(raw, offset))
+                .into_iter()
+                .collect();
+            outcome.errors.push(
+                GraphQlError::validation(format!(
+                    "Field \"{}\" must not have a selection since type \"{type_ref}\" has no subfields.",
+                    field.name
+                ))
+                .with_locations(&locations),
+            );
         }
     }
 
@@ -12726,7 +12926,7 @@ pub fn validate(
 
     if !field.selection.is_empty() {
         if let Some((_, type_name)) = ROOT_FIELDS.iter().find(|(name, _)| *name == field.name) {
-            validate_selection(&field.selection, type_name, &mut outcome.errors);
+            validate_selection(&field.selection, type_name, raw, &mut outcome.errors);
         }
     }
 
@@ -13092,6 +13292,45 @@ mod tests {
                 { "line": 3, "column": 20 }
             ]))
         );
+    }
+
+    #[test]
+    fn validation_errors_carry_the_reference_positions() {
+        let cases = [
+            (
+                "query{getPageLayout(id:\"not-a-uuid\", bogusArg:1){id}}",
+                1,
+                38,
+            ),
+            (
+                "query{getPageLayout(id:\"x\", pageLayoutType:5){id}}",
+                1,
+                29,
+            ),
+            ("query{getPageLayout{id}}", 1, 7),
+            ("query{getPageLayout(id:5){id}}", 1, 24),
+            ("query{getPageLayout(id:[\"x\"]){id}}", 1, 24),
+            ("query{getPageLayout(id:null){id}}", 1, 24),
+            ("query{getPageLayout(id:\"not-a-uuid\"){bogusField}}", 1, 38),
+            ("query{currentUser}", 1, 7),
+            ("query{currentUser{id{x}}}", 1, 21),
+            ("mutation{trackAnalytics(type:5)}", 1, 30),
+        ];
+
+        for (document, line, column) in cases {
+            let outcome = outcome_of(document, json!({}));
+
+            assert_eq!(
+                outcome.errors.len(),
+                1,
+                "expected exactly one refusal for {document}"
+            );
+            assert_eq!(
+                outcome.errors[0].locations.as_deref(),
+                Some(&json!([{ "line": line, "column": column }])),
+                "location mismatch for {document}"
+            );
+        }
     }
 
     #[test]
