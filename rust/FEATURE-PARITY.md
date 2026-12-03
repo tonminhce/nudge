@@ -4802,6 +4802,17 @@ throws `Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL o
 (`disabled.driver.ts:27-32`). The port models exactly that pair as `DisabledDriverCall::{Transpile, Execute}`
 with `disabled_driver_message` selecting the text — `crates/server/src/workflow/actions/exec.rs:3099-3115`.
 
+**What to grep on the port side is the pair of sentence constants, not the code name.** The literal
+`LOGIC_FUNCTION_DISABLED` appears nowhere under `rust/crates/server/src/workflow/` — on main and on this branch — because
+the reference keeps that string inside its exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`)
+and hands the runner only the message. The observable the port emits is `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE`
+(`crates/server/src/workflow/actions/exec.rs:3064`) and `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE` (`:3065`);
+`DisabledDriverCall::{Transpile, Execute}` (`:3099-3108`) decides which one, and `disabled_driver_message` (`:3110-3115`)
+is the single reader. `tests.rs:4039-4061` (`the_disabled_driver_refusal_text_matches_the_reference`) pins both sentences and
+the three guard texts against the literals byte for byte, so a rename on either side goes red. Anyone following the ledger title
+should search for `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE` / `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE`, or for the driver
+sentence text, rather than for `LOGIC_FUNCTION_DISABLED`.
+
 **`LOGIC_FUNCTION_DISABLED` is not part of the step output.** That string is a
 member of the exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`) with its
 own shortened friendly message (`:61-62`), and the exception is what the driver throws. The executor's
@@ -4818,7 +4829,7 @@ as written: #270 asked where the code sits in the envelope, and the measured ans
 **Where the code does ride is a different plane, and the port has no handler there.** The GraphQL API surface wraps
 the same exception as `ForbiddenError`, whose base constructor writes
 `extensions = { subCode: exception.code, userFriendlyMessage, code }` (`engine/core-modules/graphql/utils/graphql-errors.util.ts:70`,
-with `ErrorCode.FORBIDDEN` at `:164-173`); the logic-function handler routes `LOGIC_FUNCTION_DISABLED` to that class
+with `ErrorCode.FORBIDDEN` at `engine/core-modules/graphql/utils/graphql-errors.util.ts:164-173`); the logic-function handler routes `LOGIC_FUNCTION_DISABLED` to that class
 (`engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.utils.ts:41-44`), and the status map
 turns it into HTTP 403 (`engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-exception-http-status.util.ts:31-33`).
 So the string belongs to a **root** response, never to a step record. The port already uses that `subCode` convention
