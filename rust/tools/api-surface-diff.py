@@ -49,10 +49,19 @@ def log(msg):
 
 
 def loopback(origin):
+    """Rewrite a .localhost origin onto 127.0.0.1 while keeping the virtual host in the Host header.
+
+    urllib cannot resolve `<sub>.localhost`, but it resolves plain `localhost`, so the tail must be
+    taken only from a real `.localhost` split: a bare `localhost:3001` origin has no port tail and
+    rewriting it as if it did yields the unroutable `http://127.0.0.1localhost:3001`."""
     host = origin.split("://", 1)[1]
-    if ".localhost" in host or host.startswith("localhost:"):
-        return "http://127.0.0.1" + host.split(".localhost", 1)[-1], host
-    return origin, None
+    if ".localhost" in host:
+        tail = host.split(".localhost", 1)[1]
+    elif host.startswith("localhost:"):
+        tail = host[len("localhost"):]
+    else:
+        return origin, None
+    return "http://127.0.0.1" + tail, host
 
 
 def post(url, token, host, query, variables=None):
@@ -107,6 +116,97 @@ def http_probe(method, url, host, headers=None):
         return err.code, err.read()[:240].decode("utf-8", "replace")
     except Exception as exc:
         return 0, str(exc)[:200]
+
+
+def framing_probe(method, url, host, headers=None):
+    """Header-aware request for the REST framing leg: returns the response's header-name set,
+    the declared vs actual body length, and the transfer-encoding/content-type facts.
+
+    Unlike http_probe this keeps every header, because the framing divergences the ledger tracks
+    (#162's app-level credentialed CORS layer) live in names the status/body legs never see."""
+    all_headers = dict(headers or {})
+    if host:
+        all_headers["Host"] = host
+    body = None if method in ("GET", "HEAD", "DELETE", "OPTIONS") else b"{}"
+    req = urllib.request.Request(url, data=body, headers=all_headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            return _framing_shape(resp.status, resp.headers, resp.read())
+    except urllib.error.HTTPError as err:
+        return _framing_shape(err.code, err.headers, err.read())
+    except Exception as exc:
+        return {"status": 0, "transport": str(exc)[:200], "names": [], "declaredLength": None,
+                "bodyLen": 0, "contentType": None, "transferEncoding": None, "bodyHead": ""}
+
+
+def _framing_shape(status, msg, raw):
+    pairs = [(k.lower(), v) for (k, v) in msg.items()]
+    lengths = [v for (k, v) in pairs if k == "content-length"]
+    encodings = [v for (k, v) in pairs if k == "transfer-encoding"]
+    types = [v for (k, v) in pairs if k == "content-type"]
+    return {"status": status, "names": sorted({k for (k, _) in pairs}),
+            "values": {k: v for (k, v) in pairs if k.startswith("access-control-")},
+            "declaredLength": lengths[0] if lengths else None,
+            "lengthHeaders": len(lengths),
+            "transferEncoding": encodings[0] if encodings else None,
+            "contentType": types[0] if types else None,
+            "bodyLen": len(raw), "bodyHead": raw[:240].decode("utf-8", "replace")}
+
+
+def framing_divergences(ref, port):
+    """Per-axis framing differences between a reference and a port response, [] when identical."""
+    diffs = []
+    if ref["status"] != port["status"]:
+        diffs.append("status ref=%s port=%s" % (ref["status"], port["status"]))
+    if (ref.get("contentType") or "") != (port.get("contentType") or ""):
+        diffs.append("content-type ref=%r port=%r"
+                     % (ref.get("contentType"), port.get("contentType")))
+    for label, side in (("reference", ref), ("port", port)):
+        if side.get("transferEncoding"):
+            diffs.append("%s sends transfer-encoding: %s" % (label, side["transferEncoding"]))
+        if side["status"] not in (204, 304) and str(side["bodyLen"]) != str(side["declaredLength"]):
+            diffs.append("%s declares content-length=%r but the body is %s bytes"
+                         % (label, side["declaredLength"], side["bodyLen"]))
+    only_ref = sorted(set(ref["names"]) - set(port["names"]))
+    only_port = sorted(set(port["names"]) - set(ref["names"]))
+    if only_ref or only_port:
+        diffs.append("header names ref-only=%s port-only=%s" % (only_ref, only_port))
+    # The CORS trio can be present on both sides and still diverge: a wildcard
+    # access-control-allow-origin beside access-control-allow-credentials: true is rejected by
+    # browsers for credentialed requests, so the value is the finding, not the name. Each side is
+    # probed with its own Origin, so a reflected value is compared as the policy `<request-origin>`
+    # rather than the literal string, otherwise two agreeing sides read as a divergence.
+    for name in sorted(set(ref["values"]) | set(port["values"])):
+        if not name.startswith("access-control-"):
+            continue
+        ref_value = cors_canonical(ref, name)
+        port_value = cors_canonical(port, name)
+        if ref_value != port_value:
+            diffs.append("%s ref=%r port=%r" % (name, ref_value, port_value))
+    ref_text = _auth_refusal(ref)
+    port_text = _auth_refusal(port)
+    if ref_text and ref_text != port_text:
+        diffs.append("auth-refusal text ref=%r port=%r" % (ref_text, port_text or None))
+    return diffs
+
+
+def cors_canonical(resp, name):
+    """An access-control header value expressed as the policy it proves: a value equal to the
+    request's own Origin is a reflection, which is the same decision on either side."""
+    value = resp["values"].get(name)
+    if value is None:
+        return None
+    origin = resp.get("requestOrigin")
+    if origin and value == origin:
+        return "<request-origin>"
+    return value
+
+
+def _auth_refusal(resp):
+    """The reference's caller-not-allowed sentence, or None when the body is not that refusal."""
+    if "not available to this caller" in (resp.get("bodyHead") or ""):
+        return "This endpoint is not available to this caller"
+    return None
 
 
 def type_chain(depth):
@@ -1070,6 +1170,7 @@ def render_ledger(artifact, ledger):
     meta = totals.get("metaFieldsExcluded") or {}
     raw = totals.get("rawCountsBeforeMetaExclusion") or {}
     rest = artifact.get("rest") or {}
+    framing = artifact.get("restFraming") or {}
     rows_all = artifact["rows"]
     n_route_extra = sum(1 for r in rows_all if r["kind"] == "route-extra")
     n_route_missing = sum(1 for r in rows_all if r["kind"] == "route-missing")
@@ -1168,10 +1269,13 @@ def render_ledger(artifact, ledger):
         "live probe. Axum `{param}` and Nest `:param` spellings compare as the same segment, so %d "
         "templated pairs count as parity without a probe; a GET probe on a templated path would have to "
         "invent identifiers, so those rows stay declaration-only. Upstream `*` wildcard mounts are not "
-        "named paths and stay out of both legs. After resolution %d `route-extra` and %d `route-missing` "
-        "rows survive as genuine divergence; %d extras cleared because a reference handler answered the "
-        "port's own method, and %d paths cleared as dispatcher/live-served, i.e. instrument artifacts "
-        "rather than gaps." % (
+        "named paths, so they stay out of the paired diff but are recorded (%d mounts under %s) because "
+        "the reference serves any path below them. A verb decorator listing several paths is now read in "
+        "full: %d alias path(s) the first-literal reader dropped are back in the reference denominator, "
+        "including `/webhooks/cloudflare`, which was previously mis-paired as a port extra. After "
+        "resolution %d `route-extra` and %d `route-missing` rows survive as genuine divergence; %d extras "
+        "cleared because a reference handler answered the port's own method, and %d paths cleared as "
+        "dispatcher/live-served, i.e. instrument artifacts rather than gaps." % (
             (artifact.get("rest") or {}).get("referenceDeclared", 0),
             (artifact.get("rest") or {}).get("referenceTemplated", 0),
             (artifact.get("rest") or {}).get("portDeclared", 0),
@@ -1179,7 +1283,54 @@ def render_ledger(artifact, ledger):
             (artifact.get("rest") or {}).get("probed", 0),
             len(rest.get("restMetadataRoutes") or []), rest.get("restMetadataAnchor") or "not resolved",
             len(rest.get("pairedTemplated") or []),
+            len(rest.get("referenceWildcardMounts") or []),
+            ", ".join("`%s`" % p for p in (rest.get("routeCountTrust") or {}).get(
+                "referenceWildcardPrefixes") or ["-"]),
+            len((rest.get("routeCountTrust") or {}).get("referenceAliasPathsRecovered") or []),
             n_route_extra, n_route_missing, n_ref_reached, n_dispatch),
+        "",
+        "How far the route counts can be trusted: the reference denominator is a scan of controller "
+        "decorators, and this run recovered %d paths that scan missed by reading only the first decorator "
+        "literal plus %d paths (%s) that no decorator declares at all but the reference demonstrably "
+        "serves, so a `route-extra` row means \"no upstream controller declares this AND the running "
+        "reference cannot route it with any method the port registers\", which is a claim about behaviour. "
+        "A `route-missing` row is weaker: %d reference paths already live under the reference's own "
+        "wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say "
+        "the port's handler refused the probe, not that the route is unreachable. %d path(s) answered with "
+        "no body on every method and are counted as inconclusive instead of divergence, because a 204 "
+        "preflight and an unroutable HEAD both carry zero bytes and prove nothing either way." % (
+            len((rest.get("routeCountTrust") or {}).get("referenceAliasPathsRecovered") or []),
+            len(rest.get("referenceServesOutsideControllers") or []),
+            ", ".join("`%s`" % p for p in (rest.get("referenceServesOutsideControllers") or [])[:4]) or "-",
+            len((rest.get("routeCountTrust") or {}).get(
+                "referenceDeclaredUnderItsOwnWildcard") or []),
+            len(rest.get("inconclusive") or [])),
+        "",
+        "REST framing: %d credentialed Origin-bearing comparisons over %d paths and the GET/POST/OPTIONS "
+        "methods, %d of which diverge. %s. The leg re-derives the facts a hand capture had recorded: "
+        "content-length equals the body byte count on %d/%d reference and %d/%d port bodyful responses, no "
+        "response on either side uses transfer-encoding, and the reference's caller-refusal text is matched "
+        "as a body comparison; the same cross-check against `%s` scores %s. CORS headers were carried "
+        "(so a zero-row result is agreement, not an untested leg): %s. Header *order* is not compared "
+        "— the two stacks interleave their headers differently and that is not fixable from this side." % (
+            framing.get("comparisons", 0), len(framing.get("sampledPaths") or []),
+            framing.get("divergentComparisons", 0),
+            ", ".join("%s %d" % (k, v) for k, v in (framing.get("causes") or {}).items()) or "no divergence",
+            ((framing.get("invariants") or {}).get("reference") or {}).get("lengthMatchesBody", 0),
+            ((framing.get("invariants") or {}).get("reference") or {}).get("of", 0),
+            ((framing.get("invariants") or {}).get("port") or {}).get("lengthMatchesBody", 0),
+            ((framing.get("invariants") or {}).get("port") or {}).get("of", 0),
+            FRAMING_HAND_CAPTURE,
+            ", ".join("%s %d" % (k, v) for k, v in
+                      ((framing.get("handCaptureCrosscheck") or {}).get("counts") or {}).items())
+            or "not run",
+            "; ".join(
+                "%s: reference %s name(s) on %d comparison(s), port %s, %d value divergence(s)"
+                % (method, "/".join(str(n) for n in block["referenceHeaders"]),
+                   block["comparisons"], "/".join(str(n) for n in block["portHeaders"]),
+                   block["valueDivergences"])
+                for method, block in sorted((framing.get("corsCoverage") or {}).items())
+                if block["comparisons"]) or "no comparison carried CORS headers"),
         "",
         "Error battery: %d cases executed across both planes, %d differ. Every mutation case is "
         "argument-less, which the tool enforces before it sends anything: a case carrying "
@@ -1219,7 +1370,7 @@ def render_ledger(artifact, ledger):
 
     alias_rows = [r for r in rows if (r.get("known") or "").startswith("one of the flat")]
     chart_rows = matching("chart-data")
-    route_rows = [r for r in rows if (r.get("known") or "").startswith("the port's /auth/impersonate")]
+    route_rows = [r for r in rows if r["kind"] == "route-extra"]
     union_rows = [r for r in rows if r["kind"].startswith("union-")]
     union_probe = [r for r in rows if r["case"].startswith("union-unknown-type-condition")]
     lines += [
@@ -1238,13 +1389,14 @@ def render_ledger(artifact, ledger):
            ", ".join(sorted({str(r["port"]) for r in chart_rows if r["kind"] == "error-code"}) or ["-"]),
            ", ".join(sorted({str(r["reference"]) for r in chart_rows if r["kind"] == "error-code"}) or ["-"])),
         "- **port-only REST routes** (%d rows): %s have no upstream controller and stay un-routed by the "
-        "reference for every method the port registers (`cannot route` on each), registered at `%s`. The "
-        "extra-route leg now probes with the port's own methods, so the %d path(s) previously claimed as "
-        "extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to "
-        "GET) and are no longer emitted."
+        "reference for every method the port registers (`cannot route` on each), anchored per row at its "
+        "own registration. The extra-route leg now probes with the port's own methods, so the %d path(s) "
+        "previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook "
+        "controller that 404s to GET) and are no longer emitted."
         % (len(matching("extra-route:", "route-extra")),
-           ", ".join("`%s`" % r["case"].split(":", 1)[1] for r in route_rows),
-           alias_range(route_rows), n_ref_reached),
+           ", ".join("`%s`" % r["case"].split(":", 1)[1] for r in route_rows[:6])
+           + (" (+%d more)" % (len(route_rows) - 6) if len(route_rows) > 6 else ""),
+           n_ref_reached),
         "- **route-missing resolved by the port's own behaviour** (%d rows): the reference declares these "
         "paths and the port serves them, but a literal `.route(\"...\")` scan missed them because they are "
         "built at run time — %d via the `/rest/metadata` dispatcher (`%s`, format!-registered over "
@@ -1495,9 +1647,17 @@ def fidelity_selftest():
     cf = cases["cloudflare-GET-old"]
     if reference_handler_for(cf["http"], cf["body"])[0]:
         failures.append("cloudflare GET is a cannot-route; the fixture no longer exercises the GET-only gap")
-    if os.path.isdir(UPSTREAM_SRC) and "/webhooks/cloudflare" in collect_reference_routes():
-        failures.append("/webhooks/cloudflare now appears in the reference controllers, so the extra row "
-                        "would not be emitted and this case stops proving the method leg")
+    # The reference declares this path with POST only, which is the whole blind spot: a leg that
+    # probes GET reads a genuine controller as absence. Once the alias decorator was read in full the
+    # declaration side agrees with the live probe, so assert both halves instead of the old premise
+    # that the path be absent from the controllers.
+    cf_entry = collect_reference_routes().get("/webhooks/cloudflare")
+    if cf_entry is None:
+        failures.append("/webhooks/cloudflare is not reference-declared, so this case can no longer "
+                        "show a POST-only controller that a GET probe reads as absence")
+    elif cf_entry["methods"] != {"post"}:
+        failures.append("/webhooks/cloudflare is declared for %r, not POST-only, so the GET-only gap "
+                        "is no longer what this fixture measures" % (sorted(cf_entry["methods"]),))
     post_case = cases["cloudflare-POST-new"]
     reached, why = reference_handler_for(post_case["http"], post_case["body"])
     if not reached:
@@ -1564,6 +1724,168 @@ def fidelity_selftest():
     if "ghost" in phantom:
         failures.append("probe_port_metadata_ops kept a source table root the port does not serve live")
 
+    # ---- blind spot 4: the reference leg was declaration-only and read one decorator literal ----
+    ref_routes = collect_reference_routes()
+    if "/webhooks/cloudflare" not in ref_routes:
+        failures.append("/webhooks/cloudflare is not reference-declared: the upstream alias controller "
+                        "is being read with the first-literal resolver again, so a port-only row is "
+                        "manufactured out of a scan miss")
+    if "post" not in (ref_routes.get("/webhooks/cloudflare") or {}).get("methods", set()):
+        failures.append("/webhooks/cloudflare lost its POST verb, so the method-aware probe cannot pair it")
+    # prove the OLD reader really dropped it, on the real upstream decorator text
+    cf_src = os.path.join(UPSTREAM_SRC, "engine/core-modules/cloudflare/controllers",
+                          "dns-cloudflare.controller.ts")
+    if os.path.exists(cf_src):
+        with open(cf_src, encoding="utf-8") as handle:
+            source = handle.read()
+        verbs = dict(_HTTP_VERB_DEC_RE.findall(source))
+        args = verbs.get("Post") or ""
+        first_only = decorator_path(args, upstream_api_paths())
+        all_paths = decorator_paths(args, upstream_api_paths())
+        if len(all_paths) < 2:
+            failures.append("the cloudflare @Post decorator resolves to %r, so the multi-path array is "
+                            "not being read at all" % (all_paths,))
+        if len([p for p in all_paths if p != first_only]) < 1:
+            failures.append("decorator_paths returns no path beyond the first literal, so it cannot "
+                            "recover the alias the singular reader dropped")
+    wild = list(REF_WILDCARD_MOUNTS)
+    if not any(e["path"].startswith("/rest/") for e in wild):
+        failures.append("no /rest/* wildcard mount recorded: the reference's own record catch-all is "
+                        "being silently dropped, which is what made route counts unauditable")
+    if not any(e["path"].startswith("/s/") for e in wild):
+        failures.append("the /s/*path share mount is missing from REF_WILDCARD_MOUNTS")
+    prefixes = ref_wild_prefixes()
+    if "/rest" not in prefixes or "/s" not in prefixes:
+        failures.append("ref_wild_prefixes resolved %r; the route-missing trust bound needs both record "
+                        "and share mounts" % (prefixes,))
+    trust = route_count_trust(ref_routes, prefixes, list(REF_ALIAS_MOUNTS),
+                              [{"path": "/webhooks/cloudflare"}], {"/rest"}, 37, 8,
+                              [{"path": "/auth/x"}])
+    for need in ("referenceNamedRoutesScanned", "referenceAliasPathsRecovered",
+                 "referenceWildcardPrefixes", "referenceScanMissesProvedLive",
+                 "referenceDeclaredUnderItsOwnWildcard", "trustworthy"):
+        if need not in trust:
+            failures.append("routeCountTrust omits %s, so the artifact still cannot state how far the "
+                            "route counts reach" % need)
+    if not trust["referenceAliasPathsRecovered"]:
+        failures.append("no reference alias path recovered this run — either the fixture moved or the "
+                        "plural resolver is inert")
+
+    # ---- blind spot 5: no leg compared response framing at all ----
+    if loopback("http://localhost:3001") != ("http://127.0.0.1:3001", "localhost:3001"):
+        failures.append("loopback rewrites a bare localhost origin to something unroutable, which "
+                        "silently reduces a whole leg to transport failures: %r"
+                        % (loopback("http://localhost:3001"),))
+    if loopback("http://ws-1.localhost:3001") != ("http://127.0.0.1:3001", "ws-1.localhost:3001"):
+        failures.append("loopback lost the port tail of a .localhost origin: %r"
+                        % (loopback("http://ws-1.localhost:3001"),))
+
+    def shape(status, names, body_len, ctype="application/json; charset=utf-8",
+              declared=None, te=None, ac=None, origin=None, head=""):
+        return {"status": status, "names": sorted(names),
+                "values": dict(ac or {}), "requestOrigin": origin,
+                "declaredLength": declared if declared is not None else (
+                    None if not body_len else str(body_len)),
+                "transferEncoding": te, "contentType": ctype, "bodyLen": body_len,
+                "bodyHead": head}
+
+    # previously invisible: the reference sends an etag for a response the port serves without one
+    etag_ref = shape(200, ["content-type", "content-length", "etag", "cache-control"], 1513,
+                     declared="1513")
+    etag_port = shape(200, ["content-type", "content-length", "cache-control"], 1513,
+                      declared="1513")
+    diffs = framing_divergences(etag_ref, etag_port)
+    if not any("etag" in d for d in diffs):
+        failures.append("a reference-only etag produced no framing row (%r), so the header leg is "
+                        "blind to exactly what it was added to see" % (diffs,))
+    if framing_cause(diffs)[0] != "caching-header":
+        failures.append("the etag divergence classified as %r instead of caching-header"
+                        % (framing_cause(diffs)[0],))
+    # previously invisible: axum 405-with-no-body where the reference 404s with a JSON envelope
+    md_ref = shape(404, ["content-type", "content-length"], 71, declared="71",
+                   head='{"message":"Cannot POST /healthz"}')
+    md_port = shape(405, [], 0, ctype=None, declared=None)
+    diffs = framing_divergences(md_ref, md_port)
+    if framing_cause(diffs)[0] != "method-dispatch":
+        failures.append("a 404-vs-405 pair classified as %r, so the rows cannot be grouped by cause"
+                        % (framing_cause(diffs)[0],))
+    if not any("declares content-length" not in d for d in diffs):
+        failures.append("framing_divergences invented a length mismatch on a bodyless response")
+    # both sides reflecting their OWN origin must agree, not read as a divergence
+    reflect_ref = shape(200, ["content-type"], 10, origin="http://ws-1.localhost:3001",
+                        ac={"access-control-allow-origin": "http://ws-1.localhost:3001"})
+    reflect_port = shape(200, ["content-type"], 10, origin="http://127.0.0.1:3021",
+                         ac={"access-control-allow-origin": "http://127.0.0.1:3021"})
+    if framing_divergences(reflect_ref, reflect_port):
+        failures.append("two sides that both reflect the request Origin report a CORS divergence, so "
+                        "the leg manufactures a row per path")
+    # the port's actual defect: wildcard origin beside allow-credentials
+    wildcard_port = shape(200, ["content-type"], 10, origin="http://127.0.0.1:3021",
+                          ac={"access-control-allow-origin": "*",
+                              "access-control-allow-credentials": "true"})
+    diffs = framing_divergences(reflect_ref, wildcard_port)
+    if not any("access-control-allow-origin" in d for d in diffs):
+        failures.append("a wildcard access-control-allow-origin against a reflected one produced no row "
+                        "(#162 stays invisible): %r" % (diffs,))
+    if framing_cause(diffs)[0] != "cors-policy":
+        failures.append("the CORS divergence classified as %r" % (framing_cause(diffs)[0],))
+    # a declared length that does not match the bytes must be reported per side, not skipped
+    lying = shape(200, ["content-length"], 90, declared="96")
+    honest = shape(200, ["content-length"], 90, declared="90")
+    if not any("declares content-length" in d for d in framing_divergences(lying, honest)):
+        failures.append("a content-length that disagrees with the body produced no row")
+    # chunked on either side must surface
+    chunked = shape(200, ["transfer-encoding"], 90, te="chunked")
+    if not any("transfer-encoding" in d for d in framing_divergences(chunked, honest)):
+        failures.append("a chunked response produced no transfer-encoding row")
+    # the caller-refusal text is compared, so a different 403 body is visible
+    refusal_ref = shape(403, ["content-type"], 96,
+                        head='{"message":"This endpoint is not available to this caller"}')
+    refusal_port = shape(403, ["content-type"], 69, head='{"error":"forbidden"}')
+    diffs = framing_divergences(refusal_ref, refusal_port)
+    if not any(d.startswith("auth-refusal") for d in diffs):
+        failures.append("the reference's caller-refusal text is not compared: %r" % (diffs,))
+    if framing_cause(diffs)[0] != "guard-order":
+        failures.append("the refusal divergence classified as %r" % (framing_cause(diffs)[0],))
+    inv = framing_invariants([{"reference": md_ref, "port": md_port},
+                              {"reference": honest, "port": honest}])
+    if inv["port"]["lengthMatchesBody"] != 1 or inv["reference"]["of"] != 2:
+        failures.append("framing_invariants mis-counted the length/transfer-encoding facts: %r" % (inv,))
+    if inv["port"]["bodylessNon204"] != 1:
+        failures.append("a bodyless 405 was not counted, so the method-dispatch class stays hidden")
+    REST_SURFACE_SAMPLE["paired"] = ["/apps/connections/list", "/auth/apps/authorize",
+                                     "/emailing/unsubscribe", "/oauth/introspect", "/healthz"]
+    REST_SURFACE_SAMPLE["portOnly"] = ["/webhooks/cloudflare", "/.well-known/api-catalog"]
+    REST_SURFACE_SAMPLE["referenceOnly"] = ["/rest/open-api/core", "/graphql"]
+    cors_ref = shape(200, ["content-type"], 10, origin="http://ws-1.localhost:3001",
+                     ac={"access-control-allow-origin": "*",
+                         "access-control-allow-credentials": "true",
+                         "access-control-expose-headers": "WWW-Authenticate"})
+    cors_port = shape(200, ["content-type"], 10, origin="http://127.0.0.1:3021",
+                      ac={"access-control-allow-origin": "*",
+                          "access-control-allow-credentials": "true",
+                          "access-control-expose-headers": "WWW-Authenticate"})
+    cover = framing_cors_coverage([{"method": "get", "reference": cors_ref, "port": cors_port,
+                                    "divergences": []},
+                                   {"method": "options", "reference": honest, "port": honest,
+                                    "divergences": []}])
+    if cover.get("get", {}).get("referenceHeaders") != [3] or cover.get("get", {}).get(
+            "portHeaders") != [3]:
+        failures.append("framing_cors_coverage does not report the CORS headers both sides sent (%r), "
+                        "so a 0-row framing leg could not be told apart from an untested one" % (cover,))
+    if cover.get("options", {}).get("referenceHeaders") != [0]:
+        failures.append("framing_cors_coverage hid a header-less comparison: %r" % (cover,))
+    sample = framing_sample(4, None)
+    if len(sample) < 4:
+        failures.append("framing_sample returned %r from a populated REST_SURFACE_SAMPLE — the leg "
+                        "would compare nothing" % (sample,))
+    if any("{}" in p for p in sample):
+        failures.append("framing_sample picked a templated path, so a row would describe the "
+                        "synthesised id rather than the route: %r" % (sample,))
+    if len({p.split("/")[1] for p in sample}) != len(sample):
+        failures.append("framing_sample clustered twice in one URL segment, so the sample is not "
+                        "cluster-representative: %r" % (sample,))
+
     for line in failures:
         log("FAIL fidelity: %s" % line)
     if failures:
@@ -1573,7 +1895,10 @@ def fidelity_selftest():
         "literal scan sees 0 of them (the format! fixture yields only its catch-all); POST-probing "
         "resolves /webhooks/cloudflare (reference 500 handler) and keeps /auth/sign-up as a real POST "
         "cannot-route; live-union metadata membership surfaces a root the source table omits and drops "
-        "a root it over-declares" % (len(meta_routes), meta_anchor))
+        "a root it over-declares; the reference scan recovers %d alias path(s) and %d wildcard mount(s) "
+        "it used to drop; the framing leg sees etag, 405-vs-404, CORS-policy, length and refusal-text "
+        "divergences and stays silent when both sides only reflect their own origin" % (
+            len(meta_routes), meta_anchor, len(trust["referenceAliasPathsRecovered"]), len(wild)))
     return 0
 
 
@@ -2176,6 +2501,10 @@ def main():
     # ---- 6. REST surface ---------------------------------------------------
     rest_leg = run_rest_surface(add, ref_meta_url, ref_creds,
                                 ref_token["token"], port_token["token"])
+    framing_leg = run_rest_framing(add, ref_creds,
+                                   ref_token["token"], port_token["token"])
+    log("rest framing comparisons: %d (%d divergent)"
+        % (framing_leg["comparisons"], framing_leg["divergentComparisons"]))
 
     port_meta_roots = {
         kind: {
@@ -2294,6 +2623,7 @@ def main():
             "dispatchArms": len(port_meta["dispatch"]),
         },
         "rest": rest_leg,
+        "restFraming": framing_leg,
         "coverage": coverage,
         "ledger": ledger,
         "rows": rows,
@@ -2864,12 +3194,16 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     catch_mounts = catch_all_mounts(catch_all)
     ref_routes = collect_reference_routes()
     known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")
-    served_outside_controllers = []
     dispatch_covered = []
     reference_reached = []
     inconclusive = []
     catch_all_covered = []
+    extra_rows = 0
+    missing_rows = 0
     probed = 0
+    paired = []
+    port_only = []
+    ref_only = []
     paired_templated = []
     meta_routes, meta_anchor = rest_metadata_routes()
     for path in sorted(set(port_routes) | set(ref_routes)):
@@ -2877,10 +3211,12 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
             continue
         in_port = path in port_routes
         if in_port == (path in ref_routes):
+            paired.append(path)
             if "{}" in path:
                 paired_templated.append(path)
             continue
         if in_port:
+            port_only.append(path)
             entry = port_routes[path]
             if entry.get("catch_all"):
                 continue
@@ -2909,15 +3245,18 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
                 inconclusive.append({"path": path, "side": "reference",
                                      "verdicts": verdicts,
                                      "why": "every method answered without a body"})
+            extra_rows += 1
             add("rest", "extra-route:%s" % path,
                 "reference cannot route %s for any method the port registers (%s); no upstream "
                 "controller declares it" % (path, "; ".join(verdicts)),
                 "port registers %s (%s)" % (path, ",".join(sorted(entry["methods"]))),
                 entry["line"], "route-extra",
-                known=rest_group_note(path) or ("the port's /auth/impersonate* routes have no "
-                                                "reference counterpart" if path in known_extra else None))
+                known=(("the port's /auth/impersonate* routes have no "
+                        "reference counterpart") if path in known_extra else None)
+                      or rest_group_note(path))
             continue
         entry = ref_routes[path]
+        ref_only.append(path)
         probe_path = path.replace("{}", NULL_ID) if "{}" in path else path
         port_status, port_body = http_probe("GET", PORT_ORIGIN + probe_path, None, port_headers)
         ref_status, _ = get(ref_origin + probe_path, ref_host, ref_headers)
@@ -2936,6 +3275,7 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
         if mount:
             catch_all_covered.append({"path": path, "mount": mount, "portHttp": port_status,
                                       "probed": True})
+        missing_rows += 1
         add("rest", "missing-route:%s" % path,
             "reference declares %s (%s, http %s on the reference)"
             % (path, entry.get("file", "upstream controller"), ref_status),
@@ -2943,8 +3283,14 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
             % (port_status, why, (port_body or "").replace("\n", " ")[:90]),
             ANCHORS["routes"], "route-missing",
             known=rest_group_note(path))
-    summary = rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
+    summary = rest_summary(port_routes, ref_routes, probed, reference_reached,
                            paired_templated)
+    summary["referenceWildcardMounts"] = sorted(
+        ({"path": e["path"], "declared": e["declared"], "method": e["method"], "file": e["file"]}
+         for e in REF_WILDCARD_MOUNTS), key=lambda e: (e["path"], e["method"]))
+    summary["pairedCount"] = len(paired)
+    summary["portOnlyCount"] = len(port_only)
+    summary["referenceOnlyCount"] = len(ref_only)
     summary["restMetadataRoutes"] = sorted(meta_routes)
     summary["restMetadataAnchor"] = meta_anchor
     summary["dispatchCoveredMissing"] = sorted(dispatch_covered, key=lambda e: e["path"])
@@ -2962,7 +3308,327 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
     summary["testRegionRoutesExcluded"] = sum(e["sites"] for e in TEST_REGION_EXCLUDED)
     summary["testRegionParsedExcluded"] = sum(e["parsed"] for e in TEST_REGION_EXCLUDED)
     summary["testRegionFiles"] = sorted(TEST_REGION_EXCLUDED, key=lambda e: e["file"])
+    summary["routeCountTrust"] = route_count_trust(
+        ref_routes, ref_wild_prefixes(), list(REF_ALIAS_MOUNTS), reference_reached,
+        catch_mounts, extra_rows, missing_rows, inconclusive)
+    REST_SURFACE_SAMPLE["paired"] = sorted(paired)
+    REST_SURFACE_SAMPLE["portOnly"] = sorted(port_only)
+    REST_SURFACE_SAMPLE["referenceOnly"] = sorted(ref_only)
     return summary
+
+
+FRAMING_METHODS = ("get", "post", "options")
+FRAMING_CONTROLS = ("/healthz", "/totally-made-up-xyz")
+FRAMING_HAND_CAPTURE = "auth-framing-probe-2026-12-03-envelope-tip.json"
+REST_SURFACE_SAMPLE = {"paired": [], "portOnly": [], "referenceOnly": []}
+
+
+def ref_wild_prefixes():
+    """The path prefixes the reference serves through an Express wildcard mount rather than a named
+    controller path, measured from the decorators themselves."""
+    prefixes = set()
+    for entry in REF_WILDCARD_MOUNTS:
+        head = entry["path"].split("{}")[0].rstrip("/")
+        if head:
+            prefixes.add(head)
+    return sorted(prefixes)
+
+
+def under_prefix(path, prefixes):
+    for prefix in sorted(prefixes, key=len, reverse=True):
+        if path == prefix or path.startswith(prefix + "/"):
+            return prefix
+    return None
+
+
+def route_count_trust(ref_routes, wild_prefixes, alias_mounts, reference_reached,
+                      port_catch_mounts, extra_rows, missing_rows, inconclusive):
+    """How far the route-missing/route-extra counts can be trusted, as measured numbers."""
+    alias_paths = sorted({e["path"] for e in alias_mounts})
+    missing_under_ref_wild = sorted({p for p in under_prefix_rows(ref_routes, wild_prefixes)})
+    return {
+        "referenceNamedRoutesScanned": len(ref_routes),
+        "referenceAliasPathsRecovered": alias_paths,
+        "referenceWildcardPrefixes": wild_prefixes,
+        "referenceScanMissesProvedLive": sorted({e["path"] for e in reference_reached}),
+        "portCatchAllMounts": sorted(port_catch_mounts),
+        "routeExtraRows": extra_rows,
+        "routeMissingRows": missing_rows,
+        "inconclusivePaths": sorted({e["path"] for e in inconclusive}),
+        "referenceDeclaredUnderItsOwnWildcard": missing_under_ref_wild,
+        "trustworthy": {
+            "routeExtra": ("a row is emitted only when every method the port registers answers the "
+                           "reference with a cannot-route or bodyless response, so a POST-only "
+                           "controller can no longer masquerade as absent"),
+            "routeMissing": ("trustworthy for named controller paths only; %d reference paths live "
+                             "under its own Express wildcard mounts, and both sides' record "
+                             "dispatchers answer unregistered paths, so a missing row there means "
+                             "the port's dispatcher refused, not that the route is absent"
+                             % len(missing_under_ref_wild)),
+            "unusable": ("paths where every method answered with no body are counted in "
+                         "inconclusivePaths and never as a divergence"),
+        },
+    }
+
+
+def under_prefix_rows(routes, prefixes):
+    out = []
+    for path in routes:
+        if "{}" in path:
+            continue
+        if under_prefix(path, prefixes):
+            out.append(path)
+    return out
+
+
+FRAMING_CAUSE_ANCHORS = {
+    "cors-policy": ("routes/cors.rs", 44),
+}
+
+
+def framing_anchor(cause):
+    """The CORS reflection decision has its own line; every other framing cause is a property of
+    the merged router stack, so it cites the router builder rather than inventing a pointer."""
+    if cause in FRAMING_CAUSE_ANCHORS:
+        file_part, line = FRAMING_CAUSE_ANCHORS[cause]
+        return "%s:%s" % (rel(os.path.join(SERVER_SRC, file_part)), line)
+    return ANCHORS.get("routes", "%s:80" % rel(os.path.join(SERVER_SRC, "routes", "mod.rs")))
+
+
+def framing_headers(origin, token, method):
+    """Origin + credential on every request: the app-level CORS layer only reflects for an
+    Origin-bearing credentialed call, which is what makes #162's headers visible."""
+    headers = {"Origin": origin}
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    if method == "options":
+        headers["Access-Control-Request-Method"] = "POST"
+        headers["Access-Control-Request-Headers"] = "content-type,authorization"
+    return headers
+
+
+def framing_shape_line(resp):
+    return "http %s ct=%s len=%s/%s te=%s" % (
+        resp["status"], resp.get("contentType"), resp.get("declaredLength"), resp["bodyLen"],
+        resp.get("transferEncoding") or "-")
+
+
+def load_framing_capture():
+    """The hand-measured framing facts this leg has to reproduce; None when absent."""
+    path = os.path.join(OUT_DIR, FRAMING_HAND_CAPTURE)
+    if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return json.load(handle)
+    except (OSError, ValueError):
+        return None
+
+
+def framing_sample(cap, capture):
+    """Cluster-representative paths for the framing leg: one path per top-level URL segment,
+    taken round-robin across the paired / port-only / reference-only sets, plus the paths the
+    hand capture measured and two controls. Templated paths are skipped because a framing row on
+    a synthesised id describes the id, not the route."""
+    buckets = {}
+    for paths in (REST_SURFACE_SAMPLE["paired"], REST_SURFACE_SAMPLE["portOnly"],
+                  REST_SURFACE_SAMPLE["referenceOnly"]):
+        for path in paths:
+            if "{}" in path or path.count("/") < 2:
+                continue
+            buckets.setdefault(path.split("/")[1], []).append(path)
+    picked = []
+    while len(picked) < cap and buckets:
+        for key in sorted(buckets):
+            if not buckets[key]:
+                continue
+            candidate = buckets[key].pop(0)
+            if candidate not in picked and len(picked) < cap:
+                picked.append(candidate)
+            if not buckets[key]:
+                del buckets[key]
+            if len(picked) >= cap:
+                break
+    if capture:
+        picked += [leg["path"] for leg in capture.get("legs", [])]
+    return sorted(set(picked) | set(FRAMING_CONTROLS))
+
+
+def framing_cors_only(ref, port):
+    return {"reference": sorted(set(ref["values"]) - set(port["values"])),
+            "port": sorted(set(port["values"]) - set(ref["values"]))}
+
+
+def framing_crosscheck(results, capture):
+    """Re-derive the hand-measured framing capture from the automated leg so the recorded facts are
+    reproduced by the instrument rather than restated in prose. A leg can only match exactly when
+    the hand request needed no body, so body-dependent legs are compared on their invariants."""
+    if not capture:
+        return {"status": "capture absent", "legs": []}
+    by_key = {(e["path"], e["method"]): e["reference"] for e in results}
+    legs = []
+    for leg in capture.get("legs", []):
+        key = (leg["path"], leg["method"].lower())
+        got = by_key.get(key)
+        if got is None:
+            legs.append({"method": leg["method"], "path": leg["path"], "match": "not sampled"})
+            continue
+        body_dependent = leg["path"] in ("/graphql", "/metadata")
+        checks = {"status": str(leg["status"]) == str(got["status"]),
+                  "content-type": leg["content_type"] == got["contentType"],
+                  "transferEncoding": (leg["transfer_encoding"] or "-")
+                                      == (got["transferEncoding"] or "-"),
+                  "lengthEqualsBody": str(leg["content_length"]) == str(leg["body_len"])}
+        legs.append({"method": leg["method"], "path": leg["path"],
+                     "bodyDependent": body_dependent, "checks": checks,
+                     "measured": framing_shape_line(got),
+                     "hand": "http %s ct=%s len=%s/%s te=%s" % (
+                         leg["status"], leg["content_type"], leg["content_length"],
+                         leg["body_len"], leg["transfer_encoding"] or "-"),
+                     "match": ("invariants" if body_dependent and checks["transferEncoding"]
+                               and checks["lengthEqualsBody"] else
+                               "exact" if all(checks.values()) else "differs")})
+    counts = {}
+    for leg in legs:
+        counts[leg["match"]] = counts.get(leg["match"], 0) + 1
+    return {"capture": FRAMING_HAND_CAPTURE, "counts": counts, "legs": legs}
+
+
+def framing_cause(diffs):
+    """What a framing row means, so the ledger can group rows by cause instead of by path."""
+    joined = " | ".join(diffs)
+    if "auth-refusal" in joined or re.search(r"status ref=403 port=(400|403)\b", joined):
+        return "guard-order", ("the reference's caller guard answers before the body is parsed "
+                               "(tracker #181), the port parses first and answers a different code")
+    if re.search(r"status ref=404 port=405\b", joined):
+        return "method-dispatch", ("axum answers a registered path with an unregistered method as "
+                                   "405 with no body, while the reference falls through to its 404 "
+                                   "cannot-route JSON envelope")
+    if re.search(r"status ref=400 port=200\b", joined):
+        return "empty-body-acceptance", ("the leg sends an empty JSON body: the reference rejects "
+                                         "it at parse time, the port answers a GraphQL error payload")
+    if "access-control-" in joined:
+        return "cors-policy", ("the port answers access-control-allow-origin: * while also sending "
+                               "allow-credentials: true, which a browser rejects for credentialed "
+                               "requests (tracker #162)")
+    names = re.search(r"header names ref-only=(\[[^\]]*\]) port-only=(\[[^\]]*\])", joined)
+    if names and "etag" in names.group(1):
+        return "caching-header", "the reference emits an etag for this response, the port does not"
+    if names:
+        return "header-set", "the two sides send different header names for the same request"
+    return "other", None
+
+
+def framing_invariants(results):
+    """The framing facts a hand capture recorded, re-derived across the whole sample: no chunked
+    encoding, and content-length equal to the number of body bytes on every non-204 answer."""
+    checked = {"comparisons": len(results)}
+    for side in ("reference", "port"):
+        bodyful = [r[side] for r in results if r[side]["status"] not in (204, 304)]
+        checked[side] = {
+            "lengthMatchesBody": sum(1 for r in bodyful
+                                     if str(r["declaredLength"]) == str(r["bodyLen"])),
+            "of": len(bodyful),
+            "withTransferEncoding": sum(1 for r in bodyful if r["transferEncoding"]),
+            "bodylessNon204": sum(1 for r in bodyful if not r["bodyLen"]),
+        }
+    return checked
+
+
+def framing_cors_coverage(results):
+    """How many access-control-* headers each side actually sent, per method. A framing leg that
+    compared nothing would also report zero divergences, so the coverage is published next to it."""
+    out = {}
+    for method in FRAMING_METHODS:
+        rows = [r for r in results if r["method"] == method]
+        if not rows:
+            continue
+        out[method] = {
+            "comparisons": len(rows),
+            "referenceHeaders": sorted({min((len(r["reference"]["values"]) for r in rows),
+                                           default=0)}),
+            "portHeaders": sorted({min((len(r["port"]["values"]) for r in rows), default=0)}),
+            "namesReference": sorted({n for r in rows for n in r["reference"]["values"]}),
+            "namesPort": sorted({n for r in rows for n in r["port"]["values"]}),
+            "valueDivergences": sum(1 for r in rows
+                                    if any(d.startswith("access-control-") for d in r["divergences"])),
+        }
+    return out
+
+
+def run_rest_framing(add, ref_creds, ref_token, port_token):
+    """Framing leg: for a sample of paths, issue credentialed Origin-bearing GET/POST/OPTIONS at
+    both sides and compare status, content-type, declared vs actual length, transfer-encoding, the
+    header-name set and the access-control-* values. Historically no leg carried header content, so
+    every framing row in a prior capture was invisible."""
+    cap = int(os.environ.get("DIFF_FRAMING_CAP", "12"))
+    ref_api, ref_host = loopback(ref_creds["origin"])
+    capture = load_framing_capture()
+    results = []
+    transport = []
+    axes = {}
+    causes = {}
+    detail = []
+    cors_rows = []
+    for path in framing_sample(cap, capture):
+        for method in FRAMING_METHODS:
+            ref = framing_probe(method.upper(), ref_api + path, ref_host,
+                                framing_headers(ref_creds["origin"], ref_token, method))
+            port = framing_probe(method.upper(), PORT_ORIGIN + path, None,
+                                 framing_headers(PORT_ORIGIN, port_token, method))
+            ref["requestOrigin"] = ref_creds["origin"]
+            port["requestOrigin"] = PORT_ORIGIN
+            if ref["status"] == 0 or port["status"] == 0:
+                transport.append({"path": path, "method": method,
+                                  "reference": ref["status"], "port": port["status"]})
+                continue
+            diffs = framing_divergences(ref, port)
+            cors = framing_cors_only(ref, port)
+            entry = {"path": path, "method": method, "reference": ref, "port": port,
+                     "divergences": diffs, "corsOnly": cors}
+            results.append(entry)
+            for diff in diffs:
+                axis = diff.split(" ", 1)[0]
+                axes[axis] = axes.get(axis, 0) + 1
+            if diffs:
+                cors_only = [d for d in diffs if d.startswith("access-control-")]
+                if cors_only:
+                    cors_rows.append({"path": path, "method": method, "values": cors_only})
+                cause, note = framing_cause(diffs)
+                causes[cause] = causes.get(cause, 0) + 1
+                detail.append({"path": path, "method": method, "cause": cause,
+                               "reference": framing_shape_line(ref),
+                               "port": framing_shape_line(port),
+                               "diffs": diffs,
+                               "corsOnly": framing_cors_only(ref, port)})
+                add("rest-framing", "framing:%s %s" % (method.upper(), path),
+                    framing_shape_line(ref) + " names=" + ",".join(ref["names"]),
+                    framing_shape_line(port) + " names=" + ",".join(port["names"]),
+                    framing_anchor(cause), "framing", known=note)
+    return {
+        "methods": list(FRAMING_METHODS),
+        "credentialed": bool(ref_token and port_token),
+        "sampleCap": cap,
+        "sampledPaths": sorted({e["path"] for e in results}),
+        "comparisons": len(results),
+        "divergentComparisons": sum(1 for e in results if e["divergences"]),
+        "cleanComparisons": sum(1 for e in results if not e["divergences"]),
+        "axes": dict(sorted(axes.items())),
+        "causes": dict(sorted(causes.items())),
+        "invariants": framing_invariants(results),
+        "divergentDetails": sorted(detail, key=lambda e: (e["path"], e["method"])),
+        "corsValueRows": sorted(cors_rows, key=lambda e: (e["path"], e["method"])),
+        "corsHeaderTotals": {
+            "referenceOnly": sorted({n for e in results for n in e["corsOnly"]["reference"]}),
+            "portOnly": sorted({n for e in results for n in e["corsOnly"]["port"]}),
+        },
+        "corsCoverage": framing_cors_coverage(results),
+        "transportFailures": sorted(transport, key=lambda e: (e["path"], e["method"])),
+        "handCaptureCrosscheck": framing_crosscheck(results, capture),
+        "anchor": framing_anchor("cors-policy"),
+        "wildcardNote": ("204 preflight and unroutable HEAD carry no bytes on either side, so a "
+                         "bodyless response is never counted as evidence of presence or absence"),
+    }
 
 
 _NEST_TARGET_RE = re.compile(r'\.nest\(\s*"([^"]+)"\s*,\s*([^;]*?::router\s*\(\s*\))')
@@ -3014,6 +3680,8 @@ REST_TODO_GROUPS = (
     ("/cloudflare", "custom hostname provisioning is a tracked todo cluster"),
     ("/rest/metadata/", "metadata writes ride the /metadata GraphQL plane until the REST metadata aliases are ported"),
     ("/rest/apiKeys", "api-key REST aliases for the GraphQL apiKey mutations"),
+    ("/auth/", "REST credential endpoints; upstream authenticates over GraphQL mutations and its "
+               "auth controllers declare only GET redirects plus SSO callbacks under /auth"),
     ("/rest/metadata", "sdk-client REST alias"),
     ("/open-api", "the OpenAPI document endpoints are a tracked todo cluster"),
     ("/oauth/", "the OAuth 2.0 authorization-server endpoints for installed apps"),
@@ -3127,6 +3795,8 @@ _CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
 _HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
 _DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
 _API_PATH_REF_RE = re.compile(r"\bApiPath\.(\w+)")
+REF_WILDCARD_MOUNTS = []
+REF_ALIAS_MOUNTS = []
 _PATH_OPTION_RE = re.compile(r"\bpath\s*:\s*")
 _OPTION_KEY_AFTER_RE = re.compile(r",\s*\w+\s*:")
 
@@ -3187,6 +3857,30 @@ def decorator_bases(args, api_paths):
     return bases
 
 
+def decorator_paths(args, api_paths):
+    """Every path a verb decorator registers. NestJS accepts `@Post([a, b])`, and upstream uses it for
+    alias endpoints (engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:24-27
+    registers `${ApiPath.Cloudflare}/custom-hostname-webhooks` AND `${ApiPath.Webhooks}/cloudflare`),
+    so reading only the first literal made the reference look like it lacked an endpoint it actually
+    serves and turned a reference-side scan miss into a port `route-extra` row."""
+    args = decorator_path_argument(args)
+    text = (args or "").strip()
+    if not text:
+        return [""]
+    paths = []
+    for literal in _DECORATOR_STRING_RE.finditer(text):
+        value = resolve_template(next(g for g in literal.groups() if g is not None), api_paths)
+        if value and "\x00" not in value:
+            paths.append(value.strip("/"))
+    if paths:
+        return paths
+    for name in _API_PATH_REF_RE.findall(text):
+        value = api_paths.get(name)
+        if value:
+            paths.append(value.strip("/"))
+    return paths
+
+
 def decorator_path(args, api_paths):
     args = decorator_path_argument(args)
     literal = _DECORATOR_STRING_RE.search(args or "")
@@ -3202,6 +3896,8 @@ def decorator_path(args, api_paths):
 
 def collect_reference_routes():
     out = {}
+    REF_WILDCARD_MOUNTS.clear()
+    REF_ALIAS_MOUNTS.clear()
     if not os.path.isdir(UPSTREAM_SRC):
         return out
     api_paths = upstream_api_paths()
@@ -3227,27 +3923,39 @@ def collect_reference_routes():
             continue
         short = os.path.relpath(source_path, os.path.dirname(UPSTREAM_SRC))
         for verb, args in _HTTP_VERB_DEC_RE.findall(source):
-            sub = decorator_path(args, api_paths)
-            if sub is None or "\x00" in sub:
+            subs = decorator_paths(args, api_paths)
+            if not subs:
                 continue
-            for base in bases or [""]:
-                raw = "/" + "/".join(
-                    part for part in (prefix.strip("/"), base, sub.strip("/")) if part)
-                raw = re.sub(r"/+", "/", raw)
-                if raw in ("/", "") or "*" in raw:
-                    continue
-                path = normalize_route(raw)
-                entry = out.setdefault(path, {"file": short, "methods": set(),
-                                              "templated": "{}" in path,
-                                              "declared": raw})
-                entry["methods"].add(verb.lower())
+            for sub in subs:
+                alias = len(subs) > 1 and sub != subs[0]
+                for base in bases or [""]:
+                    raw = "/" + "/".join(
+                        part for part in (prefix.strip("/"), base, sub.strip("/")) if part)
+                    raw = re.sub(r"/+", "/", raw)
+                    if raw in ("/", ""):
+                        continue
+                    if "*" in raw:
+                        # A wildcard mount is not a named endpoint: keep it out of the paired diff but
+                        # record it so the artifact states what the route counts cannot see.
+                        REF_WILDCARD_MOUNTS.append(
+                            {"path": normalize_route(raw), "declared": raw,
+                             "method": verb.lower(), "file": short})
+                        continue
+                    path = normalize_route(raw)
+                    if alias:
+                        REF_ALIAS_MOUNTS.append(
+                            {"path": path, "declared": raw, "method": verb.lower(), "file": short})
+                    entry = out.setdefault(path, {"file": short, "methods": set(),
+                                                  "templated": "{}" in path,
+                                                  "declared": raw})
+                    entry["methods"].add(verb.lower())
     return out
 
 
 def rest_summary(port_routes, ref_routes, probed, served_outside_controllers,
                  paired_templated):
     return {"portDeclared": len(port_routes), "referenceDeclared": len(ref_routes),
-            "portTemplated": sum(1 for e in port_routes.values() if "{}" in e.get("declared", "")),
+            "portTemplated": sum(1 for k in port_routes if "{}" in k),
             "referenceTemplated": sum(1 for e in ref_routes.values() if e.get("templated")),
             "pairedTemplated": sorted(paired_templated),
             "probed": probed,

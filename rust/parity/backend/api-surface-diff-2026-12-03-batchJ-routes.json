@@ -109,24 +109,44 @@
  },
  "ledger": [
   {
-   "count": 8,
+   "count": 15,
    "dataDerived": false,
-   "distinctPortCount": 6,
-   "distinctReferenceCount": 8,
+   "distinctPortCount": 8,
+   "distinctReferenceCount": 15,
    "example": "missing-route:/application-registration-claim/github/callback",
    "examples": [
     "missing-route:/application-registration-claim/github/callback",
-    "missing-route:/rest/ai-front-components/drafts/{}",
-    "missing-route:/rest/ai-front-components/drafts/{}/preview-error"
+    "missing-route:/file",
+    "missing-route:/rest/ai-front-components/drafts/{}"
    ],
    "family": "rest-route-missing",
    "kind": "route-missing",
    "known": "the AI generate-text surface is a tracked todo cluster",
    "note": null,
-   "port": "port answers http 200 via spa-shell: <!doctype html> <html lang=\"en\" t (6 distinct)",
+   "port": "port answers http 200 via spa-shell: <!doctype html> <html lang=\"en\" t (8 distinct)",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
-   "reference": "reference declares /application-registration-claim/github/callback (sr (8 distinct)",
+   "reference": "reference declares /application-registration-claim/github/callback (sr (15 distinct)",
    "surface": "rest"
+  },
+  {
+   "count": 14,
+   "dataDerived": false,
+   "distinctPortCount": 7,
+   "distinctReferenceCount": 10,
+   "example": "framing:GET /.well-known/api-catalog",
+   "examples": [
+    "framing:GET /.well-known/api-catalog",
+    "framing:GET /emailing/unsubscribe",
+    "framing:GET /graphql"
+   ],
+   "family": "framing",
+   "kind": "framing",
+   "known": "the reference emits an etag for this response, the port does not",
+   "note": null,
+   "port": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor. (7 distinct)",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor. (10 distinct)",
+   "surface": "rest-framing"
   },
   {
    "count": 1,
@@ -319,7 +339,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/verify-email (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
@@ -337,7 +357,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/resend-email-verification-token (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
@@ -355,7 +375,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/email-password-reset-link (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:63",
@@ -373,7 +393,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/validate-password-reset-token (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
@@ -391,7 +411,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/update-password-via-reset-token (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
@@ -409,7 +429,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/workspace-invitations (get,post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
@@ -427,7 +447,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/workspace-invitations/resend (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
@@ -445,7 +465,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/workspace-invitations/delete (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
@@ -463,7 +483,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/workspace-invitations/accept (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
@@ -481,7 +501,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/workspace-invite-hash-valid (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
@@ -499,7 +519,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/workspace-from-invite-hash (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
@@ -517,7 +537,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/check-user (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
@@ -535,7 +555,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/sign-up (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
@@ -553,7 +573,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/login-token (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:23",
@@ -571,7 +591,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/tokens (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
@@ -589,7 +609,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/token (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
@@ -607,7 +627,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/sign-out (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
@@ -625,7 +645,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/me (get)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
@@ -643,7 +663,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/roles (get)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
@@ -661,7 +681,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/api-keys (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
@@ -679,7 +699,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/api-keys/token (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
@@ -697,7 +717,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/api-keys/revoke (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
@@ -715,7 +735,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/sso/exchange-token (post)",
    "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
@@ -733,7 +753,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/provision (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
@@ -751,7 +771,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/provision-user (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
@@ -769,7 +789,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/verify (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
@@ -787,7 +807,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/tokens (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
@@ -805,7 +825,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/recovery/tokens (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
@@ -823,7 +843,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/backup-codes (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1850",
@@ -841,7 +861,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/backup-codes/status (get)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1851",
@@ -859,7 +879,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/method/delete (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1852",
@@ -877,7 +897,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/otp/recovery/generate (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
@@ -895,7 +915,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/workspace (post)",
    "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1575",
@@ -913,7 +933,7 @@
    ],
    "family": "rest-route-extra",
    "kind": "route-extra",
-   "known": null,
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "note": null,
    "port": "port registers /auth/workspace/activate (post)",
    "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1576",
@@ -1020,7 +1040,31 @@
    },
    {
     "mount": "/rest",
+    "path": "/rest/front-component-shared-dependencies/{}/{}",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
     "path": "/rest/front-components/{}",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/front-components/{}/{}",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/open-api/core",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/open-api/metadata",
     "portHttp": 400,
     "probed": true
    },
@@ -1032,7 +1076,19 @@
    },
    {
     "mount": "/rest",
+    "path": "/rest/sdk-client/metadata/{}",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
     "path": "/rest/sdk-client/{}/{}",
+    "portHttp": 400,
+    "probed": true
+   },
+   {
+    "mount": "/rest",
+    "path": "/rest/sdk-client/{}/{}/{}",
     "portHttp": 400,
     "probed": true
    }
@@ -1165,7 +1221,7 @@
    },
    {
     "declared": "/rest/metadata/pageLayouts",
-    "evidence": "{\"data\":[],\"pageInfo\":{\"hasNextPage\":false,\"hasPreviousPage\":false,\"startCursor\":null,\"endCursor\":null},\"totalCount\":0}",
+    "evidence": "{\"data\":[{\"id\":\"7b7b0000-0000-4000-8000-000000000001\",\"name\":\"Union Parity Board\",\"type\":\"DASHBOARD\",\"objectMetadataId\":",
     "handler": "handler http 200",
     "path": "/rest/metadata/pageLayouts",
     "portHttp": 200,
@@ -1309,6 +1365,7 @@
    }
   ],
   "inconclusive": [],
+  "pairedCount": 55,
   "pairedTemplated": [
    "/auth/oidc/login/{}",
    "/auth/saml/callback/{}",
@@ -1324,11 +1381,13 @@
   "portAuth": "token",
   "portDeclared": 94,
   "portHasCatchAll": true,
-  "portTemplated": 0,
+  "portOnlyCount": 38,
+  "portTemplated": 11,
   "portTokenFile": "/tmp/nudge-token-differ.json",
-  "probed": 83,
+  "probed": 84,
   "referenceAuth": "token",
-  "referenceDeclared": 93,
+  "referenceDeclared": 101,
+  "referenceOnlyCount": 46,
   "referencePrefixes": [
    ".well-known",
    "app",
@@ -1343,17 +1402,114 @@
    "open-api",
    "rest"
   ],
-  "referenceReachedExtra": [
+  "referenceReachedExtra": [],
+  "referenceServesOutsideControllers": [],
+  "referenceTemplated": 35,
+  "referenceTokenFile": "/tmp/ref-token-creds.json",
+  "referenceWildcardMounts": [
    {
-    "evidence": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
-    "http": 500,
+    "declared": "/files/application-registrations/:applicationRegistrationId/*path",
+    "file": "src/engine/core-modules/file/controllers/file.controller.ts",
+    "method": "get",
+    "path": "/files/application-registrations/{}/{}path"
+   },
+   {
+    "declared": "/public-assets/:workspaceId/:applicationId/*path",
+    "file": "src/engine/core-modules/file/controllers/file.controller.ts",
+    "method": "get",
+    "path": "/public-assets/{}/{}/{}path"
+   },
+   {
+    "declared": "/rest/batch/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
     "method": "post",
-    "path": "/webhooks/cloudflare"
+    "path": "/rest/batch/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "delete",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "get",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "post",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "put",
+    "path": "/rest/{}path"
+   },
+   {
+    "declared": "/rest/*path/duplicates",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "post",
+    "path": "/rest/{}path/duplicates"
+   },
+   {
+    "declared": "/rest/*path/groupBy",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "get",
+    "path": "/rest/{}path/groupBy"
+   },
+   {
+    "declared": "/rest/*path/merge",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path/merge"
+   },
+   {
+    "declared": "/rest/*path/restore",
+    "file": "src/engine/api/rest/core/controllers/rest-api-core.controller.ts",
+    "method": "patch",
+    "path": "/rest/{}path/restore"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "delete",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "get",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "patch",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "post",
+    "path": "/s/{}path"
+   },
+   {
+    "declared": "/s/*path",
+    "file": "src/engine/metadata-modules/route-trigger/route-trigger.controller.ts",
+    "method": "put",
+    "path": "/s/{}path"
    }
   ],
-  "referenceServesOutsideControllers": [],
-  "referenceTemplated": 31,
-  "referenceTokenFile": "/tmp/ref-token-creds.json",
   "restMetadataAnchor": "rust/crates/server/src/rest_metadata/mod.rs:54",
   "restMetadataRoutes": [
    "/rest/apiKeys",
@@ -1387,6 +1543,58 @@
    "/rest/webhooks",
    "/rest/webhooks/{}"
   ],
+  "routeCountTrust": {
+   "inconclusivePaths": [],
+   "portCatchAllMounts": [
+    "/rest"
+   ],
+   "referenceAliasPathsRecovered": [
+    "/rest/front-component-shared-dependencies/{}/{}",
+    "/rest/front-components/{}/{}",
+    "/rest/open-api/core",
+    "/rest/open-api/metadata",
+    "/rest/sdk-client/metadata/{}",
+    "/rest/sdk-client/{}/{}/{}",
+    "/webhooks/cloudflare"
+   ],
+   "referenceDeclaredUnderItsOwnWildcard": [
+    "/rest/ai/generate-text",
+    "/rest/apiKeys",
+    "/rest/metadata/apiKeys",
+    "/rest/metadata/fields",
+    "/rest/metadata/objects",
+    "/rest/metadata/pageLayoutTabs",
+    "/rest/metadata/pageLayoutWidgets",
+    "/rest/metadata/pageLayouts",
+    "/rest/metadata/viewFields",
+    "/rest/metadata/viewFilterGroups",
+    "/rest/metadata/viewFilters",
+    "/rest/metadata/viewGroups",
+    "/rest/metadata/viewSorts",
+    "/rest/metadata/views",
+    "/rest/metadata/webhooks",
+    "/rest/open-api/core",
+    "/rest/open-api/metadata",
+    "/rest/sdk-client/metadata",
+    "/rest/webhooks"
+   ],
+   "referenceNamedRoutesScanned": 101,
+   "referenceScanMissesProvedLive": [],
+   "referenceWildcardPrefixes": [
+    "/files/application-registrations",
+    "/public-assets",
+    "/rest",
+    "/rest/batch",
+    "/s"
+   ],
+   "routeExtraRows": 37,
+   "routeMissingRows": 15,
+   "trustworthy": {
+    "routeExtra": "a row is emitted only when every method the port registers answers the reference with a cannot-route or bodyless response, so a POST-only controller can no longer masquerade as absent",
+    "routeMissing": "trustworthy for named controller paths only; 19 reference paths live under its own Express wildcard mounts, and both sides' record dispatchers answer unregistered paths, so a missing row there means the port's dispatcher refused, not that the route is absent",
+    "unusable": "paths where every method answered with no body are counted in inconclusivePaths and never as a divergence"
+   }
+  },
   "testRegionFiles": [
    {
     "file": "rust/crates/server/src/api_rate_limit/middleware.rs",
@@ -1459,6 +1667,436 @@
     "sites": 6
    }
   ]
+ },
+ "restFraming": {
+  "anchor": "rust/crates/server/src/routes/cors.rs:44",
+  "axes": {
+   "auth-refusal": 1,
+   "content-type": 3,
+   "header": 10,
+   "status": 6
+  },
+  "causes": {
+   "caching-header": 3,
+   "empty-body-acceptance": 2,
+   "guard-order": 2,
+   "header-set": 4,
+   "method-dispatch": 3
+  },
+  "cleanComparisons": 37,
+  "comparisons": 51,
+  "corsCoverage": {
+   "get": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     3
+    ],
+    "referenceHeaders": [
+     3
+    ],
+    "valueDivergences": 0
+   },
+   "options": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-headers",
+     "access-control-allow-methods",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-headers",
+     "access-control-allow-methods",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     5
+    ],
+    "referenceHeaders": [
+     5
+    ],
+    "valueDivergences": 0
+   },
+   "post": {
+    "comparisons": 17,
+    "namesPort": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "namesReference": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers"
+    ],
+    "portHeaders": [
+     3
+    ],
+    "referenceHeaders": [
+     3
+    ],
+    "valueDivergences": 0
+   }
+  },
+  "corsHeaderTotals": {
+   "portOnly": [],
+   "referenceOnly": []
+  },
+  "corsValueRows": [],
+  "credentialed": true,
+  "divergentComparisons": 14,
+  "divergentDetails": [
+   {
+    "cause": "caching-header",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=['etag'] port-only=[]"
+    ],
+    "method": "get",
+    "path": "/.well-known/api-catalog",
+    "port": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8 len=1513/1513 te=-",
+    "reference": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8 len=1745/1745 te=-"
+   },
+   {
+    "cause": "guard-order",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "auth-refusal text ref='This endpoint is not available to this caller' port=None"
+    ],
+    "method": "post",
+    "path": "/app/billing/charge",
+    "port": "http 403 ct=application/json; charset=utf-8 len=69/69 te=-",
+    "reference": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-"
+   },
+   {
+    "cause": "header-set",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=[] port-only=['allow']"
+    ],
+    "method": "options",
+    "path": "/auth/apps/authorize",
+    "port": "http 204 ct=None len=0/0 te=-",
+    "reference": "http 204 ct=None len=0/0 te=-"
+   },
+   {
+    "cause": "method-dispatch",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=404 port=405",
+     "content-type ref='application/json; charset=utf-8' port=None",
+     "header names ref-only=['content-type', 'etag'] port-only=['allow']"
+    ],
+    "method": "post",
+    "path": "/auth/apps/authorize",
+    "port": "http 405 ct=None len=0/0 te=-",
+    "reference": "http 404 ct=application/json; charset=utf-8 len=83/83 te=-"
+   },
+   {
+    "cause": "caching-header",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=['etag'] port-only=[]"
+    ],
+    "method": "get",
+    "path": "/emailing/unsubscribe",
+    "port": "http 400 ct=text/html; charset=utf-8 len=685/685 te=-",
+    "reference": "http 400 ct=text/html; charset=utf-8 len=685/685 te=-"
+   },
+   {
+    "cause": "caching-header",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=['etag'] port-only=[]"
+    ],
+    "method": "post",
+    "path": "/emailing/unsubscribe",
+    "port": "http 400 ct=text/html; charset=utf-8 len=685/685 te=-",
+    "reference": "http 400 ct=text/html; charset=utf-8 len=685/685 te=-"
+   },
+   {
+    "cause": "header-set",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=['allow'] port-only=[]"
+    ],
+    "method": "get",
+    "path": "/graphql",
+    "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=-",
+    "reference": "http 200 ct=application/json; charset=utf-8 len=89/89 te=-"
+   },
+   {
+    "cause": "empty-body-acceptance",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=400 port=200"
+    ],
+    "method": "post",
+    "path": "/graphql",
+    "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=-",
+    "reference": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-"
+   },
+   {
+    "cause": "header-set",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=[] port-only=['allow']"
+    ],
+    "method": "options",
+    "path": "/healthz",
+    "port": "http 204 ct=None len=0/0 te=-",
+    "reference": "http 204 ct=None len=0/0 te=-"
+   },
+   {
+    "cause": "method-dispatch",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=404 port=405",
+     "content-type ref='application/json; charset=utf-8' port=None",
+     "header names ref-only=['content-type', 'etag'] port-only=['allow']"
+    ],
+    "method": "post",
+    "path": "/healthz",
+    "port": "http 405 ct=None len=0/0 te=-",
+    "reference": "http 404 ct=application/json; charset=utf-8 len=71/71 te=-"
+   },
+   {
+    "cause": "empty-body-acceptance",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=400 port=200"
+    ],
+    "method": "post",
+    "path": "/metadata",
+    "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=-",
+    "reference": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-"
+   },
+   {
+    "cause": "method-dispatch",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=404 port=405",
+     "content-type ref='application/json; charset=utf-8' port=None",
+     "header names ref-only=['content-type', 'etag'] port-only=['allow']"
+    ],
+    "method": "get",
+    "path": "/oauth/introspect",
+    "port": "http 405 ct=None len=0/0 te=-",
+    "reference": "http 404 ct=application/json; charset=utf-8 len=79/79 te=-"
+   },
+   {
+    "cause": "header-set",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "header names ref-only=[] port-only=['allow']"
+    ],
+    "method": "options",
+    "path": "/oauth/introspect",
+    "port": "http 204 ct=None len=0/0 te=-",
+    "reference": "http 204 ct=None len=0/0 te=-"
+   },
+   {
+    "cause": "guard-order",
+    "corsOnly": {
+     "port": [],
+     "reference": []
+    },
+    "diffs": [
+     "status ref=403 port=400"
+    ],
+    "method": "post",
+    "path": "/rest/ai/generate-text",
+    "port": "http 400 ct=application/json; charset=utf-8 len=100/100 te=-",
+    "reference": "http 403 ct=application/json; charset=utf-8 len=131/131 te=-"
+   }
+  ],
+  "handCaptureCrosscheck": {
+   "capture": "auth-framing-probe-2026-12-03-envelope-tip.json",
+   "counts": {
+    "exact": 4,
+    "invariants": 2
+   },
+   "legs": [
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "match": "exact",
+     "measured": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "method": "POST",
+     "path": "/apps/connections/list"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "match": "exact",
+     "measured": "http 403 ct=application/json; charset=utf-8 len=96/96 te=-",
+     "method": "POST",
+     "path": "/apps/connections/get"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 500 ct=application/json; charset=utf-8 len=106/106 te=-",
+     "match": "exact",
+     "measured": "http 500 ct=application/json; charset=utf-8 len=106/106 te=-",
+     "method": "POST",
+     "path": "/cloudflare/custom-hostname-webhooks"
+    },
+    {
+     "bodyDependent": true,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": false,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=166/166 te=-",
+     "match": "invariants",
+     "measured": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-",
+     "method": "POST",
+     "path": "/graphql"
+    },
+    {
+     "bodyDependent": true,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": false,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=87/87 te=-",
+     "match": "invariants",
+     "measured": "http 400 ct=application/json; charset=utf-8 len=111/111 te=-",
+     "method": "POST",
+     "path": "/metadata"
+    },
+    {
+     "bodyDependent": false,
+     "checks": {
+      "content-type": true,
+      "lengthEqualsBody": true,
+      "status": true,
+      "transferEncoding": true
+     },
+     "hand": "http 200 ct=application/json; charset=utf-8 len=49/49 te=-",
+     "match": "exact",
+     "measured": "http 200 ct=application/json; charset=utf-8 len=49/49 te=-",
+     "method": "GET",
+     "path": "/healthz"
+    }
+   ]
+  },
+  "invariants": {
+   "comparisons": 51,
+   "port": {
+    "bodylessNon204": 3,
+    "lengthMatchesBody": 34,
+    "of": 34,
+    "withTransferEncoding": 0
+   },
+   "reference": {
+    "bodylessNon204": 0,
+    "lengthMatchesBody": 34,
+    "of": 34,
+    "withTransferEncoding": 0
+   }
+  },
+  "methods": [
+   "get",
+   "post",
+   "options"
+  ],
+  "sampleCap": 12,
+  "sampledPaths": [
+   "/.well-known/api-catalog",
+   "/.well-known/mcp/server-card.json",
+   "/app/billing/charge",
+   "/application-registration-claim/github/callback",
+   "/apps/connections/get",
+   "/apps/connections/list",
+   "/auth/apps/authorize",
+   "/cloudflare/custom-hostname-webhooks",
+   "/emailing/unsubscribe",
+   "/graphql",
+   "/healthz",
+   "/metadata",
+   "/oauth/introspect",
+   "/open-api/core",
+   "/rest/ai/generate-text",
+   "/totally-made-up-xyz",
+   "/webhooks/cloudflare"
+  ],
+  "transportFailures": [],
+  "wildcardNote": "204 preflight and unroutable HEAD carry no bytes on either side, so a bodyless response is never counted as evidence of presence or absence"
  },
  "rows": [
   {
@@ -1556,6 +2194,7 @@
   {
    "case": "extra-route:/auth/api-keys",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/api-keys (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:29",
    "reference": "reference cannot route /auth/api-keys for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1564,6 +2203,7 @@
   {
    "case": "extra-route:/auth/api-keys/revoke",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/api-keys/revoke (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:31",
    "reference": "reference cannot route /auth/api-keys/revoke for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1572,6 +2212,7 @@
   {
    "case": "extra-route:/auth/api-keys/token",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/api-keys/token (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:30",
    "reference": "reference cannot route /auth/api-keys/token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1580,6 +2221,7 @@
   {
    "case": "extra-route:/auth/check-user",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/check-user (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:21",
    "reference": "reference cannot route /auth/check-user for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1588,6 +2230,7 @@
   {
    "case": "extra-route:/auth/email-password-reset-link",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/email-password-reset-link (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:63",
    "reference": "reference cannot route /auth/email-password-reset-link for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1614,6 +2257,7 @@
   {
    "case": "extra-route:/auth/login-token",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/login-token (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:23",
    "reference": "reference cannot route /auth/login-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1622,6 +2266,7 @@
   {
    "case": "extra-route:/auth/me",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/me (get)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:27",
    "reference": "reference cannot route /auth/me for any method the port registers (get:404 cannot-route); no upstream controller declares it",
@@ -1630,6 +2275,7 @@
   {
    "case": "extra-route:/auth/otp/backup-codes",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/backup-codes (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1850",
    "reference": "reference cannot route /auth/otp/backup-codes for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1638,6 +2284,7 @@
   {
    "case": "extra-route:/auth/otp/backup-codes/status",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/backup-codes/status (get)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1851",
    "reference": "reference cannot route /auth/otp/backup-codes/status for any method the port registers (get:404 cannot-route); no upstream controller declares it",
@@ -1646,6 +2293,7 @@
   {
    "case": "extra-route:/auth/otp/method/delete",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/method/delete (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1852",
    "reference": "reference cannot route /auth/otp/method/delete for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1654,6 +2302,7 @@
   {
    "case": "extra-route:/auth/otp/provision",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/provision (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1845",
    "reference": "reference cannot route /auth/otp/provision for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1662,6 +2311,7 @@
   {
    "case": "extra-route:/auth/otp/provision-user",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/provision-user (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1846",
    "reference": "reference cannot route /auth/otp/provision-user for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1670,6 +2320,7 @@
   {
    "case": "extra-route:/auth/otp/recovery/generate",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/recovery/generate (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1853",
    "reference": "reference cannot route /auth/otp/recovery/generate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1678,6 +2329,7 @@
   {
    "case": "extra-route:/auth/otp/recovery/tokens",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/recovery/tokens (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1849",
    "reference": "reference cannot route /auth/otp/recovery/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1686,6 +2338,7 @@
   {
    "case": "extra-route:/auth/otp/tokens",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/tokens (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1848",
    "reference": "reference cannot route /auth/otp/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1694,6 +2347,7 @@
   {
    "case": "extra-route:/auth/otp/verify",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/otp/verify (post)",
    "portFileLine": "rust/crates/server/src/auth/two_factor.rs:1847",
    "reference": "reference cannot route /auth/otp/verify for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1702,6 +2356,7 @@
   {
    "case": "extra-route:/auth/resend-email-verification-token",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/resend-email-verification-token (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:59",
    "reference": "reference cannot route /auth/resend-email-verification-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1710,6 +2365,7 @@
   {
    "case": "extra-route:/auth/roles",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/roles (get)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:28",
    "reference": "reference cannot route /auth/roles for any method the port registers (get:404 cannot-route); no upstream controller declares it",
@@ -1718,6 +2374,7 @@
   {
    "case": "extra-route:/auth/sign-out",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/sign-out (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:26",
    "reference": "reference cannot route /auth/sign-out for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1726,6 +2383,7 @@
   {
    "case": "extra-route:/auth/sign-up",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/sign-up (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:22",
    "reference": "reference cannot route /auth/sign-up for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1734,6 +2392,7 @@
   {
    "case": "extra-route:/auth/sso/exchange-token",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/sso/exchange-token (post)",
    "portFileLine": "rust/crates/server/src/auth/sso.rs:135",
    "reference": "reference cannot route /auth/sso/exchange-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1751,6 +2410,7 @@
   {
    "case": "extra-route:/auth/token",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/token (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:25",
    "reference": "reference cannot route /auth/token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1759,6 +2419,7 @@
   {
    "case": "extra-route:/auth/tokens",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/tokens (post)",
    "portFileLine": "rust/crates/server/src/auth/routes.rs:24",
    "reference": "reference cannot route /auth/tokens for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1767,6 +2428,7 @@
   {
    "case": "extra-route:/auth/update-password-via-reset-token",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/update-password-via-reset-token (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:71",
    "reference": "reference cannot route /auth/update-password-via-reset-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1775,6 +2437,7 @@
   {
    "case": "extra-route:/auth/validate-password-reset-token",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/validate-password-reset-token (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:67",
    "reference": "reference cannot route /auth/validate-password-reset-token for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1783,6 +2446,7 @@
   {
    "case": "extra-route:/auth/verify-email",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/verify-email (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:58",
    "reference": "reference cannot route /auth/verify-email for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1791,6 +2455,7 @@
   {
    "case": "extra-route:/auth/workspace",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/workspace (post)",
    "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1575",
    "reference": "reference cannot route /auth/workspace for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1799,6 +2464,7 @@
   {
    "case": "extra-route:/auth/workspace-from-invite-hash",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/workspace-from-invite-hash (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:95",
    "reference": "reference cannot route /auth/workspace-from-invite-hash for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1807,6 +2473,7 @@
   {
    "case": "extra-route:/auth/workspace-invitations",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/workspace-invitations (get,post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:75",
    "reference": "reference cannot route /auth/workspace-invitations for any method the port registers (get:404 cannot-route; post:404 cannot-route); no upstream controller declares it",
@@ -1815,6 +2482,7 @@
   {
    "case": "extra-route:/auth/workspace-invitations/accept",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/workspace-invitations/accept (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:87",
    "reference": "reference cannot route /auth/workspace-invitations/accept for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1823,6 +2491,7 @@
   {
    "case": "extra-route:/auth/workspace-invitations/delete",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/workspace-invitations/delete (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:83",
    "reference": "reference cannot route /auth/workspace-invitations/delete for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1831,6 +2500,7 @@
   {
    "case": "extra-route:/auth/workspace-invitations/resend",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/workspace-invitations/resend (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:79",
    "reference": "reference cannot route /auth/workspace-invitations/resend for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1839,6 +2509,7 @@
   {
    "case": "extra-route:/auth/workspace-invite-hash-valid",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/workspace-invite-hash-valid (post)",
    "portFileLine": "rust/crates/server/src/auth/account_tokens.rs:91",
    "reference": "reference cannot route /auth/workspace-invite-hash-valid for any method the port registers (post:404 cannot-route); no upstream controller declares it",
@@ -1847,9 +2518,18 @@
   {
    "case": "extra-route:/auth/workspace/activate",
    "kind": "route-extra",
+   "known": "REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth",
    "port": "port registers /auth/workspace/activate (post)",
    "portFileLine": "rust/crates/server/src/auth/workspace_lifecycle.rs:1576",
    "reference": "reference cannot route /auth/workspace/activate for any method the port registers (post:404 cannot-route); no upstream controller declares it",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/file",
+   "kind": "route-missing",
+   "port": "port answers http 404 via cannot-route: {\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "reference declares /file (src/engine/core-modules/file/controllers/file.controller.ts, http 404 on the reference)",
    "surface": "rest"
   },
   {
@@ -1886,11 +2566,43 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/front-component-shared-dependencies/{}/{}",
+   "kind": "route-missing",
+   "port": "port answers http 400 via record-catch-all: {\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-component-share",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "reference declares /rest/front-component-shared-dependencies/{}/{} (src/engine/core-modules/application/front-component-shared-dependencies/front-component-shared-dependencies.controller.ts, http 404 on the reference)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/front-components/{}",
    "kind": "route-missing",
    "port": "port answers http 400 via record-catch-all: {\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-components' not",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
    "reference": "reference declares /rest/front-components/{} (src/engine/metadata-modules/front-component/controllers/front-component.controller.ts, http 404 on the reference)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/front-components/{}/{}",
+   "kind": "route-missing",
+   "port": "port answers http 400 via record-catch-all: {\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'front-components' not",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "reference declares /rest/front-components/{}/{} (src/engine/metadata-modules/front-component/controllers/front-component.controller.ts, http 404 on the reference)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/open-api/core",
+   "kind": "route-missing",
+   "port": "port answers http 400 via record-catch-all: {\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'open-api' not found. ",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "reference declares /rest/open-api/core (src/engine/core-modules/open-api/open-api.controller.ts, http 200 on the reference)",
+   "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/open-api/metadata",
+   "kind": "route-missing",
+   "port": "port answers http 400 via record-catch-all: {\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'open-api' not found. ",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "reference declares /rest/open-api/metadata (src/engine/core-modules/open-api/open-api.controller.ts, http 200 on the reference)",
    "surface": "rest"
   },
   {
@@ -1902,16 +2614,158 @@
    "surface": "rest"
   },
   {
+   "case": "missing-route:/rest/sdk-client/metadata/{}",
+   "kind": "route-missing",
+   "port": "port answers http 400 via record-catch-all: {\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "reference declares /rest/sdk-client/metadata/{} (src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts, http 200 on the reference)",
+   "surface": "rest"
+  },
+  {
    "case": "missing-route:/rest/sdk-client/{}/{}",
    "kind": "route-missing",
    "port": "port answers http 400 via record-catch-all: {\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found",
    "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
    "reference": "reference declares /rest/sdk-client/{}/{} (src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts, http 404 on the reference)",
    "surface": "rest"
+  },
+  {
+   "case": "missing-route:/rest/sdk-client/{}/{}/{}",
+   "kind": "route-missing",
+   "port": "port answers http 400 via record-catch-all: {\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'sdk-client' not found",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "reference declares /rest/sdk-client/{}/{}/{} (src/engine/core-modules/sdk-client/controllers/sdk-client.controller.ts, http 404 on the reference)",
+   "surface": "rest"
+  },
+  {
+   "case": "framing:GET /.well-known/api-catalog",
+   "kind": "framing",
+   "known": "the reference emits an etag for this response, the port does not",
+   "port": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8 len=1513/1513 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 ct=application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8 len=1745/1745 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /app/billing/charge",
+   "kind": "framing",
+   "known": "the reference's caller guard answers before the body is parsed (tracker #181), the port parses first and answers a different code",
+   "port": "http 403 ct=application/json; charset=utf-8 len=69/69 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 403 ct=application/json; charset=utf-8 len=96/96 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /auth/apps/authorize",
+   "kind": "framing",
+   "known": "axum answers a registered path with an unregistered method as 405 with no body, while the reference falls through to its 404 cannot-route JSON envelope",
+   "port": "http 405 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 404 ct=application/json; charset=utf-8 len=83/83 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:OPTIONS /auth/apps/authorize",
+   "kind": "framing",
+   "known": "the two sides send different header names for the same request",
+   "port": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,connection,content-length,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:GET /emailing/unsubscribe",
+   "kind": "framing",
+   "known": "the reference emits an etag for this response, the port does not",
+   "port": "http 400 ct=text/html; charset=utf-8 len=685/685 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 400 ct=text/html; charset=utf-8 len=685/685 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /emailing/unsubscribe",
+   "kind": "framing",
+   "known": "the reference emits an etag for this response, the port does not",
+   "port": "http 400 ct=text/html; charset=utf-8 len=685/685 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 400 ct=text/html; charset=utf-8 len=685/685 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,cache-control,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:GET /graphql",
+   "kind": "framing",
+   "known": "the two sides send different header names for the same request",
+   "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 200 ct=application/json; charset=utf-8 len=89/89 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,content-type,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /graphql",
+   "kind": "framing",
+   "known": "the leg sends an empty JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload",
+   "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 400 ct=application/json; charset=utf-8 len=111/111 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /healthz",
+   "kind": "framing",
+   "known": "axum answers a registered path with an unregistered method as 405 with no body, while the reference falls through to its 404 cannot-route JSON envelope",
+   "port": "http 405 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 404 ct=application/json; charset=utf-8 len=71/71 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:OPTIONS /healthz",
+   "kind": "framing",
+   "known": "the two sides send different header names for the same request",
+   "port": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,connection,content-length,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /metadata",
+   "kind": "framing",
+   "known": "the leg sends an empty JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload",
+   "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 400 ct=application/json; charset=utf-8 len=111/111 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:GET /oauth/introspect",
+   "kind": "framing",
+   "known": "axum answers a registered path with an unregistered method as 405 with no body, while the reference falls through to its 404 cannot-route JSON envelope",
+   "port": "http 405 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 404 ct=application/json; charset=utf-8 len=79/79 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:OPTIONS /oauth/introspect",
+   "kind": "framing",
+   "known": "the two sides send different header names for the same request",
+   "port": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,allow,connection,content-length,date,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 204 ct=None len=0/0 te=- names=access-control-allow-credentials,access-control-allow-headers,access-control-allow-methods,access-control-allow-origin,access-control-expose-headers,connection,content-length,date,vary,x-powered-by",
+   "surface": "rest-framing"
+  },
+  {
+   "case": "framing:POST /rest/ai/generate-text",
+   "kind": "framing",
+   "known": "the reference's caller guard answers before the body is parsed (tracker #181), the port parses first and answers a different code",
+   "port": "http 400 ct=application/json; charset=utf-8 len=100/100 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "portFileLine": "rust/crates/server/src/routes/mod.rs:32",
+   "reference": "http 403 ct=application/json; charset=utf-8 len=131/131 te=- names=access-control-allow-credentials,access-control-allow-origin,access-control-expose-headers,connection,content-length,content-type,date,etag,vary,x-powered-by",
+   "surface": "rest-framing"
   }
  ],
  "totals": {
-  "apiDivergences": 55,
+  "apiDivergences": 76,
   "argOrder": {
    "core": {
     "argumentsShapeMatched": 1296,
@@ -1936,14 +2790,16 @@
    "metadata/dto/union-absent": 1,
    "metadata/dto/union-unvalidated": 2,
    "port/metadata/introspection": 1,
+   "rest-framing/framing": 14,
    "rest/rest-route-extra": 37,
-   "rest/rest-route-missing": 8
+   "rest/rest-route-missing": 15
   },
   "byKind": {
+   "framing": 14,
    "introspection": 1,
    "op-extra": 6,
    "route-extra": 37,
-   "route-missing": 8,
+   "route-missing": 15,
    "union-absent": 1,
    "union-unvalidated": 2
   },
@@ -1952,10 +2808,11 @@
    "core/Query": 3,
    "metadata/dto": 3,
    "port/metadata": 1,
-   "rest": 45
+   "rest": 52,
+   "rest-framing": 14
   },
   "dataDerived": 0,
-  "groups": 48,
+  "groups": 49,
   "measurementGaps": 0,
   "metaFieldsExcluded": {
    "portCore": {
@@ -2013,7 +2870,7 @@
    "Query": 163,
    "Subscription": 5
   },
-  "rows": 55,
+  "rows": 76,
   "workspaceDataRows": 0
  }
 }

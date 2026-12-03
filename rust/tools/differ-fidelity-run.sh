@@ -54,12 +54,19 @@ fi
 python3 "$WORKTREE/rust/tools/mint-port-token.py" "http://localhost:$NUDGE_PORT" "$TOKEN_FILE"
 python3 "$WORKTREE/rust/tools/mint-reference-token.py" /tmp/nudge-ref-creds.json "$REF_TOKEN_FILE"
 
+# Server-free proof that each leg changes a decision rather than a wording. It runs against the
+# pinned upstream sources and the captured probe bodies, so it must pass before the two-sided run
+# is worth anything. DIFF_FRAMING_CAP sizes the framing sample.
+python3 "$WORKTREE/rust/tools/api-surface-diff.py" --differ-fidelity-selftest
+python3 "$WORKTREE/rust/tools/api-surface-diff.py" --route-selftest
+
 REPO_ROOT="$WORKTREE" \
 OUT_DIR="$OUT" \
 PORT_ORIGIN="http://127.0.0.1:$NUDGE_PORT" \
 PORT_TOKEN_FILE="$TOKEN_FILE" \
 REF_TOKEN_FILE="$REF_TOKEN_FILE" \
 RUN_DATE="$RUN_LABEL" \
+DIFF_FRAMING_CAP="${DIFF_FRAMING_CAP:-12}" \
 python3 "$WORKTREE/rust/tools/api-surface-diff.py"
 
 kill "$SERVER_PID" 2>/dev/null || true
