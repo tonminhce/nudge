@@ -6370,12 +6370,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-batchH-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-batchK, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **99** (61 API divergences, 0 data-derived), collapsed into **61 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchH-seeded.json`.
+Rows: **88** (50 API divergences, 0 data-derived), collapsed into **50 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchK.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6393,32 +6393,21 @@ Enum deprecation: each reference `ENUM` value is also introspected for `isDeprec
 
 REST surface: 93 routes parsed from the pinned upstream controllers (31 of them take a path parameter), 94 routes the port registers (0 templated), 56 literal paths probed with GET on both sides. Axum `{param}` and Nest `:param` spellings are compared as the same segment, so 10 templated pairs count as parity without a probe; a GET probe on a templated path would have to invent identifiers, so those rows are declaration-only. Upstream `*` wildcard mounts are not named paths and stay out of both legs.
 
-Error battery: 42 cases executed across both planes, 2 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+Error battery: 42 cases executed across both planes, 0 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | rest | route-missing | rest-route-missing | http 200 [authenticated] on the reference (src/engine/core-m | no .route() registers this path (probed http 200 (the SPA sh | `rust/crates/server/src/routes/mod.rs:32` | 39 | the AI generate-text surface is a tracked todo cluster |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4260` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4289` | 1 |  |
-| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3578` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4274` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4303` | 1 |  |
+| core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3579` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:250` | 1 |  |
-| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4205` | 1 |  |
+| core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4219` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| core/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED | UNAUTHENTICATED | `rust/crates/server/src/metadata/api/errors.rs:16` | 1 |  |
-| core/error | error-extensionKeys | error-extensionKeys | ["code"] | ["code", "subCode", "userFriendlyMessage"] | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| core/error | error-message | error-message | Cannot query field "findManyPeople" on type "Query". | Token has expired. | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| core/error | error-subCode | error-subCode | null | UNAUTHENTICATED | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| core/error | error-userFriendlyMessage | error-userFriendlyMessage | null | You must be authenticated to perform this action. | `rust/crates/server/src/metadata/api/errors.rs:67` | 1 |  |
 | metadata/dto | union-absent | union-absent | reference declares UNION with possibleTypes PathCommandMenuI | no TYPE_REGISTRY entry, so a selection under the union canno | `rust/crates/server/src/metadata/api/selection.rs:34` | 1 | the union types whose selections are still unvalidated |
-| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes PageLayoutWidget | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:695` | 1 | the union types whose selections are still unvalidated |
-| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes AggregateChartCo | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:882` | 1 | the union types whose selections are still unvalidated |
-| metadata/error | error-code | error-code | null | UNAUTHENTICATED | `rust/crates/server/src/metadata/api/errors.rs:16` | 1 |  |
-| metadata/error | error-extensionKeys | error-extensionKeys | [] | ["code", "subCode", "userFriendlyMessage"] | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| metadata/error | error-hasData | error-hasData | true | false | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| metadata/error | error-message | error-message |  | Token has expired. | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| metadata/error | error-subCode | error-subCode | null | UNAUTHENTICATED | `rust/crates/server/src/metadata/api/errors.rs:151` | 1 |  |
-| metadata/error | error-userFriendlyMessage | error-userFriendlyMessage | null | You must be authenticated to perform this action. | `rust/crates/server/src/metadata/api/errors.rs:67` | 1 |  |
-| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12276` | 1 |  |
+| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes PageLayoutWidget | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:698` | 1 | the union types whose selections are still unvalidated |
+| metadata/dto | union-unvalidated | union-unvalidated | reference declares UNION with possibleTypes AggregateChartCo | TYPE_REGISTRY declares no members at all, so a selection und | `rust/crates/server/src/metadata/api/selection.rs:885` | 1 | the union types whose selections are still unvalidated |
+| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12290` | 1 |  |
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 |  |
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 |  |
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 |  |
@@ -6457,7 +6446,7 @@ Error battery: 42 cases executed across both planes, 2 differ. Every mutation ca
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/impersonation/tokens (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1578` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 | rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /auth/stop-impersonation (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1579` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 | rest | route-extra | rest-route-extra | no upstream controller declares this path (templated, never  | port registers /{*path} (delete,get,head,options,patch,post, | `rust/crates/server/src/query/entry/rest.rs:77` | 1 |  |
-| (remaining groups) | mixed | mixed | 1 further single-row divergences listed per row in the artifact | | | 1 | |
+| rest | route-extra | rest-route-extra | http 404 [authenticated] for GET on the reference, no upstre | port registers /webhooks/cloudflare (delete,get,head,options | `rust/crates/server/src/routes/rest_clusters/mod.rs:49` | 1 |  |
 
 Known rows carried from earlier lanes, now measured:
 
@@ -8875,3 +8864,31 @@ deletions uncommitted** in `rust/tools/api-surface-diff.py` (hunks in `parse_por
 `/tmp/salvage-differ-uncommitted.py.patch` (140 lines) and deliberately NOT merged into `4706b6e6`.
 No worktree is cleanable right now: differ is dirty+busy, core-workflows is busy, and every other tip
 still carries unlanded or unverified paths.
+
+### Batch K re-baseline applied to the generated block, with one known-false family (2026-12-03 ~08:40 +0700)
+
+The generated region above is now the `2026-12-03-batchK` measurement: **88 rows / 50 groups** (it was
+99 / 61). Source: `feature/re-measure-batchK@7e5d7819` "Re-baseline the API-surface ledger on the batch K
+tree", which delivered the block as `rust/parity/backend/HANDOFF-UI-PARITY-BLOCK.md` and edited **no**
+ledger file — `diff` of the two generated regions before the swap was empty, so the swap is exactly the
+handoff payload, markers included. The run describes this tree because
+`git diff --name-only 7a32c708..HEAD -- rust/crates` = 0 files: batch K's tip is the code the port server
+was built from, and only docs/tools moved afterwards.
+
+**One family in the new block carries false cause text and must not be repeated.** The
+`unvalidated unions` bullet (3 rows) says `PageLayoutWidgetPosition` and `WidgetConfiguration` "are
+declared with an empty member list" and `CommandMenuItemPayload` "is absent from
+`rust/crates/server/src` entirely". All three are wrong on the current tree: every one of them has
+members in `UNION_REGISTRY` at
+[rust/crates/server/src/metadata/api/selection.rs:2620](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/metadata/api/selection.rs#L2620)
+(`CommandMenuItemPayload` 2 members, `PageLayoutWidgetPosition` 3, `WidgetConfiguration` a long list),
+declared by `7f4ad531` / `#206`, which is an ancestor of the measured batch K tree. The `&[], &[]` the
+bullet points at (`:697`, `:885`) is the object-field entry in `TYPE_REGISTRY`, not the union's members.
+Root cause is in the instrument, not the port: `grep -n UNION_REGISTRY rust/tools/api-surface-diff.py`
+returns **nothing** — the union leg parses `TYPE_REGISTRY` only, so it cannot see members it never reads.
+
+The row itself is not withdrawn: the live probe inside it (unknown `... on Nope` type condition —
+reference rejects the condition, port answers a field error against the union) is a real behavioural
+divergence and stays open. What changes is the attribution — it is an error-shape divergence, not a
+missing-declaration one. Fix belongs to the tool: parse `UNION_REGISTRY`, correct the note text, re-run;
+a hand edit to the generated region would be overwritten by the next `sync_ui_parity`.
