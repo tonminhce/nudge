@@ -418,7 +418,6 @@ mod db_tests {
     use crate::app_billing::test_support::clear_config_variable;
     use crate::app_billing::test_support::insert_app_limit;
     use crate::app_billing::test_support::insert_scoped_limit;
-    use crate::app_billing::test_support::LimitSpec;
     use crate::app_billing::test_support::insert_user_workspace;
     use crate::app_billing::test_support::put_config_variable;
     use crate::app_billing::test_support::redis_only_state;
