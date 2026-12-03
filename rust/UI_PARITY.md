@@ -8860,5 +8860,18 @@ a work-in-progress log, not a verdict.
 
 Salvaged before this note: the lane's untracked `rust/parity/workflow-roots/` evidence (29 files, incl.
 `2026-12-03-argument-surface-probes.json` and `2026-12-03-diff.json`) copied to
-`/tmp/salvage-core-workflows-evidence-2/`. Batch L takes `abc453ff` only after the `workflow::core_list`
+`/tmp/salvage-core-workflows-evidence-2/`. Batch L takes this slice only after the `workflow::core_list`
 tests and those 4 reds are measured on the merged tree.
+
+Tip moved while this was being written: `feature/core-workflows` is now `5829214e` (08:31:45, "Record the
+coreWorkflows two-sided capture and the port-only populated case") on top of `abc453ff`. The code delta is
+unchanged at the merge-time measure `git diff --stat main feature/core-workflows -- <the two files>` =
+`core_list.rs` +517 / `selection.rs` 6 lines, so re-read the tip again at merge rather than trusting `abc453ff`.
+
+Same sweep found the differ lane still mid-edit: `.worktrees/differ-fidelity` has **64 insertions / 21
+deletions uncommitted** in `rust/tools/api-surface-diff.py` (hunks in `parse_port_metadata` `:642/:720`,
+`PLURAL_ARGS` `:933`, `render_ledger` `:1373/:1404`, `main` `:2291`) plus 2 live processes on
+`/tmp/nudge-target-differ-fidelity`. That is instrument work, not landed work — copied to
+`/tmp/salvage-differ-uncommitted.py.patch` (140 lines) and deliberately NOT merged into `4706b6e6`.
+No worktree is cleanable right now: differ is dirty+busy, core-workflows is busy, and every other tip
+still carries unlanded or unverified paths.
