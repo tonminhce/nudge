@@ -1,0 +1,24 @@
+{
+  "meta": {
+    "side": "port",
+    "theme": "light",
+    "origin": "http://127.0.0.1:3041",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T08:46:25.044Z",
+    "tool": "appbeh2-command-menu-capture.mjs",
+    "sha": null,
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "command-menu",
+  "nodeCount": 0,
+  "found": false,
+  "root": {
+    "found": false,
+    "sel": "[data-qcapture=\"1\"]"
+  }
+}

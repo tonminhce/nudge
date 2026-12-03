@@ -1,0 +1,833 @@
+{
+  "meta": {
+    "side": "port",
+    "theme": "light",
+    "origin": "http://127.0.0.1:3041",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T08:46:25.042Z",
+    "tool": "appbeh2-command-menu-capture.mjs",
+    "sha": null,
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "command-menu",
+  "wire": [
+    {
+      "rep": 0,
+      "phases": [
+        {
+          "label": "open:start",
+          "from": 1796287580790,
+          "to": 1796287580791
+        },
+        {
+          "label": "open:recorded",
+          "from": 1796287580791,
+          "to": 1796287581434
+        },
+        {
+          "label": "open:window",
+          "from": 1796287580791,
+          "to": 1796287581434
+        },
+        {
+          "label": "close:start",
+          "from": 1796287581433,
+          "to": 1796287581434
+        },
+        {
+          "label": "close:recorded",
+          "from": 1796287581434,
+          "to": 1796287581748
+        },
+        {
+          "label": "close:window",
+          "from": 1796287581434,
+          "to": 1796287581748
+        }
+      ],
+      "entries": [
+        {
+          "method": "GET",
+          "path": "/client-config",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "phase": null,
+          "wall": 1796287576507
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "PublicWorkspaceData"
+          ],
+          "reqBytes": 204,
+          "phase": null,
+          "wall": 1796287576507
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "GetPublicWorkspaceDataByDomain"
+          ],
+          "reqBytes": 238,
+          "phase": null,
+          "wall": 1796287576508
+        },
+        {
+          "method": "GET",
+          "path": "/client-config",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "phase": null,
+          "wall": 1796287576657
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 594,
+          "phase": null,
+          "wall": 1796287576657
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "PublicWorkspaceData"
+          ],
+          "reqBytes": 204,
+          "phase": null,
+          "wall": 1796287576658
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 580,
+          "phase": null,
+          "wall": 1796287576658
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 594,
+          "phase": null,
+          "wall": 1796287576658
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "PublicWorkspaceData"
+          ],
+          "reqBytes": 211,
+          "phase": null,
+          "wall": 1796287576658
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindAllViews"
+          ],
+          "reqBytes": 1340,
+          "phase": null,
+          "wall": 1796287577110
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindFieldsWidgetViews"
+          ],
+          "reqBytes": 1339,
+          "phase": null,
+          "wall": 1796287577155
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindTableWidgetViews"
+          ],
+          "reqBytes": 1384,
+          "phase": null,
+          "wall": 1796287577162
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyCommandMenuItems"
+          ],
+          "reqBytes": 703,
+          "phase": null,
+          "wall": 1796287577175
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 1365,
+          "phase": null,
+          "wall": 1796287577182
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 164,
+          "phase": null,
+          "wall": 1796287577183
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "OnEventSubscription"
+          ],
+          "reqBytes": 746,
+          "phase": null,
+          "wall": 1796287577242
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 485,
+          "phase": null,
+          "wall": 1796287577250
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 1365,
+          "phase": null,
+          "wall": 1796287577260
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 164,
+          "phase": null,
+          "wall": 1796287577260
+        },
+        {
+          "method": "GET",
+          "path": "/client-config",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "respLen": 1936,
+          "respTopKeys": [
+            "appVersion",
+            "billing",
+            "aiModels",
+            "aiEvaluationModels",
+            "aiModelTiers",
+            "authProviders",
+            "signInPrefilled",
+            "isMultiWorkspaceEnabled",
+            "isEmailVerificationRequired",
+            "defaultSubdomain",
+            "frontDomain",
+            "serverUrl"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287579587
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 594,
+          "respLen": 8761,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287579587
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "PublicWorkspaceData"
+          ],
+          "reqBytes": 204,
+          "respLen": 99,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287579587
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 580,
+          "respLen": 579617,
+          "respTopKeys": [
+            "objects"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287579587
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 594,
+          "respLen": 8761,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287579588
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "PublicWorkspaceData"
+          ],
+          "reqBytes": 211,
+          "respLen": 114,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287579588
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindAllViews"
+          ],
+          "reqBytes": 1340,
+          "respLen": 67001,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580018
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindFieldsWidgetViews"
+          ],
+          "reqBytes": 1339,
+          "respLen": 24,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580042
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindTableWidgetViews"
+          ],
+          "reqBytes": 1384,
+          "respLen": 24,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580049
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyCommandMenuItems"
+          ],
+          "reqBytes": 703,
+          "respLen": 32,
+          "respTopKeys": [
+            "commandMenuItems"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580060
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 1365,
+          "respLen": 1100,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580065
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 164,
+          "respLen": 36,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580065
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "OnEventSubscription"
+          ],
+          "reqBytes": 746,
+          "phase": null,
+          "wall": 1796287580096
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 485,
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580106
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 1365,
+          "respLen": 1100,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580114
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 164,
+          "respLen": 36,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287580114
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "Search"
+          ],
+          "reqBytes": 587,
+          "respLen": 1495,
+          "respTopKeys": [
+            "search"
+          ],
+          "errorCodes": [],
+          "phase": "open:recorded",
+          "wall": 1796287581106
+        }
+      ]
+    },
+    {
+      "rep": 1,
+      "phases": [
+        {
+          "label": "open:start",
+          "from": 1796287583667,
+          "to": 1796287583668
+        },
+        {
+          "label": "open:recorded",
+          "from": 1796287583668,
+          "to": 1796287584158
+        },
+        {
+          "label": "open:window",
+          "from": 1796287583668,
+          "to": 1796287584158
+        },
+        {
+          "label": "close:start",
+          "from": 1796287584158,
+          "to": 1796287584159
+        },
+        {
+          "label": "close:recorded",
+          "from": 1796287584159,
+          "to": 1796287584468
+        },
+        {
+          "label": "close:window",
+          "from": 1796287584159,
+          "to": 1796287584468
+        }
+      ],
+      "entries": [
+        {
+          "method": "GET",
+          "path": "/client-config",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 0,
+          "respLen": 1936,
+          "respTopKeys": [
+            "appVersion",
+            "billing",
+            "aiModels",
+            "aiEvaluationModels",
+            "aiModelTiers",
+            "authProviders",
+            "signInPrefilled",
+            "isMultiWorkspaceEnabled",
+            "isEmailVerificationRequired",
+            "defaultSubdomain",
+            "frontDomain",
+            "serverUrl"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582462
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 594,
+          "respLen": 8761,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582463
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "PublicWorkspaceData"
+          ],
+          "reqBytes": 204,
+          "respLen": 99,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582463
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 580,
+          "respLen": 579617,
+          "respTopKeys": [
+            "objects"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582464
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [],
+          "reqBytes": 594,
+          "respLen": 8761,
+          "respTopKeys": [
+            "currentUser"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582465
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "PublicWorkspaceData"
+          ],
+          "reqBytes": 211,
+          "respLen": 114,
+          "respTopKeys": [
+            "getPublicWorkspaceDataByDomain"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582465
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindAllViews"
+          ],
+          "reqBytes": 1340,
+          "respLen": 67001,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582885
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindFieldsWidgetViews"
+          ],
+          "reqBytes": 1339,
+          "respLen": 24,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582910
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindTableWidgetViews"
+          ],
+          "reqBytes": 1384,
+          "respLen": 24,
+          "respTopKeys": [
+            "getViews"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582918
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "FindManyCommandMenuItems"
+          ],
+          "reqBytes": 703,
+          "respLen": 32,
+          "respTopKeys": [
+            "commandMenuItems"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582928
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 1365,
+          "respLen": 1100,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582933
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 164,
+          "respLen": 36,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582933
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "OnEventSubscription"
+          ],
+          "reqBytes": 746,
+          "phase": null,
+          "wall": 1796287582952
+        },
+        {
+          "method": "POST",
+          "path": "/metadata",
+          "status": 200,
+          "ops": [
+            "AddQueryToEventStream"
+          ],
+          "reqBytes": 485,
+          "respLen": 39,
+          "respTopKeys": [
+            "addQueryToEventStream"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582961
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "FindManyPeople"
+          ],
+          "reqBytes": 1365,
+          "respLen": 1100,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582970
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "AggregatePeople"
+          ],
+          "reqBytes": 164,
+          "respLen": 36,
+          "respTopKeys": [
+            "people"
+          ],
+          "errorCodes": [],
+          "phase": null,
+          "wall": 1796287582970
+        },
+        {
+          "method": "POST",
+          "path": "/graphql",
+          "status": 200,
+          "ops": [
+            "Search"
+          ],
+          "reqBytes": 587,
+          "respLen": 1495,
+          "respTopKeys": [
+            "search"
+          ],
+          "errorCodes": [],
+          "phase": "open:recorded",
+          "wall": 1796287583975
+        }
+      ]
+    }
+  ]
+}

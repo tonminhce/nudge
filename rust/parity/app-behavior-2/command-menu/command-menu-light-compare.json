@@ -1,0 +1,192 @@
+{
+  "scenario": "command-menu",
+  "theme": "light",
+  "nodeCount": {
+    "ref": 114,
+    "port": 223
+  },
+  "rect": {
+    "ref": {
+      "x": 1040,
+      "y": 0,
+      "w": 400,
+      "h": 900
+    },
+    "port": {
+      "x": 1040,
+      "y": 0,
+      "w": 400,
+      "h": 900
+    }
+  },
+  "attrs": [
+    {
+      "attr": "data-state",
+      "ref": null,
+      "port": "open"
+    },
+    {
+      "attr": "data-click-outside-id",
+      "ref": null,
+      "port": "command-menu"
+    }
+  ],
+  "style": {
+    "compared": 42,
+    "same": 34,
+    "differing": [
+      {
+        "prop": "position",
+        "ref": "relative",
+        "port": "fixed",
+        "deltaPx": null
+      },
+      {
+        "prop": "z-index",
+        "ref": "auto",
+        "port": "21",
+        "deltaPx": null
+      },
+      {
+        "prop": "left",
+        "ref": "0px",
+        "port": "1040px",
+        "deltaPx": 1040
+      },
+      {
+        "prop": "max-width",
+        "ref": "none",
+        "port": "1440px",
+        "deltaPx": null
+      },
+      {
+        "prop": "transform",
+        "ref": "none",
+        "port": "matrix(1, 0, 0, 1, 0, 0)",
+        "deltaPx": null
+      },
+      {
+        "prop": "transition-property",
+        "ref": "all",
+        "port": "transform",
+        "deltaPx": null
+      },
+      {
+        "prop": "transition-duration",
+        "ref": "0s",
+        "port": "0.3s",
+        "deltaPx": 0.3
+      },
+      {
+        "prop": "overflow",
+        "ref": "hidden",
+        "port": "visible",
+        "deltaPx": null
+      }
+    ]
+  },
+  "timing": {
+    "enterMs": {
+      "ref": 300.1,
+      "port": 315.5,
+      "delta": 15.4
+    },
+    "exitMs": {
+      "ref": 309.8,
+      "port": 310.4,
+      "delta": 0.6
+    },
+    "sampleMedianMs": {
+      "ref": 5.7,
+      "port": 6.3
+    },
+    "transition": {
+      "ref": "all / 0s / ease",
+      "port": "transform / 0.3s / ease"
+    }
+  },
+  "wire": {
+    "refOps": [
+      "GetPublicWorkspaceDataByDomain",
+      "TrackAnalytics",
+      "CheckUserExists",
+      "GetLoginTokenFromCredentials",
+      "getAuthTokensFromLoginToken",
+      "GetCurrentUser",
+      "MyConnectedAccounts",
+      "FindMinimalMetadata",
+      "FindManyApplications",
+      "ObjectMetadataItems",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindAllRecordPageLayouts",
+      "FindAllRecordFormPageLayouts",
+      "FindManyLogicFunctions",
+      "FindManyNavigationMenuItems",
+      "FindManyCommandMenuItems",
+      "FindManyFrontComponents",
+      "OnEventSubscription",
+      "AddQueryToEventStream",
+      "AggregateProbes",
+      "FindManyProbes",
+      "FindOneWorkspaceMember",
+      "AggregatePeople",
+      "FindManyPeople"
+    ],
+    "portOps": [
+      "PublicWorkspaceData",
+      "GetPublicWorkspaceDataByDomain",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindManyCommandMenuItems",
+      "FindManyPeople",
+      "AggregatePeople",
+      "OnEventSubscription",
+      "AddQueryToEventStream",
+      "Search"
+    ],
+    "refMutations": [],
+    "portMutations": []
+  },
+  "topNode": {
+    "ref": null,
+    "port": null
+  },
+  "route": {
+    "expected": "/objects/people",
+    "legal": [
+      "/objects/people"
+    ],
+    "recordMode": {
+      "ref": null,
+      "port": null
+    },
+    "timingPath": "open/exit-frames",
+    "refShapes": {
+      "/objects/people": 2
+    },
+    "portShapes": {
+      "/objects/people": 2
+    },
+    "refOk": true,
+    "portOk": true,
+    "refLandedUrls": [
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
+    ],
+    "portLandedUrls": [
+      "http://127.0.0.1:3041/objects/people",
+      "http://127.0.0.1:3041/objects/people"
+    ],
+    "refOffRoute": [],
+    "portOffRoute": [],
+    "refCapSources": [
+      "primary"
+    ],
+    "portCapSources": [
+      "primary"
+    ]
+  }
+}

@@ -8,3 +8,5 @@ drag/light: node count: ref=13 port=42 delta=29 (port bigger) | enter (first->la
 drag/dark: node count: ref=13 port=42 delta=29 (port bigger) | enter (first->last visual change): ref=0ms port=0ms delta=0ms equal | both legs present
 focus/light: no data |  | both legs present
 focus/dark: no data |  | both legs present
+command-menu/light: node count: ref=114 port=223 delta=109 (port bigger) | enter (first->last visual change): ref=300.1ms port=315.5ms delta=15.4ms port later | both legs present
+command-menu/dark: node count: ref=114 port=223 delta=109 (port bigger) | enter (first->last visual change): ref=294.6ms port=301ms delta=6.4ms port later | both legs present

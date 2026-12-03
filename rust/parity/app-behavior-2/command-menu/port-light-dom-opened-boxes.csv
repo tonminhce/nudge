@@ -1,0 +1,224 @@
+i,parent,depth,tag,cls,role,tabindex,aria_label,x,y,w,h
+0,-1,0,aside,command-menu-panel,,,,1040,0,400,900
+1,0,1,header,command-menu-search,,,,1041,0,399,48
+2,1,2,input,command-menu-input,,,Search,1049,16,283,16
+3,1,2,button,command-menu-filter,,,Filter by object type,1348,12,24,24
+4,3,3,svg,tabler-icon tabler-icon-filter ,,,,1354,16,12,16
+5,4,4,path,,,,,1356,20,8,9
+6,1,2,button,app-icon-button command-menu-close,,,Close side panel,1388,10,28,28
+7,6,3,svg,tabler-icon tabler-icon-x ,,,,1394,16,16,16
+8,7,4,path,,,,,1398,20,8,8
+9,7,4,path,,,,,1398,20,8,8
+10,1,2,span,,,,,1432,24,0,0
+11,0,1,div,command-menu-content,,,,1041,48,399,852
+12,11,2,span,,,,,1049,56,0,0
+13,11,2,div,,listbox,,Commands and records,1049,56,383,776
+14,13,3,div,command-menu-section,group,,Results,1049,56,383,126
+15,14,4,div,command-menu-section-label,,,,1049,56,383,26
+16,14,4,button,command-menu-item selected,option,,,1049,82,383,32
+17,16,5,span,command-menu-item-start,,,,1053,90,16,16
+18,17,6,span,t-avatar-root,,,,1053,90,16,16
+19,18,7,span,t-avatar-fallback,,,,1057,91,8,15
+20,16,5,span,command-menu-item-label,,,,1077,90,351,16
+21,20,6,span,command-menu-item-text,,,,1077,90,55,16
+22,20,6,span,command-menu-item-description,,,,1136,90,51,16
+23,14,4,button,command-menu-item,option,,,1049,116,383,32
+24,23,5,span,command-menu-item-start,,,,1053,124,16,16
+25,24,6,span,t-avatar-root,,,,1053,124,16,16
+26,25,7,span,t-avatar-fallback,,,,1059,125,3,15
+27,23,5,span,command-menu-item-label,,,,1077,124,351,16
+28,27,6,span,command-menu-item-text,,,,1077,124,41,16
+29,27,6,span,command-menu-item-description,,,,1122,124,67,16
+30,14,4,button,command-menu-item,option,,,1049,150,383,32
+31,30,5,span,command-menu-item-start,,,,1053,158,16,16
+32,31,6,span,t-avatar-root,,,,1053,158,16,16
+33,32,7,span,t-avatar-fallback,,,,1057,159,9,15
+34,30,5,span,command-menu-item-label,,,,1077,158,351,16
+35,34,6,span,command-menu-item-text,,,,1077,158,69,16
+36,34,6,span,command-menu-item-description,,,,1150,158,67,16
+37,13,3,div,command-menu-section,group,,Create,1049,182,383,262
+38,37,4,div,command-menu-section-label,,,,1049,182,383,26
+39,37,4,button,command-menu-item selected,option,,,1049,208,383,32
+40,39,5,span,command-menu-item-start,,,,1053,215,16,19
+41,40,6,span,command-menu-dynamic-icon,,,,1053,215,16,19
+42,41,7,svg,tabler-icon tabler-icon-building-skyscraper ,,,,1053,215,16,16
+43,42,8,path,,,,,1055,229,12,0
+44,42,8,path,,,,,1056,217,5,12
+45,42,8,path,,,,,1062,219,4,9
+46,42,8,path,,,,,1059,221,0,0
+47,42,8,path,,,,,1059,223,0,0
+48,42,8,path,,,,,1059,225,0,0
+49,42,8,path,,,,,1059,227,0,0
+50,39,5,span,command-menu-item-label,,,,1077,216,351,16
+51,50,6,span,command-menu-item-text,,,,1077,216,90,16
+52,50,6,span,command-menu-item-description,,,,1171,216,120,16
+53,37,4,button,command-menu-item,option,,,1049,242,383,32
+54,53,5,span,command-menu-item-start,,,,1053,249,16,19
+55,54,6,span,command-menu-dynamic-icon,,,,1053,249,16,19
+56,55,7,svg,tabler-icon tabler-icon-layout-dashboard ,,,,1053,249,16,16
+57,56,8,path,,,,,1056,251,4,5
+58,56,8,path,,,,,1056,259,4,3
+59,56,8,path,,,,,1062,257,4,5
+60,56,8,path,,,,,1062,251,4,3
+61,53,5,span,command-menu-item-label,,,,1077,250,351,16
+62,61,6,span,command-menu-item-text,,,,1077,250,98,16
+63,61,6,span,command-menu-item-description,,,,1179,250,129,16
+64,37,4,button,command-menu-item,option,,,1049,276,383,32
+65,64,5,span,command-menu-item-start,,,,1053,283,16,19
+66,65,6,span,command-menu-dynamic-icon,,,,1053,283,16,19
+67,66,7,svg,tabler-icon tabler-icon-notes ,,,,1053,283,16,16
+68,67,8,path,,,,,1056,285,9,12
+69,67,8,path,,,,,1059,287,4,0
+70,67,8,path,,,,,1059,290,4,0
+71,67,8,path,,,,,1059,293,3,0
+72,64,5,span,command-menu-item-label,,,,1077,284,351,16
+73,72,6,span,command-menu-item-text,,,,1077,284,61,16
+74,72,6,span,command-menu-item-description,,,,1142,284,90,16
+75,37,4,button,command-menu-item,option,,,1049,310,383,32
+76,75,5,span,command-menu-item-start,,,,1053,317,16,19
+77,76,6,span,command-menu-dynamic-icon,,,,1053,317,16,19
+78,77,7,svg,tabler-icon tabler-icon-target-arrow ,,,,1053,317,16,16
+79,78,8,path,,,,,1060,324,1,1
+80,78,8,path,,,,,1058,321,7,7
+81,78,8,path,,,,,1055,318,12,12
+82,78,8,path,,,,,1063,319,4,4
+83,78,8,path,,,,,1061,323,2,2
+84,75,5,span,command-menu-item-label,,,,1077,318,351,16
+85,84,6,span,command-menu-item-text,,,,1077,318,105,16
+86,84,6,span,command-menu-item-description,,,,1186,318,134,16
+87,37,4,button,command-menu-item,option,,,1049,344,383,32
+88,87,5,span,command-menu-item-start,,,,1053,351,16,19
+89,88,6,span,command-menu-dynamic-icon,,,,1053,351,16,19
+90,89,7,svg,tabler-icon tabler-icon-user ,,,,1053,351,16,16
+91,90,8,path,,,,,1058,353,5,5
+92,90,8,path,,,,,1057,361,8,4
+93,87,5,span,command-menu-item-label,,,,1077,352,351,16
+94,93,6,span,command-menu-item-text,,,,1077,352,74,16
+95,93,6,span,command-menu-item-description,,,,1155,352,106,16
+96,37,4,button,command-menu-item,option,,,1049,378,383,32
+97,96,5,span,command-menu-item-start,,,,1053,385,16,19
+98,97,6,span,command-menu-dynamic-icon,,,,1053,385,16,19
+99,98,7,svg,tabler-icon tabler-icon-file ,,,,1053,385,16,16
+100,99,8,path,,,,,1062,387,3,3
+101,99,8,path,,,,,1056,387,9,12
+102,96,5,span,command-menu-item-label,,,,1077,386,351,16
+103,102,6,span,command-menu-item-text,,,,1077,386,68,16
+104,102,6,span,command-menu-item-description,,,,1149,386,99,16
+105,37,4,button,command-menu-item,option,,,1049,412,383,32
+106,105,5,span,command-menu-item-start,,,,1053,419,16,19
+107,106,6,span,command-menu-dynamic-icon,,,,1053,419,16,19
+108,107,7,svg,tabler-icon tabler-icon-checkbox ,,,,1053,419,16,16
+109,108,8,path,,,,,1059,423,7,5
+110,108,8,path,,,,,1056,421,11,11
+111,105,5,span,command-menu-item-label,,,,1077,420,351,16
+112,111,6,span,command-menu-item-text,,,,1077,420,60,16
+113,111,6,span,command-menu-item-description,,,,1141,420,89,16
+114,13,3,div,command-menu-section,group,,Objects,1049,444,383,262
+115,114,4,div,command-menu-section-label,,,,1049,444,383,26
+116,114,4,button,command-menu-item,option,,,1049,470,383,32
+117,116,5,span,command-menu-item-start,,,,1053,477,16,19
+118,117,6,span,command-menu-dynamic-icon,,,,1053,477,16,19
+119,118,7,svg,tabler-icon tabler-icon-building-skyscraper ,,,,1053,477,16,16
+120,119,8,path,,,,,1055,491,12,0
+121,119,8,path,,,,,1056,479,5,12
+122,119,8,path,,,,,1062,481,4,9
+123,119,8,path,,,,,1059,483,0,0
+124,119,8,path,,,,,1059,485,0,0
+125,119,8,path,,,,,1059,487,0,0
+126,119,8,path,,,,,1059,489,0,0
+127,116,5,span,command-menu-item-label,,,,1077,478,351,16
+128,127,6,span,command-menu-item-text,,,,1077,478,69,16
+129,127,6,span,command-menu-item-description,,,,1150,478,152,16
+130,114,4,button,command-menu-item,option,,,1049,504,383,32
+131,130,5,span,command-menu-item-start,,,,1053,511,16,19
+132,131,6,span,command-menu-dynamic-icon,,,,1053,511,16,19
+133,132,7,svg,tabler-icon tabler-icon-layout-dashboard ,,,,1053,511,16,16
+134,133,8,path,,,,,1056,513,4,5
+135,133,8,path,,,,,1056,521,4,3
+136,133,8,path,,,,,1062,519,4,5
+137,133,8,path,,,,,1062,513,4,3
+138,130,5,span,command-menu-item-label,,,,1077,512,351,16
+139,138,6,span,command-menu-item-text,,,,1077,512,74,16
+140,138,6,span,command-menu-item-description,,,,1155,512,161,16
+141,114,4,button,command-menu-item,option,,,1049,538,383,32
+142,141,5,span,command-menu-item-start,,,,1053,545,16,19
+143,142,6,span,command-menu-dynamic-icon,,,,1053,545,16,19
+144,143,7,svg,tabler-icon tabler-icon-notes ,,,,1053,545,16,16
+145,144,8,path,,,,,1056,547,9,12
+146,144,8,path,,,,,1059,549,4,0
+147,144,8,path,,,,,1059,552,4,0
+148,144,8,path,,,,,1059,555,3,0
+149,141,5,span,command-menu-item-label,,,,1077,546,351,16
+150,149,6,span,command-menu-item-text,,,,1077,546,36,16
+151,149,6,span,command-menu-item-description,,,,1117,546,122,16
+152,114,4,button,command-menu-item,option,,,1049,572,383,32
+153,152,5,span,command-menu-item-start,,,,1053,579,16,19
+154,153,6,span,command-menu-dynamic-icon,,,,1053,579,16,19
+155,154,7,svg,tabler-icon tabler-icon-target-arrow ,,,,1053,579,16,16
+156,155,8,path,,,,,1060,586,1,1
+157,155,8,path,,,,,1058,583,7,7
+158,155,8,path,,,,,1055,580,12,12
+159,155,8,path,,,,,1063,581,4,4
+160,155,8,path,,,,,1061,585,2,2
+161,152,5,span,command-menu-item-label,,,,1077,580,351,16
+162,161,6,span,command-menu-item-text,,,,1077,580,83,16
+163,161,6,span,command-menu-item-description,,,,1164,580,166,16
+164,114,4,button,command-menu-item,option,,,1049,606,383,32
+165,164,5,span,command-menu-item-start,,,,1053,613,16,19
+166,165,6,span,command-menu-dynamic-icon,,,,1053,613,16,19
+167,166,7,svg,tabler-icon tabler-icon-user ,,,,1053,613,16,16
+168,167,8,path,,,,,1058,615,5,5
+169,167,8,path,,,,,1057,623,8,4
+170,164,5,span,command-menu-item-label,,,,1077,614,351,16
+171,170,6,span,command-menu-item-text,,,,1077,614,42,16
+172,170,6,span,command-menu-item-description,,,,1123,614,138,16
+173,114,4,button,command-menu-item,option,,,1049,640,383,32
+174,173,5,span,command-menu-item-start,,,,1053,647,16,19
+175,174,6,span,command-menu-dynamic-icon,,,,1053,647,16,19
+176,175,7,svg,tabler-icon tabler-icon-file ,,,,1053,647,16,16
+177,176,8,path,,,,,1062,649,3,3
+178,176,8,path,,,,,1056,649,9,12
+179,173,5,span,command-menu-item-label,,,,1077,648,351,16
+180,179,6,span,command-menu-item-text,,,,1077,648,43,16
+181,179,6,span,command-menu-item-description,,,,1124,648,131,16
+182,114,4,button,command-menu-item,option,,,1049,674,383,32
+183,182,5,span,command-menu-item-start,,,,1053,681,16,19
+184,183,6,span,command-menu-dynamic-icon,,,,1053,681,16,19
+185,184,7,svg,tabler-icon tabler-icon-checkbox ,,,,1053,681,16,16
+186,185,8,path,,,,,1059,685,7,5
+187,185,8,path,,,,,1056,683,11,11
+188,182,5,span,command-menu-item-label,,,,1077,682,351,16
+189,188,6,span,command-menu-item-text,,,,1077,682,36,16
+190,188,6,span,command-menu-item-description,,,,1117,682,121,16
+191,13,3,div,command-menu-section,group,,Workspace,1049,706,383,126
+192,191,4,div,command-menu-section-label,,,,1049,706,383,26
+193,191,4,button,command-menu-item,option,,,1049,732,383,32
+194,193,5,span,command-menu-item-start,,,,1053,739,16,19
+195,194,6,span,command-menu-dynamic-icon,,,,1053,739,16,19
+196,195,7,svg,tabler-icon tabler-icon-settings-automation ,,,,1053,739,16,16
+197,196,8,path,,,,,1055,741,12,12
+198,196,8,path,,,,,1060,745,3,4
+199,193,5,span,command-menu-item-label,,,,1077,740,351,16
+200,199,6,span,command-menu-item-text,,,,1077,740,65,16
+201,199,6,span,command-menu-item-description,,,,1146,740,108,16
+202,191,4,button,command-menu-item,option,,,1049,766,383,32
+203,202,5,span,command-menu-item-start,,,,1053,773,16,19
+204,203,6,span,command-menu-dynamic-icon,,,,1053,773,16,19
+205,204,7,svg,tabler-icon tabler-icon-lego ,,,,1053,773,16,16
+206,205,8,path,,,,,1059,780,0,0
+207,205,8,path,,,,,1063,780,0,0
+208,205,8,path,,,,,1059,783,3,1
+209,205,8,path,,,,,1056,775,11,12
+210,202,5,span,command-menu-item-label,,,,1077,774,351,16
+211,210,6,span,command-menu-item-text,,,,1077,774,43,16
+212,210,6,span,command-menu-item-description,,,,1124,774,87,16
+213,191,4,button,command-menu-item,option,,,1049,800,383,32
+214,213,5,span,command-menu-item-start,,,,1053,807,16,19
+215,214,6,span,command-menu-dynamic-icon,,,,1053,807,16,19
+216,215,7,svg,tabler-icon tabler-icon-settings ,,,,1053,807,16,16
+217,216,8,path,,,,,1055,809,12,12
+218,216,8,path,,,,,1059,813,4,4
+219,213,5,span,command-menu-item-label,,,,1077,808,351,16
+220,219,6,span,command-menu-item-text,,,,1077,808,50,16
+221,219,6,span,command-menu-item-description,,,,1131,808,165,16
+222,13,3,span,,,,,1049,832,0,0
