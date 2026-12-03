@@ -1,376 +1,3415 @@
 {
- "measuredAt": "2026-12-03T12:20:42.158Z",
- "portSha": "100d9de3bd9ce2a66889c320c279d72edda9158f",
- "referenceColumnSource": "rust/parity/relative-tz/reference-band-table.json (date-fns 4.4.0 in twenty-ref, addSuffix, includeSeconds:true)",
- "portColumnSource": "python re-implementation of rust/crates/front-core/src/date_format.rs:249 relative_distance and :281-320 format_distance",
- "comparedOffsets": 37,
- "divergentOffsets": 15,
- "divergentByCause": {
-  "seconds-tiers-absent": 5,
-  "utc-calendar-prebucket": 5,
-  "early-hours-to-days-flip": 3,
-  "long-band-prefix": 2
+ "measuredAt": "2026-12-03T12:34:44.016Z",
+ "portSha": "dfef4654d3e577224194cbbb09a9aaab40f50f25",
+ "tables": [
+  "legacy",
+  "extended"
+ ],
+ "referenceColumnSource": "reference-band-table.json (37 offsets, moving anchor) and reference-band-table-extended.json (74 offsets, fixed base, four zones, plus the reference's own formatDateISOStringToRelativeDate output)",
+ "portColumnSource": "python re-implementation of rust/crates/front-core/src/date_format.rs relative_distance :249, relative_distance_in_zone :253, format_distance :281",
+ "zoneModel": "fixed offsets UTC 0 / Asia_Tokyo +540 / Asia_Saigon +420 / America_Los_Angeles -480; a span crossing the US DST change is advisory only, which is what the 45d and 60d labelPathByZone rows in America_Los_Angeles demonstrate",
+ "comparedOffsets": 111,
+ "labelCurrentDivergent": 33,
+ "labelProposedDivergent": 0,
+ "fieldCurrentDivergent": 6,
+ "fieldScoredOffsets": 74,
+ "labelZoneDependentOffsets": 2,
+ "fieldProposedDivergent": 0,
+ "labelCurrentByCause": {
+  "seconds-tiers-absent": {
+   "count": 13,
+   "offsets": [
+    "5s",
+    "10s",
+    "20s",
+    "0s",
+    "1s",
+    "4s",
+    "5s",
+    "9s",
+    "10s",
+    "19s",
+    "20s",
+    "30s",
+    "39s"
+   ]
+  },
+  "other": {
+   "count": 4,
+   "offsets": [
+    "40s",
+    "59s",
+    "40s",
+    "59s"
+   ]
+  },
+  "utc-calendar-prebucket": {
+   "count": 10,
+   "offsets": [
+    "12h",
+    "20h",
+    "22h",
+    "23h",
+    "23h59m",
+    "12h",
+    "20h",
+    "22h",
+    "23h",
+    "23h59m"
+   ]
+  },
+  "early-hours-to-days-flip": {
+   "count": 6,
+   "offsets": [
+    "36h",
+    "41h",
+    "41h59m",
+    "36h",
+    "41h",
+    "41h59m"
+   ]
+  }
  },
+ "labelProposedByCause": {},
+ "fieldCurrentByCause": {
+  "sub-day-date-diff-prebucket": {
+   "count": 6,
+   "offsets": [
+    "5h",
+    "12h",
+    "20h",
+    "22h",
+    "23h",
+    "23h59m"
+   ]
+  }
+ },
+ "fieldProposedByCause": {},
  "mainLabelPinCheck": [
   {
    "targetIso": "2026-12-03T06:18:17.975Z",
    "expected": "about 5 hours ago",
-   "computed": "about 5 hours ago"
+   "current": "about 5 hours ago",
+   "proposed": "about 5 hours ago"
   },
   {
    "targetIso": "2026-12-02T05:18:17.975Z",
    "expected": "1 day ago",
-   "computed": "1 day ago"
+   "current": "1 day ago",
+   "proposed": "1 day ago"
   },
   {
    "targetIso": "2026-12-01T17:18:17.975Z",
    "expected": "2 days ago",
-   "computed": "2 days ago"
+   "current": "2 days ago",
+   "proposed": "2 days ago"
   },
   {
    "targetIso": "2026-11-26T11:18:17.975Z",
    "expected": "7 days ago",
-   "computed": "7 days ago"
+   "current": "7 days ago",
+   "proposed": "7 days ago"
   },
   {
    "targetIso": "2026-11-03T11:18:17.975Z",
    "expected": "about 1 month ago",
-   "computed": "about 1 month ago"
+   "current": "about 1 month ago",
+   "proposed": "about 1 month ago"
   }
  ],
  "rows": [
   {
+   "table": "legacy",
    "offset": "5s",
    "targetIso": "2026-12-03T11:18:12.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "less than 10 seconds ago",
-   "portLabel": "less than a minute ago",
-   "agree": false,
-   "cause": "seconds-tiers-absent"
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 10 seconds ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "10s",
    "targetIso": "2026-12-03T11:18:07.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "less than 20 seconds ago",
-   "portLabel": "less than a minute ago",
-   "agree": false,
-   "cause": "seconds-tiers-absent"
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 20 seconds ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "20s",
    "targetIso": "2026-12-03T11:17:57.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "half a minute ago",
-   "portLabel": "less than a minute ago",
-   "agree": false,
-   "cause": "seconds-tiers-absent"
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "half a minute ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "40s",
    "targetIso": "2026-12-03T11:17:37.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "less than a minute ago",
-   "portLabel": "1 minute ago",
-   "agree": false,
-   "cause": "seconds-tiers-absent"
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "less than a minute ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "59s",
    "targetIso": "2026-12-03T11:17:18.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "less than a minute ago",
-   "portLabel": "1 minute ago",
-   "agree": false,
-   "cause": "seconds-tiers-absent"
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "less than a minute ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "90s",
    "targetIso": "2026-12-03T11:16:47.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "2 minutes ago",
-   "portLabel": "2 minutes ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "2 minutes ago",
+   "portLabelProposed": "2 minutes ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "44m",
    "targetIso": "2026-12-03T10:34:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "44 minutes ago",
-   "portLabel": "44 minutes ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "44 minutes ago",
+   "portLabelProposed": "44 minutes ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "89m",
    "targetIso": "2026-12-03T09:49:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 1 hour ago",
-   "portLabel": "about 1 hour ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "about 1 hour ago",
+   "portLabelProposed": "about 1 hour ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "5h",
    "targetIso": "2026-12-03T06:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 5 hours ago",
-   "portLabel": "about 5 hours ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "about 5 hours ago",
+   "portLabelProposed": "about 5 hours ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "12h",
    "targetIso": "2026-12-02T23:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 12 hours ago",
-   "portLabel": "1 day ago",
-   "agree": false,
-   "cause": "utc-calendar-prebucket"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 12 hours ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "20h",
    "targetIso": "2026-12-02T15:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 20 hours ago",
-   "portLabel": "1 day ago",
-   "agree": false,
-   "cause": "utc-calendar-prebucket"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 20 hours ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "22h",
    "targetIso": "2026-12-02T13:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 22 hours ago",
-   "portLabel": "1 day ago",
-   "agree": false,
-   "cause": "utc-calendar-prebucket"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 22 hours ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "52h",
    "targetIso": "2026-12-01T07:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "2 days ago",
-   "portLabel": "2 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "2 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "3d",
    "targetIso": "2026-11-30T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "3 days ago",
-   "portLabel": "3 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "3 days ago",
+   "portLabelProposed": "3 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "5d",
    "targetIso": "2026-11-28T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "5 days ago",
-   "portLabel": "5 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "5 days ago",
+   "portLabelProposed": "5 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "13d",
    "targetIso": "2026-11-20T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "13 days ago",
-   "portLabel": "13 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "13 days ago",
+   "portLabelProposed": "13 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "23h",
    "targetIso": "2026-12-02T12:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 23 hours ago",
-   "portLabel": "1 day ago",
-   "agree": false,
-   "cause": "utc-calendar-prebucket"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 23 hours ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "23h59m",
    "targetIso": "2026-12-02T11:19:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 24 hours ago",
-   "portLabel": "1 day ago",
-   "agree": false,
-   "cause": "utc-calendar-prebucket"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 24 hours ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "24h",
    "targetIso": "2026-12-02T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "1 day ago",
-   "portLabel": "1 day ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "26h",
    "targetIso": "2026-12-02T09:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "1 day ago",
-   "portLabel": "1 day ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "30h",
    "targetIso": "2026-12-02T05:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "1 day ago",
-   "portLabel": "1 day ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "35h",
    "targetIso": "2026-12-02T00:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "1 day ago",
-   "portLabel": "1 day ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "36h",
    "targetIso": "2026-12-01T23:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "1 day ago",
-   "portLabel": "2 days ago",
-   "agree": false,
-   "cause": "early-hours-to-days-flip"
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "41h",
    "targetIso": "2026-12-01T18:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "1 day ago",
-   "portLabel": "2 days ago",
-   "agree": false,
-   "cause": "early-hours-to-days-flip"
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "41h59m",
    "targetIso": "2026-12-01T17:19:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "1 day ago",
-   "portLabel": "2 days ago",
-   "agree": false,
-   "cause": "early-hours-to-days-flip"
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "42h",
    "targetIso": "2026-12-01T17:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "2 days ago",
-   "portLabel": "2 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "2 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "48h",
    "targetIso": "2026-12-01T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "2 days ago",
-   "portLabel": "2 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "2 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "72h",
    "targetIso": "2026-11-30T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "3 days ago",
-   "portLabel": "3 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "3 days ago",
+   "portLabelProposed": "3 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "7d",
    "targetIso": "2026-11-26T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "7 days ago",
-   "portLabel": "7 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "7 days ago",
+   "portLabelProposed": "7 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "20d",
    "targetIso": "2026-11-13T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "20 days ago",
-   "portLabel": "20 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "20 days ago",
+   "portLabelProposed": "20 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "25d",
    "targetIso": "2026-11-08T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "25 days ago",
-   "portLabel": "25 days ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "25 days ago",
+   "portLabelProposed": "25 days ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "30d",
    "targetIso": "2026-11-03T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 1 month ago",
-   "portLabel": "about 1 month ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "about 1 month ago",
+   "portLabelProposed": "about 1 month ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "60d",
    "targetIso": "2026-10-04T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "2 months ago",
-   "portLabel": "about 2 months ago",
-   "agree": false,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "2 months ago",
+   "portLabelProposed": "2 months ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "300d",
    "targetIso": "2026-02-06T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "10 months ago",
-   "portLabel": "about 10 months ago",
-   "agree": false,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "10 months ago",
+   "portLabelProposed": "10 months ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "365d",
    "targetIso": "2025-12-03T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 1 year ago",
-   "portLabel": "about 1 year ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "about 1 year ago",
+   "portLabelProposed": "about 1 year ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "400d",
    "targetIso": "2025-10-29T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 1 year ago",
-   "portLabel": "about 1 year ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "about 1 year ago",
+   "portLabelProposed": "about 1 year ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   },
   {
+   "table": "legacy",
    "offset": "800d",
    "targetIso": "2024-09-24T11:18:17.975Z",
-   "nowIso": "2026-12-03T11:18:17.975Z",
    "referenceLabel": "about 2 years ago",
-   "portLabel": "about 2 years ago",
-   "agree": true,
-   "cause": "long-band-prefix"
+   "portLabelCurrent": "about 2 years ago",
+   "portLabelProposed": "about 2 years ago",
+   "labelPathByZone": {},
+   "labelZoneDivergent": false,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "0s",
+   "targetIso": "2026-12-03T11:18:17.975Z",
+   "referenceLabel": "less than 5 seconds ago",
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 5 seconds ago",
+   "labelPathByZone": {
+    "UTC": "less than 5 seconds ago",
+    "Asia_Tokyo": "less than 5 seconds ago",
+    "Asia_Saigon": "less than 5 seconds ago",
+    "America_Los_Angeles": "less than 5 seconds ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "1s",
+   "targetIso": "2026-12-03T11:18:16.975Z",
+   "referenceLabel": "less than 5 seconds ago",
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 5 seconds ago",
+   "labelPathByZone": {
+    "UTC": "less than 5 seconds ago",
+    "Asia_Tokyo": "less than 5 seconds ago",
+    "Asia_Saigon": "less than 5 seconds ago",
+    "America_Los_Angeles": "less than 5 seconds ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "4s",
+   "targetIso": "2026-12-03T11:18:13.975Z",
+   "referenceLabel": "less than 5 seconds ago",
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 5 seconds ago",
+   "labelPathByZone": {
+    "UTC": "less than 5 seconds ago",
+    "Asia_Tokyo": "less than 5 seconds ago",
+    "Asia_Saigon": "less than 5 seconds ago",
+    "America_Los_Angeles": "less than 5 seconds ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "5s",
+   "targetIso": "2026-12-03T11:18:12.975Z",
+   "referenceLabel": "less than 10 seconds ago",
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 10 seconds ago",
+   "labelPathByZone": {
+    "UTC": "less than 10 seconds ago",
+    "Asia_Tokyo": "less than 10 seconds ago",
+    "Asia_Saigon": "less than 10 seconds ago",
+    "America_Los_Angeles": "less than 10 seconds ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "9s",
+   "targetIso": "2026-12-03T11:18:08.975Z",
+   "referenceLabel": "less than 10 seconds ago",
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 10 seconds ago",
+   "labelPathByZone": {
+    "UTC": "less than 10 seconds ago",
+    "Asia_Tokyo": "less than 10 seconds ago",
+    "Asia_Saigon": "less than 10 seconds ago",
+    "America_Los_Angeles": "less than 10 seconds ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "10s",
+   "targetIso": "2026-12-03T11:18:07.975Z",
+   "referenceLabel": "less than 20 seconds ago",
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 20 seconds ago",
+   "labelPathByZone": {
+    "UTC": "less than 20 seconds ago",
+    "Asia_Tokyo": "less than 20 seconds ago",
+    "Asia_Saigon": "less than 20 seconds ago",
+    "America_Los_Angeles": "less than 20 seconds ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "19s",
+   "targetIso": "2026-12-03T11:17:58.975Z",
+   "referenceLabel": "less than 20 seconds ago",
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "less than 20 seconds ago",
+   "labelPathByZone": {
+    "UTC": "less than 20 seconds ago",
+    "Asia_Tokyo": "less than 20 seconds ago",
+    "Asia_Saigon": "less than 20 seconds ago",
+    "America_Los_Angeles": "less than 20 seconds ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "20s",
+   "targetIso": "2026-12-03T11:17:57.975Z",
+   "referenceLabel": "half a minute ago",
+   "portLabelCurrent": "less than a minute ago",
+   "portLabelProposed": "half a minute ago",
+   "labelPathByZone": {
+    "UTC": "half a minute ago",
+    "Asia_Tokyo": "half a minute ago",
+    "Asia_Saigon": "half a minute ago",
+    "America_Los_Angeles": "half a minute ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "30s",
+   "targetIso": "2026-12-03T11:17:47.975Z",
+   "referenceLabel": "half a minute ago",
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "half a minute ago",
+   "labelPathByZone": {
+    "UTC": "half a minute ago",
+    "Asia_Tokyo": "half a minute ago",
+    "Asia_Saigon": "half a minute ago",
+    "America_Los_Angeles": "half a minute ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "39s",
+   "targetIso": "2026-12-03T11:17:38.975Z",
+   "referenceLabel": "half a minute ago",
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "half a minute ago",
+   "labelPathByZone": {
+    "UTC": "half a minute ago",
+    "Asia_Tokyo": "half a minute ago",
+    "Asia_Saigon": "half a minute ago",
+    "America_Los_Angeles": "half a minute ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "40s",
+   "targetIso": "2026-12-03T11:17:37.975Z",
+   "referenceLabel": "less than a minute ago",
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "59s",
+   "targetIso": "2026-12-03T11:17:18.975Z",
+   "referenceLabel": "less than a minute ago",
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "less than a minute ago",
+   "labelPathByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "60s",
+   "targetIso": "2026-12-03T11:17:17.975Z",
+   "referenceLabel": "1 minute ago",
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "89s",
+   "targetIso": "2026-12-03T11:16:48.975Z",
+   "referenceLabel": "1 minute ago",
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "90s",
+   "targetIso": "2026-12-03T11:16:47.975Z",
+   "referenceLabel": "2 minutes ago",
+   "portLabelCurrent": "2 minutes ago",
+   "portLabelProposed": "2 minutes ago",
+   "labelPathByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "1m",
+   "targetIso": "2026-12-03T11:17:17.975Z",
+   "referenceLabel": "1 minute ago",
+   "portLabelCurrent": "1 minute ago",
+   "portLabelProposed": "1 minute ago",
+   "labelPathByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "2m",
+   "targetIso": "2026-12-03T11:16:17.975Z",
+   "referenceLabel": "2 minutes ago",
+   "portLabelCurrent": "2 minutes ago",
+   "portLabelProposed": "2 minutes ago",
+   "labelPathByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "44m",
+   "targetIso": "2026-12-03T10:34:17.975Z",
+   "referenceLabel": "44 minutes ago",
+   "portLabelCurrent": "44 minutes ago",
+   "portLabelProposed": "44 minutes ago",
+   "labelPathByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "45m",
+   "targetIso": "2026-12-03T10:33:17.975Z",
+   "referenceLabel": "about 1 hour ago",
+   "portLabelCurrent": "about 1 hour ago",
+   "portLabelProposed": "about 1 hour ago",
+   "labelPathByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "89m",
+   "targetIso": "2026-12-03T09:49:17.975Z",
+   "referenceLabel": "about 1 hour ago",
+   "portLabelCurrent": "about 1 hour ago",
+   "portLabelProposed": "about 1 hour ago",
+   "labelPathByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "90m",
+   "targetIso": "2026-12-03T09:48:17.975Z",
+   "referenceLabel": "about 2 hours ago",
+   "portLabelCurrent": "about 2 hours ago",
+   "portLabelProposed": "about 2 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "1h",
+   "targetIso": "2026-12-03T10:18:17.975Z",
+   "referenceLabel": "about 1 hour ago",
+   "portLabelCurrent": "about 1 hour ago",
+   "portLabelProposed": "about 1 hour ago",
+   "labelPathByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "5h",
+   "targetIso": "2026-12-03T06:18:17.975Z",
+   "referenceLabel": "about 5 hours ago",
+   "portLabelCurrent": "about 5 hours ago",
+   "portLabelProposed": "about 5 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   },
+   "fieldCurrentAgree": false,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "12h",
+   "targetIso": "2026-12-02T23:18:17.975Z",
+   "referenceLabel": "about 12 hours ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 12 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   },
+   "fieldCurrentAgree": false,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "20h",
+   "targetIso": "2026-12-02T15:18:17.975Z",
+   "referenceLabel": "about 20 hours ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 20 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   },
+   "fieldCurrentAgree": false,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "22h",
+   "targetIso": "2026-12-02T13:18:17.975Z",
+   "referenceLabel": "about 22 hours ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 22 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   },
+   "fieldCurrentAgree": false,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "23h",
+   "targetIso": "2026-12-02T12:18:17.975Z",
+   "referenceLabel": "about 23 hours ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 23 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   },
+   "fieldCurrentAgree": false,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "23h59m",
+   "targetIso": "2026-12-02T11:19:17.975Z",
+   "referenceLabel": "about 24 hours ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "about 24 hours ago",
+   "labelPathByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   },
+   "fieldCurrentAgree": false,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "24h",
+   "targetIso": "2026-12-02T11:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "25h",
+   "targetIso": "2026-12-02T10:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "30h",
+   "targetIso": "2026-12-02T05:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "35h",
+   "targetIso": "2026-12-02T00:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "36h",
+   "targetIso": "2026-12-01T23:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "41h",
+   "targetIso": "2026-12-01T18:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "41h59m",
+   "targetIso": "2026-12-01T17:19:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": false,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "42h",
+   "targetIso": "2026-12-01T17:18:17.975Z",
+   "referenceLabel": "2 days ago",
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "2 days ago",
+   "labelPathByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "47h59m",
+   "targetIso": "2026-12-01T11:19:17.975Z",
+   "referenceLabel": "2 days ago",
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "2 days ago",
+   "labelPathByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "48h",
+   "targetIso": "2026-12-01T11:18:17.975Z",
+   "referenceLabel": "2 days ago",
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "2 days ago",
+   "labelPathByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "52h",
+   "targetIso": "2026-12-01T07:18:17.975Z",
+   "referenceLabel": "2 days ago",
+   "portLabelCurrent": "2 days ago",
+   "portLabelProposed": "2 days ago",
+   "labelPathByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "72h",
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "referenceLabel": "3 days ago",
+   "portLabelCurrent": "3 days ago",
+   "portLabelProposed": "3 days ago",
+   "labelPathByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "3d",
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "referenceLabel": "3 days ago",
+   "portLabelCurrent": "3 days ago",
+   "portLabelProposed": "3 days ago",
+   "labelPathByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "5d",
+   "targetIso": "2026-11-28T11:18:17.975Z",
+   "referenceLabel": "5 days ago",
+   "portLabelCurrent": "5 days ago",
+   "portLabelProposed": "5 days ago",
+   "labelPathByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "7d",
+   "targetIso": "2026-11-26T11:18:17.975Z",
+   "referenceLabel": "7 days ago",
+   "portLabelCurrent": "7 days ago",
+   "portLabelProposed": "7 days ago",
+   "labelPathByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "13d",
+   "targetIso": "2026-11-20T11:18:17.975Z",
+   "referenceLabel": "13 days ago",
+   "portLabelCurrent": "13 days ago",
+   "portLabelProposed": "13 days ago",
+   "labelPathByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "20d",
+   "targetIso": "2026-11-13T11:18:17.975Z",
+   "referenceLabel": "20 days ago",
+   "portLabelCurrent": "20 days ago",
+   "portLabelProposed": "20 days ago",
+   "labelPathByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "25d",
+   "targetIso": "2026-11-08T11:18:17.975Z",
+   "referenceLabel": "25 days ago",
+   "portLabelCurrent": "25 days ago",
+   "portLabelProposed": "25 days ago",
+   "labelPathByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "28d",
+   "targetIso": "2026-11-05T11:18:17.975Z",
+   "referenceLabel": "28 days ago",
+   "portLabelCurrent": "28 days ago",
+   "portLabelProposed": "28 days ago",
+   "labelPathByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "29d",
+   "targetIso": "2026-11-04T11:18:17.975Z",
+   "referenceLabel": "29 days ago",
+   "portLabelCurrent": "29 days ago",
+   "portLabelProposed": "29 days ago",
+   "labelPathByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "30d",
+   "targetIso": "2026-11-03T11:18:17.975Z",
+   "referenceLabel": "about 1 month ago",
+   "portLabelCurrent": "about 1 month ago",
+   "portLabelProposed": "about 1 month ago",
+   "labelPathByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "31d",
+   "targetIso": "2026-11-02T11:18:17.975Z",
+   "referenceLabel": "about 1 month ago",
+   "portLabelCurrent": "about 1 month ago",
+   "portLabelProposed": "about 1 month ago",
+   "labelPathByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "45d",
+   "targetIso": "2026-10-19T11:18:17.975Z",
+   "referenceLabel": "about 2 months ago",
+   "portLabelCurrent": "about 2 months ago",
+   "portLabelProposed": "about 2 months ago",
+   "labelPathByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 1 month ago"
+   },
+   "labelZoneDivergent": true,
+   "referenceFieldByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": false
+  },
+  {
+   "table": "extended",
+   "offset": "59d",
+   "targetIso": "2026-10-05T11:18:17.975Z",
+   "referenceLabel": "about 2 months ago",
+   "portLabelCurrent": "about 2 months ago",
+   "portLabelProposed": "about 2 months ago",
+   "labelPathByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "60d",
+   "targetIso": "2026-10-04T11:18:17.975Z",
+   "referenceLabel": "2 months ago",
+   "portLabelCurrent": "2 months ago",
+   "portLabelProposed": "2 months ago",
+   "labelPathByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   },
+   "labelZoneDivergent": true,
+   "referenceFieldByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "2 months ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "2 months ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "2 months ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": false
+  },
+  {
+   "table": "extended",
+   "offset": "90d",
+   "targetIso": "2026-09-04T11:18:17.975Z",
+   "referenceLabel": "3 months ago",
+   "portLabelCurrent": "3 months ago",
+   "portLabelProposed": "3 months ago",
+   "labelPathByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "180d",
+   "targetIso": "2026-06-06T11:18:17.975Z",
+   "referenceLabel": "6 months ago",
+   "portLabelCurrent": "6 months ago",
+   "portLabelProposed": "6 months ago",
+   "labelPathByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "300d",
+   "targetIso": "2026-02-06T11:18:17.975Z",
+   "referenceLabel": "10 months ago",
+   "portLabelCurrent": "10 months ago",
+   "portLabelProposed": "10 months ago",
+   "labelPathByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "364d",
+   "targetIso": "2025-12-04T11:18:17.975Z",
+   "referenceLabel": "12 months ago",
+   "portLabelCurrent": "12 months ago",
+   "portLabelProposed": "12 months ago",
+   "labelPathByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "365d",
+   "targetIso": "2025-12-03T11:18:17.975Z",
+   "referenceLabel": "about 1 year ago",
+   "portLabelCurrent": "about 1 year ago",
+   "portLabelProposed": "about 1 year ago",
+   "labelPathByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "400d",
+   "targetIso": "2025-10-29T11:18:17.975Z",
+   "referenceLabel": "about 1 year ago",
+   "portLabelCurrent": "about 1 year ago",
+   "portLabelProposed": "about 1 year ago",
+   "labelPathByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "450d",
+   "targetIso": "2025-09-09T11:18:17.975Z",
+   "referenceLabel": "about 1 year ago",
+   "portLabelCurrent": "about 1 year ago",
+   "portLabelProposed": "about 1 year ago",
+   "labelPathByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "480d",
+   "targetIso": "2025-08-10T11:18:17.975Z",
+   "referenceLabel": "over 1 year ago",
+   "portLabelCurrent": "over 1 year ago",
+   "portLabelProposed": "over 1 year ago",
+   "labelPathByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "550d",
+   "targetIso": "2025-06-01T11:18:17.975Z",
+   "referenceLabel": "over 1 year ago",
+   "portLabelCurrent": "over 1 year ago",
+   "portLabelProposed": "over 1 year ago",
+   "labelPathByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "650d",
+   "targetIso": "2025-02-21T11:18:17.975Z",
+   "referenceLabel": "almost 2 years ago",
+   "portLabelCurrent": "almost 2 years ago",
+   "portLabelProposed": "almost 2 years ago",
+   "labelPathByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "700d",
+   "targetIso": "2025-01-02T11:18:17.975Z",
+   "referenceLabel": "almost 2 years ago",
+   "portLabelCurrent": "almost 2 years ago",
+   "portLabelProposed": "almost 2 years ago",
+   "labelPathByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "750d",
+   "targetIso": "2024-11-13T11:18:17.975Z",
+   "referenceLabel": "about 2 years ago",
+   "portLabelCurrent": "about 2 years ago",
+   "portLabelProposed": "about 2 years ago",
+   "labelPathByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "800d",
+   "targetIso": "2024-09-24T11:18:17.975Z",
+   "referenceLabel": "about 2 years ago",
+   "portLabelCurrent": "about 2 years ago",
+   "portLabelProposed": "about 2 years ago",
+   "labelPathByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "900d",
+   "targetIso": "2024-06-16T11:18:17.975Z",
+   "referenceLabel": "over 2 years ago",
+   "portLabelCurrent": "over 2 years ago",
+   "portLabelProposed": "over 2 years ago",
+   "labelPathByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "1000d",
+   "targetIso": "2024-03-08T11:18:17.975Z",
+   "referenceLabel": "over 2 years ago",
+   "portLabelCurrent": "over 2 years ago",
+   "portLabelProposed": "over 2 years ago",
+   "labelPathByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "1100d",
+   "targetIso": "2023-11-29T11:18:17.975Z",
+   "referenceLabel": "about 3 years ago",
+   "portLabelCurrent": "about 3 years ago",
+   "portLabelProposed": "about 3 years ago",
+   "labelPathByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "1300d",
+   "targetIso": "2023-05-13T11:18:17.975Z",
+   "referenceLabel": "over 3 years ago",
+   "portLabelCurrent": "over 3 years ago",
+   "portLabelProposed": "over 3 years ago",
+   "labelPathByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "1500d",
+   "targetIso": "2022-10-25T11:18:17.975Z",
+   "referenceLabel": "about 4 years ago",
+   "portLabelCurrent": "about 4 years ago",
+   "portLabelProposed": "about 4 years ago",
+   "labelPathByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "2000d",
+   "targetIso": "2021-06-12T11:18:17.975Z",
+   "referenceLabel": "over 5 years ago",
+   "portLabelCurrent": "over 5 years ago",
+   "portLabelProposed": "over 5 years ago",
+   "labelPathByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "1d4h-cross",
+   "targetIso": "2026-12-02T07:18:17.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
+  },
+  {
+   "table": "extended",
+   "offset": "23h59m59s",
+   "targetIso": "2026-12-02T11:18:18.975Z",
+   "referenceLabel": "1 day ago",
+   "portLabelCurrent": "1 day ago",
+   "portLabelProposed": "1 day ago",
+   "labelPathByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "labelZoneDivergent": false,
+   "referenceFieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldCurrentByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "portFieldProposedByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   },
+   "fieldCurrentAgree": true,
+   "fieldProposedAgree": true,
+   "labelCurrentAgree": true,
+   "labelProposedAgree": true,
+   "labelZoneInvariant": true
   }
  ]
 }
