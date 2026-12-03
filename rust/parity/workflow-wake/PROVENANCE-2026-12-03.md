@@ -20,3 +20,18 @@ test_support.rs          n/a            0
 
 carried-lines = the diff the carry commit recorded against main 1441a87b.
 branch-tip-difflines = changed lines between feature/auth-flow-pages and this branch, same path (0 = identical).
+
+## Correction, later the same day
+
+`feature/auth-flow-pages` no longer exists: batch N merged it as `450375f3` ("Merge the
+auth/onboarding front-app block and the compiled WAIT/wake pipeline") and the branch was
+deleted. The comparison above was valid when it ran, but the row that matters now is measured
+against current `main`:
+
+    git -C <worktree> diff --stat main HEAD -- rust/crates/server/src/workflow/     ->  empty
+    git show main:rust/crates/server/src/workflow/wake.rs | wc -l                   ->  967
+    git show main:rust/crates/server/src/workflow/pending_wake_up.rs | wc -l         ->  1168
+
+So the ten files on main are byte-identical to the ones this lane adopted. The carry and the
+adoption commits are both already represented in main's content, and this branch's only
+contribution past `1441a87b` is this evidence directory. See `HANDOFF.md`.
