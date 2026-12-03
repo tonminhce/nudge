@@ -939,16 +939,14 @@ pub fn GettingStartedPage() -> impl IntoView {
     let progress = RwSignal::new(GettingStartedProgress::default());
     let settled = RwSignal::new(false);
     let failed = RwSignal::new(false);
-    let reload = RwSignal::new(0_u32);
 
-    let navigate_for_effect = navigate.clone();
-    Effect::new(move |_| {
-        reload.get();
+    let navigate_for_load = navigate.clone();
+    let load = Callback::new(move |_: ()| {
         failed.set(false);
         settled.set(false);
         let token = read_storage("nudge.token").unwrap_or_default();
         if token.is_empty() {
-            navigate_for_effect(SIGN_IN_TARGET, Default::default());
+            navigate_for_load(SIGN_IN_TARGET, Default::default());
             return;
         }
         spawn_scoped(async move {
@@ -967,6 +965,7 @@ pub fn GettingStartedPage() -> impl IntoView {
             settled.set(true);
         });
     });
+    Effect::new(move |_| load.run(()));
 
     view! {
         <div class="getting-started-page">
@@ -984,7 +983,7 @@ pub fn GettingStartedPage() -> impl IntoView {
                                 <Button
                                     variant=ButtonVariant::Outline
                                     on_click=Callback::new(move |_: leptos::web_sys::MouseEvent| {
-                                        reload.update(|count| *count += 1)
+                                        load.run(())
                                     })
                                 >
                                     {GETTING_STARTED_RETRY_LABEL}

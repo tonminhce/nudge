@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T02:25:30.796Z",
+  "generatedAt": "2026-12-03T03:29:31.218Z",
   "routes": [
     {
       "route": "verify-email",
@@ -99,59 +99,34 @@
       "route": "reset-password-token",
       "side": "authed",
       "referenceNodes": 1593,
-      "portNodes": 868,
+      "portNodes": 869,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
       "portUrl": "http://127.0.0.1:3024/objects/people",
       "structure": [
         {
           "tag": "div",
           "reference": 64,
-          "nudge": 80
+          "nudge": 78
         },
         {
           "tag": "span",
           "reference": 27,
-          "nudge": 93
+          "nudge": 92
         },
         {
           "tag": "svg",
           "reference": 11,
-          "nudge": 33
+          "nudge": 28
         },
         {
           "tag": "path",
           "reference": 21,
-          "nudge": 70
+          "nudge": 56
         },
         {
           "tag": "button",
           "reference": 9,
-          "nudge": 15
-        },
-        {
-          "tag": "header",
-          "reference": 0,
-          "nudge": 2
-        },
-        {
-          "tag": "a",
-          "reference": 0,
-          "nudge": 9
-        },
-        {
-          "tag": "g",
-          "reference": 0,
-          "nudge": 2
-        },
-        {
-          "tag": "circle",
-          "reference": 0,
-          "nudge": 1
-        },
-        {
-          "tag": "kbd",
-          "reference": 0,
-          "nudge": 1
+          "nudge": 11
         },
         {
           "tag": "aside",
@@ -164,7 +139,17 @@
           "nudge": 1
         },
         {
+          "tag": "a",
+          "reference": 0,
+          "nudge": 8
+        },
+        {
           "tag": "main",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "header",
           "reference": 0,
           "nudge": 1
         },
@@ -187,10 +172,8 @@
         "6|div|you do not have permission to perform this actio"
       ],
       "extra": [
-        "5|span|search",
-        "5|kbd|⌘ k",
-        "9|span|f",
-        "8|span|fk scalar proof",
+        "9|span|a",
+        "8|span|aggregate parity",
         "6|span|home",
         "6|div|opened",
         "7|span|people",
@@ -284,8 +267,8 @@
         "6|div|you do not have permission to perform this actio"
       ],
       "extra": [
-        "8|span|f",
-        "6|div|welcome, fk scalar proof.",
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
         "10|span|continue",
         "5|a|privacy policy",
         "5|span|•",
@@ -305,7 +288,7 @@
       "referenceNodes": 1613,
       "portNodes": 76,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
-      "portUrl": "http://127.0.0.1:3024/invite/a9bc3907-146c-49a8-9815-0d394308934c",
+      "portUrl": "http://127.0.0.1:3024/welcome",
       "structure": [
         {
           "tag": "div",
@@ -365,8 +348,8 @@
         "19|span|options"
       ],
       "extra": [
-        "8|span|f",
-        "6|div|welcome, fk scalar proof.",
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
         "10|span|continue",
         "5|a|privacy policy",
         "5|span|•",
@@ -384,7 +367,7 @@
       "referenceNodes": 1237,
       "portNodes": 76,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/invite/2cd863e7-a152-442a-b94d-aec2930bc819",
-      "portUrl": "http://127.0.0.1:3024/invite/a9bc3907-146c-49a8-9815-0d394308934c",
+      "portUrl": "http://127.0.0.1:3024/welcome",
       "structure": [
         {
           "tag": "div",
@@ -406,8 +389,8 @@
         "8|a|terms of service"
       ],
       "extra": [
-        "8|span|f",
-        "6|div|welcome, fk scalar proof.",
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
         "10|span|continue",
         "5|a|privacy policy",
         "5|span|•",
@@ -423,19 +406,19 @@
       "route": "workspace-activation",
       "side": "authed",
       "referenceNodes": 1600,
-      "portNodes": 52,
+      "portNodes": 64,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
       "portUrl": "http://127.0.0.1:3024/workspace-activation",
       "structure": [
         {
           "tag": "div",
           "reference": 54,
-          "nudge": 2
+          "nudge": 5
         },
         {
           "tag": "span",
           "reference": 25,
-          "nudge": 0
+          "nudge": 5
         },
         {
           "tag": "svg",
@@ -453,14 +436,9 @@
           "nudge": 0
         },
         {
-          "tag": "h1",
-          "reference": 0,
-          "nudge": 1
-        },
-        {
           "tag": "p",
           "reference": 0,
-          "nudge": 1
+          "nudge": 5
         }
       ],
       "missing": [
@@ -475,8 +453,15 @@
         "19|span|options"
       ],
       "extra": [
-        "3|h1|activate workspace",
-        "3|p|this route is reserved by the nudge-compatible a"
+        "5|p|verifying your",
+        "6|span|login token",
+        "5|p|creating your",
+        "6|span|workspace",
+        "5|p|setting up your",
+        "6|span|database",
+        "6|span|data model",
+        "5|p|prefilling your",
+        "6|span|workspace data"
       ],
       "styled": [],
       "animations": {
@@ -488,47 +473,17 @@
       "route": "workspace-activation",
       "side": "guest",
       "referenceNodes": 1237,
-      "portNodes": 52,
+      "portNodes": 76,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-      "portUrl": "http://127.0.0.1:3024/workspace-activation",
+      "portUrl": "http://127.0.0.1:3024/welcome",
       "structure": [
         {
           "tag": "div",
           "reference": 22,
-          "nudge": 2
+          "nudge": 15
         },
         {
-          "tag": "a",
-          "reference": 3,
-          "nudge": 0
-        },
-        {
-          "tag": "span",
-          "reference": 5,
-          "nudge": 0
-        },
-        {
-          "tag": "form",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "input",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "button",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "h1",
-          "reference": 0,
-          "nudge": 1
-        },
-        {
-          "tag": "p",
+          "tag": "section",
           "reference": 0,
           "nudge": 1
         }
@@ -542,8 +497,12 @@
         "8|a|terms of service"
       ],
       "extra": [
-        "3|h1|activate workspace",
-        "3|p|this route is reserved by the nudge-compatible a"
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
       ],
       "styled": [],
       "animations": {
@@ -555,19 +514,19 @@
       "route": "create/profile",
       "side": "authed",
       "referenceNodes": 1580,
-      "portNodes": 52,
+      "portNodes": 86,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
       "portUrl": "http://127.0.0.1:3024/create/profile",
       "structure": [
         {
           "tag": "div",
           "reference": 54,
-          "nudge": 2
+          "nudge": 22
         },
         {
           "tag": "span",
           "reference": 25,
-          "nudge": 0
+          "nudge": 2
         },
         {
           "tag": "svg",
@@ -582,7 +541,7 @@
         {
           "tag": "button",
           "reference": 8,
-          "nudge": 0
+          "nudge": 2
         },
         {
           "tag": "h1",
@@ -593,6 +552,16 @@
           "tag": "p",
           "reference": 0,
           "nudge": 1
+        },
+        {
+          "tag": "label",
+          "reference": 0,
+          "nudge": 3
+        },
+        {
+          "tag": "input",
+          "reference": 0,
+          "nudge": 3
         }
       ],
       "missing": [
@@ -607,8 +576,12 @@
         "19|span|options"
       ],
       "extra": [
-        "3|h1|create profile",
-        "3|p|this route is reserved by the nudge-compatible a"
+        "7|h1|create profile",
+        "7|p|how you'll appear to teammates and agents.",
+        "10|label|first name",
+        "10|label|last name",
+        "8|label|job title",
+        "9|span|continue"
       ],
       "styled": [],
       "animations": {
@@ -625,47 +598,17 @@
       "route": "create/profile",
       "side": "guest",
       "referenceNodes": 1239,
-      "portNodes": 52,
+      "portNodes": 76,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-      "portUrl": "http://127.0.0.1:3024/create/profile",
+      "portUrl": "http://127.0.0.1:3024/welcome",
       "structure": [
         {
           "tag": "div",
           "reference": 22,
-          "nudge": 2
+          "nudge": 15
         },
         {
-          "tag": "a",
-          "reference": 3,
-          "nudge": 0
-        },
-        {
-          "tag": "span",
-          "reference": 5,
-          "nudge": 0
-        },
-        {
-          "tag": "form",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "input",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "button",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "h1",
-          "reference": 0,
-          "nudge": 1
-        },
-        {
-          "tag": "p",
+          "tag": "section",
           "reference": 0,
           "nudge": 1
         }
@@ -679,8 +622,12 @@
         "8|a|terms of service"
       ],
       "extra": [
-        "3|h1|create profile",
-        "3|p|this route is reserved by the nudge-compatible a"
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
       ],
       "styled": [],
       "animations": {
@@ -692,19 +639,19 @@
       "route": "sync/emails",
       "side": "authed",
       "referenceNodes": 1602,
-      "portNodes": 53,
+      "portNodes": 126,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
       "portUrl": "http://127.0.0.1:3024/sync/emails",
       "structure": [
         {
           "tag": "div",
           "reference": 54,
-          "nudge": 4
+          "nudge": 35
         },
         {
           "tag": "span",
           "reference": 25,
-          "nudge": 0
+          "nudge": 23
         },
         {
           "tag": "svg",
@@ -719,7 +666,17 @@
         {
           "tag": "button",
           "reference": 8,
-          "nudge": 0
+          "nudge": 3
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
         }
       ],
       "missing": [
@@ -733,52 +690,51 @@
         "18|span|sort",
         "19|span|options"
       ],
-      "extra": [],
+      "extra": [
+        "7|h1|import your contacts",
+        "7|p|connect your email and calendar to see your enti",
+        "9|span|soc2",
+        "9|span|gdpr",
+        "11|span|tim cook",
+        "11|span|q4 roadmap",
+        "11|span|phil schiller",
+        "11|span|design review",
+        "11|span|craig federighi",
+        "11|span|platform notes",
+        "11|span|weekly sync",
+        "11|span|10:00",
+        "11|span|14:30",
+        "11|div|companies",
+        "11|div|apple",
+        "11|div|stripe",
+        "9|span|only you will be able to see your emails and eve",
+        "10|span|continue with microsoft",
+        "10|span|continue with google",
+        "7|button|skip"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
-        "port": [
-          "800:linear"
-        ]
+        "port": []
       }
     },
     {
       "route": "sync/emails",
       "side": "guest",
       "referenceNodes": 1239,
-      "portNodes": 53,
+      "portNodes": 76,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-      "portUrl": "http://127.0.0.1:3024/sync/emails",
+      "portUrl": "http://127.0.0.1:3024/welcome",
       "structure": [
         {
           "tag": "div",
           "reference": 22,
-          "nudge": 4
+          "nudge": 15
         },
         {
-          "tag": "a",
-          "reference": 3,
-          "nudge": 0
-        },
-        {
-          "tag": "span",
-          "reference": 5,
-          "nudge": 0
-        },
-        {
-          "tag": "form",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "input",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "button",
-          "reference": 1,
-          "nudge": 0
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
         }
       ],
       "missing": [
@@ -789,27 +745,145 @@
         "8|span|•",
         "8|a|terms of service"
       ],
-      "extra": [],
+      "extra": [
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
-        "port": [
-          "800:linear"
-        ]
+        "port": []
       }
     },
     {
       "route": "invite-team",
       "side": "authed",
       "referenceNodes": 1602,
-      "portNodes": 53,
+      "portNodes": 80,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
       "portUrl": "http://127.0.0.1:3024/invite-team",
       "structure": [
         {
           "tag": "div",
           "reference": 54,
-          "nudge": 4
+          "nudge": 20
+        },
+        {
+          "tag": "span",
+          "reference": 25,
+          "nudge": 2
+        },
+        {
+          "tag": "svg",
+          "reference": 9,
+          "nudge": 0
+        },
+        {
+          "tag": "path",
+          "reference": 18,
+          "nudge": 0
+        },
+        {
+          "tag": "button",
+          "reference": 8,
+          "nudge": 2
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "input",
+          "reference": 0,
+          "nudge": 3
+        }
+      ],
+      "missing": [
+        "13|span|m",
+        "14|div|my workspace",
+        "13|span|home",
+        "15|div|probes",
+        "19|div|all probes",
+        "18|span|· 1",
+        "19|span|filter",
+        "18|span|sort",
+        "19|span|options"
+      ],
+      "extra": [
+        "7|h1|invite your team",
+        "7|p|get the most out of your workspace by inviting y",
+        "9|span|invite",
+        "7|button|skip"
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "invite-team",
+      "side": "guest",
+      "referenceNodes": 1239,
+      "portNodes": 76,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
+      "portUrl": "http://127.0.0.1:3024/welcome",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 22,
+          "nudge": 15
+        },
+        {
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
+        }
+      ],
+      "missing": [
+        "11|span|m",
+        "9|div|welcome, my workspace.",
+        "13|span|continue",
+        "8|a|privacy policy",
+        "8|span|•",
+        "8|a|terms of service"
+      ],
+      "extra": [
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
+      "styled": [],
+      "animations": {
+        "reference": [],
+        "port": []
+      }
+    },
+    {
+      "route": "book-call",
+      "side": "authed",
+      "referenceNodes": 1602,
+      "portNodes": 68,
+      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+      "portUrl": "http://127.0.0.1:3024/book-call",
+      "structure": [
+        {
+          "tag": "div",
+          "reference": 54,
+          "nudge": 13
         },
         {
           "tag": "span",
@@ -829,7 +903,22 @@
         {
           "tag": "button",
           "reference": 8,
-          "nudge": 0
+          "nudge": 1
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "iframe",
+          "reference": 0,
+          "nudge": 1
         }
       ],
       "missing": [
@@ -843,52 +932,34 @@
         "18|span|sort",
         "19|span|options"
       ],
-      "extra": [],
+      "extra": [
+        "7|h1|talk to our team",
+        "7|p|book a 15-minute call and we'll help you get you",
+        "7|button|skip"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
-        "port": [
-          "800:linear"
-        ]
+        "port": []
       }
     },
     {
-      "route": "invite-team",
+      "route": "book-call",
       "side": "guest",
       "referenceNodes": 1239,
-      "portNodes": 53,
+      "portNodes": 76,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-      "portUrl": "http://127.0.0.1:3024/invite-team",
+      "portUrl": "http://127.0.0.1:3024/welcome",
       "structure": [
         {
           "tag": "div",
           "reference": 22,
-          "nudge": 4
+          "nudge": 15
         },
         {
-          "tag": "a",
-          "reference": 3,
-          "nudge": 0
-        },
-        {
-          "tag": "span",
-          "reference": 5,
-          "nudge": 0
-        },
-        {
-          "tag": "form",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "input",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "button",
-          "reference": 1,
-          "nudge": 0
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
         }
       ],
       "missing": [
@@ -899,142 +970,37 @@
         "8|span|•",
         "8|a|terms of service"
       ],
-      "extra": [],
+      "extra": [
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
-        "port": [
-          "800:linear"
-        ]
-      }
-    },
-    {
-      "route": "book-call",
-      "side": "authed",
-      "referenceNodes": 1602,
-      "portNodes": 53,
-      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
-      "portUrl": "http://127.0.0.1:3024/book-call",
-      "structure": [
-        {
-          "tag": "div",
-          "reference": 54,
-          "nudge": 4
-        },
-        {
-          "tag": "span",
-          "reference": 25,
-          "nudge": 0
-        },
-        {
-          "tag": "svg",
-          "reference": 9,
-          "nudge": 0
-        },
-        {
-          "tag": "path",
-          "reference": 18,
-          "nudge": 0
-        },
-        {
-          "tag": "button",
-          "reference": 8,
-          "nudge": 0
-        }
-      ],
-      "missing": [
-        "13|span|m",
-        "14|div|my workspace",
-        "13|span|home",
-        "15|div|probes",
-        "19|div|all probes",
-        "18|span|· 1",
-        "19|span|filter",
-        "18|span|sort",
-        "19|span|options"
-      ],
-      "extra": [],
-      "styled": [],
-      "animations": {
-        "reference": [],
-        "port": [
-          "800:linear"
-        ]
-      }
-    },
-    {
-      "route": "book-call",
-      "side": "guest",
-      "referenceNodes": 1239,
-      "portNodes": 53,
-      "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-      "portUrl": "http://127.0.0.1:3024/book-call",
-      "structure": [
-        {
-          "tag": "div",
-          "reference": 22,
-          "nudge": 4
-        },
-        {
-          "tag": "a",
-          "reference": 3,
-          "nudge": 0
-        },
-        {
-          "tag": "span",
-          "reference": 5,
-          "nudge": 0
-        },
-        {
-          "tag": "form",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "input",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "button",
-          "reference": 1,
-          "nudge": 0
-        }
-      ],
-      "missing": [
-        "11|span|m",
-        "9|div|welcome, my workspace.",
-        "13|span|continue",
-        "8|a|privacy policy",
-        "8|span|•",
-        "8|a|terms of service"
-      ],
-      "extra": [],
-      "styled": [],
-      "animations": {
-        "reference": [],
-        "port": [
-          "800:linear"
-        ]
+        "port": []
       }
     },
     {
       "route": "plan-required",
       "side": "authed",
       "referenceNodes": 1318,
-      "portNodes": 53,
+      "portNodes": 83,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
       "portUrl": "http://127.0.0.1:3024/plan-required",
       "structure": [
         {
           "tag": "div",
           "reference": 44,
-          "nudge": 4
+          "nudge": 20
         },
         {
           "tag": "span",
           "reference": 18,
-          "nudge": 0
+          "nudge": 7
         },
         {
           "tag": "svg",
@@ -1049,7 +1015,17 @@
         {
           "tag": "button",
           "reference": 4,
-          "nudge": 0
+          "nudge": 3
+        },
+        {
+          "tag": "h1",
+          "reference": 0,
+          "nudge": 1
+        },
+        {
+          "tag": "p",
+          "reference": 0,
+          "nudge": 1
         }
       ],
       "missing": [
@@ -1057,7 +1033,16 @@
         "14|div|my workspace",
         "13|span|home"
       ],
-      "extra": [],
+      "extra": [
+        "7|h1|upgrade your free trial",
+        "7|p|insert your billing details to get a free trial ",
+        "11|span|upgraded",
+        "11|span|· free",
+        "8|span|no charge will be made. you'll receive an email ",
+        "9|span|continue",
+        "8|button|log out",
+        "8|button|book a call"
+      ],
       "styled": [],
       "animations": {
         "reference": [
@@ -1071,48 +1056,26 @@
           "1500:linear",
           "1500:linear"
         ],
-        "port": [
-          "800:linear"
-        ]
+        "port": []
       }
     },
     {
       "route": "plan-required",
       "side": "guest",
       "referenceNodes": 1239,
-      "portNodes": 53,
+      "portNodes": 76,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-      "portUrl": "http://127.0.0.1:3024/plan-required",
+      "portUrl": "http://127.0.0.1:3024/welcome",
       "structure": [
         {
           "tag": "div",
           "reference": 22,
-          "nudge": 4
+          "nudge": 15
         },
         {
-          "tag": "a",
-          "reference": 3,
-          "nudge": 0
-        },
-        {
-          "tag": "span",
-          "reference": 5,
-          "nudge": 0
-        },
-        {
-          "tag": "form",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "input",
-          "reference": 1,
-          "nudge": 0
-        },
-        {
-          "tag": "button",
-          "reference": 1,
-          "nudge": 0
+          "tag": "section",
+          "reference": 0,
+          "nudge": 1
         }
       ],
       "missing": [
@@ -1123,13 +1086,18 @@
         "8|span|•",
         "8|a|terms of service"
       ],
-      "extra": [],
+      "extra": [
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
+        "10|span|continue",
+        "5|a|privacy policy",
+        "5|span|•",
+        "5|a|terms of service"
+      ],
       "styled": [],
       "animations": {
         "reference": [],
-        "port": [
-          "800:linear"
-        ]
+        "port": []
       }
     },
     {
@@ -1238,8 +1206,8 @@
         "8|a|terms of service"
       ],
       "extra": [
-        "8|span|f",
-        "6|div|welcome, fk scalar proof.",
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
         "10|span|continue",
         "5|a|privacy policy",
         "5|span|•",
@@ -1255,14 +1223,14 @@
       "route": "getting-started",
       "side": "authed",
       "referenceNodes": 1593,
-      "portNodes": 198,
+      "portNodes": 203,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
       "portUrl": "http://127.0.0.1:3024/getting-started",
       "structure": [
         {
           "tag": "div",
           "reference": 54,
-          "nudge": 13
+          "nudge": 17
         },
         {
           "tag": "span",
@@ -1325,11 +1293,6 @@
           "nudge": 1
         },
         {
-          "tag": "h1",
-          "reference": 0,
-          "nudge": 1
-        },
-        {
           "tag": "p",
           "reference": 0,
           "nudge": 1
@@ -1349,8 +1312,8 @@
       "extra": [
         "5|span|search",
         "5|kbd|⌘ k",
-        "9|span|f",
-        "8|span|fk scalar proof",
+        "9|span|a",
+        "8|span|aggregate parity",
         "6|span|home",
         "7|span|workspace",
         "7|span|companies",
@@ -1360,8 +1323,7 @@
         "7|span|people",
         "7|span|probes",
         "7|span|tasks",
-        "5|h1|getting started",
-        "5|p|this route is reserved by the nudge-compatible a"
+        "8|p|finish your setup"
       ],
       "styled": [],
       "animations": {
@@ -1397,8 +1359,8 @@
         "8|a|terms of service"
       ],
       "extra": [
-        "8|span|f",
-        "6|div|welcome, fk scalar proof.",
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
         "10|span|continue",
         "5|a|privacy policy",
         "5|span|•",
@@ -1414,7 +1376,7 @@
       "route": "dpa",
       "side": "authed",
       "referenceNodes": 1635,
-      "portNodes": 233,
+      "portNodes": 234,
       "referenceUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/legal/dpa",
       "portUrl": "http://127.0.0.1:3024/settings/profile",
       "structure": [
@@ -1700,8 +1662,8 @@
         "16|p|by using or signing the agreement, each party ac"
       ],
       "extra": [
-        "9|span|f",
-        "8|span|fk scalar proof",
+        "9|span|a",
+        "8|span|aggregate parity",
         "6|span|settings",
         "7|span|workspace",
         "7|span|companies",
@@ -1758,8 +1720,8 @@
         "8|a|terms of service"
       ],
       "extra": [
-        "8|span|f",
-        "6|div|welcome, fk scalar proof.",
+        "8|span|a",
+        "6|div|welcome, aggregate parity.",
         "10|span|continue",
         "5|a|privacy policy",
         "5|span|•",

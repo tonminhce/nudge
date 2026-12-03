@@ -1480,7 +1480,7 @@
     "box": {
      "x": 1132,
      "y": 842,
-     "w": 34.53,
+     "w": 70.72,
      "h": 46
     },
     "style": {
@@ -1490,7 +1490,7 @@
      "alignItems": "normal",
      "justifyContent": "normal",
      "gap": "normal",
-     "width": "34.5312px",
+     "width": "70.7188px",
      "height": "46px",
      "maxWidth": "none",
      "minWidth": "0px",
@@ -2194,7 +2194,7 @@
     "found": true,
     "matchCount": 1,
     "tag": "BODY",
-    "text": "You need to enable JavaScript to run this app. Email Verification FailedWe encountered an issue verifying nobody@example.invalidTry with another emailResend emailInvalid email verification token window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-2610da8d7fbf300e.js'; const wasm = await init({ module_or_path: '/nudge-front-app-267bc3759cf44685_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
+    "text": "You need to enable JavaScript to run this app. Email Verification FailedWe encountered an issue verifying nobody@example.invalidTry with another emailResend emailInvalid email verification token window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-5aadfad1bc5499.js'; const wasm = await init({ module_or_path: '/nudge-front-app-63bfb3038460c540_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
     "attributes": {},
     "rect": {
      "x": 0,
@@ -2299,7 +2299,7 @@
      },
      {
       "tag": "SCRIPT",
-      "text": "import init, * as bindings from '/nudge-front-app-2610da8d7fbf300e.js'; const wasm = await init({ module_or_path: '/nudge-front-app-267bc3759cf44685_bg.wasm' })",
+      "text": "import init, * as bindings from '/nudge-front-app-5aadfad1bc5499.js'; const wasm = await init({ module_or_path: '/nudge-front-app-63bfb3038460c540_bg.wasm' }); ",
       "rect": {
        "x": 0,
        "y": 0,

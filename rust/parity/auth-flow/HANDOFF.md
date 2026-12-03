@@ -36,28 +36,105 @@ in). Reference paths are Twenty 2.61.0 at
    root, plus the reference's fields for one client — `clientName`, `verifyClientStates`,
    `scopes`, `isAuthorized`, `redirectUris`.
 
+## Server defect found while re-checking the authed captures (fixed on main, not yet in the lane's binary)
+
+Measured 2026-12-03 against four running port servers (`:3000`, `:3022`, `:3024` — this
+branch changes no server file) with a freshly minted parity token:
+
+```
+POST /metadata {"query":"{ currentUser { id } }"}  →
+errors[0].message = "error occurred while decoding column \"user_workspace_id\":
+unexpected null; try decoding as an option"
+```
+
+Every selection failed, including a bare `id`, so this was not a field-level gap: the root is
+`rust/crates/server/src/metadata/api/handlers.rs:2248` `current_user`, which builds the member
+list through `workspace_member_rows` (`handlers.rs:2012`), whose second query decoded a
+nullable column into a required `Uuid`:
+
+```sql
+SELECT rt."userWorkspaceId" AS user_workspace_id, r.id, r.label FROM core."roleTarget" rt …
+WHERE rt."isSystemSideEffect" = false      -- no workspace filter, non-Option decode
+```
+
+`core."roleTarget"` is the reference's polymorphic target table: a row can point at a
+userWorkspace, a workspace, an apiKey, a webhook or an application, and only the first sets
+`"userWorkspaceId"`. The parity database holds one such row (`Bulk Event Webhook Role`, with
+`workspaceId`, `webhookId` and `applicationId` set and `userWorkspaceId` NULL), and with no
+workspace restriction in the query that single row 500s `currentUser` for every workspace.
+
+main already carries the fix: `e9de35a6 Scope and harden the currentUser member role read`
+makes `MemberRoleOwnerRow.user_workspace_id` an `Option<Uuid>` (`handlers.rs:1995`) and adds
+`AND rt."workspaceId" = $1` to the query. What is still open is the consequence for this
+lane's evidence: the captures under `port*.json` here were taken with a `nudge-server`
+binary built before `e9de35a6`, so the port could not read any status and drew step content
+where the reference drew its landing page. Rebuild the lane server from a post-`e9de35a6`
+tree and re-run `capture-auth-routes.mjs --side=port` before treating the step rows as
+port-side gaps — with the fix the expected port behaviour is the reference's (leave the
+route for the landing page), because `onboarding_status`
+(`rust/crates/server/src/auth/onboarding.rs:153-109`) derives `COMPLETED` for this fixture
+from `core."workspace"."activationStatus" = 'CREATED'` with no pending step variable.
+
+## main's `nudge-server` does not compile, so the re-capture above is blocked
+
+With `e54e3d83` (batch M) merged into this branch, `cargo build -j 2 -p nudge-server` fails in
+the lib with four errors, none in a file this lane touches:
+
+- `crates/server/src/workflow/dispatcher.rs:480` and `:549` — `E0063 missing field
+  awaited_step_output in initializer of WorkflowRunJobData`. The field exists at
+  `crates/server/src/workflow/queue.rs:125` (`Option<AwaitedStepOutput>`, serde-defaulted), and
+  `wake.rs:433` sets it, so the two dispatcher initializers simply need `awaited_step_output: None,`.
+- `crates/server/src/workflow/actions/exec.rs:1173` — `E0277 the trait bound i64:
+  TryFrom<f64> is not satisfied` inside
+  `number.as_f64().map(f64::trunc).and_then(|value| i64::try_from(value).ok())`. Float→int
+  `TryFrom` is not stable, so the truncation needs an explicit finite check, e.g.
+  `number.as_f64().and_then(|value| (value.is_finite() && value.abs() < 9.223_372_036_854_775_807.0).then(|| value.trunc() as i64))`.
+
+Until those land, no lane can build a post-`e9de35a6` server, so the `currentUser` status read
+stays unavailable to every capture on this branch and the step rows keep the port-side
+"renders content" evidence described above.
+
 ## Frontend files this lane may not touch
 
-2a. **`pages/utility.rs` now has dead onboarding-gate code.** This lane repointed
-`/workspace-activation`, `/create/profile`, `/sync/emails`, `/invite-team`, `/book-call`
-and `/plan-required` at `auth_pages`, so `GatedStep` (
-`rust/crates/front-app/src/pages/utility.rs:26-42`), `step_gate_target` (`:44-49`),
-`ONBOARDING_STATUS_DOCUMENT` (`:20-21`) and `OnboardingStepGate` (`:124-156`) have no
-production caller left, and `cargo clippy -p nudge-front-app --all-targets -- -D warnings`
-fails on them. Needed: delete those four items plus the `use` lines they alone require
-(`:3` `use_navigate` stays — `HomePage`, `InboxRedirect` and `PageLayoutGate` still call it)
-and the `step_gate_releases_only_users_past_the_step` test (`:257-283`), which pins the
-deleted rule; `GatedStep::status_token` is still used by `auth_pages/steps.rs`, so keep the
-enum or move only its token table. `onboarding_status_of` (`:67-72`) and `HOME_TARGET`
-(`:16`) stay — `auth_pages` imports both.
+2a. **`pages/utility.rs` still carries the onboarding gate this lane replaced.** This lane
+repointed `/workspace-activation`, `/create/profile`, `/sync/emails`, `/invite-team`,
+`/book-call` and `/plan-required` at `auth_pages`, so the gate component `OnboardingStepGate`
+(`rust/crates/front-app/src/pages/utility.rs:124-156`), its rule `step_gate_target`
+(`:44-49`) and the document it queries, `ONBOARDING_STATUS_DOCUMENT` (`:20-21`), have no
+production caller — a wasm `cargo build -p nudge-front-app` prints three `never used`
+warnings for them (`utility.rs:20`, `:44`, and the component's unread `step` field at
+`:124`), and with the package's `--all-targets -- -D warnings` leg they are ERRORS: on a
+bin-only crate an unused `pub` item is dead code for the non-test targets, so
+`cargo clippy -j 2 -p nudge-front-app --all-targets -- -D warnings` fails on exactly these
+three (the `step_gate_releases_only_users_past_the_step` test at `:257-283` keeps the rule
+alive for the TEST target only). **This lane's clippy leg is therefore red until someone
+lands the deletion below**, because this lane cannot edit the file. `GatedStep` (`:26-42`) must stay:
+`rust/crates/front-app/src/auth_pages/steps.rs:11` imports it and `:149-152` reads its
+`status_token` table, which is where the step pages get their status tokens.
+`onboarding_status_of` (`:67-72`) and `HOME_TARGET` (`:16`) also stay — `auth_pages` imports
+both. Needed: delete `OnboardingStepGate`, `step_gate_target`, `ONBOARDING_STATUS_DOCUMENT`
+and that test, plus whichever `use` lines they alone require (`:3` `use_navigate` stays —
+`HomePage`, `InboxRedirect` and `PageLayoutGate` still call it).
 
 2b. **The step pages cannot be verified two-sided yet.** `currentUser` answers
-`onboardingStatus` (`rust/crates/server/src/metadata/api/handlers.rs:2274`) but the reference
+`onboardingStatus` (`rust/crates/server/src/metadata/api/handlers.rs:2248`, root at `:2291`)
+but the reference
 fixture user is `COMPLETED`, so all four gated steps redirect to the landing route on the
 reference side (see the redirect-only note at the end of this file) and the port's step
 content has no counterpart to diff against. The rendering here comes from the upstream
 sources named in each component; it needs a re-capture against a workspace whose user is
 mid-onboarding, which the read-only reference cannot give.
+
+   The two fixtures are not in the same state, which is why the authed step rows differ by
+   more than geometry: the port's parity user never gets a status read at all — `currentUser`
+   over `/metadata` answers 500 for every selection, see the blocker section below, so
+   `steps.rs` sees no status and renders the step. Neither upstream nor
+   `rust/crates/front-app/src/auth_pages/steps.rs:185-188` bounces a user whose status is
+   missing — only `COMPLETED` bounces. So the port renders the step and the reference renders
+   the landing page, and the rule is nevertheless ported. Do not "fix" this by writing
+   `COMPLETED` into the fixture: `postgres://…@127.0.0.1:5444/nudge_ui_parity` is shared by
+   every parity server running right now (`:3000`, `:3015`, `:3022`, `:3024`, `:3060`,
+   `:3077`), and flipping a user's status there changes what the other lanes capture.
 
 2c. **`/settings/legal/dpa` has no section in the port's settings router.**
 `/dpa` resolves the right path (upstream
@@ -101,6 +178,35 @@ that round-trip; the behaviour is equivalent as written.
 5. **Onboarding-step gate components.** See item 2a — the shared redirect table now lives
    in `rust/crates/front-app/src/auth_pages/steps.rs` (`OnboardingRoute`, `next_status`,
    `onboarding_route_target`); the `pages/utility.rs` copies are unreferenced.
+
+5. **`/verify-email` does not bounce a signed-in, finished user.** Upstream's status rules
+   send a `COMPLETED` user who opens `/verify-email` to the workspace landing route
+   (`packages/twenty-front/src/modules/app/hooks/usePageChangeEffectNavigateLocation.ts:110-120`),
+   and the measured reference does exactly that:
+   `rust/parity/auth-flow/verify-email/reference.json` ends on the landing page while the
+   port's authed capture stays on the failure card
+   (`rust/parity/auth-flow/verify-email/port.json`, 91 nodes). The page is
+   `rust/crates/front-app/src/pages/onboarding.rs:523`, outside this lane's ownership; the
+   status read it needs is the same `currentUser { onboardingStatus }` used in item 2d.
+
+6. **`/invite/:hash` with a signed-in user lands on sign-in, not on the workspace.** The
+   port's `InvitePage` (`rust/crates/front-app/src/pages/onboarding.rs:806`) resolves the
+   workspace through `/auth/workspace-from-invite-hash` and, when that fails, drops the
+   visitor on the sign-in card — the measured authed pair is 76 nodes on `/welcome` against
+   the reference's 1,613-node landing page
+   (`rust/parity/auth-flow/invite-hash/port.json` vs `invite-hash/reference.json`). Two
+   possible causes, neither answerable from this lane: the fixture hash in the capture URL is
+   not a row in the parity database, or `getWorkspaceFromInviteHash` has no live resolver.
+   Needs an invited user row in the parity fixture plus a re-capture with that hash.
+
+   The guest pair diverges for the same reason and is not a fixture problem: the reference
+   renders the invite card in place (`invite-hash/reference-guest.json`, `dom.finalUrl`
+   `/invite/2cd863e7-a152-442a-b94d-aec2930bc819`, 1,237 nodes) while the port navigates the
+   visitor to `/welcome` (`invite-hash/port-guest.json`, 76 nodes). Upstream keeps a guest on
+   the route — `SignInUp` is the invite page when `isInvitedToWorkspace` holds — so the
+   fallback at `pages/onboarding.rs:806` fires too eagerly: a failed
+   `/auth/workspace-from-invite-hash` should still render the sign-in card with the invite
+   heading (item 3), not redirect.
 
 ## Server roots behind the step pages (all in the forbidden `crates/server/**`)
 

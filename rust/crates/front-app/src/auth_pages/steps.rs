@@ -1027,7 +1027,7 @@ pub fn PlanRequiredPage() -> impl IntoView {
         spawn_scoped(async move {
             let result = query_graph_data(
                 LIST_PLANS_DOCUMENT,
-                "ListPlans",
+                "listPlans",
                 Endpoint::Metadata,
                 json!({}),
                 &token,

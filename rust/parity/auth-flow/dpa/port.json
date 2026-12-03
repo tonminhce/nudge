@@ -9,13 +9,13 @@
    "width": 1440,
    "height": 900
   },
-  "settledNodeCount": 233
+  "settledNodeCount": 234
  },
  "dom": {
   "finalUrl": "http://127.0.0.1:3024/settings/profile",
   "title": "Profile - Settings",
-  "nodeCount": 233,
-  "text": "F\nFK Scalar Proof\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nOther\nCommunity\nDocumentation\nLogout\nUser\n/\nProfile\nProfile\nUnable to load settings access: graphql returned 1 error(s): error occurred while decoding column \"user_workspace_id\": unexpected null; try decoding as an `Option`\nProfile information is unavailable.",
+  "nodeCount": 234,
+  "text": "A\nAggregate Parity\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nOther\nCommunity\nDocumentation\nLogout\nUser\n/\nProfile\nProfile\nUnable to load settings access: graphql returned 1 error(s): error occurred while decoding column \"user_workspace_id\": unexpected null; try decoding as an `Option`\nProfile information is unavailable.",
   "elements": [
    {
     "index": 0,
@@ -121,7 +121,7 @@
     "index": 2,
     "depth": 2,
     "tag": "div",
-    "cls": "work pace- hell i -",
+    "cls": "work pace- hell i -bare-view",
     "type": null,
     "role": null,
     "placeholder": null,
@@ -330,7 +330,7 @@
     "box": {
      "x": 8,
      "y": 9.5,
-     "w": 152.39,
+     "w": 160.72,
      "h": 28
     },
     "style": {
@@ -340,7 +340,7 @@
      "alignItems": "normal",
      "justifyContent": "normal",
      "gap": "normal",
-     "width": "152.391px",
+     "width": "160.719px",
      "height": "28px",
      "maxWidth": "none",
      "minWidth": "auto",
@@ -380,7 +380,7 @@
     "box": {
      "x": 8,
      "y": 9.5,
-     "w": 152.39,
+     "w": 160.72,
      "h": 28
     },
     "style": {
@@ -390,7 +390,7 @@
      "alignItems": "center",
      "justifyContent": "normal",
      "gap": "8px",
-     "width": "152.391px",
+     "width": "160.719px",
      "height": "28px",
      "maxWidth": "100%",
      "minWidth": "0px",
@@ -446,11 +446,11 @@
      "minWidth": "auto",
      "padding": "0px",
      "margin": "0px",
-     "border": "0px none color(display-p3 0.363 0.101 0.279)",
+     "border": "0px none color(display-p3 0.133 0.175 0.348)",
      "borderRadius": "4px",
-     "color": "color(display-p3 0.363 0.101 0.279)",
-     "backgroundColor": "color(display-p3 0.963 0.867 0.932)",
-     "background": "color(display-p3 0.963 0.867 0.932) none repeat scroll 0% 0% / auto padding-box border-box",
+     "color": "color(display-p3 0.133 0.175 0.348)",
+     "backgroundColor": "color(display-p3 0.885 0.914 1)",
+     "background": "color(display-p3 0.885 0.914 1) none repeat scroll 0% 0% / auto padding-box border-box",
      "boxShadow": "none",
      "opacity": "1",
      "fontFamily": "Inter, sans-serif",
@@ -476,11 +476,11 @@
     "role": null,
     "placeholder": null,
     "disabled": false,
-    "text": "F",
+    "text": "A",
     "box": {
-     "x": 16.45,
+     "x": 15.73,
      "y": 16,
-     "w": 7.08,
+     "w": 8.52,
      "h": 15
     },
     "style": {
@@ -490,15 +490,15 @@
      "alignItems": "normal",
      "justifyContent": "normal",
      "gap": "normal",
-     "width": "7.07812px",
+     "width": "8.51562px",
      "height": "15px",
      "maxWidth": "none",
      "minWidth": "auto",
      "padding": "0px",
      "margin": "0px",
-     "border": "0px none color(display-p3 0.363 0.101 0.279)",
+     "border": "0px none color(display-p3 0.133 0.175 0.348)",
      "borderRadius": "0px",
-     "color": "color(display-p3 0.363 0.101 0.279)",
+     "color": "color(display-p3 0.133 0.175 0.348)",
      "backgroundColor": "rgba(0, 0, 0, 0)",
      "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
      "boxShadow": "none",
@@ -526,11 +526,11 @@
     "role": null,
     "placeholder": null,
     "disabled": false,
-    "text": "FK Scalar Proof",
+    "text": "Aggregate Parity",
     "box": {
      "x": 36,
      "y": 15.5,
-     "w": 96.39,
+     "w": 104.72,
      "h": 16
     },
     "style": {
@@ -540,7 +540,7 @@
      "alignItems": "normal",
      "justifyContent": "normal",
      "gap": "normal",
-     "width": "96.3906px",
+     "width": "104.719px",
      "height": "16px",
      "maxWidth": "none",
      "minWidth": "0px",
@@ -578,7 +578,7 @@
     "disabled": false,
     "text": "",
     "box": {
-     "x": 140.39,
+     "x": 148.72,
      "y": 15.5,
      "w": 16,
      "h": 16
@@ -628,7 +628,7 @@
     "disabled": false,
     "text": "",
     "box": {
-     "x": 144.39,
+     "x": 152.72,
      "y": 21.5,
      "w": 8,
      "h": 4
@@ -6387,7 +6387,7 @@
     "found": true,
     "matchCount": 1,
     "tag": "BODY",
-    "text": "You need to enable JavaScript to run this app. Nudge Search⌘ KFFK Scalar ProofHomeSettingsWorkspaceCompaniesDashboardsNotesOpportunitiesPeopleProbesTasksUserProfileExperienceOtherCommunityDocumentationLogoutUser/ProfileProfileUnable to load settings access: graphql returned 1 error(s): error occurred while decoding column \"user_workspace_id\": unexpected null; try decoding as an `Option`Profile information is unavailable. window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-2610da8d7fbf300e.js'; const wasm = await init({ module_or_path: '/nudge-front-app-267bc3759cf44685_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
+    "text": "You need to enable JavaScript to run this app. Nudge Search⌘ KAAggregate ParityHomeSettingsWorkspaceCompaniesDashboardsNotesOpportunitiesPeopleProbesTasksUserProfileExperienceOtherCommunityDocumentationLogoutUser/ProfileProfileUnable to load settings access: graphql returned 1 error(s): error occurred while decoding column \"user_workspace_id\": unexpected null; try decoding as an `Option`Profile information is unavailable. window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-38e867afeb783a6b.js'; const wasm = await init({ module_or_path: '/nudge-front-app-93f0098855e0243b_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
     "attributes": {},
     "rect": {
      "x": 0,
@@ -6468,7 +6468,7 @@
      },
      {
       "tag": "DIV",
-      "text": "Nudge Search⌘ KFFK Scalar ProofHomeSettingsWorkspaceCompaniesDashboardsNotesOpportunitiesPeopleProbesTasksUserProfileExperienceOtherCommunityDocumentationLogout",
+      "text": "Nudge Search⌘ KAAggregate ParityHomeSettingsWorkspaceCompaniesDashboardsNotesOpportunitiesPeopleProbesTasksUserProfileExperienceOtherCommunityDocumentationLogou",
       "rect": {
        "x": 0,
        "y": 0,
@@ -6492,7 +6492,7 @@
      },
      {
       "tag": "SCRIPT",
-      "text": "import init, * as bindings from '/nudge-front-app-2610da8d7fbf300e.js'; const wasm = await init({ module_or_path: '/nudge-front-app-267bc3759cf44685_bg.wasm' })",
+      "text": "import init, * as bindings from '/nudge-front-app-38e867afeb783a6b.js'; const wasm = await init({ module_or_path: '/nudge-front-app-93f0098855e0243b_bg.wasm' })",
       "rect": {
        "x": 0,
        "y": 0,

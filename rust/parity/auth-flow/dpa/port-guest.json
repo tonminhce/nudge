@@ -15,7 +15,7 @@
   "finalUrl": "http://127.0.0.1:3024/welcome",
   "title": "Sign in or Create an account",
   "nodeCount": 75,
-  "text": "F\nWelcome, FK Scalar Proof.\nContinue\nPrivacy Policy\n•\nTerms of Service",
+  "text": "A\nWelcome, Aggregate Parity.\nContinue\nPrivacy Policy\n•\nTerms of Service",
   "elements": [
    {
     "index": 0,
@@ -496,11 +496,11 @@
      "minWidth": "auto",
      "padding": "0px",
      "margin": "0px",
-     "border": "0px none color(display-p3 0.363 0.101 0.279)",
+     "border": "0px none color(display-p3 0.133 0.175 0.348)",
      "borderRadius": "4px",
-     "color": "color(display-p3 0.363 0.101 0.279)",
-     "backgroundColor": "color(display-p3 0.963 0.867 0.932)",
-     "background": "color(display-p3 0.963 0.867 0.932) none repeat scroll 0% 0% / auto padding-box border-box",
+     "color": "color(display-p3 0.133 0.175 0.348)",
+     "backgroundColor": "color(display-p3 0.885 0.914 1)",
+     "background": "color(display-p3 0.885 0.914 1) none repeat scroll 0% 0% / auto padding-box border-box",
      "boxShadow": "none",
      "opacity": "1",
      "fontFamily": "Inter, sans-serif",
@@ -526,11 +526,11 @@
     "role": null,
     "placeholder": null,
     "disabled": false,
-    "text": "F",
+    "text": "A",
     "box": {
-     "x": 738.16,
+     "x": 737.39,
      "y": 322.48,
-     "w": 7.67,
+     "w": 9.22,
      "h": 16
     },
     "style": {
@@ -540,15 +540,15 @@
      "alignItems": "normal",
      "justifyContent": "normal",
      "gap": "normal",
-     "width": "7.67188px",
+     "width": "9.21875px",
      "height": "16px",
      "maxWidth": "none",
      "minWidth": "auto",
      "padding": "0px",
      "margin": "0px",
-     "border": "0px none color(display-p3 0.363 0.101 0.279)",
+     "border": "0px none color(display-p3 0.133 0.175 0.348)",
      "borderRadius": "0px",
-     "color": "color(display-p3 0.363 0.101 0.279)",
+     "color": "color(display-p3 0.133 0.175 0.348)",
      "backgroundColor": "rgba(0, 0, 0, 0)",
      "background": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
      "boxShadow": "none",
@@ -578,9 +578,9 @@
     "disabled": false,
     "text": "",
     "box": {
-     "x": 591.97,
+     "x": 584.97,
      "y": 388.48,
-     "w": 256.05,
+     "w": 270.05,
      "h": 56.02
     },
     "style": {
@@ -590,7 +590,7 @@
      "alignItems": "normal",
      "justifyContent": "normal",
      "gap": "normal",
-     "width": "256.047px",
+     "width": "270.047px",
      "height": "56.0156px",
      "maxWidth": "none",
      "minWidth": "auto",
@@ -628,9 +628,9 @@
     "disabled": false,
     "text": "",
     "box": {
-     "x": 591.97,
+     "x": 584.97,
      "y": 404.48,
-     "w": 256.05,
+     "w": 270.05,
      "h": 24.02
     },
     "style": {
@@ -640,7 +640,7 @@
      "alignItems": "normal",
      "justifyContent": "normal",
      "gap": "normal",
-     "width": "256.047px",
+     "width": "270.047px",
      "height": "24.0156px",
      "maxWidth": "none",
      "minWidth": "0px",
@@ -676,11 +676,11 @@
     "role": null,
     "placeholder": null,
     "disabled": false,
-    "text": "Welcome, FK Scalar Proof.",
+    "text": "Welcome, Aggregate Parity.",
     "box": {
-     "x": 591.97,
+     "x": 584.97,
      "y": 404.48,
-     "w": 256.05,
+     "w": 270.05,
      "h": 24.02
     },
     "style": {
@@ -690,7 +690,7 @@
      "alignItems": "normal",
      "justifyContent": "normal",
      "gap": "normal",
-     "width": "256.047px",
+     "width": "270.047px",
      "height": "24.0156px",
      "maxWidth": "none",
      "minWidth": "0px",
@@ -1437,7 +1437,7 @@
     "found": true,
     "matchCount": 1,
     "tag": "BODY",
-    "text": "You need to enable JavaScript to run this app. FWelcome, FK Scalar Proof.ContinuePrivacy Policy•Terms of Service window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-2610da8d7fbf300e.js'; const wasm = await init({ module_or_path: '/nudge-front-app-267bc3759cf44685_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
+    "text": "You need to enable JavaScript to run this app. AWelcome, Aggregate Parity.ContinuePrivacy Policy•Terms of Service window.addEventListener(\"TrunkApplicationStarted\", () => window.wasmBindings.wasm_start()); import init, * as bindings from '/nudge-front-app-5aadfad1bc5499.js'; const wasm = await init({ module_or_path: '/nudge-front-app-63bfb3038460c540_bg.wasm' }); window.wasmBindings = bindings; dispatchEvent(new CustomEvent(\"TrunkApplicationStarted\", {detail: {wasm}}));",
     "attributes": {},
     "rect": {
      "x": 0,
@@ -1518,7 +1518,7 @@
      },
      {
       "tag": "DIV",
-      "text": "FWelcome, FK Scalar Proof.ContinuePrivacy Policy•Terms of Service",
+      "text": "AWelcome, Aggregate Parity.ContinuePrivacy Policy•Terms of Service",
       "rect": {
        "x": 0,
        "y": 0,
@@ -1542,7 +1542,7 @@
      },
      {
       "tag": "SCRIPT",
-      "text": "import init, * as bindings from '/nudge-front-app-2610da8d7fbf300e.js'; const wasm = await init({ module_or_path: '/nudge-front-app-267bc3759cf44685_bg.wasm' })",
+      "text": "import init, * as bindings from '/nudge-front-app-5aadfad1bc5499.js'; const wasm = await init({ module_or_path: '/nudge-front-app-63bfb3038460c540_bg.wasm' }); ",
       "rect": {
        "x": 0,
        "y": 0,

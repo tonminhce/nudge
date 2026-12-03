@@ -21,63 +21,73 @@ sides have the same pair; `OPEN` rows have no pair to diff and must not be read 
 | --- | --- | --- | --- | --- | --- |
 | /verify-email | authed | 1584 | 91 | 0 | DELTA (0 style, 16 text, 5 tags) |
 | /verify-email | guest | 1198 | 91 | 0 | DELTA (0 style, 2 text, 1 tags) |
-| /reset-password/:token | authed | 1593 | 868 | 0 | DELTA (0 style, 49 text, 14 tags) |
+| /reset-password/:token | authed | 1593 | 869 | 0 | DELTA (0 style, 47 text, 11 tags) |
 | /reset-password/:token | guest | 1271 | 76 | 0 | DELTA (0 style, 13 text, 6 tags) |
 | /invite/:hash | authed | 1613 | 76 | 0 | DELTA (0 style, 15 text, 9 tags) |
 | /invite/:hash | guest | 1237 | 76 | 0 | DELTA (0 style, 12 text, 2 tags) |
-| /workspace-activation | authed | 1600 | 52 | 0 | DELTA (0 style, 11 text, 7 tags) |
-| /workspace-activation | guest | 1237 | 52 | 0 | DELTA (0 style, 8 text, 8 tags) |
-| /create/profile | authed | 1580 | 52 | 0 | DELTA (0 style, 11 text, 7 tags) |
-| /create/profile | guest | 1239 | 52 | 0 | DELTA (0 style, 8 text, 8 tags) |
-| /sync/emails | authed | 1602 | 53 | 0 | DELTA (0 style, 9 text, 5 tags) |
-| /sync/emails | guest | 1239 | 53 | 0 | DELTA (0 style, 6 text, 6 tags) |
-| /invite-team | authed | 1602 | 53 | 0 | DELTA (0 style, 9 text, 5 tags) |
-| /invite-team | guest | 1239 | 53 | 0 | DELTA (0 style, 6 text, 6 tags) |
-| /book-call | authed | 1602 | 53 | 0 | DELTA (0 style, 9 text, 5 tags) |
-| /book-call | guest | 1239 | 53 | 0 | DELTA (0 style, 6 text, 6 tags) |
-| /plan-required | authed | 1318 | 53 | 0 | DELTA (0 style, 3 text, 5 tags) |
-| /plan-required | guest | 1239 | 53 | 0 | DELTA (0 style, 6 text, 6 tags) |
+| /workspace-activation | authed | 1600 | 64 | 0 | DELTA (0 style, 18 text, 6 tags) |
+| /workspace-activation | guest | 1237 | 76 | 0 | DELTA (0 style, 12 text, 2 tags) |
+| /create/profile | authed | 1580 | 86 | 0 | DELTA (0 style, 15 text, 9 tags) |
+| /create/profile | guest | 1239 | 76 | 0 | DELTA (0 style, 12 text, 2 tags) |
+| /sync/emails | authed | 1602 | 126 | 0 | DELTA (0 style, 29 text, 7 tags) |
+| /sync/emails | guest | 1239 | 76 | 0 | DELTA (0 style, 12 text, 2 tags) |
+| /invite-team | authed | 1602 | 80 | 0 | DELTA (0 style, 13 text, 8 tags) |
+| /invite-team | guest | 1239 | 76 | 0 | DELTA (0 style, 12 text, 2 tags) |
+| /book-call | authed | 1602 | 68 | 0 | DELTA (0 style, 12 text, 8 tags) |
+| /book-call | guest | 1239 | 76 | 0 | DELTA (0 style, 12 text, 2 tags) |
+| /plan-required | authed | 1318 | 83 | 0 | DELTA (0 style, 11 text, 7 tags) |
+| /plan-required | guest | 1239 | 76 | 0 | DELTA (0 style, 12 text, 2 tags) |
 | /authorize | authed | 1212 | 51 | 0 | DELTA (0 style, 10 text, 10 tags) |
 | /authorize | guest | 1243 | 76 | 0 | DELTA (0 style, 12 text, 2 tags) |
-| /getting-started | authed | 1593 | 198 | 0 | DELTA (0 style, 24 text, 15 tags) |
+| /getting-started | authed | 1593 | 203 | 0 | DELTA (0 style, 23 text, 14 tags) |
 | /getting-started | guest | 1270 | 75 | 0 | DELTA (0 style, 12 text, 2 tags) |
-| /dpa | authed | 1635 | 233 | 0 | DELTA (0 style, 221 text, 16 tags) |
+| /dpa | authed | 1635 | 234 | 0 | DELTA (0 style, 221 text, 16 tags) |
 | /dpa | guest | 1250 | 75 | 0 | DELTA (0 style, 12 text, 2 tags) |
 
 Read with `diff-detail.md`, which lists the landed URL per side and the node keys that
-do not line up. Every row is `DELTA`, none is `MATCH`: the reference's authed dump for a
-route it bounces off lands inside the app shell (about 1,600 nodes), while the port's
-dump for the same route still shows a placeholder. The style column is 0 only because
-the two sides share no comparable node in those dumps — it is not evidence of style
-parity. The pairs that do overlap in content:
+do not line up. Every row is `DELTA`, none is `MATCH`. Two things drive that, and they are
+different in kind:
 
-- `/dpa` — the port reaches `/settings/profile`, the reference reaches
+- **The sides do not land on the same page.** In ten of the twelve authed pairs and in most
+  guest pairs the reference sits inside its app shell (`/objects/probes`, ~1,600 nodes) or
+  its own sign-in page (`/welcome`, ~1,240 nodes) while the port sits on the captured route
+  (51–203 nodes). The style column is 0 only because the two dumps share no comparable node
+  — it is not evidence of style parity.
+- **The port cannot read a signed-in status at all.** `currentUser` over `/metadata` answered
+  500 for every selection on every port server whose binary predates `e9de35a6`, so the
+  `COMPLETED` branch of `rust/crates/front-app/src/auth_pages/steps.rs:149-152` and
+  `:185-188` never fired here. A signed-in capture therefore shows step content where the
+  reference shows its landing route. The rule is ported and unit-pinned; it is not
+  live-verifiable on this branch yet, because the merged main does not compile its server
+  (`HANDOFF.md`, "main's `nudge-server` does not compile"), so no post-fix binary exists.
+
+The pairs that do overlap:
+
+- `/verify-email` guest — both sides stay on the route and share the whole failure card;
+  one node differs, the reason line, because the port shows the server's per-code message
+  (`HANDOFF.md` item 1). `verify-email/reference-guest.json` vs `verify-email/port-guest.json`.
+- `/authorize` authed — both sides stay on `/authorize`. The port draws its not-found card
+  because `findApplicationRegistrationByClientId` is a stub (`HANDOFF.md` item 2); the
+  reference draws the real consent card, so the 10 text / 10 tag keys are the missing
+  registration, not layout.
+- `/reset-password/:token` authed — the port answers the invalid token by navigating to the
+  workspace (`pages/onboarding.rs:652-656`, 869 nodes of app shell) while the reference
+  bounced its completed user first. Different reasons for leaving the route.
+- `/dpa` authed — the port reaches `/settings/profile`, the reference reaches
   `/settings/legal/dpa`. The redirect rule is right, the legal settings section does not
-  exist in the port's settings model yet (`HANDOFF.md` item 2b).
-- `/authorize` — the port draws the not-found card because
-  `findApplicationRegistrationByClientId` is a stub (`HANDOFF.md` item 2); the card's
-  geometry is compared against the reference's own error rendering in the guest pair.
-- `/verify-email` — the two sides share the whole failure card; one node differs, the
-  reason line, because the port shows the server's per-code message
-  (`HANDOFF.md` item 1). Guest pair `verify-email/reference-guest.json` vs
-  `verify-email/port-guest.json`.
-- `/reset-password/:token` and `/invite/:hash` — the port reaches the sign-in page (868
-  and 76 nodes), the reference reaches its landing route; both routes need state the
-  read-only reference cannot show (a live reset token, an unused invite hash).
-- The seven onboarding routes — the reference bounces a completed user to landing
-  (`usePageChangeEffectNavigateLocation.ts:181-196`), the port stays on the route and
-  draws a placeholder. The port's step gate
-  (`rust/crates/front-app/src/pages/utility.rs:124-156`) has no completed-user branch, so
-  this is a real gap, not only a missing page.
-
-In the guest rows both sides are unauthenticated. Six of the twelve routes are
-`/welcome` on both sides, and the ~1,240 vs ~75 node gap is the mass of the reference's
-own sign-in page, not a difference between these routes — it belongs to the sign-in
-surface. The four step routes now match there: with no stored token `AuthPage` shows the
-sign-in card and a late effect navigates to `/welcome`
-(`rust/crates/front-app/src/auth_pages.rs`, `no_session_pending`), which is where the
-reference's own status rules send a guest
-(`packages/twenty-front/src/modules/app/hooks/usePageChangeEffectNavigateLocation.ts:100-108`).
+  exist in the port's settings model yet (`HANDOFF.md` item 2c); the 221 text keys are two
+  different settings tabs.
+- `/invite/:hash` guest — the reference renders the invite card in place
+  (`invite-hash/reference-guest.json`, finalUrl `/invite/<hash>`) while the port sends the
+  visitor to `/welcome`: `InvitePage` falls back to sign-in when
+  `/auth/workspace-from-invite-hash` fails (`pages/onboarding.rs:806`, `HANDOFF.md` item 6).
+- The ten `/welcome`-vs-`/welcome` guest rows — with no stored token `AuthPage` shows the
+  sign-in card and a late effect navigates to `/welcome`
+  (`rust/crates/front-app/src/auth_pages.rs`, `no_session_pending`), which is where the
+  reference's own status rules send a guest
+  (`packages/twenty-front/src/modules/app/hooks/usePageChangeEffectNavigateLocation.ts:100-108`).
+  The ~1,240 vs ~75 node gap there is the mass of the reference's sign-in page, a surface
+  this lane does not own.
 
 ## What the reference can and cannot show
 
@@ -90,9 +100,24 @@ is no two-sided rendering evidence for those pages, and their port implementatio
 written against upstream source only. They stay OPEN until a reference user whose
 onboarding status still points at each step is available.
 
-`/verify-email`, `/invite/:hash`, `/authorize`, `/dpa` and `/getting-started` do render
-two-sided content — either because the route is reachable for a signed-in user or
-because both sides show the same unauthenticated branch.
+Every one of those step routes reads `currentUser { onboardingStatus }` before rendering, so
+the port side of the authed pair is also affected by the server blocker above: with a status
+it cannot decode, `steps.rs` falls through to the step content instead of following the
+completed-user rule. Once the resolver is fixed, the expected port behaviour is the
+reference's — leave the route for the landing page — and this row becomes a URL comparison
+rather than a content diff.
+
+`/getting-started` and `/authorize` are two-sided against a ceiling of a different kind: the
+port answers both operations from `STUB_ROOTS` (`rust/crates/server/src/metadata/api/service.rs:10946`,
+`:11152`) so `gettingStartedProgress` yields an empty step list and
+`findApplicationRegistrationByClientId` yields a null registration. The port's
+`/getting-started` therefore draws the static stack shell (203 nodes) with no step rows; the
+reference's dump for the same route is its landing page because that user is completed, so
+the stack has never had a two-sided capture on either ground.
+
+`/verify-email` (guest), `/authorize` (authed) and `/dpa` are the three routes where both
+sides render something of their own; everything else is either a redirect on one side or the
+shared `/welcome` sign-in surface.
 
 `/authorize` has one extra ceiling on the port side: the consent card needs
 `findApplicationRegistrationByClientId`, which is a schema-only stub in the port
