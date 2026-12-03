@@ -983,11 +983,13 @@ def build_index():
             text_line(os.path.join(SERVER_SRC, "query/entry/schema.rs"),
                       '@deprecated(reason:')),
         # #280: the reference reads `batch` as the first segment, so the row cites the REST entry that
-        # decides which segment is reserved. The literal is the arm itself; a re-worded arm falls back
-        # to the handler rather than citing line 0.
+        # decides which segment is reserved. #280 moved that decision into `batch_prefix`, so the strip
+        # arm is the literal; a re-worded arm falls back to the pre-#280 reserved test, then the handler.
         "rest_batch": "%s:%s" % (
             rel(os.path.join(SERVER_SRC, "query/entry/rest.rs")),
-            text_line(os.path.join(SERVER_SRC, "query/entry/rest.rs"), 'reserved == "batch"')
+            text_line(os.path.join(SERVER_SRC, "query/entry/rest.rs"),
+                      'path.first().copied() == Some("batch")')
+            or text_line(os.path.join(SERVER_SRC, "query/entry/rest.rs"), 'reserved == "batch"')
             or text_line(os.path.join(SERVER_SRC, "query/entry/rest.rs"), "fn rest_endpoint") or 1),
     })
     unresolved = [name for name in (
@@ -3697,8 +3699,9 @@ def main():
         % (framing_leg["comparisons"], framing_leg["divergentComparisons"]))
     batch_leg = run_rest_batch_route(add, ref_creds,
                                      ref_token["token"], port_token["token"])
-    log("rest batch-route comparisons: %d (%d divergent)"
-        % (batch_leg["comparisons"], batch_leg["divergentComparisons"]))
+    log("rest batch-route comparisons: %d (%d divergent) usable=%s rows=%d"
+        % (batch_leg["comparisons"], batch_leg["divergentComparisons"],
+           batch_leg["usable"], batch_leg["rowsEmitted"]))
 
     port_meta_roots = {
         kind: {
@@ -4981,6 +4984,7 @@ def run_rest_framing(add, ref_creds, ref_token, port_token):
 
 
 REST_BATCH_ROUTE_PATHS = ("/rest/batch/companies", "/rest/companies/batch")
+REST_BATCH_ROUTE_CONTROL = "/rest/companies"
 REST_BATCH_ROUTE_SURFACE = "rest-batch-route"
 REST_BATCH_ROUTE_KIND = "rest-batch-segment-order"
 
@@ -5030,6 +5034,15 @@ def batch_route_axis(ref, port):
     return None
 
 
+def batch_route_rows(results, control_axis):
+    """The plain-object control gates the verdict: when `GET /rest/companies` itself differs the two
+    sides are not serving the same seeded workspace, so a batch row would describe the fixture rather
+    than the parser. A row is a route-shape claim only while the control agrees."""
+    if control_axis:
+        return []
+    return [entry for entry in results if entry["axis"]]
+
+
 def run_rest_batch_route(add, ref_creds, ref_token, port_token):
     """Batch-route leg (#280): the reference's parser treats `batch` as the FIRST segment
     (engine/api/rest/input-request-parsers/path-parser-utils/parse-core-path.utils.ts:38), so
@@ -5038,29 +5051,45 @@ def run_rest_batch_route(add, ref_creds, ref_token, port_token):
     the ledger stayed silent."""
     ref_api, ref_host = loopback(ref_creds["origin"])
     results = []
+    raw = {}
     for path in REST_BATCH_ROUTE_PATHS:
         ref = framing_probe("GET", ref_api + path, ref_host,
                             framing_headers(ref_creds["origin"], ref_token, "get"))
         port = framing_probe("GET", PORT_ORIGIN + path, None,
                              framing_headers(PORT_ORIGIN, port_token, "get"))
         axis = batch_route_axis(ref, port)
+        raw[path] = (ref, port)
         results.append({"path": path,
                         "reference": {"status": ref["status"], "bodyLen": ref["bodyLen"],
                                       "message": batch_route_message(ref)},
                         "port": {"status": port["status"], "bodyLen": port["bodyLen"],
                                  "message": batch_route_message(port)},
                         "axis": axis})
-        if axis is None:
-            continue
-        add(REST_BATCH_ROUTE_SURFACE, "batch-route:GET %s" % path,
+    control_ref = framing_probe("GET", ref_api + REST_BATCH_ROUTE_CONTROL, ref_host,
+                                framing_headers(ref_creds["origin"], ref_token, "get"))
+    control_port = framing_probe("GET", PORT_ORIGIN + REST_BATCH_ROUTE_CONTROL, None,
+                                 framing_headers(PORT_ORIGIN, port_token, "get"))
+    control_axis = batch_route_axis(control_ref, control_port)
+    emitting = batch_route_rows(results, control_axis)
+    for entry in emitting:
+        ref, port = raw[entry["path"]]
+        add(REST_BATCH_ROUTE_SURFACE, "batch-route:GET %s" % entry["path"],
             batch_route_side_line(ref), batch_route_side_line(port),
             ANCHORS.get("rest_batch"), REST_BATCH_ROUTE_KIND,
             known="the two sides disagree on which segment order the REST dispatcher reserves")
     return {
         "paths": list(REST_BATCH_ROUTE_PATHS),
+        "control": {"path": REST_BATCH_ROUTE_CONTROL,
+                    "reference": {"status": control_ref["status"], "bodyLen": control_ref["bodyLen"],
+                                  "message": batch_route_message(control_ref)},
+                    "port": {"status": control_port["status"], "bodyLen": control_port["bodyLen"],
+                             "message": batch_route_message(control_port)},
+                    "axis": control_axis},
+        "usable": control_axis is None,
         "credentialed": bool(ref_token and port_token),
         "comparisons": len(results),
         "divergentComparisons": sum(1 for e in results if e["axis"]),
+        "rowsEmitted": len(emitting),
         "details": sorted(results, key=lambda e: e["path"]),
         "parserRule": ("twenty-server/src/engine/api/rest/input-request-parsers/"
                        "path-parser-utils/parse-core-path.utils.ts:38"),
@@ -5112,13 +5141,27 @@ def batch_route_selftest():
     for line in (batch_route_side_line(resolved), batch_route_side_line(unroutable)):
         if "http" not in line or "body=" not in line:
             failures.append("batch route shape line dropped its evidence: %r" % line)
+    two_orders = [{"path": REST_BATCH_ROUTE_PATHS[0], "axis": "status ref=200 port=404"},
+                  {"path": REST_BATCH_ROUTE_PATHS[1], "axis": "error-body a vs b"}]
+    if [entry["path"] for entry in batch_route_rows(two_orders, None)] != list(REST_BATCH_ROUTE_PATHS):
+        failures.append("an agreeing plain-object control suppressed a batch row: %r"
+                        % (batch_route_rows(two_orders, None),))
+    if batch_route_rows(two_orders, "status ref=200 port=403"):
+        failures.append("a diverging plain-object control still let batch rows out, so an unseeded or "
+                        "unauthenticated workspace would read as a parser defect")
+    if batch_route_rows([{"path": REST_BATCH_ROUTE_PATHS[0], "axis": None}], None):
+        failures.append("two sides agreeing on a batch order emitted a row")
+    if REST_BATCH_ROUTE_CONTROL in REST_BATCH_ROUTE_PATHS:
+        failures.append("the plain-object control re-probes an order it holds constant: %r"
+                        % REST_BATCH_ROUTE_CONTROL)
     if failures:
         for failure in failures:
             log("FAIL batch-route-selftest: %s" % failure)
         raise SystemExit(1)
     log("batch-route-selftest: a status delta or a differing http 400 body on either order emits "
-        "exactly one row, agreement in either direction and a 200-vs-200 body difference emit none, "
-        "and the anchor resolves to %s" % anchor)
+        "exactly one row while the plain-object control agrees, agreement in either direction, a "
+        "200-vs-200 body difference and any diverging control emit none, and the anchor resolves "
+        "to %s" % anchor)
     return 0
 
 
