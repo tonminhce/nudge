@@ -1,0 +1,532 @@
+[
+ {
+  "tag": "a",
+  "text": "Nudge",
+  "href": "/objects/people",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "Search⌘ K",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Notifications",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Toggle theme",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Sign out probe",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "div",
+  "role": "button",
+  "text": "MMy Workspace",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 9.5,
+   "width": 149.3,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 162,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Collapse sidebar",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 188,
+   "y": 11.5,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Home",
+  "aria": "Home",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 53.5,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Settings",
+  "aria": "Settings",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 38,
+   "y": 53.5,
+   "width": 83,
+   "height": 28
+  }
+ },
+ {
+  "tag": "button",
+  "text": "",
+  "aria": "Edit navigation",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 186,
+   "y": 98,
+   "width": 24,
+   "height": 24
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Companies",
+  "href": "/objects/companies",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 126,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Dashboards",
+  "href": "/objects/dashboards",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 156,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Notes",
+  "href": "/objects/notes",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 186,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Opportunities",
+  "href": "/objects/opportunities",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 216,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "People",
+  "href": "/objects/people",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 246,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Tasks",
+  "href": "/objects/tasks",
+  "visible": true,
+  "box": {
+   "x": 8,
+   "y": 276,
+   "width": 204,
+   "height": 28
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Profile",
+  "href": "/settings/profile",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 36,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Experience",
+  "href": "/settings/experience",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 70,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "General",
+  "href": "/settings/general",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 142,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Data model",
+  "href": "/settings/objects",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 176,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Layout",
+  "href": "/settings/layout",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 210,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Members",
+  "href": "/settings/members",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 244,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Developers",
+  "href": "/settings/developers",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 278,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Apps",
+  "href": "/settings/applications",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 312,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "AI",
+  "href": "/settings/ai",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 346,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Community",
+  "href": "/settings/community",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 418,
+   "width": 195,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Documentation",
+  "href": "https://docs.nudgecrm.com",
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 452,
+   "width": 195,
+   "height": 30
+  }
+ },
+ {
+  "tag": "button",
+  "text": "Logout",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 233,
+   "y": 484,
+   "width": 195,
+   "height": 30
+  }
+ },
+ {
+  "tag": "a",
+  "text": "User",
+  "href": "/settings/profile",
+  "visible": true,
+  "box": {
+   "x": 453,
+   "y": 15.5,
+   "width": 29.3,
+   "height": 16
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Upload",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 585,
+   "y": 104,
+   "width": 68,
+   "height": 68
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Upload",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 669,
+   "y": 104,
+   "width": 82.3,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Remove",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 759.3,
+   "y": 104,
+   "width": 87.9,
+   "height": 32
+  }
+ },
+ {
+  "tag": "input",
+  "type": "text",
+  "text": "",
+  "placeholder": "Tim",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 585,
+   "y": 281.5,
+   "width": 340,
+   "height": 32
+  }
+ },
+ {
+  "tag": "input",
+  "type": "text",
+  "text": "",
+  "placeholder": "Cook",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 941,
+   "y": 281.5,
+   "width": 340,
+   "height": 32
+  }
+ },
+ {
+  "tag": "input",
+  "type": "email",
+  "text": "",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 585,
+   "y": 405,
+   "width": 656,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Edit",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 1249,
+   "y": 405,
+   "width": 32,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "Authenticator AppDeactivated",
+  "href": "/settings/profile/two-factor-authentication/TOTP",
+  "visible": true,
+  "box": {
+   "x": 586,
+   "y": 529.5,
+   "width": 694,
+   "height": 40
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Change Password",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 585,
+   "y": 662,
+   "width": 130.6,
+   "height": 32
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "Delete account",
+  "disabled": false,
+  "visible": true,
+  "box": {
+   "x": 585,
+   "y": 919,
+   "width": 111.6,
+   "height": 32
+  }
+ },
+ {
+  "tag": "a",
+  "text": "",
+  "aria": "Home",
+  "href": "/getting-started",
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ },
+ {
+  "tag": "button",
+  "type": "button",
+  "text": "",
+  "aria": "Search",
+  "disabled": false,
+  "visible": false,
+  "box": {
+   "x": 0,
+   "y": 0,
+   "width": 0,
+   "height": 0
+  }
+ }
+]

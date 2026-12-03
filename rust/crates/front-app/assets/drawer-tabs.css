@@ -112,6 +112,11 @@
     grid-row: 1 / -1;
   }
 
+  .workspace-shell.is-record-band .workspace-main {
+    grid-column: 2 / -1;
+    grid-row: 2 / -1;
+  }
+
   .drawer-header {
     align-items: center;
     border-bottom: 1px solid var(--t-border-color-medium);
