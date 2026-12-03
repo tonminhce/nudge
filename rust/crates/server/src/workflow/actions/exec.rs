@@ -2139,3 +2139,921 @@ pub fn chat_message_records(
 
     (thread, message)
 }
+
+pub const CALENDAR_NOT_A_CALENDAR_ACTION: &str = "Step is not a create-calendar-event action";
+pub const CALENDAR_TITLE_REQUIRED_MESSAGE: &str = "A title is required to create a calendar event";
+pub const CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE: &str =
+    "startsAt and endsAt must be valid ISO 8601 dates";
+pub const CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE: &str =
+    "endsAt must be a later day than startsAt for all-day events";
+pub const CALENDAR_DATE_TIME_SHAPE_MESSAGE: &str =
+    "startsAt and endsAt must be ISO 8601 date-times with an offset (e.g. 2026-07-01T15:00:00Z)";
+pub const CALENDAR_DATE_TIME_ORDER_MESSAGE: &str = "endsAt must be after startsAt";
+pub const CALENDAR_DEFAULT_TIME_ZONE: &str = "UTC";
+pub const CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE: &str =
+    "The provided connectedAccountId is not a valid UUID";
+pub const CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE: &str =
+    "No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace";
+pub const CALENDAR_ACCOUNT_WRITE_UNAVAILABLE: &str =
+    "Create calendar event cannot write to a connected calendar account in this build";
+pub const GOOGLE_CALENDAR_EVENTS_SCOPE: &str = "https://www.googleapis.com/auth/calendar.events";
+pub const MICROSOFT_CALENDARS_READ_WRITE_SCOPE: &str = "Calendars.ReadWrite";
+pub const CALENDAR_SYNC_PROVIDERS: [&str; 3] = ["google", "microsoft", "imap_smtp_caldav"];
+const TIME_TEXT_LENGTH: usize = 8;
+const OFFSET_TEXT_LENGTH: usize = 5;
+const DAY_TEXT_LENGTH: usize = 10;
+
+pub fn calendar_time_zone_message(time_zone: &str) -> String {
+    format!("timeZone \"{time_zone}\" is not a valid IANA time zone")
+}
+
+pub fn calendar_account_not_found_message(connected_account_id: &str) -> String {
+    format!("No connected account found for id \"{connected_account_id}\"")
+}
+
+pub fn calendar_provider_unsupported_message(provider: &str) -> String {
+    format!("Calendar event creation is only supported for Google, Microsoft and CalDAV accounts (got {provider})")
+}
+
+pub fn calendar_missing_channel_message(connected_account_id: &str) -> String {
+    format!("Connected account \"{connected_account_id}\" has no calendar channel with sync enabled. Enable calendar sync for this account first.")
+}
+
+pub fn calendar_missing_scopes_message(provider: &str, missing_scopes: &[&str]) -> String {
+    format!("The connected {provider} account is missing calendar permissions ({}). Please reconnect the account to grant calendar access.", missing_scopes.join(", "))
+}
+
+pub fn calendar_too_many_attendees_message(attendee_count: usize) -> String {
+    format!("Too many attendees: {attendee_count}. Maximum allowed is {MAX_EMAIL_RECIPIENTS}.")
+}
+
+pub fn calendar_invalid_attendees_message(attendees: &[String]) -> String {
+    format!("Invalid attendee email addresses: {}", attendees.join(", "))
+}
+
+fn day_prefix(value: &str) -> &str {
+    let mut end = DAY_TEXT_LENGTH.min(value.len());
+
+    while !value.is_char_boundary(end) {
+        end -= 1;
+    }
+
+    &value[..end]
+}
+
+pub fn is_iso_calendar_date(value: &str) -> bool {
+    let bytes = value.as_bytes();
+
+    if bytes.len() != 10 || bytes[4] != b'-' || bytes[7] != b'-' {
+        return false;
+    }
+
+    for range in [0..4, 5..7, 8..10] {
+        if !bytes[range].iter().all(u8::is_ascii_digit) {
+            return false;
+        }
+    }
+
+    let Ok(year) = value[0..4].parse::<i32>() else {
+        return false;
+    };
+    let Ok(month) = value[5..7].parse::<u32>() else {
+        return false;
+    };
+    let Ok(day) = value[8..10].parse::<u32>() else {
+        return false;
+    };
+
+    NaiveDate::from_ymd_opt(year, month, day).is_some()
+}
+
+fn is_two_digit_range(value: &str, limit: u32) -> bool {
+    let bytes = value.as_bytes();
+
+    bytes.len() == 2
+        && bytes.iter().all(u8::is_ascii_digit)
+        && value.parse::<u32>().is_ok_and(|number| number <= limit)
+}
+
+pub fn is_iso_offset_date_time(value: &str) -> bool {
+    let Some((date, rest)) = value.split_once('T') else {
+        return false;
+    };
+
+    if !is_iso_calendar_date(date) || rest.len() < TIME_TEXT_LENGTH {
+        return false;
+    }
+
+    let bytes = rest.as_bytes();
+
+    if !is_two_digit_range(&rest[0..2], 23)
+        || bytes[2] != b':'
+        || !is_two_digit_range(&rest[3..5], 59)
+        || bytes[5] != b':'
+        || !is_two_digit_range(&rest[6..8], 59)
+    {
+        return false;
+    }
+
+    let mut index = TIME_TEXT_LENGTH;
+
+    if bytes.get(index) == Some(&b'.') {
+        let first = index + 1;
+        let mut last = first;
+
+        while last < bytes.len() && bytes[last].is_ascii_digit() {
+            last += 1;
+        }
+
+        if last == first {
+            return false;
+        }
+
+        index = last;
+    }
+
+    let zone = &rest[index..];
+
+    if zone == "Z" {
+        return true;
+    }
+
+    let offset = match zone.strip_prefix('+').or_else(|| zone.strip_prefix('-')) {
+        Some(offset) => offset,
+        None => return false,
+    };
+
+    offset.len() == OFFSET_TEXT_LENGTH
+        && is_two_digit_range(&offset[0..2], 23)
+        && offset.as_bytes()[2] == b':'
+        && is_two_digit_range(&offset[3..5], 59)
+}
+
+pub fn is_valid_calendar_time_zone(value: &str) -> bool {
+    value.parse::<chrono_tz::Tz>().is_ok()
+}
+
+pub fn missing_create_event_scopes(provider: &str, scopes: &[String]) -> Vec<&'static str> {
+    match provider {
+        "google" if !scopes.iter().any(|s| s == GOOGLE_CALENDAR_EVENTS_SCOPE) => {
+            vec![GOOGLE_CALENDAR_EVENTS_SCOPE]
+        }
+        "microsoft"
+            if !scopes
+                .iter()
+                .any(|s| s == MICROSOFT_CALENDARS_READ_WRITE_SCOPE) =>
+        {
+            vec![MICROSOFT_CALENDARS_READ_WRITE_SCOPE]
+        }
+        _ => Vec::new(),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct CalendarEventInput {
+    pub connected_account_id: Option<String>,
+    pub title: Option<String>,
+    pub description: Option<String>,
+    pub location: Option<String>,
+    pub starts_at: Option<String>,
+    pub ends_at: Option<String>,
+    pub is_full_day: bool,
+    pub time_zone: Option<String>,
+    pub attendees: Option<String>,
+    pub send_invitations: bool,
+    pub add_conferencing: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CalendarEventRequest {
+    pub connected_account_id: Option<String>,
+    pub title: String,
+    pub description: Option<String>,
+    pub location: Option<String>,
+    pub starts_at: String,
+    pub ends_at: String,
+    pub is_full_day: bool,
+    pub time_zone: String,
+    pub attendees: Vec<String>,
+    pub send_invitations: bool,
+    pub add_conferencing: bool,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum CalendarEventPlan {
+    Ready(CalendarEventRequest),
+    Refused(String),
+}
+
+fn read_bool(input: &Value, key: &str) -> bool {
+    input.get(key).and_then(Value::as_bool).unwrap_or(false)
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct CalendarChannelAccount {
+    pub connected_account_id: String,
+    pub provider: String,
+    pub scopes: Vec<String>,
+    pub archived: bool,
+}
+
+pub fn pick_default_calendar_account(
+    rows: &[CalendarChannelAccount],
+) -> Option<&CalendarChannelAccount> {
+    rows.iter()
+        .find(|row| !row.archived && CALENDAR_SYNC_PROVIDERS.contains(&row.provider.as_str()))
+}
+
+pub fn calendar_provider_error(account: &CalendarChannelAccount) -> Option<String> {
+    (!CALENDAR_SYNC_PROVIDERS.contains(&account.provider.as_str()))
+        .then(|| calendar_provider_unsupported_message(&account.provider))
+}
+
+pub fn calendar_scopes_error(account: &CalendarChannelAccount) -> Option<String> {
+    let missing = missing_create_event_scopes(&account.provider, &account.scopes);
+
+    (!missing.is_empty()).then(|| calendar_missing_scopes_message(&account.provider, &missing))
+}
+
+pub fn calendar_event_input(
+    step: &Value,
+    context: &Value,
+) -> Result<CalendarEventInput, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::CreateCalendarEvent {
+        return Err(WorkflowStepExecutorError::new(
+            CALENDAR_NOT_A_CALENDAR_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let input = resolve_step_input(step, context);
+
+    Ok(CalendarEventInput {
+        connected_account_id: read_string(input.get("connectedAccountId")),
+        title: read_string(input.get("title")),
+        description: read_string(input.get("description")),
+        location: read_string(input.get("location")),
+        starts_at: read_string(input.get("startsAt")),
+        ends_at: read_string(input.get("endsAt")),
+        is_full_day: read_bool(&input, "isFullDay"),
+        time_zone: read_string(input.get("timeZone")),
+        attendees: read_string(input.get("attendees")),
+        send_invitations: read_bool(&input, "sendInvitations"),
+        add_conferencing: read_bool(&input, "addConferencing"),
+    })
+}
+
+pub fn calendar_event_plan(input: &CalendarEventInput) -> CalendarEventPlan {
+    let title = input.title.clone().unwrap_or_default().trim().to_string();
+
+    if title.is_empty() {
+        return CalendarEventPlan::Refused(CALENDAR_TITLE_REQUIRED_MESSAGE.to_string());
+    }
+
+    let starts_at = input.starts_at.clone().unwrap_or_default();
+    let ends_at = input.ends_at.clone().unwrap_or_default();
+    let is_full_day = input.is_full_day;
+
+    if is_full_day {
+        let start_day = String::from(day_prefix(&starts_at));
+        let end_day = String::from(day_prefix(&ends_at));
+
+        if !is_iso_calendar_date(&start_day) || !is_iso_calendar_date(&end_day) {
+            return CalendarEventPlan::Refused(CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE.to_string());
+        }
+
+        if end_day <= start_day {
+            return CalendarEventPlan::Refused(CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE.to_string());
+        }
+    } else {
+        if !is_iso_offset_date_time(&starts_at) || !is_iso_offset_date_time(&ends_at) {
+            return CalendarEventPlan::Refused(CALENDAR_DATE_TIME_SHAPE_MESSAGE.to_string());
+        }
+
+        let start_ms = js_date_to_epoch_ms(&Value::String(starts_at.clone()));
+        let end_ms = js_date_to_epoch_ms(&Value::String(ends_at.clone()));
+        let ordered = match (start_ms, end_ms) {
+            (Some(start), Some(end)) => end > start,
+            _ => false,
+        };
+
+        if !ordered {
+            return CalendarEventPlan::Refused(CALENDAR_DATE_TIME_ORDER_MESSAGE.to_string());
+        }
+    }
+
+    let time_zone = input
+        .time_zone
+        .clone()
+        .filter(|value| !value.is_empty())
+        .unwrap_or_else(|| String::from(CALENDAR_DEFAULT_TIME_ZONE));
+
+    if !is_valid_calendar_time_zone(&time_zone) {
+        return CalendarEventPlan::Refused(calendar_time_zone_message(&time_zone));
+    }
+
+    let send_invitations = input.send_invitations;
+    let attendees = if send_invitations {
+        parse_comma_separated_emails(input.attendees.as_deref())
+    } else {
+        Vec::new()
+    };
+
+    if attendees.len() > MAX_EMAIL_RECIPIENTS {
+        return CalendarEventPlan::Refused(calendar_too_many_attendees_message(attendees.len()));
+    }
+
+    let invalid_attendees = attendees
+        .iter()
+        .filter(|email| !is_valid_email_address(email))
+        .cloned()
+        .collect::<Vec<String>>();
+
+    if !invalid_attendees.is_empty() {
+        return CalendarEventPlan::Refused(calendar_invalid_attendees_message(&invalid_attendees));
+    }
+
+    if let Some(id) = input
+        .connected_account_id
+        .as_deref()
+        .filter(|value| !value.is_empty())
+    {
+        if !is_valid_uuid(id) {
+            return CalendarEventPlan::Refused(CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE.to_string());
+        }
+    }
+
+    CalendarEventPlan::Ready(CalendarEventRequest {
+        connected_account_id: input
+            .connected_account_id
+            .clone()
+            .filter(|value| !value.is_empty()),
+        title,
+        description: input.description.clone(),
+        location: input.location.clone(),
+        starts_at,
+        ends_at,
+        is_full_day,
+        time_zone,
+        attendees,
+        send_invitations,
+        add_conferencing: input.add_conferencing,
+    })
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct CalendarToolOutput {
+    pub success: bool,
+    pub result: Option<Value>,
+    pub error: Option<String>,
+}
+
+pub fn calendar_action_output(output: &CalendarToolOutput) -> ActionOutput {
+    ActionOutput {
+        result: output.result.clone(),
+        error: output.error.clone(),
+        ..ActionOutput::default()
+    }
+}
+
+fn calendar_result_string(result: &Option<Value>, key: &str) -> Option<String> {
+    result
+        .as_ref()
+        .and_then(|value| value.get(key))
+        .and_then(Value::as_str)
+        .map(str::to_string)
+}
+
+fn calendar_result_number(result: &Option<Value>, key: &str) -> Option<Value> {
+    result
+        .as_ref()
+        .and_then(|value| value.get(key))
+        .filter(|candidate| candidate.is_number())
+        .cloned()
+}
+
+pub fn build_create_calendar_event_step_log(
+    input: &CalendarEventInput,
+    output: &CalendarToolOutput,
+    duration_ms: i64,
+) -> Value {
+    let mut details = Map::new();
+
+    details.insert(String::from("type"), json!("CREATE_CALENDAR_EVENT"));
+    details.insert(
+        String::from("status"),
+        json!(if output.success { "SUCCESS" } else { "ERROR" }),
+    );
+
+    insert_if_some(
+        &mut details,
+        "title",
+        calendar_result_string(&output.result, "title")
+            .or_else(|| input.title.clone())
+            .map(Value::String),
+    );
+    insert_if_some(
+        &mut details,
+        "startsAt",
+        calendar_result_string(&output.result, "startsAt")
+            .or_else(|| input.starts_at.clone())
+            .map(Value::String),
+    );
+    insert_if_some(
+        &mut details,
+        "endsAt",
+        calendar_result_string(&output.result, "endsAt")
+            .or_else(|| input.ends_at.clone())
+            .map(Value::String),
+    );
+
+    if let Some(count) = calendar_result_number(&output.result, "attendeeCount") {
+        details.insert(String::from("attendeeCount"), count);
+    }
+    if let Some(link) = calendar_result_string(&output.result, "conferenceLink") {
+        details.insert(String::from("conferenceLink"), json!(link));
+    }
+
+    insert_if_some(
+        &mut details,
+        "connectedAccountId",
+        calendar_result_string(&output.result, "connectedAccountId")
+            .or_else(|| input.connected_account_id.clone())
+            .map(Value::String),
+    );
+
+    if let Some(uid) = calendar_result_string(&output.result, "iCalUid") {
+        details.insert(String::from("iCalUid"), json!(uid));
+    }
+
+    insert_if_some(
+        &mut details,
+        "error",
+        output.error.clone().map(Value::String),
+    );
+    details.insert(String::from("durationMs"), json!(duration_ms));
+
+    let mut log = Map::new();
+
+    log.insert(String::from("details"), Value::Object(details));
+    log.insert(String::from("entries"), Value::Array(Vec::new()));
+    log.insert(String::from("sizeBytes"), json!(0));
+
+    Value::Object(log)
+}
+
+pub const CLASSIFY_NOT_A_CLASSIFY_ACTION: &str = "Step is not a classify action";
+pub const CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE: &str =
+    "Every classification question needs a name";
+pub const CLASSIFY_NO_QUESTION_MESSAGE: &str = "An evaluation needs at least one question";
+pub const CLASSIFY_MODEL_UNAVAILABLE_MESSAGE: &str =
+    "Jev is unavailable. Configure the TypeSafe AI API key and enable Jev before running Classify.";
+
+pub fn classify_duplicate_question_message(question: &str) -> String {
+    format!(
+        "Two classification questions are named \"{question}\"; answers would overwrite each other"
+    )
+}
+
+pub fn classify_duplicate_option_message(question: &str, option: &str) -> String {
+    format!("Question \"{question}\" lists the option \"{option}\" twice")
+}
+
+pub fn classify_missing_instructions_message(question: &str) -> String {
+    format!("Question \"{question}\" has no instructions")
+}
+
+pub fn classify_no_options_message(question: &str) -> String {
+    format!("Choice question \"{question}\" has no options")
+}
+
+pub fn classify_score_levels_message(question: &str) -> String {
+    format!("Score question \"{question}\" needs at least two levels")
+}
+
+pub fn classify_question_type_message(question: &str, kind: Option<&str>) -> String {
+    match kind {
+        Some(text) => format!(
+            "Question \"{question}\" is a \"{text}\" question, which is not choice, score or boolean"
+        ),
+        None => format!("Question \"{question}\" has no type"),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ClassifyCriterion {
+    pub name: Option<String>,
+    pub description: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ClassifyQuestion {
+    pub name: Option<String>,
+    pub kind: Option<String>,
+    pub instructions: Option<String>,
+    pub criteria: Vec<ClassifyCriterion>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct ClassifyInput {
+    pub state: Option<String>,
+    pub questions: Vec<ClassifyQuestion>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ClassifyEvaluationQuestion {
+    Choice {
+        instructions: Option<String>,
+        criteria: Map<String, Value>,
+    },
+    Score {
+        instructions: Option<String>,
+        levels: Vec<Value>,
+    },
+    Boolean {
+        instructions: Option<String>,
+    },
+}
+
+impl ClassifyEvaluationQuestion {
+    fn instructions(&self) -> Option<&String> {
+        match self {
+            ClassifyEvaluationQuestion::Choice { instructions, .. }
+            | ClassifyEvaluationQuestion::Score { instructions, .. }
+            | ClassifyEvaluationQuestion::Boolean { instructions } => instructions.as_ref(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum ClassifyPlan {
+    Ready {
+        state: Option<String>,
+        questions: Vec<(String, ClassifyEvaluationQuestion)>,
+    },
+    Refused(String),
+}
+
+fn criterion_key_of(criterion: &ClassifyCriterion) -> String {
+    criterion
+        .name
+        .clone()
+        .unwrap_or_else(|| String::from("undefined"))
+}
+
+fn score_level_of(criterion: &ClassifyCriterion) -> Value {
+    match criterion.description.as_deref() {
+        Some(text) if !text.is_empty() => Value::String(text.to_string()),
+        _ => criterion
+            .name
+            .as_ref()
+            .map(|text| Value::String(text.clone()))
+            .unwrap_or(Value::Null),
+    }
+}
+
+fn classify_questions_of(input: &Value) -> Vec<ClassifyQuestion> {
+    let Some(rows) = input.get("questions").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+
+    rows.iter()
+        .filter_map(Value::as_object)
+        .map(|row| ClassifyQuestion {
+            name: read_string(row.get("name")),
+            kind: read_string(row.get("type")),
+            instructions: read_string(row.get("instructions")),
+            criteria: row
+                .get("criteria")
+                .and_then(Value::as_array)
+                .map(|criteria| {
+                    criteria
+                        .iter()
+                        .filter_map(Value::as_object)
+                        .map(|criterion| ClassifyCriterion {
+                            name: read_string(criterion.get("name")),
+                            description: read_string(criterion.get("description")),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
+        })
+        .collect()
+}
+
+pub fn classify_input(
+    step: &Value,
+    context: &Value,
+) -> Result<ClassifyInput, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::Classify {
+        return Err(WorkflowStepExecutorError::new(
+            CLASSIFY_NOT_A_CLASSIFY_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let input = resolve_step_input(step, context);
+
+    Ok(ClassifyInput {
+        state: read_string(input.get("state")),
+        questions: classify_questions_of(&input),
+    })
+}
+
+pub fn classify_plan(input: &ClassifyInput) -> ClassifyPlan {
+    let mut built: Vec<(String, ClassifyEvaluationQuestion)> = Vec::new();
+
+    for question in &input.questions {
+        let Some(name) = question.name.as_ref().filter(|text| !text.is_empty()) else {
+            return ClassifyPlan::Refused(CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE.to_string());
+        };
+
+        if built.iter().any(|(key, _)| key == name) {
+            return ClassifyPlan::Refused(classify_duplicate_question_message(name));
+        }
+
+        let evaluation = match question.kind.as_deref() {
+            Some("choice") => {
+                let mut criteria = Map::new();
+
+                for criterion in &question.criteria {
+                    let key = criterion_key_of(criterion);
+
+                    if criteria.contains_key(&key) {
+                        return ClassifyPlan::Refused(classify_duplicate_option_message(
+                            name, &key,
+                        ));
+                    }
+
+                    criteria.insert(
+                        key,
+                        match criterion.description.as_ref() {
+                            Some(text) => Value::String(text.clone()),
+                            None => Value::Null,
+                        },
+                    );
+                }
+
+                ClassifyEvaluationQuestion::Choice {
+                    instructions: question.instructions.clone(),
+                    criteria,
+                }
+            }
+            Some("score") => ClassifyEvaluationQuestion::Score {
+                instructions: question.instructions.clone(),
+                levels: question.criteria.iter().map(score_level_of).collect(),
+            },
+            Some("boolean") => ClassifyEvaluationQuestion::Boolean {
+                instructions: question.instructions.clone(),
+            },
+            other => {
+                return ClassifyPlan::Refused(classify_question_type_message(name, other));
+            }
+        };
+
+        built.push((name.clone(), evaluation));
+    }
+
+    if built.is_empty() {
+        return ClassifyPlan::Refused(CLASSIFY_NO_QUESTION_MESSAGE.to_string());
+    }
+
+    for (question_id, evaluation) in &built {
+        if let Some(instructions) = evaluation.instructions() {
+            if instructions.is_empty() {
+                return ClassifyPlan::Refused(classify_missing_instructions_message(question_id));
+            }
+        }
+
+        match evaluation {
+            ClassifyEvaluationQuestion::Choice { criteria, .. } if criteria.is_empty() => {
+                return ClassifyPlan::Refused(classify_no_options_message(question_id));
+            }
+            ClassifyEvaluationQuestion::Score { levels, .. } if levels.len() < 2 => {
+                return ClassifyPlan::Refused(classify_score_levels_message(question_id));
+            }
+            _ => {}
+        }
+    }
+
+    ClassifyPlan::Ready {
+        state: input.state.clone(),
+        questions: built,
+    }
+}
+
+pub const AI_AGENT_NOT_AN_AGENT_ACTION: &str = "Step is not an Agent action";
+pub const AI_AGENT_RECIPIENT_MESSAGE: &str = "Recipient must be a workspace member";
+pub const AI_AGENT_INLINE_CONFIG_MESSAGE: &str = "A step running an agent takes its instructions, model and permissions from the agent. Remove the instructions, model and permissions set on the step, or remove its agent.";
+pub const AI_AGENT_GENERATE_CONVERSATION_MESSAGE: &str = "A step without an agent cannot ask humans or keep a conversation. Use an agent for this step, or remove its human input instructions and conversation setting.";
+pub const AI_AGENT_SCOPE_REPEATED_MESSAGE: &str = "The permissions of a step without an agent list an object or field more than once. Keep a single entry for each.";
+pub const AI_AGENT_RUN_UNAVAILABLE: &str = "AI agent run execution is unavailable in this build";
+pub const AI_AGENT_AUTO_MODEL_ID: &str = "workspace-default-model";
+
+const AI_AGENT_INLINE_CONFIG_KEYS: [&str; 4] =
+    ["instructions", "modelId", "modelConfiguration", "scope"];
+const AI_AGENT_CONVERSATION_CONFIG_KEYS: [&str; 2] = ["humanInputInstructions", "conversation"];
+const AI_AGENT_SCOPE_ID_KEYS: [(&str, &str); 2] = [
+    ("objectPermissions", "objectUniversalIdentifier"),
+    ("fieldPermissions", "fieldUniversalIdentifier"),
+];
+
+pub fn ai_agent_no_prompt_message(name: &str) -> String {
+    format!("AI step \"{name}\" has no prompt.")
+}
+
+fn has_agent_config(input: &Value, keys: &[&str]) -> bool {
+    keys.iter().any(|key| match input.get(*key) {
+        None | Some(Value::Null) => false,
+        Some(Value::String(text)) => !text.trim().is_empty(),
+        Some(_) => true,
+    })
+}
+
+fn scope_ids(scope: &Value, list_key: &str, id_key: &str) -> Vec<String> {
+    scope
+        .get(list_key)
+        .and_then(Value::as_array)
+        .map(|rows| {
+            rows.iter()
+                .map(|row| {
+                    row.get(id_key)
+                        .and_then(Value::as_str)
+                        .unwrap_or("undefined")
+                        .to_string()
+                })
+                .collect::<Vec<String>>()
+        })
+        .unwrap_or_default()
+}
+
+fn has_repeated_id(ids: &[String]) -> bool {
+    let mut seen: Vec<&str> = Vec::new();
+
+    ids.iter().any(|id| {
+        if seen.contains(&id.as_str()) {
+            return true;
+        }
+
+        seen.push(id);
+        false
+    })
+}
+
+fn ai_agent_scope_repeats(input: &Value) -> bool {
+    match input.get("scope") {
+        None | Some(Value::Null) => false,
+        Some(scope) => AI_AGENT_SCOPE_ID_KEYS
+            .iter()
+            .any(|(list_key, id_key)| has_repeated_id(&scope_ids(scope, list_key, id_key))),
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct AiAgentInput {
+    pub name: String,
+    pub agent_id: Option<String>,
+    pub instructions: String,
+    pub model_id: String,
+    pub can_ask_humans: bool,
+    pub has_inline_config: bool,
+    pub has_conversation_config: bool,
+    pub scope_repeats: bool,
+    pub prompt: Option<Value>,
+}
+
+impl AiAgentInput {
+    pub fn is_generate(&self) -> bool {
+        !self
+            .agent_id
+            .as_deref()
+            .is_some_and(|agent_id| !agent_id.is_empty())
+    }
+
+    pub fn is_prompt_empty(&self) -> bool {
+        self.prompt
+            .as_ref()
+            .is_none_or(|prompt| prompt.as_str().is_some_and(|text| text.trim().is_empty()))
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum AiAgentPersona {
+    Agent {
+        agent_id: String,
+    },
+    Inline {
+        instructions: String,
+        model_id: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum AiAgentPlan {
+    Ready {
+        persona: AiAgentPersona,
+        can_ask_humans: bool,
+        prompt: Option<Value>,
+    },
+    Refused(String),
+}
+
+pub fn ai_agent_input(
+    step: &Value,
+    context: &Value,
+) -> Result<AiAgentInput, WorkflowStepExecutorError> {
+    let kind = step_type_of(step).ok_or_else(|| {
+        WorkflowStepExecutorError::new(
+            "Step has no action type",
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        )
+    })?;
+
+    if kind != WorkflowActionType::AiAgent {
+        return Err(WorkflowStepExecutorError::new(
+            AI_AGENT_NOT_AN_AGENT_ACTION,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+        ));
+    }
+
+    let raw = step_settings_input(step).cloned().unwrap_or(Value::Null);
+    let raw_recipient = raw.get("workspaceMemberId").cloned().unwrap_or(Value::Null);
+    let recipient = resolve_input(&raw_recipient, context).unwrap_or_null();
+    let has_recipient =
+        !recipient.is_null() && recipient.as_str().is_none_or(|text| !text.is_empty());
+
+    if has_recipient && !recipient.as_str().is_some_and(is_valid_uuid) {
+        return Err(WorkflowStepExecutorError::invalid_step_input(
+            AI_AGENT_RECIPIENT_MESSAGE,
+        ));
+    }
+
+    let raw_prompt = raw.get("prompt").cloned().unwrap_or(Value::Null);
+    let prompt = resolve_input(&raw_prompt, context).unwrap_or_null();
+
+    Ok(AiAgentInput {
+        name: read_string(step.get("name")).unwrap_or_else(|| String::from("undefined")),
+        agent_id: read_string(raw.get("agentId")),
+        instructions: read_string(raw.get("instructions")).unwrap_or_default(),
+        model_id: read_string(raw.get("modelId"))
+            .unwrap_or_else(|| String::from(AI_AGENT_AUTO_MODEL_ID)),
+        can_ask_humans: raw
+            .get("humanInputInstructions")
+            .and_then(Value::as_str)
+            .is_some_and(|text| !text.trim().is_empty()),
+        has_inline_config: has_agent_config(&raw, &AI_AGENT_INLINE_CONFIG_KEYS),
+        has_conversation_config: has_agent_config(&raw, &AI_AGENT_CONVERSATION_CONFIG_KEYS),
+        scope_repeats: ai_agent_scope_repeats(&raw),
+        prompt: (!prompt.is_null()).then_some(prompt),
+    })
+}
+
+pub fn ai_agent_plan(input: &AiAgentInput) -> AiAgentPlan {
+    let is_generate = input.is_generate();
+
+    if is_generate {
+        if input.has_conversation_config {
+            return AiAgentPlan::Refused(AI_AGENT_GENERATE_CONVERSATION_MESSAGE.to_string());
+        }
+
+        if input.scope_repeats {
+            return AiAgentPlan::Refused(AI_AGENT_SCOPE_REPEATED_MESSAGE.to_string());
+        }
+    } else if input.has_inline_config {
+        return AiAgentPlan::Refused(AI_AGENT_INLINE_CONFIG_MESSAGE.to_string());
+    }
+
+    if is_generate && input.is_prompt_empty() {
+        return AiAgentPlan::Refused(ai_agent_no_prompt_message(&input.name));
+    }
+
+    let persona = match input.agent_id.as_ref() {
+        Some(agent_id) if !agent_id.is_empty() => AiAgentPersona::Agent {
+            agent_id: agent_id.clone(),
+        },
+        _ => AiAgentPersona::Inline {
+            instructions: input.instructions.clone(),
+            model_id: input.model_id.clone(),
+        },
+    };
+
+    AiAgentPlan::Ready {
+        persona,
+        can_ask_humans: input.can_ask_humans,
+        prompt: input.prompt.clone(),
+    }
+}
