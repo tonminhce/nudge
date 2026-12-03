@@ -1,2 +1,5 @@
    Compiling nudge-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/core)
    Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/md-error/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 45.60s
+BUILD_RC=0
+-rwxr-xr-x  1 tonminh-mac  wheel  110324448 Dec  3 11:36 /tmp/nudge-target-md-error/debug/nudge-server

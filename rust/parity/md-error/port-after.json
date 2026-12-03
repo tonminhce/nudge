@@ -1,0 +1,453 @@
+{
+ "command-menu-args": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "NOT_FOUND",
+      "subCode": "COMMAND_MENU_ITEM_NOT_FOUND",
+      "userFriendlyMessage": "Command menu item not found."
+     },
+     "message": "Command menu item not found"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "NOT_FOUND",
+   "extensionKeys": [
+    "code",
+    "subCode",
+    "userFriendlyMessage"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "data",
+    "errors"
+   ],
+   "message": "Command menu item not found",
+   "path": "",
+   "subCode": "COMMAND_MENU_ITEM_NOT_FOUND",
+   "userFriendlyMessage": "Command menu item not found."
+  },
+  "query": "query{ commandMenuItem(id:\"11111111-1111-1111-1111-111111111111\"){ id label } }"
+ },
+ "command-menu-bare": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Field \"commandMenuItems\" of type \"[CommandMenuItem!]!\" must have a selection of subfields. Did you mean \"commandMenuItems { ... }\"?"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"commandMenuItems\" of type \"[CommandMenuItem!]!\" must have a selection of subfields. Did you mean \"commandMenuItems { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ commandMenuItems }"
+ },
+ "command-menu-edges": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+    },
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Cannot query field \"totalCount\" on type \"CommandMenuItem\"."
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Cannot query field \"edges\" on type \"CommandMenuItem\".",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ commandMenuItems(paging:{first:500}, filter:{}){ edges{ node{ id } } totalCount } }"
+ },
+ "command-menu-field-on-union": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Cannot query field \"path\" on type \"CommandMenuItemPayload\". Did you mean to use an inline fragment on \"PathCommandMenuItemPayload\"?"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Cannot query field \"path\" on type \"CommandMenuItemPayload\". Did you mean to use an inline fragment on \"PathCommandMenuItemPayload\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ commandMenuItems{ payload { path } } }"
+ },
+ "command-menu-inline-fragment": {
+  "body": {
+   "data": {
+    "commandMenuItems": []
+   }
+  },
+  "envelope": {
+   "code": null,
+   "extensionKeys": [],
+   "hasData": true,
+   "http": 200,
+   "keys": [
+    "data"
+   ],
+   "message": "",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ commandMenuItems(paging:{first:500}, filter:{}){ ... on CommandMenuItem{ id } } }"
+ },
+ "command-menu-root": {
+  "body": {
+   "data": {
+    "commandMenuItems": []
+   }
+  },
+  "envelope": {
+   "code": null,
+   "extensionKeys": [],
+   "hasData": true,
+   "http": 200,
+   "keys": [
+    "data"
+   ],
+   "message": "",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ commandMenuItems{ id label } }"
+ },
+ "leaf-bare-configuration": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Field \"configuration\" of type \"WidgetConfiguration!\" must have a selection of subfields. Did you mean \"configuration { ... }\"?"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"configuration\" of type \"WidgetConfiguration!\" must have a selection of subfields. Did you mean \"configuration { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ configuration } } }"
+ },
+ "leaf-bare-position": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Field \"position\" of type \"PageLayoutWidgetPosition\" must have a selection of subfields. Did you mean \"position { ... }\"?"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Field \"position\" of type \"PageLayoutWidgetPosition\" must have a selection of subfields. Did you mean \"position { ... }\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position } } }"
+ },
+ "union-name-condition:CommandMenuItemPayload": {
+  "body": {
+   "data": {
+    "commandMenuItems": []
+   }
+  },
+  "envelope": {
+   "code": null,
+   "extensionKeys": [],
+   "hasData": true,
+   "http": 200,
+   "keys": [
+    "data"
+   ],
+   "message": "",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ commandMenuItems{ payload { __typename } } }"
+ },
+ "union-name-condition:PageLayoutWidgetPosition": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "NOT_FOUND",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "NOT_FOUND",
+   "extensionKeys": [
+    "code",
+    "userFriendlyMessage"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "data",
+    "errors"
+   ],
+   "message": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": "An error occurred."
+  },
+  "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ position { __typename } } }"
+ },
+ "union-name-condition:WidgetConfiguration": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "NOT_FOUND",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "NOT_FOUND",
+   "extensionKeys": [
+    "code",
+    "userFriendlyMessage"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "data",
+    "errors"
+   ],
+   "message": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": "An error occurred."
+  },
+  "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ configuration { __typename } } }"
+ },
+ "union-real-member-condition:CommandMenuItemPayload": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Cannot query field \"x\" on type \"PathCommandMenuItemPayload\"."
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Cannot query field \"x\" on type \"PathCommandMenuItemPayload\".",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ commandMenuItems{ payload { ... on PathCommandMenuItemPayload { x } } } }"
+ },
+ "union-real-member-condition:PageLayoutWidgetPosition": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Cannot query field \"x\" on type \"PageLayoutWidgetGridPosition\"."
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Cannot query field \"x\" on type \"PageLayoutWidgetGridPosition\".",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ position { ... on PageLayoutWidgetGridPosition { x } } } }"
+ },
+ "union-unknown-type-condition:CommandMenuItemPayload": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Unknown type \"Nope\". Did you mean \"Role\"?"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Unknown type \"Nope\". Did you mean \"Role\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ commandMenuItems{ payload { ... on Nope { x } } } }"
+ },
+ "union-unknown-type-condition:PageLayoutWidgetPosition": {
+  "body": {
+   "errors": [
+    {
+     "extensions": {
+      "code": "GRAPHQL_VALIDATION_FAILED"
+     },
+     "message": "Unknown type \"Nope\". Did you mean \"Role\"?"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "extensionKeys": [
+    "code"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "errors"
+   ],
+   "message": "Unknown type \"Nope\". Did you mean \"Role\"?",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": null
+  },
+  "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ position { ... on Nope { x } } } }"
+ },
+ "widget-only": {
+  "body": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "NOT_FOUND",
+      "userFriendlyMessage": "An error occurred."
+     },
+     "message": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found"
+    }
+   ]
+  },
+  "envelope": {
+   "code": "NOT_FOUND",
+   "extensionKeys": [
+    "code",
+    "userFriendlyMessage"
+   ],
+   "hasData": false,
+   "http": 200,
+   "keys": [
+    "data",
+    "errors"
+   ],
+   "message": "Page layout widget with ID \"11111111-1111-1111-1111-111111111111\" not found",
+   "path": "",
+   "subCode": null,
+   "userFriendlyMessage": "An error occurred."
+  },
+  "query": "query{ getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\"){ id } }"
+ }
+}

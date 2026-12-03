@@ -79,23 +79,55 @@ only from `createPageLayoutWidget` / `updatePageLayoutWidget` / `destroyPageLayo
 reference is read-only for this migration, so no capture exists for it. Closing it needs a writable
 fixture and a decision on the pin at `:1450`.
 
-## H4 — `commandMenuItems` argument contract on the metadata plane
+## H4 — the front app's command-menu query shape collides with the now-validated root
 
-The reference rejects `paging` on this root (measured, `reference-readonly.json` case
-`command-menu-edges`): `Unknown argument "paging" on field "Query.commandMenuItems".`
-(`GRAPHQL_VALIDATION_FAILED`, keys `code`), while
-`query{ commandMenuItems{ payload { __typename } } }` and
-`query{ commandMenuItem(id:"…"){ id label } }` are accepted.
+Two-sided capture of the same 16 queries on both sides
+(`rust/parity/md-error/compare.py` over `reference-readonly.json` and `port-after.json`, output
+`_twosided.txt`): 13 labels agree field-for-field, 3 do not, and all three are the argument shape of
+this root:
 
-The port accepts `paging` because `validate_arguments` returns early for a root with no `ARG_SPECS`
-entry (`selection.rs:12240-12246`); adding `("commandMenuItems", &[])` would reject it, but every
-caller currently sends `paging`:
-`rust/crates/front-app/src/records.rs:62`,
+| label | reference | port after this lane | port before this lane |
+| --- | --- | --- | --- |
+| `command-menu-edges` | `Unknown argument "paging" on field "Query.commandMenuItems".` | `Cannot query field "edges" on type "CommandMenuItem".` | accepted, returned data |
+| `command-menu-inline-fragment` | same `Unknown argument "paging" …` | accepted, returned data | accepted, returned data |
+| `command-menu-args` (`commandMenuItem(id:"00000000-4000-8000-…")`) | accepted, returned data | `NOT_FOUND` + `subCode: COMMAND_MENU_ITEM_NOT_FOUND` | same |
+
+Both sides now reject the connection-shaped query, but with different text, and the port used to
+accept it — so this root's caller must move rather than the validator being relaxed. Upstream never
+sends a root-level `commandMenuItems` query: it reads the items as an `Application` field,
+`Application.commandMenuItems: [CommandMenuItem!]!`
+(`packages/twenty-front/src/generated-metadata/graphql.ts:423`, `:425`, `:446`), which is the shape
+this lane's existing nested tests already validate
+(`selection.rs:15888-15945`, `findManyApplications{ commandMenuItems{ payload … } }`).
+
+Candidate fixes, all outside this lane's files:
+1. `rust/crates/front-app/src/records.rs:62` and the request at `:251-256`
+   (`RequestOptions::new(Endpoint::Metadata)`) — load the items through the application-content
+   read instead of the root, which is what the reference does.
+2. Or table the port-only root for the shapes the app uses: `ARG_SPECS ("commandMenuItems", …)`
+   plus a `CommandMenuItemConnection` return type in `ROOT_FIELDS`/`TYPE_REGISTRY`. This keeps a
+   divergence from the reference metadata plane and re-opens the
+   `union-unknown-type-condition:CommandMenuItemPayload` and
+   `union-real-member-condition:CommandMenuItemPayload` rows, because the differ probes
+   `commandMenuItems{ payload … }` directly
+   (`api-surface-diff.py:1148`, `metadata_union_cases` at `:3510-3520`).
+3. The singular `commandMenuItem` root needs its own measurement before anyone changes it: the
+   reference answers data, the port answers `NOT_FOUND` with a subCode
+   (`metadata/api/handlers.rs`, not owned here).
+
+In-repo callers that still send the connection shape, none of which reaches `validate()` because
+`test_support::run` dispatches directly (`metadata/api/test_support.rs:160`), so the harness stays
+green while the live server would reject them:
 `rust/crates/server/src/metadata/api/service.rs:5474`, `:5565`, `:5610`, `:5703`, `:5737`, `:5757`,
 `:5782`, `:5830`, `:5850`, `:5896`, `:5920`,
 `rust/crates/server/src/metadata/api/collections.rs:1446`,
-`rust/crates/server/src/metadata/api.rs:1025`. Those files belong to other lanes, so this lane made
-the root validated for selection checking only and left the argument set untouched.
+`rust/crates/server/src/metadata/api.rs:1025` (routing assertion only,
+`metadata/api.rs:1048-1049`).
+
+`validate_arguments` returns early for a root with no `ARG_SPECS` entry
+(`selection.rs:12240-12246`), and the `Unknown argument` wording comes from `:12256`, which is why
+the port reports the field error instead of the argument error.
+
 
 ## H5 — `union-leaf` rows for the other flattened unions
 

@@ -1,4 +1,0 @@
-2825:const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
-11949:            if let Some(type_text) = object_field_type(type_name, &field.name) {
-12059:fn object_field_type(type_name: &str, field: &str) -> Option<&'static str> {
-12060:    OBJECT_FIELD_TYPES

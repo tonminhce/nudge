@@ -1,0 +1,27 @@
+DELTA command-menu-args
+    code: ref=None port='NOT_FOUND'
+    subCode: ref=None port='COMMAND_MENU_ITEM_NOT_FOUND'
+    message: ref='' port='Command menu item not found'
+    extensionKeys: ref=[] port=['code', 'subCode', 'userFriendlyMessage']
+    userFriendlyMessage: ref=None port='Command menu item not found.'
+    hasData: ref=True port=False
+MATCH command-menu-bare
+DELTA command-menu-edges
+    message: ref='Unknown argument "paging" on field "Query.commandMenuItems".' port='Cannot query field "edges" on type "CommandMenuItem".'
+MATCH command-menu-field-on-union
+DELTA command-menu-inline-fragment
+    code: ref='GRAPHQL_VALIDATION_FAILED' port=None
+    message: ref='Unknown argument "paging" on field "Query.commandMenuItems".' port=''
+    extensionKeys: ref=['code'] port=[]
+    hasData: ref=False port=True
+MATCH command-menu-root
+MATCH leaf-bare-configuration
+MATCH leaf-bare-position
+MATCH union-name-condition:CommandMenuItemPayload
+MATCH union-name-condition:PageLayoutWidgetPosition
+MATCH union-name-condition:WidgetConfiguration
+MATCH union-real-member-condition:CommandMenuItemPayload
+MATCH union-real-member-condition:PageLayoutWidgetPosition
+MATCH union-unknown-type-condition:CommandMenuItemPayload
+MATCH union-unknown-type-condition:PageLayoutWidgetPosition
+MATCH widget-only

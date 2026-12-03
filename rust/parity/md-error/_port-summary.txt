@@ -1,0 +1,16 @@
+command-menu-args                                  code=NOT_FOUND sub=COMMAND_MENU_ITEM_NOT_FOUND keys=code,subCode,userFriendlyMessage hasData=False msg=Command menu item not found friendly=Command menu item not found.
+command-menu-bare                                  code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Field "commandMenuItems" of type "[CommandMenuItem!]!" must have a selection of subfields. Did  friendly=None
+command-menu-edges                                 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Cannot query field "edges" on type "CommandMenuItem". friendly=None
+command-menu-field-on-union                        code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Cannot query field "path" on type "CommandMenuItemPayload". Did you mean to use an inline fragm friendly=None
+command-menu-inline-fragment                       code=None sub=None keys= hasData=True msg= friendly=None
+command-menu-root                                  code=None sub=None keys= hasData=True msg= friendly=None
+leaf-bare-configuration                            code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Field "configuration" of type "WidgetConfiguration!" must have a selection of subfields. Did yo friendly=None
+leaf-bare-position                                 code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Field "position" of type "PageLayoutWidgetPosition" must have a selection of subfields. Did you friendly=None
+union-name-condition:CommandMenuItemPayload        code=None sub=None keys= hasData=True msg= friendly=None
+union-name-condition:PageLayoutWidgetPosition      code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False msg=Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found friendly=An error occurred.
+union-name-condition:WidgetConfiguration           code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False msg=Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found friendly=An error occurred.
+union-real-member-condition:CommandMenuItemPayload code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Cannot query field "x" on type "PathCommandMenuItemPayload". friendly=None
+union-real-member-condition:PageLayoutWidgetPosition code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Cannot query field "x" on type "PageLayoutWidgetGridPosition". friendly=None
+union-unknown-type-condition:CommandMenuItemPayload code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Unknown type "Nope". Did you mean "Role"? friendly=None
+union-unknown-type-condition:PageLayoutWidgetPosition code=GRAPHQL_VALIDATION_FAILED sub=None keys=code hasData=False msg=Unknown type "Nope". Did you mean "Role"? friendly=None
+widget-only                                        code=NOT_FOUND sub=None keys=code,userFriendlyMessage hasData=False msg=Page layout widget with ID "11111111-1111-1111-1111-111111111111" not found friendly=An error occurred.
