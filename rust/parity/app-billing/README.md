@@ -25,6 +25,9 @@ Twenty 2.61.0, `packages/twenty-server/src` (local checkout at
   absent subscription → `no-subscription`), `:275-284` (exhaustion predicate).
 - `billing/app-billing/dtos/charge.dto.ts:23-50` (declaration order, which fixes the order the
   ValidationPipe reports).
+- `engine/guards/jwt-auth.guard.ts:23` — `canActivate` returns `false` at `:44` and `:56`, which is
+  why a missing or unreadable bearer answers `403 Forbidden resource` rather than `401` on both
+  sides.
 - `engine/guards/constants/auth-principal-refused-message.constant.ts:2` — the 96-byte refusal
   wording.
 - `engine/core-modules/throttler/throttler.service.ts:67-92`,
@@ -47,6 +50,18 @@ its own `core.usageLimit` rows and its own redis, reusing the existing
    `credits.rs:88`) instead of inventing a store. See gap G5.
 2. The port reads `core.application` with SQL rather than recomputing the workspace flat maps.
    See gap G7.
+
+## Route declaration diff
+
+| Upstream declaration (`app-billing.controller.ts`) | Port equivalent | Behaviour that follows |
+|---|---|---|
+| `:49` `@Controller(\`${ApiPath.App}/billing\`)`, `apiPath.ts:5` `App = 'app'` | `mod.rs:34` `routes()` mounts `/app/billing/credits` and `/app/billing/charge` | the family is two paths; `/app/billing` itself is undeclared on both sides and answers the route miss |
+| `:71` `@Get('credits')` | `credits.rs:60` `any` + the method test at `credits.rs:64` | a wrong method is a route miss (`404 Cannot {METHOD} {path}`), not `405`, because Express never reaches the handler |
+| `:112` `@Post('charge')`, `:111` `@HttpCode(HttpStatus.NO_CONTENT)` | `charge.rs:75` `any` + method test at `charge.rs:79`, `charge.rs:391` | success answers `204` with nobody |
+| `:113` `@UsePipes(new ValidationPipe({whitelist,forbidNonWhitelisted}))` | `charge.rs:169` `validation_denial`, reached from `charge.rs:146` | DTO errors precede the handler's billing check, so a bad body is a `400` even when the flag is off |
+| `:50-61` `@UseGuards(JwtAuthGuard, AccessPolicyGuard({authPrincipals: {userSession: false, apiKey: false, oauthClient: false, application: true}}))` | `mod.rs:59` `guard` then `mod.rs:114` `admit` | credentialless `403 Forbidden resource`, non-application principal `403` with the principal-refused wording |
+| `:79-81`, `:130-132` `@Throttle({...})` per route with the billing key | `throttle.rs:21` `throttle_key`, `throttle.rs:25` `bucket_configs`, `throttle.rs:49` | one bucket per route per application, `1000` tokens per `60000` ms, cost `1` |
+| no `@Header` decorators | `mod.rs` writers reuse `json_response` | `content-type: application/json; charset=utf-8`, `x-powered-by: Express`, weak ETag — all matched on the captured legs |
 
 ## Gaps — what upstream does that this port does not
 
