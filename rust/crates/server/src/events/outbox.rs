@@ -1685,7 +1685,7 @@ mod tests {
         let state = crate::state::AppState::connect(&config)
             .await
             .expect("connecting the relay metadata queue lane");
-        crate::queue::install(state.core_pool.clone());
+        let _queue = crate::queue::install_scoped(state.core_pool.clone());
         let queue_pool = crate::queue::pool().expect("the lane installs the durable queue pool");
         let workspace_id = Uuid::new_v4();
         let auth = lane_auth(workspace_id);
@@ -1705,7 +1705,11 @@ mod tests {
                 vec![json!({
                     "recordId": record_id,
                     "properties": {
-                        "after": { "id": record_id, "name": "Recovered relay view" },
+                        "after": {
+                            "id": record_id,
+                            "name": "Recovered relay view",
+                            "visibility": "WORKSPACE",
+                        },
                     },
                 })],
                 None,
