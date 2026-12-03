@@ -5473,3 +5473,64 @@ copy runs outside the source tree and its relative scan finds no Rust inputs —
 are the decision-bearing ones. `BATCH_ROUTE_SELFTEST_RC(before deletion)=0` was read before the flag was
 removed (`/tmp/rd/pre-swap-check.log`); the flag no longer exists, so invoking it now falls through to a
 full live run against the shared ports, which is why it is not part of any gate from here on.
+
+## The batch leg's owner flipped back to main, so the rename above is superseded (a84d63b7)
+
+That section deleted main's leg and published mine. The integrator's batch U message reverses the
+decision: main's leg (`e9982f7e` plus the `100d9de3` error-body read) is the one the published ledger's
+`rest-batch-route` rows were measured against, so this branch now carries main's file byte for byte
+(`diff_vs_main=0` on `rust/tools/api-surface-diff.py`, commit `a84d63b7`). Merging first: `git merge
+origin/main` gave `MERGE_RC=0` with no conflicted files, +4,655/−13 across 10 files, merge commit
+`daf7a0e5` (`/tmp/rd/merge-X.log`). The requested `git merge 5b013384` was a
+no-op here - `5b013384_already_in_HEAD=yes`, because this branch's earlier merge `3ffbc668` of
+`5f802c1a` already carried batch U - so the merge took the then-current `origin/main` `8cfadf7a`
+instead.
+
+The capability comparison was made before dropping my copies, as required. Main's leg already holds the
+decision-bearing parts: the plain-object control gates row emission through
+`batch_route_rows(results, control_axis)` (`api-surface-diff.py:5037-5043`, `usable: control_axis is
+None`), the same-status refusal is separated by reading the body in `batch_route_axis` →
+`batch_route_message` (`:5030-5033`), a 200-vs-200 row difference stays silent because a batched read is
+a data comparison, and the control is pinned out of the batched path list so it cannot re-probe an order
+it holds constant. Mine added nothing to those rules; the two deltas were cosmetic - my legs carried
+`?limit=1` (a smaller read) and my artifact carried `rowsEmitted`/`reason` while the log line names
+`rowsEmitted`. Consequence for the ledger: the row family stays `rest-batch-route` /
+`rest-batch-segment-order` (`REST_BATCH_ROUTE_SURFACE`/`REST_BATCH_ROUTE_KIND`, `:4988-4989`), so the
+batch V "ADDED 2, CLOSED 0" reading keeps its original explanation and the "closure plus rename" wording
+in the section above does not describe the shipped instrument.
+
+Both selftests run on the merged tree with the restored leg
+(`/tmp/rd/selftests-main-leg.log`): `ROUTE_SELFTEST_RC=0`, `BATCH_ROUTE_SELFTEST_RC=0`. The
+`--batch-route-selftest` success path prints its one summary line naming the pins and the anchor
+(`rust/crates/server/src/query/entry/rest.rs:1656`), so that line plus the rc is the positive marker.
+Non-vacuity of the CONTROL leg is measured by degrading main's classifier on a scratch copy and restoring
+afterwards (`/tmp/rd/mut-main-batch.sh`, `/tmp/rd/batch-route-selftest-mutants-main.log`,
+`RESTORED_IDENTICAL=True`, `RESTORED_batch_route_selftest_rc=0`, `RESTORED_route_selftest_rc=0`):
+removing the control gate (`if control_axis:` neutered) gives `M1_rc=1` with "a diverging plain-object
+control still let batch rows out, so an unseeded or unauthenticated workspace would read as a parser
+defect"; making the classifier status-only (`if ref["status"] >= 400:` neutered) gives `M2_rc=1` with
+"two http 400 refusals saying different things produced no axis"; replacing the second batched order with
+a plain path gives `M4_rc=1` with both "batch route sample lost one of the two orders" and "the
+plain-object control re-probes an order it holds constant". Two mutants stay green and are recorded as
+the selftest's boundaries rather than as passes: `M3_rc=0` (pointing `REST_BATCH_ROUTE_CONTROL` at
+`/rest/people`) because the fixture only pins that the control is not one of the batched orders, not that
+it names a route the seeded workspace can serve; `M5_rc=0` (the call site at `:3700` replaced by an
+empty result of the same shape) because `batch_route_selftest` is fixture-only and returns before any
+probe, so live wiring is evidenced by the call site, the log line at `:3702` and the `restBatchRoute`
+artifact key at `:3849` - not by that selftest.
+
+The two evidence directories the batch W exclusion named are tracked:
+`git ls-files rust/parity/rest-dispatch rust/parity/routes-framing-281 | wc -l` = 281. Only
+`rust/parity/user-workspace-decode-254/` remains untracked, pending the #254 run.
+
+The first gate leg on the merged tip read `TEST_RC=101` with `test_result_lines=1`, and the log names
+three failures rather than a compile error:
+`query::entry::rest::db_tests::rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql`
+(`rest.rs:2721`), `rest_group_by_request_mirrors_the_upstream_parameter_surface` (`:2828`) and
+`rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups` (`:2963`), each panicking with
+"rest database tests require the isolated workspace test database: NotPresent". That is this gate's
+missing env, not a product red: the tests read `NUDGE_TEST_DATABASE_URL` and refuse to invent a workspace
+without it. The gate script now builds the same isolation the canonical harness builds - `createdb`
+against `postgres://postgres:postgres@127.0.0.1:5444/postgres`, a `redis-server` on a free port from
+6385 up, metadata redis on `:6380/15`, plus `NUDGE_REQUIRE_REDIS_TESTS=1` and `--test-threads=1` - and
+still never binds port 3040 or runs `rust/tools/test-workspace.sh` (`/tmp/rd/gate-db.sh`).
