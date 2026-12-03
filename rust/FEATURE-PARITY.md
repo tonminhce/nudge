@@ -4415,9 +4415,25 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
   Group (b) is the only one a viewer zone could touch, and only in the wrong direction. Fixing (a)–(d) is a
   band-function rewrite in `format_distance` (`date_format.rs:281`) plus removing the pre-bucket from the label
   path only — the field-display path (`format_date_time_at`, `date_format.rs:200-223`) must keep its zone and
-  must NOT gain the seconds tiers. Still unmeasured, and needed before either path can be called closed: a
-  live cell-text pair from both sides within a day of local midnight, and a DOM pair (the lane's
-  `rust/parity/relative-tz/browser-capture-blocked.md` records why its CDP capture produced no pixels).
+  must NOT gain the seconds tiers. The live DOM pair this row used to ask for exists now:
+  `rust/parity/relative-tz/dom-leg.md` plus eight captures (4 viewer zones x 2 sides) of the People grid
+  `Creation date` cell for one instant, `createdAt 2026-11-28T16:44:12.635Z`, one row on each side
+  (`grid-row-identity.json`: reference `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, port
+  `8136c07b-d9fe-4972-ba5e-a44ae47ae287`). Both sides agree in all four zones — UTC, Asia/Ho_Chi_Minh and
+  America/Los_Angeles `5 days ago`, Asia/Tokyo `4 days ago` (`grid-zone-comparison.json`), including the Tokyo
+  boundary where raw elapsed is `4d19h` and both shorten to `4 days ago` rather than the elapsed-based answer.
+  Markers `PORT_<zone>_RC=0` and `REF_<zone>_RC=0` x4 (`/tmp/reltz/port-<zone>.log`,
+  `/tmp/reltz/ref-<zone>.log`) are carried in `provenance.json`. The viewer zone therefore already behaves on
+  the field-display path; what is left in #271 is the band function and the label pre-bucket, not a threading
+  task. What still has no live twin is the label surface itself: `core_index.rs:1439`/`:1635` render
+  `Created <label>` on `/workflow/:coreWorkflowId` and `/agent/:agentId`, and `coreWorkflows.totalCount = 0` on
+  both sides while the reference answers `findManyAgents` with `PERMISSION_DENIED` for this credential — no row
+  was written to manufacture one, and the reference read-back is SELECT-only psql showing nothing beyond
+  `core.userSession` sign-in rows (`reference-write-audit.json`). The lane branch is NOT mergeable and was not
+  merged: `feature/relative-tz` tip `d8c8f46b` still carries the reverted threading (`date_format.rs` +83,
+  `core_index.rs` +5) and lacks batch U's workflow legs, so only its `rust/parity/relative-tz/**` evidence
+  landed here; its own `#271` ledger section, which says `11 of the 37 offsets`, is superseded by the census
+  number above (`band-function-vs-datefns.json` counted the seconds family separately).
 - #271b — the viewer zone is not the workspace-member preference. `set_user_timezone` at
   `rust/crates/front-core/src/date_format.rs:184` has no production caller, so every zone-aware format falls
   back to browser detection, while the reference prefers `getTimeZoneFromWorkspaceMember.ts:8-10` and only then
