@@ -3988,3 +3988,58 @@ sides, which is the same blocker as task #225 and #170 — until then they stay 
 **unproven, not divergent**. Upstream does declare the family: `@Controller(\`${ApiPath.Rest}/ai\`)`
 exists in the server tree, so `/rest/ai/*` is real surface, whereas `/file` matches no upstream
 controller and both sides 404 it.
+
+## The `@deprecated` contract has a field/root half that the instrument never scores (census 2026-12-03, main `8ed2211e`)
+
+Task #140/#184 is framed around one deprecated enum value, and that framing is too small. A source census
+of the reference — `python3 rust/tools/deprecation-census.py`, full output in
+`rust/parity/deprecation/upstream-census.json` — finds **63 `deprecationReason:` declarations** in
+`packages/twenty-server/src`, and exactly **one** of them is an enum value:
+
+| carrier | count | example |
+| --- | --- | --- |
+| `@Field` (output object types) | 31 | `engine/metadata-modules/connected-account/dtos/connected-account.dto.ts:109` — `visibility`, "Use scope instead." |
+| `@Mutation` | 11 | `engine/core-modules/file/file-core-picture/file-core-picture.resolver.ts:72` — "Use createFileUpload with the CorePicture folder…" |
+| `@ResolveField` | 8 | `engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts:74` — `isOverridden`, "isOverridden is deprecated" |
+| `@Query` | 7 | `engine/core-modules/timeline-calendar-event/timeline-calendar-event.resolver.ts:160` |
+| other (option objects on args/input fields) | 4 | `engine/metadata-modules/skill/skill.resolver.ts:118` — `IS_CUSTOM_DEPRECATION_REASON` |
+| enum value (`registerEnumType` `valuesMap`) | 1 | `engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts:19` — `CANVAS` |
+| `@Args` | 1 | `engine/metadata-modules/view-field-group/dtos/inputs/update-view-field-group.input.ts:37` |
+
+By area: `metadata-modules` 31, `core-modules` 27, `api` 4, `permissions` 1. The census total reconciles
+with a plain `grep -c` over the tree, which is the check that the wrapped-value handling works: before it
+did, a single-line regex found 38 and silently dropped every declaration whose string continues on the
+next line — including the `CANVAS` row. The `field` column in the JSON is a heuristic and is not
+authoritative; `file:line` is.
+
+The port models **1 of these 63**. `ENUM_VALUE_DEPRECATIONS`
+([rust/crates/server/src/metadata/api/selection.rs:7811](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/metadata/api/selection.rs#L7811))
+holds the `CANVAS` entry, and there is no field-level counterpart at all — `FIELD_DEPRECATIONS`,
+`field_deprecation` and `is_deprecated` have no matches in `selection.rs`.
+
+The instrument already fetches the reference's half and then throws it away. `BULK_TYPES` requests
+`fields(includeDeprecated: true){ name isDeprecated … }` and
+`args(includeDeprecated: true){ name isDeprecated … }`
+([rust/tools/api-surface-diff.py:222-233](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/api-surface-diff.py#L222-L233)),
+and the values are collected per node, but the only row kinds that read them are
+`ENUM_DEPRECATION_KINDS = ("enum-value-deprecated", "enum-value-deprecation-reason")`
+([rust/tools/api-surface-diff.py:1182-1183](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/api-surface-diff.py#L1182-L1183)).
+So the round-4 figures "metadata plane: 1 deprecated reference value(s), 0 row(s)" and the 73-row total
+say nothing about the 62 field/arg/root declarations — the same class of blind spot #217 (unions) and #218
+(core roots) were, and the reason the ledger looked nearly clean here.
+
+Observability differs per plane, which bounds what can close:
+- `core` leg introspects the running port, so `isDeprecated` on a core field is two-sided and comparable.
+  Of the 63, 27 live in `core-modules`, so this leg can carry real rows once scored.
+- `metadata` plane serves no introspection on either side; its half is a source-declaration comparison, as
+  the enum leg already does by reading `ENUM_VALUES`/`ENUM_VALUE_DEPRECATIONS` out of `selection.rs`.
+
+Open rows, in dependency order:
+1. **#229** — score field/arg/root `isDeprecated` + `deprecationReason` in the differ (a `field-deprecated`
+   and `field-deprecation-reason` kind beside the enum ones, additive so `rowsEmitted` stays comparable),
+   then re-baseline. Until this lands the deprecation surface has no measured number on either plane.
+2. **#230** — port the declarations themselves, behind #229's count: a field-level registry in
+   `metadata/api/selection.rs` (owned by the `feature/core-workflows` lane) and the `core-modules` half in
+   the core SDL. Note #140/#184 additionally needs the existing enum registry to reach the wire —
+   `enum_values_view`/`enum_value_projection` are still reached only from `selection.rs` tests, per the
+   residual recorded at `rust/UI_PARITY.md:6392`.
