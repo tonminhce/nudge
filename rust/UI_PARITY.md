@@ -9139,3 +9139,27 @@ to be attributed to contention before it is attributed to a commit. Disk went th
 `debug/incremental` trees of `auth-flow`, `core-workflows` and `error-code-transport` were
 pruned after confirming each held zero `.cargo-*` lock handles. That is a regenerable cache
 only: no `deps/`, no binary, no worktree, and free space back to 46 Gi.
+
+### Correcting an earlier claim: the `WidgetConfiguration` typename resolver is not on main
+
+A prior note recorded the union-configuration sub-lane as landed, listing
+`widget_configuration_typename` alongside `UNION_REGISTRY`. Measured against the tree, only
+half of that is true. `UNION_REGISTRY` exists at
+`rust/crates/server/src/metadata/api/selection.rs:2620` and is read at :11452, :11467 and
+:11481, which is what task #206 closed. `widget_configuration_typename` is absent from every
+`.rs` file under `rust/crates`, and the only `widget_configuration` symbols on main belong to
+a different slice entirely - `page_layouts.rs:128` `unsupported_widget_configuration_type`,
+:252 `validate_widget_configuration`, and `dashboard.rs:1213` `default_widget_configuration`.
+
+The resolver lives, unmerged, on `feature/union-configuration@f0148ed1`, whose delta against
+main is 8 files: `selection.rs` +96, `dashboard.rs` 1 line, and the union evidence set under
+`rust/parity/union-configuration/` (HANDOFF, README, `captures/reference.json`,
+`captures/port-before.json`, the probe and the seeder). Both commits there are labelled WIP /
+evidence snapshots produced at the 5-session cap reduction, so the slice is preserved but not
+gate-verified.
+
+Consequences recorded so the next wave does not inherit the wrong picture: #207 stays open,
+the batch L gate does not cover that `selection.rs` region, and the branch is the merge
+candidate for batch M rather than something to re-port. The `service.rs` `project()`
+type_condition pruning it hands off is still owned by the core-workflows lane, which is
+running with 5 unmerged commits of its own.
