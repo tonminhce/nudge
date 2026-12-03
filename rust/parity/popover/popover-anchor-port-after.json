@@ -1,0 +1,643 @@
+{
+ "origin": "http://127.0.0.1:3011",
+ "route": "/objects/people",
+ "auth": "seeded-token",
+ "capturedAt": "2026-12-03T00:11:53.525Z",
+ "steps": [
+  {
+   "name": "baseline",
+   "spot": null,
+   "dump": {
+    "popups": [],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "chip-open",
+   "spot": {
+    "x": 85,
+    "y": 23.5,
+    "rect": {
+     "x": 8,
+     "y": 9.5,
+     "w": 154,
+     "h": 28
+    }
+   },
+   "dump": {
+    "popups": [
+     {
+      "cls": "t-popover-content workspace-switcher-popover",
+      "tag": "DIV",
+      "role": "menu",
+      "state": null,
+      "side": "bottom",
+      "align": "start",
+      "text": "F FK Scalar Proof Theme Light Open in Si",
+      "x": 13,
+      "y": 6.5,
+      "w": 200,
+      "h": 143,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointer": "auto",
+      "zIndex": "auto",
+      "clientW": 198,
+      "scrollW": 198,
+      "parent": {
+       "cls": "t-popover-positioner",
+       "tag": "DIV",
+       "x": 13,
+       "y": 6.5,
+       "w": 200,
+       "h": 143,
+       "position": "absolute",
+       "transform": "matrix(1, 0, 0, 1, 13, 6.5)",
+       "styleW": "200px",
+       "styleH": "143px",
+       "styleT": "translate(13px, 6.5px)"
+      }
+     }
+    ],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "chip-closed",
+   "spot": null,
+   "dump": {
+    "popups": [],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "sort-open",
+   "spot": {
+    "x": 1342.609375,
+    "y": 67.5,
+    "rect": {
+     "x": 1320.859375,
+     "y": 55.5,
+     "w": 43.5,
+     "h": 24
+    }
+   },
+   "dump": {
+    "popups": [
+     {
+      "cls": "t-popover-content record-sort-popover",
+      "tag": "DIV",
+      "role": "dialog",
+      "state": null,
+      "side": "bottom",
+      "align": "end",
+      "text": "Sort Ascending Visible fields Name Email",
+      "x": 1044.36,
+      "y": 87.5,
+      "w": 320,
+      "h": 570,
+      "display": "flex",
+      "visibility": "visible",
+      "opacity": "1",
+      "pointer": "auto",
+      "zIndex": "auto",
+      "clientW": 318,
+      "scrollW": 318,
+      "parent": {
+       "cls": "t-popover-positioner",
+       "tag": "DIV",
+       "x": 1044.36,
+       "y": 87.5,
+       "w": 320,
+       "h": 570,
+       "position": "absolute",
+       "transform": "matrix(1, 0, 0, 1, 1044.36, 87.5)",
+       "styleW": "320px",
+       "styleH": "570px",
+       "styleT": "translate(1044.36px, 87.5px)"
+      }
+     }
+    ],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "sort-closed",
+   "spot": null,
+   "dump": {
+    "popups": [],
+    "bodyTail": [
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     },
+     {
+      "tag": "DIV",
+      "cls": "",
+      "kids": 1,
+      "x": 0,
+      "y": 900,
+      "w": 1440,
+      "h": 0
+     }
+    ]
+   }
+  }
+ ],
+ "toolbarLabels": [
+  "Search\n⌘ K",
+  "Home",
+  "Settings",
+  "All People\n· 1",
+  "Filter",
+  "Sort",
+  "Options",
+  "Add New"
+ ],
+ "pathname": "/objects/people",
+ "afterMenuKey": {
+  "popups": [
+   {
+    "cls": "t-popover-content record-sort-popover",
+    "tag": "DIV",
+    "role": "dialog",
+    "state": null,
+    "side": "bottom",
+    "align": "end",
+    "text": "Sort Ascending Visible fields Name Email",
+    "x": 1044.36,
+    "y": 87.5,
+    "w": 320,
+    "h": 570,
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "pointer": "auto",
+    "zIndex": "auto",
+    "clientW": 318,
+    "scrollW": 318,
+    "parent": {
+     "cls": "t-popover-positioner",
+     "tag": "DIV",
+     "x": 1044.36,
+     "y": 87.5,
+     "w": 320,
+     "h": 570,
+     "position": "absolute",
+     "transform": "matrix(1, 0, 0, 1, 1044.36, 87.5)",
+     "styleW": "320px",
+     "styleH": "570px",
+     "styleT": "translate(1044.36px, 87.5px)"
+    }
+   }
+  ],
+  "bodyTail": [
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   },
+   {
+    "tag": "DIV",
+    "cls": "",
+    "kids": 1,
+    "x": 0,
+    "y": 900,
+    "w": 1440,
+    "h": 0
+   }
+  ]
+ },
+ "verdict": {
+  "chipTriggerFound": true,
+  "sortTriggerFound": true,
+  "openNodesByStep": {
+   "baseline": 0,
+   "chip-open": 1,
+   "chip-closed": 0,
+   "sort-open": 1,
+   "sort-closed": 0
+  },
+  "sortPopupCount": 1,
+  "sortPopupAtOrigin": false,
+  "sortPopupRect": {
+   "x": 1044.36,
+   "y": 87.5,
+   "w": 320,
+   "h": 570,
+   "side": "bottom",
+   "align": "end"
+  },
+  "stillOpenAfterEscape": []
+ }
+}
