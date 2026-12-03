@@ -1,0 +1,52 @@
+existing-layout      MATCH
+    reference  code=None sub=None keys=- data={"getPageLayout":{"id":"044284c2-2604-45e2-a433-7e9b291f1ca7 msg= friendly=None
+    port       code=None sub=None keys=- data={"getPageLayout":{"id":"7b7b0000-0000-4000-8000-000000000001 msg= friendly=None
+existing-tab         MATCH
+    reference  code=None sub=None keys=- data={"getPageLayoutTab":{"id":"d93e75b8-67c7-4977-a901-900f8c65c msg= friendly=None
+    port       code=None sub=None keys=- data={"getPageLayoutTab":{"id":"7b7b0000-0000-4000-8000-000000000 msg= friendly=None
+layout-absent-uuid   DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data={"getPageLayout":null} msg=Page layout with ID "00000000-0000-4000-8000-000000000001" not f friendly=An error occurred.
+    port       code=NOT_FOUND sub=PAGE_LAYOUT_NOT_FOUND keys=code,subCode,userFriendlyMessage data=null msg=Page layout not found friendly=Page layout not found.
+layout-alias         DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data={"a":null} msg=Page layout with ID "not-a-uuid" not found friendly=An error occurred.
+    port       code=BAD_USER_INPUT sub=None keys=code data=null msg=id must be a valid UUID friendly=None
+layout-beside-good   DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data={"getPageLayouts":[{"id":"044284c2-2604-45e2-a433-7e9b291f1c msg=Page layout with ID "not-a-uuid" not found friendly=An error occurred.
+    port       code=GRAPHQL_VALIDATION_FAILED sub=None keys=code data=null msg=Operation "query" has more than one root field. friendly=None
+layout-malformed     DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data={"getPageLayout":null} msg=Page layout with ID "not-a-uuid" not found friendly=An error occurred.
+    port       code=BAD_USER_INPUT sub=None keys=code data=null msg=id must be a valid UUID friendly=None
+layout-missing-arg   MATCH
+    reference  code=GRAPHQL_VALIDATION_FAILED sub=None keys=code data=null msg=Field "getPageLayout" argument "id" of type "String!" is require friendly=None
+    port       code=GRAPHQL_VALIDATION_FAILED sub=None keys=code data=null msg=Field "getPageLayout" argument "id" of type "String!" is require friendly=None
+layout-short         DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data={"getPageLayout":null} msg=Page layout with ID "abc" not found friendly=An error occurred.
+    port       code=BAD_USER_INPUT sub=None keys=code data=null msg=id must be a valid UUID friendly=None
+tab-absent-uuid      DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data=null msg=Page layout tab with ID "00000000-0000-4000-8000-000000000001" n friendly=An error occurred.
+    port       code=NOT_FOUND sub=PAGE_LAYOUT_TAB_NOT_FOUND keys=code,subCode,userFriendlyMessage data=null msg=Page layout tab not found friendly=Page layout tab not found.
+tab-beside-good      DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data=null msg=Page layout tab with ID "not-a-uuid" not found friendly=An error occurred.
+    port       code=GRAPHQL_VALIDATION_FAILED sub=None keys=code data=null msg=Operation "query" has more than one root field. friendly=None
+tab-malformed        DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data=null msg=Page layout tab with ID "not-a-uuid" not found friendly=An error occurred.
+    port       code=BAD_USER_INPUT sub=None keys=code data=null msg=id must be a valid UUID friendly=None
+tab-missing-arg      MATCH
+    reference  code=GRAPHQL_VALIDATION_FAILED sub=None keys=code data=null msg=Field "getPageLayoutTab" argument "id" of type "String!" is requ friendly=None
+    port       code=GRAPHQL_VALIDATION_FAILED sub=None keys=code data=null msg=Field "getPageLayoutTab" argument "id" of type "String!" is requ friendly=None
+tabs-by-absent-uuid  DIFF
+    reference  code=None sub=None keys=- data={"getPageLayoutTabs":[]} msg= friendly=None
+    port       code=NOT_FOUND sub=PAGE_LAYOUT_NOT_FOUND keys=code,subCode,userFriendlyMessage data=null msg=Page layout not found friendly=Page layout not found.
+tabs-by-layout       DIFF
+    reference  code=None sub=None keys=- data={"getPageLayoutTabs":[]} msg= friendly=None
+    port       code=BAD_USER_INPUT sub=None keys=code data=null msg=pageLayoutId must be a valid UUID friendly=None
+widget-malformed     DIFF
+    reference  code=NOT_FOUND sub=None keys=code,userFriendlyMessage data=null msg=Page layout widget with ID "not-a-uuid" not found friendly=An error occurred.
+    port       code=BAD_USER_INPUT sub=None keys=code data=null msg=id must be a valid UUID friendly=None
+widgets-by-absent-uuid DIFF
+    reference  code=None sub=None keys=- data={"getPageLayoutWidgets":[]} msg= friendly=None
+    port       code=NOT_FOUND sub=PAGE_LAYOUT_TAB_NOT_FOUND keys=code,subCode,userFriendlyMessage data=null msg=Page layout tab not found friendly=Page layout tab not found.
+widgets-by-tab       DIFF
+    reference  code=None sub=None keys=- data={"getPageLayoutWidgets":[]} msg= friendly=None
+    port       code=BAD_USER_INPUT sub=None keys=code data=null msg=pageLayoutTabId must be a valid UUID friendly=None
+cases=17 matched=4

@@ -135,3 +135,47 @@ A probe bug is worth recording so the numbers stay auditable: `first_node()` in
 19/19 with `missing=-`, and the final capture file is the corrected one. No token is stored in any
 artefact: `grep` for the first 24 characters of each live token over `rust/parity/meta-converge/` returns
 `PORT_LEAKS=0 REF_LEAKS=0`.
+
+## H2 / H5 from the parked `feature/md-error-envelope` lane (fourth draft)
+
+Both rows came with a handoff, so the lane read `rust/parity/md-error/HANDOFF.md` and its captures
+before probing, then re-measured everything against **this** build. Artefacts:
+`h2-envelope-2026-12-03/` (`before-two-sided.{json,txt}`, `after-two-sided.{json,txt}`,
+`reference-rest.txt`, `rest-after.txt`, `nullable-roots.txt`, `NOT-FOUND-ENVELOPE.md`) and the two
+probes `probe-h2-layout-tab-envelope.py` / `probe-h2-rest.py`.
+
+| row | verdict | measured evidence |
+| --- | --- | --- |
+| **H2** — `getPageLayout`/`getPageLayoutTab`/`getPageLayoutWidget` not-found envelope | CLOSED, capture-backed | GraphQL `cases=17 matched=4` → `matched=15`; REST `paths=6 matched=3` → `matched=6`, byte-identical bodies including `"code":"PAGE_LAYOUT_NOT_FOUND"` |
+| **H2(a)** — who decides `data` vs `data:null` | ANSWERED by capture, not inference | reference `{"getPageLayout":null}` / alias `{"a":null}` vs `data=null` on the non-null roots; the port's deciding site was `handlers.rs:283` + `ResponsePayload::errors` (`handlers.rs:97`), the nullability already sits in `ROOT_TYPE_TEXTS` (`selection.rs:4577`), 33/361 roots nullable |
+| **H2(b)** — the UUID gate vs the port's own `String!` | CLOSED on both planes | `ARG_SPECS` declares `("id","String!",true,"")`; `layout-missing-arg`/`tab-missing-arg` still match the reference's `String!` message after the gate became opaque |
+| **H5** — `PageLayoutWidget.position` union leaf | CLOSED, differ-measured | triple added at `selection.rs:3034`; the differ's union leg now prints `PageLayoutWidgetPosition via UNION_REGISTRY (3/3 members, 0 unvalidated root(s), 0 field(s) without a leaf pin)` — the `union-unvalidated` row naming it at `selection.rs:694` in `rust/parity/backend/api-surface-diff-2026-12-03-relation-aggs-after-ledger.md:50` no longer appears |
+| **H1** — the differ fixture | NOT mine, handed over | `--differ-fidelity-selftest` rc 0 on main vs rc 1 here, one named failure; exact edit in `HANDOFF.md` §8 |
+
+Full run on this branch: `rows=66 apiDivergences=66 dataDerived=0 gaps=0`, 51 groups, coverage
+metadata `ops 477/477`, `args 569/569`, `dtoFields 3777/3777`; core `534/534`, `1296/1296`,
+`15226/15226`. `UI_PARITY.md` was protected by `UI_PARITY_MD` pointing at an absent path — the run
+logged `UI_PARITY.md not found; skipping ledger sync` and `rust/UI_PARITY.md` is untouched.
+
+## Rows still OPEN after this draft
+
+* **H3** (`INVALID_*` widget/tab/layout envelopes carrying a subCode the reference never sends, the
+  pin at `page_layouts.rs:1572` `widget_configuration_rejects_the_cases_the_reference_rejects`).
+  Unprovable read-only: reaching those writers needs a create/update on the reference, and the
+  reference is strictly read-only. Left exactly as the parked lane described it, deliberately not
+  edited, so the row cannot be closed by accident.
+* **Write-root not-found messages** (`layout_to_update_not_found`, `layout_to_destroy_not_found`,
+  `tab_to_update_not_found`, `tab_to_destroy_not_found`, `widget_to_destroy_not_found`,
+  `page_layouts.rs:248-292`). The **envelope** is capture-backed and was applied file-wide; the
+  **messages** come from the upstream flat-entity utils (`NOT-FOUND-ENVELOPE.md`, source map table)
+  and are pinned by `write_root_not_found_messages_come_from_the_upstream_utils` — a source-equality
+  pin, not a two-sided capture. A mutation against the reference would be needed to close it.
+* **NEW: the metadata plane rejects multi-root documents.** `layout-beside-good` and
+  `tab-beside-good` are the only two cases still `DIFF` in `after-two-sided.txt`, and they diverge
+  for a reason unrelated to H2: `graphql.rs:383` raises
+  `Operation "query" has more than one root field.` where the reference executes both roots and
+  applies null propagation across them. This blocks measuring the sibling-data half of H2(a) on the
+  port side, and it is the same seam `#136` was measured next to. Owner: whoever takes
+  `metadata/api/graphql.rs` root-count validation.
+* Carried from the earlier drafts, unchanged: #154 name-keyed argument rules, #160 residuals 1–3,
+  #168 `workspaceId: null` inside `rest_metadata/**`, #168-d, #227's behavioural test.

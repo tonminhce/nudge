@@ -3031,6 +3031,7 @@ const OBJECT_FIELD_TYPES: &[(&str, &str, &str)] = &[
         "[IframeMediaPermission!]",
     ),
     ("PageLayoutWidget", "configuration", "WidgetConfiguration!"),
+    ("PageLayoutWidget", "position", "PageLayoutWidgetPosition"),
     ("PieChartData", "data", "[PieChartDataItem!]!"),
     (
         "PublicImapSmtpCaldavConnectionParameters",
@@ -4009,6 +4010,7 @@ const ROOT_FIELDS: &[(&str, &str)] = &[
     ("frontComponents", "FrontComponent"),
     ("findManyLogicFunctions", "LogicFunction"),
     ("navigationMenuItems", "NavigationMenuItem"),
+    ("commandMenuItems", "CommandMenuItem"),
     ("minimalMetadata", "MinimalMetadata"),
     ("checkUserExists", "CheckUserExist"),
     ("currentUser", "User"),
@@ -4644,6 +4646,7 @@ const ROOT_TYPE_TEXTS: &[(&str, &str)] = &[
     ("minimalMetadata", "MinimalMetadata!"),
     ("myConnectedAccounts", "[ConnectedAccountPublicDTO!]!"),
     ("navigationMenuItems", "[NavigationMenuItem!]!"),
+    ("commandMenuItems", "[CommandMenuItem!]!"),
     ("barChartData", "BarChartData!"),
     ("pieChartData", "PieChartData!"),
     ("lineChartData", "LineChartData!"),
@@ -5222,6 +5225,7 @@ const ARG_SPECS: &[ArgSet] = &[
     ("myConnectedAccounts", &[]),
     ("frontComponents", &[]),
     ("navigationMenuItems", &[]),
+    ("commandMenuItems", &[]),
     ("findManyLogicFunctions", &[]),
     ("minimalMetadata", &[]),
     ("findManyApplications", &[]),
@@ -12537,6 +12541,13 @@ pub fn is_validated_root(field: &str) -> bool {
         || ARG_SPECS.iter().any(|(name, _)| *name == field)
 }
 
+pub fn root_declares_nullable_data(field: &str) -> bool {
+    ROOT_TYPE_TEXTS
+        .iter()
+        .find(|(name, _)| *name == field)
+        .is_some_and(|(_, type_ref)| !type_ref.ends_with('!'))
+}
+
 pub fn validate(
     field: &FieldSelection,
     kind: OperationKind,
@@ -12750,7 +12761,51 @@ mod tests {
         assert!(is_validated_root("upsertPermissionFlags"));
         assert!(!is_validated_root("views"));
         assert!(!is_validated_root("viewFields"));
-        assert!(!is_validated_root("commandMenuItems"));
+        assert!(is_validated_root("commandMenuItems"));
+    }
+
+    #[test]
+    fn the_live_command_menu_document_passes_the_selection_validator() {
+        let document = concat!(
+            "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } ",
+            "fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId ",
+            "coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless ",
+            "__typename } engineComponentKey label icon shortLabel position isPinned payload { ",
+            "... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys ",
+            "conditionalAvailabilityExpression conditionalPinnedExpression availabilityType ",
+            "availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId ",
+            "pageLayoutId isActive __typename }",
+        );
+        let (codes, coerce) = probe(document, json!({}));
+        assert!(
+            codes.is_empty(),
+            "the front-app document must validate: {codes:?}"
+        );
+        assert!(!coerce);
+    }
+
+    #[test]
+    fn a_subfield_the_reference_command_menu_type_lacks_is_rejected_on_the_root() {
+        assert_eq!(
+            messages("query{ commandMenuItems { bogusZzz } }", json!({})),
+            vec!["Cannot query field \"bogusZzz\" on type \"CommandMenuItem\"."]
+        );
+    }
+
+    #[test]
+    fn the_command_menu_root_rejects_the_legacy_connection_caller() {
+        assert_eq!(
+            messages(
+                "query{ commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label } } totalCount } }",
+                json!({})
+            ),
+            vec![
+                "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
+                "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
+                "Cannot query field \"edges\" on type \"CommandMenuItem\".",
+                "Cannot query field \"totalCount\" on type \"CommandMenuItem\".",
+            ]
+        );
     }
 
     #[test]
@@ -14701,6 +14756,7 @@ mod tests {
                 &[][..],
             ),
             ("navigationMenuItems", "[NavigationMenuItem!]!", &[][..]),
+            ("commandMenuItems", "[CommandMenuItem!]!", &[][..]),
             ("currentUserSessions", "[UserSession!]!", &[][..]),
             (
                 "checkUserExists",
@@ -15893,6 +15949,42 @@ mod tests {
             ),
             vec!["Fragment cannot be spread here as objects of type \"WidgetConfiguration\" can never be of type \"PageLayoutWidget\"."]
         );
+    }
+
+    #[test]
+    fn position_requires_a_member_selection() {
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position } } }",
+                json!({})
+            ),
+            vec!["Field \"position\" of type \"PageLayoutWidgetPosition\" must have a selection of subfields. Did you mean \"position { ... }\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ column } } } }",
+                json!({})
+            ),
+            vec!["Cannot query field \"column\" on type \"PageLayoutWidgetPosition\". Did you mean to use an inline fragment on \"PageLayoutWidgetGridPosition\"?"]
+        );
+        assert_eq!(
+            messages(
+                "query{ getPageLayoutTabs(pageLayoutId:\"11111111-1111-1111-1111-111111111111\"){ widgets{ position{ ... on PageLayoutWidgetGridPosition{ column row } } } } }",
+                json!({})
+            ),
+            Vec::<String>::new()
+        );
+    }
+
+    #[test]
+    fn only_the_roots_declared_nullable_answer_partial_data() {
+        assert!(root_declares_nullable_data("getPageLayout"));
+        assert!(root_declares_nullable_data("getView"));
+        assert!(root_declares_nullable_data("eventLogsLive"));
+        assert!(!root_declares_nullable_data("getPageLayoutTab"));
+        assert!(!root_declares_nullable_data("getPageLayoutWidget"));
+        assert!(!root_declares_nullable_data("getViews"));
+        assert!(!root_declares_nullable_data("commandMenuItems"));
     }
 
     #[test]

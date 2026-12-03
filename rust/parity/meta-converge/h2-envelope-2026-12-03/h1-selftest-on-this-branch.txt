@@ -1,0 +1,2 @@
+FAIL fidelity: message of a constructed error cites the shared envelope writer instead of the line that wrote the value: 'rust/crates/server/src/metadata/api/errors.rs:170'
+differ-fidelity-selftest: 1 check(s) failed
