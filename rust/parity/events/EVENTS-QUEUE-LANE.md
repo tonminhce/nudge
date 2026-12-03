@@ -350,8 +350,9 @@ untouched by the reclaim.
 The whole-workspace harness (≈2,950 tests) was not run here — the batch runs one gate per merged
 batch, and a filtered lane run does not cover `db_tests`.
 
-**Merge note.** The unlanded work is every commit after `9a0db232` — 8 commits, 15 files, 4 of them
-under `crates/server/src/events/**` (`payload.rs`, `queue_job.rs`, `registry.rs`, and the leg-B guard in
+**Merge note.** The unlanded work is every commit after `9a0db232` — `git rev-list --count 9a0db232
+feature/events-queue` is the live number (9 at writing, 15 files): 4 under
+`crates/server/src/events/**` (`payload.rs`, `queue_job.rs`, `registry.rs`, and the leg-B guard in
 `gate.rs`) and the rest under `parity/events/**`. The branch base predates main's later commits, so a
 whole-tree `git diff main HEAD` renders that content as deletions;
 `git diff --stat 9a0db232 HEAD` is the lane delta. The branch touches no file the core-workflows lane
