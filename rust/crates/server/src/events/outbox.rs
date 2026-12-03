@@ -661,7 +661,38 @@ async fn deliver_metadata(state: &crate::state::AppState, event: &PendingEvent) 
     let batch =
         crate::events::registry::MetadataEventBatch::new(event.workspace_id, metadata_name, events)
             .with_updated_collection_hash(updated_collection_hash.as_deref());
+    let webhook_events = batch
+        .events
+        .iter()
+        .map(|item| {
+            json!({
+                "metadataName": metadata_name,
+                "type": item.event_type.as_str(),
+                "recordId": item.record_id,
+                "properties": item.properties,
+            })
+        })
+        .collect::<Vec<_>>();
+
     state.event_streams.publish_metadata(&batch, &acl);
+
+    if !webhook_events.is_empty() {
+        let input = crate::webhook::dispatch::MetadataEventBatchInput {
+            name: crate::events::gate::compute_metadata_event_name(metadata_name, event_type),
+            workspace_id: event.workspace_id.to_string(),
+            user_id: event
+                .actor
+                .as_ref()
+                .and_then(|actor| actor.user_id.clone()),
+            api_key_id: None,
+            events: webhook_events,
+        };
+
+        if !crate::webhook::service::enqueue_metadata_event_batch(&input).await {
+            crate::webhook::service::spawn_metadata_event_delivery(input);
+        }
+    }
+
     true
 }
 
@@ -1631,5 +1662,157 @@ mod tests {
             .execute(&state.core_pool)
             .await
             .expect("cleaning the relay metadata rows");
+    }
+
+    #[tokio::test]
+    async fn the_relay_hands_a_recovered_metadata_batch_to_the_durable_webhook_queue() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .ok()
+            .filter(|url| !url.trim().is_empty())
+        else {
+            eprintln!(
+                "skipping the relay metadata queue test: NUDGE_TEST_DATABASE_URL is unset"
+            );
+            return;
+        };
+        let Some(redis_url) = crate::test_support::test_redis_url() else {
+            eprintln!("skipping the relay metadata queue test: TEST_REDIS_URL is unset");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        crate::workspace_migrations::ddl::test_support::migrate_core(&url)
+            .await
+            .expect("applying the core migrations");
+        let mut config = crate::query::runner::test_support::test_config(url.clone());
+        config.redis_url = redis_url;
+        let state = crate::state::AppState::connect(&config)
+            .await
+            .expect("connecting the relay metadata queue lane");
+        crate::queue::install(state.core_pool.clone());
+        let queue_pool = crate::queue::pool().expect("the lane installs the durable queue pool");
+        let workspace_id = Uuid::new_v4();
+        let auth = lane_auth(workspace_id);
+        let actor = crate::query::runner::actors::ActorContext::from_auth(&auth);
+        let event_stream_id = format!("relay-meta-queue-{}", Uuid::new_v4().simple());
+        let mut receiver = state
+            .event_streams
+            .open(workspace_id, event_stream_id, &auth)
+            .expect("opening the relay metadata queue lane stream");
+        let record_id = Uuid::new_v4().to_string();
+        let batch = OutboxBatch::new(
+            workspace_id,
+            Some(&actor),
+            vec![OutboxEventBatch::metadata(
+                "view",
+                MetadataEventType::Created,
+                vec![json!({
+                    "recordId": record_id,
+                    "properties": {
+                        "after": { "id": record_id, "name": "Recovered relay view" },
+                    },
+                })],
+                None,
+            )],
+        );
+        let mut connection = state.core_pool.acquire().await.expect("lane connection");
+        insert(&mut connection, &batch)
+            .await
+            .expect("inserting the metadata batch that outlives the process");
+        drop(connection);
+        assert_eq!(
+            count_pending(&state.core_pool, Some(workspace_id))
+                .await
+                .expect("counting the pending metadata batch"),
+            1,
+            "the metadata batch written before the restart is still recoverable"
+        );
+        age_outbox_batch(&state.core_pool, batch.batch_id, RELAY_GRACE_SECONDS + 5).await;
+
+        let delivered = tick(&state)
+            .await
+            .expect("the relay tick claims the aged metadata batch");
+        assert!(delivered >= 1, "the relay claims the batch, got {delivered}");
+        let frame = next_frame(&mut receiver, 5).await;
+        let events = frame["metadataEvents"]
+            .as_array()
+            .expect("the relayed frame carries metadata events");
+        assert_eq!(events.len(), 1, "the recovered batch reaches the stream once");
+        assert_eq!(events[0]["recordId"].as_str(), Some(record_id.as_str()));
+        let job = sqlx::query_as::<_, (String, Value, String)>(
+            "SELECT status, payload, queue FROM core.\"queueJob\" \
+             WHERE name = $1 AND payload->>'workspaceId' = $2",
+        )
+        .bind(crate::webhook::service::DURABLE_METADATA_BATCH_JOB)
+        .bind(workspace_id.to_string())
+        .fetch_all(&queue_pool)
+        .await
+        .expect("reading the relayed webhook queue rows");
+        assert_eq!(
+            job.len(),
+            1,
+            "the relay enqueues the webhook batch as a durable job instead of a detached task, \
+             got {job:?}"
+        );
+        let (status, payload, queue) = &job[0];
+        assert_eq!(status, "waiting");
+        assert_eq!(queue, crate::queue::registry::Queue::Webhook.as_str());
+        assert_eq!(payload["name"].as_str(), Some("metadata.view.created"));
+        assert_eq!(
+            payload["events"][0]["metadataName"].as_str(),
+            Some("view"),
+            "the relayed batch keeps the metadata payload the webhook matcher needs"
+        );
+        assert_eq!(
+            payload["events"][0]["recordId"].as_str(),
+            Some(record_id.as_str())
+        );
+        assert_eq!(
+            count_pending(&state.core_pool, Some(workspace_id))
+                .await
+                .expect("counting the relayed rows"),
+            0,
+            "the recovered batch stops being re-claimable once the durable enqueue answers"
+        );
+
+        let repeated = tick(&state).await.expect("the second relay tick");
+        assert_eq!(
+            repeated, 0,
+            "the dispatched batch is not relayed a second time"
+        );
+        let quiet = tokio::time::timeout(
+            std::time::Duration::from_millis(RELAY_TICK_MS * 3),
+            receiver.recv(),
+        )
+        .await;
+        assert!(
+            quiet.is_err(),
+            "the relayed metadata batch reaches the subscriber once, got {quiet:?}"
+        );
+        let job_count: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM core.\"queueJob\" WHERE name = $1 AND payload->>'workspaceId' = $2",
+        )
+        .bind(crate::webhook::service::DURABLE_METADATA_BATCH_JOB)
+        .bind(workspace_id.to_string())
+        .fetch_one(&queue_pool)
+        .await
+        .expect("counting the queued metadata batches after the second tick");
+        assert_eq!(
+            job_count, 1,
+            "the second relay tick does not enqueue the batch again"
+        );
+
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("cleaning the relayed metadata rows");
+        sqlx::query("DELETE FROM core.\"queueJob\" WHERE name = $1 AND payload->>'workspaceId' = $2")
+            .bind(crate::webhook::service::DURABLE_METADATA_BATCH_JOB)
+            .bind(workspace_id.to_string())
+            .execute(&queue_pool)
+            .await
+            .expect("cleaning the relayed queue rows");
     }
 }

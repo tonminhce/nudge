@@ -9,10 +9,12 @@ use crate::events::gate::{
     resolve_broadcast_events, with_metadata_update_diff, MetadataBroadcastContext,
     MetadataBroadcastEvent, MetadataEventType,
 };
+use crate::events::outbox::{self, OutboxBatch, OutboxEventBatch};
 use crate::events::registry::MetadataEventBatch;
 use crate::metadata::names::capitalize;
+use crate::query::runner::actors::ActorContext;
 use crate::webhook::dispatch::MetadataEventBatchInput;
-use crate::webhook::service::spawn_metadata_event_delivery;
+use crate::webhook::service::{enqueue_metadata_event_batch, spawn_metadata_event_delivery};
 
 use super::service::OperationContext;
 
@@ -170,6 +172,65 @@ pub async fn publish_metadata_event(
     .await;
 }
 
+fn metadata_outbox_batches(
+    metadata_name: &str,
+    events: &[MetadataBroadcastEvent],
+    updated_collection_hash: Option<&str>,
+) -> Vec<OutboxEventBatch> {
+    let mut groups: Vec<(MetadataEventType, Vec<Value>)> = Vec::new();
+
+    for event in events {
+        let payload = json!({
+            "recordId": event.record_id,
+            "properties": event.properties,
+        });
+        match groups
+            .iter_mut()
+            .find(|(event_type, _)| *event_type == event.event_type)
+        {
+            Some((_, group)) => group.push(payload),
+            None => groups.push((event.event_type, vec![payload])),
+        }
+    }
+
+    groups
+        .into_iter()
+        .map(|(event_type, group)| {
+            OutboxEventBatch::metadata(
+                metadata_name,
+                event_type,
+                group,
+                updated_collection_hash.map(str::to_string),
+            )
+        })
+        .collect()
+}
+
+async fn record_metadata_outbox(state: &crate::state::AppState, batch: &OutboxBatch) -> Option<Uuid> {
+    let Ok(mut connection) = state.core_pool.acquire().await else {
+        tracing::warn!(
+            workspace_id = %batch.workspace_id,
+            "acquiring the metadata outbox connection failed"
+        );
+
+        return None;
+    };
+
+    match outbox::insert(&mut connection, batch).await {
+        Ok(rows) if rows > 0 => Some(batch.batch_id),
+        Ok(_) => None,
+        Err(error) => {
+            tracing::warn!(
+                workspace_id = %batch.workspace_id,
+                error = %error,
+                "metadata event outbox insert failed"
+            );
+
+            None
+        }
+    }
+}
+
 pub async fn publish_metadata_events(
     ctx: &OperationContext<'_>,
     metadata_name: &str,
@@ -205,6 +266,21 @@ pub async fn publish_metadata_events(
     let acl = load_permission_flag_acl(&ctx.state.core_pool, ctx.workspace_id, &["VIEWS"])
         .await
         .unwrap_or_default();
+    let actor = ctx.auth.map(ActorContext::from_auth);
+    let outbox_batch = OutboxBatch::new(
+        ctx.workspace_id,
+        actor.as_ref(),
+        metadata_outbox_batches(
+            metadata_name,
+            &batch.events,
+            updated_collection_hash.as_deref(),
+        ),
+    );
+    let persisted = if outbox_batch.is_empty() {
+        None
+    } else {
+        record_metadata_outbox(ctx.state, &outbox_batch).await
+    };
 
     ctx.state.event_streams.publish_metadata(&batch, &acl);
 
@@ -225,6 +301,7 @@ pub async fn publish_metadata_events(
             })
         })
         .collect::<Vec<_>>();
+    let mut relay_rows = false;
 
     if !webhook_events.is_empty() {
         let operation = batch
@@ -240,14 +317,34 @@ pub async fn publish_metadata_events(
         let api_key_id = ctx
             .auth
             .and_then(|auth| auth.api_key_id.map(|id| id.to_string()));
-
-        spawn_metadata_event_delivery(MetadataEventBatchInput {
+        let input = MetadataEventBatchInput {
             name,
             workspace_id: ctx.workspace_id.to_string(),
             user_id,
             api_key_id,
             events: webhook_events,
-        });
+        };
+
+        if enqueue_metadata_event_batch(&input).await {
+            relay_rows = true;
+        } else {
+            spawn_metadata_event_delivery(input);
+        }
+    } else {
+        relay_rows = true;
+    }
+
+    if relay_rows {
+        if let Some(batch_id) = persisted {
+            if let Err(error) = outbox::mark_batch_dispatched(&ctx.state.core_pool, batch_id).await {
+                tracing::warn!(
+                    workspace_id = %ctx.workspace_id,
+                    metadata_name,
+                    error = %error,
+                    "marking the metadata outbox batch dispatched failed"
+                );
+            }
+        }
     }
 }
 
@@ -275,6 +372,343 @@ mod tests {
     use super::*;
     use crate::events::payload::metadata_event_json;
     use crate::events::role_access::channel_grants_rewrite_is_needed;
+    use crate::metadata::api::graphql::FieldSelection;
+
+    fn lane_auth(workspace_id: Uuid) -> crate::auth::middleware::AuthContext {
+        crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(Uuid::new_v4()),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        }
+    }
+
+    fn lane_selection(name: &str) -> FieldSelection {
+        FieldSelection {
+            alias: None,
+            name: name.to_string(),
+            line: 1,
+            column: 1,
+            arguments: Vec::new(),
+            selection: Vec::new(),
+            spreads: Vec::new(),
+            type_condition: None,
+        }
+    }
+
+    fn created_view_event(record_id: &str) -> MetadataBroadcastEvent {
+        MetadataBroadcastEvent::new(
+            MetadataEventType::Created,
+            record_id,
+            json!({
+                "after": {
+                    "id": record_id,
+                    "name": "Durable view",
+                    "visibility": "WORKSPACE",
+                }
+            }),
+        )
+    }
+
+    async fn lane_state() -> Option<(crate::state::AppState, Uuid)> {
+        let url = std::env::var("NUDGE_TEST_DATABASE_URL")
+            .ok()
+            .filter(|url| !url.trim().is_empty())?;
+        let redis_url = crate::test_support::test_redis_url()?;
+        crate::workspace_migrations::ddl::test_support::migrate_core(&url)
+            .await
+            .expect("applying the core migrations");
+        let mut config = crate::query::runner::test_support::test_config(url);
+        config.redis_url = redis_url;
+        let state = crate::state::AppState::connect(&config)
+            .await
+            .expect("connecting the metadata durability lane");
+        crate::queue::install(state.core_pool.clone());
+
+        Some((state, Uuid::new_v4()))
+    }
+
+    async fn outbox_rows(
+        pool: &sqlx::PgPool,
+        workspace_id: Uuid,
+    ) -> Vec<(Option<String>, Option<String>, String, Option<String>)> {
+        sqlx::query_as(
+            "SELECT \"eventName\", \"metadataName\", status, \
+             payload->'events'->0->>'recordId' FROM core.\"databaseEvent\" \
+             WHERE \"workspaceId\" = $1 ORDER BY \"createdAt\"",
+        )
+        .bind(workspace_id)
+        .fetch_all(pool)
+        .await
+        .expect("reading the metadata outbox rows")
+    }
+
+    fn rows_with_status<'a>(
+        rows: &'a [(Option<String>, Option<String>, String, Option<String>)],
+        status: &str,
+    ) -> Vec<&'a (Option<String>, Option<String>, String, Option<String>)> {
+        rows.iter()
+            .filter(|row| row.2 == status)
+            .collect()
+    }
+
+    async fn queued_metadata_batch(
+        pool: &sqlx::PgPool,
+        payload: &Value,
+    ) -> Option<(String, Value, i32, bool)> {
+        let workspace_id = payload["workspaceId"]
+            .as_str()
+            .expect("the batch input carries the workspace id");
+        let record_id = payload["events"][0]["recordId"]
+            .as_str()
+            .expect("the batch input carries the record id");
+        sqlx::query_as(
+            "SELECT status, payload, \"maxAttempts\", \"isSystemJob\" FROM core.\"queueJob\" \
+             WHERE name = $1 AND payload->>'workspaceId' = $2 \
+               AND payload->'events'->0->>'recordId' = $3",
+        )
+        .bind(crate::webhook::service::DURABLE_METADATA_BATCH_JOB)
+        .bind(workspace_id)
+        .bind(record_id)
+        .fetch_optional(pool)
+        .await
+        .expect("reading the queued metadata batch")
+    }
+
+    #[tokio::test]
+    async fn a_published_metadata_event_is_written_before_it_is_broadcast() {
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+        let Some((state, workspace_id)) = lane_state().await else {
+            eprintln!(
+                "skipping the metadata write-order test: NUDGE_TEST_DATABASE_URL or TEST_REDIS_URL is unset"
+            );
+            return;
+        };
+        let auth = lane_auth(workspace_id);
+        let selection = lane_selection("createOneView");
+        let variables = json!({});
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &selection,
+            variables: &variables,
+            is_query: false,
+        };
+        let record_id = Uuid::new_v4().to_string();
+        let event_id = format!("meta-order-{}", Uuid::new_v4().simple());
+        let mut receiver = state
+            .event_streams
+            .open(workspace_id, event_id, &auth)
+            .expect("opening the metadata durability lane stream");
+        let stale_record_id = Uuid::new_v4().to_string();
+        let prewritten = OutboxBatch::new(
+            workspace_id,
+            Some(&ActorContext::from_auth(&auth)),
+            vec![OutboxEventBatch::metadata(
+                "view",
+                MetadataEventType::Created,
+                vec![json!({ "recordId": stale_record_id, "properties": json!({}) })],
+                None,
+            )],
+        );
+        let mut connection = state
+            .core_pool
+            .acquire()
+            .await
+            .expect("lane connection for the pre-committed batch");
+        outbox::insert(&mut connection, &prewritten)
+            .await
+            .expect("pre-committing a metadata outbox batch");
+        drop(connection);
+
+        publish_metadata_events(&ctx, "view", vec![created_view_event(&record_id)], None).await;
+
+        let rows = outbox_rows(&state.core_pool, workspace_id).await;
+        let pending = rows_with_status(&rows, "PENDING");
+        assert_eq!(
+            pending.len(),
+            1,
+            "the batch written before a crash stays recoverable while the live publish runs, \
+             got {rows:?}"
+        );
+        assert_eq!(pending[0].3.as_deref(), Some(stale_record_id.as_str()));
+        let dispatched = rows_with_status(&rows, "DISPATCHED");
+        assert_eq!(
+            dispatched.len(),
+            1,
+            "the live publish marks its own batch dispatched once the durable enqueue answers, \
+             got {rows:?}"
+        );
+        assert_eq!(dispatched[0].3.as_deref(), Some(record_id.as_str()));
+        assert!(
+            rows.iter()
+                .all(|(event_name, metadata_name, _, _)| event_name.as_deref()
+                    == Some("metadata.view.created")
+                    && metadata_name.as_deref() == Some("view")),
+            "the metadata rows carry the upstream event name and metadata name, got {rows:?}"
+        );
+
+        let frame = tokio::time::timeout(std::time::Duration::from_secs(5), receiver.recv())
+            .await
+            .expect("the broadcast reaches the subscriber")
+            .expect("the event stream stays open");
+        assert_eq!(
+            frame["metadataEvents"][0]["recordId"].as_str(),
+            Some(record_id.as_str()),
+            "the observer consumed the published metadata event"
+        );
+        assert_eq!(
+            frame["metadataEvents"][0]["type"].as_str(),
+            Some(MetadataEventType::Created.as_str())
+        );
+
+        let mut redis = state
+            .redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("the lane redis is reachable");
+        let token: Option<String> = redis::cmd("GET")
+            .arg(format!("flatViewMaps:{workspace_id}:hash"))
+            .query_async(&mut redis)
+            .await
+            .expect("reading the rotated view collection token");
+        assert_eq!(
+            token.as_deref(),
+            frame["metadataEvents"][0]["updatedCollectionHash"].as_str(),
+            "the broadcast carries the token the collection key now holds"
+        );
+
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("cleaning the metadata durability lane rows");
+    }
+
+    #[tokio::test]
+    async fn a_published_metadata_event_reaches_the_durable_webhook_queue_not_a_detached_task() {
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK.lock().await;
+        let Some((state, workspace_id)) = lane_state().await else {
+            eprintln!(
+                "skipping the metadata queue test: NUDGE_TEST_DATABASE_URL or TEST_REDIS_URL is unset"
+            );
+            return;
+        };
+        let auth = lane_auth(workspace_id);
+        let selection = lane_selection("createOneView");
+        let variables = json!({});
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &selection,
+            variables: &variables,
+            is_query: false,
+        };
+        let record_id = Uuid::new_v4().to_string();
+        let queue_pool = crate::queue::pool().expect("the lane installs the durable queue pool");
+
+        publish_metadata_events(&ctx, "view", vec![created_view_event(&record_id)], None).await;
+
+        let input = json!({
+            "workspaceId": workspace_id.to_string(),
+            "events": [ { "recordId": record_id } ],
+        });
+        let (status, payload, max_attempts, is_system_job) = queued_metadata_batch(&queue_pool, &input)
+            .await
+            .expect("the metadata webhook batch is a core.queueJob row so it outlives the request");
+        assert_eq!(status, "waiting");
+        assert_eq!(
+            payload["name"].as_str(),
+            Some("metadata.view.created"),
+            "the queued job carries the upstream metadata event name"
+        );
+        assert_eq!(
+            payload["events"][0]["metadataName"].as_str(),
+            Some("view"),
+            "the queued job keeps the metadata payload the webhook matches on"
+        );
+        assert_eq!(
+            payload["events"][0]["type"].as_str(),
+            Some(MetadataEventType::Created.as_str())
+        );
+        assert_eq!(
+            max_attempts,
+            1 + crate::webhook::service::DURABLE_BATCH_RETRY_LIMIT as i32,
+            "the metadata batch gets the same retry window as the record batch"
+        );
+        assert!(
+            is_system_job,
+            "the queue row is written with the default system scope the record batch uses"
+        );
+        assert_eq!(
+            rows_with_status(&outbox_rows(&state.core_pool, workspace_id).await, "DISPATCHED")
+                .len(),
+            1,
+            "the outbox row only stops being recoverable after the durable enqueue"
+        );
+
+        sqlx::query("DELETE FROM core.\"databaseEvent\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("cleaning the metadata durability lane rows");
+        sqlx::query("DELETE FROM core.\"queueJob\" WHERE name = $1")
+            .bind(crate::webhook::service::DURABLE_METADATA_BATCH_JOB)
+            .execute(&queue_pool)
+            .await
+            .expect("cleaning the queued metadata batches");
+    }
+
+    #[test]
+    fn metadata_outbox_batches_group_events_by_type_and_keep_the_record_payload() {
+        let hash = Uuid::new_v4().to_string();
+        let groups = metadata_outbox_batches(
+            "view",
+            &[
+                created_view_event("view-1"),
+                MetadataBroadcastEvent::new(
+                    MetadataEventType::Deleted,
+                    "view-2",
+                    json!({ "before": { "id": "view-2" } }),
+                ),
+                created_view_event("view-3"),
+            ],
+            Some(&hash),
+        );
+
+        assert_eq!(groups.len(), 2, "events group by type in first-seen order");
+        assert_eq!(groups[0].metadata_name.as_deref(), Some("view"));
+        assert_eq!(groups[0].action, MetadataEventType::Created.as_str());
+        assert_eq!(groups[0].events.len(), 2);
+        assert_eq!(groups[1].action, MetadataEventType::Deleted.as_str());
+        assert_eq!(
+            groups[0].updated_collection_hash.as_deref(),
+            Some(hash.as_str())
+        );
+        assert_eq!(
+            groups[0].event_name().as_deref(),
+            Some("metadata.view.created"),
+            "the outbox row is written with the upstream metadata event name"
+        );
+        assert_eq!(
+            groups[0].events[0]["recordId"].as_str(),
+            Some("view-1"),
+            "the relay re-reads the record id and properties from the outbox payload"
+        );
+        assert_eq!(
+            groups[0].events[0]["properties"]["after"]["name"].as_str(),
+            Some("Durable view")
+        );
+    }
 
     fn assert_uuid_v4(token: &str) {
         assert_eq!(
