@@ -1371,6 +1371,10 @@ mod live_tests {
     use crate::metadata::api::graphql::{
         parse_request, select_operation, GraphqlRequestBody, OperationKind,
     };
+    use crate::metadata::api::service::load_flat_maps;
+    use crate::query::entry::graphql::core_operation;
+    use crate::query::entry::graphql::core_root_field;
+    use crate::query::entry::schema::WorkspaceSchema;
     use crate::query::runner::test_support::SeededWorkspace;
     use crate::query::runner::test_support::{drop_workspace, seeded_workspace, DB_TEST_LOCK};
 
@@ -1431,6 +1435,49 @@ mod live_tests {
         };
 
         crate::ai::dispatch(&ctx).await
+    }
+
+    async fn run_core(
+        seeded: &SeededWorkspace,
+        auth: &AuthContext,
+        query: &str,
+        variables: Value,
+    ) -> Result<Value, GraphQlError> {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(variables),
+            extensions: None,
+        })
+        .expect("parses the core-plane document");
+        let selected = select_operation(&request).expect("selects the core-plane operation");
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+
+        core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            auth,
+            &selected,
+            &request.variables,
+        )
+        .await
+    }
+
+    async fn message_count(seeded: &SeededWorkspace, thread_id: Uuid) -> i64 {
+        sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM \"{}\".\"{}\" WHERE \"threadId\" = $1",
+            seeded.schema_name,
+            turns::MESSAGE_TABLE
+        )))
+        .bind(thread_id)
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("counting the thread messages")
     }
 
     fn question_input(header: &str) -> Value {
@@ -1838,6 +1885,211 @@ mod live_tests {
                 ]
             )
         );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn the_core_plane_answers_a_paused_pair_through_the_registered_arm() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded answer workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = Uuid::new_v4();
+        let message_id = Uuid::new_v4();
+        let turn_id = Uuid::new_v4();
+        access::db_tests::insert_thread(&seeded, thread_id, Some(caller.member_id), false).await;
+        pause_thread(
+            &seeded,
+            caller.member_id,
+            thread_id,
+            message_id,
+            turn_id,
+            &[("call-1", "Tone"), ("call-2", "Channel")],
+        )
+        .await;
+        let messages_before = message_count(&seeded, thread_id).await;
+
+        assert!(
+            core_root_field("answerToolCall"),
+            "the core /graphql route serves the root the reference declares with @CoreResolver"
+        );
+
+        let first = run_core(
+            &seeded,
+            &caller.auth,
+            answer_mutation(thread_id, "call-1", ANSWER_ONE).as_str(),
+            json!({}),
+        )
+        .await
+        .expect("the core plane dispatches the answer root");
+
+        assert_eq!(
+            sorted_keys(&first),
+            vec!["streamId".to_string()],
+            "the core plane returns the resolver's own result shape"
+        );
+        assert_eq!(
+            first["streamId"],
+            Value::Null,
+            "a call with an unanswered sibling still starts no continuation"
+        );
+
+        let answered = answered_output(&seeded, "call-1").await;
+        assert_eq!(
+            answered["result"]["answer"],
+            json!({ "selectedOptionIndices": [1] }),
+            "the core-plane answer is written to the part row in the harness database"
+        );
+        assert_eq!(
+            message_count(&seeded, thread_id).await,
+            messages_before + 1,
+            "answering through the core plane writes the member answer message"
+        );
+        assert_eq!(
+            head(&seeded, thread_id).await,
+            (Some(message_id), None),
+            "one call left pending keeps the thread waiting on the same message"
+        );
+
+        let second = run_core(
+            &seeded,
+            &caller.auth,
+            "mutation Answer($input: AnswerToolCallInput!) { answerToolCall(input: $input) \
+             { streamId } }",
+            json!({
+                "input": {
+                    "threadId": thread_id.to_string(),
+                    "toolCallId": "call-2",
+                    "response": { "selectedOptionIndices": [0] },
+                }
+            }),
+        )
+        .await
+        .expect("a variable-supplied input resolves on the core plane");
+        let stream_id = second["streamId"].as_str().unwrap_or_default().to_string();
+
+        assert!(
+            !stream_id.is_empty(),
+            "the variable form answers the last paused call and starts the continuation"
+        );
+        assert_eq!(
+            head(&seeded, thread_id).await,
+            (None, None),
+            "the drained continuation releases the pending question and the thread claim"
+        );
+        let assistant_id = llm::assistant_message_id(stream_id.as_str());
+        assert_eq!(
+            part_rows(&seeded, assistant_id).await,
+            vec![("text".to_string(), Some("mock reply".to_string()))],
+            "the continuation reached the provider seam through the core registration"
+        );
+
+        drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn the_core_plane_keeps_the_answer_root_on_the_mutation_type_only() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        pin_mock_provider();
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded answer workspace");
+        let caller = ready_caller(&seeded).await;
+        let thread_id = Uuid::new_v4();
+        access::db_tests::insert_thread(&seeded, thread_id, Some(caller.member_id), false).await;
+
+        let missing = run_core(
+            &seeded,
+            &caller.auth,
+            answer_mutation(Uuid::new_v4(), "call-1", ANSWER_ONE).as_str(),
+            json!({}),
+        )
+        .await
+        .expect_err("an unknown thread has no tool call to answer");
+
+        assert_eq!(missing.message, errors::TOOL_CALL_NOT_FOUND_MESSAGE);
+        assert_eq!(
+            envelope(&missing),
+            (
+                "NOT_FOUND".to_string(),
+                vec![
+                    "code".to_string(),
+                    "subCode".to_string(),
+                    "userFriendlyMessage".to_string()
+                ]
+            ),
+            "the core-plane envelope matches the measured reference answer"
+        );
+        assert_eq!(
+            friendly(&missing),
+            "This request for input could not be found.",
+            "the reference userFriendlyMessage survives the core-plane hop"
+        );
+
+        let as_query = run_core(
+            &seeded,
+            &caller.auth,
+            answer_mutation(thread_id, "call-1", ANSWER_ONE)
+                .replace("mutation", "query")
+                .as_str(),
+            json!({}),
+        )
+        .await
+        .expect_err("the reference declares the root as a mutation");
+
+        assert_eq!(
+            as_query.message, "Cannot query field \"answerToolCall\" on type \"Query\".",
+            "the refusal names the operation type the request actually used"
+        );
+        assert_eq!(
+            envelope(&as_query),
+            (
+                "GRAPHQL_VALIDATION_FAILED".to_string(),
+                vec!["code".to_string()]
+            ),
+            "the field refusal carries only the code extension"
+        );
+
+        for sibling in ["createChatThread", "stopAgentChatStream"] {
+            assert!(
+                !core_root_field(sibling),
+                "{sibling} stays a metadata-plane root, absent from the reference core plane"
+            );
+            let refused = run_core(
+                &seeded,
+                &caller.auth,
+                format!("mutation {{ {sibling} {{ id }} }}").as_str(),
+                json!({}),
+            )
+            .await
+            .expect_err("the metadata-plane siblings do not resolve on core");
+
+            assert_eq!(
+                refused.message,
+                format!("Cannot query field \"{sibling}\" on type \"Mutation\"."),
+                "measured on the reference core /graphql with an empty selection"
+            );
+        }
+
+        let query_typename = run_core(&seeded, &caller.auth, "query { __typename }", json!({}))
+            .await
+            .expect("the core plane answers __typename for a query");
+        let mutation_typename =
+            run_core(&seeded, &caller.auth, "mutation { __typename }", json!({}))
+                .await
+                .expect("the core plane answers __typename for a mutation");
+
+        assert_eq!(query_typename, json!("Query"));
+        assert_eq!(mutation_typename, json!("Mutation"));
 
         drop_workspace(&seeded).await;
     }
