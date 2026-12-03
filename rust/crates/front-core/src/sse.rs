@@ -359,6 +359,7 @@ where
                 return Err(ClientError::Response {
                     status: response.status(),
                     message: String::from("event stream request failed"),
+                    code: None,
                 });
             }
             let body = response.body().ok_or(ClientError::MissingData)?;
