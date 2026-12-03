@@ -141,3 +141,20 @@ Left behind when the lane stopped: the `:3051` server is killed (`/tmp/mc-port-s
 `/tmp/nudge-target-meta-converge` (a warm ~5 GiB cache — the next batch may want it, so it was not
 deleted), the lane test DB `nudge_mc_lane_test` on postgres `:5444`, and the token files
 `/tmp/mc-{ref,port}-token.json` (0600, mode set by the minting tools).
+
+## 7. What to take, and why the worktree is still here
+
+`feature/meta-converge-2` tip is `c3ff5035`. Batch O merged the branch at `2b0d5f47` as `f6b70383`, so
+six commits are unlanded and **all of them are evidence, probes, or docs** — no `rust/crates/**` file:
+
+```
+196f0573  ce76b892  db9dff41  a109abfc  7fe7a2c4  c3ff5035
+```
+
+`a109abfc` is the only one with a source line in it, and that line is the `cargo fmt` collapse main
+already made in `4996db01`; the cherry-pick lands its docs half and the source half resolves empty.
+Taking the tip as one diff (`git diff 2b0d5f47..c3ff5035 -- rust/parity/meta-converge`) is equivalent.
+
+The worktree stays until that lands, per the standing clean-up rule: removing it now would strand the
+unmerged artefacts, and a batch gate is in flight. After the docs commit is on main, the worktree, the
+`feature/meta-converge-2` branch, and `/tmp/nudge-target-meta-converge` can all go.
