@@ -233,6 +233,22 @@
       "rustfmtApplied": "b4f947fe collapses the band_documents helper; legs re-run on that tip: CORE_RC=0 (163 passed/0 failed/1 ignored), CLIPPY_RC=0, WASM_RC=0, FMT_RC=0, CENSUS_RC=0 with labelDivergent 0 and fieldDivergent 0 - /tmp/reltz-fmt-legs.log and /tmp/reltz-fmt-legs.log.markers",
       "notRun": "rust/tools/test-workspace.sh (port 3040 is the batch-gate mutex)"
     },
-    "finalTip": "b4f947fee48da306c07ccad091bf8741712228dd"
+    "finalTip": "6f38ebe4e5fed2d196cf0ca532503facaefdf256",
+    "perPinExactLegs": {
+      "measuredAt": "2026-12-03T13:55:00.000Z",
+      "why": "the coordinator read /tmp/reltz-green-3.log as vacuous - that log ends on the live_reference binary (0 tests, 1 filtered out) after a lib leg that printed 20 passed; these legs name each pin by full path with --exact so the count is unambiguous",
+      "command": "cargo test -j 2 -p nudge-front-core --lib -- --exact date_format::tests::<pin>",
+      "log": "/tmp/reltz-pin-legs.log",
+      "markers": "/tmp/reltz-pin-legs.log.markers",
+      "script": "/tmp/reltz-pin-legs.py",
+      "legs": {
+        "the_relative_label_matches_every_moving_anchor_reference_band": "FLIP_RED_RC[.]=101 with TESTS_RUN=1 PASSED=0 FAILED=1 after passing include_seconds false at date_format.rs:258; FLIP_GREEN_RC[.]=0 with TESTS_RUN=1 PASSED=1 after restore",
+        "the_relative_label_matches_every_fixed_base_reference_band": "FLIP_RED_RC[.]=101 (TESTS_RUN=1) after dropping the about prefix at date_format.rs:378; FLIP_GREEN_RC[.]=0 (TESTS_RUN=1)",
+        "the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers": "FLIP_RED_RC[.]=101 (TESTS_RUN=1) after dropping the MILLISECONDS_PER_DAY term at date_format.rs:275; FLIP_GREEN_RC[.]=0 (TESTS_RUN=1)"
+      },
+      "restore": "RESTORE_DIFF_RC=0 - date_format.rs matches HEAD again after the legs",
+      "note": "the first marker pass unpacked the cargo summary groups wrongly (its PASSED/FAILED columns were the failed/ignored counts); these markers were recomputed from the raw leg output, no leg was re-run for them"
+    },
+    "openRowsStamped": "rust/FEATURE-PARITY.md gains a field-side open row for the six sub-24h spans (5h, 12h, 20h, 22h, 23h, 23h59m) and an acceptance paragraph naming the artifact and tree; ledger diff vs origin/main is +100 / -0"
   }
 }
