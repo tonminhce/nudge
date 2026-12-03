@@ -2052,7 +2052,9 @@ def route_selftest():
     placeholder; collect_port_routes must KEEP the wildcard catch-all, attribute it to the nest it
     is served under, and STOP at the first #[cfg(test)] so framing-test routers are not counted as
     declared surface. On the pre-change collector (wildcards skipped, bare * unmapped, cfg(test)
-    included) the catch-all, bare-star and leak assertions below fail, so this test can move."""
+    included) the catch-all, bare-star and leak assertions below fail, so this test can move. The batch
+    assertions at the end pin the #280 leg's decision itself: a classifier that compares statuses only,
+    or that lets batch rows out while the control leg diverges, fails them without any server running."""
     failures = []
 
     def check(name, got, want):
@@ -2107,6 +2109,75 @@ def route_selftest():
                                    for f in framing)})
     if framing_lines:
         failures.append("a framing-test file still contributes a declared route: %r" % framing_lines)
+
+    # The batch leg must decide from the parser's message rather than the status alone, and the control
+    # leg must be able to void it. These fixtures are the shapes recorded for #280 on main `8945db42`,
+    # so the leg is proven decision-changing on a tree whose parser is still inverted: the pre-fix pair
+    # yields two rows, the post-fix pair none. Before this leg existed both yielded none, because no leg
+    # probed a batch path at all.
+    def batch_legs(prefix_ref, prefix_port, suffix_ref, suffix_port,
+                   control_ref=(200, '{"companies":[{"id":"1"}]}'),
+                   control_port=(200, '{"companies":[{"id":"1"}]}')):
+        return {
+            "prefix": {"method": "GET", "path": "/rest/batch/companies?limit=1",
+                       "reference": prefix_ref, "port": prefix_port},
+            "suffix": {"method": "GET", "path": "/rest/companies/batch?limit=1",
+                       "reference": suffix_ref, "port": suffix_port},
+            "control": {"method": "GET", "path": "/rest/companies?limit=1",
+                        "reference": control_ref, "port": control_port},
+        }
+
+    inverted = batch_legs(
+        (200, '{"companies":[{"id":"1"}]}'),
+        (400, '{"statusCode":400,"error":"BadRequestException",'
+              '"messages":["object \'batch\' not found. eg: companies"]}'),
+        (400, '{"statusCode":400,"error":"BadRequestException",'
+              '"messages":["\'batch\' is not a valid UUID"]}'),
+        (405, ""))
+    verdicts = batch_leg_verdicts(inverted)
+    if not verdicts["usable"] or len(verdicts["rows"]) != 2:
+        failures.append("the batch leg does not see the measured #280 inversion: %r" % (verdicts,))
+    else:
+        by_leg = {row["leg"]: row for row in verdicts["rows"]}
+        if "object 'batch' not found. eg: companies" not in by_leg["prefix"]["port"]:
+            failures.append("the prefix row does not carry the port's own refusal text: %r"
+                            % (by_leg["prefix"],))
+        if "'batch' is not a valid UUID" not in by_leg["suffix"]["reference"]:
+            failures.append("the suffix row does not carry the reference's identifier message: %r"
+                            % (by_leg["suffix"],))
+    converged = batch_legs(
+        (200, '{"companies":[{"id":"1"}]}'), (200, '{"companies":[{"id":"2"}]}'),
+        (400, '{"statusCode":400,"error":"BadRequestException",'
+              '"messages":["\'batch\' is not a valid UUID"]}'),
+        (400, '{"statusCode":400,"error":"BadRequestException",'
+              '"messages":["\'batch\' is not a valid UUID"]}'))
+    if batch_leg_verdicts(converged)["rows"]:
+        failures.append("the batch leg emits a row for two sides that agree, so the closing "
+                        "measurement can never reach zero")
+    same_status = batch_legs(
+        (200, '{"companies":[{"id":"1"}]}'), (200, '{"companies":[{"id":"1"}]}'),
+        (400, '{"statusCode":400,"error":"BadRequestException",'
+              '"messages":["\'batch\' is not a valid UUID"]}'),
+        (400, '{"statusCode":400,"error":"BadRequestException",'
+              '"messages":["object \'batch\' not found. eg: companies"]}'))
+    same_status_rows = batch_leg_verdicts(same_status)["rows"]
+    if len(same_status_rows) != 1 or same_status_rows[0]["leg"] != "suffix":
+        failures.append("two 400 bodies naming different causes read as equal, so the leg scores "
+                        "statuses rather than the parse decision: %r" % (same_status_rows,))
+    unsettled = batch_legs(
+        (200, '{"companies":[{"id":"1"}]}'), (200, '{"companies":[{"id":"1"}]}'),
+        (400, '{"statusCode":400,"error":"BadRequestException",'
+              '"messages":["\'batch\' is not a valid UUID"]}'),
+        (405, ""),
+        control_port=(403, '{"statusCode":403,"error":"ForbiddenException",'
+                           '"messages":["Forbidden resource"]}'))
+    gate = batch_leg_verdicts(unsettled)
+    if gate["usable"] or gate["rows"]:
+        failures.append("a diverging control leg still let batch rows out, so an unseeded or "
+                        "unauthenticated workspace would read as a parser defect: %r" % (gate,))
+    anchor = batch_anchor()
+    if anchor.endswith(":0") or "query/entry/rest.rs:" not in anchor:
+        failures.append("the batch anchor does not resolve to a rest.rs line: %r" % anchor)
 
     for line in failures:
         log("FAIL %s" % line)
@@ -3686,6 +3757,10 @@ def main():
                                    ref_token["token"], port_token["token"])
     log("rest framing comparisons: %d (%d divergent)"
         % (framing_leg["comparisons"], framing_leg["divergentComparisons"]))
+    batch_leg = run_rest_batch(add, ref_creds,
+                               ref_token["token"], port_token["token"])
+    log("rest batch legs: %d usable=%s (%d divergent)"
+        % (len(batch_leg["legs"]), batch_leg["usable"], batch_leg["rowsEmitted"]))
 
     port_meta_roots = {
         kind: {
@@ -3829,6 +3904,7 @@ def main():
         },
         "rest": rest_leg,
         "restFraming": framing_leg,
+        "restBatch": batch_leg,
         "coverage": coverage,
         "ledger": ledger,
         "rows": rows,
@@ -4963,6 +5039,112 @@ def run_rest_framing(add, ref_creds, ref_token, port_token):
         "anchor": framing_anchor("cors-policy"),
         "wildcardNote": ("204 preflight and unroutable HEAD carry no bytes on either side, so a "
                          "bodyless response is never counted as evidence of presence or absence"),
+    }
+
+
+BATCH_LEGS = (
+    ("prefix", "GET", "/rest/batch/companies?limit=1"),
+    ("suffix", "GET", "/rest/companies/batch?limit=1"),
+    ("control", "GET", "/rest/companies?limit=1"),
+)
+
+BATCH_LEG_MEANING = {
+    "prefix": ("the reference strips a leading `batch` while it parses the path "
+               "(parse-core-path.utils.ts:38), so /rest/batch/companies answers the companies list "
+               "for every method; the port resolves the object from the first segment and refuses "
+               "the reserved word as a name"),
+    "suffix": ("the reference has no second-segment batch rule, so /rest/companies/batch falls to "
+               "the record-identifier test and answers `'batch' is not a valid UUID` "
+               "(parse-core-path.utils.ts:63-67); the port serves createMany from this spelling and "
+               "answers 405 for a GET"),
+}
+
+_BATCH_MESSAGE = re.compile(r'"(?:messages|message)"\s*:\s*(?:\[\s*)?"((?:[^"\\]|\\.)*)"')
+
+
+def batch_signal(probe):
+    """(status, body) -> the pair the batch leg compares. A 2xx carries row data, so only the status
+    states the contract; an error leg carries the parser's message, which is what tells the last-
+    segment UUID rule apart from an unknown-object refusal at the same status."""
+    status, body = probe
+    if status and status < 300:
+        return (status, "record list")
+    match = _BATCH_MESSAGE.search(body or "")
+    if match:
+        return (status, match.group(1))
+    return (status, (body or "").strip()[:60] or "no body")
+
+
+def batch_leg_verdicts(legs):
+    """Pure comparison of the batch spellings, so the leg's decision is checkable without a server.
+
+    The plain-object control gates the verdict: when `GET /rest/companies` itself differs the two
+    sides are not serving the same seeded workspace, and a batch row would then describe the fixture
+    rather than the parser. A leg whose transport failed reports status 0 and stays inconclusive."""
+    for name in ("prefix", "suffix", "control"):
+        leg = legs.get(name)
+        if not leg:
+            return {"usable": False, "reason": "leg %s was not sampled" % name, "rows": []}
+        if leg["reference"][0] == 0 or leg["port"][0] == 0:
+            return {"usable": False, "reason": "transport failure on %s" % name, "rows": []}
+    control = legs["control"]
+    if batch_signal(control["reference"]) != batch_signal(control["port"]):
+        return {"usable": False,
+                "reason": "the plain object leg differs, so the two sides are not serving the same data",
+                "rows": []}
+    rows = []
+    for name in ("prefix", "suffix"):
+        leg = legs[name]
+        ref, port = batch_signal(leg["reference"]), batch_signal(leg["port"])
+        if ref == port:
+            continue
+        rows.append({"leg": name, "method": leg["method"], "path": leg["path"],
+                     "reference": "http %s %s" % ref, "port": "http %s %s" % port,
+                     "known": BATCH_LEG_MEANING[name]})
+    return {"usable": True, "reason": None, "rows": rows}
+
+
+def batch_anchor():
+    """The line that decides the batch spelling, read from the source so the anchor follows the fix:
+    the strip-first arm after #280, the reserved-word-is-the-second-segment arm before it."""
+    path = os.path.join(SERVER_SRC, "query", "entry", "rest.rs")
+    line = (text_line(path, 'path.first().copied() == Some("batch")')
+            or text_line(path, 'path.first().copied() != Some("batch")')
+            or text_line(path, 'reserved == "batch"'))
+    return "%s:%s" % (rel(path), line)
+
+
+def run_rest_batch(add, ref_creds, ref_token, port_token):
+    """Batch-spelling leg: both `/rest/...batch...` orderings plus the plain-object control, issued as
+    read-only GETs at both sides. #280 was recorded by hand because no leg probed a batch path at all,
+    so the inverted segment order could not reach the ledger."""
+    ref_api, ref_host = loopback(ref_creds["origin"])
+    legs = {}
+    for name, method, path in BATCH_LEGS:
+        legs[name] = {
+            "method": method, "path": path,
+            "reference": http_probe(method, ref_api + path, ref_host,
+                                    {"Authorization": "Bearer " + ref_token} if ref_token else {}),
+            "port": http_probe(method, PORT_ORIGIN + path, None,
+                               {"Authorization": "Bearer " + port_token} if port_token else {}),
+        }
+    verdicts = batch_leg_verdicts(legs)
+    for row in verdicts["rows"]:
+        add("rest-batch", "batch:%s %s" % (row["method"], row["path"]), row["reference"],
+            row["port"], batch_anchor(), "batch-route-order", known=row["known"])
+    return {
+        "legs": {name: {"method": leg["method"], "path": leg["path"],
+                        "reference": "http %s %s" % batch_signal(leg["reference"]),
+                        "port": "http %s %s" % batch_signal(leg["port"]),
+                        "referenceStatus": leg["reference"][0], "portStatus": leg["port"][0]}
+                 for name, leg in sorted(legs.items())},
+        "usable": verdicts["usable"],
+        "reason": verdicts["reason"],
+        "rowsEmitted": len(verdicts["rows"]),
+        "credentialed": bool(ref_token and port_token),
+        "anchor": batch_anchor(),
+        "readNote": ("GET legs with limit=1 and no request body: the leg reads a list, it never "
+                     "writes a row on either side"),
     }
 
 
