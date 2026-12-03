@@ -1,0 +1,78 @@
+{
+  "capturedAtUtc": "2026-12-03T01:45:17.539334Z",
+  "reference": {
+    "origin": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "pageLayoutId": "044284c2-2604-45e2-a433-7e9b291f1ca7",
+    "responseMixedFragments": [
+      {
+        "type": "FIELDS",
+        "configuration": {
+          "__typename": "FieldsConfiguration",
+          "configurationType": "FIELDS",
+          "newFieldDefaultVisibility": true
+        }
+      },
+      {
+        "type": "TIMELINE",
+        "configuration": {
+          "__typename": "TimelineConfiguration",
+          "configurationType": "TIMELINE"
+        }
+      },
+      {
+        "type": "TASKS",
+        "configuration": {
+          "__typename": "TasksConfiguration"
+        }
+      },
+      {
+        "type": "NOTES",
+        "configuration": {
+          "__typename": "NotesConfiguration",
+          "configurationType": "NOTES"
+        }
+      },
+      {
+        "type": "FILES",
+        "configuration": {
+          "__typename": "FilesConfiguration",
+          "configurationType": "FILES"
+        }
+      }
+    ],
+    "validation": {
+      "bare_leaf": {
+        "messages": [
+          "Field \"configuration\" of type \"WidgetConfiguration!\" must have a selection of subfields. Did you mean \"configuration { ... }\"?"
+        ],
+        "hasData": false
+      },
+      "plain_url": {
+        "messages": [
+          "Cannot query field \"url\" on type \"WidgetConfiguration\". Did you mean to use an inline fragment on \"IframeConfiguration\"?"
+        ],
+        "hasData": false
+      },
+      "typename_only": {
+        "messages": [],
+        "hasData": true
+      },
+      "member_fragment": {
+        "messages": [],
+        "hasData": true
+      },
+      "unknown_member": {
+        "messages": [
+          "Unknown type \"NopeConfiguration\". Did you mean \"NotesConfiguration\", \"ChatConfiguration\", \"FilesConfiguration\", \"ViewConfiguration\", or \"FieldConfiguration\"?"
+        ],
+        "hasData": false
+      },
+      "foreign_spread": {
+        "messages": [
+          "Fragment cannot be spread here as objects of type \"WidgetConfiguration\" can never be of type \"PageLayoutWidget\"."
+        ],
+        "hasData": false
+      }
+    }
+  }
+}
