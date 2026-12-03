@@ -254,6 +254,11 @@ Measured on this tree (`feature/events-queue`, tip `9a0db232` plus the shape fli
 The whole-workspace harness (≈2,950 tests) was not run here — the batch runs one gate per merged
 batch, and a filtered lane run does not cover `db_tests`.
 
+**Merge note.** The unlanded work is the range `9a0db232..5e681ca2` (3 commits, 13 files, all under
+`crates/server/src/events/**` and `parity/events/**`). The branch base predates main's 29 later
+commits, so a whole-tree `git diff main HEAD` renders those commits' content as deletions; the
+per-range diff above is the lane delta.
+
 ## Proposed `FEATURE-PARITY.md` pointer
 
 Not applied by this lane (the batch owns that file). Suggested heading and one-liner:
