@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "side": "ref",
+    "theme": "dark",
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T06:36:21.732Z",
+    "tool": "capture-app-behavior-2.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenario": "focus",
+  "sel": null,
+  "steps": [
+    {
+      "rep": 0,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 94,
+        "reauth": "none"
+      },
+      "steps": []
+    },
+    {
+      "rep": 1,
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 310,
+        "reauth": "none"
+      },
+      "steps": []
+    }
+  ]
+}

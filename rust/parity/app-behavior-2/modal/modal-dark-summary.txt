@@ -1,4 +1,120 @@
 # modal / dark
-selector: ref=MISSING | port=[role=dialog]
+selector: ref=[role=dialog] | port=[role=dialog]
+trigger: ref="Add column" | port="Add column"
+closed by: ref="escape-pressed" | port="escape-pressed"
 
-Two-sided: BLOCKED: reference leg missing (modal/ref-dark-dom-summary.json) / port captured
+## Node / geometry (opened step)
+node count: ref=176 port=157 delta=-19 (ref bigger)
+rect.x: ref=1232 port=1232 delta=0px equal
+rect.y: ref=120 port=127 delta=7px port bigger
+rect.w: ref=200 port=200 delta=0px equal
+rect.h: ref=256 port=256 delta=0px equal
+snapshot taken once the box and its subtree stopped changing: ref=123ms stable=true nodes=175 port=191ms stable=true nodes=156
+
+## Subtree shape (dom-opened)
+nodes: ref=176 port=157 delta=-19
+max depth: ref=6 port=6 delta=0
+interactive nodes: ref=18 port=18 delta=0
+non-empty text nodes: ref=17 port=17
+tag histogram (ref vs port): a 1/0, button 16/17, div 24/6, input 1/1, path 66/66, span 51/50, svg 17/17
+
+## Attributes (opened root)
+- aria-labelledby: ref="base-ui-_r_22_" port="t-popover-5-trigger"
+- data-state: ref=null port="open"
+
+## Computed style (opened root)
+compared 42 decision properties, 31 agree, 11 differ
+- position: ref="static" port="fixed"
+- z-index: ref="auto" port="2147483647"
+- inset: ref="auto" port="127px 8px 517px 1232px"
+- top: ref="auto" port="127px"
+- right: ref="auto" port="8px"
+- bottom: ref="auto" port="517px"
+- left: ref="auto" port="1232px"
+- max-height: ref="775px" port="none"
+- min-width: ref="0px" port="200px" delta=200px
+- opacity: ref="0.924522" port="1" delta=0.08
+- overflow: ref="auto" port="visible"
+
+## Per-node style diff (nodes paired by visible text)
+paired nodes: 17 (ref subtree 176, port subtree 157); 0 fully agree on the 44 decision properties; 17 paired across a different tag
+- "Calendar events" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=449 dw=43.36 dh=0
+    width: ref="99.6406px" port="143px" delta=43.36px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Notes" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=177 dw=106.84 dh=0
+    width: ref="36.1562px" port="143px" delta=106.84px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Message Participants" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=41 dw=10.7 dh=0
+    width: ref="132.297px" port="143px" delta=10.7px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Calendar Event Participa" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 2/42 props differ | rect dx=0 dy=313 dw=0 dh=0
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Opportunities" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=-61 dw=59.62 dh=0
+    width: ref="83.375px" port="143px" delta=59.63px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Avatar File" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=109 dw=78.64 dh=0
+    width: ref="64.3594px" port="143px" delta=78.64px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Avatar" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=177 dw=103.86 dh=0
+    width: ref="39.1406px" port="143px" delta=103.86px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Events" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=75 dw=101.87 dh=0
+    width: ref="41.125px" port="143px" delta=101.88px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Updated by" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=-95 dw=71.77 dh=0
+    width: ref="71.2344px" port="143px" delta=71.77px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Attachments" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=211 dw=65.66 dh=0
+    width: ref="77.3438px" port="143px" delta=65.66px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Lists" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=-333 dw=114.64 dh=0
+    width: ref="28.3594px" port="143px" delta=114.64px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Last update" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=-27 dw=70.95 dh=0
+    width: ref="72.0469px" port="143px" delta=70.95px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Chats" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=-163 dw=107.52 dh=0
+    width: ref="35.4844px" port="143px" delta=107.52px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+- "Deleted at" <div vs <span> ref._typography_qms7s_1 vs port.record-column-add-option-label: 3/42 props differ | rect dx=0 dy=41 dw=80.44 dh=0
+    width: ref="62.5625px" port="143px" delta=80.44px
+    max-width: ref="100%" port="none"
+    min-height: ref="0px" port="auto"
+
+## Timing
+appeared (trigger -> overlay measurable): ref=6ms port=1ms
+enter (first->last visual change): ref=179ms port=166.7ms delta=-12.3ms ref later
+exit (last visual change after close): ref=170.1ms port=161.8ms delta=-8.3ms ref later
+node removed from DOM at: ref=5ms port=1ms (0 = unmounted immediately, null = still mounted when the wait ended)
+transition (opened root): ref="opacity / 0.15s / ease-out" port="opacity / 0.15s / ease-out"
+style sampling: ref median=6.3ms port=5.5ms (<=16ms required)
+mutations: ref open=20 close=8 | port open=12 close=5
+style events: ref=["transitionrun:opacity","transitionend:opacity"] port=["transitionrun:opacity","transitionend:opacity"]
+
+## Focus on open
+ref focus target: input._input_9s89k_1 _md_9s89k_68 _search_wvat8_100 (insideOverlay=null, outline=3px none)
+port focus target: input.record-column-add-search-input (insideOverlay=null, outline=3px none)
+same focused control kind: YES (ref=input port=input)
+  note: class strings differ because the reference build is hashed; not a parity signal
+
+## Wire
+ref requests=139 ops=["GetPublicWorkspaceDataByDomain","TrackAnalytics","CheckUserExists","GetLoginTokenFromCredentials","getAuthTokensFromLoginToken","GetCurrentUser","MyConnectedAccounts","FindMinimalMetadata","FindManyApplications","ObjectMetadataItems","FindAllViews","FindFieldsWidgetViews"]
+port requests=83 ops=["PublicWorkspaceData","GetPublicWorkspaceDataByDomain","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream"]
+non-read ops seen: ref=[] port=[] (empty proves the scenario committed no write)
+
+## Pixel
+ref: crop=31774B full=124212B bbox rows=176
+port: crop=27283B full=144123B bbox rows=157

@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:30:15.554Z",
+    "at": "2026-12-03T06:37:33.997Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -18,8 +18,21 @@
   "steps": [
     {
       "rep": 0,
-      "appearedMs": 76,
+      "appearedMs": 1,
+      "settle": {
+        "settledMs": 191,
+        "stable": true,
+        "nodes": 156
+      },
+      "triggerMs": 93,
       "trigger": "Add column",
+      "closeHow": "escape-pressed",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 880,
+        "reauth": "none"
+      },
       "steps": [
         {
           "label": "opened",
@@ -48,6 +61,7 @@
               "placeholder": "Search fields",
               "type": "search"
             },
+            "kind": "input[type=search][placeholder=Search fields]",
             "cls": "record-column-add-search-input",
             "text": "",
             "insideOverlay": null,
@@ -179,6 +193,7 @@
               "data-state": "closed",
               "type": "button"
             },
+            "kind": "button",
             "cls": "t-popover-trigger",
             "text": "",
             "insideOverlay": null,
@@ -270,7 +285,7 @@
             "font-size": "13px",
             "font-weight": "400",
             "line-height": "normal",
-            "opacity": "0.924798",
+            "opacity": "0.979089",
             "transform": "none",
             "transform-origin": "100px 128px",
             "filter": "none",
@@ -306,6 +321,7 @@
               "data-state": "closed",
               "type": "button"
             },
+            "kind": "button",
             "cls": "t-popover-trigger",
             "text": "",
             "insideOverlay": null,
@@ -361,8 +377,21 @@
     },
     {
       "rep": 1,
-      "appearedMs": 4,
+      "appearedMs": 1,
+      "settle": {
+        "settledMs": 126,
+        "stable": true,
+        "nodes": 156
+      },
+      "triggerMs": 85,
       "trigger": "Add column",
+      "closeHow": "escape-pressed",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 1063,
+        "reauth": "none"
+      },
       "steps": [
         {
           "label": "opened",
@@ -391,6 +420,7 @@
               "placeholder": "Search fields",
               "type": "search"
             },
+            "kind": "input[type=search][placeholder=Search fields]",
             "cls": "record-column-add-search-input",
             "text": "",
             "insideOverlay": null,
@@ -470,7 +500,7 @@
             "font-size": "13px",
             "font-weight": "400",
             "line-height": "normal",
-            "opacity": "0.979233",
+            "opacity": "0.924394",
             "transform": "none",
             "transform-origin": "100px 128px",
             "filter": "none",
@@ -522,6 +552,7 @@
               "data-state": "closed",
               "type": "button"
             },
+            "kind": "button",
             "cls": "t-popover-trigger",
             "text": "",
             "insideOverlay": null,
@@ -613,7 +644,7 @@
             "font-size": "13px",
             "font-weight": "400",
             "line-height": "normal",
-            "opacity": "0.924225",
+            "opacity": "0.958186",
             "transform": "none",
             "transform-origin": "100px 128px",
             "filter": "none",
@@ -649,6 +680,7 @@
               "data-state": "closed",
               "type": "button"
             },
+            "kind": "button",
             "cls": "t-popover-trigger",
             "text": "",
             "insideOverlay": null,

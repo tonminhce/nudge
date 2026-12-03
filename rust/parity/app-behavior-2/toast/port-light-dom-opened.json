@@ -8,8 +8,8 @@
       "h": 900,
       "dpr": 2
     },
-    "reps": 1,
-    "at": "2026-12-03T04:58:11.284Z",
+    "reps": 2,
+    "at": "2026-12-03T06:32:49.913Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -30,20 +30,20 @@
     },
     "rect": {
       "x": 1132,
-      "y": 867.16,
+      "y": 834,
       "w": 296,
-      "h": 20.84
+      "h": 54
     },
     "style": {
       "position": "fixed",
       "z-index": "2147483647",
-      "inset": "867.156px 12px 12px 1132px",
-      "top": "867.156px",
+      "inset": "834px 12px 12px 1132px",
+      "top": "834px",
       "right": "12px",
       "bottom": "12px",
       "left": "1132px",
       "width": "296px",
-      "height": "20.8438px",
+      "height": "54px",
       "max-width": "none",
       "max-height": "none",
       "min-width": "0px",
@@ -76,7 +76,7 @@
       "line-height": "normal",
       "opacity": "1",
       "transform": "none",
-      "transform-origin": "148px 10.4219px",
+      "transform-origin": "148px 27px",
       "filter": "none",
       "backdrop-filter": "none",
       "visibility": "visible",
@@ -113,6 +113,7 @@
       "tabindex": "0",
       "placeholder": "Email"
     },
+    "kind": "input[type=text][placeholder=Email]",
     "cls": "t-input auth-input",
     "text": "",
     "insideOverlay": null,
@@ -180,21 +181,21 @@
       "text": "",
       "rect": {
         "x": 1132,
-        "y": 867.16,
+        "y": 834,
         "w": 296,
-        "h": 20.84
+        "h": 54
       },
       "vis": true,
       "style": {
         "position": "fixed",
         "z-index": "2147483647",
-        "inset": "867.156px 12px 12px 1132px",
-        "top": "867.156px",
+        "inset": "834px 12px 12px 1132px",
+        "top": "834px",
         "right": "12px",
         "bottom": "12px",
         "left": "1132px",
         "width": "296px",
-        "height": "20.8438px",
+        "height": "54px",
         "max-width": "none",
         "max-height": "none",
         "min-width": "0px",
@@ -227,7 +228,7 @@
         "line-height": "normal",
         "opacity": "1",
         "transform": "none",
-        "transform-origin": "148px 10.4219px",
+        "transform-origin": "148px 27px",
         "filter": "none",
         "backdrop-filter": "none",
         "visibility": "visible",
@@ -260,9 +261,9 @@
       "text": "",
       "rect": {
         "x": 1132,
-        "y": 891.71,
+        "y": 834,
         "w": 296,
-        "h": 20.84
+        "h": 54
       },
       "vis": true,
       "style": {
@@ -274,7 +275,7 @@
         "bottom": "auto",
         "left": "auto",
         "width": "296px",
-        "height": "20.8438px",
+        "height": "54px",
         "max-width": "none",
         "max-height": "none",
         "min-width": "auto",
@@ -305,9 +306,9 @@
         "font-size": "13px",
         "font-weight": "400",
         "line-height": "normal",
-        "opacity": "0.386222",
-        "transform": "matrix(1, 0, 0, 1, 0, 24.5511)",
-        "transform-origin": "148px 10.4219px",
+        "opacity": "1",
+        "transform": "matrix(1, 0, 0, 1, 0, 0)",
+        "transform-origin": "148px 27px",
         "filter": "none",
         "backdrop-filter": "none",
         "visibility": "visible",
@@ -326,35 +327,7 @@
         "animation-fill-mode": "none",
         "animation-play-state": "running"
       },
-      "anims": [
-        {
-          "name": null,
-          "state": "running",
-          "duration": 500,
-          "easing": "ease-in-out",
-          "fill": "backwards",
-          "iterations": 1,
-          "delay": 0
-        },
-        {
-          "name": null,
-          "state": "running",
-          "duration": 500,
-          "easing": "ease-in-out",
-          "fill": "backwards",
-          "iterations": 1,
-          "delay": 0
-        },
-        {
-          "name": null,
-          "state": "running",
-          "duration": 500,
-          "easing": "ease-in-out",
-          "fill": "backwards",
-          "iterations": 1,
-          "delay": 0
-        }
-      ]
+      "anims": []
     },
     {
       "i": 2,
@@ -368,9 +341,9 @@
       "text": "",
       "rect": {
         "x": 1132,
-        "y": 891.71,
+        "y": 834,
         "w": 296,
-        "h": 8.05
+        "h": 54
       },
       "vis": true,
       "style": {
@@ -382,7 +355,7 @@
         "bottom": "auto",
         "left": "auto",
         "width": "296px",
-        "height": "8.04688px",
+        "height": "54px",
         "max-width": "none",
         "max-height": "none",
         "min-width": "auto",
@@ -415,7 +388,7 @@
         "line-height": "normal",
         "opacity": "1",
         "transform": "none",
-        "transform-origin": "148px 4.02344px",
+        "transform-origin": "148px 27px",
         "filter": "none",
         "backdrop-filter": "none",
         "visibility": "visible",
@@ -451,7 +424,7 @@
       "text": "",
       "rect": {
         "x": 1132,
-        "y": 899.71,
+        "y": 842,
         "w": 296,
         "h": 46
       },
@@ -532,7 +505,7 @@
       "text": "",
       "rect": {
         "x": 1132,
-        "y": 899.71,
+        "y": 842,
         "w": 296,
         "h": 46
       },
@@ -612,8 +585,8 @@
       "text": "",
       "rect": {
         "x": 1132,
-        "y": 899.71,
-        "w": 285.31,
+        "y": 842,
+        "w": 263.92,
         "h": 46
       },
       "vis": true,
@@ -625,7 +598,7 @@
         "right": "auto",
         "bottom": "auto",
         "left": "auto",
-        "width": "285.312px",
+        "width": "263.922px",
         "height": "46px",
         "max-width": "none",
         "max-height": "none",
@@ -659,7 +632,7 @@
         "line-height": "normal",
         "opacity": "1",
         "transform": "none",
-        "transform-origin": "142.656px 23px",
+        "transform-origin": "131.961px 23px",
         "filter": "none",
         "backdrop-filter": "none",
         "visibility": "visible",
@@ -702,7 +675,7 @@
       "text": "",
       "rect": {
         "x": 1140,
-        "y": 907.71,
+        "y": 850,
         "w": 280,
         "h": 30
       },
@@ -782,7 +755,7 @@
       "text": "",
       "rect": {
         "x": 1140,
-        "y": 914.71,
+        "y": 857,
         "w": 16,
         "h": 16
       },
@@ -864,7 +837,7 @@
       "text": "",
       "rect": {
         "x": 1140,
-        "y": 914.71,
+        "y": 857,
         "w": 16,
         "h": 16
       },
@@ -942,7 +915,7 @@
       "text": "",
       "rect": {
         "x": 1146,
-        "y": 921.37,
+        "y": 863.67,
         "w": 4,
         "h": 2.67
       },
@@ -1020,7 +993,7 @@
       "text": "",
       "rect": {
         "x": 1142,
-        "y": 916.71,
+        "y": 859,
         "w": 12,
         "h": 12
       },
@@ -1100,7 +1073,7 @@
       "text": "If this email is registered, a password reset link has been ",
       "rect": {
         "x": 1164,
-        "y": 907.71,
+        "y": 850,
         "w": 224,
         "h": 30
       },
@@ -1180,7 +1153,7 @@
       "text": "",
       "rect": {
         "x": 1396,
-        "y": 910.71,
+        "y": 853,
         "w": 24,
         "h": 24
       },
@@ -1263,7 +1236,7 @@
       "text": "",
       "rect": {
         "x": 1396,
-        "y": 910.71,
+        "y": 853,
         "w": 24,
         "h": 24
       },
@@ -1343,7 +1316,7 @@
       "text": "",
       "rect": {
         "x": 1401,
-        "y": 915.71,
+        "y": 858,
         "w": 14,
         "h": 14
       },
@@ -1424,7 +1397,7 @@
       "text": "",
       "rect": {
         "x": 1401,
-        "y": 915.71,
+        "y": 858,
         "w": 14,
         "h": 14
       },
@@ -1504,7 +1477,7 @@
       "text": "",
       "rect": {
         "x": 1401,
-        "y": 915.71,
+        "y": 858,
         "w": 14,
         "h": 14
       },
@@ -1582,7 +1555,7 @@
       "text": "",
       "rect": {
         "x": 1404.5,
-        "y": 919.21,
+        "y": 861.5,
         "w": 7,
         "h": 7
       },
@@ -1660,7 +1633,7 @@
       "text": "",
       "rect": {
         "x": 1404.5,
-        "y": 919.21,
+        "y": 861.5,
         "w": 7,
         "h": 7
       },

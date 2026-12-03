@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:30:15.045Z",
+    "at": "2026-12-03T06:37:33.993Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -116,6 +116,7 @@
       "placeholder": "Search fields",
       "type": "search"
     },
+    "kind": "input[type=search][placeholder=Search fields]",
     "cls": "record-column-add-search-input",
     "text": "",
     "insideOverlay": null,

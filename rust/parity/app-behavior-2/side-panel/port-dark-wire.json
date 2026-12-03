@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:30:15.905Z",
+    "at": "2026-12-03T06:37:34.000Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -20,33 +20,33 @@
       "phases": [
         {
           "label": "open:start",
-          "from": 1796275705845,
-          "to": 1796275705846
+          "from": 1796279802939,
+          "to": 1796279802940
         },
         {
           "label": "open:recorded",
-          "from": 1796275705846,
-          "to": 1796275712323
+          "from": 1796279802940,
+          "to": 1796279803811
         },
         {
           "label": "open:window",
-          "from": 1796275705847,
-          "to": 1796275712329
+          "from": 1796279802941,
+          "to": 1796279803811
         },
         {
           "label": "open:start",
-          "from": 1796275712328,
-          "to": 1796275712329
+          "from": 1796279803810,
+          "to": 1796279803811
         },
         {
           "label": "close:recorded",
-          "from": 1796275712329,
-          "to": 1796275712906
+          "from": 1796279803811,
+          "to": 1796279804126
         },
         {
           "label": "close:window",
-          "from": 1796275712338,
-          "to": 1796275712907
+          "from": 1796279803811,
+          "to": 1796279804126
         }
       ],
       "entries": [
@@ -75,7 +75,7 @@
           "errorCodes": [],
           "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3000\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
           "phase": null,
-          "wall": 1796275703023
+          "wall": 1796279800826
         },
         {
           "method": "POST",
@@ -94,7 +94,7 @@
           ],
           "respSnippet": "{\"data\":null,\"errors\":[{\"message\":\"error occurred while decoding column \\\"user_workspace_id\\\": unexpected null; try decoding as an `Option`\",\"extensions\":{\"code\":\"INTERNAL_SERVER_ERROR\"}}]}",
           "phase": null,
-          "wall": 1796275703123
+          "wall": 1796279800829
         },
         {
           "method": "POST",
@@ -112,7 +112,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"1655c5a3-75d3-4cb7-bd52-d1223d779137\",\"logo\":\"\"}}}",
           "phase": null,
-          "wall": 1796275703128
+          "wall": 1796279800829
         },
         {
           "method": "POST",
@@ -128,7 +128,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"nameSingular\":\"messageSuppression\",\"namePlural\":\"messageSuppressions\",\"labelSingular\":\"Message suppression\",\"labelPlural\":\"Message suppressions\",\"labelIdentifierFieldMetadataId\":\"fbb25405-aef4-4398-b81b-30eb4cd980b7\",\"duplicateCriteria\":null,\"icon\":\"IconBan\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"5a0eaf23-a02a-4d73-9c51-939e047961aa\",\"name\":\"emailAddress\",\"label\":\"Email Address\",\"description\":\"Email Address\",\"icon\":\"IconMail\",\"type\":\"TEXT\",\"defaultValue\":null,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
           "phase": null,
-          "wall": 1796275703128
+          "wall": 1796279800829
         },
         {
           "method": "POST",
@@ -147,7 +147,7 @@
           ],
           "respSnippet": "{\"data\":null,\"errors\":[{\"message\":\"error occurred while decoding column \\\"user_workspace_id\\\": unexpected null; try decoding as an `Option`\",\"extensions\":{\"code\":\"INTERNAL_SERVER_ERROR\"}}]}",
           "phase": null,
-          "wall": 1796275703201
+          "wall": 1796279800831
         },
         {
           "method": "POST",
@@ -165,7 +165,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"1655c5a3-75d3-4cb7-bd52-d1223d779137\",\"displayName\":\"CW203PRE\"}}}",
           "phase": null,
-          "wall": 1796275703202
+          "wall": 1796279800831
         },
         {
           "method": "POST",
@@ -183,7 +183,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4\",\"name\":\"All Dashboards\",\"key\":\"INDEX\",\"objectMetadataId\":\"54c5915b-8d55-4c21-9d91-dafe65db5933\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"universalIdentifier\":\"076",
           "phase": null,
-          "wall": 1796275704142
+          "wall": 1796279801359
         },
         {
           "method": "POST",
@@ -201,7 +201,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getViews\":[]}}",
           "phase": null,
-          "wall": 1796275704229
+          "wall": 1796279801386
         },
         {
           "method": "POST",
@@ -219,7 +219,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getViews\":[]}}",
           "phase": null,
-          "wall": 1796275704237
+          "wall": 1796279801393
         },
         {
           "method": "POST",
@@ -235,7 +235,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[]}}}",
           "phase": null,
-          "wall": 1796275704251
+          "wall": 1796279801403
         },
         {
           "method": "POST",
@@ -253,7 +253,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": null,
-          "wall": 1796275704263
+          "wall": 1796279801407
         },
         {
           "method": "POST",
@@ -271,7 +271,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": null,
-          "wall": 1796275704264
+          "wall": 1796279801407
         },
         {
           "method": "POST",
@@ -281,7 +281,7 @@
             "AddQueryToEventStream"
           ],
           "reqBytes": 485,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275704333-0.6772757998710487\",\"queryId\":\"person-nudge-1796275704333-0.6772757998710487\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
+          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279801430-0.2549632904020632\",\"queryId\":\"person-nudge-1796279801430-0.2549632904020632\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
           "respLen": 39,
           "respTopKeys": [
             "addQueryToEventStream"
@@ -289,7 +289,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
           "phase": null,
-          "wall": 1796275704340
+          "wall": 1796279801439
         },
         {
           "method": "POST",
@@ -307,7 +307,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": null,
-          "wall": 1796275704353
+          "wall": 1796279801451
         },
         {
           "method": "POST",
@@ -325,7 +325,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": null,
-          "wall": 1796275704353
+          "wall": 1796279801451
         },
         {
           "method": "POST",
@@ -343,7 +343,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"1655c5a3-75d3-4cb7-bd52-d1223d779137\",\"logo\":\"\"}}}",
           "phase": "open:recorded",
-          "wall": 1796275706466
+          "wall": 1796279803029
         },
         {
           "method": "POST",
@@ -361,7 +361,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "open:recorded",
-          "wall": 1796275706470
+          "wall": 1796279803032
         },
         {
           "method": "POST",
@@ -379,7 +379,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "open:recorded",
-          "wall": 1796275706496
+          "wall": 1796279803037
         },
         {
           "method": "POST",
@@ -397,7 +397,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": "open:recorded",
-          "wall": 1796275706497
+          "wall": 1796279803037
         },
         {
           "method": "POST",
@@ -407,7 +407,7 @@
             "RemoveQueryFromEventStream"
           ],
           "reqBytes": 331,
-          "reqSnippet": "{\"query\":\"mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\\n      removeQueryFromEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275704333-0.6772757998710487\",\"queryId\":\"person-nudge-1796275704333-0.6772757998710487\"}},\"operationName\":\"RemoveQueryFromEventStream\"}",
+          "reqSnippet": "{\"query\":\"mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\\n      removeQueryFromEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279801430-0.2549632904020632\",\"queryId\":\"person-nudge-1796279801430-0.2549632904020632\"}},\"operationName\":\"RemoveQueryFromEventStream\"}",
           "respLen": 45,
           "respTopKeys": [
             "removeQueryFromEventStream"
@@ -415,7 +415,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"removeQueryFromEventStream\":false}}",
           "phase": "open:recorded",
-          "wall": 1796275706543
+          "wall": 1796279803044
         },
         {
           "method": "POST",
@@ -424,8 +424,8 @@
           "ops": [
             "AddQueryToEventStream"
           ],
-          "reqBytes": 487,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275711093-0.44611693896398386\",\"queryId\":\"person-nudge-1796275711093-0.44611693896398386\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":20",
+          "reqBytes": 485,
+          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279803094-0.7745266676539446\",\"queryId\":\"person-nudge-1796279803094-0.7745266676539446\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
           "respLen": 39,
           "respTopKeys": [
             "addQueryToEventStream"
@@ -433,7 +433,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
           "phase": "open:recorded",
-          "wall": 1796275711224
+          "wall": 1796279803103
         },
         {
           "method": "POST",
@@ -451,7 +451,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "open:recorded",
-          "wall": 1796275711376
+          "wall": 1796279803115
         },
         {
           "method": "POST",
@@ -469,7 +469,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": "open:recorded",
-          "wall": 1796275711376
+          "wall": 1796279803115
         },
         {
           "method": "POST",
@@ -487,7 +487,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"1655c5a3-75d3-4cb7-bd52-d1223d779137\",\"logo\":\"\"}}}",
           "phase": "close:recorded",
-          "wall": 1796275712346
+          "wall": 1796279803818
         },
         {
           "method": "POST",
@@ -505,7 +505,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "close:recorded",
-          "wall": 1796275712348
+          "wall": 1796279803820
         },
         {
           "method": "POST",
@@ -523,7 +523,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": "close:recorded",
-          "wall": 1796275712348
+          "wall": 1796279803820
         },
         {
           "method": "POST",
@@ -532,8 +532,8 @@
           "ops": [
             "RemoveQueryFromEventStream"
           ],
-          "reqBytes": 333,
-          "reqSnippet": "{\"query\":\"mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\\n      removeQueryFromEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275711093-0.44611693896398386\",\"queryId\":\"person-nudge-1796275711093-0.44611693896398386\"}},\"operationName\":\"RemoveQueryFromEventStream\"}",
+          "reqBytes": 331,
+          "reqSnippet": "{\"query\":\"mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\\n      removeQueryFromEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279803094-0.7745266676539446\",\"queryId\":\"person-nudge-1796279803094-0.7745266676539446\"}},\"operationName\":\"RemoveQueryFromEventStream\"}",
           "respLen": 45,
           "respTopKeys": [
             "removeQueryFromEventStream"
@@ -541,7 +541,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"removeQueryFromEventStream\":false}}",
           "phase": "close:recorded",
-          "wall": 1796275712353
+          "wall": 1796279803823
         },
         {
           "method": "POST",
@@ -555,7 +555,7 @@
           "respLen": null,
           "respSnippet": null,
           "phase": "close:recorded",
-          "wall": 1796275712505
+          "wall": 1796279803856
         },
         {
           "method": "POST",
@@ -565,7 +565,7 @@
             "AddQueryToEventStream"
           ],
           "reqBytes": 487,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275712503-0.45014084327538206\",\"queryId\":\"person-nudge-1796275712503-0.45014084327538206\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":20",
+          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279803854-0.42229847735377257\",\"queryId\":\"person-nudge-1796279803854-0.42229847735377257\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":20",
           "respLen": 39,
           "respTopKeys": [
             "addQueryToEventStream"
@@ -573,7 +573,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
           "phase": "close:recorded",
-          "wall": 1796275712531
+          "wall": 1796279803864
         },
         {
           "method": "POST",
@@ -591,7 +591,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "close:recorded",
-          "wall": 1796275712567
+          "wall": 1796279803884
         },
         {
           "method": "POST",
@@ -609,7 +609,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": "close:recorded",
-          "wall": 1796275712568
+          "wall": 1796279803884
         }
       ]
     },
@@ -618,33 +618,33 @@
       "phases": [
         {
           "label": "open:start",
-          "from": 1796275717821,
-          "to": 1796275717822
+          "from": 1796279807048,
+          "to": 1796279807049
         },
         {
           "label": "open:recorded",
-          "from": 1796275717822,
-          "to": 1796275718138
+          "from": 1796279807049,
+          "to": 1796279807623
         },
         {
           "label": "open:window",
-          "from": 1796275717822,
-          "to": 1796275718138
+          "from": 1796279807049,
+          "to": 1796279807623
         },
         {
           "label": "open:start",
-          "from": 1796275718137,
-          "to": 1796275718138
+          "from": 1796279807622,
+          "to": 1796279807623
         },
         {
           "label": "close:recorded",
-          "from": 1796275718138,
-          "to": 1796275718449
+          "from": 1796279807623,
+          "to": 1796279807910
         },
         {
           "label": "close:window",
-          "from": 1796275718140,
-          "to": 1796275718449
+          "from": 1796279807623,
+          "to": 1796279807910
         }
       ],
       "entries": [
@@ -673,7 +673,7 @@
           "errorCodes": [],
           "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3000\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
           "phase": null,
-          "wall": 1796275714273
+          "wall": 1796279804791
         },
         {
           "method": "POST",
@@ -692,7 +692,7 @@
           ],
           "respSnippet": "{\"data\":null,\"errors\":[{\"message\":\"error occurred while decoding column \\\"user_workspace_id\\\": unexpected null; try decoding as an `Option`\",\"extensions\":{\"code\":\"INTERNAL_SERVER_ERROR\"}}]}",
           "phase": null,
-          "wall": 1796275714276
+          "wall": 1796279804793
         },
         {
           "method": "POST",
@@ -710,7 +710,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"1655c5a3-75d3-4cb7-bd52-d1223d779137\",\"logo\":\"\"}}}",
           "phase": null,
-          "wall": 1796275714276
+          "wall": 1796279804793
         },
         {
           "method": "POST",
@@ -726,7 +726,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"nameSingular\":\"messageSuppression\",\"namePlural\":\"messageSuppressions\",\"labelSingular\":\"Message suppression\",\"labelPlural\":\"Message suppressions\",\"labelIdentifierFieldMetadataId\":\"fbb25405-aef4-4398-b81b-30eb4cd980b7\",\"duplicateCriteria\":null,\"icon\":\"IconBan\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"5a0eaf23-a02a-4d73-9c51-939e047961aa\",\"name\":\"emailAddress\",\"label\":\"Email Address\",\"description\":\"Email Address\",\"icon\":\"IconMail\",\"type\":\"TEXT\",\"defaultValue\":null,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
           "phase": null,
-          "wall": 1796275714276
+          "wall": 1796279804793
         },
         {
           "method": "POST",
@@ -745,7 +745,7 @@
           ],
           "respSnippet": "{\"data\":null,\"errors\":[{\"message\":\"error occurred while decoding column \\\"user_workspace_id\\\": unexpected null; try decoding as an `Option`\",\"extensions\":{\"code\":\"INTERNAL_SERVER_ERROR\"}}]}",
           "phase": null,
-          "wall": 1796275714279
+          "wall": 1796279804796
         },
         {
           "method": "POST",
@@ -763,7 +763,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"1655c5a3-75d3-4cb7-bd52-d1223d779137\",\"displayName\":\"CW203PRE\"}}}",
           "phase": null,
-          "wall": 1796275714280
+          "wall": 1796279804796
         },
         {
           "method": "POST",
@@ -781,7 +781,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"01a28cfb-a380-5eee-ac6d-d6eaaa3d6ee4\",\"name\":\"All Dashboards\",\"key\":\"INDEX\",\"objectMetadataId\":\"54c5915b-8d55-4c21-9d91-dafe65db5933\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"universalIdentifier\":\"076",
           "phase": null,
-          "wall": 1796275715182
+          "wall": 1796279805379
         },
         {
           "method": "POST",
@@ -799,7 +799,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getViews\":[]}}",
           "phase": null,
-          "wall": 1796275716152
+          "wall": 1796279805410
         },
         {
           "method": "POST",
@@ -817,7 +817,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getViews\":[]}}",
           "phase": null,
-          "wall": 1796275716169
+          "wall": 1796279805420
         },
         {
           "method": "POST",
@@ -833,7 +833,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[]}}}",
           "phase": null,
-          "wall": 1796275716196
+          "wall": 1796279805437
         },
         {
           "method": "POST",
@@ -851,7 +851,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": null,
-          "wall": 1796275716205
+          "wall": 1796279805448
         },
         {
           "method": "POST",
@@ -869,7 +869,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": null,
-          "wall": 1796275716206
+          "wall": 1796279805448
         },
         {
           "method": "POST",
@@ -878,8 +878,8 @@
           "ops": [
             "AddQueryToEventStream"
           ],
-          "reqBytes": 483,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275716284-0.994128829539712\",\"queryId\":\"person-nudge-1796275716284-0.994128829539712\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"c",
+          "reqBytes": 485,
+          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279805518-0.5620226299976018\",\"queryId\":\"person-nudge-1796279805518-0.5620226299976018\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
           "respLen": 39,
           "respTopKeys": [
             "addQueryToEventStream"
@@ -887,7 +887,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
           "phase": null,
-          "wall": 1796275716299
+          "wall": 1796279805530
         },
         {
           "method": "POST",
@@ -905,7 +905,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": null,
-          "wall": 1796275716327
+          "wall": 1796279805556
         },
         {
           "method": "POST",
@@ -923,7 +923,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": null,
-          "wall": 1796275716328
+          "wall": 1796279805556
         },
         {
           "method": "POST",
@@ -941,7 +941,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"1655c5a3-75d3-4cb7-bd52-d1223d779137\",\"logo\":\"\"}}}",
           "phase": "open:recorded",
-          "wall": 1796275717908
+          "wall": 1796279807123
         },
         {
           "method": "POST",
@@ -959,7 +959,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "open:recorded",
-          "wall": 1796275717909
+          "wall": 1796279807124
         },
         {
           "method": "POST",
@@ -977,7 +977,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "open:recorded",
-          "wall": 1796275717918
+          "wall": 1796279807129
         },
         {
           "method": "POST",
@@ -995,7 +995,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": "open:recorded",
-          "wall": 1796275717919
+          "wall": 1796279807130
         },
         {
           "method": "POST",
@@ -1004,8 +1004,8 @@
           "ops": [
             "RemoveQueryFromEventStream"
           ],
-          "reqBytes": 329,
-          "reqSnippet": "{\"query\":\"mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\\n      removeQueryFromEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275716284-0.994128829539712\",\"queryId\":\"person-nudge-1796275716284-0.994128829539712\"}},\"operationName\":\"RemoveQueryFromEventStream\"}",
+          "reqBytes": 331,
+          "reqSnippet": "{\"query\":\"mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\\n      removeQueryFromEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279805518-0.5620226299976018\",\"queryId\":\"person-nudge-1796279805518-0.5620226299976018\"}},\"operationName\":\"RemoveQueryFromEventStream\"}",
           "respLen": 45,
           "respTopKeys": [
             "removeQueryFromEventStream"
@@ -1013,7 +1013,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"removeQueryFromEventStream\":false}}",
           "phase": "open:recorded",
-          "wall": 1796275717922
+          "wall": 1796279807132
         },
         {
           "method": "POST",
@@ -1022,8 +1022,8 @@
           "ops": [
             "AddQueryToEventStream"
           ],
-          "reqBytes": 485,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275718011-0.3546354551288552\",\"queryId\":\"person-nudge-1796275718011-0.3546354551288552\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
+          "reqBytes": 491,
+          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279807189-0.0016291016988502216\",\"queryId\":\"person-nudge-1796279807189-0.0016291016988502216\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit",
           "respLen": 39,
           "respTopKeys": [
             "addQueryToEventStream"
@@ -1031,7 +1031,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
           "phase": "open:recorded",
-          "wall": 1796275718017
+          "wall": 1796279807197
         },
         {
           "method": "POST",
@@ -1049,7 +1049,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "open:recorded",
-          "wall": 1796275718052
+          "wall": 1796279807212
         },
         {
           "method": "POST",
@@ -1067,7 +1067,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": "open:recorded",
-          "wall": 1796275718052
+          "wall": 1796279807212
         },
         {
           "method": "POST",
@@ -1085,7 +1085,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"1655c5a3-75d3-4cb7-bd52-d1223d779137\",\"logo\":\"\"}}}",
           "phase": "close:recorded",
-          "wall": 1796275718147
+          "wall": 1796279807629
         },
         {
           "method": "POST",
@@ -1103,7 +1103,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "close:recorded",
-          "wall": 1796275718149
+          "wall": 1796279807631
         },
         {
           "method": "POST",
@@ -1121,7 +1121,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": "close:recorded",
-          "wall": 1796275718149
+          "wall": 1796279807631
         },
         {
           "method": "POST",
@@ -1130,16 +1130,16 @@
           "ops": [
             "RemoveQueryFromEventStream"
           ],
-          "reqBytes": 331,
-          "reqSnippet": "{\"query\":\"mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\\n      removeQueryFromEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275718011-0.3546354551288552\",\"queryId\":\"person-nudge-1796275718011-0.3546354551288552\"}},\"operationName\":\"RemoveQueryFromEventStream\"}",
-          "respLen": 44,
+          "reqBytes": 337,
+          "reqSnippet": "{\"query\":\"mutation RemoveQueryFromEventStream($input: RemoveQueryFromEventStreamInput!) {\\n      removeQueryFromEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279807189-0.0016291016988502216\",\"queryId\":\"person-nudge-1796279807189-0.0016291016988502216\"}},\"operationName\":\"RemoveQueryFromEventStream\"}",
+          "respLen": 45,
           "respTopKeys": [
             "removeQueryFromEventStream"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"removeQueryFromEventStream\":true}}",
+          "respSnippet": "{\"data\":{\"removeQueryFromEventStream\":false}}",
           "phase": "close:recorded",
-          "wall": 1796275718156
+          "wall": 1796279807633
         },
         {
           "method": "POST",
@@ -1153,7 +1153,7 @@
           "respLen": null,
           "respSnippet": null,
           "phase": "close:recorded",
-          "wall": 1796275718196
+          "wall": 1796279807662
         },
         {
           "method": "POST",
@@ -1163,7 +1163,7 @@
             "AddQueryToEventStream"
           ],
           "reqBytes": 485,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796275718195-0.4330287395035197\",\"queryId\":\"person-nudge-1796275718195-0.4330287395035197\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
+          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796279807661-0.9056362443627307\",\"queryId\":\"person-nudge-1796279807661-0.9056362443627307\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
           "respLen": 39,
           "respTopKeys": [
             "addQueryToEventStream"
@@ -1171,7 +1171,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
           "phase": "close:recorded",
-          "wall": 1796275718202
+          "wall": 1796279807671
         },
         {
           "method": "POST",
@@ -1189,7 +1189,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"position\":0,\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"\",\"context\":null},\"company\":null,\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"jobTitle\":\"\",\"avatarFile\":null,\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"avatarUrl\":\"\",\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks",
           "phase": "close:recorded",
-          "wall": 1796275718217
+          "wall": 1796279807687
         },
         {
           "method": "POST",
@@ -1207,7 +1207,7 @@
           "errorCodes": [],
           "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
           "phase": "close:recorded",
-          "wall": 1796275718218
+          "wall": 1796279807688
         }
       ]
     }

@@ -1,10 +1,173 @@
 {
   "scenario": "modal",
   "theme": "dark",
-  "ref": {
-    "present": false
+  "nodeCount": {
+    "ref": 176,
+    "port": 157
   },
-  "port": {
-    "present": true
+  "rect": {
+    "ref": {
+      "x": 1232,
+      "y": 120,
+      "w": 200,
+      "h": 256
+    },
+    "port": {
+      "x": 1232,
+      "y": 127,
+      "w": 200,
+      "h": 256
+    }
+  },
+  "attrs": [
+    {
+      "attr": "aria-labelledby",
+      "ref": "base-ui-_r_22_",
+      "port": "t-popover-5-trigger"
+    },
+    {
+      "attr": "data-state",
+      "ref": null,
+      "port": "open"
+    }
+  ],
+  "style": {
+    "compared": 42,
+    "same": 31,
+    "differing": [
+      {
+        "prop": "position",
+        "ref": "static",
+        "port": "fixed",
+        "deltaPx": null
+      },
+      {
+        "prop": "z-index",
+        "ref": "auto",
+        "port": "2147483647",
+        "deltaPx": null
+      },
+      {
+        "prop": "inset",
+        "ref": "auto",
+        "port": "127px 8px 517px 1232px",
+        "deltaPx": null
+      },
+      {
+        "prop": "top",
+        "ref": "auto",
+        "port": "127px",
+        "deltaPx": null
+      },
+      {
+        "prop": "right",
+        "ref": "auto",
+        "port": "8px",
+        "deltaPx": null
+      },
+      {
+        "prop": "bottom",
+        "ref": "auto",
+        "port": "517px",
+        "deltaPx": null
+      },
+      {
+        "prop": "left",
+        "ref": "auto",
+        "port": "1232px",
+        "deltaPx": null
+      },
+      {
+        "prop": "max-height",
+        "ref": "775px",
+        "port": "none",
+        "deltaPx": null
+      },
+      {
+        "prop": "min-width",
+        "ref": "0px",
+        "port": "200px",
+        "deltaPx": 200
+      },
+      {
+        "prop": "opacity",
+        "ref": "0.924522",
+        "port": "1",
+        "deltaPx": 0.08
+      },
+      {
+        "prop": "overflow",
+        "ref": "auto",
+        "port": "visible",
+        "deltaPx": null
+      }
+    ]
+  },
+  "timing": {
+    "enterMs": {
+      "ref": 179,
+      "port": 166.7,
+      "delta": -12.3
+    },
+    "exitMs": {
+      "ref": 170.1,
+      "port": 161.8,
+      "delta": -8.3
+    },
+    "sampleMedianMs": {
+      "ref": 6.3,
+      "port": 5.5
+    },
+    "transition": {
+      "ref": "opacity / 0.15s / ease-out",
+      "port": "opacity / 0.15s / ease-out"
+    }
+  },
+  "wire": {
+    "refOps": [
+      "GetPublicWorkspaceDataByDomain",
+      "TrackAnalytics",
+      "CheckUserExists",
+      "GetLoginTokenFromCredentials",
+      "getAuthTokensFromLoginToken",
+      "GetCurrentUser",
+      "MyConnectedAccounts",
+      "FindMinimalMetadata",
+      "FindManyApplications",
+      "ObjectMetadataItems",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindAllRecordPageLayouts",
+      "FindAllRecordFormPageLayouts",
+      "FindManyLogicFunctions",
+      "FindManyNavigationMenuItems",
+      "FindManyCommandMenuItems",
+      "FindManyFrontComponents",
+      "OnEventSubscription",
+      "AggregateProbes",
+      "FindManyProbes",
+      "AddQueryToEventStream",
+      "FindOneWorkspaceMember",
+      "AggregatePeople",
+      "FindManyPeople"
+    ],
+    "portOps": [
+      "PublicWorkspaceData",
+      "GetPublicWorkspaceDataByDomain",
+      "FindAllViews",
+      "FindFieldsWidgetViews",
+      "FindTableWidgetViews",
+      "FindManyPeople",
+      "AggregatePeople",
+      "OnEventSubscription",
+      "AddQueryToEventStream"
+    ],
+    "refMutations": [],
+    "portMutations": []
+  },
+  "topNode": {
+    "ref": null,
+    "port": null
   }
 }

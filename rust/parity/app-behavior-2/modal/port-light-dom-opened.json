@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:32:48.187Z",
+    "at": "2026-12-03T06:32:49.869Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -76,7 +76,7 @@
       "font-size": "13px",
       "font-weight": "400",
       "line-height": "normal",
-      "opacity": "0.844034",
+      "opacity": "0.924629",
       "transform": "none",
       "transform-origin": "100px 128px",
       "filter": "none",
@@ -126,6 +126,7 @@
       "placeholder": "Search fields",
       "type": "search"
     },
+    "kind": "input[type=search][placeholder=Search fields]",
     "cls": "record-column-add-search-input",
     "text": "",
     "insideOverlay": null,
@@ -228,7 +229,7 @@
         "font-size": "13px",
         "font-weight": "400",
         "line-height": "normal",
-        "opacity": "1",
+        "opacity": "0.979117",
         "transform": "none",
         "transform-origin": "100px 128px",
         "filter": "none",
@@ -249,7 +250,17 @@
         "animation-fill-mode": "none",
         "animation-play-state": "running"
       },
-      "anims": []
+      "anims": [
+        {
+          "name": null,
+          "state": "running",
+          "duration": 150,
+          "easing": "ease-out",
+          "fill": "backwards",
+          "iterations": 1,
+          "delay": 0
+        }
+      ]
     },
     {
       "i": 1,

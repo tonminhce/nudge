@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:32:48.436Z",
+    "at": "2026-12-03T06:32:49.912Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -18,7 +18,10 @@
   "steps": [
     {
       "rep": 0,
-      "appearedMs": 20,
+      "appearedMs": 14,
+      "firstDetectedMs": 14,
+      "settleGateMs": 14,
+      "triggerMs": 421,
       "trigger": {
         "ok": true,
         "point": {
@@ -34,20 +37,59 @@
           "y": 108
         },
         "up": 1,
-        "handleCount": 8,
-        "headerOrderBefore": [
-          "Emails",
-          "Created by",
-          "Company",
-          "Phones",
-          "Creation date",
-          "Job Title",
-          "Linkedin",
-          "Emails"
-        ]
+        "handleCount": 8
       },
       "closeHow": "escape-cancel-then-release-at-origin",
-      "headerOrderAfter": "[\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\"]",
+      "topNode": {
+        "tag": "div",
+        "cls": "record-column-drag-clone",
+        "role": null,
+        "text": "Email",
+        "rect": {
+          "x": 483,
+          "y": 88,
+          "w": 150,
+          "h": 33
+        },
+        "pos": "fixed",
+        "z": "2147483647",
+        "op": "0.6",
+        "transform": "none",
+        "shadow": "none",
+        "area": 4950,
+        "kids": 41,
+        "isNew": true,
+        "moved": 0,
+        "styleChanged": false,
+        "dragish": 1,
+        "hintHit": 1,
+        "tier": 6,
+        "rank": "top"
+      },
+      "newNodeCount": 18,
+      "headerOrderBefore": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "headerOrderAfter": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 1146,
+        "reauth": "none"
+      },
       "steps": [
         {
           "label": "opened",
@@ -67,6 +109,7 @@
             "attrs": {
               "class": "record-column-dragging"
             },
+            "kind": "body",
             "cls": "record-column-dragging",
             "text": "",
             "insideOverlay": null,
@@ -152,6 +195,7 @@
             "attrs": {
               "class": ""
             },
+            "kind": "body",
             "cls": "",
             "text": "",
             "insideOverlay": null,
@@ -175,6 +219,7 @@
             "attrs": {
               "class": ""
             },
+            "kind": "body",
             "cls": "",
             "text": "",
             "insideOverlay": null,
@@ -193,7 +238,10 @@
     },
     {
       "rep": 1,
-      "appearedMs": 9,
+      "appearedMs": 13,
+      "firstDetectedMs": 13,
+      "settleGateMs": 13,
+      "triggerMs": 439,
       "trigger": {
         "ok": true,
         "point": {
@@ -208,21 +256,60 @@
           "x": 701.5,
           "y": 108
         },
-        "up": 1,
-        "handleCount": 8,
-        "headerOrderBefore": [
-          "Emails",
-          "Created by",
-          "Company",
-          "Phones",
-          "Creation date",
-          "Job Title",
-          "Linkedin",
-          "Emails"
-        ]
+        "up": 0,
+        "handleCount": 8
       },
       "closeHow": "escape-cancel-then-release-at-origin",
-      "headerOrderAfter": "[\"Emails\",\"Created by\",\"Company\",\"Phones\",\"Creation date\",\"Job Title\",\"Linkedin\"]",
+      "topNode": {
+        "tag": "div",
+        "cls": "record-column-drag-clone",
+        "role": null,
+        "text": "Email",
+        "rect": {
+          "x": 483,
+          "y": 88,
+          "w": 150,
+          "h": 33
+        },
+        "pos": "fixed",
+        "z": "2147483647",
+        "op": "0.6",
+        "transform": "none",
+        "shadow": "none",
+        "area": 4950,
+        "kids": 41,
+        "isNew": true,
+        "moved": 0,
+        "styleChanged": false,
+        "dragish": 1,
+        "hintHit": 1,
+        "tier": 6,
+        "rank": "top"
+      },
+      "newNodeCount": 18,
+      "headerOrderBefore": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "headerOrderAfter": [
+        "Emails",
+        "Created by",
+        "Company",
+        "Phones",
+        "Creation date",
+        "Job Title",
+        "Linkedin"
+      ],
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 1076,
+        "reauth": "none"
+      },
       "steps": [
         {
           "label": "opened",
@@ -242,6 +329,7 @@
             "attrs": {
               "class": "record-column-dragging"
             },
+            "kind": "body",
             "cls": "record-column-dragging",
             "text": "",
             "insideOverlay": null,
@@ -327,6 +415,7 @@
             "attrs": {
               "class": ""
             },
+            "kind": "body",
             "cls": "",
             "text": "",
             "insideOverlay": null,
@@ -350,6 +439,7 @@
             "attrs": {
               "class": ""
             },
+            "kind": "body",
             "cls": "",
             "text": "",
             "insideOverlay": null,

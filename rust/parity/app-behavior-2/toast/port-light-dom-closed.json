@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:32:48.459Z",
+    "at": "2026-12-03T06:32:49.914Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -18,6 +18,6 @@
   "found": false,
   "root": {
     "found": false,
-    "sel": "[role=region][aria-label=\"Notifications\"]"
+    "sel": "[data-qcapture=\"1\"]"
   }
 }

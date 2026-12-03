@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:30:15.707Z",
+    "at": "2026-12-03T06:37:33.999Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -27,20 +27,20 @@
       "data-click-outside-id": "side-panel"
     },
     "rect": {
-      "x": 1306.55,
+      "x": 1084.94,
       "y": 0,
-      "w": 133.45,
+      "w": 355.06,
       "h": 900
     },
     "style": {
       "position": "fixed",
       "z-index": "21",
-      "inset": "0px 0px 0px 1306.55px",
+      "inset": "0px 0px 0px 1084.94px",
       "top": "0px",
       "right": "0px",
       "bottom": "0px",
-      "left": "1306.55px",
-      "width": "133.453px",
+      "left": "1084.94px",
+      "width": "355.062px",
       "height": "900px",
       "max-width": "none",
       "max-height": "none",
@@ -74,7 +74,7 @@
       "line-height": "normal",
       "opacity": "1",
       "transform": "none",
-      "transform-origin": "66.7266px 450px",
+      "transform-origin": "177.531px 450px",
       "filter": "none",
       "backdrop-filter": "none",
       "visibility": "visible",
@@ -129,21 +129,21 @@
       "cls": "record-side-panel-shell routed-record-side-panel-shell",
       "text": "",
       "rect": {
-        "x": 1380.91,
+        "x": 1084.94,
         "y": 0,
-        "w": 59.09,
+        "w": 355.06,
         "h": 900
       },
       "vis": true,
       "style": {
         "position": "fixed",
         "z-index": "21",
-        "inset": "0px 0px 0px 1380.91px",
+        "inset": "0px 0px 0px 1084.94px",
         "top": "0px",
         "right": "0px",
         "bottom": "0px",
-        "left": "1380.91px",
-        "width": "59.0938px",
+        "left": "1084.94px",
+        "width": "355.062px",
         "height": "900px",
         "max-width": "none",
         "max-height": "none",
@@ -177,7 +177,7 @@
         "line-height": "normal",
         "opacity": "1",
         "transform": "none",
-        "transform-origin": "29.5469px 450px",
+        "transform-origin": "177.531px 450px",
         "filter": "none",
         "backdrop-filter": "none",
         "visibility": "visible",
@@ -224,7 +224,7 @@
       "cls": "record-side-panel routed-record-side-panel",
       "text": "",
       "rect": {
-        "x": 1380.91,
+        "x": 1084.94,
         "y": 0,
         "w": 400,
         "h": 900
@@ -304,7 +304,7 @@
       "cls": "side-panel-modal-container",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 0,
         "w": 399,
         "h": 900
@@ -384,7 +384,7 @@
       "cls": "side-panel-column",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 0,
         "w": 399,
         "h": 900
@@ -464,7 +464,7 @@
       "cls": "side-panel-header-shell",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 0,
         "w": 399,
         "h": 48
@@ -544,7 +544,7 @@
       "cls": "record-side-panel-header",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 0,
         "w": 399,
         "h": 48
@@ -624,7 +624,7 @@
       "cls": "side-panel-title",
       "text": "",
       "rect": {
-        "x": 1389.91,
+        "x": 1093.94,
         "y": 11.5,
         "w": 335,
         "h": 24
@@ -704,7 +704,7 @@
       "cls": "side-panel-title-container",
       "text": "",
       "rect": {
-        "x": 1389.91,
+        "x": 1093.94,
         "y": 11.5,
         "w": 335,
         "h": 24
@@ -784,7 +784,7 @@
       "cls": "side-panel-title-portal",
       "text": "",
       "rect": {
-        "x": 1389.91,
+        "x": 1093.94,
         "y": 11.5,
         "w": 335,
         "h": 24
@@ -864,7 +864,7 @@
       "cls": "side-panel-identifier",
       "text": "",
       "rect": {
-        "x": 1389.91,
+        "x": 1093.94,
         "y": 11.5,
         "w": 335,
         "h": 24
@@ -944,7 +944,7 @@
       "cls": "side-panel-identity-group",
       "text": "",
       "rect": {
-        "x": 1389.91,
+        "x": 1093.94,
         "y": 11.5,
         "w": 38,
         "h": 24
@@ -1024,7 +1024,7 @@
       "cls": "side-panel-avatar-slot",
       "text": "",
       "rect": {
-        "x": 1389.91,
+        "x": 1093.94,
         "y": 11.5,
         "w": 24,
         "h": 24
@@ -1104,7 +1104,7 @@
       "cls": "t-avatar-root",
       "text": "",
       "rect": {
-        "x": 1393.91,
+        "x": 1097.94,
         "y": 15.5,
         "w": 16,
         "h": 16
@@ -1185,7 +1185,7 @@
       "cls": "t-avatar-fallback",
       "text": "-",
       "rect": {
-        "x": 1399.13,
+        "x": 1103.16,
         "y": 16,
         "w": 5.56,
         "h": 15
@@ -1265,7 +1265,7 @@
       "cls": "side-panel-title-text-container",
       "text": "",
       "rect": {
-        "x": 1417.91,
+        "x": 1121.94,
         "y": 11.5,
         "w": 10,
         "h": 24
@@ -1345,7 +1345,7 @@
       "cls": "side-panel-title-text",
       "text": "",
       "rect": {
-        "x": 1417.91,
+        "x": 1121.94,
         "y": 11.5,
         "w": 10,
         "h": 24
@@ -1425,7 +1425,7 @@
       "cls": "side-panel-title-label",
       "text": "",
       "rect": {
-        "x": 1417.91,
+        "x": 1121.94,
         "y": 11.5,
         "w": 10,
         "h": 24
@@ -1505,7 +1505,7 @@
       "cls": "side-panel-title-value",
       "text": "",
       "rect": {
-        "x": 1422.91,
+        "x": 1126.94,
         "y": 23.5,
         "w": 0,
         "h": 0
@@ -1585,7 +1585,7 @@
       "cls": "side-panel-actions",
       "text": "",
       "rect": {
-        "x": 1740.91,
+        "x": 1444.94,
         "y": 11.5,
         "w": 32,
         "h": 24
@@ -1665,7 +1665,7 @@
       "cls": "side-panel-page-info",
       "text": "",
       "rect": {
-        "x": 1740.91,
+        "x": 1444.94,
         "y": 11.5,
         "w": 0,
         "h": 24
@@ -1743,7 +1743,7 @@
       "cls": "",
       "text": "",
       "rect": {
-        "x": 1744.91,
+        "x": 1448.94,
         "y": 23.5,
         "w": 0,
         "h": 0
@@ -1824,7 +1824,7 @@
       "cls": "side-panel-icon-button side-panel-icon-button-outline",
       "text": "",
       "rect": {
-        "x": 1748.91,
+        "x": 1452.94,
         "y": 11.5,
         "w": 24,
         "h": 24
@@ -1904,7 +1904,7 @@
       "cls": "side-panel-icon-slot",
       "text": "",
       "rect": {
-        "x": 1752.91,
+        "x": 1456.94,
         "y": 15.5,
         "w": 16,
         "h": 16
@@ -1984,7 +1984,7 @@
       "cls": "tabler-icon tabler-icon-x",
       "text": "",
       "rect": {
-        "x": 1752.91,
+        "x": 1456.94,
         "y": 15.5,
         "w": 16,
         "h": 16
@@ -2062,7 +2062,7 @@
       "cls": "",
       "text": "",
       "rect": {
-        "x": 1756.91,
+        "x": 1460.94,
         "y": 19.5,
         "w": 8,
         "h": 8
@@ -2140,7 +2140,7 @@
       "cls": "",
       "text": "",
       "rect": {
-        "x": 1756.91,
+        "x": 1460.94,
         "y": 19.5,
         "w": 8,
         "h": 8
@@ -2220,7 +2220,7 @@
       "cls": "record-side-panel-content",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 48,
         "w": 399,
         "h": 852
@@ -2301,7 +2301,7 @@
       "cls": "side-panel-page-surface",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 48,
         "w": 399,
         "h": 852
@@ -2382,7 +2382,7 @@
       "cls": "side-panel-show-body",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 48,
         "w": 399,
         "h": 852
@@ -2462,7 +2462,7 @@
       "cls": "side-panel-scroll",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 48,
         "w": 399,
         "h": 811
@@ -2540,7 +2540,7 @@
       "cls": "",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 48,
         "w": 0,
         "h": 0
@@ -2620,7 +2620,7 @@
       "cls": "side-panel-footer",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 859,
         "w": 399,
         "h": 41
@@ -2700,7 +2700,7 @@
       "cls": "side-panel-footer-actions",
       "text": "",
       "rect": {
-        "x": 1393.91,
+        "x": 1097.94,
         "y": 868,
         "w": 375,
         "h": 24
@@ -2778,7 +2778,7 @@
       "cls": "",
       "text": "",
       "rect": {
-        "x": 1728.91,
+        "x": 1432.94,
         "y": 880,
         "w": 0,
         "h": 0
@@ -2860,7 +2860,7 @@
       "cls": "side-panel-icon-button side-panel-icon-button-outline",
       "text": "",
       "rect": {
-        "x": 1736.91,
+        "x": 1440.94,
         "y": 868,
         "w": 24,
         "h": 24
@@ -2940,7 +2940,7 @@
       "cls": "side-panel-icon-slot",
       "text": "",
       "rect": {
-        "x": 1740.91,
+        "x": 1444.94,
         "y": 872,
         "w": 16,
         "h": 16
@@ -3020,7 +3020,7 @@
       "cls": "tabler-icon tabler-icon-dots-vertical",
       "text": "",
       "rect": {
-        "x": 1740.91,
+        "x": 1444.94,
         "y": 872,
         "w": 16,
         "h": 16
@@ -3098,7 +3098,7 @@
       "cls": "",
       "text": "",
       "rect": {
-        "x": 1748.24,
+        "x": 1452.27,
         "y": 879.33,
         "w": 1.33,
         "h": 1.33
@@ -3176,7 +3176,7 @@
       "cls": "",
       "text": "",
       "rect": {
-        "x": 1748.24,
+        "x": 1452.27,
         "y": 884,
         "w": 1.33,
         "h": 1.33
@@ -3254,7 +3254,7 @@
       "cls": "",
       "text": "",
       "rect": {
-        "x": 1748.24,
+        "x": 1452.27,
         "y": 874.67,
         "w": 1.33,
         "h": 1.33
@@ -3337,7 +3337,7 @@
       "cls": "side-panel-resizer",
       "text": "",
       "rect": {
-        "x": 1381.91,
+        "x": 1085.94,
         "y": 0,
         "w": 8,
         "h": 900

@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:30:15.507Z",
+    "at": "2026-12-03T06:37:33.996Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -76,7 +76,7 @@
       "font-size": "13px",
       "font-weight": "400",
       "line-height": "normal",
-      "opacity": "0.924798",
+      "opacity": "0.979089",
       "transform": "none",
       "transform-origin": "100px 128px",
       "filter": "none",
@@ -183,7 +183,7 @@
         "font-size": "13px",
         "font-weight": "400",
         "line-height": "normal",
-        "opacity": "0.742258",
+        "opacity": "0.979089",
         "transform": "none",
         "transform-origin": "100px 128px",
         "filter": "none",

@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:30:15.805Z",
+    "at": "2026-12-03T06:37:34.000Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -18,17 +18,30 @@
   "steps": [
     {
       "rep": 0,
-      "appearedMs": 65,
+      "appearedMs": 30,
+      "settle": {
+        "settledMs": 436,
+        "stable": true,
+        "nodes": 265
+      },
+      "triggerMs": 104,
       "trigger": "span.t-chip-label",
+      "closeHow": "escape-pressed",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 528,
+        "reauth": "none"
+      },
       "steps": [
         {
           "label": "opened",
           "found": true,
           "nodeCount": 266,
           "rect": {
-            "x": 1119.05,
+            "x": 1040,
             "y": 0,
-            "w": 320.95,
+            "w": 400,
             "h": 900
           },
           "attrs": {
@@ -43,6 +56,7 @@
               "class": "side-panel-icon-button side-panel-icon-button-outline",
               "aria-label": "Close side panel"
             },
+            "kind": "button",
             "cls": "side-panel-icon-button side-panel-icon-button-outline",
             "text": "",
             "insideOverlay": null,
@@ -97,12 +111,12 @@
           "style": {
             "position": "fixed",
             "z-index": "21",
-            "inset": "0px 0px 0px 1119.05px",
+            "inset": "0px 0px 0px 1040px",
             "top": "0px",
             "right": "0px",
             "bottom": "0px",
-            "left": "1119.05px",
-            "width": "320.953px",
+            "left": "1040px",
+            "width": "400px",
             "height": "900px",
             "max-width": "none",
             "max-height": "none",
@@ -136,7 +150,7 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "160.477px 450px",
+            "transform-origin": "200px 450px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",
@@ -161,9 +175,9 @@
           "found": true,
           "nodeCount": 41,
           "rect": {
-            "x": 1306.55,
+            "x": 1084.94,
             "y": 0,
-            "w": 133.45,
+            "w": 355.06,
             "h": 900
           },
           "attrs": {
@@ -175,6 +189,7 @@
           "focus": {
             "tag": "body",
             "attrs": {},
+            "kind": "body",
             "cls": "",
             "text": "",
             "insideOverlay": null,
@@ -192,12 +207,12 @@
           "style": {
             "position": "fixed",
             "z-index": "21",
-            "inset": "0px 0px 0px 1306.55px",
+            "inset": "0px 0px 0px 1084.94px",
             "top": "0px",
             "right": "0px",
             "bottom": "0px",
-            "left": "1306.55px",
-            "width": "133.453px",
+            "left": "1084.94px",
+            "width": "355.062px",
             "height": "900px",
             "max-width": "none",
             "max-height": "none",
@@ -231,7 +246,7 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "66.7266px 450px",
+            "transform-origin": "177.531px 450px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",
@@ -258,6 +273,7 @@
           "focus": {
             "tag": "body",
             "attrs": {},
+            "kind": "body",
             "cls": "",
             "text": "",
             "insideOverlay": null,
@@ -276,17 +292,30 @@
     },
     {
       "rep": 1,
-      "appearedMs": 37,
+      "appearedMs": 10,
+      "settle": {
+        "settledMs": 437,
+        "stable": true,
+        "nodes": 265
+      },
+      "triggerMs": 102,
       "trigger": "span.t-chip-label",
+      "closeHow": "escape-pressed",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": "[aria-roledescription=\"draggable\"]",
+        "readyMs": 652,
+        "reauth": "none"
+      },
       "steps": [
         {
           "label": "opened",
           "found": true,
           "nodeCount": 266,
           "rect": {
-            "x": 1119.02,
+            "x": 1040,
             "y": 0,
-            "w": 320.98,
+            "w": 400,
             "h": 900
           },
           "attrs": {
@@ -301,6 +330,7 @@
               "class": "side-panel-icon-button side-panel-icon-button-outline",
               "aria-label": "Close side panel"
             },
+            "kind": "button",
             "cls": "side-panel-icon-button side-panel-icon-button-outline",
             "text": "",
             "insideOverlay": null,
@@ -355,12 +385,12 @@
           "style": {
             "position": "fixed",
             "z-index": "21",
-            "inset": "0px 0px 0px 1119.02px",
+            "inset": "0px 0px 0px 1040px",
             "top": "0px",
             "right": "0px",
             "bottom": "0px",
-            "left": "1119.02px",
-            "width": "320.984px",
+            "left": "1040px",
+            "width": "400px",
             "height": "900px",
             "max-width": "none",
             "max-height": "none",
@@ -394,7 +424,7 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "160.492px 450px",
+            "transform-origin": "200px 450px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",
@@ -419,9 +449,9 @@
           "found": true,
           "nodeCount": 41,
           "rect": {
-            "x": 1075.69,
+            "x": 1085.13,
             "y": 0,
-            "w": 364.31,
+            "w": 354.88,
             "h": 900
           },
           "attrs": {
@@ -433,6 +463,7 @@
           "focus": {
             "tag": "body",
             "attrs": {},
+            "kind": "body",
             "cls": "",
             "text": "",
             "insideOverlay": null,
@@ -450,12 +481,12 @@
           "style": {
             "position": "fixed",
             "z-index": "21",
-            "inset": "0px 0px 0px 1075.69px",
+            "inset": "0px 0px 0px 1085.12px",
             "top": "0px",
             "right": "0px",
             "bottom": "0px",
-            "left": "1075.69px",
-            "width": "364.312px",
+            "left": "1085.12px",
+            "width": "354.875px",
             "height": "900px",
             "max-width": "none",
             "max-height": "none",
@@ -489,7 +520,7 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "182.156px 450px",
+            "transform-origin": "177.438px 450px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",
@@ -516,6 +547,7 @@
           "focus": {
             "tag": "body",
             "attrs": {},
+            "kind": "body",
             "cls": "",
             "text": "",
             "insideOverlay": null,

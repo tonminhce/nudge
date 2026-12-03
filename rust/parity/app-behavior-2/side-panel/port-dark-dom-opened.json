@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:30:15.605Z",
+    "at": "2026-12-03T06:37:33.997Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -28,20 +28,20 @@
       "data-click-outside-id": "side-panel"
     },
     "rect": {
-      "x": 1119.05,
+      "x": 1040,
       "y": 0,
-      "w": 320.95,
+      "w": 400,
       "h": 900
     },
     "style": {
       "position": "fixed",
       "z-index": "21",
-      "inset": "0px 0px 0px 1119.05px",
+      "inset": "0px 0px 0px 1040px",
       "top": "0px",
       "right": "0px",
       "bottom": "0px",
-      "left": "1119.05px",
-      "width": "320.953px",
+      "left": "1040px",
+      "width": "400px",
       "height": "900px",
       "max-width": "none",
       "max-height": "none",
@@ -75,7 +75,7 @@
       "line-height": "normal",
       "opacity": "1",
       "transform": "none",
-      "transform-origin": "160.477px 450px",
+      "transform-origin": "200px 450px",
       "filter": "none",
       "backdrop-filter": "none",
       "visibility": "visible",
@@ -94,17 +94,7 @@
       "animation-fill-mode": "none",
       "animation-play-state": "running"
     },
-    "anims": [
-      {
-        "name": null,
-        "state": "running",
-        "duration": 300,
-        "easing": "ease",
-        "fill": "backwards",
-        "iterations": 1,
-        "delay": 0
-      }
-    ],
+    "anims": [],
     "descendants": 265,
     "inOverlayRoot": null,
     "viewport": {
@@ -121,6 +111,7 @@
       "class": "side-panel-icon-button side-panel-icon-button-outline",
       "aria-label": "Close side panel"
     },
+    "kind": "button",
     "cls": "side-panel-icon-button side-panel-icon-button-outline",
     "text": "",
     "insideOverlay": null,

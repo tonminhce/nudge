@@ -9,7 +9,7 @@
       "dpr": 2
     },
     "reps": 2,
-    "at": "2026-12-03T05:30:17.349Z",
+    "at": "2026-12-03T06:37:34.003Z",
     "tool": "capture-app-behavior-2.mjs",
     "chrome": "Chrome for Testing (CDP)"
   },
@@ -18,9 +18,24 @@
   "steps": [
     {
       "rep": 0,
-      "appearedMs": 174,
-      "trigger": "email+continue+forgot",
+      "appearedMs": 111,
+      "settle": {
+        "settledMs": 568,
+        "stable": true,
+        "nodes": 18
+      },
+      "triggerMs": 2793,
+      "trigger": {
+        "trigger": "email+continue+forgot",
+        "email": "no-such-user-mx76mxvn@nowhere.test"
+      },
       "closeHow": "dismiss-clicked",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": null,
+        "readyMs": 0,
+        "reauth": "port"
+      },
       "steps": [
         {
           "label": "opened",
@@ -28,9 +43,9 @@
           "nodeCount": 19,
           "rect": {
             "x": 1132,
-            "y": 867.16,
+            "y": 834,
             "w": 296,
-            "h": 20.84
+            "h": 54
           },
           "attrs": {
             "class": "t-toast-viewport",
@@ -46,6 +61,7 @@
               "tabindex": "0",
               "placeholder": "Email"
             },
+            "kind": "input[type=text][placeholder=Email]",
             "cls": "t-input auth-input",
             "text": "",
             "insideOverlay": null,
@@ -100,13 +116,13 @@
           "style": {
             "position": "fixed",
             "z-index": "2147483647",
-            "inset": "867.156px 12px 12px 1132px",
-            "top": "867.156px",
+            "inset": "834px 12px 12px 1132px",
+            "top": "834px",
             "right": "12px",
             "bottom": "12px",
             "left": "1132px",
             "width": "296px",
-            "height": "20.8438px",
+            "height": "54px",
             "max-width": "none",
             "max-height": "none",
             "min-width": "0px",
@@ -139,7 +155,7 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "148px 10.4219px",
+            "transform-origin": "148px 27px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",
@@ -165,9 +181,9 @@
           "nodeCount": 19,
           "rect": {
             "x": 1132,
-            "y": 835.19,
+            "y": 834.13,
             "w": 296,
-            "h": 52.81
+            "h": 53.88
           },
           "attrs": {
             "class": "t-toast-viewport",
@@ -183,6 +199,7 @@
               "tabindex": "0",
               "placeholder": "Email"
             },
+            "kind": "input[type=text][placeholder=Email]",
             "cls": "t-input auth-input",
             "text": "",
             "insideOverlay": null,
@@ -237,13 +254,13 @@
           "style": {
             "position": "fixed",
             "z-index": "2147483647",
-            "inset": "835.188px 12px 12px 1132px",
-            "top": "835.188px",
+            "inset": "834.125px 12px 12px 1132px",
+            "top": "834.125px",
             "right": "12px",
             "bottom": "12px",
             "left": "1132px",
             "width": "296px",
-            "height": "52.8125px",
+            "height": "53.875px",
             "max-width": "none",
             "max-height": "none",
             "min-width": "0px",
@@ -276,7 +293,7 @@
             "line-height": "normal",
             "opacity": "1",
             "transform": "none",
-            "transform-origin": "148px 26.4062px",
+            "transform-origin": "148px 26.9375px",
             "filter": "none",
             "backdrop-filter": "none",
             "visibility": "visible",
@@ -307,6 +324,7 @@
               "tabindex": "0",
               "placeholder": "Email"
             },
+            "kind": "input[type=text][placeholder=Email]",
             "cls": "t-input auth-input",
             "text": "",
             "insideOverlay": null,
@@ -362,14 +380,42 @@
     },
     {
       "rep": 1,
-      "appearedMs": null,
-      "trigger": "email+continue+forgot",
-      "closeHow": "auto-dismiss-watch",
+      "appearedMs": 108,
+      "settle": {
+        "settledMs": 558,
+        "stable": true,
+        "nodes": 18
+      },
+      "triggerMs": 2807,
+      "trigger": {
+        "trigger": "email+continue+forgot",
+        "email": "no-such-user-mx76n6kn@nowhere.test"
+      },
+      "closeHow": "dismiss-clicked",
+      "newNodeCount": 0,
+      "ready": {
+        "readySel": null,
+        "readyMs": 0,
+        "reauth": "port"
+      },
       "steps": [
         {
           "label": "opened",
-          "found": false,
-          "nodeCount": 0,
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834,
+            "w": 296,
+            "h": 54
+          },
+          "attrs": {
+            "class": "t-toast-viewport",
+            "role": "region",
+            "tabindex": "-1",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
           "focus": {
             "tag": "input",
             "attrs": {
@@ -377,6 +423,7 @@
               "tabindex": "0",
               "placeholder": "Email"
             },
+            "kind": "input[type=text][placeholder=Email]",
             "cls": "t-input auth-input",
             "text": "",
             "insideOverlay": null,
@@ -426,12 +473,87 @@
                 "testid": null
               }
             ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "834px 12px 12px 1132px",
+            "top": "834px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "54px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 27px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
           }
         },
         {
           "label": "closing",
-          "found": false,
-          "nodeCount": 0,
+          "found": true,
+          "nodeCount": 19,
+          "rect": {
+            "x": 1132,
+            "y": 834,
+            "w": 296,
+            "h": 54
+          },
+          "attrs": {
+            "class": "t-toast-viewport",
+            "role": "region",
+            "tabindex": "-1",
+            "aria-label": "Notifications",
+            "data-globally-prevent-click-outside": "true"
+          },
           "focus": {
             "tag": "input",
             "attrs": {
@@ -439,6 +561,7 @@
               "tabindex": "0",
               "placeholder": "Email"
             },
+            "kind": "input[type=text][placeholder=Email]",
             "cls": "t-input auth-input",
             "text": "",
             "insideOverlay": null,
@@ -488,6 +611,68 @@
                 "testid": null
               }
             ]
+          },
+          "transition": "all / 0s / ease",
+          "style": {
+            "position": "fixed",
+            "z-index": "2147483647",
+            "inset": "834px 12px 12px 1132px",
+            "top": "834px",
+            "right": "12px",
+            "bottom": "12px",
+            "left": "1132px",
+            "width": "296px",
+            "height": "54px",
+            "max-width": "none",
+            "max-height": "none",
+            "min-width": "0px",
+            "min-height": "0px",
+            "margin": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "display": "flex",
+            "flex-direction": "column",
+            "align-items": "normal",
+            "justify-content": "normal",
+            "border-radius": "0px",
+            "border-top-width": "0px",
+            "border-top-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-top-style": "none",
+            "border-left-width": "0px",
+            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
+            "border-left-style": "none",
+            "outline-width": "3px",
+            "outline-style": "none",
+            "outline-color": "color(display-p3 0.922 0.922 0.922)",
+            "outline-offset": "0px",
+            "box-shadow": "none",
+            "background-color": "rgba(0, 0, 0, 0)",
+            "background-image": "none",
+            "color": "color(display-p3 0.922 0.922 0.922)",
+            "font-family": "Inter, sans-serif",
+            "font-size": "13px",
+            "font-weight": "400",
+            "line-height": "normal",
+            "opacity": "1",
+            "transform": "none",
+            "transform-origin": "148px 27px",
+            "filter": "none",
+            "backdrop-filter": "none",
+            "visibility": "visible",
+            "overflow": "visible",
+            "overflow-y": "visible",
+            "cursor": "auto",
+            "pointer-events": "none",
+            "transition-property": "all",
+            "transition-duration": "0s",
+            "transition-delay": "0s",
+            "transition-timing-function": "ease",
+            "animation-name": "none",
+            "animation-duration": "0s",
+            "animation-delay": "0s",
+            "animation-timing-function": "ease",
+            "animation-fill-mode": "none",
+            "animation-play-state": "running"
           }
         },
         {
@@ -501,6 +686,7 @@
               "tabindex": "0",
               "placeholder": "Email"
             },
+            "kind": "input[type=text][placeholder=Email]",
             "cls": "t-input auth-input",
             "text": "",
             "insideOverlay": null,

@@ -1,0 +1,55 @@
+# toast / light
+selector: ref=[role=region][aria-label="Notifications"] | port=[role=region][aria-label="Notifications"]
+trigger: ref={"trigger":"email+continue+forgot","email":"no-such-user-mx76ro7v@nowhere.test"} | port={"trigger":"email+continue+forgot","email":"no-such-user-mx76gnvg@nowhere.test"}
+closed by: ref="dismiss-clicked" | port="dismiss-clicked"
+
+## Node / geometry (opened step)
+node count: ref=19 port=19 delta=0 (equal)
+rect.x: ref=1132 port=1132 delta=0px equal
+rect.y: ref=834 port=834 delta=0px equal
+rect.w: ref=296 port=296 delta=0px equal
+rect.h: ref=54 port=54 delta=0px equal
+snapshot taken once the box and its subtree stopped changing: ref=524ms stable=true nodes=18 port=554ms stable=true nodes=18
+
+## Subtree shape (dom-opened)
+nodes: ref=19 port=19 delta=0
+max depth: ref=10 port=10 delta=0
+interactive nodes: ref=1 port=1 delta=0
+non-empty text nodes: ref=1 port=1
+tag histogram (ref vs port): button 1/1, div 10/10, path 4/4, span 2/2, svg 2/2
+
+## Attributes (opened root)
+- tabindex: ref=null port="-1"
+
+## Computed style (opened root)
+compared 42 decision properties, 41 agree, 1 differ
+- z-index: ref="10002" port="2147483647" delta=2147473645
+
+## Per-node style diff (nodes paired by visible text)
+paired nodes: 1 (ref subtree 19, port subtree 19); 1 fully agree on the 44 decision properties; 0 paired across a different tag
+- "If this email is registe" <div> ref._message_181ka_40 vs port.t-toast-message: 0/42 props differ
+
+## Timing
+appeared (trigger -> overlay measurable): ref=154ms port=155ms
+enter (first->last visual change): ref=506.5ms port=507.8ms delta=1.3ms port later
+exit (last visual change after close): ref=536ms port=513.6ms delta=-22.4ms ref later
+node removed from DOM at: ref=344ms port=335ms (0 = unmounted immediately, null = still mounted when the wait ended)
+transition (opened root): ref="all / 0s / ease" port="all / 0s / ease"
+style sampling: ref median=5.9ms port=6.1ms (<=16ms required)
+mutations: ref open=34 close=3 | port open=14 close=4
+style events: ref=["transitionrun:transform","transitionrun:grid-template-rows","transitionrun:opacity","animationstart:_toastCountdown_1vuo8_1","transitionend:grid-template-rows","transitionend:opacity","transitionend:transform"] port=["transitionrun:transform","transitionrun:grid-template-rows","transitionrun:opacity","animationstart:_toastCountdown_1vuo8_1","transitionend:grid-template-rows","transitionend:opacity","transitionend:transform"]
+
+## Focus on open
+ref focus target: input.s1hpd1gt (insideOverlay=null, outline=3px none)
+port focus target: input.t-input auth-input (insideOverlay=null, outline=3px none)
+same focused control kind: YES (ref=input port=input)
+  note: class strings differ because the reference build is hashed; not a parity signal
+
+## Wire
+ref requests=92 ops=["RemoveQueryFromEventStream","OnEventSubscription","GetCurrentUser","GetPublicWorkspaceDataByDomain","MyConnectedAccounts","FindMinimalMetadata","FindManyApplications","AddQueryToEventStream","AggregateProbes","FindManyProbes","TrackAnalytics","FindOneWorkspaceMember"]
+port requests=76 ops=["PublicWorkspaceData","GetPublicWorkspaceDataByDomain","FindAllViews","FindFieldsWidgetViews","FindTableWidgetViews","FindManyPeople","AggregatePeople","OnEventSubscription","AddQueryToEventStream"]
+non-read ops seen: ref=[] port=[] (empty proves the scenario committed no write)
+
+## Pixel
+ref: crop=15138B full=77756B bbox rows=19
+port: crop=15119B full=76361B bbox rows=19
