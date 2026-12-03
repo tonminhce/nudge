@@ -1242,6 +1242,7 @@ async fn find_many_root(
     } else {
         Vec::new()
     };
+    validate_connection_arguments(field)?;
     let mut args = FindManyArgs {
         filter: field.argument("filter").cloned(),
         order_by: field.argument("orderBy").cloned(),
@@ -1589,6 +1590,37 @@ fn validate_group_by_arguments(field: &FieldSelection) -> Result<(), GraphQlErro
             return Err(GraphQlError::user_input(format!(
                 "Invalid argument: \"{argument}\" must be a number"
             )));
+        }
+    }
+
+    Ok(())
+}
+
+const CONNECTION_ARGUMENT_SHAPES: [(&str, &str); 6] = [
+    ("first", "a number"),
+    ("last", "a number"),
+    ("filter", "an object"),
+    ("before", "a string"),
+    ("after", "a string"),
+    ("offset", "a number"),
+];
+
+fn validate_connection_arguments(field: &FieldSelection) -> Result<(), GraphQlError> {
+    for (argument, shape) in CONNECTION_ARGUMENT_SHAPES {
+        let Some(value) = field.argument(argument).filter(|value| !value.is_null()) else {
+            continue;
+        };
+        let conforms = match argument {
+            "first" | "last" | "offset" => value.is_number(),
+            "before" | "after" => value.is_string(),
+            _ => value.is_object(),
+        };
+        if !conforms {
+            return Err(GraphQlError::user_input(format!(
+                "Invalid argument: \"{argument}\" must be {shape}"
+            ))
+            .with_sub_code("INVALID_QUERY_INPUT")
+            .with_user_friendly_message("An error occurred."));
         }
     }
 
@@ -8527,6 +8559,139 @@ mod tests {
                 .is_err(),
                 "{name}"
             );
+        }
+    }
+
+    #[test]
+    fn connection_argument_shapes_match_the_measured_core_plane_contract() {
+        assert!(validate_connection_arguments(&group_by_field(Vec::new())).is_ok());
+        assert!(validate_connection_arguments(&group_by_field(vec![
+            (String::from("first"), json!(10)),
+            (String::from("last"), json!(5)),
+            (String::from("offset"), json!(0)),
+            (String::from("before"), json!("cursor")),
+            (String::from("after"), json!("cursor")),
+            (String::from("filter"), json!({"name": {"eq": "Ada"}})),
+        ]))
+        .is_ok());
+        assert!(validate_connection_arguments(&group_by_field(vec![
+            (String::from("first"), Value::Null),
+            (String::from("filter"), Value::Null),
+        ]))
+        .is_ok());
+
+        for (name, value, message) in [
+            (
+                "first",
+                json!([1, 2]),
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                "first",
+                json!("10"),
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                "first",
+                Value::Bool(true),
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                "last",
+                json!("y"),
+                "Invalid argument: \"last\" must be a number",
+            ),
+            (
+                "offset",
+                json!([1]),
+                "Invalid argument: \"offset\" must be a number",
+            ),
+            (
+                "before",
+                json!([1, 2]),
+                "Invalid argument: \"before\" must be a string",
+            ),
+            (
+                "after",
+                json!({"a": 1}),
+                "Invalid argument: \"after\" must be a string",
+            ),
+            (
+                "filter",
+                json!(5),
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                "filter",
+                json!([]),
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                "filter",
+                json!("name"),
+                "Invalid argument: \"filter\" must be an object",
+            ),
+        ] {
+            let error =
+                validate_connection_arguments(&group_by_field(vec![(name.to_string(), value)]))
+                    .expect_err(name);
+            assert_eq!(error.message, message, "{name}");
+            assert_eq!(error.code, "BAD_USER_INPUT", "{name}");
+            assert_eq!(error.extensions["subCode"], "INVALID_QUERY_INPUT", "{name}");
+            assert_eq!(
+                error.extensions["userFriendlyMessage"], "An error occurred.",
+                "{name}"
+            );
+        }
+
+        for (arguments, winner) in [
+            (
+                vec![("filter", json!(5)), ("first", json!("x"))],
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                vec![("after", json!([1])), ("first", json!("x"))],
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                vec![("last", json!("x")), ("first", json!("y"))],
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                vec![("last", json!("x")), ("filter", json!(5))],
+                "Invalid argument: \"last\" must be a number",
+            ),
+            (
+                vec![("offset", json!("x")), ("last", json!("y"))],
+                "Invalid argument: \"last\" must be a number",
+            ),
+            (
+                vec![("after", json!([1])), ("last", json!("y"))],
+                "Invalid argument: \"last\" must be a number",
+            ),
+            (
+                vec![("before", json!([1])), ("filter", json!(5))],
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                vec![("filter", json!(5)), ("offset", json!("x"))],
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                vec![("before", json!([1])), ("after", json!([2]))],
+                "Invalid argument: \"before\" must be a string",
+            ),
+            (
+                vec![("offset", json!("x")), ("after", json!([1]))],
+                "Invalid argument: \"after\" must be a string",
+            ),
+        ] {
+            let args = arguments
+                .into_iter()
+                .map(|(name, value)| (name.to_string(), value))
+                .collect();
+            let error = validate_connection_arguments(&group_by_field(args)).expect_err("order");
+            assert_eq!(error.message, winner);
         }
     }
 

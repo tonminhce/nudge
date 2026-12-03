@@ -4567,3 +4567,117 @@ compile error.
    acceptance target and 43 is the ref-only count to plan against.
 4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
    leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
+
+## #282 — the core-plane connection-argument shape family (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The row as written does not reproduce, and the correction changes what had to be fixed.** The
+ledger says the port answers a list value at a scalar-typed variable with `BAD_USER_INPUT` over
+HTTP 400 while the reference answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200. Measured on the
+core plane before any change (`rust/parity/core-introspection/var-coercion-2026-12-03-before.json`,
+26 legs, port build `lane-da9d5494` / binary `8927a1a8bc08`, git sha `da9d5494` stamped in the
+artifact):
+
+- Neither side returns 400. Every `/graphql` responder in this file answers `StatusCode::OK`
+  (`graphql.rs:450-478` `error_response_with`, which drops `data` only for
+  `GRAPHQL_VALIDATION_FAILED`/`GRAPHQL_PARSE_FAILED`); the only BAD_USER_INPUT→400 mapping in the
+  crate is `rust/crates/server/src/rest_metadata/mod.rs:920`, i.e. the metadata/REST plane. So the
+  `graphql.rs:546-557` arm named in the row is not reachable as a 400 on this plane.
+- The reference does not answer `GRAPHQL_VALIDATION_FAILED` for these legs either. For a list at a
+  scalar-declared variable it answers HTTP 200, `extensions.code: BAD_USER_INPUT`,
+  `extensions.subCode: INVALID_QUERY_INPUT`, `userFriendlyMessage: "An error occurred."`,
+  `message: Invalid argument: "<arg>" must be a number|a string|an object|an array`,
+  `locations: null`, `data` present with the root null, and content-type `application/json`.
+  `GRAPHQL_VALIDATION_FAILED` appears only where the document itself is invalid (the
+  `fileFolder` leg below).
+- What actually diverged: the port coerced nothing. It read `first`/`last`/`offset` with
+  `optional_usize`, `before`/`after` with `optional_string_arg` and `filter` verbatim, so a list or
+  a string at a numeric argument was silently discarded and the request answered rows. 20 of the
+  26 legs diverged on `status`/`code`/`data` for that reason.
+- Where the row's 400 comes from: `GraphQlError::variable_coercion`
+  (`rust/crates/server/src/metadata/api/errors.rs:99`) stamps `extensions.http.status: 400` on a
+  `BAD_USER_INPUT`, and it is raised only from the metadata plane — `metadata/api/graphql.rs:531`,
+  `:537`, `:614`. Nothing on `/graphql` reaches it, which is why the core-plane legs answer 200.
+  `GRAPHQL_VALIDATION_FAILED` on the core plane is a document-validity family: it is what
+  `error_response_with` (`graphql.rs:450-478`) keys the `data`-dropping arm on, and the reference
+  uses it for unknown fields, not for scalar-shaped variable values.
+
+**Product change.** `graphql.rs:1599` `CONNECTION_ARGUMENT_SHAPES` and `:1608`
+`validate_connection_arguments`, called from `find_many_root` at `:1245` immediately before the
+`FindManyArgs` literal, so the raise site is the argument read rather than the error mapper
+(`find_many_root` has one caller, `:817`, so the blast radius is the `/graphql` record-list roots).
+Messages reuse the in-file idiom already raised at `:1549-1591` and `:2054`, and the envelope is
+composed from the public constructors in `metadata/api/errors.rs` — `with_sub_code` (`:60`) and
+`with_user_friendly_message` (`:79`) — so a rejection answers `code: BAD_USER_INPUT`,
+`subCode: INVALID_QUERY_INPUT`, `userFriendlyMessage: "An error occurred."` exactly as the reference
+does. `error_response_with` serialises `extensions` verbatim, so `data` stays present with the root
+null. No file outside this lane was edited.
+
+The check order is not document order — nine two-bad-argument probes on the reference fix the
+precedence as `first > last > filter > before > after > offset` (`/tmp/ci2-order.txt`,
+`/tmp/ci2-order2.txt`); `people(last:"x", filter:5)` reports `last` while
+`people(before:[1], filter:5)` reports `filter`. Null and absent stay accepted, so the nullable
+`Int`/`String` declarations and the `first: null` leg keep answering rows.
+
+**Result.** `var-coercion-2026-12-03-after.json` (measured `2026-12-03T12:30:08Z`, port build
+`ci282-after`, binary `28dce1939c87`, stamped `portGitSha` `da9d5494` — the tip this binary was
+compiled from plus the working-tree validator): 20 divergences → 2 (`float-at-first`, and the
+`fileFolder` mutation-root leg), and 22 of the 24 `BAD_USER_INPUT` pairs now carry byte-identical
+message text, up from 4; `subCode` matches on all 24, up from 6. The only remaining full-envelope
+difference is `string-var-at-composite-name-position`, where both sides answer `BAD_USER_INPUT`/200
+with `data` and only the text differs. The type set is untouched by this fix:
+`core-schema-2026-12-03-leg5.json` still
+answers port 623 / reference 664, ref-only 57, port-only 16.
+
+**Non-vacuity.** `/tmp/ci2-final.log`: with `if !conforms {` temporarily rewritten to
+`if !conforms && false {`, `FLIP_RED_RC[#282b]=101` and the leg names the assertion, not a compile
+error — `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2477 filtered out`
+panicking at `graphql.rs:8637` with `first: ()`, the `expect_err` on the Ok the neutered guard
+returns. After `RESTORED_DIFF_LINES=0`, `FLIP_GREEN_RC[#282b]=0` with
+`test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2477 filtered out`. Pin:
+`connection_argument_shapes_match_the_measured_core_plane_contract` (`graphql.rs:8566`), 3 accept
+cases, 10 reject cases asserting message text, `code`, `subCode` and `userFriendlyMessage`, and 10
+precedence pairs. `PIN_RC=0`, `FMT_RC=0`, `CLIPPY_RC=0`.
+
+**Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
+-- --test-threads=1` against a throwaway database: `test result: FAILED. 64 passed; 1 failed`.
+The one failure is `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`, and
+it is not this change: with the `find_many_root` call line deleted (`/tmp/ci2-bulk.log`,
+`CALL_REMOVED`, `RESTORED_DIFF_LINES=0`) the same leg fails at the same assertion —
+`waiting for bulk webhook delivery: Elapsed(())` at `graphql.rs:9517` — so it is a timing failure
+under the concurrent `cargo test --workspace` batch-U gate leg, and it passed earlier in this lane
+(`/tmp/ci-module.log:19`). The second half of that control script is void as evidence: it dropped
+the test database before re-running, so `WITHFIX_BULK_RC=101` panicked in
+`query/runner/test_support.rs:95` instead of the webhook assertion.
+
+**Open rows this section does not close.**
+1. `subCode` now matches for the 18 shape legs this change closes, and `first: null` / the two
+   already-agreeing `orderBy` legs keep matching it. It is still absent where the reference raises a
+   *different* stage: `INVALID_ARGS_FIRST` for a negative `first`, `INVALID_ARGS_DATA` for the ORM
+   data errors, and no `subCode` at all for the Postgres bigint-coercion text below. Those are not
+   this validator's stage, and `graphql.rs:11063` pins one of them as deliberately subCode-free.
+2. Content-type framing on these legs: reference `application/json`, port
+   `application/json; charset=utf-8` (`graphql.rs:93-94`). Known family, tracked by the envelope
+   rules; unchanged here.
+3. `first: 1.5` / `last: 2.5` / `offset: 1.5` still diverge. The reference's argument processor
+   accepts a non-integer (no shape error) and the value reaches Postgres:
+   `invalid input syntax for type bigint: "2.5"` with `BAD_USER_INPUT`, no `subCode` and
+   `userFriendlyMessage: "Invalid input provided."`. Matching that means letting a non-integer
+   through to the SQL layer, and the reference's own message quotes a different number than the one
+   sent, so it needs its own measurement before anyone copies the text.
+4. Negative values are a second reference stage, not the shape stage: `first: -5` answers
+   `First argument must be non-negative` with `subCode: INVALID_ARGS_FIRST`, and `offset: -2`
+   answers `Data validation error.` with `code: INTERNAL_SERVER_ERROR`. The port folds both onto
+   `optional_usize`/`as_i64` and answers rows.
+5. `mutation($f:String!){ createFileUpload(...) fileFolder:$f }` diverges for an unrelated reason:
+   the reference answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on
+   type "Mutation".` while the port serves the root and answers `Argument "fileFolder" is required`.
+   That belongs to the mutation-root family from #273, not to argument coercion.
+6. `filter: {name:$s}` with a plain string still differs in text only: reference
+   `Sub field "0" not found for composite type: FULL_NAME. Available sub fields: firstName,
+   lastName.` against the port's `Filter for field "name" must have exactly one operator`
+   (both `BAD_USER_INPUT`, both HTTP 200 with `data`).
+7. `graphql.rs:8566`'s pin covers the root connection arguments only. The root's own `first`/`last`
+   still pass through `optional_usize` (`:3594`) at `:1249-1250`, which is after the guard at `:1245`,
+   so a shape error wins there; but nested relation selections read `first` inline with
+   `Value::as_u64` at `graphql.rs:3506` inside `nested_relations` (`:3462`) and are not validated, and
+   the `groupBy` roots keep their own validator at `:1514`.
