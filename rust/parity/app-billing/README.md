@@ -2,7 +2,8 @@
 
 Branch `feature/app-billing`, cut from `main` at `f0eed9a9`. Nothing rebased, nothing merged, no
 push. Port files: `rust/crates/server/src/app_billing/{mod,credits,charge,throttle,test_support}.rs`
-(2,910 lines including tests). Mount and registration: see HANDOFF.md.
+(3,544 lines including tests: `credits.rs` 1,355, `charge.rs` 1,102, `mod.rs` 545, `throttle.rs` 311,
+`test_support.rs` 231). Mount and registration: see HANDOFF.md.
 
 ## Reference source read for the contract
 
@@ -79,6 +80,11 @@ its own `core.usageLimit` rows and its own redis, reusing the existing
 | G10 | The throttle script failure path renders as a 500 with a Nest-shaped string the reference never emits. Upstream lets the redis error propagate to the global filter; the port answers `Cache script "throttler:try-consume-token-buckets" failed: …` so a broken redis cannot return a successful verdict. Not two-sided captured. | `throttler.service.ts:67-92` | `throttle.rs:39` (`script_failure`) |
 
 ## Divergence pass, 2026-12-03 (`feature/billing-divergences`)
+
+The pass branch was cut from `main` at `57c7ef00` and rebased onto `main` at `1441a87b` (the batch M
+merge set) with no conflicts; it is unpushed and carries three commits — the code, the reference probe
+plus handoff, and this ledger refresh. `git diff --stat main` is limited to `app_billing/**`,
+`rust/parity/app-billing/**` and the `/app/billing (task #204)` section of `rust/FEATURE-PARITY.md`.
 
 The six answer-changing rows were worked in the order G4, G5, G8, G9, then G1, G2. Two became code
 (G4, G9), four became pins (G5, G8, G1, G2). No upstream expression below is paraphrased.
