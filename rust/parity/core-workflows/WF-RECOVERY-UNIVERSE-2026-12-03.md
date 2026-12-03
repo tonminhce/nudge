@@ -43,19 +43,33 @@ captured maximum and an id ceiling excludes nothing.
 
 ## Non-vacuity
 
-`bash rust/parity/core-workflows/flip-wf-recovery.sh` changes one character in the product SQL
+`bash rust/parity/core-workflows/flip-wf-recovery.sh` inserts one character into the product SQL
 (repository.rs:415, `id > $2` to `id >= $2`), which makes the keyset cursor stop advancing. Expected:
 the walk returns the same row per page, `pages` reaches `universe + 1`, and the red names pages, rows,
 the predicate and the database. Restore is a byte-exact `cmp` of the snapshot, then green.
 
 ## Legs
 
-Filled once the run reports: `FMT_RC`, `CLIPPY_RC`, `TEST_RC_used_1`, `TEST_RC_used_2`,
-`TEST_RC_workflow_used`, `TEST_RC_fresh_1`, `TEST_RC_fresh_2`, `TEST_RC_workflow_fresh`,
-`TEST_RC_flip_red`, `TEST_RC_flip_green`, `RESTORE_CMP_RC`. Logs: `/tmp/wf-leg-<label>.log`,
-index `/tmp/wf-fix-legs.log`. The two `bash rust/tools/test-workspace.sh` runs on the retained database
-are held until `/tmp/gate-batchN-done` exists (port 3040 is claimed by the harness at
-`rust/tools/test-workspace.sh:147`, after its build).
+Held at the time of writing: `/tmp/gate-batchN-done` does not exist yet, so no cargo leg of this
+branch has run since the batch N gate took the volume. Markers to be filled by the leg helper
+(`/tmp/wf-leg.sh`, index `/tmp/wf-fix-legs.log`, one log per leg at `/tmp/wf-leg-<label>.log`):
+`FMT_RC`, `CLIPPY_RC`, `TEST_RC_used_1`, `TEST_RC_used_2`, `TEST_RC_workflow_used`,
+`TEST_RC_fresh_1`, `TEST_RC_fresh_2`, `TEST_RC_mid`, `TEST_RC_203wf`, `TEST_RC_wf_fresh_1`,
+`TEST_RC_wf_fresh_2`, `TEST_RC_flip_red`, `RESTORE_CMP_RC`, `TEST_RC_flip_green`. Each leg stamps its
+own rc and the `running N tests` / `test result:` lines are grepped out of its log because
+`cargo test -p nudge-server --lib -- <filter>` exits 0 when the filter matches nothing.
+
+These are **lane legs, not gate evidence**: they run with
+`CARGO_INCREMENTAL=0 CARGO_PROFILE_DEV_DEBUG=0` against `CARGO_TARGET_DIR=/tmp/nudge-target-core-workflows`,
+a different artifact profile than the canonical harness. Clippy is `-j 2 -p nudge-server --lib --tests
+-- -D warnings`. Nothing is deleted to make room and no database is dropped by this lane.
+
+The twice-on-a-retained-database requirement is proven with filtered `workflow::` legs run back to
+back against the same already-used scratch databases (`nudge_cw_test_main` twice, `nudge_cw_wf_fresh`
+twice), not with `bash rust/tools/test-workspace.sh`. That script cannot be used from a lane while the
+batch chain may start: it claims port 3040 and the harness's own port check happens at
+`rust/tools/test-workspace.sh:147`, after its build, so a prebuilt lane binary can steal the port from
+the canonical gate.
 
 ## The reference sweep, counted off the upstream tree
 
@@ -73,3 +87,37 @@ These are the rows the recovery test's guard was protecting, and the port is not
 
 `RUN_STATUS_NOT_STARTED` exists in the port (`rust/crates/server/src/workflow/runner/status.rs:6`) but
 the recovery query never matches it, so a run left at `NOT_STARTED` is invisible to the sweep.
+
+## Scratch databases, counted off the server on 5444
+
+`count(*)` of `core.workspace` where `"databaseSchema" IS NOT NULL AND "activationStatus"::text IN
+('CREATED','ACTIVE')` — the exact predicate the walk uses. This is the number `universe` must equal for
+each leg.
+
+| database | provisioned rows | role in the proof |
+|---|---|---|
+| `nudge_cw_test_main` | 2,197 | the red case: the retained DB where the literal `1_000` guard failed; two back-to-back recovery legs here are the twice-on-a-used-database case |
+| `nudge_cw_fresh` | 338 | a migrated DB from an earlier harness run, used before the universe fix landed |
+| `nudge_cw_203_wf` | 44 | the `#203` lane's DB — note the retained name is `nudge_cw_203_wf`, not `nudge_cw_wf` (that database does not exist) |
+| `nudge_cw_203_rerun` | 1 | a single-workspace DB kept for cross-checking |
+| `nudge_cw_gate_fresh` | 1 | a gate-created DB kept for cross-checking |
+| `nudge_cw_wf_fresh` | no `core` schema yet | created empty by this lane; the first leg there also pays the `migrate_core` bootstrap (`query/runner/test_support.rs:97-99`), so leg 1 and leg 2 run against genuinely different row counts and must both be green |
+
+None of these are dropped by this lane. The original red was measured at 2,193 rows; the count grows by
+whatever each suite's fixtures leave behind, so a ceiling that merely exceeds today's count only defers
+the same failure — which is why the bound is derived instead of raised.
+
+## Why a second server on its own port is not available to a lane
+
+The obvious isolation for `bash rust/tools/test-workspace.sh` (run the harness twice with your own
+`NODE_PORT`) is blocked by a fixture literal, not by the script: `auth_config()` in
+`rust/crates/server/src/metadata/api/handlers.rs:5837-5841` hardcodes `node_port: 3040` and
+`server_url: "http://127.0.0.1:3040"`; only `redis_url` reads an env var
+(`NUDGE_TEST_REDIS_URL`). That file belongs to the metadata/api plane, so this lane neither edits it nor
+spins a second server — the retained-database property is proven at the test level instead.
+
+## Ledger rows
+
+The open tasks this investigation produced live in `rust/parity/core-workflows/LEDGER-ROWS.md`, not in
+`rust/UI_PARITY.md`: the automated batch chain appends its own block to that file and then applies a
+staged patch against it, so a concurrent hand-append would collide. Nine rows, none claimed closed.
