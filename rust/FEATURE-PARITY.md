@@ -4328,3 +4328,70 @@ before dispatch.
 Both carve-outs are recorded so #159 cannot be read as "7 types left to port" once batch T lands: after it,
 the fall-through arm carries exactly these three, and the `live.rs:1284-1318` pin must be re-pointed at one
 of them (not deleted) by whoever closes this row.
+
+## Branch archaeology: the four heads that read as "unlanded code" are absorbed under other names
+
+A twelve-ref sweep asked whether unmerged branches still carry work main never took. Two instrument facts
+set the reading before any verdict does. First, `git merge-tree --write-tree main origin/<branch>` exits 1
+with conflict blocks on 9 of the 12 refs, so a net-delta figure taken from that output is a count of a tree
+containing `<<<<<<<` markers. Second, main gained 377 commits since these branch bases, so
+`git diff main origin/<branch>` lists main's own movement and not the branch's: 1,637 files for a branch that
+changes 8. The honest shape is `git diff <merge-base> origin/<branch>`, which gives:
+
+| ref | tip (date) | merge-base | files | `.rs` | lines |
+| --- | --- | --- | --- | --- | --- |
+| `feature/kanban-hardening-gpt` | `4deec9ab` (2026-11-30T19:10) | `a10a50bf` | 12 | 10 | +1,896 |
+| `feature/file-attachment-hardening-gpt` | `a7b2ccb2` (2026-11-30T19:11) | `2cccf0c6` | 18 | 17 | +1,596 |
+| `feature/bulk-record-events-rate-limit` | `8f12ed8c` (2026-11-30T19:26) | `73605762` | 5 | 3 | +334 |
+| `feature/records-plane-fetch` | `2e9f3661` (2026-12-01T00:44) | `cda15ff6` | 8 | 2 | +977 |
+| `feature/re-measure-batchK-r2` | `c7340d88` (2026-12-03) | `a7e1f1b4` | 8 | 0 | +6,259 |
+
+Every code head predates the batch C-S merges by three days or more, and the symbol-level "absent from main"
+result that made them look unlanded came from grepping the branch's chosen name, not the behaviour. Each
+behaviour is present in main under the name main uses:
+
+- view duplication: `copy_view_children` at `origin/feature/kanban-hardening-gpt:rust/crates/server/src/metadata/api/views.rs:1117`
+  has no upstream counterpart. A grep of `twenty-v2.61.0/packages/twenty-server/src` for `copyView`,
+  `duplicateView`, `viewDuplicate` returns zero files; the duplication lives in
+  `twenty-front/src/modules/views/utils/duplicateViewFiltersAndViewFilterGroups.ts` and
+  `views/hooks/useCreateViewFromCurrentView.ts`. This is the same premise #174 and #175 withdrew, and the one
+  already recorded at `rust/FEATURE-PARITY.md:1988`. The server-side copy is a lane invention, so there is
+  nothing to merge.
+- temporary-file expiry: the branch's `ensure_files_field_temporary_expiry` and
+  `reap_expired_files_field_pending_prefixes` are absent by name only. main carries the behaviour in
+  `rust/crates/server/src/file/upload.rs` as `reap_expired_temporary_file` (:1549), `cleanup_stale_files`
+  (:1591), `cleanup_loop` (:1815) over `TEMPORARY_FILE_EXPIRES_AFTER_SECS` (:41),
+  `PENDING_FILE_MAX_AGE_SECS` (:39), `PENDING_FILE_CLEANUP_BATCH_SIZE` (:42) and `PENDING_UPLOAD_DELETE`
+  (:65), pinned by `a_completed_upload_that_is_never_attached_expires_and_is_reaped` (:2031) and
+  `cleanup_leaves_a_soft_deleted_row_outside_the_files_field_folder` (:2113).
+- webhook admission: the field the branch adds to `webhook/dispatch.rs` is main's
+  `pub rate_limit_admitted` at `rust/crates/server/src/webhook/queue.rs:116` (a file move, not an omission)
+  with `with_rate_limit_admission` (:144) and the assertions at :1168 and :1273, and the production half is
+  `admit_events` at `rust/crates/server/src/webhook/service.rs:507`.
+- viewer-timezone dates: main gained `relative_distance_in_zone` at
+  `rust/crates/front-core/src/date_format.rs:253` in `501a4982 "Render date-time cells in the viewer timezone"`
+  (2026-12-01T18:13), which postdates `feature/records-plane-fetch`'s tip by about 18 hours. The branch's
+  remaining half is a call-site change, recorded as #271 rather than merged.
+
+`feature/re-measure-batchK-r2` carries no Rust. It holds the batch K round-2 differ baseline (76 rows /
+49 groups) that main deliberately does not have: main already tracks `api-surface-diff-2026-12-03-batchK.json`,
+`-round3.json` and `-batchK-confirm.json`. Landing a superseded baseline next to the current one is what #262's
+provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
+
+**Open rows from this sweep.**
+
+- #271 — a relative distance still buckets by UTC day. `relative_distance` at
+  `rust/crates/front-core/src/date_format.rs:249-251` forwards `target, now` into both zone arguments, so the
+  `days_in_past` line sees no viewer offset, and the record-grid call sites
+  `rust/crates/front-app/src/pages/core_index.rs:1438` and `:1634` go through that wrapper. The substrate for
+  the fix exists; the callers do not use it. The claim at `rust/UI_PARITY.md:497` ("The relative distance is
+  computed in UTC; upstream formats it in the timezone of the user, which the port does not carry yet") was
+  written in `3c45cd9c` (2026-11-30) and now overstates the gap: the port carries the zone, the relative path
+  ignores it. Closing it needs a live cell-text pair captured within a day of local midnight on both sides,
+  not a source reading.
+- #272 — `abort_files_field_upload` (`origin/feature/file-attachment-hardening-gpt:rust/crates/server/src/file/upload.rs:1348`)
+  is the only audited symbol with no main counterpart under any name. main exposes `abort_file_upload`
+  (`rust/crates/server/src/file/upload.rs:928`), `abort_file_upload_inner` (:951) and
+  `graphql_abort_file_upload` (:1474). Whether the reference's files-field cancel path is observably different
+  from the generic abort (status write, pending prefix removal) is unmeasured, and this row stays open until a
+  two-sided capture says which contract the reference actually answers.
