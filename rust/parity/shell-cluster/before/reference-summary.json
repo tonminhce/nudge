@@ -1,0 +1,42 @@
+[
+ {
+  "route": "/not-found",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/not-found",
+  "nodes": 982,
+  "interactive": 34,
+  "requests": 11,
+  "title": "Page Not Found | Twenty"
+ },
+ {
+  "route": "/workflows",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/workflows",
+  "nodes": 157,
+  "interactive": 11,
+  "requests": 10,
+  "title": "Workflows"
+ },
+ {
+  "route": "/agents",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents",
+  "nodes": 153,
+  "interactive": 11,
+  "requests": 10,
+  "title": "Agents"
+ },
+ {
+  "route": "/objects/people",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+  "nodes": 481,
+  "interactive": 44,
+  "requests": 20,
+  "title": "All People - People"
+ },
+ {
+  "route": "/objects/probes",
+  "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes",
+  "nodes": 379,
+  "interactive": 34,
+  "requests": 14,
+  "title": "All Probes - Probes"
+ }
+]

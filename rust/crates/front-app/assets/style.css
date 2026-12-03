@@ -497,8 +497,17 @@ button:disabled { cursor: not-allowed; opacity: .6; }
 .settings-nav-item:hover, .settings-nav-item[aria-current="page"] { color: var(--t-font-color-primary); background: var(--t-background-tertiary); }
 .settings-nav-item svg { color: var(--t-font-color-secondary); }
 .settings-nav-logout { cursor: pointer; }
-.stub-page, .not-found, .app-loading { display: grid; min-height: 100%; place-content: center; justify-items: center; gap: 12px; padding: 32px; }
-.stub-page p, .not-found a { color: var(--t-font-color-secondary); }
+.stub-page, .app-loading { display: grid; min-height: 100%; place-content: center; justify-items: center; gap: 12px; padding: 32px; }
+.stub-page p { color: var(--t-font-color-secondary); }
+.not-found-overlay { position: fixed; inset: 0; z-index: var(--t-last-layer-z-index); display: flex; flex-direction: column; align-items: center; justify-content: center; background: color(display-p3 0 0 0 / 0.4); }
+.not-found-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; color: var(--t-font-color-primary); }
+.not-found-placeholder { position: relative; display: flex; width: 245px; height: 220px; align-items: center; justify-content: center; }
+.not-found-placeholder-bg { max-height: 220px; max-width: 245px; }
+.not-found-placeholder-moving { position: absolute; max-height: 170px; max-width: 185px; }
+.not-found-text { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.not-found-title { color: var(--t-font-color-primary); font-size: 20px; font-weight: var(--t-font-weight-semi-bold); line-height: 1.5; }
+.not-found-description { color: var(--t-font-color-tertiary); font-size: 11px; font-weight: var(--t-font-weight-regular); line-height: 1.1; }
+.not-found-action { display: inline-flex; width: 200px; height: 32px; align-items: center; justify-content: center; padding: 0 var(--t-spacing-3); border: 1px solid var(--t-background-transparent-strong); border-radius: var(--t-border-radius-lg); background: var(--t-font-color-primary); box-shadow: var(--t-box-shadow-strong); color: var(--t-background-primary); font-size: var(--t-font-size-md); font-weight: var(--t-font-weight-semi-bold); }
 
 .skeleton { --skeleton-base-color: var(--t-background-tertiary); --skeleton-highlight-color: var(--t-background-transparent-lighter); background-color: var(--skeleton-base-color); border-radius: var(--t-border-radius-sm-round); corner-shape: round; display: block; height: 1em; max-inline-size: 100%; overflow: hidden; position: relative; user-select: none; width: 100%; }
 .skeleton[data-layout="inline"] { display: inline-flex; height: auto; line-height: 1; }
