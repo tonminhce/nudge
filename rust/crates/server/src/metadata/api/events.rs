@@ -376,7 +376,10 @@ mod tests {
     use super::*;
     use crate::events::payload::metadata_event_json;
     use crate::events::role_access::channel_grants_rewrite_is_needed;
+
     use crate::metadata::api::graphql::FieldSelection;
+
+    type OutboxRow = (Option<String>, Option<String>, String, Option<String>);
 
     fn lane_auth(workspace_id: Uuid) -> crate::auth::middleware::AuthContext {
         crate::auth::middleware::AuthContext {
@@ -439,10 +442,7 @@ mod tests {
         Some((state, Uuid::new_v4()))
     }
 
-    async fn outbox_rows(
-        pool: &sqlx::PgPool,
-        workspace_id: Uuid,
-    ) -> Vec<(Option<String>, Option<String>, String, Option<String>)> {
+    async fn outbox_rows(pool: &sqlx::PgPool, workspace_id: Uuid) -> Vec<OutboxRow> {
         sqlx::query_as(
             "SELECT \"eventName\", \"metadataName\", status, \
              payload->'events'->0->>'recordId' FROM core.\"databaseEvent\" \
@@ -454,10 +454,7 @@ mod tests {
         .expect("reading the metadata outbox rows")
     }
 
-    fn rows_with_status<'a>(
-        rows: &'a [(Option<String>, Option<String>, String, Option<String>)],
-        status: &str,
-    ) -> Vec<&'a (Option<String>, Option<String>, String, Option<String>)> {
+    fn rows_with_status<'a>(rows: &'a [OutboxRow], status: &str) -> Vec<&'a OutboxRow> {
         rows.iter().filter(|row| row.2 == status).collect()
     }
 
