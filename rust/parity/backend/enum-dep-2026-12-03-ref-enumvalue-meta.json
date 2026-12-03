@@ -1,0 +1,51 @@
+{
+ "status": 200,
+ "body": {
+  "data": {
+   "__type": {
+    "name": "__EnumValue",
+    "kind": "OBJECT",
+    "fields": [
+     {
+      "name": "name",
+      "type": {
+       "kind": "NON_NULL",
+       "name": null,
+       "ofType": {
+        "kind": "SCALAR",
+        "name": "String"
+       }
+      }
+     },
+     {
+      "name": "description",
+      "type": {
+       "kind": "SCALAR",
+       "name": "String",
+       "ofType": null
+      }
+     },
+     {
+      "name": "isDeprecated",
+      "type": {
+       "kind": "NON_NULL",
+       "name": null,
+       "ofType": {
+        "kind": "SCALAR",
+        "name": "Boolean"
+       }
+      }
+     },
+     {
+      "name": "deprecationReason",
+      "type": {
+       "kind": "SCALAR",
+       "name": "String",
+       "ofType": null
+      }
+     }
+    ]
+   }
+  }
+ }
+}

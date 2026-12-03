@@ -1,0 +1,25 @@
+{
+ "plane": "metadata",
+ "includeDeprecated": false,
+ "status": 200,
+ "body": {
+  "data": {
+   "__type": {
+    "name": "PageLayoutTabLayoutMode",
+    "kind": "ENUM",
+    "enumValues": [
+     {
+      "name": "GRID",
+      "isDeprecated": false,
+      "deprecationReason": null
+     },
+     {
+      "name": "VERTICAL_LIST",
+      "isDeprecated": false,
+      "deprecationReason": null
+     }
+    ]
+   }
+  }
+ }
+}

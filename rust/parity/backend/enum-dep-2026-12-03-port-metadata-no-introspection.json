@@ -1,0 +1,20 @@
+{
+ "note": "port /metadata credential-less; validation runs before auth",
+ "status": 200,
+ "body": {
+  "errors": [
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   },
+   {
+    "message": "GraphQL introspection has been disabled, but the requested query contained the field \"enumValues\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ }
+}
