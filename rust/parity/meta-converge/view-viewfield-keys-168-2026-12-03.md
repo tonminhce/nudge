@@ -121,3 +121,37 @@ one exists, none is nullable in a way that breaks the struct's declared type.
    rejects `View.overrides` outright, so the key should probably stop being emitted on the GraphQL
    node; that is a behaviour change to the REST passthrough as well, so it is ledgered rather than
    silently fixed here.
+
+## The reference's wire contract, measured with a live token (2026-12-03 ~14:05 local)
+
+Token re-minted through the documented path (`rust/tools/mint-reference-token.py`, which walks
+`signIn` → `getAuthTokensFromLoginToken` and reads
+`tokens.accessOrWorkspaceAgnosticToken.token`); all documents below are queries, nothing was written.
+Probe: `rust/parity/meta-converge/probe-168-view-viewfield-keys.py`, capture
+`reference-captures-2026-12-03/mc-168-ref-keys.json`.
+
+| document | result |
+| --- | --- |
+| `query{ getViews(viewTypes:[TABLE]){ <11 keys> } }` | 200, **11/11 keys answered, 0 errors** |
+| `query{ getViews(viewTypes:[TABLE]){ id viewFields{ <19 keys> } } }` | 200, **19/19 ViewField keys answered, 0 errors** |
+| `query{ getViews(viewTypes:[TABLE]){ isModified defaultViewType overrideLayout viewType totalItems } }` | 200, **0/5 answered, 5× `Cannot query field "X" on type "View".`** |
+
+Three contract facts this corrects or confirms:
+
+- **`getViews` answers a plain list, not a connection.** `query{ getViews{ edges{ node{ id } } } }`
+  gives `Cannot query field "edges" on type "View".` on the reference, and the port declares the same
+  shape (`selection.rs:4633` `("getViews", "[View!]!")`, pinned at `selection.rs:14303`), so the
+  connection wrapper is *not* a divergence. `View.viewFields` is list-shaped the same way.
+- **`WORKSPACE` is not a `ViewType`.** It is a `ViewVisibility` value
+  (`selection.rs:7957`), which is why an earlier draft of this probe failed on both sides. The
+  reference accepts all nine values the port declares — `TABLE`, `KANBAN`, `CALENDAR`, `LIST`,
+  `FIELDS_WIDGET`, `TABLE_WIDGET`, `KANBAN_WIDGET`, `LIST_WIDGET`, `CALENDAR_WIDGET` — and rejects the
+  eight candidates tried against it (`DASHBOARD`, `CHART_WIDGET`, `RECORD_FILTER`, `TODO`, `GALLERY`,
+  `MAP`, `TIMELINE`, `WORKSPACE`), so the enum has no measured gap.
+- **`isModified` and `defaultViewType` are not reference `View` fields.** They were carried in the
+  first draft of the probe's key list; the reference rejects both by name, joining `overrides` and
+  `applicationUniversalIdentifier` in the port-only column (row 168-d).
+
+The 19 ViewField keys the reference answers are exactly the set this branch emits: the 11 the port
+already had, plus the 8 row 168-b adds (`universalIdentifier`, `applicationId`, `workspaceId`,
+`isSystemSideEffect`, `isOverridden`, `createdAt`, `updatedAt`, `deletedAt`).

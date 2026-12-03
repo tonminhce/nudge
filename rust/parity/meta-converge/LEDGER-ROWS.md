@@ -26,7 +26,9 @@ count and collects the type name; `metadata/api.rs:415` merges the sibling key i
 reference side is captured in `reference-captures-2026-12-03/mc-136-typename.json` — 5 of 7 cases
 return data with both keys, `__typename(x: 1)` reports `Unknown argument "x" on field "Query.__typename".`,
 `__typename { bogus }` reports the `String!` no-subfields message, and core `/graphql` rejects the
-multi-root query. The port leg is pending a server build (see below).
+multi-root query. The port answers the same shape through `metadata/api.rs:418-426`, which merges
+`selection::root_type_name(selected.kind)` into `data` for every collected key; the response-level
+port leg still needs a server build (see below).
 
 **#207 server half — `PageLayoutWidget.configuration` union projection.** `project()` now resolves a
 union member from the stored discriminator (`page_layout_position.rs::configuration_typename`, built
@@ -72,17 +74,31 @@ dispatch by design, pinned at `service.rs:8881-8897`.
 
 ## Still OPEN after this branch
 
-- #136 port leg (needs `cargo build --bin nudge-server`, held by the canonical gate). **Nothing in the
-  168-a/b/c rows is compiled-verified yet** — the code is written, not green. The batch N gate is live
-  (2 `tools/test-workspace.sh` processes, `/tmp/batchN-gate.log` at `FMT_RC=0` / `CLIPPY_RC=0`, harness
-  leg still in its `--test` compile with zero errors so far) and the volume is at 99% / ~5 GiB free, so
-  a parallel `-j 2` build here could fill the disk and kill the gate. No cargo from this lane until
-  `/tmp/gate-batchN-done`.
-- #168 two-sided capture + `diff-rest-metadata-captures.py` re-run.
+- #136 port leg at the HTTP response level (needs `cargo build --bin nudge-server`): the seam is on
+  main, this lane has only re-measured it, no port capture file yet.
+- #168 two-sided capture at the HTTP response level + `diff-rest-metadata-captures.py` re-run.
 - #168 `workspaceId: null` on `Source::Metadata` entities — lives in `rest_metadata/**`, not this lane.
 - #154 name-keyed argument rules for the two application roots.
-- #160's four search-vector residuals (not re-measured yet).
+- #160's four search-vector residuals — **re-measured**, verdicts in
+  `search-vector-residuals-160-2026-12-03.md`. Residual 4 is closed as "no divergence" (the standard
+  seed's 10 searchVector GIN identifiers are exactly the reference's, `STANDARD_GIN_SETS_IDENTICAL=1`);
+  residuals 1-3 stay open with the landing spot named (`service.rs:2729`) and the reason (residual 2
+  cannot be captured without writing to the reference).
 - #196 (see `feature/meta-converge-2` notes below).
 - #227 — the public auth roots were **carried forward unverified**. `8618cab7` compiles
   (`cargo check --all-targets`, `CHECK_RC=0`) but has no behavioural test and no two-sided capture, so
   it is not evidence of anything yet.
+
+## Evidence added after the first draft
+
+`rust/parity/meta-converge/flip-168-207.sh` proves all four new pins non-vacuous; log
+`measures-2026-12-03/mc-flip-168-207.log`, every leg printing `running 7 tests`:
+
+| flip | what was removed | red leg |
+| --- | --- | --- |
+| F1 | `.or_else(|| configuration_typename(base))` in `project()` | `project_skips_member_fragments_the_union_typename_does_not_match`, `service.rs:3827` — left `__typename: Null` **and** the leaked `url: "https://leaked.invalid"` from the sibling member fragment |
+| F2 | the `None if field.name == "__typename"` arm | same test, `service.rs:3827` — left `__typename: Null`, pruning still correct |
+| F3 | the `workspaceId` / `isSystemSideEffect` / `isOverridden` emissions in `view_field_dto` | `the_view_and_view_field_nodes_answer_the_reference_workspace_keys`, `service.rs:7931` — left `Null`, right the fixture uuid |
+| F4 | the two `SCALAR_FIELD_TYPES` rows | `the_view_field_keys_the_reference_answers_report_their_measured_types`, `selection.rs:15688` — left `[]`, right `["Field \"isOverridden\" must not have a selection since type \"Boolean\" has no subfields."]` |
+
+Each flip ended with `DIRTY_AFTER_RESTORE=0`; the restored tree reads `TEST_RC=0`, 7 passed / 0 failed.
