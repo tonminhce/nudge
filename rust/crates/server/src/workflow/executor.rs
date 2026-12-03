@@ -1,11 +1,15 @@
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use serde_json::Value;
 use uuid::Uuid;
 
 use crate::state::AppState;
 use crate::workflow::actions::live::LiveStepRunner;
-use crate::workflow::queue::{ClaimedWorkflowRunJob, WorkflowRunClaim, WorkflowRunQueue};
+use crate::workflow::pending_wake_up;
+use crate::workflow::queue::{
+    AwaitedStepOutput, ClaimedWorkflowRunJob, WorkflowRunClaim, WorkflowRunQueue,
+};
 use crate::workflow::repository::{
     load_workflow_run, persist_workflow_run_progress, WorkflowRunProgress,
 };
@@ -13,11 +17,13 @@ use crate::workflow::runner::execute::{
     cancel, execute_runnable, run_command, RunCommand, RunDriverError, RunReport,
     WorkflowRunWriter, WriteFuture,
 };
+use crate::workflow::runner::machine::ActionOutput;
 use crate::workflow::runner::machine::RunMachine;
 use crate::workflow::runner::status::{
     is_run_terminal_status, RUN_STATUS_ENQUEUED, RUN_STATUS_NOT_STARTED, RUN_STATUS_RUNNING,
     RUN_STATUS_STOPPING,
 };
+use crate::workflow::wake;
 
 pub const WORKFLOW_RUN_JOB_EVENT: &str = "Workflow Run Job";
 pub const WORKFLOW_RUN_POLL_INTERVAL_MS: u64 = 200;
@@ -107,6 +113,7 @@ impl ProgressWriter {
 impl WorkflowRunWriter for ProgressWriter {
     fn write<'a>(&'a self, machine: &'a RunMachine) -> WriteFuture<'a> {
         let pool = self.state.core_pool.clone();
+        let app_state = self.state.clone();
         let workspace_id = self.workspace_id;
         let workflow_run_id = self.workflow_run_id;
         let status = machine.status.clone();
@@ -131,6 +138,19 @@ impl WorkflowRunWriter for ProgressWriter {
                     *writes
                         .lock()
                         .unwrap_or_else(|poisoned| poisoned.into_inner()) += 1;
+
+                    if finished {
+                        if let Err(error) =
+                            wake::cancel_run_waits(&app_state, workspace_id, workflow_run_id).await
+                        {
+                            tracing::error!(
+                                workflow_run_id = %workflow_run_id,
+                                error = error.as_str(),
+                                WORKFLOW_RUN_JOB_EVENT,
+                                "cancelling the waits of a finished workflow run failed"
+                            );
+                        }
+                    }
 
                     Ok(())
                 }
@@ -166,6 +186,52 @@ impl WorkflowRunWriter for ProgressWriter {
         _last_executed_step_id: &'a str,
     ) -> WriteFuture<'a> {
         Box::pin(async { Ok(()) })
+    }
+
+    fn arm_step_wait<'a>(
+        &'a self,
+        _machine: &'a RunMachine,
+        step_id: &'a str,
+        output: &'a ActionOutput,
+    ) -> WriteFuture<'a> {
+        let app_state = self.state.clone();
+        let pool = self.state.core_pool.clone();
+        let workspace_id = self.workspace_id;
+        let workflow_run_id = self.workflow_run_id;
+        let step_id = step_id.to_string();
+        let wait = output.wait.clone().unwrap_or(Value::Null);
+
+        Box::pin(async move {
+            let armed = wake::arm_step_wait(
+                &app_state,
+                workspace_id,
+                workflow_run_id,
+                step_id.as_str(),
+                &wait,
+            )
+            .await?;
+
+            if armed.is_none() {
+                return Ok(());
+            }
+
+            let run = load_workflow_run(&pool, workspace_id, workflow_run_id)
+                .await
+                .map_err(|error| error.to_string())?;
+
+            if run.is_some_and(|run| is_run_terminal_status(&run.status)) {
+                pending_wake_up::cancel_step_waits(
+                    &pool,
+                    workspace_id,
+                    workflow_run_id,
+                    step_id.as_str(),
+                )
+                .await
+                .map(|_| ())?;
+            }
+
+            Ok(())
+        })
     }
 }
 
@@ -203,7 +269,10 @@ pub async fn execute_claimed_run(
 
     let runner = LiveStepRunner::new(state.clone(), workspace_id, workflow_run_id, None, None);
     let writer = ProgressWriter::new(state.clone(), workspace_id, workflow_run_id);
-    let entry_mode = if machine.status == RUN_STATUS_STOPPING {
+    let awaited = claimed.job.awaited_step_output.clone();
+    let entry_mode = if awaited.is_some() {
+        "awaited"
+    } else if machine.status == RUN_STATUS_STOPPING {
         "cancel"
     } else if matches!(
         machine.status.as_str(),
@@ -216,6 +285,28 @@ pub async fn execute_claimed_run(
         "resume"
     };
     let first = match entry_mode {
+        "awaited" => {
+            let awaited = awaited.unwrap_or_else(|| AwaitedStepOutput {
+                step_id: String::new(),
+                wake_up_id: String::new(),
+                action_output: Value::Null,
+            });
+            let output = ActionOutput {
+                result: Some(awaited.action_output),
+                ..ActionOutput::default()
+            };
+
+            run_command(
+                &mut machine,
+                &runner,
+                &writer,
+                RunCommand::Awaited {
+                    step_id: awaited.step_id,
+                    output: Box::new(output),
+                },
+            )
+            .await
+        }
         "cancel" => cancel(&mut machine, &writer).await.map(|status| RunReport {
             final_status: status,
             ..RunReport::default()
