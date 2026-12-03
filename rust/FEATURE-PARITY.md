@@ -3659,6 +3659,34 @@ Artifact set: `rust/parity/backend/api-surface-diff-2026-12-03-envelope-tip.{jso
   and `isSystemSideEffect = false` (`31dbf99f-…`, workspace `7314bbe4-…`, application/webhook-targeted).
   `currentWorkspace` and `objects` succeed on the same token. No owner assigned; the differ has no leg
   that executes a resolver, so no ledger row moves while this root is failing.
+  - **Taken by `feature/core-workflows` (`e9de35a6`), on the two parts the row already named.**
+    `metadata/api/handlers.rs:1982` decodes `rt."userWorkspaceId"` as `Option<Uuid>` and
+    `metadata/api/handlers.rs:2024-2033` binds `rt."workspaceId" = $1` to the caller's workspace, matching
+    the `userWorkspace` join nine lines above it and `events/acl.rs:110-118`. Both are required:
+    `insert_webhook_role_target` (`metadata/api/handlers.rs:4588-4618`, reached from `create_webhook` and
+    `update_webhook`) writes a role target with no `userWorkspaceId` into the caller's *own* workspace, so
+    scoping the read alone still meets a NULL. Evidence in `rust/parity/current-user-fix/`: the port before
+    (`2026-12-03-port-before.json`, `data: null` + the decode message), the port after
+    (`2026-12-03-port-after.json`, the root answers with its member row and that member's `Admin` role), the
+    reference on the same selection (`2026-12-03-reference.json`) and the read-only database census that
+    decided part (b) (`2026-12-03-db-evidence.json`). No row was moved or deleted in the parity database.
+  - **The scoping is not only a read-cost change.** With the `Option` half in place and the bind removed,
+    `the_current_user_member_roles_are_scoped_to_the_callers_workspace` fails because a role target owned by
+    a *second* workspace, pointing at the caller's `userWorkspace` id, attaches its role to the caller's
+    member row (`[Member, Foreign admin]`). Each new test was measured red before the change and green after,
+    and each names the constraint that fired (`metadata/api/service.rs::db_tests`, the two cases added
+    beside `the_current_user_lists_carry_the_workspace_members`).
+  - **It also unblocks tests that were already red.** In a harness database holding 17 ownerless,
+    non-system-side-effect role targets left by other suites' fixtures, three of main's existing cases —
+    `the_current_user_lists_carry_the_workspace_members`, `…_dto_carries_the_user_preferences`,
+    `…_lists_the_available_workspaces` — fail on this decode (`/tmp/cw-lib-full.log`, and reproduced on the
+    pre-fix binary here). All five `the_current_user*` cases pass on the fixed tree with no assertion
+    changed. This is the attribution the `#214` note in `rust/UI_PARITY.md` left open as "4 reds,
+    unattributed".
+  - **Same defect class, still open:** `current_workspace_member` reads roles at
+    `metadata/api/handlers.rs:2196-2205` with `rt."userWorkspaceId" = $1` and no `workspaceId` predicate. It
+    decodes only `r.id`/`r.label`, so it cannot fail the way `MemberRoleOwnerRow` did, but a colliding
+    `userWorkspace` id across tenants would still attach the wrong role.
 - **Six `rest / route-extra` rows are collector inflation, not endpoints.** Five come from
   `#[cfg(test)]` routers the source scan reads as declarations:
   `routes/cors.rs:120` (module `:106`), `routes/json_framing.rs:152` (module `:94`),
@@ -3769,3 +3797,45 @@ no `CoreWorkflowVersion`/version roots, core-plane 200-vs-400 coercion status an
 literal-vs-variable wording (provenance is gone by the time a resolver sees `FieldSelection`), no
 `Unknown type` diagnostics — are listed in `rust/parity/workflow-roots/README.md` and in open task 1 of the
 stub-page cluster in `rust/UI_PARITY.md`.
+
+**Battery counts on the current build** (`rust/parity/workflow-roots/2026-12-03-wording-probes.json`,
+51 documents replayed against both sides and compared on three axes): **42 cases match the reference's
+messages**, 9 differ, **15 differ on `extensions.code`**, **32 differ on HTTP status**. The message
+differences are the literal-vs-variable split above. The code differences are every `var-*` case, where the
+reference reports request-level coercion as `BAD_USER_INPUT` and the port reports
+`GRAPHQL_VALIDATION_FAILED`, plus `lit-rule-missing-fieldkey` where the reference lists two missing fields
+and the port one. Four port-side captures in the same directory predate the wording alignment and are kept
+as its before half, marked as such in that `README.md`.
+
+A re-measure of the whole surface on this tree (`feature/core-workflows` at `b049c37c`, instance on `:3023`,
+`rust/parity/backend/api-surface-diff-2026-12-03-core-workflows.{json,-ledger.md}`) returns **76 rows /
+49 groups / 0 gaps** with `error battery: 0 cases differ` and 100% coverage on every axis
+(metadata 477/477 ops, core 534/534), and contains **0 rows mentioning `coreWorkflows`** — the ceiling
+described above, not a pass. The generated block's heading names the branch
+`feature/api-surface-diff` because that string is hardcoded at
+[rust/tools/api-surface-diff.py:1142](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/api-surface-diff.py#L1142);
+the file belongs to the differ lane, so it was left alone.
+
+## Union `project()` pruning — handoff status, corrected (2026-12-03)
+
+A patch was handed to this lane to prune non-matching inline fragments in
+`crates/server/src/metadata/api/service.rs::project` (`:2178`), because this lane owns that file. This
+note corrects the reason it was first declined: the claim made on the lane was that the union half the
+patch depends on (`UNION_REGISTRY`, `widget_configuration_typename`) was not on the base. That was wrong —
+both names are present in `crates/server/src/metadata/api/selection.rs` on this branch **and** on
+`origin/main` (4 matching lines each, measured with `grep -c`), and `FieldSelection.type_condition` is
+already produced by the parser and read at `selection.rs:11907` and `:11968`.
+
+What is actually true, and why the patch was still not applied here:
+
+- `project()` ignores `type_condition` entirely. It iterates `selection` by `field.name`
+  (`service.rs:2190-2207`), so a `… on PageLayoutChartWidgetConfiguration` fragment projects exactly like a
+  plain sub-selection. The divergence is real and unowned.
+- It cannot be closed from this lane. The discriminator lives inside a JSONB `configuration` column, so the
+  reference's `__typename` is wire-invisible, and the reference workspace has no dashboards and cannot be
+  given one (read-only). There is therefore no two-sided capture to pin the pruning against, and this
+  project's rule is that a parity row closes only with one.
+
+Handed back to the union lane (or to whoever next can produce a populated reference): the seam is
+`service.rs:2190`, the condition source is `field.type_condition`, and the evidence requirement is a
+reference response for a layout whose widget `configuration` resolves through a typed fragment.
