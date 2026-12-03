@@ -521,8 +521,8 @@
   },
   "crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY": {
    "buckets": {
-    "selection": [
-     "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+    "auth": [
+     "Missing authentication token"
     ]
    },
    "const": "COMMAND_MENU_ITEMS_QUERY",
@@ -531,9 +531,9 @@
    "http": 200,
    "kind": "query",
    "messages": [
-    "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+    "Missing authentication token"
    ],
-   "query": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }",
+   "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
    "root": "commandMenuItems",
    "variables": {}
   },
@@ -1535,10 +1535,8 @@
   },
   "crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY": {
    "buckets": {
-    "selection": [
-     "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
-     "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
-     "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+    "auth": [
+     "Missing authentication token"
     ]
    },
    "const": "COMMAND_MENU_ITEMS_QUERY",
@@ -1547,11 +1545,9 @@
    "http": 200,
    "kind": "query",
    "messages": [
-    "Unknown argument \"paging\" on field \"Query.commandMenuItems\".",
-    "Unknown argument \"filter\" on field \"Query.commandMenuItems\".",
-    "Cannot query field \"edges\" on type \"CommandMenuItem\"."
+    "Missing authentication token"
    ],
-   "query": "query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEffect } } } }",
+   "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
    "root": "commandMenuItems",
    "variables": {}
   },

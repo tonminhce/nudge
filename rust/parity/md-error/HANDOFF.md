@@ -348,3 +348,27 @@ rejected" to "the root accepts arguments the reference does not declare". The la
 half live: `probe-cmd-menu-read.py` shows the shipped document passing validation on both engines while a
 single invented field is rejected identically.
 
+### H8.4 — `main:10106-10108` still records this lane as held, and the reason is now met
+
+The batch P stamp `eb1ae633` writes, verbatim:
+
+> Excluded from this batch, with the reason measured rather than assumed: `feature/md-error-envelope` is held
+> by #246 until #233's caller regression is visible to the harness (`test_support.rs:160` bypasses
+> `selection::validate`);
+
+Both halves of that condition are now measured. `47d5a228` is an ancestor of main, so the document the harness
+could not see is no longer the one the app sends, and the blind spot itself is a test:
+`metadata/api/selection.rs:16105` drives all 50 inventoried `Endpoint::Metadata` documents through
+`selection::validate` without `test_support::run`, and it goes red three separate ways (validator bypassed,
+inventory text edited, inventory pieces edited — `BYPASS_RC=101`, `TAMPER_JOIN_RC=101`, `TAMPER_PIECE_RC=101`
+in `/tmp/mderr-nonvac-p7.log`). The two-sided capture on the batch P tree answers 50/50 rows with no
+selection-layer error on each engine and `selection-message disagreements between the two sides: 0`. Legs on
+that tree: `FMT_RC=0`, `SELECTION_RC=0` (83/0), `METADATA_API_RC=0` (333/0), `CLIPPY_RC=0` with 0 warning
+lines. So the sentence can become:
+
+> `feature/md-error-envelope` was held by #246 while the port's own `/metadata` documents were invisible to
+> the harness; that is closed on the batch P tree — `metadata/api/selection.rs:16105` runs all 50 inventoried
+> rows through `selection::validate` and three red runs prove it is not vacuous, and `#233`'s caller landed as
+> `47d5a228`. The lane is mergeable; what remains is its own contract work (H6 rows 1-3) and the differ fixture
+> in H1.
+

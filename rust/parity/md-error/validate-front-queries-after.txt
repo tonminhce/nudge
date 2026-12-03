@@ -64,10 +64,8 @@
     resolver: email must be an email
   PAGE_LAYOUT_DOCUMENT [getPageLayout/query] http=200 auth=1
     auth: Missing authentication token
-  COMMAND_MENU_ITEMS_QUERY [commandMenuItems/query] http=200 selection=3
-    selection: Unknown argument "paging" on field "Query.commandMenuItems".
-    selection: Unknown argument "filter" on field "Query.commandMenuItems".
-    selection: Cannot query field "edges" on type "CommandMenuItem".
+  COMMAND_MENU_ITEMS_QUERY [commandMenuItems/query] http=200 auth=1
+    auth: Missing authentication token
   CREATE_MANY_VIEW_FIELDS_MUTATION [createManyViewFields/mutation] http=200 auth=1
     auth: Missing authentication token
   CREATE_VIEW_FIELD_MUTATION [createViewField/mutation] http=400 coercion=2
@@ -184,8 +182,8 @@
     resolver: Email is not a valid email address
   PAGE_LAYOUT_DOCUMENT [getPageLayout/query] http=200 auth=1
     auth: Missing authentication token
-  COMMAND_MENU_ITEMS_QUERY [commandMenuItems/query] http=200 selection=1
-    selection: Cannot query field "edges" on type "CommandMenuItem".
+  COMMAND_MENU_ITEMS_QUERY [commandMenuItems/query] http=200 auth=1
+    auth: Missing authentication token
   CREATE_MANY_VIEW_FIELDS_MUTATION [createManyViewFields/mutation] http=200 auth=1
     auth: Missing authentication token
   CREATE_VIEW_FIELD_MUTATION [createViewField/mutation] http=400 coercion=2
@@ -245,16 +243,9 @@
     auth: Missing authentication token
 
 == verdict
-  reference: 49/50 rows carry no selection-layer error
-    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Unknown argument "paging" on field "Query.commandMenuItems".
-    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Unknown argument "filter" on field "Query.commandMenuItems".
-    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Cannot query field "edges" on type "CommandMenuItem".
-  port: 49/50 rows carry no selection-layer error
-    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: Cannot query field "edges" on type "CommandMenuItem".
-  selection-message disagreements between the two sides: 1
-    crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY
-      reference=['Unknown argument "paging" on field "Query.commandMenuItems".', 'Unknown argument "filter" on field "Query.commandMenuItems".', 'Cannot query field "edges" on type "CommandMenuItem".']
-      port=['Cannot query field "edges" on type "CommandMenuItem".']
+  reference: 50/50 rows carry no selection-layer error
+  port: 50/50 rows carry no selection-layer error
+  selection-message disagreements between the two sides: 0
 
 == rows the selection layer cannot be read from on the port
   crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT: Field "update" of required type "JSON!" was not provided. | Field "workspaceMemberId" of required type "UUID!" was not provided.
@@ -292,6 +283,7 @@
   crates/front-app/src/pages/core_index.rs::FIND_MANY_AGENTS_QUERY: both sides -> Missing authentication token
   crates/front-app/src/pages/core_index.rs::FIND_ONE_AGENT_QUERY: both sides -> Missing authentication token
   crates/front-app/src/pages/utility.rs::PAGE_LAYOUT_DOCUMENT: both sides -> Missing authentication token
+  crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY: both sides -> Missing authentication token
   crates/front-app/src/records.rs::CREATE_MANY_VIEW_FIELDS_MUTATION: both sides -> Missing authentication token
   crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION: both sides -> Missing authentication token
   crates/front-app/src/records.rs::OBJECTS_QUERY: both sides -> Missing authentication token
