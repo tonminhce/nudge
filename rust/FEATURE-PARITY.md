@@ -2809,14 +2809,20 @@ full-surface numbers are `rust/parity/backend/api-surface-diff-2026-12-03-re-mea
    `routes/mod.rs:66-95`, where `not_found_fallback` answers `index.html` for any extension-less GET,
    so an unmatched API path becomes the SPA shell. Closing it needs the API prefixes excluded from that
    fallback, which is the same contested file.
-   (3) **the engagement capture is not ported.** Upstream records a CLICK row before the redirect
-   (`campaign-tracking.controller.ts:77-81`) and an OPEN row before the GIF (`:97-103`); the port's
-   `rest_clusters/emailing.rs:152-164` reads `resolvedDestinationUrl` and redirects, and
-   `rest_clusters/emailing.rs:166-171` answers the pixel unconditionally, with no write to
-   `campaignEngagement` — that table has no port-side writer, so a two-sided capture of the row shape
-   would need the reference to be written. Out of scope for this lane; listed so the read-only
-   response-shape parity is not mistaken for the full feature.
-   (4) **the unsubscribe success branches are not ported**: a valid token is signed with the
+   (3) **PREMISE CORRECTED (2026-12-03, `feature/emailing-capture`, on main via `bd128537` + `79a733b9`):
+   the engagement capture IS ported, and there is no `campaignEngagement` table to write to.** The table
+   named in the original row does not exist in either engine of the reference — `campaignEngagement` is a
+   read-side TypeScript type (`modules/emailing/types/campaign-engagement.type.ts`); the upstream writer is
+   the event service (`campaign-engagement-event.service.ts`) landing CLICK rows in ClickHouse
+   `shortLinkClick` (migration `010-create-short-link-click-table.sql`) and OPEN rows in ClickHouse
+   `messageView` (`011-create-message-view-table.sql`). The port mirrors both into its `core` schema with the
+   same dedup keys (migration `20260101000700_core_campaign_engagement.sql`) and writes before it redirects /
+   before it answers the GIF: `rest_clusters/emailing.rs:487` inserts `core."messageView"`, `:513` inserts
+   `core."shortLinkClick"`, reached from `record_observation:530` and `capture_within_budget:610`. Pinned by
+   `an_open_writes_one_message_view_row_and_the_dedup_key_absorbs_the_replay`, `a_click_writes_its_short_link_row`,
+   `the_click_route_records_before_it_redirects`, `the_pixel_route_answers_the_gif_after_writing_the_row`.
+   What the ten rows below keep open is the *store substitution* and its consequences, not the capture.
+   (4) **the unsubscribe success branches have no reference-side observation** (the port does implement them, pinned below): a valid token is signed with the
    instance's own `APP_SECRET`, which a read-only probe cannot produce, so all four unsubscribe legs
    answer the measured `400`/685 page for every method they accept. The unported upstream branches are
    in `modules/emailing/controllers/unsubscribe.controller.ts` — the GET preferences page
@@ -2824,6 +2830,35 @@ full-surface numbers are `rust/parity/backend/api-surface-diff-2026-12-03-re-mea
    two result pages (`:93-114` and `:151-195`, with `setTopicOptOuts` `:169`, `setTrackingOptOut` `:183`,
    `unsubscribeFromEverything` `:109`/`:210` and `buildUnsubscribeResultPage` `:190`/`:215`), plus every
    `MessageSuppressionService` write behind them (injected at `:61`).
+   (4a) **Ten open rows for the emailing cluster, each with a main line anchor.** All of these are
+   **source-derived**, i.e. measured against the vendored upstream TypeScript, not against a live
+   reference response: the tracking token is plain `base64url(workspaceId.deliveryId.shortLinkId)` so a
+   forged token *could* be sent, but using one writes engagement rows into the reference's ClickHouse, and
+   the unsubscribe token is an AES-256-GCM envelope derived from the instance `APP_SECRET`
+   (`unsubscribe-token.service.ts:28`, `enc:v2:{keyId}:{base64(nonce||ct||tag)}`), which the harness does not
+   hold. So #164 is an **evidence ceiling, not a closed row** — do not describe any of it as fixed, closed or
+   verified.
+
+   | # | open deviation | port anchor | reference source |
+   | --- | --- | --- | --- |
+   | 1 | capture runs inline inside a 100 ms budget instead of being enqueued; the queue name `campaignEngagement` is absent from the port's registry | `emailing.rs:610` `capture_within_budget` | `campaign-engagement-capture.service.ts` → `RecordCampaignEngagementJob` |
+   | 2 | Postgres mirror instead of ClickHouse: `occurredAt` is microsecond precision against upstream `DateTime64(3)`, so two same-millisecond events sharing an `eventId` dedup upstream and survive here | `emailing.rs:478` `insert_open`, `:503` `insert_click`; migration `20260101000700_core_campaign_engagement.sql` | ClickHouse migrations `010`, `011` |
+   | 3 | no differ visibility: `core."messageView"` / `core."shortLinkClick"` are not metadata objects, so the `/metadata` leg can never see this cluster — the only observations are the lane's own `db_tests` (`:2663`) | — | — |
+   | 4 | no campaign statistics refresh after a recorded event; upstream's ClickHouse-backed engagement counters on the campaign are not ported | `emailing.rs:530` `record_observation` writes and returns | `messageCampaignService` counters |
+   | 5 | the engagement store reports available unconditionally, so upstream's "store down ⇒ skip capture" branch has no counterpart | `isAvailable()` in the store | `campaign-engagement-capture.service.ts` |
+   | 6 | check order: token format (`:680` `is_well_formed_token`) runs before the requester throttle (`:393`), so a dead Redis answers 400 here where upstream answers 500 | `emailing.rs:680`, `:393` | `unsubscribe.controller.ts:70-90` ordering |
+   | 7 | requester identity comes from `ConnectInfo<SocketAddr>` (`:1505`, `:1547`), not express `request.ip` with `trust proxy`, so behind a proxy every requester shares one bucket | `emailing.rs:1505`, `:1547` | `get-campaign-engagement-throttle-limits.util.ts` |
+   | 8 | stricter uuid form: the port requires canonical lowercase; `isValidUuid.ts:3` is case-insensitive, so the reference accepts an uppercase uuid the port rejects | `emailing.rs:117`, pinned by `decode_rejects_non_canonical_and_non_uuid_payloads` | `packages/twenty-shared/src/utils/validation/isValidUuid.ts:3` |
+   | 9 | the 302 carries no body; `res.redirect` emits an HTML redirect document. Never compared live | `emailing.rs:224` `redirect_response` | express `res.redirect` |
+   | 10 | the unsubscribe HTML is source-transcribed: the preferences page (`:1233`), one-click (`:1398`), throttle page (`:1380`) and the sealed-token path (`:759`) rest on the vendored TypeScript only | `emailing.rs:1233`, `:1398`, `:1380`, `:759` | `unsubscribe.controller.ts:115-149,151-195,196-220` |
+
+   Two code defects the lane found in its own writer, and the assertions that caught them — worth keeping
+   because neither shows up in a status code: (a) the last INSERT column was written `activityClass`
+   unquoted, Postgres folded it to `activityclass`, every engagement INSERT failed with `42703`, and because
+   `capture_within_budget` swallows errors the way upstream swallows an enqueue failure, both routes kept
+   answering 302 and the 42-byte GIF while writing nothing; (b) the first `find_suppression` took a
+   `topic_id` parameter but never bound it — a `unused variable` clippy hit on a function argument is a
+   missing WHERE clause, not a style problem. Both fixed in the writer.
    (5) **licence provenance for the `/cloudflare` row**: both upstream sources are marked
    `/* @license Enterprise */` at line 1 — `engine/core-modules/cloudflare/controllers/dns-cloudflare.controller.ts:1`
    and `engine/core-modules/cloudflare/guards/cloudflare-secret.guard.ts:1`. `rust/crates` carries no
@@ -4157,3 +4192,77 @@ Open rows this replaces, with the corrected targets:
    53 of them are `/metadata`-side and therefore sit behind #229's ability to read the port's metadata SDL;
    2 core-side rows are already closed and 1 (`RichText.blocknote` object field) plus 1
    (`RichTextFilterInput.blocknote`) remain. 7 declarations are excluded as dead.
+
+## 2026-12-03 batch R-1 — the 41-row REST cluster mapped to declared upstream surface (2 of its 4 missing rows were stale)
+
+`feature/wf-boot` landed as merge `9e654f0a`. Tip `20cd1bb3`, merge-base `865a1cef` — the lane's own
+earlier commits (`78b9428a`…`865a1cef`, the `#242` mount slice) were already in main from batch Q, so the
+delta here is 2 commits / 7 files / **0 paths under `rust/crates` or `rust/tools`**. Evidence only.
+
+Recounted from `rust/parity/wf-boot/rest-surface-census-2026-12-03.json`, not taken from the report:
+`controllers` 45, `method_decorated_routes` 141, `concrete_route_instances_method_x_base` 151,
+`enterprise_licensed_files` 4. Its `differ_route_row_kinds` reproduces the batchM set exactly
+(37 `route-extra` + 4 `route-missing` + 12 `framing` + 6 `op-extra` + 14 `error-*` + 2 `union-*` +
+1 `introspection` = 78), which is what makes the mapping below auditable.
+
+- **The 37 `/auth/*` rows are class (a) and stay closed.** `REST-AUTH-CENSUS.md` probed all 37 live
+  (404 cannot-route on every method the port registers) and the census adds the structural half: upstream
+  `/auth` is exactly 17 redirect/callback routes across 7 controllers, none of them the port's 37.
+- **`/rest/open-api/core` + `/rest/open-api/metadata` are NOT port gaps — the batchM rows are a
+  pre-change measurement.** The census body still carries the verdict "a real declared gap; the fix is a
+  port controller", which is wrong against the current tree: the alias is registered at
+  `rust/crates/server/src/routes/rest_app/mod.rs:57-58` (landed `c72b113a`, 13:12:42 +0700) and pinned by
+  two tests — `rust/crates/server/src/routes/rest_app/open_api.rs:135` (authed → 200, `openapi` equals
+  `3.1.1`, `paths` and `servers[0].url` equal to `discovery::open_api::base_schema`) and `:162` (anonymous
+  → 403 `FORBIDDEN_EXCEPTION` / "Missing authentication token"). Both rows in the batchM JSON read
+  "port answers http 400 via record-catch-all: object 'open-api' not found" because that set is stamped
+  `measuredAt: 2026-12-03-batchM`, i.e. before `c72b113a`. Residual, once re-measured: the document, not
+  the route — reference captures on main are 895,271 B (core) and 77,296 B (metadata), the port answers a
+  base schema. Tracked by #250 (re-capture) and #257 (re-measure); the rows cannot be re-pointed by hand.
+- **The `503 openapi_unavailable` label was mine, not a lane's — attribution corrected.** This row
+  originally said the label "arrived in a lane report". That claim is unsupported and the lane correctly
+  disowned it: the string exists nowhere except this file. `git grep` over every local branch head returns
+  only this line, a filesystem sweep of the repo (ignored paths included) and of `/tmp` finds no report,
+  capture, or ledger carrying it, and the port's discovery module has no `SERVICE_UNAVAILABLE` path at all —
+  `routes/discovery/open_api.rs` returns `StatusCode::OK` at both `:231` and `:238`. It entered as my own
+  inference while cross-reading the census about how the `/rest/open-api/*` paths resolve, and I recorded
+  the inference as if it had a source. What actually has evidence: the pre-alias 400 record-catch-all in the
+  batchM set, and the post-alias 200/403 pair pinned at `rest_app/open_api.rs:135` and `:162`. No 503 state
+  exists on either plane.
+- **`/file` is a phantom row, not a capability gap.** The batchM row itself shows both sides at 404
+  ("reference … http 404 on the reference", "port answers http 404 via cannot-route"), and
+  `file.controller.js` declares only subpath routes. Differ fix: #253.
+- **`/rest/ai/generate-text` stays CEILING.** Declared (`POST`, `JwtAuthGuard` + `AccessPolicyGuard`), but
+  the AI surface is entitlement-gated on the reference, so only the status-equivalent 400s are provable
+  read-only. Do not read 400-vs-400 as behavioural parity.
+- **#225 declared half closes here, capture half does not.** `app-billing.controller.js` declares
+  `GET credits` + `POST charge`; the reference holds 0 billing tables in any schema, `core."apiKey"` has no
+  token-hash or `applicationId` column and `applicationAuthorization` has 0 rows, so an
+  `APPLICATION_ACCESS` token is unmintable read-only and the five guarded legs stay labelled CEILING.
+
+The `#242`/`#247` flip evidence in `rust/parity/wf-boot/out/flips-2026-12-03.log` is genuine, and that is
+what a flip has to look like: `BASELINE_RC=0` on 4 tests, then `FLIP1_RED_RC=101` / `FLIP2_RED_RC=101` /
+`FLIP3_RED_RC=101` each naming exactly one red test —
+`consumers::tests::the_api_process_mounts_the_dispatcher_without_consuming` (`consumers.rs:160`),
+`…the_consumer_mount_spawns_the_run_and_wake_loops` (`:186`), `…a_shipped_process_launches_the_worker_binary`
+(`:203`) — then `RESTORED_DIFF_LINES=0` and `FLIP_GREEN_RC=0`. Mount anchors re-checked on main:
+`lib.rs:85` `consumers::start`, the four `tokio::spawn`s at `workflow/dispatcher.rs:703-706`,
+`rust/infra/Dockerfile:16` and `rust/infra/docker-compose.prod.yml:45` `entrypoint: ["nudge-worker"]`.
+
+Two environment facts worth keeping next to the harness:
+`rust/crates/server/src/test_support.rs:1` `test_redis_url()` reads **`TEST_REDIS_URL` only**, while eight
+other modules read `TEST_METADATA_REDIS_URL`; the canonical harness exports both
+(`rust/tools/test-workspace.sh:180-181`), so the `workflow::` leg is inside gate coverage — but a hand leg
+that exports only the metadata var makes `seeded_workflow_workspace` return `None` and produces 44
+`expect("workflow workspace")` panics that read exactly like a product regression. The lane's
+`workflow::` leg on its own fixture DB measured 269 passed / 0 failed in 272.59s (`WORKFLOW_LEG2_RC=0`).
+
+Gate for this batch: `FMT_RC=0` and `CLIPPY_RC=0`, but clippy finished in 0.59s with 0 `Checking` lines —
+legitimate only because the merge applied 0 code files, so it is a no-op confirmation rather than a fresh
+compile proof. The canonical harness was not re-run: the code tree is unchanged from the batch Q tip that
+measured 3239 passed / 0 failed.
+
+Also fixed while merging: the batchM 78-row set that seven tracked documents cite as their evidence
+(`rust/UI_PARITY.md`, `REST-AUTH-CENSUS.md`, `rest-routes/LEDGER-ROWS.md`, `rest-routes/MEASUREMENTS.md`,
+the wf-boot ledger and census, and the census JSON) was **untracked** — 121,322 B of working-tree-only
+proof. Committed as `d2e8a650`.

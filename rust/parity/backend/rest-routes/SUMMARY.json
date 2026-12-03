@@ -6,6 +6,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "67",
    "body_bytes": 67,
+   "body_chars": 67,
    "top_keys": [
     "message",
     "error",
@@ -18,6 +19,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "67",
    "body_bytes": 67,
+   "body_chars": 67,
    "top_keys": [
     "message",
     "error",
@@ -30,6 +32,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "67",
    "body_bytes": 67,
+   "body_chars": 67,
    "top_keys": [
     "message",
     "error",
@@ -42,6 +45,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "67",
    "body_bytes": 67,
+   "body_chars": 67,
    "top_keys": [
     "message",
     "error",
@@ -57,6 +61,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "69",
    "body_bytes": 69,
+   "body_chars": 69,
    "top_keys": [
     "message",
     "error",
@@ -69,6 +74,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "91",
    "body_bytes": 91,
+   "body_chars": 91,
    "top_keys": [
     "message",
     "error",
@@ -81,6 +87,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "91",
    "body_bytes": 91,
+   "body_chars": 91,
    "top_keys": [
     "statusCode",
     "message",
@@ -93,6 +100,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "91",
    "body_bytes": 91,
+   "body_chars": 91,
    "top_keys": [
     "statusCode",
     "message",
@@ -108,6 +116,7 @@
    "content_type": "application/json",
    "content_length": "",
    "body_bytes": 92,
+   "body_chars": 92,
    "top_keys": [
     "statusCode",
     "messages",
@@ -120,6 +129,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "99",
    "body_bytes": 99,
+   "body_chars": 99,
    "top_keys": [
     "statusCode",
     "error",
@@ -132,6 +142,7 @@
    "content_type": "application/json",
    "content_length": "",
    "body_bytes": 92,
+   "body_chars": 92,
    "top_keys": [
     "statusCode",
     "messages",
@@ -144,6 +155,7 @@
    "content_type": "application/json; charset=utf-8",
    "content_length": "100",
    "body_bytes": 100,
+   "body_chars": 100,
    "top_keys": [
     "statusCode",
     "error",
@@ -159,6 +171,7 @@
    "content_type": "application/json",
    "content_length": "",
    "body_bytes": 92,
+   "body_chars": 92,
    "top_keys": [
     "statusCode",
     "messages",
@@ -170,7 +183,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "894909",
-   "body_bytes": 894899,
+   "body_bytes": 894909,
+   "body_chars": 894899,
    "top_keys": [
     "openapi",
     "info",
@@ -189,6 +203,7 @@
    "content_type": "application/json",
    "content_length": "",
    "body_bytes": 92,
+   "body_chars": 92,
    "top_keys": [
     "statusCode",
     "messages",
@@ -197,16 +212,21 @@
    "body_head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
   },
   "port_authed": {
-   "status": 400,
+   "status": 200,
    "content_type": "application/json; charset=utf-8",
-   "content_length": "106",
-   "body_bytes": 106,
+   "content_length": "5038",
+   "body_bytes": 5038,
+   "body_chars": 5028,
    "top_keys": [
-    "statusCode",
-    "error",
-    "messages"
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths"
    ],
-   "body_head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'open-api' not found. eg: companies\"]}"
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
   }
  },
  "openapi-metadata-rest": {
@@ -216,6 +236,7 @@
    "content_type": "application/json",
    "content_length": "",
    "body_bytes": 92,
+   "body_chars": 92,
    "top_keys": [
     "statusCode",
     "messages",
@@ -227,7 +248,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "76935",
-   "body_bytes": 76925,
+   "body_bytes": 76935,
+   "body_chars": 76925,
    "top_keys": [
     "openapi",
     "info",
@@ -245,6 +267,7 @@
    "content_type": "application/json",
    "content_length": "",
    "body_bytes": 92,
+   "body_chars": 92,
    "top_keys": [
     "statusCode",
     "messages",
@@ -253,16 +276,21 @@
    "body_head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
   },
   "port_authed": {
-   "status": 400,
+   "status": 200,
    "content_type": "application/json; charset=utf-8",
-   "content_length": "106",
-   "body_bytes": 106,
+   "content_length": "5058",
+   "body_bytes": 5058,
+   "body_chars": 5048,
    "top_keys": [
-    "statusCode",
-    "error",
-    "messages"
+    "openapi",
+    "info",
+    "servers",
+    "components",
+    "security",
+    "externalDocs",
+    "paths"
    ],
-   "body_head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'open-api' not found. eg: companies\"]}"
+   "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
   }
  },
  "openapi-core-plain": {
@@ -271,7 +299,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "5038",
-   "body_bytes": 5028,
+   "body_bytes": 5038,
+   "body_chars": 5028,
    "top_keys": [
     "openapi",
     "info",
@@ -287,7 +316,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "894909",
-   "body_bytes": 894899,
+   "body_bytes": 894909,
+   "body_chars": 894899,
    "top_keys": [
     "openapi",
     "info",
@@ -305,7 +335,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "5038",
-   "body_bytes": 5028,
+   "body_bytes": 5038,
+   "body_chars": 5028,
    "top_keys": [
     "openapi",
     "info",
@@ -321,7 +352,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "5038",
-   "body_bytes": 5028,
+   "body_bytes": 5038,
+   "body_chars": 5028,
    "top_keys": [
     "openapi",
     "info",
@@ -340,7 +372,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "5058",
-   "body_bytes": 5048,
+   "body_bytes": 5058,
+   "body_chars": 5048,
    "top_keys": [
     "openapi",
     "info",
@@ -356,7 +389,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "76935",
-   "body_bytes": 76925,
+   "body_bytes": 76935,
+   "body_chars": 76925,
    "top_keys": [
     "openapi",
     "info",
@@ -373,7 +407,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "5058",
-   "body_bytes": 5048,
+   "body_bytes": 5058,
+   "body_chars": 5048,
    "top_keys": [
     "openapi",
     "info",
@@ -389,7 +424,8 @@
    "status": 200,
    "content_type": "application/json; charset=utf-8",
    "content_length": "5058",
-   "body_bytes": 5048,
+   "body_bytes": 5058,
+   "body_chars": 5048,
    "top_keys": [
     "openapi",
     "info",
@@ -400,6 +436,23 @@
     "paths"
    ],
    "body_head": "{\"openapi\":\"3.1.1\",\"info\":{\"title\":\"Twenty Api\",\"description\":\"Use this page to explore and call the **REST API**.\\n\\n## Authentication\\n\\nS"
+  }
+ },
+ "_provenance": {
+  "tool": "rust/parity/backend/rest-routes/capture.py",
+  "capturedAtUtc": "2026-12-03T07:40:24Z",
+  "branch": "feature/rest-routes",
+  "headSha": "14096433",
+  "reference": {
+   "base": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "hostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "methods": "GET only",
+   "tokenFile": "/tmp/rest-routes-ref-token.json"
+  },
+  "port": {
+   "base": "http://127.0.0.1:3055",
+   "tokenFile": "/tmp/nudge-token-rest-routes.json",
+   "servedBy": "pid 1850 /tmp/nudge-target-rest-routes/debug/nudge-server"
   }
  }
 }

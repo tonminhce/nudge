@@ -1,23 +1,30 @@
 # Ledger rows for the workflow section (2026-12-03, lane wf-recovery, #241)
 
-Splice target: `rust/UI_PARITY.md` on main, after the subsection
-`### Workflow action types, counted off the dispatcher on main` (main `2c2d3354` line 9272) and before
-`### Ledger state written during the batch L gate` (line 9321). The lane does not edit `UI_PARITY.md`
-while a batch chain is in flight: `/tmp/batchO3.sh:66-73` appends its own batch block to that file and
-then runs `git apply --index /tmp/billing-ledger.patch` against it, so a lane insert shifts the staged
-patch's context lines and the billing rows are lost silently.
+Splice target: `rust/UI_PARITY.md`, as a subsection between `### Workflow action types, counted off the
+dispatcher on main` and `### Ledger state written during the batch L gate`. The lane does not edit
+`UI_PARITY.md` while a batch chain is in flight: the chain scripts append their own block to that file and
+then run `git apply --index` against it (`/tmp/batchO3.sh:66-73` with `/tmp/billing-ledger.patch`), so a
+lane insert shifts the staged patch's context lines and the batch's rows are lost silently.
 
-Splice status: the block below is inserted on this branch between `### Workflow action types, counted
-off the dispatcher on main` and `### Ledger state written during the batch L gate`, which sit at lines
-9272 and 9435 of `rust/UI_PARITY.md` on the tip this branch now carries. The first splice commit was
-rewritten by the rebase onto main `4996db01` and is `7ba26fa7`; after `/tmp/gate-batchO6-done` landed the
-copy in `rust/UI_PARITY.md` was refreshed from this file so it carries the measured leg table and the
-flip output rather than the pre-leg plan. Anchors were re-grepped before and after the refresh, and the
-insertion remains pure relative to main — the block is byte-equal to the text below it.
+Splice status: landed, and this file is no longer the copy that readers see. `61a9e22d` inserted the block
+below into `rust/UI_PARITY.md` from this file at branch tip `d8f3bf78`; `bbe79488` then merged
+`feature/wf-recovery-universe` with `-X ours` and `rust/UI_PARITY.md` restored to main's version, so main
+carries one copy of these rows instead of two. After that merge changes go into main's copy directly — the
+heading suffix recording the splice and the "not on main yet" provenance paragraph were replaced by a
+landing note, and the block below was kept byte-equal to it.
 
 ---
 
 ### Stale workflow-run recovery: the sweep universe and the reference contract (2026-12-03, branch `feature/wf-recovery-universe`, source commit `b882bf1e`)
+
+Provenance: the branch merged at `bbe79488`, so `workflow/repository.rs:760-797` carries the
+universe-derived bound on main (`rust/crates/server/src/workflow/repository.rs`, md5
+`ad47959ba8e487b1c9e19e612426bc1f`) and the block below is main's copy, not a lane insert. The legs
+recorded here are lane legs, not gate evidence: they ran with `CARGO_INCREMENTAL=0
+CARGO_PROFILE_DEV_DEBUG=0` against a lane-private target directory, and no canonical
+`rust/tools/test-workspace.sh` leg has run on a tree containing this change — the batch P gate stopped at
+its fmt leg on another lane's file, so the harness verdict for this tree is still outstanding. The nine
+OPEN rows below are contract findings against the vendored upstream tree and stay open regardless.
 
 What this slice changes, one file, test module only:
 `rust/crates/server/src/workflow/repository.rs:760-797`.

@@ -131,8 +131,11 @@ for side in results:
 out = {
     "_provenance": {"tool": "rust/parity/backend/rest-routes/probes/segment-order.py",
                     "capturedAtUtc": stamp, "branch": branch, "headSha": head,
-                    "reference": {"base": ref_base, "hostHeader": ref_host},
-                    "port": {"base": PORT_BASE or None}},
+                    "reference": {"base": ref_base, "hostHeader": ref_host,
+                                  "tokenFile": os.environ.get("REF_TOKEN_FILE",
+                                                              "/tmp/rest-routes-ref-token.json")},
+                    "port": {"base": PORT_BASE or None, "servedBy": port_binary(PORT_BASE),
+                             "tokenFile": os.environ.get("PORT_TOKEN_FILE") if PORT_BASE else None}},
     "nodeCountGuard": {"before": before, "after": after},
     "rows": results,
 }

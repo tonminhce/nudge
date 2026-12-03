@@ -8422,6 +8422,18 @@ Measured, both themes (`rust/parity/frontend/onboarding/diff-onboarding-dark.txt
   except two rows that differ in *content*, not geometry: `toast message` (reference
   `There is an issue with your token. Please try again.` vs port `Invalid email verification token`) and
   `toast icon` (`tabler-icon-alert-triangle` vs `tabler-icon-circle-x`). Open rows 1 and 2.
+- **Superseded by a state-controlled re-capture (2026-12-03, `feature/auth-capture` `6a61cf50`, merged as
+  `1f2243e0`)**: the batch N numbers above came from a capture where 22 of 24 rows compared different pages
+  (invalid reference tokens bounced to `/objects/probes` and `/welcome`) and no computed-style leg ran.
+  `rust/parity/auth-flow/AUTH-CAPTURE-2.md` is the valid set: 24 rows, 0 match, 0 style-match,
+  20 routing-match, 2 delta, 2 unproven, against port build `12ebefb4942b02ec`. The 20 `routing-match` rows
+  prove the redirects empirically (`/reset-password-token`, `/workspace-activation`, `/create/profile`,
+  `/sync/emails` and the rest land on `/welcome` on BOTH sides) instead of assuming them. The 2 `delta` rows
+  are the `/verify-email` error card in both themes (18+3 element pairs, 0 text-delta-free pairs, 2 icon
+  glyph deltas, 19 structural residuals) — note the bundle they were captured against predates the toast-icon
+  and copy fixes now on main, so they are re-measure inputs, not the current behaviour. The 2 `unproven` rows
+  are `/invite-hash`: the reference renders its invite card while the port redirects to `/welcome`, and the
+  port's own hash selection (see below) has not been re-run yet.
 - Six of those rows were live deltas before the measurement loop and are identical now, each fixed from
   the capture: button `border-radius` `--t-border-radius-lg` → `--t-border-radius-md` (32px → the
   reference's 16px, `:179`), the missing label span (42 → 46 nodes, `:218`), the missing
@@ -8454,16 +8466,30 @@ was rebuilt and re-captured after the last change, so the frames above come from
 
 ### Open tasks (cluster 3)
 
-1. **The port cannot branch on an auth error code.** `decode_json_response`
-   (`rust/crates/front-core/src/client.rs:405-418`) turns a non-2xx into
-   `ClientError::Response { status, message }` from `messages[0]` and drops the `error` token, so
-   `/auth/verify-email`'s `INVALID_TOKEN` (`{"statusCode":403,"error":"INVALID_TOKEN","messages":
-   ["Invalid email verification token"]}`, measured live) collapses into the same string as every other
-   failure and the reference's `userFriendlyMessage` is unreachable. Upstream distinguishes them in
-   `twenty-server/.../email-verification.exception.ts:27`. Fixing the copy means changing the shared
-   transport and the server's message, both outside this lane.
-2. **Error-tone icon name** — `rust/crates/front-ui/src/components/toast.rs:36` maps the error tone to
-   `circle-x`; the reference's verification toast uses `alert-triangle`. Shared component, not this lane.
+1. **The port derives the auth copy client-side; the server never emits `userFriendlyMessage`.** The
+   original wording of this row claimed `decode_json_response` drops the `error` token — that mechanism is
+   stale on main: `ClientError::Response` carries `code: Option<String>`
+   (`rust/crates/front-core/src/client.rs:164-169`) and `response_code`
+   (`rust/crates/front-core/src/client.rs:522-538`) reads `extensions.code`, then falls back to the REST
+   body's `error` key, so `/auth/verify-email`'s `INVALID_TOKEN` reaches the caller as a code. What is still
+   missing is the reference's server-side copy: `AuthError::Body`
+   (`rust/crates/server/src/auth/error.rs:103-111`) serialises `statusCode`, `messages` and `error`, and no
+   `userFriendlyMessage` anywhere in the file, so
+   reference's `userFriendlyMessage` (`{id, message}`, derived in the server exception layer, upstream
+   `twenty-server/.../email-verification.exception.ts:27`) has no port counterpart — the port now derives
+   the equivalent text client-side from the 8-code table at
+   `rust/crates/front-app/src/pages/onboarding.rs:309` via `email_verification_friendly_message`
+   (`:335`, used by both the verify and the resend legs). Same rendered sentence, different owner of the
+   derivation: a contract difference that stays open, not a closed row.
+2. **Error-tone icon name — fix landed, closing capture outstanding.**
+   `rust/crates/front-ui/src/components/toast.rs:35-36` now maps both the warning and the error tone to
+   `alert-triangle`, pinned by `error_tone_renders_the_upstream_alert_triangle_glyph` (`:374`, which asserts
+   the `tabler-icon-alert-triangle` glyph is present AND `tabler-icon-circle-x` is absent). This row closes
+   only when a re-capture against a wasm built from this tree shows `alert-triangle` on the port side in both
+   themes; the `2 delta` rows in `rust/parity/auth-flow/AUTH-CAPTURE-2.md` were measured against port build
+   `12ebefb4942b02ec`, which predates the change, so they are not that evidence. Re-measure command:
+   `cd rust/crates/front-app && CARGO_TARGET_DIR=/tmp/nudge-target-auth-flow trunk build --release`, then
+   `DIST_SRC=$PWD/dist PORT=3026 sh rust/parity/auth-flow/run-port-legs.sh`.
 3. **Plane and operation-name divergence is real, not cosmetic** — the reference runs all three flows as
    `/metadata` GraphQL mutations (`VerifyEmailAndGetLoginToken`, `ValidatePasswordResetToken`,
    `GetWorkspaceFromInviteHash` — pinned by `the_rest_bodies_use_the_argument_names_captured_from_the_reference`,
@@ -9318,12 +9344,16 @@ by measurement alone — it needs the consumer wired and then a two-sided captur
 actually resumes. That seam belongs with #151/#166 (queue producers and per-consumer namespace),
 not with the action-type census.
 
-### Stale workflow-run recovery: the sweep universe and the reference contract (2026-12-03, branch `feature/wf-recovery-universe`, source commit `b882bf1e`) (spliced from `rust/parity/core-workflows/LEDGER-ROWS.md` on branch tip `d8f3bf78`)
+### Stale workflow-run recovery: the sweep universe and the reference contract (2026-12-03, branch `feature/wf-recovery-universe`, source commit `b882bf1e`)
 
-Provenance: rows 1-9 below describe branch `feature/wf-recovery-universe`, which is **not on main yet**
-(batch P candidate; the test-target change at `workflow/repository.rs:760-797` and its legs are lane-side,
-not gate evidence). The nine OPEN rows are contract findings against the vendored upstream tree and hold
-regardless of where this branch lands.
+Provenance: the branch merged at `bbe79488`, so `workflow/repository.rs:760-797` carries the
+universe-derived bound on main (`rust/crates/server/src/workflow/repository.rs`, md5
+`ad47959ba8e487b1c9e19e612426bc1f`) and the block below is main's copy, not a lane insert. The legs
+recorded here are lane legs, not gate evidence: they ran with `CARGO_INCREMENTAL=0
+CARGO_PROFILE_DEV_DEBUG=0` against a lane-private target directory, and no canonical
+`rust/tools/test-workspace.sh` leg has run on a tree containing this change — the batch P gate stopped at
+its fmt leg on another lane's file, so the harness verdict for this tree is still outstanding. The nine
+OPEN rows below are contract findings against the vendored upstream tree and stay open regardless.
 
 What this slice changes, one file, test module only:
 `rust/crates/server/src/workflow/repository.rs:760-797`.
@@ -10116,3 +10146,148 @@ annotated the superseded "selector issues in the tool" paragraph instead of dele
 
 Gate legs on this tree: `FMT_RC` and `CLIPPY_RC` from `/tmp/batchP-gate.log`, harness passed=3239 failed= with
 `HARNESS_RC=0`. Batch O's own leg was green separately (passed=3191 failed=0 on tree `4996db01`).
+
+## Batch Q gate verdict (2026-12-03, tip 9ff62b12)
+
+Legs merged, each measured before the merge (per-lane // counts and the post-merge
+ guard are in the gate log): `feature/app-behavior-captures` (the #216 route-proof audit plus the
+served-CSS provenance attribution), `feature/core-workflows` (the `schema.rs` registration handoff it
+declined to land), `feature/emailing-capture` (the #164 unsubscribe/engagement cluster restated as a
+source-derived evidence ceiling), `feature/rest-routes` (39 parity artifacts for #250-#254; its only
+`rust/crates` hunk is the `open_api.rs` url-literal wrap that main already carries as `89fd74fe`, so the
+merge is net-zero on code), and `feature/wf-recovery-universe` (retires the "not on main yet" provenance at
+the stale-run recovery block; main's `workflow/repository.rs` md5 was verified equal to the branch's
+assertion before merging).
+
+Excluded with measurements, not judgement: `feature/chat-surface` (its tip grew from 0 to 5 `rust/crates`
+files — `pages/chat.rs`, `chat.css`, `app.rs`, `pages.rs`, `index.html` — on a merge-base `e7f18a6f` that is
+110 commits behind main, and two of those are shared registration files, so it needs its owner to rebase
+onto `eb1ae633` and run its own legs before a batch can gate it), `feature/workflow-wake`
+(`git diff main <lane> -- rust/crates` = 397 insertions / 7,584 deletions across 23 files, so the branch is
+strictly behind main and a merge is a revert machine) and `feature/md-error-envelope` (12 commits, 4 files
+under `metadata/api/**`, whose exclusive owner is the live meta-converge session; #233 is withdrawn —
+upstream has no core-plane `commandMenuItems` — and the remaining blocker is a fixture that actually reaches
+`selection::validate`, since `metadata/api/test_support.rs:160` never calls it).
+
+Correction (2026-12-03 ~08:35Z, `e633adb9`): that last blocker was resolved after this verdict was written. The
+parked branch now carries the fixture and the validated-root flip (`d8af725c`, pushed, fmt 0 / selection 83-0 /
+`metadata::api` 333-0 / clippy 0, with three named red proofs including `BYPASS_RC=101`), so `feature/md-error-envelope`
+is no longer held by a missing fixture. It is held because its H2/H5 copies are now WORSE than
+`feature/meta-converge-2`'s — it keeps the UUID parse, keys the partial-data arm on a literal root-name list and
+echoes the message it was fixing — so only its command-menu rows (`getRoles` bypass, the location-less envelope
+for #249, the H6.1 arity entry) are still unique. See the `feature/meta-converge-2` block below.
+
+Gate legs on this tree: `cargo fmt --all --check` rc=0, `cargo clippy -j 2 --workspace
+--all-targets -- -D warnings` rc=0, `bash rust/tools/test-workspace.sh` rc=0 with passed=3239 failed=0 across 11 `test result:` blocks (recomputed from the harness log; the chain's
+awk printed an empty failed field because the sum of zero matches renders blank).
+Net code applied by this batch versus its start tip `eb1ae633`: 0 `rust/crates` files (none). The chain
+logged this as `net_crates_vs_6f0e20b7 count=0` because the re-arm ran after the merges, so its `$PREV` was
+the already-merged tip; the hand measurement against `eb1ae633` is also 0, which is the number that matters.
+Differ re-measure rc=deferred: differ deferred to a hand leg with OUT_DIR/UI_PARITY_MD pointing at /tmp against the corrected 103-row baseline (the earlier
+78/56 figure came from the pre-fix instrument).
+
+## `feature/meta-converge-2` (`bff1124b` + `b4f8a23e`) answers the parked H2/H5 rows — branch state, NOT landed (2026-12-03 ~08:2xZ)
+
+The lane was tasked with the `selection::validate` fixture that #246 was waiting on; instead it took
+the H2/H5 handoff from `feature/md-error-envelope` and closed both on its own two-sided captures.
+Verified against main before recording any of it:
+
+- **H2 (not-found envelope on the page-layout roots)** — GraphQL `cases=17 matched=4 -> matched=15`,
+  REST `paths=6 matched=3 -> matched=6`, bodies byte-identical including `"code":"PAGE_LAYOUT_NOT_FOUND"`
+  on the REST plane. Sub-question (a) — why `getPageLayout` returns `data` while the tab root returns
+  `data: null` — is answered by capture, not inference: the reference keys partial data by the **alias**,
+  and the port's deciding site is `metadata/api/handlers.rs:283` with `ResponsePayload::errors`
+  (`handlers.rs:97`); nullability itself already lives in `ROOT_TYPE_TEXTS` (`selection.rs:4577`, 33/361
+  roots nullable), so the branch derives the partial-data arm from that table rather than a second list.
+- **H5 (`PageLayoutWidget.position` union leaf)** — triple added at `selection.rs:3034`; the differ's
+  union leg reports 3/3 members and 0 fields without a leaf pin, and the `union-unvalidated` row that
+  named it disappears.
+- **H3 stays open on purpose** (`INVALID_*` envelopes carrying a `subCode` the reference never sends,
+  pin at `page_layouts.rs:1572`): reaching those writers needs a create/update on the reference, which is
+  read-only. Not edited, so the row cannot close by accident.
+- **Write-root not-found messages** are pinned by source-equality against the upstream flat-entity utils,
+  not by a two-sided capture — a mutation would be needed. Still open.
+- **NEW open row:** the metadata plane rejects multi-root documents. `layout-beside-good` and
+  `tab-beside-good` are the only two cases still `DIFF`, and for a reason unrelated to H2 —
+  `metadata/api/graphql.rs:383` raises `Operation "query" has more than one root field.` where the
+  reference executes both roots and propagates nulls across them. This blocks the sibling-data half of
+  H2(a) on the port side and sits on the same seam as #136. Owner: whoever takes root-count validation in
+  that file.
+
+**Ordering constraint for the differ (H1, #232).** The branch's `--differ-fidelity-selftest` exits 1 with
+one new failure (`message of a constructed error cites the shared envelope writer instead of the line that
+wrote the value: 'rust/crates/server/src/metadata/api/errors.rs:170'`), and the cause is checked, not
+taken on faith: `rust/tools/api-surface-diff.py:2651-2659` anchors on `subCode:
+"PAGE_LAYOUT_WIDGET_NOT_FOUND"` and the literal `"Page layout widget not found"`, which main does write
+(`metadata/api/page_layouts.rs:217`), while the branch replaced both with the reference's wording. The
+replacement literal the handoff proposes (`"Page layout to update not found"`, `page_layouts.rs:259`)
+**does not exist on main at all** — `grep` for `layout_to_update_not_found` over main's `page_layouts.rs`
+returns nothing. So the fixture edit must land in the same batch as the merge, never before it: applied to
+main alone it turns a green selftest red. Line numbers in the handoff (`:2358-2367`) are from the lane's
+own copy of the tool; main's block is `:2651-2659`.
+
+**Not comparable numbers, stated so they are not reused:** the lane's differ run reads
+`rows=66 apiDivergences=66 dataDerived=0 gaps=0` against its own `:3051` binary. The corrected baseline on
+main is 103 rows / 59 groups. The two figures are not a 37-row improvement — the fidelity selftest fails
+on that tree, so some legs are not running under the same conditions. The re-measure (#257) and the batch
+that merges this branch are one step, not two.
+
+Merge-relevant facts: 5 files under `metadata/api/**`, +409/-52 (`errors.rs` +14, `handlers.rs` +7,
+`page_layouts.rs` 326 changed, `selection.rs` +44, `service.rs` +70). `feature/md-error-envelope`
+(`d8af725c`, 14 commits ahead) is **superseded for H2/H5** — the lane's copy removes the UUID parse so a
+non-UUID `id` behaves like the reference's opaque string, keys the partial-data arm on `ROOT_TYPE_TEXTS`
+instead of a literal root-name list, and uses upstream's `to update`/`to destroy` messages; landing both
+copies would revert those three behaviours. What the parked branch still carries alone is the
+`commandMenuItems` caller work behind #233.
+
+## Retained-DB invariant: sibling suites grow `core."workspace"`, so a "flat universe" claim is scoped to one module (2026-12-03, measured by the emailing lane on the post-batch-P rebase)
+
+The emailing lane re-ran its twice-run determinism leg on the rebased tip and the universe was flat for
+its own module but not for the whole filtered run:
+
+| leg | filter | universe before | after |
+| --- | --- | --- | --- |
+| 1 | `routes::rest_clusters::emailing` only | `mv=25\|slc=15\|topic=42\|ws=88` | identical |
+| 2 | `routes::rest_clusters workspace_migrations standard_objects` | `ws=88` | `ws=104` |
+
+The +16 rows are not the emailing writer. `query/runner/test_support.rs:235-243` — `drop_workspace` —
+issues only `DROP SCHEMA "<name>" CASCADE`; it never deletes the `core."workspace"` row that seeding
+created. So on a **retained** harness database (`nudge_workspace_test_<pid>`, kept by default here), every
+suite that seeds-and-drops a workspace leaves the core row behind, and any assertion of the form "the
+universe is unchanged across the run" is only true for the module under test.
+
+Consequences to carry into other lanes:
+- A before/after row-count check must be taken around **one** module's filter, or must name which tables it
+  expects to move. Claiming global flatness from a single-module measurement is an overstatement.
+- Any test that derives a bound from the workspace population (the stale-run recovery bound on
+  `feature/wf-recovery-universe`, `workflow/repository.rs`) reads a number that grows with how many
+  sibling suites ran earlier on that DB. A bound that happens to hold on a fresh DB and a bound derived from
+  the measured universe are different claims — the second is the one that survives a retained DB.
+- The batch Q/P harness legs report `passed=3239 failed=0` on their own retained DBs; those numbers are
+  reproducible on a fresh DB, but a per-test row assertion inside them is not necessarily.
+
+## The landed-URL guard is merged but its first certified run rejected all four legs — three distinct causes, only one is a port finding (2026-12-03, tool `3432d47d`, log `/tmp/recap-master.log`)
+
+The recapture lane did the merge the increment-only way, and that is measured, not taken on faith: main's
+instrument is 88,841 bytes and the branch's is 97,878, so main's selectors (the toast e-mail + Continue +
+Forgot-password trigger, the `[aria-roledescription="draggable"]` handle, the 15-hop Tab trail) survived;
+`landedUrl` appears 0 times on main and 11 times on the branch; 0 `rust/crates` paths on the branch; the
+pre-rebase ref `2fb28ead` is kept. The lane also dropped its own `tagDelta`/synthetic-`DragEvent` transports
+as dead code rather than merging them, which is the right call given main's `snapPre` + tiered `tagNew`
+already sees in-place restyles.
+
+Then the matrix ran with the guard enforcing: `end 08:04:19 tool=3432d47d` after `leg port/light rc=1`,
+`ref/light rc=1`, `port/dark rc=1`, `ref/dark rc=1`. Reading the leg bodies rather than the rc:
+
+| cause | what the log says | whose problem |
+| --- | --- | --- |
+| **candidate port divergence** | port `side-panel found=5/5 … landed=["/objects/people/:id" ×5]` while the reference's same scenario reports `routeOk=yes` on `/objects/people` — i.e. the port changes the route to the record page where the reference keeps the index route and renders the panel in place (`nodes` 124 vs 60) | **port-side, OPEN.** Do NOT record it as a defect yet: the two sides may have been driven with different side-panel state. Settle it by reading the reference's side-panel setting for that workspace and re-running with both sides in the same mode; only then is it a divergence or a match. |
+| reference command-menu is still unmeasured | `command-menu found=0/5 landed=[null ×5]` with `errors=["0:\"[object Object]\" is not valid JSON" …]` on all five reps | **instrument-side.** The trigger's eval result is an object being fed to `JSON.parse`. So #216's missing command-menu pair has a named cause now — it is not the reference refusing, it is the tool. |
+| reference modal lost a rep | `modal found=4/5`, rep 4 died in `walk()` at `<anonymous>:95:20` with `Cannot read properties of null (reading 'getBoundingClientRect')` | **instrument-side** — the DOM serializer is not null-safe; a partially-resolved overlay costs a rep. |
+| focus scenario measures nothing | `focus found=5/5` but `enter=null exit=null nodes=null sampleMs=null` on BOTH sides | **instrument-side** — the focus legs have no timing path at all, so the keyboard-trail parity claim cannot come from this tool as written. |
+
+Consequence to carry: a guard that rejects a *correct* reference navigation is worse than no guard, because
+it discards the whole leg's artifacts. The per-scenario expectation must be a set of legal routes (opening a
+record into `/objects/people/:id` is legal for side-panel), not the single requested route. Until that is
+fixed, **none of the six scenarios is route-certified**, and the five two-sided scenarios landed earlier via
+`758ed690` keep their "two-sided but not route-proved" wording.

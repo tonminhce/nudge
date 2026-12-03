@@ -1,0 +1,36 @@
+# Route-proof audit of the #216 artifacts (residual sanity-check, 2026-12-03)
+
+Question: does any field in rust/parity/app-behavior-2/ prove, per rep, that the leg
+measured the route it was asked for?
+
+Answer: NO per-rep landed-URL key exists. The residual wording ("two-sided yet NOT
+route-proved") is correct as written.
+
+What was checked (every tracked artifact type, 20 dom-summary files + timing + wire +
+dom-opened/closing/closed + trails):
+
+- `meta.origin` is the only route-ish key present in all dom-summary files — that is the
+  workspace vhost (http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001), not a route.
+- `url: location.href` and `pathname` exist only in the recon probe output
+  (capture-app-behavior-2.mjs:434, `--mode recon` -> _recon/), a single snapshot per
+  recon run, not per-rep capture evidence.
+- `href` strings found inside some captured subtrees are anchor ATTRIBUTES of DOM nodes,
+  not route records: side-panel/port-*-dom-opened.json contains
+  "/object/person/bc41a498-..." (the opened record's own link) and modal/ref-*-dom-*.json
+  contains "/objects/people?viewId=538996b0-..." (view-picker links). Corroborating, but
+  incidental to whatever the subtree happens to contain.
+- `steps.steps.style.transform-origin` is a CSS property, not a route key (it matched the
+  key scan because of the substring "origin").
+
+Per-rep route corroboration that IS recorded (inference, not proof):
+
+- drag/*/ref-*-dom-summary.json -> `headerOrderBefore` / `headerOrderAfter` =
+  ["Emails","Created by","Company","Phones","Creation date","Job Title","Linkedin"] —
+  these columns exist only on the people table, so the rep was looking at the people
+  route's table; still an inference from content.
+- toast/*/ref-*-wire.json -> entries carry `CheckUserExists` and
+  `EmailPasswordResetLink` ops, which the app fires only from the sign-in flow
+  (/welcome). Again content-based, not a recorded URL.
+
+Fix ownership: the per-rep landed-URL guard lives in the recapture lane's copy of
+capture-app-behavior-2.mjs; this lane no longer owns the tool and made no edits.

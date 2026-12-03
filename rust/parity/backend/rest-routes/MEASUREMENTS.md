@@ -137,8 +137,9 @@ PORT_BASE=http://127.0.0.1:3055 PORT_TOKEN_FILE=/tmp/nudge-token-rest-routes.jso
 `capture.py` writes the raw pairs into `captures/ref/` and `captures/port/` and rewrites
 `SUMMARY.json`; `PORT_BASE` falls back to `PORT_ORIGIN` so one variable drives both. Defaults stay
 `http://127.0.0.1:3000` and `/tmp/nudge-token-differ.json`, the values used for the pre-change
-measurements above. The reference side is unchanged: it reads `/tmp/ref-token-creds.json` and sends
-`GET` only.
+measurements above. The reference side is unchanged in method: `REF_TOKEN_FILE` now defaults to
+`/tmp/rest-routes-ref-token.json` (minted inside the verify run from `/tmp/nudge-ref-creds.json`) and only
+`GET` is sent to the reference.
 
 The token redaction applied to the committed captures also blanked the `Authorization: Bearer {token}`
 interpolation in all four scripts, leaving an f-string that does not parse; the header lines are
@@ -177,17 +178,17 @@ minimal document the public path serves, so the port still lacks the reference's
 Consequences, stated precisely:
 
 - The alias work in this lane closes the *routing* divergence only: after the rebuild, authed `GET` on
-  `/rest/open-api/{core,metadata}` must answer 200 with the seven top-level keys instead of the record
-  plane's 400. That is the whole claim the two ledger rows can carry.
+  `/rest/open-api/{core,metadata}` answers 200 with the seven top-level keys instead of the record plane's
+  400 (measured in the post-change section). That is the whole claim the two ledger rows can carry.
 - The size gap is a separate, pre-existing divergence on the public path too (`/open-api/core` is
   5 038 B on the port against 894 909 B on the reference for the same authenticated request). It is not
   created or worsened by the alias, and closing it means emitting a Nest-scale document from
   `routes/discovery/open_api.rs::base_schema`, which is outside this slice.
-- Reading the table needs the wire byte count, not `SUMMARY.json`'s old `body_bytes` and not a redacted
-  `.txt` length: `SUMMARY.json` predates the byte fix described above, and the committed `.txt` captures
-  additionally had their `Set-Cookie` values and bearer strings replaced after the run, so neither is a
-  byte-faithful source. A re-capture with the current `capture.py` produces rows whose `body_bytes`
-  equals the declared `Content-Length`.
+- Reading the table needs the wire byte count, not a redacted `.txt` length: the committed captures had
+  their `Set-Cookie` values and bearer strings replaced after the run, so the `.txt` files are not a
+  byte-faithful source. The re-capture with the current `capture.py` (see the post-change section) produced
+  rows whose `body_bytes` equals the declared `Content-Length` on all fourteen legs, with `body_chars`
+  exactly 10 lower on each of the eight JSON-document rows.
 
 ## Provenance stamping
 
@@ -197,3 +198,73 @@ the port, resolved through `lsof` + `ps`) and prints the same lines before probi
 and `port_probe.py` print an equivalent one-line header. This is what records that the pre-change table
 above was produced by `pid 21317 /tmp/nudge-target-envelope/debug/nudge-server`, i.e. a build that is not
 this branch.
+
+## Post-change capture — branch build served on its own port
+
+Run after the batch O6 gate released the toolchain (`HARNESS_RC=0`, 3191/0, main `f20855b1`). Everything
+below comes from one script, `/tmp/parity/rest-routes-verify.sh`, whose log is
+`/tmp/rest-routes-verify.log`, and from the tools it calls in this directory.
+
+The five drivers that produced this section and the gate legs before it are snapshotted verbatim under
+`scripts/` (`rest-routes-{gate,run,flip,livecheck,verify}.sh`) so the run stays reproducible after `/tmp`
+is cleared. They are the files as executed, which is why their own `tool=` lines still name the `/tmp`
+paths, and they carry no secret: `verify.sh` and `livecheck.sh` read `APP_SECRET` out of
+`/tmp/nudge-server.env` at run time and log only `appSecretSet=yes|no`.
+
+Provenance, from the log header rather than from memory:
+
+| field | value |
+| --- | --- |
+| branch / head | `feature/rest-routes` / `14096433` |
+| target | `/tmp/nudge-target-rest-routes` (seeded by `cp -Rc` from main's target, 136 G apparent size) |
+| build | `REBUILD_RC=0`; freshness check `bin=1796283511 newestSrc=1796283594` proved the cloned binary was older than the alias sources, so it rebuilt before serving |
+| listener | `pid 1850 /tmp/nudge-target-rest-routes/debug/nudge-server` on `NODE_PORT=3055`, `SERVER_URL=http://127.0.0.1:3055`, `NUDGE_FRONTEND_DIST` = main repo's `rust/crates/front-app/dist` (this worktree has no trunk build; none of the four legs is an HTML leg) |
+| tokens | minted inside the run, after the build: `PORT_MINT_RC=0` (`/tmp/nudge-token-rest-routes.json`), `REF_MINT_RC=0` (`/tmp/rest-routes-ref-token.json` from `/tmp/nudge-ref-creds.json`) |
+| legs | `FMT_CHECK_RC=0`, `TEST_RC=0` (`running 25 tests`), `OPENAPI_PROBE_RC=0`, `CAPTURE_RC=0`, `SEGORDER_BOTH_LEGS_RC=0`, `PORT_PROBE_RC=0`, `KILLED=1850` |
+
+### The two alias rows, both sides authenticated
+
+| leg | status | content-type | bytes | top-level keys |
+| --- | --- | --- | --- | --- |
+| ref authed `/rest/open-api/core` | 200 | `application/json; charset=utf-8` | 894 909 | `openapi, info, servers, components, security, externalDocs, paths, webhooks, tags` |
+| ref unauth `/rest/open-api/core` | 403 | `application/json` | 92 (chunked) | `statusCode, messages, error` |
+| port authed `/rest/open-api/core` | 200 | `application/json; charset=utf-8` | 5 038 | `openapi, info, servers, components, security, externalDocs, paths` |
+| port unauth `/rest/open-api/core` | 403 | `application/json` | 92 (chunked) | `statusCode, messages, error` |
+| ref authed `/rest/open-api/metadata` | 200 | `application/json; charset=utf-8` | 76 935 | … `paths, tags` |
+| ref unauth `/rest/open-api/metadata` | 403 | `application/json` | 92 (chunked) | `statusCode, messages, error` |
+| port authed `/rest/open-api/metadata` | 200 | `application/json; charset=utf-8` | 5 058 | `openapi, info, servers, components, security, externalDocs, paths` |
+| port unauth `/rest/open-api/metadata` | 403 | `application/json` | 92 (chunked) | `statusCode, messages, error` |
+
+The routing condition the two rows were waiting on is met: the authed alias leg reaches a handler instead
+of falling through to the record dispatcher, and the anonymous leg keeps the byte-identical 403 refusal.
+What is *not* parity is the document the alias serves: the port's seven keys stop at `paths`, so
+`webhooks` and `tags` are missing, and the sizes are 5 038 / 5 058 against 894 909 / 76 935. That is the
+same minimal-shell residual the public path has, now visible on two paths per side. Recorded as the
+intentional residual in `LEDGER-ROWS.md`; closing it means generating a Nest-scale document from
+`routes/discovery/open_api.rs::base_schema`.
+
+### A capture-hygiene finding worth keeping
+
+The first post-change attempt ran with the reference token minted ~45 minutes earlier. The reference
+answered that expired bearer differently on the two paths:
+
+| leg with an expired bearer | answer |
+| --- | --- |
+| `/open-api/core` (public) | 200, 5 038 B — the anonymous minimal document |
+| `/rest/open-api/core` (alias) | 401, 78 B, `{"statusCode":401,"messages":["Token has expired."],"error":"UNAUTHENTICATED"}` |
+
+So on the reference an expired token is silently ignored on the public document path and rejected on the
+alias. Two consequences: a "reference authed" leg that shows 5 038 B is an expired-token artifact and must
+be thrown away, and the port's own behaviour cannot be compared to the public path's anonymous answer under
+an authenticated probe. The verify script therefore mints both tokens inside the run, immediately before
+the probes.
+
+### The rows this branch does not close, now measured on the branch build
+
+`/file` stays byte-identical on all four legs (404, 67 B, `message, error, statusCode`), so the phantom
+base path is confirmed against this build too. `/file/record-export/<uuid>` reproduces both #252 defects on
+this build: `port_unauth` and `port_authed` are both 91 B carrying the authenticated message where the
+reference's anonymous leg is 69 B `Forbidden resource`, and the port's key order is
+`statusCode, message, error` against the reference's `message, error, statusCode`. `/rest/ai/generate-text`
+still answers 400 `object 'ai' not found. eg: companies` where the reference answers 400 `'generate-text'
+is not a valid UUID` — #251, with the port leg now measured rather than inferred.

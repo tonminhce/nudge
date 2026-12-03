@@ -1,0 +1,10 @@
+BASELINE BASELINE_RC=0 running 4 tests
+FLIP1 FLIP1_RED_RC=101 running 4 tests
+FLIP1_RED_RED_TESTS=consumers::tests::the_api_process_mounts_the_dispatcher_without_consuming
+FLIP2 FLIP2_RED_RC=101 running 4 tests
+FLIP2_RED_RED_TESTS=consumers::tests::the_consumer_mount_spawns_the_run_and_wake_loops
+FLIP3 FLIP3_RED_RC=101 running 4 tests
+FLIP3_RED_RED_TESTS=consumers::tests::a_shipped_process_launches_the_worker_binary
+RESTORED_DIFF_LINES=0
+GREEN FLIP_GREEN_RC=0 running 4 tests
+FLIP_SCRIPT_RC=0
