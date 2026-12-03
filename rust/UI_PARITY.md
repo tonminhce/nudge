@@ -6370,12 +6370,12 @@ the table is `crates/server/src/metadata/api/operation_kind.rs:3`; re-measure re
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-03-batchK-round3, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-03-lane, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **73** (73 API divergences, 0 data-derived), collapsed into **46 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-batchK-round3.json`.
+Rows: **89** (89 API divergences, 0 data-derived), collapsed into **54 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-03-lane.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6395,21 +6395,29 @@ REST surface: 101 routes parsed from the pinned upstream controllers (35 of them
 
 How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
 
-REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 14 of which diverge. caching-header 3, empty-body-acceptance 2, guard-order 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 34/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
+REST framing: 42 credentialed Origin-bearing comparisons over 14 paths and the GET/POST/OPTIONS methods, 11 of which diverge. caching-header 3, guard-order 2, header-set 3, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 28/28 reference and 28/28 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores not run. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 14 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 14 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 14 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
 
-Error battery: 44 cases executed across both planes, 0 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+Error battery: 47 cases executed across both planes, 4 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | rest | route-missing | rest-route-missing | reference declares /application-registration-claim/github/ca | port answers http 200 via spa-shell: <!doctype html> <html l | `rust/crates/server/src/routes/mod.rs:32` | 15 | the AI generate-text surface is a tracked todo cluster |
-| rest-framing | framing | framing | http 200 ct=application/linkset+json; profile="https://www.r | http 200 ct=application/linkset+json; profile="https://www.r | `rust/crates/server/src/routes/mod.rs:32` | 14 | the reference emits an etag for this response, the port does not |
+| rest-framing | framing | framing | http 200 ct=application/linkset+json; profile="https://www.r | http 200 ct=application/linkset+json; profile="https://www.r | `rust/crates/server/src/routes/mod.rs:32` | 11 | the reference emits an etag for this response, the port does not |
+| metadata/error | error-extensionKeys | error-extensionKeys | ["code", "userFriendlyMessage"] (2 distinct) | ["code", "subCode", "userFriendlyMessage"] (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:151` | 4 | the union types whose selections are still unvalidated |
+| metadata/error | error-message | error-message | Page layout widget with ID "11111111-1111-1111-1111-11111111 | Page layout widget not found (2 distinct) | `rust/crates/server/src/metadata/api/errors.rs:151` | 4 | the union types whose selections are still unvalidated |
+| metadata/dto | union-field-without-leaf-pin | union-field-without-leaf-pin | reference rejects a bare selection on PageLayoutWidget.posit | UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES ha | `rust/crates/server/src/metadata/api/selection.rs:2825` | 2 | union-typed fields with no leaf-rule pin in OBJECT_FIELD_TYPES |
+| metadata/error | error-code | error-code | GRAPHQL_VALIDATION_FAILED | null | `rust/crates/server/src/metadata/api/errors.rs:9` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-hasData | error-hasData | false | true | `rust/crates/server/src/metadata/api/errors.rs:151` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-subCode | error-subCode | null | PAGE_LAYOUT_WIDGET_NOT_FOUND | `rust/crates/server/src/metadata/api/errors.rs:151` | 2 | the union types whose selections are still unvalidated |
+| metadata/error | error-userFriendlyMessage | error-userFriendlyMessage | An error occurred. | Page layout widget not found. | `rust/crates/server/src/metadata/api/errors.rs:67` | 2 | the union types whose selections are still unvalidated |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4274` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4303` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3579` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:250` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4219` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12290` | 1 |  |
+| metadata/dto | union-root-unreachable | union-root-unreachable | reference reaches the union through CommandMenuItem.payload, | UNION_REGISTRY declares 2 member(s), but commandMenuItems re | `rust/crates/server/src/metadata/api/selection.rs:4001` | 1 | unions declared in the port's union table whose roots are never validated |
+| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12294` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/resend-email-verification-token | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/email-password-reset-link for a | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -6454,7 +6462,7 @@ Known rows carried from earlier lanes, now measured:
 - **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
 - **port-only REST routes** (37 rows): `/auth/api-keys`, `/auth/api-keys/revoke`, `/auth/api-keys/token`, `/auth/check-user`, `/auth/email-password-reset-link`, `/auth/impersonate` (+31 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (31 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:54`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. They are counted here instead of being reported as gaps.
-- **unvalidated unions** (0 rows): none — every reference UNION's possibleTypes equals the members the port declares for it in UNION_REGISTRY. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. A union whose declared members equal the reference's `possibleTypes` emits no row; a partial match names the members actually declared and the ones left unvalidated; `union-absent` is emitted only when neither table names the type. The live leg found 0 unknown-type-condition divergence row(s).
+- **union fidelity classes** (3 rows): `PageLayoutWidgetPosition` — **union-field-without-leaf-pin**: UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES has no triple typing PageLayoutWidgetPosition for PageLayoutWidget.position, so a bare selection on PageLayoutWidget.position answers errors: null where the reference rejects it and the member fields stay queryable as plain subfields (anchor `rust/crates/server/src/metadata/api/selection.rs:2825`); `WidgetConfiguration` — **union-field-without-leaf-pin**: UNION_REGISTRY declares the union, but OBJECT_FIELD_TYPES has no triple typing WidgetConfiguration for PageLayoutWidget.configuration, so a bare selection on PageLayoutWidget.configuration answers errors: null where the reference rejects it and the member fields stay queryable as plain subfields (anchor `rust/crates/server/src/metadata/api/selection.rs:2825`); `CommandMenuItemPayload` — **union-root-unreachable**: UNION_REGISTRY declares 2 member(s), but commandMenuItems reach the owner type(s) CommandMenuItem without a ROOT_FIELDS or ARG_SPECS entry, so is_validated_root rejects them and the declaration validates nothing on those paths; it is effective on commandMenuItem,createCommandMenuItem,deleteCommandMenuItem,resetCommandMenuItem,updateCommandMenuItem (anchor `rust/crates/server/src/metadata/api/selection.rs:4001`). The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: `union-field-without-leaf-pin` 2, `union-root-unreachable` 1. The union probes raised 16 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
 <!-- END GENERATED api-surface-diff -->
 
 
@@ -8766,7 +8774,41 @@ four open residuals — the missing searchVector GIN index, the extra outbox eve
 re-seeding, and the standard-seed multi-row fields — in
 `rust/parity/core-workflows/search-vector-seeding-2026-12-03.md`; that branch's
 `cargo test -j 2 -p nudge-server --lib metadata::api` leg reads 294 passed / 0 failed).
-**#168** is untouched by this lane.
+**#168** is untouched as source; its measured key inventory is in
+`rust/parity/core-workflows/rest-metadata-dto-keys-2026-12-03.md`.
+
+### #186 differ re-measure, lane build vs the running build (2026-12-03 ~03:50Z)
+
+One instrument, one registry tree, one reference — only the port origin changes:
+
+| leg | command | result |
+| --- | --- | --- |
+| lane | `REPO_ROOT=<worktree> PORT_ORIGIN=http://127.0.0.1:3052 python3 rust/tools/api-surface-diff.py` (server built from `135ad8da`, `BUILD_RC=0`) | **89 rows / 54 groups / 0 gaps**, `DIFFER_RC=0`, artifact `rust/parity/backend/api-surface-diff-2026-12-03-lane.json` |
+| control | same tool, same `REPO_ROOT`, `PORT_ORIGIN=http://127.0.0.1:3000` (the build already running there) | **154 rows / 68 groups / 0 gaps**, `CONTROL_RC=0`, artifact `rust/parity/backend/api-surface-diff-2026-12-03-control.json` |
+
+Coverage on the lane leg: metadata ops 477/477, args 569/569, arg order 92/92, DTO fields
+3777/3777, DTO types 356/356; core ops 534/534, args 1296/1296, arg order 268/268, DTO fields
+15226/15226, DTO types 534/534; enums 110/110 (metadata) and 21/21 (core) in the reference's order.
+The control's 65 extra rows are exactly `dto-field-missing 50` plus `dto-field-type 15` (its core
+DTO-field coverage reads 15176/15226 = 99.7%), so outside the `core/dto` surface the two class sets
+agree row for row; the `:3000` build carries none of this branch's commits, which is what makes the
+89 shared rows pre-existing rather than branch-introduced. Both runs report the same 4 differing
+error-battery cases out of 47 (16 field-level rows, all on the union-probe error envelope, which lives
+in `metadata/api/errors.rs` — not this lane's file), and both report the same 3 union rows, 11 framing
+rows, 6 extra core root ops and 52 REST route rows.
+
+Why this number is not the ledger's 73: batch K's 73/46 came from the re-measure lane's own copy of
+`rust/tools/api-surface-diff.py` against that lane's server. This branch's copy is byte-identical to
+`origin/main`'s (`git diff --stat origin/main -- rust/tools/api-surface-diff.py` returns nothing), and
+main's copy is 48 insertions / 584 deletions away from the re-measure branch's copy (`origin/feature/re-measure-batchK-r2`),
+which has no `union-field-without-leaf-pin` or `union-root-unreachable` class at all — so the two
+counts are drawn from different class sets and are not comparable. Comparability comes from the A/B above:
+same tool, same tree, same reference, one variable. On the lane leg the 89 rows split as REST routes 52
+(37 extra + 15 missing), error battery 16, framing 11, core root ops 6, union DTO 3
+(1 `union-root-unreachable` for `CommandMenuItemPayload`, 2 `union-field-without-leaf-pin` for
+`PageLayoutWidgetPosition` and `WidgetConfiguration`) and 1 introspection row; the control adds
+`core/dto` 65 (50 `connection-aggregate-family` missing + 15 `enum-flattened-to-string` type) and nothing
+else — no `dto-field-*` row survives on the lane build.
 
 
 ## Post-batch-K sweep, the unlanded-work watch-list, and the #215 dispatch (2026-12-03 ~01:22Z)
