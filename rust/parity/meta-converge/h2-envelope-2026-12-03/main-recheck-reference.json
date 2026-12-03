@@ -1,0 +1,518 @@
+{
+ "measuredAt": "2026-12-03T09:39Z",
+ "portShaUnderTest": "89d0dd71",
+ "reference": "http://127.0.0.1:3001/metadata (read-only)",
+ "errorBodies": {
+  "randomId": "ec620e73-88f1-4189-a91b-9d2bbc50154a",
+  "measuredAt": "2026-12-03",
+  "cases": [
+   {
+    "root": "getPageLayout",
+    "shape": "var",
+    "query": "query($id: UUID!) { getPageLayout(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 39
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayout",
+    "shape": "inline",
+    "query": "query { getPageLayout(id: \"<uuid>\") { id } }",
+    "status": 200,
+    "hasDataKey": true,
+    "data": {
+     "getPageLayout": null
+    },
+    "errors": [
+     {
+      "message": "Page layout with ID \"ec620e73-88f1-4189-a91b-9d2bbc50154a\" not found",
+      "extensions": {
+       "code": "NOT_FOUND",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayout",
+    "shape": "alias",
+    "query": "query($id: UUID!) { aliased: getPageLayout(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 48
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayout",
+    "shape": "two-root",
+    "query": "query($id: UUID!) { a: getPageLayout(id: $id) { id } b: getView(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 42
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     },
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 69
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayoutTab",
+    "shape": "var",
+    "query": "query($id: UUID!) { getPageLayoutTab(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 42
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayoutTab",
+    "shape": "inline",
+    "query": "query { getPageLayoutTab(id: \"<uuid>\") { id } }",
+    "status": 200,
+    "hasDataKey": true,
+    "data": null,
+    "errors": [
+     {
+      "message": "Page layout tab with ID \"ec620e73-88f1-4189-a91b-9d2bbc50154a\" not found",
+      "extensions": {
+       "code": "NOT_FOUND",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayoutTab",
+    "shape": "alias",
+    "query": "query($id: UUID!) { aliased: getPageLayoutTab(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 51
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayoutWidget",
+    "shape": "var",
+    "query": "query($id: UUID!) { getPageLayoutWidget(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 45
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayoutWidget",
+    "shape": "inline",
+    "query": "query { getPageLayoutWidget(id: \"<uuid>\") { id } }",
+    "status": 200,
+    "hasDataKey": true,
+    "data": null,
+    "errors": [
+     {
+      "message": "Page layout widget with ID \"ec620e73-88f1-4189-a91b-9d2bbc50154a\" not found",
+      "extensions": {
+       "code": "NOT_FOUND",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   },
+   {
+    "root": "getPageLayoutWidget",
+    "shape": "alias",
+    "query": "query($id: UUID!) { aliased: getPageLayoutWidget(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 54
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   {
+    "root": "getView",
+    "shape": "var",
+    "query": "query($id: UUID!) { getView(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 33
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   {
+    "root": "getView",
+    "shape": "inline",
+    "query": "query { getView(id: \"<uuid>\") { id } }",
+    "status": 200,
+    "hasDataKey": true,
+    "data": {
+     "getView": null
+    },
+    "errors": [
+     {
+      "message": "View (id: ec620e73-88f1-4189-a91b-9d2bbc50154a) not found",
+      "extensions": {
+       "code": "NOT_FOUND",
+       "userFriendlyMessage": "An error occurred."
+      }
+     }
+    ]
+   },
+   {
+    "root": "getView",
+    "shape": "alias",
+    "query": "query($id: UUID!) { aliased: getView(id: $id) { id } }",
+    "status": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errors": [
+     {
+      "message": "Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\".",
+      "locations": [
+       {
+        "line": 1,
+        "column": 7
+       },
+       {
+        "line": 1,
+        "column": 42
+       }
+      ],
+      "extensions": {
+       "code": "GRAPHQL_VALIDATION_FAILED"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "nullabilityAndData": {
+  "randomId": "9c74e78d-46ef-4d64-a172-e18cf22b321a",
+  "rows": [
+   {
+    "root": "getPageLayout",
+    "noSelectionStatus": 200,
+    "noSelectionMessages": [
+     "Field \"getPageLayout\" of type \"PageLayout\" must have a selection of subfields. Did you mean \"getPageLayout { ... }\"?"
+    ],
+    "notFoundStatus": 200,
+    "hasDataKey": true,
+    "data": {
+     "getPageLayout": null
+    },
+    "errorCodes": [
+     "NOT_FOUND"
+    ],
+    "errorKeys": [
+     [
+      "message",
+      "extensions"
+     ]
+    ],
+    "errorMessages": [
+     "Page layout with ID \"9c74e78d-46ef-4d64-a172-e18cf22b321a\" not found"
+    ]
+   },
+   {
+    "root": "getPageLayoutTab",
+    "noSelectionStatus": 200,
+    "noSelectionMessages": [
+     "Field \"getPageLayoutTab\" of type \"PageLayoutTab!\" must have a selection of subfields. Did you mean \"getPageLayoutTab { ... }\"?"
+    ],
+    "notFoundStatus": 200,
+    "hasDataKey": true,
+    "data": null,
+    "errorCodes": [
+     "NOT_FOUND"
+    ],
+    "errorKeys": [
+     [
+      "message",
+      "extensions"
+     ]
+    ],
+    "errorMessages": [
+     "Page layout tab with ID \"9c74e78d-46ef-4d64-a172-e18cf22b321a\" not found"
+    ]
+   },
+   {
+    "root": "getPageLayoutTabs",
+    "noSelectionStatus": 200,
+    "noSelectionMessages": [
+     "Field \"getPageLayoutTabs\" of type \"[PageLayoutTab!]!\" must have a selection of subfields. Did you mean \"getPageLayoutTabs { ... }\"?",
+     "Unknown argument \"id\" on field \"Query.getPageLayoutTabs\".",
+     "Field \"getPageLayoutTabs\" argument \"pageLayoutId\" of type \"String!\" is required, but it was not provided."
+    ],
+    "notFoundStatus": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED",
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "errorKeys": [
+     [
+      "message",
+      "locations",
+      "extensions"
+     ],
+     [
+      "message",
+      "locations",
+      "extensions"
+     ]
+    ],
+    "errorMessages": [
+     "Unknown argument \"id\" on field \"Query.getPageLayoutTabs\".",
+     "Field \"getPageLayoutTabs\" argument \"pageLayoutId\" of type \"String!\" is required, but it was not provided."
+    ]
+   },
+   {
+    "root": "getPageLayoutWidget",
+    "noSelectionStatus": 200,
+    "noSelectionMessages": [
+     "Field \"getPageLayoutWidget\" of type \"PageLayoutWidget!\" must have a selection of subfields. Did you mean \"getPageLayoutWidget { ... }\"?"
+    ],
+    "notFoundStatus": 200,
+    "hasDataKey": true,
+    "data": null,
+    "errorCodes": [
+     "NOT_FOUND"
+    ],
+    "errorKeys": [
+     [
+      "message",
+      "extensions"
+     ]
+    ],
+    "errorMessages": [
+     "Page layout widget with ID \"9c74e78d-46ef-4d64-a172-e18cf22b321a\" not found"
+    ]
+   },
+   {
+    "root": "getPageLayoutWidgets",
+    "noSelectionStatus": 200,
+    "noSelectionMessages": [
+     "Field \"getPageLayoutWidgets\" of type \"[PageLayoutWidget!]!\" must have a selection of subfields. Did you mean \"getPageLayoutWidgets { ... }\"?",
+     "Unknown argument \"id\" on field \"Query.getPageLayoutWidgets\".",
+     "Field \"getPageLayoutWidgets\" argument \"pageLayoutTabId\" of type \"String!\" is required, but it was not provided."
+    ],
+    "notFoundStatus": 200,
+    "hasDataKey": false,
+    "data": null,
+    "errorCodes": [
+     "GRAPHQL_VALIDATION_FAILED",
+     "GRAPHQL_VALIDATION_FAILED"
+    ],
+    "errorKeys": [
+     [
+      "message",
+      "locations",
+      "extensions"
+     ],
+     [
+      "message",
+      "locations",
+      "extensions"
+     ]
+    ],
+    "errorMessages": [
+     "Unknown argument \"id\" on field \"Query.getPageLayoutWidgets\".",
+     "Field \"getPageLayoutWidgets\" argument \"pageLayoutTabId\" of type \"String!\" is required, but it was not provided."
+    ]
+   },
+   {
+    "root": "getView",
+    "noSelectionStatus": 200,
+    "noSelectionMessages": [
+     "Field \"getView\" of type \"View\" must have a selection of subfields. Did you mean \"getView { ... }\"?"
+    ],
+    "notFoundStatus": 200,
+    "hasDataKey": true,
+    "data": {
+     "getView": null
+    },
+    "errorCodes": [
+     "NOT_FOUND"
+    ],
+    "errorKeys": [
+     [
+      "message",
+      "extensions"
+     ]
+    ],
+    "errorMessages": [
+     "View (id: 9c74e78d-46ef-4d64-a172-e18cf22b321a) not found"
+    ]
+   },
+   {
+    "root": "getViewField",
+    "noSelectionStatus": 200,
+    "noSelectionMessages": [
+     "Field \"getViewField\" of type \"ViewField\" must have a selection of subfields. Did you mean \"getViewField { ... }\"?"
+    ],
+    "notFoundStatus": 200,
+    "hasDataKey": true,
+    "data": {
+     "getViewField": null
+    },
+    "errorCodes": [
+     "NOT_FOUND"
+    ],
+    "errorKeys": [
+     [
+      "message",
+      "extensions"
+     ]
+    ],
+    "errorMessages": [
+     "View field (id: 9c74e78d-46ef-4d64-a172-e18cf22b321a) not found"
+    ]
+   }
+  ]
+ }
+}

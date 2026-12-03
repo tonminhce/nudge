@@ -1268,10 +1268,14 @@ mod reference_root_tests {
         .await;
         assert!(codes.is_empty(), "{codes:?}");
         assert_eq!(data["destroyPageLayout"], true);
-        for (root, id) in [
-            ("getPageLayout", layout_id),
-            ("getPageLayoutTab", tab_id),
-            ("getPageLayoutWidget", widget_id),
+        for (root, id, partial_data) in [
+            (
+                "getPageLayout",
+                layout_id,
+                json!({ "getPageLayout": Value::Null }),
+            ),
+            ("getPageLayoutTab", tab_id, Value::Null),
+            ("getPageLayoutWidget", widget_id, Value::Null),
         ] {
             let (data, codes) = run(
                 &fx,
@@ -1280,7 +1284,7 @@ mod reference_root_tests {
             )
             .await;
             assert_eq!(codes, vec!["NOT_FOUND".to_string()], "{root}: {codes:?}");
-            assert_eq!(data, Value::Null, "{root} must be gone");
+            assert_eq!(data, partial_data, "{root} must be gone");
         }
 
         let rows: i64 = sqlx::query_scalar(

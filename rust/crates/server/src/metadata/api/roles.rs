@@ -1707,12 +1707,12 @@ mod surface_tests {
 
         let (data, codes) = run(
             &fx,
-            "query($id: UUID!) { getPageLayout(id: $id) { id } }",
+            "query($id: String!) { getPageLayout(id: $id) { id } }",
             json!({ "id": Uuid::new_v4().to_string() }),
         )
         .await;
         assert_eq!(codes, vec!["NOT_FOUND".to_string()]);
-        assert_eq!(data, Value::Null);
+        assert_eq!(data, json!({ "getPageLayout": Value::Null }));
     }
 
     #[tokio::test]

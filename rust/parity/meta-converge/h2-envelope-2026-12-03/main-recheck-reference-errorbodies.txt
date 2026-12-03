@@ -1,0 +1,38 @@
+--- getPageLayout var http 200 hasDataKey False
+    data  : null
+    msg   : Variable "$id" of type "UUID!" used in position expecting type "String!".
+    keys  : ['message', 'locations', 'extensions']
+    ext   : {"code": "GRAPHQL_VALIDATION_FAILED"}
+    locs  : [{"line": 1, "column": 7}, {"line": 1, "column": 39}]
+--- getPageLayout inline http 200 hasDataKey True
+    data  : {"getPageLayout": null}
+    msg   : Page layout with ID "ec620e73-88f1-4189-a91b-9d2bbc50154a" not found
+    keys  : ['message', 'extensions']
+    ext   : {"code": "NOT_FOUND", "userFriendlyMessage": "An error occurred."}
+    locs  : null
+--- getPageLayoutTab var http 200 hasDataKey False
+    data  : null
+    msg   : Variable "$id" of type "UUID!" used in position expecting type "String!".
+    keys  : ['message', 'locations', 'extensions']
+    ext   : {"code": "GRAPHQL_VALIDATION_FAILED"}
+    locs  : [{"line": 1, "column": 7}, {"line": 1, "column": 42}]
+--- getPageLayoutTab inline http 200 hasDataKey True
+    data  : null
+    msg   : Page layout tab with ID "ec620e73-88f1-4189-a91b-9d2bbc50154a" not found
+    keys  : ['message', 'extensions']
+    ext   : {"code": "NOT_FOUND", "userFriendlyMessage": "An error occurred."}
+    locs  : null
+getPageLayout        var       http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+getPageLayout        inline    http=200 data={"getPageLayout": null} err=[('Page layout with ID "ec620e73-88f1-4189-', 'NOT_FOUND')]
+getPageLayout        alias     http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+getPageLayout        two-root  http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED'), ('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+getPageLayoutTab     var       http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+getPageLayoutTab     inline    http=200 data=null err=[('Page layout tab with ID "ec620e73-88f1-4', 'NOT_FOUND')]
+getPageLayoutTab     alias     http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+getPageLayoutWidget  var       http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+getPageLayoutWidget  inline    http=200 data=null err=[('Page layout widget with ID "ec620e73-88f', 'NOT_FOUND')]
+getPageLayoutWidget  alias     http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+getView              var       http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+getView              inline    http=200 data={"getView": null} err=[('View (id: ec620e73-88f1-4189-a91b-9d2bbc', 'NOT_FOUND')]
+getView              alias     http=200 data=null err=[('Variable "$id" of type "UUID!" used in p', 'GRAPHQL_VALIDATION_FAILED')]
+PROBE_RC=0

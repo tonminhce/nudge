@@ -10196,7 +10196,7 @@ Verified against main before recording any of it:
   REST `paths=6 matched=3 -> matched=6`, bodies byte-identical including `"code":"PAGE_LAYOUT_NOT_FOUND"`
   on the REST plane. Sub-question (a) — why `getPageLayout` returns `data` while the tab root returns
   `data: null` — is answered by capture, not inference: the reference keys partial data by the **alias**,
-  and the port's deciding site is `metadata/api/handlers.rs:283` with `ResponsePayload::errors`
+  and the port's deciding site is `metadata/api/handlers.rs:284` with `ResponsePayload::errors`
   (`handlers.rs:97`); nullability itself already lives in `ROOT_TYPE_TEXTS` (`selection.rs:4577`, 33/361
   roots nullable), so the branch derives the partial-data arm from that table rather than a second list.
 - **H5 (`PageLayoutWidget.position` union leaf)** — triple added at `selection.rs:3034`; the differ's
@@ -10487,3 +10487,37 @@ Re-measured on this tree: `cargo clippy -j 2 --workspace --all-targets -- -D war
 Process finding recorded alongside it: the batch Q clippy leg printed 0 `Checking` lines and finished in 1.22 s, so that
 leg replayed the warm cache and its green never measured the tree. The gate chain now touches the crate root and refuses
 to stamp `CLIPPY_RC=0` unless the log contains a `Checking nudge-server` line (task #263).
+
+### Batch R harness leg: two stale envelope pins, re-pointed at the measurement
+
+The first batch R harness leg measured `HARNESS_RC=101`, `passed=3252 failed=2`
+(`/tmp/batchR-harness.log:3303-3327`): `collections.rs:1283` and `roles.rs:1715` still asserted
+`data == Value::Null` for `getPageLayout`, which the merged nullable-root arm
+(`metadata/api/handlers.rs:284`, from `def539ff`) answers with keyed partial data. `service.rs:5529`
+and `selection.rs:15979` already pinned the keyed form, so the tree carried two contracts for one
+writer.
+
+A fresh read-only reference capture decides which half is stale
+(`rust/parity/meta-converge/h2-envelope-2026-12-03/main-recheck-*`): `getPageLayout` is declared
+`PageLayout` and answers `{"getPageLayout": null}`, while `getPageLayoutTab` (`PageLayoutTab!`) and
+`getPageLayoutWidget` (`PageLayoutWidget!`) answer `null` — the nullability texts were read out of the
+reference's own leaf-rule message because that plane serves no introspection, and they match the
+port's `ROOT_TYPE_TEXTS` (`selection.rs:4607-4611`). So the pins moved to the measured literals, the
+two `Value::Null` expectations for the non-null roots stayed, and nothing was relaxed: each assertion
+still compares the whole `data` value, so a flip of `handlers.rs:284` turns it red
+(`bash rust/parity/meta-converge/flip-h2-h5.sh`, f1 arm).
+
+### OPEN — the port accepts a `UUID!` variable where the reference declares `String!` (1 root measured)
+
+Measured both sides on `getPageLayout` (`main-recheck-reference-errorbodies.txt`,
+`main-recheck-stale-pins.md`):
+
+- reference: `http 200`, **no `data` key**, `GRAPHQL_VALIDATION_FAILED`,
+  `Variable "$id" of type "UUID!" used in position expecting type "String!".`, two `locations`;
+- port: serves the document through to `NOT_FOUND`.
+
+The rejecting code exists (`validate_arguments` `selection.rs:12238`, `position_compatible`
+`selection.rs:11722`, `ARG_SPECS` entry `selection.rs:5233`) and the same message is pinned for
+`deleteView` at `selection.rs:12913`, so the variable check is reached for some roots and not for this
+one. The deciding call site is unmeasured — that is the task, not the message text. `is_validated_root`
+(`selection.rs:12539`) has no production caller, only `selection.rs:12754-12762`.
