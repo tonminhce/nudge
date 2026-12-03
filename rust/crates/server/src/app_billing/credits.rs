@@ -297,10 +297,12 @@ pub(crate) async fn app_limits(pool: &sqlx::PgPool, workspace_id: Uuid) -> Vec<A
          \"periodUnit\", \"limitValue\" \
          FROM core.\"usageLimit\" \
          WHERE \"workspaceId\" = $1 AND \"limitKind\" = 'quota' \
-           AND \"resourceType\" IN ('APP', 'ALL') \
-         ORDER BY (\"resourceType\" = 'ALL')::int ASC, \"createdAt\" ASC, id ASC",
+           AND \"resourceType\" IN ($2, $3) \
+         ORDER BY (\"resourceType\" = $3)::int ASC, \"createdAt\" ASC, id ASC",
     )
     .bind(workspace_id)
+    .bind(APP_RESOURCE_TYPE)
+    .bind(ALL_RESOURCE_TYPE)
     .fetch_all(pool)
     .await
     .unwrap_or_default();
@@ -415,7 +417,8 @@ mod db_tests {
     use super::*;
     use crate::app_billing::test_support::clear_config_variable;
     use crate::app_billing::test_support::insert_app_limit;
-    use crate::app_billing::test_support::insert_limit_with_resource_type;
+    use crate::app_billing::test_support::insert_scoped_limit;
+    use crate::app_billing::test_support::LimitSpec;
     use crate::app_billing::test_support::insert_user_workspace;
     use crate::app_billing::test_support::put_config_variable;
     use crate::app_billing::test_support::redis_only_state;
@@ -755,15 +758,17 @@ mod db_tests {
         let _guard = DB_TEST_LOCK.lock().await;
         let seeded = seeded().await;
         let principal = seeded_principal(&seeded);
-        insert_limit_with_resource_type(
+        insert_scoped_limit(
             &seeded,
-            ALL_RESOURCE_TYPE,
-            ALL_OPERATION_TYPE,
-            SPENDER_TYPE_WORKSPACE,
-            "",
-            "INVOCATION",
-            "day",
-            1,
+            &LimitSpec {
+                resource_type: ALL_RESOURCE_TYPE,
+                operation_type: ALL_OPERATION_TYPE,
+                spender_type: SPENDER_TYPE_WORKSPACE,
+                spender_id: "",
+                unit: "INVOCATION",
+                period_unit: "day",
+                limit_value: 1,
+            },
         )
         .await;
         let counters = counters_of(seeded.state(), &principal, Utc::now()).await;
@@ -802,15 +807,17 @@ mod db_tests {
         let _guard = DB_TEST_LOCK.lock().await;
         let seeded = seeded().await;
         let principal = seeded_principal(&seeded);
-        insert_limit_with_resource_type(
+        insert_scoped_limit(
             &seeded,
-            "AI",
-            ALL_OPERATION_TYPE,
-            SPENDER_TYPE_WORKSPACE,
-            "",
-            "CREDIT",
-            "day",
-            1,
+            &LimitSpec {
+                resource_type: "AI",
+                operation_type: ALL_OPERATION_TYPE,
+                spender_type: SPENDER_TYPE_WORKSPACE,
+                spender_id: "",
+                unit: "CREDIT",
+                period_unit: "day",
+                limit_value: 1,
+            },
         )
         .await;
 
@@ -829,15 +836,17 @@ mod db_tests {
     async fn the_app_bucket_is_read_before_the_all_bucket() {
         let _guard = DB_TEST_LOCK.lock().await;
         let seeded = seeded().await;
-        insert_limit_with_resource_type(
+        insert_scoped_limit(
             &seeded,
-            ALL_RESOURCE_TYPE,
-            ALL_OPERATION_TYPE,
-            SPENDER_TYPE_WORKSPACE,
-            "",
-            "INVOCATION",
-            "day",
-            9,
+            &LimitSpec {
+                resource_type: ALL_RESOURCE_TYPE,
+                operation_type: ALL_OPERATION_TYPE,
+                spender_type: SPENDER_TYPE_WORKSPACE,
+                spender_id: "",
+                unit: "INVOCATION",
+                period_unit: "day",
+                limit_value: 9,
+            },
         )
         .await;
         insert_app_limit(
@@ -921,9 +930,8 @@ mod db_tests {
         clear_config_variable(state, IS_BILLING_ENABLED_ENV).await;
         set_activation_status(&seeded, "SUSPENDED").await;
 
-        assert_eq!(
-            billing_enabled(state).await,
-            false,
+        assert!(
+            !billing_enabled(state).await,
             "with no row and no environment value the reference default keeps billing off"
         );
         assert_eq!(
@@ -942,23 +950,21 @@ mod db_tests {
 
         put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&json!("garbage"))).await;
 
-        assert_eq!(
-            billing_enabled(state).await,
-            false,
+        assert!(
+            !billing_enabled(state).await,
             "an undecodable value never enters the reference cache, so the environment default wins again"
         );
 
         put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&Value::Null)).await;
 
-        assert_eq!(
-            billing_enabled(state).await,
-            false,
+        assert!(
+            !billing_enabled(state).await,
             "loadAll skips a null value, so a null row is not a stored false"
         );
 
         put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&json!("no"))).await;
 
-        assert_eq!(billing_enabled(state).await, false);
+        assert!(!billing_enabled(state).await);
 
         put_config_variable(state, IS_BILLING_ENABLED_ENV, Some(&json!(1))).await;
 

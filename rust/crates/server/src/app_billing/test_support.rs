@@ -92,6 +92,16 @@ pub(crate) fn seeded_principal(seeded: &SeededBilling) -> super::Principal {
     }
 }
 
+pub(crate) struct LimitSpec<'a> {
+    pub resource_type: &'a str,
+    pub operation_type: &'a str,
+    pub spender_type: &'a str,
+    pub spender_id: &'a str,
+    pub unit: &'a str,
+    pub period_unit: &'a str,
+    pub limit_value: i64,
+}
+
 pub(crate) async fn insert_app_limit(
     seeded: &SeededBilling,
     operation_type: &str,
@@ -101,29 +111,22 @@ pub(crate) async fn insert_app_limit(
     period_unit: &str,
     limit_value: i64,
 ) {
-    insert_limit_with_resource_type(
+    insert_scoped_limit(
         seeded,
-        "APP",
-        operation_type,
-        spender_type,
-        spender_id,
-        unit,
-        period_unit,
-        limit_value,
+        &LimitSpec {
+            resource_type: "APP",
+            operation_type,
+            spender_type,
+            spender_id,
+            unit,
+            period_unit,
+            limit_value,
+        },
     )
     .await;
 }
 
-pub(crate) async fn insert_limit_with_resource_type(
-    seeded: &SeededBilling,
-    resource_type: &str,
-    operation_type: &str,
-    spender_type: &str,
-    spender_id: &str,
-    unit: &str,
-    period_unit: &str,
-    limit_value: i64,
-) {
+pub(crate) async fn insert_scoped_limit(seeded: &SeededBilling, spec: &LimitSpec<'_>) {
     sqlx::query(
         "INSERT INTO core.\"usageLimit\" \
          (\"workspaceId\", \"resourceType\", \"operationType\", \"spenderType\", \"spenderId\", \
@@ -131,13 +134,13 @@ pub(crate) async fn insert_limit_with_resource_type(
          VALUES ($1, $2, $3, $4, $5, 'quota', 1, $6, $7, $8)",
     )
     .bind(seeded.seeded.workspace_id)
-    .bind(resource_type)
-    .bind(operation_type)
-    .bind(spender_type)
-    .bind(spender_id)
-    .bind(limit_value)
-    .bind(period_unit)
-    .bind(unit)
+    .bind(spec.resource_type)
+    .bind(spec.operation_type)
+    .bind(spec.spender_type)
+    .bind(spec.spender_id)
+    .bind(spec.limit_value)
+    .bind(spec.period_unit)
+    .bind(spec.unit)
     .execute(&seeded.state().core_pool)
     .await
     .expect("insert an app quota limit");
