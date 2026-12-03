@@ -154,6 +154,23 @@
       "censusInstrumentRed": "CENSUS_RC=1 /tmp/reltz-census-2.log PORT_DUMP_RC=101 - the dump guard fired on a real defect (baseIso read from the legacy table) before it was fixed",
       "notRun": "rust/tools/test-workspace.sh (port 3040 is the batch gate mutex)"
     },
+    "mergeOntoMain": {
+      "mainMovedTo": "1b2daa0c while this branch sat on 17e5b1cc (the rest-dispatch batch: #280, #251, #252)",
+      "mergeCommit": "04599ec7",
+      "mergeConflicts": "0 - git merge --no-edit origin/main reported MERGE_RC=0 in /tmp/reltz-merge.log",
+      "mainTouchedNoFrontCore": "17e5b1cc..1b2daa0c changed only server/src/file/mod.rs, server/src/query/entry/rest.rs, server/src/query/entry/graphql.rs and tools/api-surface-diff.py",
+      "serverAndToolingDiffAfterMerge": "git diff origin/main HEAD -- rust/crates/server rust/tools is 0 lines",
+      "featureParityDiffAfterMerge": "git diff --numstat origin/main HEAD -- rust/FEATURE-PARITY.md = 82 added / 0 deleted",
+      "pinCheckAfterMerge": "the_relative_label_takes_no_viewer_timezone is byte-identical to origin/main's copy (640 characters compared)",
+      "legsReRunOnMergedTree": {
+        "coreTests": "CORE_RC=0 - 163 passed / 0 failed / 1 ignored, /tmp/reltz-merged-legs.log",
+        "clippyCore": "CLIPPY_RC=0 - /tmp/reltz-merged-legs.log",
+        "wasmCore": "WASM_RC=0 - /tmp/reltz-merged-legs.log",
+        "census": "CENSUS_RC=0 - /tmp/reltz-merged-legs.log, labelDivergent 0 over 259 rows, fieldDivergent 0 over 296 cells, preRewriteLabelDivergent 110, preRewriteLegacyLabelDivergent 15, preRewriteFieldDivergent 19, portWorktreeDirty false, portSha 04599ec7",
+        "frontApp": "APPSRC_RC=0 - 469 passed / 0 failed / 1 ignored, /tmp/reltz-merged-app-legs.log",
+        "clippyApp": "APPCLIPPY_RC=0 - /tmp/reltz-merged-app-legs.log"
+      }
+    },
     "claimsThisBranchDoesNotMake": [
       "no DOM pair exists for the label path: core_index.rs:1438/:1634 sit behind /workflow/:id and /agent/:id, which hold zero rows on both sides",
       "the field-display gate change is node-side only - the six affected spans (5h, 12h, 20h, 22h, 23h, 23h59m) need a row created inside 24h and the reference holds none",
