@@ -3570,9 +3570,10 @@ fn single_entry(key: &str, value: Value) -> Map<String, Value> {
     Map::from_iter([(key.to_string(), value)])
 }
 
-const CORE_ROOT_FIELDS: [&str; 6] = [
+const CORE_ROOT_FIELDS: [&str; 7] = [
     "currentWorkspace",
     "recordPermissions",
+    "coreWorkflows",
     "createFileUpload",
     "completeFileUpload",
     "abortFileUpload",
@@ -3609,6 +3610,9 @@ async fn core_operation(
         "currentWorkspace" => current_workspace(state, auth, &field.selection).await,
         "recordPermissions" => {
             record_permissions(state, workspace_id, schema, maps, auth, field).await
+        }
+        "coreWorkflows" => {
+            crate::workflow::core_list::core_workflows(state, workspace_id, auth, field).await
         }
         "createFileUpload" => {
             let raw_folder = field
@@ -10439,6 +10443,7 @@ mod tests {
             [
                 "currentWorkspace",
                 "recordPermissions",
+                "coreWorkflows",
                 "createFileUpload",
                 "completeFileUpload",
                 "abortFileUpload",
