@@ -2279,13 +2279,13 @@ mod tests {
         ];
 
         for (method, path) in cases {
-            let error = validate_core_path(&method, &segments(&path))
+            let error = validate_core_path(&method, &segments(path))
                 .expect_err("an over-long path is rejected before any segment is read");
 
             assert_eq!(error.status, StatusCode::BAD_REQUEST, "{method} {path}");
             assert_eq!(
                 error.messages,
-                vec![arity_message(&path)],
+                vec![arity_message(path)],
                 "{method} {path}"
             );
         }
@@ -2323,7 +2323,7 @@ mod tests {
             (Method::GET, SPEC_V4_RECORD),
         ] {
             assert!(
-                validate_core_path(&method, &segments(&path)).is_ok(),
+                validate_core_path(&method, &segments(path)).is_ok(),
                 "{method} {path} must reach the object lookup"
             );
         }
