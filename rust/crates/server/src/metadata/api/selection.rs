@@ -1,4 +1,4 @@
-use serde_json::Value;
+use serde_json::{json, Map, Value};
 
 use super::errors::GraphQlError;
 use super::graphql::lit_from_json;
@@ -12448,6 +12448,7 @@ fn meta_leaf_errors(field: &FieldSelection, type_ref: &str) -> Vec<GraphQlError>
 fn collect_meta_errors(
     selection: &[FieldSelection],
     type_name: &str,
+    refuse: bool,
     errors: &mut Vec<GraphQlError>,
 ) {
     let Some(fields) = meta_fields(type_name) else {
@@ -12471,11 +12472,11 @@ fn collect_meta_errors(
 
         errors.extend(meta_leaf_errors(field, type_ref));
 
-        if is_meta_ref(type_ref) {
+        if refuse && is_meta_ref(type_ref) {
             errors.push(introspection_disabled(field));
         }
 
-        collect_meta_errors(&field.selection, meta_base_type(type_ref), errors);
+        collect_meta_errors(&field.selection, meta_base_type(type_ref), refuse, errors);
     }
 }
 
@@ -12492,6 +12493,29 @@ pub fn is_root_typename(field: &FieldSelection, kind: OperationKind) -> bool {
 }
 
 pub fn introspection_errors(field: &FieldSelection, kind: OperationKind) -> Vec<GraphQlError> {
+    introspection_errors_inner(field, kind, true)
+}
+
+pub fn introspection_errors_signed(
+    field: &FieldSelection,
+    kind: OperationKind,
+) -> Vec<GraphQlError> {
+    if kind == OperationKind::Query && field.name == TYPE_FIELD {
+        introspection_errors_inner(field, kind, false)
+    } else {
+        introspection_errors(field, kind)
+    }
+}
+
+pub fn type_introspection_root(field: &FieldSelection) -> bool {
+    field.name == TYPE_FIELD
+}
+
+fn introspection_errors_inner(
+    field: &FieldSelection,
+    kind: OperationKind,
+    refuse: bool,
+) -> Vec<GraphQlError> {
     let root_field = field.name.as_str();
 
     if kind == OperationKind::Subscription {
@@ -12523,7 +12547,10 @@ pub fn introspection_errors(field: &FieldSelection, kind: OperationKind) -> Vec<
     };
 
     let mut errors = meta_leaf_errors(field, type_ref);
-    errors.push(introspection_disabled(field));
+
+    if refuse {
+        errors.push(introspection_disabled(field));
+    }
 
     if root_field == TYPE_FIELD && field.argument("name").is_none() {
         errors.push(GraphQlError::validation(
@@ -12531,9 +12558,96 @@ pub fn introspection_errors(field: &FieldSelection, kind: OperationKind) -> Vec<
         ));
     }
 
-    collect_meta_errors(&field.selection, meta_base_type(type_ref), &mut errors);
+    collect_meta_errors(
+        &field.selection,
+        meta_base_type(type_ref),
+        refuse,
+        &mut errors,
+    );
 
     errors
+}
+
+pub fn introspection_type_answer(name: Option<&Value>, selections: &[FieldSelection]) -> Value {
+    let Some((kind, type_name)) = name
+        .and_then(Value::as_str)
+        .and_then(resolve_introspected_type)
+    else {
+        return Value::Null;
+    };
+
+    let mut output = Map::new();
+
+    for selection in selections {
+        let value = match selection.name.as_str() {
+            "kind" => json!(kind),
+            "name" => json!(type_name),
+            "enumValues" if kind == "ENUM" => enum_values_answer(type_name, selection),
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), value);
+    }
+
+    Value::Object(output)
+}
+
+fn resolve_introspected_type(name: &str) -> Option<(&'static str, &'static str)> {
+    if let Some((candidate, _)) = ENUM_VALUES.iter().find(|(candidate, _)| *candidate == name) {
+        return Some(("ENUM", *candidate));
+    }
+
+    SCALAR_TYPES
+        .iter()
+        .find(|candidate| **candidate == name)
+        .map(|candidate| ("SCALAR", *candidate))
+}
+
+fn enum_values_answer(enum_name: &str, selection: &FieldSelection) -> Value {
+    let include_deprecated = selection
+        .argument("includeDeprecated")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let Some((_, values)) = ENUM_VALUES.iter().find(|(name, _)| *name == enum_name) else {
+        return Value::Null;
+    };
+    let values: &[&str] = values;
+
+    Value::Array(
+        values
+            .iter()
+            .copied()
+            .filter(|value| {
+                include_deprecated
+                    || !ENUM_VALUE_DEPRECATIONS
+                        .iter()
+                        .any(|dep| dep.0 == enum_name && dep.1 == *value)
+            })
+            .map(|value| enum_value_answer(value, enum_name, &selection.selection))
+            .collect(),
+    )
+}
+
+fn enum_value_answer(value: &str, enum_name: &str, selections: &[FieldSelection]) -> Value {
+    let deprecation = ENUM_VALUE_DEPRECATIONS
+        .iter()
+        .find(|dep| dep.0 == enum_name && dep.1 == value);
+    let mut output = Map::new();
+
+    for selection in selections {
+        let field_value = match selection.name.as_str() {
+            "name" => json!(value),
+            "isDeprecated" => json!(deprecation.is_some()),
+            "deprecationReason" => deprecation
+                .map(|(_, _, reason)| json!(reason))
+                .unwrap_or(Value::Null),
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), field_value);
+    }
+
+    Value::Object(output)
 }
 
 pub fn is_validated_root(field: &str) -> bool {
@@ -15561,6 +15675,140 @@ mod tests {
         assert!(introspection_errors(&typed, OperationKind::Query).is_empty());
         let (kind_field, _) = selected_operation("{ __TypeKind }");
         assert!(introspection_errors(&kind_field, OperationKind::Query).is_empty());
+    }
+
+    fn signed_type_answer(query: &str) -> Vec<String> {
+        let (field, kind) = selected_operation(query);
+
+        introspection_errors_signed(&field, kind)
+            .iter()
+            .map(|error| error.message.clone())
+            .collect()
+    }
+
+    #[test]
+    fn a_signed_type_root_validates_without_the_disabled_refusal() {
+        assert_eq!(
+            signed_type_answer(
+                "query T { __type(name: \"WorkflowActionType\") { kind name enumValues { name } } }"
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            signed_type_answer("query T { __type(name: \"X\") { bogusZzz } }"),
+            vec![msg("Cannot query field \"bogusZzz\" on type \"__Type\".")]
+        );
+        assert_eq!(
+            signed_type_answer("query T { __type { name } }"),
+            vec![msg(
+                "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+            )]
+        );
+        assert_eq!(
+            signed_type_answer("query T { __type }"),
+            vec![
+                msg(
+                    "Field \"__type\" of type \"__Type\" must have a selection of subfields. Did you mean \"__type { ... }\"?"
+                ),
+                msg(
+                    "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+                ),
+            ]
+        );
+        assert_eq!(
+            signed_type_answer("query T { __schema { queryType { name } } }"),
+            vec![disabled("__schema"), disabled("queryType")]
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_carries_the_reference_enum_shape() {
+        let (field, _) = selected_operation(
+            "query T { __type(name: \"WorkflowActionType\") { kind name enumValues { name } } }",
+        );
+
+        assert_eq!(
+            introspection_type_answer(field.argument("name"), &field.selection),
+            json!({
+                "kind": "ENUM",
+                "name": "WorkflowActionType",
+                "enumValues": [
+                    {"name": "CODE"},
+                    {"name": "LOGIC_FUNCTION"},
+                    {"name": "MCP_TOOL"},
+                    {"name": "SEND_EMAIL"},
+                    {"name": "SEND_CHAT_MESSAGE"},
+                    {"name": "DRAFT_EMAIL"},
+                    {"name": "CREATE_CALENDAR_EVENT"},
+                    {"name": "CREATE_RECORD"},
+                    {"name": "UPDATE_RECORD"},
+                    {"name": "DELETE_RECORD"},
+                    {"name": "UPSERT_RECORD"},
+                    {"name": "FIND_RECORDS"},
+                    {"name": "PICK_RECORD"},
+                    {"name": "FORM"},
+                    {"name": "FILTER"},
+                    {"name": "IF_ELSE"},
+                    {"name": "HTTP_REQUEST"},
+                    {"name": "AI_AGENT"},
+                    {"name": "CLASSIFY"},
+                    {"name": "ITERATOR"},
+                    {"name": "EMPTY"},
+                    {"name": "DELAY"},
+                    {"name": "WAIT_FOR_EVENT"},
+                ]
+            })
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_filters_deprecated_enum_values_until_asked() {
+        let (plain, _) = selected_operation(
+            "query T { __type(name: \"PageLayoutTabLayoutMode\") { kind name enumValues { name isDeprecated deprecationReason } } }",
+        );
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"PageLayoutTabLayoutMode\") { enumValues(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+
+        assert_eq!(
+            introspection_type_answer(plain.argument("name"), &plain.selection),
+            json!({
+                "kind": "ENUM",
+                "name": "PageLayoutTabLayoutMode",
+                "enumValues": [
+                    {"name": "GRID", "isDeprecated": false, "deprecationReason": null},
+                    {"name": "VERTICAL_LIST", "isDeprecated": false, "deprecationReason": null},
+                ]
+            })
+        );
+        assert_eq!(
+            introspection_type_answer(asked.argument("name"), &asked.selection),
+            json!({
+                "enumValues": [
+                    {"name": "GRID", "isDeprecated": false, "deprecationReason": null},
+                    {"name": "VERTICAL_LIST", "isDeprecated": false, "deprecationReason": null},
+                    {"name": "CANVAS", "isDeprecated": true, "deprecationReason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."},
+                ]
+            })
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_resolves_scalars_and_nulls_unknown_names() {
+        let (scalar, _) = selected_operation("query T { __type(name: \"UUID\") { kind name } }");
+
+        assert_eq!(
+            introspection_type_answer(scalar.argument("name"), &scalar.selection),
+            json!({"kind": "SCALAR", "name": "UUID"})
+        );
+
+        let (unknown, _) =
+            selected_operation("query T { __type(name: \"NotARealTypeZzz\") { kind name } }");
+
+        assert_eq!(
+            introspection_type_answer(unknown.argument("name"), &unknown.selection),
+            Value::Null
+        );
     }
 
     #[test]
