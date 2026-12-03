@@ -4838,7 +4838,7 @@ answers port 623 / reference 664, ref-only 57, port-only 16.
 **Non-vacuity.** `/tmp/ci2-final.log`: with `if !conforms {` temporarily rewritten to
 `if !conforms && false {`, `FLIP_RED_RC[#282b]=101` and the leg names the assertion, not a compile
 error — `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2477 filtered out`
-panicking at `graphql.rs:8663` with `first: ()`, the `expect_err` on the Ok the neutered guard
+panicking at `graphql.rs:8665` with `first: ()`, the `expect_err` on the Ok the neutered guard
 returns. After `RESTORED_DIFF_LINES=0`, `FLIP_GREEN_RC[#282b]=0` with
 `test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2477 filtered out`. Pin:
 `connection_argument_shapes_match_the_measured_core_plane_contract` (`graphql.rs:8592`), 3 accept
@@ -4850,7 +4850,7 @@ precedence pairs. `PIN_RC=0`, `FMT_RC=0`, `CLIPPY_RC=0`.
 The one failure is `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`, and
 it is not this change: with the `find_many_root` call line deleted (`/tmp/ci2-bulk.log`,
 `CALL_REMOVED`, `RESTORED_DIFF_LINES=0`) the same leg fails at the same assertion —
-`waiting for bulk webhook delivery: Elapsed(())` at `graphql.rs:9606` — so it is a timing failure
+`waiting for bulk webhook delivery: Elapsed(())` at `graphql.rs:9611` — so it is a timing failure
 under the concurrent `cargo test --workspace` batch-U gate leg, and it passed earlier in this lane
 (`/tmp/ci-module.log:19`). The second half of that control script is void as evidence: it dropped
 the test database before re-running, so `WITHFIX_BULK_RC=101` panicked in
@@ -4861,7 +4861,7 @@ the test database before re-running, so `WITHFIX_BULK_RC=101` panicked in
    already-agreeing `orderBy` legs keep matching it. It is still absent where the reference raises a
    *different* stage: `INVALID_ARGS_FIRST` for a negative `first`, `INVALID_ARGS_DATA` for the ORM
    data errors, and no `subCode` at all for the Postgres bigint-coercion text below. Those are not
-   this validator's stage, and `graphql.rs:11152` pins one of them as deliberately subCode-free.
+   this validator's stage, and `graphql.rs:11157` pins one of them as deliberately subCode-free.
 2. Content-type framing on these legs: reference `application/json`, port
    `application/json; charset=utf-8` (`graphql.rs:93-94`). Known family, tracked by the envelope
    rules; unchanged here.
@@ -4950,10 +4950,10 @@ presence was not enough:
    `_ => named_type(type_name)` at `:4150`, which emits `kind: OBJECT`. Fixing it means classifying
    input-object names inside the input type ref, which touches every input spec in the schema — its own
    row, not this one.
-2. Two of the 9 `WhereUniqueInput`s are field-short: reference `CampaignDeliveryWhereUniqueInput` has
-   `id, campaignId, personId, +1` against the port's 2 (`campaignId`, `personId` missing), and
-   `MessageSuppressionWhereUniqueInput` has 3 against 1 (`emailAddress`, `unsubscribeTopicId` missing).
-   `ShortLinkWhereUniqueInput` matches at 2 fields exactly. The reference publishes the join-table
+2. Two of the 9 `WhereUniqueInput`s are field-short. Measured reference lists: `CampaignDeliveryWhereUniqueInput`
+   = `id, providerMessageId, campaignId, personId` against the port's 2 (`campaignId`, `personId`
+   missing); `MessageSuppressionWhereUniqueInput` = `id, emailAddress, unsubscribeTopicId` against 1;
+   `ShortLinkWhereUniqueInput` = `id, templateAndResolvedUrlHash` matches at 2 exactly. The reference publishes the join-table
    columns that are unique per parent as identifiers; `record_where_unique_fields` (called at
    `graphql.rs:5316`, defined in `query/entry/schema.rs`) only publishes the primary key. That builder
    is outside this lane's file, so it is an open row.
@@ -4966,6 +4966,22 @@ today: all 12 `.sdl()` call sites in the crate are inside test functions (9 in `
 `graphql.rs`, none in the router), verified by grep after this change. Recorded here so the next lane
 that edits `schema.rs:455` knows the two views must flip together.
 
+**Merged-tree confirmation.** After merging batch V (`1b2daa0c` → `2596bd37`) the same instrument was
+re-run against a rebuilt binary (`/tmp/ci-restart.log`: `SERVER_BUILD_RC=0`, `BIN_SHA=ece5ef2ca8a2`,
+capture label `pm-2596bd37`): `core-schema-2026-12-03-leg8.json` answers port 632 / reference 664 with
+**no name added and none removed** versus `leg7`, so the `file/mod.rs` growth in batch V did not move the
+core-plane type set; `ref-only-types-2026-12-03-pm.json` re-counts the tracked census at **34** with
+`morph_relation_input` at 0 absent; `var-coercion-2026-12-03-pm.json` still reads `DIVERGES_ONE=2` /
+`DIVERGES_ZERO=24`. That capture also records the reference's operator lists for the 34 open rows, which
+is the input a later lane needs: `StringFilter` = `eq,gt,gte,in,lt,lte,neq,startsWith,endsWith,like,ilike,
+regex,iregex,is`; `IntFilter`/`FloatFilter`/`BigFloatFilter` = `eq,gt,gte,in,lt,lte,neq,is` plus the
+`*Field` comparison operators; `BooleanFilter` = `eq,is`; `ArrayFilter` = `containsIlike,is,isEmptyArray`;
+`RawJsonFilter` = `is,like,ilike`; `TSVectorFilter` = `search`; and each `<Enum>EnumFilter` =
+`eq,neq,in,containsAny,is,isEmptyArray,gt,gte,lt,lte`. `FMT_RC=0`, `CLIPPY_RC=0` on the merged tree
+(`/tmp/ci283-pm.log`), with `MODULE_RC=101` reading `test result: FAILED. 66 passed; 1 failed` — 66, one
+more passing test than the pre-merge 65, and the single failure again
+`bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`.
+
 **Non-vacuity.** `/tmp/ci2-283.log`: `PIN283_RC=0` on
 `every_record_object_publishes_the_relation_input_family`; with the three pushes conditioned back to
 never run, `FLIP_RED_RC[#283]=101` and the failure names the constraint rather than a compile error —
@@ -4976,7 +4992,7 @@ never run, `FLIP_RED_RC[#283]=101` and the failure names the constraint rather t
 **Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
 -- --test-threads=1` on a throwaway database: `test result: FAILED. 65 passed; 1 failed`, up from 64
 passed with the same single failure `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
-(`graphql.rs:9606`), which the #282 section already attributes to webhook timing under the concurrent
+(`graphql.rs:9611`), which the #282 section already attributes to webhook timing under the concurrent
 gate legs with a no-fix control leg (`/tmp/ci2-bulk.log`, `NOFIX_BULK_RC=101` at the same assertion).
 No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/tmp/ci2-283.log`).
 
@@ -4998,3 +5014,32 @@ No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/
 3. `CampaignDeliveryWhereUniqueInput` and `MessageSuppressionWhereUniqueInput` field lists, in
    `record_where_unique_fields` (`query/entry/schema.rs`, called from `graphql.rs:5316`).
 4. `query/entry/schema.rs:455` — the SDL-side half of the gate flipped in this section.
+
+## #264 — a `UUID!` variable in a `String!` position on the core plane (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The row does not reproduce, measured rather than argued.** Six legs against the merged build
+(`SERVER_BUILD_RC=0`, `BIN_SHA=ece5ef2ca8a2`, label `pm-2596bd37`, raw `/tmp/ci264-probe.json`;
+reference side read-only on `:3001`). The row asks that a `UUID!` variable in a `String!` position be
+*refused*, which presumes the port accepts it. It does not: on every leg where the reference refuses, the
+port refuses with the same `code` and the same `subCode`, over HTTP 200 with `data` present.
+
+| leg | reference | port |
+| --- | --- | --- |
+| `people(first: $v)` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_QUERY_INPUT` / `Invalid argument: "first" must be a number` | identical text |
+| `people(after: $v)` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_CURSOR` / `Invalid cursor: 3fa85f64-…` | identical text |
+| `people(orderBy: [{ field: $v }])` with `$v: UUID!` | `BAD_USER_INPUT` / `FIELD_NOT_FOUND` / `Field "field" does not exist or is not sortable` | identical text |
+| `people(filter: { firstName: { eq: $v } })` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / `Object person doesn't have any "firstName" field. Filter keys must be field names or a…` | `BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / `Field metadata not found for field: firstName` |
+| `people(filter: { id: { eq: $v } })` with `$v: UUID!` | accepted, rows | accepted, rows |
+| same leg with `$v: String!` | accepted, rows | accepted, rows |
+
+The last two rows are the reason the coercion reading is wrong rather than merely incomplete: the
+reference does not type-check a `UUID!` against a `String!`-shaped filter operand at all — it forwards
+the value, and the leg is only refused downstream where the value reaches the cursor or the field-name
+lookup. So there is no variable-coercion gap here for this lane to close; `graphql.rs` was not edited
+for #264.
+
+**One residual, and it is the filter-error text family, not coercion.** `person.firstName` is a sub-field
+of the composite `name`, not a top-level field, so both sides reach the same conclusion (the key is not a
+filterable field) and only the wording differs. That belongs to the error-contract family (#246 and the
+`INVALID_ARGS_FILTER` wording tracked there), not to this lane's connection-argument work. Recorded here
+so the ledger does not count #264 as an open coercion row.
