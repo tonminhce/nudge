@@ -92,3 +92,23 @@ one line in `service.rs`, already equivalent to `4a37d1fb`).
   reference core introspection hides the root while a live `{ search }` validates as
   `SearchResultConnection!`.
 - #216 two-sided app-behavior captures (modal, toast, side panel, drag, focus) — no lane yet.
+
+## 6. Gate host for the batch M canonical run
+
+The batch gate runs in `.worktrees/mcheck` (branch `tmp/abilling`, fast-forwarded to `main` at
+`57c7ef00`) with `CARGO_TARGET_DIR=/tmp/nudge-target-mcheck`, not in the primary checkout and not in a
+fresh `/tmp/nudge-target-mbatch`. Reason: that target dir already carries the merged app-billing tree
+compiled with `FMT_RC=0` / `CHECK_RC=0`, and the harness compiles the TEST target, so a cold dir costs
+the whole workspace build again while four lanes are already competing for two cargo slots. The
+worktree stays until the gate is stamped — deleting it would bake a dead `CARGO_MANIFEST_DIR` into the
+test binaries it built, which is a known red-gate source.
+
+Before the gate: merge each lane whose callback reports green legs, then
+`bash rust/tools/test-workspace.sh` with `NUDGE_TEST_DATABASE_URL` and
+`TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15` exported, and pre-flight postgres `:5444` plus
+redis `:6379`/`:6380`. Push only after the `HARNESS_RC=0` marker is in the log; `origin/main` is
+currently 77 commits behind.
+
+Lanes live at the time of writing: queue-relay `f48be2c5-…` (#151/#152/#166), md-error-envelope
+`23ffbe78-…` (16 error rows + `commandMenuItems`), auth-flow `9cf51276-…` (compile fix, #208/#220/#222),
+billing-divergences `41bd05e8-…` (#226).
