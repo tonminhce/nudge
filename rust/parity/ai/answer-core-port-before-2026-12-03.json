@@ -1,0 +1,1531 @@
+{
+ "cases": {
+  "bogus-subfield": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "empty-tool-call-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "flat-args": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "introspection": {
+   "AnswerToolCallInput": null,
+   "AnswerToolCallResult": null,
+   "errors": [],
+   "http": 200,
+   "mutationFieldCount": 410,
+   "mutationHasAnswerToolCall": false,
+   "mutationHasCreateFileUpload": true
+  },
+  "introspection:answerToolCallInput": {
+   "data": {
+    "__type": null
+   },
+   "errors": [],
+   "http": 200
+  },
+  "introspection:answerToolCallResult": {
+   "data": {
+    "__type": null
+   },
+   "errors": [],
+   "http": 200
+  },
+  "introspection:mutationFields": {
+   "data": {
+    "__schema": {
+     "mutationType": {
+      "fields": [
+       {
+        "name": "createAgentChatThread"
+       },
+       {
+        "name": "updateAgentChatThread"
+       },
+       {
+        "name": "deleteAgentChatThread"
+       },
+       {
+        "name": "deleteAgentChatThreads"
+       },
+       {
+        "name": "destroyAgentChatThread"
+       },
+       {
+        "name": "destroyAgentChatThreads"
+       },
+       {
+        "name": "restoreAgentChatThread"
+       },
+       {
+        "name": "restoreAgentChatThreads"
+       },
+       {
+        "name": "createAgentChatThreads"
+       },
+       {
+        "name": "updateAgentChatThreads"
+       },
+       {
+        "name": "mergeAgentChatThreads"
+       },
+       {
+        "name": "createAgentChatThreadParticipant"
+       },
+       {
+        "name": "updateAgentChatThreadParticipant"
+       },
+       {
+        "name": "deleteAgentChatThreadParticipant"
+       },
+       {
+        "name": "deleteAgentChatThreadParticipants"
+       },
+       {
+        "name": "destroyAgentChatThreadParticipant"
+       },
+       {
+        "name": "destroyAgentChatThreadParticipants"
+       },
+       {
+        "name": "restoreAgentChatThreadParticipant"
+       },
+       {
+        "name": "restoreAgentChatThreadParticipants"
+       },
+       {
+        "name": "createAgentChatThreadParticipants"
+       },
+       {
+        "name": "updateAgentChatThreadParticipants"
+       },
+       {
+        "name": "mergeAgentChatThreadParticipants"
+       },
+       {
+        "name": "createAgentChatThreadTarget"
+       },
+       {
+        "name": "updateAgentChatThreadTarget"
+       },
+       {
+        "name": "deleteAgentChatThreadTarget"
+       },
+       {
+        "name": "deleteAgentChatThreadTargets"
+       },
+       {
+        "name": "destroyAgentChatThreadTarget"
+       },
+       {
+        "name": "destroyAgentChatThreadTargets"
+       },
+       {
+        "name": "restoreAgentChatThreadTarget"
+       },
+       {
+        "name": "restoreAgentChatThreadTargets"
+       },
+       {
+        "name": "createAgentChatThreadTargets"
+       },
+       {
+        "name": "updateAgentChatThreadTargets"
+       },
+       {
+        "name": "mergeAgentChatThreadTargets"
+       },
+       {
+        "name": "createAgentMessage"
+       },
+       {
+        "name": "updateAgentMessage"
+       },
+       {
+        "name": "deleteAgentMessage"
+       },
+       {
+        "name": "deleteAgentMessages"
+       },
+       {
+        "name": "destroyAgentMessage"
+       },
+       {
+        "name": "destroyAgentMessages"
+       },
+       {
+        "name": "restoreAgentMessage"
+       },
+       {
+        "name": "restoreAgentMessages"
+       },
+       {
+        "name": "createAgentMessages"
+       },
+       {
+        "name": "updateAgentMessages"
+       },
+       {
+        "name": "mergeAgentMessages"
+       },
+       {
+        "name": "createAgentMessagePart"
+       },
+       {
+        "name": "updateAgentMessagePart"
+       },
+       {
+        "name": "deleteAgentMessagePart"
+       },
+       {
+        "name": "deleteAgentMessageParts"
+       },
+       {
+        "name": "destroyAgentMessagePart"
+       },
+       {
+        "name": "destroyAgentMessageParts"
+       },
+       {
+        "name": "restoreAgentMessagePart"
+       },
+       {
+        "name": "restoreAgentMessageParts"
+       },
+       {
+        "name": "createAgentMessageParts"
+       },
+       {
+        "name": "updateAgentMessageParts"
+       },
+       {
+        "name": "mergeAgentMessageParts"
+       },
+       {
+        "name": "createAgentMessageReaction"
+       },
+       {
+        "name": "updateAgentMessageReaction"
+       },
+       {
+        "name": "deleteAgentMessageReaction"
+       },
+       {
+        "name": "deleteAgentMessageReactions"
+       },
+       {
+        "name": "destroyAgentMessageReaction"
+       },
+       {
+        "name": "destroyAgentMessageReactions"
+       },
+       {
+        "name": "restoreAgentMessageReaction"
+       },
+       {
+        "name": "restoreAgentMessageReactions"
+       },
+       {
+        "name": "createAgentMessageReactions"
+       },
+       {
+        "name": "updateAgentMessageReactions"
+       },
+       {
+        "name": "mergeAgentMessageReactions"
+       },
+       {
+        "name": "createAgentTurn"
+       },
+       {
+        "name": "updateAgentTurn"
+       },
+       {
+        "name": "deleteAgentTurn"
+       },
+       {
+        "name": "deleteAgentTurns"
+       },
+       {
+        "name": "destroyAgentTurn"
+       },
+       {
+        "name": "destroyAgentTurns"
+       },
+       {
+        "name": "restoreAgentTurn"
+       },
+       {
+        "name": "restoreAgentTurns"
+       },
+       {
+        "name": "createAgentTurns"
+       },
+       {
+        "name": "updateAgentTurns"
+       },
+       {
+        "name": "mergeAgentTurns"
+       },
+       {
+        "name": "createAttachment"
+       },
+       {
+        "name": "updateAttachment"
+       },
+       {
+        "name": "deleteAttachment"
+       },
+       {
+        "name": "deleteAttachments"
+       },
+       {
+        "name": "destroyAttachment"
+       },
+       {
+        "name": "destroyAttachments"
+       },
+       {
+        "name": "restoreAttachment"
+       },
+       {
+        "name": "restoreAttachments"
+       },
+       {
+        "name": "createAttachments"
+       },
+       {
+        "name": "updateAttachments"
+       },
+       {
+        "name": "mergeAttachments"
+       },
+       {
+        "name": "createBlocklist"
+       },
+       {
+        "name": "updateBlocklist"
+       },
+       {
+        "name": "deleteBlocklist"
+       },
+       {
+        "name": "deleteBlocklists"
+       },
+       {
+        "name": "destroyBlocklist"
+       },
+       {
+        "name": "destroyBlocklists"
+       },
+       {
+        "name": "restoreBlocklist"
+       },
+       {
+        "name": "restoreBlocklists"
+       },
+       {
+        "name": "createBlocklists"
+       },
+       {
+        "name": "updateBlocklists"
+       },
+       {
+        "name": "mergeBlocklists"
+       },
+       {
+        "name": "createCalendarChannelEventAssociation"
+       },
+       {
+        "name": "updateCalendarChannelEventAssociation"
+       },
+       {
+        "name": "deleteCalendarChannelEventAssociation"
+       },
+       {
+        "name": "deleteCalendarChannelEventAssociations"
+       },
+       {
+        "name": "destroyCalendarChannelEventAssociation"
+       },
+       {
+        "name": "destroyCalendarChannelEventAssociations"
+       },
+       {
+        "name": "restoreCalendarChannelEventAssociation"
+       },
+       {
+        "name": "restoreCalendarChannelEventAssociations"
+       },
+       {
+        "name": "createCalendarChannelEventAssociations"
+       },
+       {
+        "name": "updateCalendarChannelEventAssociations"
+       },
+       {
+        "name": "mergeCalendarChannelEventAssociations"
+       },
+       {
+        "name": "createCalendarEvent"
+       },
+       {
+        "name": "updateCalendarEvent"
+       },
+       {
+        "name": "deleteCalendarEvent"
+       },
+       {
+        "name": "deleteCalendarEvents"
+       },
+       {
+        "name": "destroyCalendarEvent"
+       },
+       {
+        "name": "destroyCalendarEvents"
+       },
+       {
+        "name": "restoreCalendarEvent"
+       },
+       {
+        "name": "restoreCalendarEvents"
+       },
+       {
+        "name": "createCalendarEvents"
+       },
+       {
+        "name": "updateCalendarEvents"
+       },
+       {
+        "name": "mergeCalendarEvents"
+       },
+       {
+        "name": "createCalendarEventParticipant"
+       },
+       {
+        "name": "updateCalendarEventParticipant"
+       },
+       {
+        "name": "deleteCalendarEventParticipant"
+       },
+       {
+        "name": "deleteCalendarEventParticipants"
+       },
+       {
+        "name": "destroyCalendarEventParticipant"
+       },
+       {
+        "name": "destroyCalendarEventParticipants"
+       },
+       {
+        "name": "restoreCalendarEventParticipant"
+       },
+       {
+        "name": "restoreCalendarEventParticipants"
+       },
+       {
+        "name": "createCalendarEventParticipants"
+       },
+       {
+        "name": "updateCalendarEventParticipants"
+       },
+       {
+        "name": "mergeCalendarEventParticipants"
+       },
+       {
+        "name": "createCalendarEventTarget"
+       },
+       {
+        "name": "updateCalendarEventTarget"
+       },
+       {
+        "name": "deleteCalendarEventTarget"
+       },
+       {
+        "name": "deleteCalendarEventTargets"
+       },
+       {
+        "name": "destroyCalendarEventTarget"
+       },
+       {
+        "name": "destroyCalendarEventTargets"
+       },
+       {
+        "name": "restoreCalendarEventTarget"
+       },
+       {
+        "name": "restoreCalendarEventTargets"
+       },
+       {
+        "name": "createCalendarEventTargets"
+       },
+       {
+        "name": "updateCalendarEventTargets"
+       },
+       {
+        "name": "mergeCalendarEventTargets"
+       },
+       {
+        "name": "createCallRecording"
+       },
+       {
+        "name": "updateCallRecording"
+       },
+       {
+        "name": "deleteCallRecording"
+       },
+       {
+        "name": "deleteCallRecordings"
+       },
+       {
+        "name": "destroyCallRecording"
+       },
+       {
+        "name": "destroyCallRecordings"
+       },
+       {
+        "name": "restoreCallRecording"
+       },
+       {
+        "name": "restoreCallRecordings"
+       },
+       {
+        "name": "createCallRecordings"
+       },
+       {
+        "name": "updateCallRecordings"
+       },
+       {
+        "name": "mergeCallRecordings"
+       },
+       {
+        "name": "createCampaignDelivery"
+       },
+       {
+        "name": "updateCampaignDelivery"
+       },
+       {
+        "name": "deleteCampaignDelivery"
+       },
+       {
+        "name": "deleteCampaignDeliveries"
+       },
+       {
+        "name": "destroyCampaignDelivery"
+       },
+       {
+        "name": "destroyCampaignDeliveries"
+       },
+       {
+        "name": "restoreCampaignDelivery"
+       },
+       {
+        "name": "restoreCampaignDeliveries"
+       },
+       {
+        "name": "createCampaignDeliveries"
+       },
+       {
+        "name": "updateCampaignDeliveries"
+       },
+       {
+        "name": "mergeCampaignDeliveries"
+       },
+       {
+        "name": "createCompany"
+       },
+       {
+        "name": "updateCompany"
+       },
+       {
+        "name": "deleteCompany"
+       },
+       {
+        "name": "deleteCompanies"
+       },
+       {
+        "name": "destroyCompany"
+       },
+       {
+        "name": "destroyCompanies"
+       },
+       {
+        "name": "restoreCompany"
+       },
+       {
+        "name": "restoreCompanies"
+       },
+       {
+        "name": "createCompanies"
+       },
+       {
+        "name": "updateCompanies"
+       },
+       {
+        "name": "mergeCompanies"
+       },
+       {
+        "name": "createDashboard"
+       },
+       {
+        "name": "updateDashboard"
+       },
+       {
+        "name": "deleteDashboard"
+       },
+       {
+        "name": "deleteDashboards"
+       },
+       {
+        "name": "destroyDashboard"
+       },
+       {
+        "name": "destroyDashboards"
+       },
+       {
+        "name": "restoreDashboard"
+       },
+       {
+        "name": "restoreDashboards"
+       },
+       {
+        "name": "createDashboards"
+       },
+       {
+        "name": "updateDashboards"
+       },
+       {
+        "name": "mergeDashboards"
+       },
+       {
+        "name": "createMessage"
+       },
+       {
+        "name": "updateMessage"
+       },
+       {
+        "name": "deleteMessage"
+       },
+       {
+        "name": "deleteMessages"
+       },
+       {
+        "name": "destroyMessage"
+       },
+       {
+        "name": "destroyMessages"
+       },
+       {
+        "name": "restoreMessage"
+       },
+       {
+        "name": "restoreMessages"
+       },
+       {
+        "name": "createMessages"
+       },
+       {
+        "name": "updateMessages"
+       },
+       {
+        "name": "mergeMessages"
+       },
+       {
+        "name": "createMessageCampaign"
+       },
+       {
+        "name": "updateMessageCampaign"
+       },
+       {
+        "name": "deleteMessageCampaign"
+       },
+       {
+        "name": "deleteMessageCampaigns"
+       },
+       {
+        "name": "destroyMessageCampaign"
+       },
+       {
+        "name": "destroyMessageCampaigns"
+       },
+       {
+        "name": "restoreMessageCampaign"
+       },
+       {
+        "name": "restoreMessageCampaigns"
+       },
+       {
+        "name": "createMessageCampaigns"
+       },
+       {
+        "name": "updateMessageCampaigns"
+       },
+       {
+        "name": "mergeMessageCampaigns"
+       },
+       {
+        "name": "createMessageChannelMessageAssociation"
+       },
+       {
+        "name": "updateMessageChannelMessageAssociation"
+       },
+       {
+        "name": "deleteMessageChannelMessageAssociation"
+       },
+       {
+        "name": "deleteMessageChannelMessageAssociations"
+       },
+       {
+        "name": "destroyMessageChannelMessageAssociation"
+       },
+       {
+        "name": "destroyMessageChannelMessageAssociations"
+       },
+       {
+        "name": "restoreMessageChannelMessageAssociation"
+       },
+       {
+        "name": "restoreMessageChannelMessageAssociations"
+       },
+       {
+        "name": "createMessageChannelMessageAssociations"
+       },
+       {
+        "name": "updateMessageChannelMessageAssociations"
+       },
+       {
+        "name": "mergeMessageChannelMessageAssociations"
+       },
+       {
+        "name": "createMessageChannelMessageAssociationMessageFolder"
+       },
+       {
+        "name": "updateMessageChannelMessageAssociationMessageFolder"
+       },
+       {
+        "name": "deleteMessageChannelMessageAssociationMessageFolder"
+       },
+       {
+        "name": "deleteMessageChannelMessageAssociationMessageFolders"
+       },
+       {
+        "name": "destroyMessageChannelMessageAssociationMessageFolder"
+       },
+       {
+        "name": "destroyMessageChannelMessageAssociationMessageFolders"
+       },
+       {
+        "name": "restoreMessageChannelMessageAssociationMessageFolder"
+       },
+       {
+        "name": "restoreMessageChannelMessageAssociationMessageFolders"
+       },
+       {
+        "name": "createMessageChannelMessageAssociationMessageFolders"
+       },
+       {
+        "name": "updateMessageChannelMessageAssociationMessageFolders"
+       },
+       {
+        "name": "mergeMessageChannelMessageAssociationMessageFolders"
+       },
+       {
+        "name": "createMessageList"
+       },
+       {
+        "name": "updateMessageList"
+       },
+       {
+        "name": "deleteMessageList"
+       },
+       {
+        "name": "deleteMessageLists"
+       },
+       {
+        "name": "destroyMessageList"
+       },
+       {
+        "name": "destroyMessageLists"
+       },
+       {
+        "name": "restoreMessageList"
+       },
+       {
+        "name": "restoreMessageLists"
+       },
+       {
+        "name": "createMessageLists"
+       },
+       {
+        "name": "updateMessageLists"
+       },
+       {
+        "name": "mergeMessageLists"
+       },
+       {
+        "name": "createMessageListMember"
+       },
+       {
+        "name": "updateMessageListMember"
+       },
+       {
+        "name": "deleteMessageListMember"
+       },
+       {
+        "name": "deleteMessageListMembers"
+       },
+       {
+        "name": "destroyMessageListMember"
+       },
+       {
+        "name": "destroyMessageListMembers"
+       },
+       {
+        "name": "restoreMessageListMember"
+       },
+       {
+        "name": "restoreMessageListMembers"
+       },
+       {
+        "name": "createMessageListMembers"
+       },
+       {
+        "name": "updateMessageListMembers"
+       },
+       {
+        "name": "mergeMessageListMembers"
+       },
+       {
+        "name": "createMessageParticipant"
+       },
+       {
+        "name": "updateMessageParticipant"
+       },
+       {
+        "name": "deleteMessageParticipant"
+       },
+       {
+        "name": "deleteMessageParticipants"
+       },
+       {
+        "name": "destroyMessageParticipant"
+       },
+       {
+        "name": "destroyMessageParticipants"
+       },
+       {
+        "name": "restoreMessageParticipant"
+       },
+       {
+        "name": "restoreMessageParticipants"
+       },
+       {
+        "name": "createMessageParticipants"
+       },
+       {
+        "name": "updateMessageParticipants"
+       },
+       {
+        "name": "mergeMessageParticipants"
+       },
+       {
+        "name": "createMessageSuppression"
+       },
+       {
+        "name": "updateMessageSuppression"
+       },
+       {
+        "name": "deleteMessageSuppression"
+       },
+       {
+        "name": "deleteMessageSuppressions"
+       },
+       {
+        "name": "destroyMessageSuppression"
+       },
+       {
+        "name": "destroyMessageSuppressions"
+       },
+       {
+        "name": "restoreMessageSuppression"
+       },
+       {
+        "name": "restoreMessageSuppressions"
+       },
+       {
+        "name": "createMessageSuppressions"
+       },
+       {
+        "name": "updateMessageSuppressions"
+       },
+       {
+        "name": "mergeMessageSuppressions"
+       },
+       {
+        "name": "createMessageThread"
+       },
+       {
+        "name": "updateMessageThread"
+       },
+       {
+        "name": "deleteMessageThread"
+       },
+       {
+        "name": "deleteMessageThreads"
+       },
+       {
+        "name": "destroyMessageThread"
+       },
+       {
+        "name": "destroyMessageThreads"
+       },
+       {
+        "name": "restoreMessageThread"
+       },
+       {
+        "name": "restoreMessageThreads"
+       },
+       {
+        "name": "createMessageThreads"
+       },
+       {
+        "name": "updateMessageThreads"
+       },
+       {
+        "name": "mergeMessageThreads"
+       },
+       {
+        "name": "createMessageThreadTarget"
+       },
+       {
+        "name": "updateMessageThreadTarget"
+       },
+       {
+        "name": "deleteMessageThreadTarget"
+       },
+       {
+        "name": "deleteMessageThreadTargets"
+       },
+       {
+        "name": "destroyMessageThreadTarget"
+       },
+       {
+        "name": "destroyMessageThreadTargets"
+       },
+       {
+        "name": "restoreMessageThreadTarget"
+       },
+       {
+        "name": "restoreMessageThreadTargets"
+       },
+       {
+        "name": "createMessageThreadTargets"
+       },
+       {
+        "name": "updateMessageThreadTargets"
+       },
+       {
+        "name": "mergeMessageThreadTargets"
+       },
+       {
+        "name": "createNote"
+       },
+       {
+        "name": "updateNote"
+       },
+       {
+        "name": "deleteNote"
+       },
+       {
+        "name": "deleteNotes"
+       },
+       {
+        "name": "destroyNote"
+       },
+       {
+        "name": "destroyNotes"
+       },
+       {
+        "name": "restoreNote"
+       },
+       {
+        "name": "restoreNotes"
+       },
+       {
+        "name": "createNotes"
+       },
+       {
+        "name": "updateNotes"
+       },
+       {
+        "name": "mergeNotes"
+       },
+       {
+        "name": "createNoteTarget"
+       },
+       {
+        "name": "updateNoteTarget"
+       },
+       {
+        "name": "deleteNoteTarget"
+       },
+       {
+        "name": "deleteNoteTargets"
+       },
+       {
+        "name": "destroyNoteTarget"
+       },
+       {
+        "name": "destroyNoteTargets"
+       },
+       {
+        "name": "restoreNoteTarget"
+       },
+       {
+        "name": "restoreNoteTargets"
+       },
+       {
+        "name": "createNoteTargets"
+       },
+       {
+        "name": "updateNoteTargets"
+       },
+       {
+        "name": "mergeNoteTargets"
+       },
+       {
+        "name": "createOpportunity"
+       },
+       {
+        "name": "updateOpportunity"
+       },
+       {
+        "name": "deleteOpportunity"
+       },
+       {
+        "name": "deleteOpportunities"
+       },
+       {
+        "name": "destroyOpportunity"
+       },
+       {
+        "name": "destroyOpportunities"
+       },
+       {
+        "name": "restoreOpportunity"
+       },
+       {
+        "name": "restoreOpportunities"
+       },
+       {
+        "name": "createOpportunities"
+       },
+       {
+        "name": "updateOpportunities"
+       },
+       {
+        "name": "mergeOpportunities"
+       },
+       {
+        "name": "createPerson"
+       },
+       {
+        "name": "updatePerson"
+       },
+       {
+        "name": "deletePerson"
+       },
+       {
+        "name": "deletePeople"
+       },
+       {
+        "name": "destroyPerson"
+       },
+       {
+        "name": "destroyPeople"
+       },
+       {
+        "name": "restorePerson"
+       },
+       {
+        "name": "restorePeople"
+       },
+       {
+        "name": "createPeople"
+       },
+       {
+        "name": "updatePeople"
+       },
+       {
+        "name": "mergePeople"
+       },
+       {
+        "name": "createShortLink"
+       },
+       {
+        "name": "updateShortLink"
+       },
+       {
+        "name": "deleteShortLink"
+       },
+       {
+        "name": "deleteShortLinks"
+       },
+       {
+        "name": "destroyShortLink"
+       },
+       {
+        "name": "destroyShortLinks"
+       },
+       {
+        "name": "restoreShortLink"
+       },
+       {
+        "name": "restoreShortLinks"
+       },
+       {
+        "name": "createShortLinks"
+       },
+       {
+        "name": "updateShortLinks"
+       },
+       {
+        "name": "mergeShortLinks"
+       },
+       {
+        "name": "createTask"
+       },
+       {
+        "name": "updateTask"
+       },
+       {
+        "name": "deleteTask"
+       },
+       {
+        "name": "deleteTasks"
+       },
+       {
+        "name": "destroyTask"
+       },
+       {
+        "name": "destroyTasks"
+       },
+       {
+        "name": "restoreTask"
+       },
+       {
+        "name": "restoreTasks"
+       },
+       {
+        "name": "createTasks"
+       },
+       {
+        "name": "updateTasks"
+       },
+       {
+        "name": "mergeTasks"
+       },
+       {
+        "name": "createTaskTarget"
+       },
+       {
+        "name": "updateTaskTarget"
+       },
+       {
+        "name": "deleteTaskTarget"
+       },
+       {
+        "name": "deleteTaskTargets"
+       },
+       {
+        "name": "destroyTaskTarget"
+       },
+       {
+        "name": "destroyTaskTargets"
+       },
+       {
+        "name": "restoreTaskTarget"
+       },
+       {
+        "name": "restoreTaskTargets"
+       },
+       {
+        "name": "createTaskTargets"
+       },
+       {
+        "name": "updateTaskTargets"
+       },
+       {
+        "name": "mergeTaskTargets"
+       },
+       {
+        "name": "createTimelineActivity"
+       },
+       {
+        "name": "updateTimelineActivity"
+       },
+       {
+        "name": "deleteTimelineActivity"
+       },
+       {
+        "name": "deleteTimelineActivities"
+       },
+       {
+        "name": "destroyTimelineActivity"
+       },
+       {
+        "name": "destroyTimelineActivities"
+       },
+       {
+        "name": "restoreTimelineActivity"
+       },
+       {
+        "name": "restoreTimelineActivities"
+       },
+       {
+        "name": "createTimelineActivities"
+       },
+       {
+        "name": "updateTimelineActivities"
+       },
+       {
+        "name": "mergeTimelineActivities"
+       },
+       {
+        "name": "createWorkflowRun"
+       },
+       {
+        "name": "updateWorkflowRun"
+       },
+       {
+        "name": "deleteWorkflowRun"
+       },
+       {
+        "name": "deleteWorkflowRuns"
+       },
+       {
+        "name": "destroyWorkflowRun"
+       },
+       {
+        "name": "destroyWorkflowRuns"
+       },
+       {
+        "name": "restoreWorkflowRun"
+       },
+       {
+        "name": "restoreWorkflowRuns"
+       },
+       {
+        "name": "createWorkflowRuns"
+       },
+       {
+        "name": "updateWorkflowRuns"
+       },
+       {
+        "name": "mergeWorkflowRuns"
+       },
+       {
+        "name": "createWorkspaceMember"
+       },
+       {
+        "name": "updateWorkspaceMember"
+       },
+       {
+        "name": "deleteWorkspaceMember"
+       },
+       {
+        "name": "deleteWorkspaceMembers"
+       },
+       {
+        "name": "destroyWorkspaceMember"
+       },
+       {
+        "name": "destroyWorkspaceMembers"
+       },
+       {
+        "name": "restoreWorkspaceMember"
+       },
+       {
+        "name": "restoreWorkspaceMembers"
+       },
+       {
+        "name": "createWorkspaceMembers"
+       },
+       {
+        "name": "updateWorkspaceMembers"
+       },
+       {
+        "name": "mergeWorkspaceMembers"
+       },
+       {
+        "name": "createFileUpload"
+       },
+       {
+        "name": "completeFileUpload"
+       },
+       {
+        "name": "abortFileUpload"
+       }
+      ]
+     }
+    }
+   },
+   "errors": [],
+   "http": 200
+  },
+  "lit-unknown-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "missing-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "no-subfields": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "non-object-response": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "non-uuid-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "null-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "number-thread-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "query-kind": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Query\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "three-violations": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "var-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 43,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Mutation\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  }
+ },
+ "origin": "http://127.0.0.1:3000",
+ "plane": "core /graphql"
+}

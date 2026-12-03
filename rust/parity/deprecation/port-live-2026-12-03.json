@@ -1,0 +1,33 @@
+{
+ "referenceOrigin": "http://127.0.0.1:3000",
+ "virtualHost": "127.0.0.1:3000",
+ "planes": {
+  "/metadata": {
+   "error": "{\"errors\": [{\"message\": \"GraphQL introspection has been disabled, but the requested query contained the field \\\"__schema\\\".\", \"extensions\": {\"code\": \"GRAPHQL_VALIDATION_FAILED\"}}, {\"message\": \"GraphQL introspection has been disabled, but th"
+  },
+  "/graphql": {
+   "typesIntrospected": 629,
+   "deprecations": {
+    "objectFields": [],
+    "rootFields": [],
+    "arguments": [],
+    "inputFields": [
+     {
+      "type": "RichTextCreateInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "blocknote",
+      "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+     },
+     {
+      "type": "RichTextUpdateInput",
+      "kind": "INPUT_OBJECT",
+      "inputField": "blocknote",
+      "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+     }
+    ],
+    "enumValues": [],
+    "total": 2
+   }
+  }
+ }
+}

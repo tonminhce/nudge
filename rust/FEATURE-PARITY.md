@@ -2291,7 +2291,7 @@ lines captured by `rust/tools/ai-agent-parity.py` into
 | `generate` | Mutation `/metadata` | `ai/agent_run.rs:969`, routed by `metadata/api/handlers.rs:260` | `agent-run.resolver.ts:86` | **OPEN — input-object leg two-sided** (same shape as `runAgent`) |
 | `stopGenerate` | Mutation `/metadata` | `ai/agent_run.rs:1080`, routed by `metadata/api/handlers.rs:261` | `agent-run.resolver.ts:108` | **OPEN — input-object leg two-sided** (same shape; the handler leg answers `GRAPHQL_VALIDATION_FAILED`/`runId must be a valid UUID` port-only) |
 | `onAgentChatEvent` | Subscription `/metadata` SSE | `ai/subscription.rs:488`, transport `metadata/api.rs:297` | `ai-chat/resolvers/agent-chat-subscription.resolver.ts:67` | **CLOSED** |
-| `answerToolCall` | Mutation core `/graphql` | `ai/answer.rs:548` | `ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:31,60` | **OPEN — body ported and live-tested, root not reachable**: `@CoreResolver`, so it must be registered in `query/entry/graphql.rs` + `query/entry/schema.rs`, both forbidden to this lane. Handover: `rust/parity/ai/registration-patch-2.txt`, "Core-plane seam" section. |
+| `answerToolCall` | Mutation core `/graphql` | `ai/answer.rs:548`, routed by `query/entry/graphql.rs:3677` | `ai-tool-call-answer/resolvers/tool-call-answer.resolver.ts:31,60` | **OPEN — root reachable, behaviour one-sided**: served through `CORE_ROOT_FIELDS` (`query/entry/graphql.rs:3584`) with no SDL row, so the reference's hidden-from-introspection shape holds by construction; no two-sided success pair because the port token carries no `workspaceMemberId` (refusal pinned in-process). |
 
 The eight unreachable mutation rows are one routing gap, not eight missing
 resolvers. `metadata/api/handlers.rs:253` sends only the `chatThread` query to
@@ -2319,6 +2319,25 @@ instrument `rust/parity/ai/probe-routing-2026-12-03.py`). In-process pins are th
 `metadata/api/service.rs:8052`, `:8115`, `:8172`, `:8212`; the first two go red with the arm
 removed. The remaining open half of these rows is behaviour, which needs a reference workspace
 whose role carries the AI flag.
+
+**The `#203` seam landed on main's shape, not the lane's.** `feature/core-workflows` registered
+`answerToolCall` by appending an SDL row plus the `AnswerToolCallInput`/`AnswerToolCallResult`
+type bodies in `query/entry/schema.rs` and pruning them out of the specs; main serves the same root
+from `CORE_ROOT_FIELDS` (`query/entry/graphql.rs:3584`) with the dispatch arm at `:3677-3687` and
+registers nothing in the SDL, which is what keeps it absent from `schema_type_specs`. The merge kept
+main's `graphql.rs` and `schema.rs`: the branch's SDL row would have put `answerToolCall` back into
+the introspected Mutation, which main's pin at `:10695` asserts against. Pins now on main:
+`the_core_root_catalog_matches_the_roots_the_handler_serves` (`:10658`, `core_root_field("answerToolCall")`
+at `:10673`), the introspection-hiding test at `:10695`, and the behaviour db_test
+`answer_tool_call_mutations_reach_the_ai_resolver_on_the_core_plane` (`:5856`), which drives parsed
+literal and variable documents and pins `NOT_FOUND` + `subCode: TOOL_CALL_NOT_FOUND` + the message,
+the query-kind rejection `Cannot query field "answerToolCall" on type "Query".`, the member-less
+refusal `THREAD_NOT_FOUND`, and 0 rows in `agentMessage`. Non-vacuity: removing the arm
+(`bash rust/parity/core-workflows/flip-203.sh`) turns the test red at `:5911` with
+`GRAPHQL_VALIDATION_FAILED` where the assertion expects `NOT_FOUND`. Live capture pair for the
+refusal shapes: `rust/parity/ai/answer-core-2026-12-03.md` with
+`2026-12-03-{reference,port-before,port-after,metadata-refusal}` JSON and
+`rust/parity/ai/probe-answer-core.py`.
 
 **Evidence ceiling on the AI plane (two open rows).** First, `rust/parity/ai/`
 contains no DOM capture at all (a `find` for png/html in that directory answers
@@ -2440,7 +2459,10 @@ gone.
 2. The turn runs **inline** in the request (the reference enqueues a stream job);
    no queue/bullmq semantics, so a client disconnect mid-turn is not resumable
    beyond the catchup chunks.
-3. `answerToolCall` core-plane registration (see table).
+3. no two-sided success pair for `answerToolCall`: the core-plane seam is registered
+   (`query/entry/graphql.rs:3677`), but a port token carries no `workspaceMemberId`, so a live
+   answer reaches `THREAD_NOT_FOUND` on this workspace and the resolver's success shape stays
+   in-process only.
 4. `runAgent` with `waitForCompletion: false` answers `RUNNING` after the port has
    already written its rows to `COMPLETED` — asserted as-is by
    `agent_run.rs:2229` so the divergence is visible, not hidden.
@@ -3859,3 +3881,257 @@ What is actually true, and why the patch was still not applied here:
 Handed back to the union lane (or to whoever next can produce a populated reference): the seam is
 `service.rs:2190`, the condition source is `field.type_condition`, and the evidence requirement is a
 reference response for a layout whose widget `configuration` resolves through a typed fragment.
+
+## /app/billing (task #204) — route family landed, reference-side 2xx legs still blocked (measured 2026-12-03, lane `feature/app-billing`, merged in `2af7a22b`)
+
+Full row set lives in [rust/parity/app-billing/LEDGER.md](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/app-billing/LEDGER.md);
+the deliberate non-choices and the blocked legs live in
+[rust/parity/app-billing/README.md](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/app-billing/README.md).
+Counts: 11 route-family legs (4 TWO-SIDED, 7 PORT-ONLY), 8 DTO/validation rows, 6 throttle rows, 9
+credits-verdict rows, 6 charge rows — 20 of the 40 rows carry a reference capture.
+
+The integration differs from the branch as handed over, in three places:
+
+- `app_billing` is declared at [rust/crates/server/src/lib.rs:3](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/lib.rs#L3).
+  The `3c848de8` revert deleted the module and its five files but left the flattened
+  `discovery/billing.rs` routes in place, so `main` answered `/app/billing/*` from stubs while the
+  guarded implementation was absent. A plain auto-merge hit five modify/delete conflicts and would
+  have produced both mounts at once — axum panics on a duplicate path at boot.
+- `discovery/billing.rs` is gone; the family is mounted once from
+  `app_billing::routes()` at the end of `routes/discovery/mod.rs`.
+- The two `discovery/billing.rs` tests were dropped only after comparing assertions: the branch's
+  `the_credentialless_legs_answer_the_measured_forbidden_resource` pins the same body bytes
+  (`text.len() == 69`) and the route-miss legs pin 81/82/83-byte bodies against a real router, so the
+  surviving tests are equal-or-stricter. No coverage was removed to make the tree compile.
+
+Open rows, in the order they can be closed:
+
+1. **G1–G10 in README.md are divergences, not TODOs.** The ones that change an answer: G4
+   (`resourceType = 'ALL'` limit rows are filtered out at `credits.rs:295`, so a write-everything
+   limit never refuses), G5 (nothing in the port can produce `no-subscription` — the stage takes
+   `has_billing_subscription` as an argument, `credits.rs:125`, and every route passes `None` at
+   `credits.rs:88`), G8 (the port adds `"deletedAt" IS NULL` to the member lookup at `charge.rs:379`
+   where upstream filters on `{ id, workspaceId }` only), G9 (`IS_BILLING_ENABLED` is read from the
+   process env at `mod.rs:55`, not through the config service, so a DB-backed flip is invisible).
+2. **The five reference-side legs that need an APPLICATION_ACCESS token** (`200` credits, `204`
+   charge, the 96-byte principal refusal, the 109-byte binding refusal, the throttle `500`) are
+   blocked by the read-only container: obtaining any of them writes. They need the writable-reference
+   copy the records plane already uses — see task #170 for the same blocker on `/rest/metadata`.
+3. **Framing residual**: header order and the reference's `Connection`/`Keep-Alive: timeout=65`
+   differ on the captured legs; body, status, content-type, length and ETag match. Same class as the
+   header-order rows in the envelope ledger (50/55) and subject to the same limit.
+
+## Port-only `/auth` REST surface — the sign-in transport itself diverges (measured 2026-12-03, main `b3aecfac`)
+
+The round-4 differ block records 37 `rest`/`route-extra` rows for `/auth/*`
+(`rust/UI_PARITY.md:6463`), which reads as dead extra surface. It is not dead, and the premise was
+checked before this section was written:
+
+Two-sided capture: `rust/parity/auth-transport/verb-matrix.txt` (reference `:3001` vs port `:3000`,
+both `/metadata` and `/graphql`, replay with `python3 rust/parity/auth-transport/probe.py`). It
+changed the shape of this cluster, so the earlier speculation in this section is superseded:
+
+- **The plane assignment is already correct.** The reference serves the auth roots on `/metadata`,
+  not on its core plane: `query{checkUserExists(...)}` answers `{"exists":false}` there
+  anonymously, and `mutation{signUp{...}}` reaches `AvailableWorkspacesAndAccessTokens` — the same
+  DTO name the port declares at `selection.rs:4461`. Over `/graphql` the reference answers
+  "Authentication required" for all six probes, so the roots are not core-plane.
+- **Verb and argument errors agree byte-for-byte on 4 of the 6 probes** (`checkUserExists` as a
+  mutation, `validatePasswordResetToken` as a mutation, its `token` argument rejected as unknown on
+  the Query field, `signUp` missing `password`). `validatePasswordResetToken` is a **Query**
+  upstream, not a Mutation, and the port matches.
+- **The real divergence is the public allowlist.** Upstream decorates 19 roots with
+  `PublicEndpointGuard` (`twenty-server/src/engine/core-modules/auth/auth.resolver.ts`, grep
+  `-A3 PublicEndpointGuard`: checkUserExists, checkWorkspaceInviteHashIsValid, emailPasswordResetLink,
+  findWorkspaceFromInviteHash, getAuthTokensFromLoginToken, getAuthTokensFromOTP,
+  getAuthTokensFromSSOExchangeToken, getAuthTokensFromTwoFactorAuthenticationRecoveryCode,
+  getAuthorizationUrlForSSO, getLoginTokenFromCredentials, renewToken, signIn, signOut, signUp,
+  signUpInWorkspace, updatePasswordViaResetToken, validatePasswordResetToken,
+  verifyEmailAndGetLoginToken, verifyEmailAndGetWorkspaceAgnosticToken). The port has the same
+  mechanism — `is_public_metadata_root_field` at
+  `rust/crates/server/src/metadata/api/handlers.rs:1381`, pinned for `signIn` and
+  `getAuthTokensFromLoginToken` by the assertions at `handlers.rs:5133-5134` — but a smaller set.
+  Measured consequence: `findWorkspaceFromInviteHash` gives the reference's real answers
+  ("inviteHash must be longer than or equal to 10 characters", then "Workspace does not exist")
+  while the port answers "Missing authentication token" for both payloads, and a complete `signUp`
+  gives the reference's "New workspace setup is disabled" against the port's auth error.
+- **That gap is why the frontend uses REST.** The 8 `POST /auth/...` calls at
+  `rust/crates/front-app/src/auth.rs:359, 371, 399` and
+  `rust/crates/front-app/src/pages/onboarding.rs:75-79` exist because the GraphQL root answers an
+  auth error before a browser can sign in. Upstream's frontend has no REST auth calls at all —
+  `twenty-front/src/modules/auth/graphql/mutations/signUp.ts`, `…/signUpInWorkspace.ts`,
+  `…/signUpInNewWorkspace.ts`, `…/queries/checkUserExists.ts`, `…/queries/validatePasswordResetToken.ts`,
+  consumed by `modules/auth/hooks/useAuth.ts` and `pages/auth/PasswordReset.tsx`.
+- **Consumer census (code only, capture files excluded)**: of the 51 distinct `/auth/*` paths the
+  port registers, 50 are referenced by tooling (`build-rest-route-artifact.py`,
+  `rest-route-census.py`, `api-surface-diff.py`, `email-flow-e2e.py`, `user-shape-probe.py`,
+  `e2e/sso.inc.sh`); `/auth/microsoft/redirect` has none.
+
+Open rows, in dependency order:
+
+1. **Extend `is_public_metadata_root_field` to upstream's 19 names** and answer each anonymously the
+   way the reference does — file:line above. This is metadata-plane guard work, so it belongs to the
+   live `feature/md-error-envelope` lane (sole writer of `metadata/api/**` this batch), not a new lane.
+2. **Four of those roots are stub-backed**: `findWorkspaceFromInviteHash` (`service.rs:11936`),
+   `checkWorkspaceInviteHashIsValid` (`:11801`), `checkWorkspaceSubdomainAvailability` (`:11806`),
+   `getWorkspaceCreationDefaults` (`:12041`). Un-gating a stub only changes which canned answer the
+   client gets, so row 1 cannot close these without the implementation work in #154/#196.
+3. **Repoint the 8 frontend calls to GraphQL** once rows 1-2 make the roots answer, then retire the
+   REST paths the app no longer uses and re-run the differ's REST leg to confirm the `route-extra`
+   count drops. Ownership: `front-app/src/auth.rs`, `front-app/src/pages/onboarding.rs`,
+   `front-core/src/**` — disjoint from `feature/auth-flow-pages`, which only touches
+   `auth_pages.rs`/`auth_pages/steps.rs`/`app.rs`.
+4. **The remaining tooling-only paths stay registered** and are deliberately port-only surface (the
+   harness mints tokens through them). `/auth/microsoft/redirect` — registered, zero consumers, while
+   upstream's Google leg uses `/auth/google/redirect` — is the one removal candidate.
+
+## The four `route-missing` paths are not reproducible divergences (measured 2026-12-03, main `9d9ff7b2`)
+
+Capture: `rust/parity/route-missing/probe.txt`.
+
+The round-4 block lists `/file`, `/rest/ai/generate-text`, `/rest/open-api/core` and
+`/rest/open-api/metadata` as paths the reference serves and the port does not. Every probe reachable
+without a valid credential answers identically on both sides, so the row cannot mean that:
+
+- **Unauthenticated** (`GET` and `POST`, no token): the reference answers
+  `403 {"statusCode":403,"messages":["Missing authentication token"]…}` for
+  `/rest/ai/generate-text`, `/rest/open-api/core`, `/rest/open-api/metadata` and `/rest/ai`;
+  the port answers the same body and status. `/file` is
+  `404 {"message":"Cannot GET /file"…}` on both.
+- **With an expired token**: both sides answer
+  `401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}` on all four
+  AI/open-api paths and `404` on `/file`. `/dashboards` returns the SPA shell on both, so the probe
+  was not hitting a dead server.
+
+Interpretation, stated as an instrument limit rather than a closure: these rows are produced by a
+credential-less REST leg, where an auth-gated route and an unregistered route are distinguishable
+only by 403-vs-404 at the moment of probing. Closing them needs a valid APPLICATION token on both
+sides, which is the same blocker as task #225 and #170 — until then they stay open as
+**unproven, not divergent**. Upstream does declare the family: `@Controller(\`${ApiPath.Rest}/ai\`)`
+exists in the server tree, so `/rest/ai/*` is real surface, whereas `/file` matches no upstream
+controller and both sides 404 it.
+
+## The `@deprecated` contract has a field/root half that the instrument never scores (census 2026-12-03, main `8ed2211e`)
+
+Task #140/#184 is framed around one deprecated enum value, and that framing is too small. A source census
+of the reference — `python3 rust/tools/deprecation-census.py`, full output in
+`rust/parity/deprecation/upstream-census.json` — finds **63 `deprecationReason:` declarations** in
+`packages/twenty-server/src`, and exactly **one** of them is an enum value:
+
+| carrier | count | example |
+| --- | --- | --- |
+| `@Field` (output object types) | 31 | `engine/metadata-modules/connected-account/dtos/connected-account.dto.ts:109` — `visibility`, "Use scope instead." |
+| `@Mutation` | 11 | `engine/core-modules/file/file-core-picture/file-core-picture.resolver.ts:72` — "Use createFileUpload with the CorePicture folder…" |
+| `@ResolveField` | 8 | `engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts:74` — `isOverridden`, "isOverridden is deprecated" |
+| `@Query` | 7 | `engine/core-modules/timeline-calendar-event/timeline-calendar-event.resolver.ts:160` |
+| other (option objects on args/input fields) | 4 | `engine/metadata-modules/skill/skill.resolver.ts:118` — `IS_CUSTOM_DEPRECATION_REASON` |
+| enum value (`registerEnumType` `valuesMap`) | 1 | `engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts:19` — `CANVAS` |
+| `@Args` | 1 | `engine/metadata-modules/view-field-group/dtos/inputs/update-view-field-group.input.ts:37` |
+
+By area: `metadata-modules` 31, `core-modules` 27, `api` 4, `permissions` 1. The census total reconciles
+with a plain `grep -c` over the tree, which is the check that the wrapped-value handling works: before it
+did, a single-line regex found 38 and silently dropped every declaration whose string continues on the
+next line — including the `CANVAS` row. The `field` column in the JSON is a heuristic and is not
+authoritative; `file:line` is.
+
+The port models **1 of these 63**. `ENUM_VALUE_DEPRECATIONS`
+([rust/crates/server/src/metadata/api/selection.rs:7811](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/metadata/api/selection.rs#L7811))
+holds the `CANVAS` entry, and there is no field-level counterpart at all — `FIELD_DEPRECATIONS`,
+`field_deprecation` and `is_deprecated` have no matches in `selection.rs`.
+
+The instrument already fetches the reference's half and then throws it away. `BULK_TYPES` requests
+`fields(includeDeprecated: true){ name isDeprecated … }` and
+`args(includeDeprecated: true){ name isDeprecated … }`
+([rust/tools/api-surface-diff.py:222-233](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/api-surface-diff.py#L222-L233)),
+and the values are collected per node, but the only row kinds that read them are
+`ENUM_DEPRECATION_KINDS = ("enum-value-deprecated", "enum-value-deprecation-reason")`
+([rust/tools/api-surface-diff.py:1182-1183](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/api-surface-diff.py#L1182-L1183)).
+So the round-4 figures "metadata plane: 1 deprecated reference value(s), 0 row(s)" and the 73-row total
+say nothing about the 62 field/arg/root declarations — the same class of blind spot #217 (unions) and #218
+(core roots) were, and the reason the ledger looked nearly clean here.
+
+Observability differs per plane, which bounds what can close:
+- `core` leg introspects the running port, so `isDeprecated` on a core field is two-sided and comparable.
+  Of the 63, 27 live in `core-modules`, so this leg can carry real rows once scored.
+- `metadata` plane serves no introspection on either side; its half is a source-declaration comparison, as
+  the enum leg already does by reading `ENUM_VALUES`/`ENUM_VALUE_DEPRECATIONS` out of `selection.rs`.
+
+Open rows, in dependency order:
+1. **#229** — score field/arg/root `isDeprecated` + `deprecationReason` in the differ (a `field-deprecated`
+   and `field-deprecation-reason` kind beside the enum ones, additive so `rowsEmitted` stays comparable),
+   then re-baseline. Until this lands the deprecation surface has no measured number on either plane.
+2. **#230** — port the declarations themselves, behind #229's count: a field-level registry in
+   `metadata/api/selection.rs` (owned by the `feature/core-workflows` lane) and the `core-modules` half in
+   the core SDL. Note #140/#184 additionally needs the existing enum registry to reach the wire —
+   `enum_values_view`/`enum_value_projection` are still reached only from `selection.rs` tests, per the
+   residual recorded at `rust/UI_PARITY.md:6392`.
+
+### Live wire half of the same contract (measured 2026-12-03, main `af9f235d`)
+
+`rust/tools/measure-reference-deprecations.py` (added in this slice) asks both planes of each side for
+`__schema { types { fields(includeDeprecated:true){ … args(includeDeprecated:true){…} } inputFields(…)
+enumValues(…) } }` and buckets the hits. Artifacts: `rust/parity/deprecation/reference-live-2026-12-03.json`
+and `port-live-2026-12-03.json`. Reference `127.0.0.1:3001` read-only, token minted by
+`rust/tools/mint-reference-token.py`; port `127.0.0.1:3000`, token minted by
+`rust/tools/mint-port-token.py`, workspace `225e7928-…`.
+
+| side / plane | types introspected | objectFields | rootFields | arguments | inputFields | enumValues | total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| reference `/metadata` | 730 | 30 | 11 | 1 | 8 | 1 | **51** |
+| reference `/graphql` | 664 | 1 | 0 | 0 | 3 | 0 | **4** |
+| port `/metadata` | — | — | — | — | — | — | **unmeasurable** |
+| port `/graphql` | 629 | 0 | 0 | 0 | 2 | 0 | **2** |
+
+The port `/metadata` leg is blocked by a row already on the ledger, not by a new one: `selection.rs:12415`
+`introspection_disabled` is pushed unconditionally at `selection.rs:12469` and `:12520`, while the reference
+refuses `__schema`/`__type` only to a credential-less request — see `rust/UI_PARITY.md:6368` and
+`rust/FEATURE-PARITY.md:369`. Until that closes, the metadata-plane deprecation count has to come from the
+SDL the differ reads, and the port's own metadata declarations are 4 `deprecationReason` string literals in
+`metadata/api/selection.rs` (all inside the enum registry at `:7811` / its readers at `:11760`, `:14125`,
+which still have no production caller) and 0 `@deprecated` directives.
+
+The reference's 51 `/metadata` rows break down as 11 deprecated roots — `Query.listPlans`, and 10 mutations
+(`uploadWorkspaceLogo`, `uploadWorkspaceMemberProfilePicture`, `uploadAppTarball`,
+`uploadFilesFieldFileByUniversalIdentifier`, `enqueueJob`, `uploadNewWorkspaceLogo`, `installMarketplaceApp`,
+`triggerInstallApplicationJob`, `triggerUninstallApplicationJob`, `uploadApplicationFile`) — plus 30 object
+fields, 8 input fields, 1 argument (`uploadAppTarball.universalIdentifier`) and the single enum value
+`PageLayoutTabLayoutMode.CANVAS`.
+
+Reconciling the 63 census declarations against those 55 wire rows, joined on the reason text:
+
+- **32 reasons match on both sides.** The census under-counts distinct names (39 distinct reasons for 63
+  records) because several declarations share one string, e.g. `isOverridden is deprecated` covers
+  `ViewField`, `ViewFieldGroup`, `PageLayoutWidget`, `PageLayoutTab`.
+- **7 declarations are dead in the running reference.** `getTimelineCalendarEventsFromPersonId`,
+  `…FromCompanyId`, `…FromOpportunityId` (`engine/core-modules/calendar/timeline-calendar-event.resolver.ts:160/179/198`),
+  `getTimelineThreadsFromPersonId`, `…FromCompanyId`, `…FromOpportunityId`
+  (`engine/core-modules/messaging/timeline-messaging.resolver.ts:232/254/276`) and `updateCoreWorkflowVisibility`
+  (`engine/core-modules/workflow/resolvers/core-workflow.resolver.ts:140`) are absent from the live core schema
+  entirely — measured over the 116 Query + 418 Mutation roots of `/graphql`, which contain 14 `imeline*` roots,
+  all of them the `timelineActivit*` CRUD family, and 0 deprecated roots. `updateCoreWorkflow` is absent too, so
+  this is the same feature-gate ceiling that makes `coreWorkflows` unobservable (#186), not a deprecation the
+  port must publish. **Do not port these 7.**
+- **3 live groups have no literal in the census because the upstream decorators point at constants**:
+  `IS_CUSTOM_DEPRECATION_REASON` (6 live rows: `Agent.isCustom`, `View.isCustom`, `Index.isCustom`,
+  `Skill.isCustom`, `AgentChatChannel.isCustom`, `IndexFilter.isCustom`) and
+  `VIEW_OPEN_RECORD_IN_DEPRECATION` / `RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON` (`View.openRecordIn`,
+  `RichTextBody.blocknote`). The census records the identifier, so its "carrier" split is right but its
+  `field` column is wrong for those, and for the enum value it stored `field: "id"` where the live name is
+  `PageLayoutTabLayoutMode.CANVAS`. A field-level differ leg must key on the literal reason, not on the
+  census's name column.
+- **4 rows the port already publishes** are the core-plane `blocknote` family, of which the port has 2 of 4:
+  `RichTextCreateInput.blocknote` and `RichTextUpdateInput.blocknote` are deprecated on the port, while
+  `RichText` (object field) and `RichTextFilterInput.blocknote` are not — the only three-sided agreement in
+  this cluster is that the generator path (`engine/api/graphql/workspace-schema-builder/graphql-type-generators/…`,
+  4 census records reading `property.deprecationReason`) copies deprecation from field metadata onto the
+  generated input types, so the `*FilterInput` half is a metadata-driven write, not a hand-written SDL line.
+
+Open rows this replaces, with the corrected targets:
+
+1. **#229** unchanged: score `isDeprecated`/`deprecationReason` for object fields, root fields, arguments and
+   input fields as new differ kinds, additively, so `rowsEmitted` stays comparable across runs. The reference
+   baseline it must reproduce is now a number: 51 on `/metadata`, 4 on `/graphql`.
+2. **#230** re-scoped: the porting target is the **55 live wire rows** (51 + 4), not "62 declarations".
+   53 of them are `/metadata`-side and therefore sit behind #229's ability to read the port's metadata SDL;
+   2 core-side rows are already closed and 1 (`RichText.blocknote` object field) plus 1
+   (`RichTextFilterInput.blocknote`) remain. 7 declarations are excluded as dead.

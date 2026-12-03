@@ -1,0 +1,482 @@
+{
+ "total": 63,
+ "byCarrier": {
+  "@Field": 31,
+  "@Mutation": 11,
+  "@ResolveField": 8,
+  "@Query": 7,
+  "other": 4,
+  "enum-value": 1,
+  "@Args": 1
+ },
+ "byAreaTop": [
+  [
+   "metadata-modules",
+   31
+  ],
+  [
+   "core-modules",
+   27
+  ],
+  [
+   "api",
+   4
+  ],
+  [
+   "permissions",
+   1
+  ]
+ ],
+ "enumValueDeprecations": [
+  {
+   "file": "engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts",
+   "line": 19,
+   "carrier": "enum-value",
+   "field": "id",
+   "reason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."
+  }
+ ],
+ "records": [
+  {
+   "file": "engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts",
+   "line": 19,
+   "carrier": "enum-value",
+   "field": "id",
+   "reason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."
+  },
+  {
+   "file": "engine/metadata-modules/page-layout-tab/dtos/page-layout-tab.dto.ts",
+   "line": 74,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "isOverridden is deprecated"
+  },
+  {
+   "file": "engine/metadata-modules/connected-account/dtos/application-connected-account.dto.ts",
+   "line": 11,
+   "carrier": "@Field",
+   "field": "isOwnedByCurrentUser",
+   "reason": "Ownership no longer gates connection actions, every application admin manages a workspace-shared connection"
+  },
+  {
+   "file": "engine/metadata-modules/connected-account/dtos/connected-account.dto.ts",
+   "line": 109,
+   "carrier": "@Field",
+   "field": "visibility",
+   "reason": "Use scope instead."
+  },
+  {
+   "file": "engine/metadata-modules/view-field/dtos/view-field.dto.ts",
+   "line": 73,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "isOverridden is deprecated"
+  },
+  {
+   "file": "engine/metadata-modules/skill/skill.resolver.ts",
+   "line": 118,
+   "carrier": "@ResolveField",
+   "field": "isCustom",
+   "reason": "IS_CUSTOM_DEPRECATION_REASON"
+  },
+  {
+   "file": "engine/metadata-modules/front-component/dtos/front-component.dto.ts",
+   "line": 84,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use generateFrontComponentApplicationTokenPair"
+  },
+  {
+   "file": "engine/metadata-modules/timeline-activity-type/dtos/timeline-activity-type.dto.ts",
+   "line": 44,
+   "carrier": "@Field",
+   "field": "action",
+   "reason": "Use emit.on"
+  },
+  {
+   "file": "engine/metadata-modules/timeline-activity-type/dtos/timeline-activity-type.dto.ts",
+   "line": 60,
+   "carrier": "@Field",
+   "field": "objectUniversalIdentifier",
+   "reason": "Use emit.objectUniversalIdentifier"
+  },
+  {
+   "file": "engine/metadata-modules/field-metadata/field-metadata.resolver.ts",
+   "line": 170,
+   "carrier": "@ResolveField",
+   "field": "return",
+   "reason": "Use isUIEditable"
+  },
+  {
+   "file": "engine/metadata-modules/field-metadata/dtos/field-metadata.dto.ts",
+   "line": 108,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use isUIEditable"
+  },
+  {
+   "file": "engine/metadata-modules/page-layout-widget/dtos/rich-text-body.dto.ts",
+   "line": 11,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON"
+  },
+  {
+   "file": "engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto.ts",
+   "line": 66,
+   "carrier": "@Field",
+   "field": "configuration",
+   "reason": "Use `position` instead."
+  },
+  {
+   "file": "engine/metadata-modules/page-layout-widget/dtos/page-layout-widget.dto.ts",
+   "line": 96,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "isOverridden is deprecated"
+  },
+  {
+   "file": "engine/metadata-modules/object-permission/dtos/object-permission.dto.ts",
+   "line": 28,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use unreadableFields and uneditableFields"
+  },
+  {
+   "file": "engine/metadata-modules/object-metadata/object-metadata.resolver.ts",
+   "line": 220,
+   "carrier": "@ResolveField",
+   "field": "?",
+   "reason": "Use isUIEditable"
+  },
+  {
+   "file": "engine/metadata-modules/object-metadata/dtos/object-metadata.dto.ts",
+   "line": 73,
+   "carrier": "@Field",
+   "field": "isUIReadOnly",
+   "reason": "Use isUIEditable"
+  },
+  {
+   "file": "engine/metadata-modules/ai/ai-agent-execution/dtos/run-agent.input.ts",
+   "line": 32,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use input instead."
+  },
+  {
+   "file": "engine/metadata-modules/ai/ai-agent-execution/dtos/run-agent.input.ts",
+   "line": 48,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use input instead."
+  },
+  {
+   "file": "engine/metadata-modules/ai/ai-chat/resolvers/agent-chat-channel.resolver.ts",
+   "line": 90,
+   "carrier": "@ResolveField",
+   "field": "isCustom",
+   "reason": "IS_CUSTOM_DEPRECATION_REASON"
+  },
+  {
+   "file": "engine/metadata-modules/ai/ai-agent/agent.resolver.ts",
+   "line": 48,
+   "carrier": "@ResolveField",
+   "field": "isCustom",
+   "reason": "IS_CUSTOM_DEPRECATION_REASON"
+  },
+  {
+   "file": "engine/metadata-modules/view/resolvers/view.resolver.ts",
+   "line": 91,
+   "carrier": "@ResolveField",
+   "field": "isCustom",
+   "reason": "IS_CUSTOM_DEPRECATION_REASON"
+  },
+  {
+   "file": "engine/metadata-modules/view/dtos/view.dto.ts",
+   "line": 72,
+   "carrier": "@Field",
+   "field": "openRecordIn",
+   "reason": "VIEW_OPEN_RECORD_IN_DEPRECATION"
+  },
+  {
+   "file": "engine/metadata-modules/index-metadata/index-metadata.resolver.ts",
+   "line": 54,
+   "carrier": "@ResolveField",
+   "field": "isCustom",
+   "reason": "IS_CUSTOM_DEPRECATION_REASON"
+  },
+  {
+   "file": "engine/metadata-modules/index-metadata/dtos/index-filter.input.ts",
+   "line": 21,
+   "carrier": "@Field",
+   "field": "id",
+   "reason": "IS_CUSTOM_DEPRECATION_REASON"
+  },
+  {
+   "file": "engine/metadata-modules/navigation-menu-item/dtos/update-navigation-menu-item.input.ts",
+   "line": 28,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use parentId instead."
+  },
+  {
+   "file": "engine/metadata-modules/navigation-menu-item/dtos/create-navigation-menu-item.input.ts",
+   "line": 92,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use parentId instead."
+  },
+  {
+   "file": "engine/metadata-modules/navigation-menu-item/dtos/navigation-menu-item.dto.ts",
+   "line": 86,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use parentId instead."
+  },
+  {
+   "file": "engine/metadata-modules/view-field-group/dtos/view-field-group.dto.ts",
+   "line": 48,
+   "carrier": "@Field",
+   "field": "isOverridden",
+   "reason": "isOverridden is deprecated"
+  },
+  {
+   "file": "engine/metadata-modules/view-field-group/dtos/inputs/update-view-field-group.input.ts",
+   "line": 37,
+   "carrier": "@Field",
+   "field": "id",
+   "reason": "Ignored: view field groups are no longer soft-deleted. Use destroyViewFieldGroup instead."
+  },
+  {
+   "file": "engine/metadata-modules/command-menu-item/dtos/object-metadata-command-menu-item-payload.dto.ts",
+   "line": 12,
+   "carrier": "@Field",
+   "field": "objectMetadataItemId",
+   "reason": "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release."
+  },
+  {
+   "file": "engine/permissions/dtos/object-records-permissions.dto.ts",
+   "line": 29,
+   "carrier": "@Field",
+   "field": "restrictedFields",
+   "reason": "Use unreadableFields and uneditableFields"
+  },
+  {
+   "file": "engine/core-modules/calendar/timeline-calendar-event.resolver.ts",
+   "line": 160,
+   "carrier": "@Query",
+   "field": "objectNameSingular",
+   "reason": "Use getTimelineCalendarEventsFromObjectRecord instead"
+  },
+  {
+   "file": "engine/core-modules/calendar/timeline-calendar-event.resolver.ts",
+   "line": 179,
+   "carrier": "@Query",
+   "field": "objectNameSingular",
+   "reason": "Use getTimelineCalendarEventsFromObjectRecord instead"
+  },
+  {
+   "file": "engine/core-modules/calendar/timeline-calendar-event.resolver.ts",
+   "line": 198,
+   "carrier": "@Query",
+   "field": "?",
+   "reason": "Use getTimelineCalendarEventsFromObjectRecord instead"
+  },
+  {
+   "file": "engine/core-modules/file/files-field/resolvers/files-field.resolver.ts",
+   "line": 50,
+   "carrier": "@Mutation",
+   "field": "name",
+   "reason": "Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage."
+  },
+  {
+   "file": "engine/core-modules/file/file-core-picture/resolvers/file-core-picture.resolver.ts",
+   "line": 72,
+   "carrier": "@Mutation",
+   "field": "createReadStream",
+   "reason": "Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage."
+  },
+  {
+   "file": "engine/core-modules/file/file-core-picture/resolvers/file-core-picture.resolver.ts",
+   "line": 94,
+   "carrier": "@Mutation",
+   "field": "AccessPolicyGuard",
+   "reason": "Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage."
+  },
+  {
+   "file": "engine/core-modules/auth/auth.resolver.ts",
+   "line": 789,
+   "carrier": "@Mutation",
+   "field": "?",
+   "reason": "Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage."
+  },
+  {
+   "file": "engine/core-modules/workspace/workspace.entity.ts",
+   "line": 278,
+   "carrier": "@Field",
+   "field": "metadataVersion",
+   "reason": "No longer used for metadata cache invalidation, will be removed"
+  },
+  {
+   "file": "engine/core-modules/workspace/workspace.entity.ts",
+   "line": 329,
+   "carrier": "@Field",
+   "field": "isInternalMessagesImportEnabled",
+   "reason": "Use isInternalImportEnabled"
+  },
+  {
+   "file": "engine/core-modules/workflow/resolvers/core-workflow.resolver.ts",
+   "line": 140,
+   "carrier": "@Mutation",
+   "field": "?",
+   "reason": "Use updateCoreWorkflow with a visibility instead"
+  },
+  {
+   "file": "engine/core-modules/application/application.resolver.ts",
+   "line": 191,
+   "carrier": "@ResolveField",
+   "field": "defaultRoleId",
+   "reason": "Use requestedRoleId instead"
+  },
+  {
+   "file": "engine/core-modules/application/application-registration/application-registration.resolver.ts",
+   "line": 403,
+   "carrier": "@Mutation",
+   "field": "type",
+   "reason": "Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage."
+  },
+  {
+   "file": "engine/core-modules/application/application-registration/application-registration.resolver.ts",
+   "line": 412,
+   "carrier": "@Args",
+   "field": "_universalIdentifier",
+   "reason": "Ignored: the application universalIdentifier is read from the tarball manifest."
+  },
+  {
+   "file": "engine/core-modules/application/application-install/application-install.resolver.ts",
+   "line": 132,
+   "carrier": "@Mutation",
+   "field": "AccessPolicyGuard",
+   "reason": "Use installApplication instead"
+  },
+  {
+   "file": "engine/core-modules/application/application-install/application-install.resolver.ts",
+   "line": 225,
+   "carrier": "@Mutation",
+   "field": "AccessPolicyGuard",
+   "reason": "Use triggerInstallApplication instead"
+  },
+  {
+   "file": "engine/core-modules/application/application-install/application-install.resolver.ts",
+   "line": 247,
+   "carrier": "@Mutation",
+   "field": "AccessPolicyGuard",
+   "reason": "Use triggerUninstallApplication instead"
+  },
+  {
+   "file": "engine/core-modules/application/application-job/application-job.resolver.ts",
+   "line": 51,
+   "carrier": "@Mutation",
+   "field": "userWorkspaceId",
+   "reason": "Use enqueueJobs instead."
+  },
+  {
+   "file": "engine/core-modules/application/application-job/dtos/enqueue-jobs.input.ts",
+   "line": 39,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use jobs instead."
+  },
+  {
+   "file": "engine/core-modules/application/connection-provider/connections/dtos/list-app-connections.input.ts",
+   "line": 29,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use scope instead."
+  },
+  {
+   "file": "engine/core-modules/application/connection-provider/connections/dtos/app-connection.object.ts",
+   "line": 34,
+   "carrier": "@Field",
+   "field": "visibility",
+   "reason": "Use scope instead."
+  },
+  {
+   "file": "engine/core-modules/application/application-development/application-development.resolver.ts",
+   "line": 130,
+   "carrier": "@Mutation",
+   "field": "AccessPolicyGuard",
+   "reason": "Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage."
+  },
+  {
+   "file": "engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto.ts",
+   "line": 113,
+   "carrier": "@Field",
+   "field": "screenshots",
+   "reason": "Use galleryImages instead"
+  },
+  {
+   "file": "engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto.ts",
+   "line": 152,
+   "carrier": "@Field",
+   "field": "?",
+   "reason": "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead"
+  },
+  {
+   "file": "engine/core-modules/messaging/timeline-messaging.resolver.ts",
+   "line": 232,
+   "carrier": "@Query",
+   "field": "AccessPolicyGuard",
+   "reason": "Use getTimelineThreadsFromObjectRecord instead"
+  },
+  {
+   "file": "engine/core-modules/messaging/timeline-messaging.resolver.ts",
+   "line": 254,
+   "carrier": "@Query",
+   "field": "AccessPolicyGuard",
+   "reason": "Use getTimelineThreadsFromObjectRecord instead"
+  },
+  {
+   "file": "engine/core-modules/messaging/timeline-messaging.resolver.ts",
+   "line": 276,
+   "carrier": "@Query",
+   "field": "AccessPolicyGuard",
+   "reason": "Use getTimelineThreadsFromObjectRecord instead"
+  },
+  {
+   "file": "engine/core-modules/billing/billing.resolver.ts",
+   "line": 416,
+   "carrier": "@Query",
+   "field": "?",
+   "reason": "Use billingPlans instead."
+  },
+  {
+   "file": "engine/api/graphql/workspace-schema-builder/graphql-type-generators/object-types/composite-field-metadata-gql-object-type.generator.ts",
+   "line": 101,
+   "carrier": "other",
+   "field": "?",
+   "reason": "property.deprecationReason"
+  },
+  {
+   "file": "engine/api/graphql/workspace-schema-builder/graphql-type-generators/input-types/update-input/composite-field-metadata-update-gql-input-type.generator.ts",
+   "line": 105,
+   "carrier": "other",
+   "field": "?",
+   "reason": "property.deprecationReason"
+  },
+  {
+   "file": "engine/api/graphql/workspace-schema-builder/graphql-type-generators/input-types/filter-input/composite-field-metadata-filter-gql-input-types.generator.ts",
+   "line": 108,
+   "carrier": "other",
+   "field": "?",
+   "reason": "property.deprecationReason"
+  },
+  {
+   "file": "engine/api/graphql/workspace-schema-builder/graphql-type-generators/input-types/create-input/composite-field-metadata-create-gql-input-type.generator.ts",
+   "line": 103,
+   "carrier": "other",
+   "field": "?",
+   "reason": "property.deprecationReason"
+  }
+ ]
+}

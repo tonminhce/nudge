@@ -5852,6 +5852,160 @@ mod tests {
         assert_eq!(after, before);
     }
 
+    #[tokio::test]
+    async fn answer_tool_call_mutations_reach_the_ai_resolver_on_the_core_plane() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&url)
+            .await
+            .expect("seeded answer tool call workspace");
+        let (role_id, application_id) = crate::ai::access::db_tests::fixture_role(&seeded).await;
+        let caller =
+            crate::ai::access::db_tests::seed_caller(&seeded, role_id, application_id).await;
+        let auth = crate::ai::access::db_tests::auth(&seeded, &caller);
+        let maps = load_flat_maps(&seeded.state, seeded.workspace_id)
+            .await
+            .expect("answer tool call workspace maps");
+        let schema = WorkspaceSchema::build(&maps);
+        let thread_id = Uuid::new_v4().to_string();
+        let input = json!({
+            "threadId": thread_id,
+            "toolCallId": "call-1",
+            "response": {"selectedOptionIndices": [1]},
+        });
+        let literal = parse_request_lenient(GraphqlRequestBody {
+            query: Some(format!(
+                "mutation {{ answerToolCall(input: {{threadId: \"{thread_id}\", \
+                 toolCallId: \"call-1\", response: {{selectedOptionIndices: [1]}}}}) {{ streamId }} }}"
+            )),
+            operation_name: None,
+            variables: None,
+            extensions: None,
+        })
+        .expect("parsing the literal answer mutation");
+        let variable = parse_request_lenient(GraphqlRequestBody {
+            query: Some(String::from(
+                "mutation ($input: AnswerToolCallInput!) { answerToolCall(input: $input) { streamId } }",
+            )),
+            operation_name: None,
+            variables: Some(json!({"input": input})),
+            extensions: None,
+        })
+        .expect("parsing the variable answer mutation");
+
+        for (label, request) in [("literal", &literal), ("variable", &variable)] {
+            let selected = select_operation(request)
+                .unwrap_or_else(|error| panic!("selecting the {label} answer mutation: {error:?}"));
+
+            assert_eq!(
+                classify_root(&selected.field.name, &schema),
+                RootClassification::Core,
+                "{label} answer tool call classifies as a core root"
+            );
+
+            let error = core_operation(
+                &seeded.state,
+                seeded.workspace_id,
+                &schema,
+                &maps,
+                &auth,
+                &selected,
+                &request.variables,
+            )
+            .await
+            .expect_err("an unknown tool call is refused by the resolver");
+
+            assert_eq!(
+                error.code,
+                crate::metadata::api::errors::NOT_FOUND,
+                "{label} answer tool call: {:?}",
+                error.message
+            );
+            assert_eq!(
+                error.extensions["subCode"],
+                crate::ai::errors::TOOL_CALL_NOT_FOUND,
+                "{label} answer tool call: {:?}",
+                error.message
+            );
+            assert_eq!(
+                error.message,
+                crate::ai::errors::TOOL_CALL_NOT_FOUND_MESSAGE,
+                "{label} answer tool call"
+            );
+        }
+
+        let query_request = parse_request_lenient(GraphqlRequestBody {
+            query: Some(format!(
+                "query {{ answerToolCall(input: {{threadId: \"{thread_id}\", toolCallId: \"call-1\", \
+                 response: {{selectedOptionIndices: [1]}}}}) {{ streamId }} }}"
+            )),
+            operation_name: None,
+            variables: None,
+            extensions: None,
+        })
+        .expect("parsing the answer query");
+        let query_selected =
+            select_operation(&query_request).expect("selecting the answer query operation");
+        let query_kind = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &auth,
+            &query_selected,
+            &Value::Null,
+        )
+        .await
+        .expect_err("answer tool call is not a query root");
+
+        assert_eq!(
+            query_kind.code,
+            crate::metadata::api::errors::GRAPHQL_VALIDATION_FAILED
+        );
+        assert_eq!(
+            query_kind.message,
+            "Cannot query field \"answerToolCall\" on type \"Query\"."
+        );
+
+        let literal_selected =
+            select_operation(&literal).expect("selecting the literal answer mutation again");
+        let mut memberless = auth.clone();
+        memberless.workspace_member_id = None;
+        let memberless_error = core_operation(
+            &seeded.state,
+            seeded.workspace_id,
+            &schema,
+            &maps,
+            &memberless,
+            &literal_selected,
+            &literal.variables,
+        )
+        .await
+        .expect_err("a token without a workspace member never reaches the tool call");
+
+        assert_eq!(
+            memberless_error.extensions["subCode"],
+            crate::ai::errors::THREAD_NOT_FOUND,
+            "a member-less token is refused before the resolver: {:?}",
+            memberless_error.message
+        );
+
+        let rows = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+            "SELECT count(*) FROM \"{}\".\"{}\"",
+            seeded.schema_name,
+            crate::ai::turns::MESSAGE_TABLE
+        )))
+        .fetch_one(&seeded.state.core_pool)
+        .await
+        .expect("agent message rows after the refused answers");
+
+        assert_eq!(rows, 0);
+    }
+
     async fn source_type_application(
         state: &crate::state::AppState,
         workspace_id: Uuid,

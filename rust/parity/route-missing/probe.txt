@@ -1,0 +1,38 @@
+# route-missing candidates: reference :3001 vs port :3000, captured 2026-12-03
+# repro (unauthenticated, no Host needed on the port):
+#   for p in /file /rest/ai /rest/ai/generate-text /rest/open-api/core /rest/open-api/metadata /dashboards; do
+#     for m in GET POST; do curl -s -o /dev/null -w "%{http_code} " -X $m -H \
+#       "Host: ws-17jjf9u2rgf2cjn2k3r5m7t8b.localhost:3001" http://127.0.0.1:3001$p; echo $p $m; done; done
+# second leg repeats with -H "Authorization: Bearer $TOKEN" using an expired token, to compare 401 bodies.
+
+== REFERENCE /metadata-adjacent REST paths, no token
+  GET  /file                   404 {"message":"Cannot GET /file","error":"Not Found","statusCode":404}
+  POST /file                   404 {"message":"Cannot POST /file","error":"Not Found","statusCode":404}
+  GET  /rest/ai                403 {"statusCode":403,"messages":["Missing authentication token"]…}
+  POST /rest/ai                403 {"statusCode":403,"messages":["Missing authentication token"]…}
+  GET  /rest/ai/generate-text  403 {"statusCode":403,"messages":["Missing authentication token"]…}
+  POST /rest/ai/generate-text  403 {"statusCode":403,"messages":["Missing authentication token"]…}
+  GET  /rest/open-api/core     403 {"statusCode":403,"messages":["Missing authentication token"]…}
+  POST /rest/open-api/core     403 {"statusCode":403,"messages":["Missing authentication token"]…}
+  GET  /rest/open-api/metadata 403 {"statusCode":403,"messages":["Missing authentication token"]…}
+  POST /rest/open-api/metadata 403 {"statusCode":403,"messages":["Missing authentication token"]…}
+
+== PORT, same probes
+  identical bodies and statuses on all ten lines above.
+
+== EXPIRED TOKEN leg (Authorization: Bearer <stale mint>)
+  REFERENCE /file                   404 {"message":"Cannot GET /file",…}
+  PORT      /file                   404 {"message":"Cannot GET /file",…}
+  REFERENCE /rest/ai                401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}
+  PORT      /rest/ai                401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}
+  REFERENCE /rest/ai/generate-text  401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}
+  PORT      /rest/ai/generate-text  401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}
+  REFERENCE /rest/open-api/core     401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}
+  PORT      /rest/open-api/core     401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}
+  REFERENCE /rest/open-api/metadata 401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}
+  PORT      /rest/open-api/metadata 401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}
+  REFERENCE /dashboards             200 SPA shell (server alive, probe not misread as a dead port)
+  PORT      /dashboards             200 SPA shell
+
+Conclusion: no divergence is observable at these two credential levels. A valid APPLICATION token is
+required to separate an auth-gated route from an unregistered one, which is task #225/#170's blocker.

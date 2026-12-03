@@ -1,0 +1,289 @@
+{
+ "cases": {
+  "bogus-subfield": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 124,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"bogus\" on type \"AnswerToolCallResult\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "empty-tool-call-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "locations": null,
+     "message": "toolCallId should not be empty",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "flat-args": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 27,
+       "line": 1
+      }
+     ],
+     "message": "Unknown argument \"threadId\" on field \"Mutation.answerToolCall\".",
+     "subCode": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 77,
+       "line": 1
+      }
+     ],
+     "message": "Unknown argument \"toolCallId\" on field \"Mutation.answerToolCall\".",
+     "subCode": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 99,
+       "line": 1
+      }
+     ],
+     "message": "Unknown argument \"response\" on field \"Mutation.answerToolCall\".",
+     "subCode": null
+    },
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Field \"answerToolCall\" argument \"input\" of type \"AnswerToolCallInput!\" is required, but it was not provided.",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "introspection": {
+   "AnswerToolCallInput": null,
+   "AnswerToolCallResult": null,
+   "errors": [],
+   "http": 200,
+   "mutationFieldCount": 418,
+   "mutationHasAnswerToolCall": false
+  },
+  "lit-unknown-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "NOT_FOUND",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "locations": null,
+     "message": "The tool call to answer could not be found",
+     "subCode": "TOOL_CALL_NOT_FOUND"
+    }
+   ],
+   "http": 200
+  },
+  "missing-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Field \"answerToolCall\" argument \"input\" of type \"AnswerToolCallInput!\" is required, but it was not provided.",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "no-subfields": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 12,
+       "line": 1
+      }
+     ],
+     "message": "Field \"answerToolCall\" of type \"AnswerToolCallResult!\" must have a selection of subfields. Did you mean \"answerToolCall { ... }\"?",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "non-object-response": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "locations": null,
+     "message": "response must be an object",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "non-uuid-thread": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "locations": null,
+     "message": "threadId must be a UUID",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "null-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 34,
+       "line": 1
+      }
+     ],
+     "message": "Expected value of type \"AnswerToolCallInput!\", found null.",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "number-thread-id": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": null,
+     "message": "UUID must be a string",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "query-kind": {
+   "data": null,
+   "errors": [
+    {
+     "code": "GRAPHQL_VALIDATION_FAILED",
+     "extensionKeys": [
+      "code"
+     ],
+     "locations": [
+      {
+       "column": 9,
+       "line": 1
+      }
+     ],
+     "message": "Cannot query field \"answerToolCall\" on type \"Query\".",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "three-violations": {
+   "data": null,
+   "errors": [
+    {
+     "code": "BAD_USER_INPUT",
+     "extensionKeys": [
+      "code",
+      "userFriendlyMessage"
+     ],
+     "locations": null,
+     "message": "threadId must be a UUID, toolCallId should not be empty, response must be an object",
+     "subCode": null
+    }
+   ],
+   "http": 200
+  },
+  "var-input": {
+   "data": null,
+   "errors": [
+    {
+     "code": "NOT_FOUND",
+     "extensionKeys": [
+      "code",
+      "subCode",
+      "userFriendlyMessage"
+     ],
+     "locations": null,
+     "message": "The tool call to answer could not be found",
+     "subCode": "TOOL_CALL_NOT_FOUND"
+    }
+   ],
+   "http": 200
+  }
+ },
+ "origin": "http://127.0.0.1:3001",
+ "plane": "core /graphql"
+}
