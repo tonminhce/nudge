@@ -199,6 +199,7 @@ impl QueueWorker {
         let dispatched = claimed.len();
 
         for (job, permit) in claimed.into_iter().zip(held.drain(..)) {
+            self.notify(&job.id()).await;
             let worker = Arc::clone(self);
 
             tasks.spawn(async move {
@@ -283,7 +284,9 @@ impl QueueWorker {
             }
         };
 
-        self.notify(&job.id()).await;
+        if completion.is_terminal() {
+            self.notify(&job.id()).await;
+        }
 
         Ok(completion)
     }

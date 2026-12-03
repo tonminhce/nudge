@@ -299,7 +299,7 @@ carries `"data"` (Twenty's own executor), the charset rows are
 the GraphQL library answers before the custom executor runs. The port has no bare
 answer left on `/metadata` at all - 56 of its rows differ on `content-type`, plus 11 on
 `/graphql`: `metadata/api.rs:70` declares
-`JSON_CONTENT_TYPE = "application/json"` and writes it at `:894`/`:1774`, then the
+`JSON_CONTENT_TYPE = "application/json"` and writes it at `:975`/`:1855`, then the
 global `routes/mod.rs:77` `json_content_charset` layer
 (`routes/json_charset.rs:20-37`) rewrites every bare JSON response to charset
 because `keeps_bare_content_type` (`:11-18`) exempts only `/graphql` and
@@ -375,8 +375,8 @@ Ranked by rows closed, with the file each patch belongs in:
    `unknown-arg` `[1:17, 1:9]` (the argument, then the field), `unknown-input-field`
    `[1:27, 1:57]`, `bad-filter-operator` `[1:49, 1:76]`, `missing-required-arg`
    `[1:9]`, `bad-enum-literal` `[1:40]`. Sites:
-   `metadata/api/selection.rs:12074` (enum value), `:12167` (input field), `:12210`
-   (unknown argument), `:12224` (missing argument), `:12247` (variable type
+   `metadata/api/selection.rs:12074` (enum value), `:12181` (input field), `:12224`
+   (unknown argument), `:12238` (missing argument), `:12273` (variable type
    mismatch), `metadata/api/validation_rules.rs:101`, `:109`, `:125`, and
    `metadata/api/views.rs:321` - all core-workflows. What this lane made available
    for them: `with_locations(&[(line, column)])` at
@@ -427,8 +427,8 @@ Ranked by rows closed, with the file each patch belongs in:
      an empty error list. Two existing pins assert the current behaviour and would have
      to be re-pointed at the measured reference answer, not deleted:
      `a_served_core_root_reports_only_the_variable_rule`
-     (`query/entry/graphql.rs:10396`) and
-     `a_workspace_root_is_rejected_on_its_variables_before_it_runs` (`:10407`).
+     (`query/entry/graphql.rs:10400`) and
+     `a_workspace_root_is_rejected_on_its_variables_before_it_runs` (`:10411`).
 5. **2 rows left from the wording class - `deep-field` on both planes.** The
    syntax-wording and variable-rule rows this row used to describe are closed by the
    parser commit (`metadata/api/graphql.rs`): the port now says
@@ -556,3 +556,19 @@ surfaced here rather than in the file's own lane. `file_upload.rs` is outside th
 owned set, so the remedy is handed back: `#[allow(clippy::too_many_arguments)]` above
 `file_upload.rs:369`, or fold `base_url` and the two progress callbacks into one options
 argument.
+
+### Base note
+
+The branch was cut from `5d7ad215` and merged `origin/main` at `56da1ffe` afterwards
+(51 commits). Main touched none of the files this lane edits, so every number above was
+measured on the same code before and after that merge. The coordinates this lane hands off
+were re-read against the merged tree and refreshed: `metadata/api/selection.rs` input-field
+`:12181`, unknown-argument `:12224`, missing-argument `:12238`, variable-type `:12273`
+(were `:12167`/`:12210`/`:12224`/`:12247`), `metadata/api.rs` `JSON_CONTENT_TYPE` writers
+`:975`/`:1855` (were `:894`/`:1774`), and the two core-plane pins at
+`query/entry/graphql.rs:10400`/`:10411` (were `:10396`/`:10407`). `metadata/api.rs` gained
+136 lines and `metadata/api/selection.rs` 76 on main, which is why they moved. The
+`rust/UI_PARITY.md` seam was resolved as a content-preserving union: `git diff origin/main
+-- rust/UI_PARITY.md` shows +187/-0 against main's file, i.e. main's batch I gate stamp at
+`:8636` and every section after it are intact, and this lane's error-transport block sits
+at the end of the file from `:9013`.

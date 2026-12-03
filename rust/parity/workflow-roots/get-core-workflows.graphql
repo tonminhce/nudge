@@ -1,0 +1,46 @@
+# Verbatim document the reference frontend sends (operationName GetCoreWorkflows),
+# captured from http://127.0.0.1:3001 in parity/frontend/workflows/reference-workflows-requests.json.
+query GetCoreWorkflows($first: Int, $after: String, $orderBy: CoreWorkflowOrderByField, $orderByDirection: CoreWorkflowOrderByDirection, $filter: CoreWorkflowFilterInput) {
+  coreWorkflows(
+    first: $first
+    after: $after
+    orderBy: $orderBy
+    orderByDirection: $orderByDirection
+    filter: $filter
+  ) {
+    edges {
+      node {
+        id
+        name
+        statuses
+        workspaceWorkflowId
+        isSystem
+        visibility
+        canChangeVisibility
+        updatedAt
+        __typename
+      }
+      cursor
+      __typename
+    }
+    pageInfo {
+      endCursor
+      hasNextPage
+      __typename
+    }
+    totalCount
+    runSummaries {
+      coreWorkflowId
+      runCountLast14Days
+      isRunCountLowerBound
+      recentRuns {
+        id
+        status
+        createdAt
+        __typename
+      }
+      __typename
+    }
+    __typename
+  }
+}

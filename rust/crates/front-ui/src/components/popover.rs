@@ -9,6 +9,8 @@ use leptos::web_sys::{Event, HtmlElement, MouseEvent};
 #[cfg(target_arch = "wasm32")]
 use leptos::{ev, leptos_dom::helpers::window_event_listener};
 #[cfg(target_arch = "wasm32")]
+use std::cell::Cell;
+#[cfg(target_arch = "wasm32")]
 use std::panic::AssertUnwindSafe;
 #[cfg(target_arch = "wasm32")]
 use std::rc::Rc;
@@ -235,35 +237,77 @@ fn resolve_popup_anchor(
 }
 
 #[cfg(target_arch = "wasm32")]
+fn position_popup_once(
+    trigger: &HtmlElement,
+    content: &HtmlElement,
+    placement: PopoverPlacement,
+) -> (f64, f64) {
+    let popup = content.get_bounding_client_rect();
+    if let Some(anchor) = resolve_popup_anchor(trigger, content, placement, 8.0, 0.0) {
+        let _ = content.style().set_property("inset", "auto");
+        let _ = content.style().set_property("position", "fixed");
+        let _ = content
+            .style()
+            .set_property("left", &format!("{}px", anchor.left));
+        let _ = content
+            .style()
+            .set_property("top", &format!("{}px", anchor.top));
+        let _ = content
+            .style()
+            .set_property("--anchor-width", &format!("{}px", anchor.anchor_width));
+        let _ = content.style().set_property(
+            "--available-width",
+            &format!("{}px", anchor.available_width),
+        );
+        let _ = content.style().set_property(
+            "--available-height",
+            &format!("{}px", anchor.available_height),
+        );
+        let _ = content.set_attribute("data-side", anchor.side);
+        let _ = content.set_attribute("data-align", anchor.align);
+    }
+    (popup.width(), popup.height())
+}
+
+#[cfg(target_arch = "wasm32")]
+const POPUP_SETTLE_FRAMES: u32 = 8;
+
+#[cfg(target_arch = "wasm32")]
+fn settle_popup(
+    trigger: HtmlElement,
+    content: HtmlElement,
+    placement: PopoverPlacement,
+    measured: (f64, f64),
+    frames: Rc<Cell<u32>>,
+) {
+    request_animation_frame(move || {
+        if !content.is_connected() || frames.get() >= POPUP_SETTLE_FRAMES {
+            return;
+        }
+        let rect = content.get_bounding_client_rect();
+        if (rect.width() - measured.0).abs() <= 0.5 && (rect.height() - measured.1).abs() <= 0.5 {
+            return;
+        }
+        frames.set(frames.get() + 1);
+        let next = position_popup_once(&trigger, &content, placement);
+        settle_popup(trigger, content, placement, next, frames);
+    });
+}
+
+#[cfg(target_arch = "wasm32")]
 pub(crate) fn position_popup(
     trigger: &HtmlElement,
     content: &HtmlElement,
     placement: PopoverPlacement,
 ) {
-    let Some(anchor) = resolve_popup_anchor(trigger, content, placement, 8.0, 0.0) else {
-        return;
-    };
-    let _ = content.style().set_property("inset", "auto");
-    let _ = content.style().set_property("position", "fixed");
-    let _ = content
-        .style()
-        .set_property("left", &format!("{}px", anchor.left));
-    let _ = content
-        .style()
-        .set_property("top", &format!("{}px", anchor.top));
-    let _ = content
-        .style()
-        .set_property("--anchor-width", &format!("{}px", anchor.anchor_width));
-    let _ = content.style().set_property(
-        "--available-width",
-        &format!("{}px", anchor.available_width),
+    let measured = position_popup_once(trigger, content, placement);
+    settle_popup(
+        trigger.clone(),
+        content.clone(),
+        placement,
+        measured,
+        Rc::new(Cell::new(0)),
     );
-    let _ = content.style().set_property(
-        "--available-height",
-        &format!("{}px", anchor.available_height),
-    );
-    let _ = content.set_attribute("data-side", anchor.side);
-    let _ = content.set_attribute("data-align", anchor.align);
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -405,6 +449,32 @@ pub fn Popover(
     let overlay_id = next_overlay_id();
 
     #[cfg(target_arch = "wasm32")]
+    let reposition_trigger = trigger_element.clone();
+    #[cfg(target_arch = "wasm32")]
+    let size_callback = StoredValue::new_local(Closure::wrap(Box::new(move || {
+        if !open.get_untracked() {
+            return;
+        }
+        let (Some(trigger), Some(positioner), Some(content)) = (
+            reposition_trigger(),
+            positioner_ref.get_untracked(),
+            content_ref.get_untracked(),
+        ) else {
+            return;
+        };
+        position_popover(
+            &trigger,
+            positioner.as_ref(),
+            content.as_ref(),
+            placement,
+            side_offset,
+            align_offset,
+        );
+    }) as Box<dyn FnMut()>));
+    #[cfg(target_arch = "wasm32")]
+    let size_observer = StoredValue::new_local(None::<web_sys::ResizeObserver>);
+
+    #[cfg(target_arch = "wasm32")]
     let trigger_element_for_effect = trigger_element.clone();
     #[cfg(target_arch = "wasm32")]
     Effect::new(move |_| {
@@ -440,6 +510,14 @@ pub fn Popover(
                         side_offset,
                         align_offset,
                     );
+                    if size_observer.with_value(|observer| observer.is_none()) {
+                        if let Ok(next) = size_callback.with_value(|callback| {
+                            web_sys::ResizeObserver::new(callback.as_ref().unchecked_ref())
+                        }) {
+                            next.observe(content.as_ref());
+                            size_observer.set_value(Some(next));
+                        }
+                    }
                     entered.set(true);
                     request_animation_frame(move || {
                         if !open.get_untracked() {
@@ -471,6 +549,11 @@ pub fn Popover(
         } else {
             entered.set(false);
             if was_open.get_untracked() {
+                size_observer.update_value(|observer| {
+                    if let Some(observer) = observer.take() {
+                        observer.disconnect();
+                    }
+                });
                 remove_overlay(overlay_id);
                 if restore_on_close.get_untracked() {
                     restore_focus(previous_focus.get_untracked());
@@ -488,6 +571,11 @@ pub fn Popover(
 
     #[cfg(target_arch = "wasm32")]
     on_cleanup(move || {
+        size_observer.update_value(|observer| {
+            if let Some(observer) = observer.take() {
+                observer.disconnect();
+            }
+        });
         remove_overlay(overlay_id);
         if was_open.get_untracked() && restore_on_close.get_untracked() {
             restore_focus(previous_focus.get_untracked());

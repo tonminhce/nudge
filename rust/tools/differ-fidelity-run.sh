@@ -54,12 +54,35 @@ fi
 python3 "$WORKTREE/rust/tools/mint-port-token.py" "http://localhost:$NUDGE_PORT" "$TOKEN_FILE"
 python3 "$WORKTREE/rust/tools/mint-reference-token.py" /tmp/nudge-ref-creds.json "$REF_TOKEN_FILE"
 
+# Server-free proof that each leg changes a decision rather than a wording. It runs against the
+# pinned upstream sources and the captured probe bodies, so it must pass before the two-sided run
+# is worth anything. DIFF_FRAMING_CAP sizes the framing sample.
+python3 "$WORKTREE/rust/tools/api-surface-diff.py" --differ-fidelity-selftest
+python3 "$WORKTREE/rust/tools/api-surface-diff.py" --route-selftest
+
+# The generated ledger block goes to its own artifact file, not to rust/UI_PARITY.md: the shared
+# copy is rewritten by other lanes while this run is in flight, and a block rendered from a stale
+# tree reads as a measurement of the merged one. SYNC_UI_PARITY=1 aims the sync at the repo copy,
+# which is what a run against the merged tree wants. The artifact is seeded with the markers so
+# sync_ui_parity replaces the block instead of appending another copy of it.
+if [ "${SYNC_UI_PARITY:-0}" = 1 ]; then
+  LEDGER_TARGET="$WORKTREE/rust/UI_PARITY.md"
+else
+  LEDGER_TARGET="$OUT/api-surface-diff-$RUN_LABEL-ui-parity-block.md"
+  if [ ! -e "$LEDGER_TARGET" ]; then
+    printf '<!-- BEGIN GENERATED api-surface-diff -->\n<!-- END GENERATED api-surface-diff -->\n' \
+      > "$LEDGER_TARGET"
+  fi
+fi
+
 REPO_ROOT="$WORKTREE" \
 OUT_DIR="$OUT" \
 PORT_ORIGIN="http://127.0.0.1:$NUDGE_PORT" \
 PORT_TOKEN_FILE="$TOKEN_FILE" \
 REF_TOKEN_FILE="$REF_TOKEN_FILE" \
 RUN_DATE="$RUN_LABEL" \
+UI_PARITY_MD="$LEDGER_TARGET" \
+DIFF_FRAMING_CAP="${DIFF_FRAMING_CAP:-12}" \
 python3 "$WORKTREE/rust/tools/api-surface-diff.py"
 
 kill "$SERVER_PID" 2>/dev/null || true

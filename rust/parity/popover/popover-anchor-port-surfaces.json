@@ -1,0 +1,267 @@
+{
+ "origin": "http://127.0.0.1:3011",
+ "route": "/objects/people",
+ "capturedAt": "2026-12-03T00:24:21.917Z",
+ "surfaces": [
+  {
+   "name": "workspace-chip",
+   "spot": {
+    "x": 85,
+    "y": 23.5
+   },
+   "nodes": [
+    {
+     "cls": "t-popover-positioner",
+     "tag": "DIV",
+     "role": "presentation",
+     "state": null,
+     "side": "bottom",
+     "align": "start",
+     "text": "N Nudge workspace Theme Light ",
+     "x": 13,
+     "y": 6.5,
+     "w": 200,
+     "h": 143,
+     "parentStyleW": "",
+     "parentW": 0
+    },
+    {
+     "cls": "t-popover-content workspace-switcher-popover",
+     "tag": "DIV",
+     "role": "menu",
+     "state": null,
+     "side": "bottom",
+     "align": "start",
+     "text": "N Nudge workspace Theme Light ",
+     "x": 13,
+     "y": 6.5,
+     "w": 200,
+     "h": 143,
+     "parentStyleW": "200px",
+     "parentW": 200
+    }
+   ]
+  },
+  {
+   "name": "column-menu",
+   "spot": {
+    "x": 247,
+    "y": 104
+   },
+   "nodes": []
+  },
+  {
+   "name": "filter",
+   "spot": {
+    "x": 1294.4765625,
+    "y": 67.5
+   },
+   "nodes": [
+    {
+     "cls": "record-filter-bar",
+     "tag": "FORM",
+     "role": null,
+     "state": null,
+     "side": null,
+     "align": null,
+     "text": "Add filter Apply",
+     "x": 221,
+     "y": 48,
+     "w": 1219,
+     "h": 137,
+     "parentStyleW": "",
+     "parentW": 1219
+    },
+    {
+     "cls": "record-filter-rules",
+     "tag": "DIV",
+     "role": null,
+     "state": null,
+     "side": null,
+     "align": null,
+     "text": "Add filter",
+     "x": 245,
+     "y": 100,
+     "w": 1171,
+     "h": 32,
+     "parentStyleW": "",
+     "parentW": 1219
+    }
+   ]
+  },
+  {
+   "name": "view",
+   "spot": {
+    "x": 297.375,
+    "y": 204.5
+   },
+   "nodes": [
+    {
+     "cls": "record-filter-bar",
+     "tag": "FORM",
+     "role": null,
+     "state": null,
+     "side": null,
+     "align": null,
+     "text": "Add filter Apply",
+     "x": 221,
+     "y": 48,
+     "w": 1219,
+     "h": 137,
+     "parentStyleW": "",
+     "parentW": 1219
+    },
+    {
+     "cls": "record-filter-rules",
+     "tag": "DIV",
+     "role": null,
+     "state": null,
+     "side": null,
+     "align": null,
+     "text": "Add filter",
+     "x": 245,
+     "y": 100,
+     "w": 1171,
+     "h": 32,
+     "parentStyleW": "",
+     "parentW": 1219
+    },
+    {
+     "cls": "t-menu-root",
+     "tag": "DIV",
+     "role": "menu",
+     "state": "open",
+     "side": null,
+     "align": null,
+     "text": "All People Table Kanban Calend",
+     "x": 257,
+     "y": 228.5,
+     "w": 208,
+     "h": 187,
+     "parentStyleW": "",
+     "parentW": 128.75
+    },
+    {
+     "cls": "t-menu-content",
+     "tag": "DIV",
+     "role": null,
+     "state": null,
+     "side": null,
+     "align": null,
+     "text": "All People Table Kanban Calend",
+     "x": 258,
+     "y": 229.5,
+     "w": 206,
+     "h": 176,
+     "parentStyleW": "",
+     "parentW": 208
+    }
+   ]
+  },
+  {
+   "name": "options",
+   "spot": {
+    "x": 1399.1796875,
+    "y": 204.5
+   },
+   "nodes": [
+    {
+     "cls": "record-filter-bar",
+     "tag": "FORM",
+     "role": null,
+     "state": null,
+     "side": null,
+     "align": null,
+     "text": "Add filter Apply",
+     "x": 221,
+     "y": 48,
+     "w": 1219,
+     "h": 137,
+     "parentStyleW": "",
+     "parentW": 1219
+    },
+    {
+     "cls": "record-filter-rules",
+     "tag": "DIV",
+     "role": null,
+     "state": null,
+     "side": null,
+     "align": null,
+     "text": "Add filter",
+     "x": 245,
+     "y": 100,
+     "w": 1171,
+     "h": 32,
+     "parentStyleW": "",
+     "parentW": 1219
+    },
+    {
+     "cls": "t-menu-root",
+     "tag": "DIV",
+     "role": "menu",
+     "state": "open",
+     "side": "top",
+     "align": "start",
+     "text": "Create Person Lists Emails Pho",
+     "x": 1216.22,
+     "y": 5,
+     "w": 218.78,
+     "h": 890,
+     "parentStyleW": "",
+     "parentW": 161.91
+    },
+    {
+     "cls": "t-menu-content",
+     "tag": "DIV",
+     "role": null,
+     "state": null,
+     "side": null,
+     "align": null,
+     "text": "Create Person Lists Emails Pho",
+     "x": 1217.22,
+     "y": 6,
+     "w": 216.78,
+     "h": 890,
+     "parentStyleW": "",
+     "parentW": 218.78
+    }
+   ]
+  }
+ ],
+ "toolbarLabels": [
+  "Search\n⌘ K",
+  "Home",
+  "Settings",
+  "All People\n· 1",
+  "Filter",
+  "Sort",
+  "Options",
+  "Add New"
+ ],
+ "headers": [
+  {
+   "cls": "cell-checkbox",
+   "text": ""
+  },
+  {
+   "cls": "record-header-cell",
+   "text": "Name"
+  },
+  {
+   "cls": "record-header-cell",
+   "text": "Emails"
+  },
+  {
+   "cls": "record-header-cell",
+   "text": "Created by"
+  },
+  {
+   "cls": "record-header-cell",
+   "text": "Company"
+  },
+  {
+   "cls": "record-header-cell",
+   "text": "Phones"
+  }
+ ]
+}

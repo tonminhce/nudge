@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 pub mod backoff;
+pub mod consumer;
 pub mod error;
 pub mod job;
 pub mod registry;
