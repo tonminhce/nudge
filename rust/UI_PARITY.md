@@ -8892,3 +8892,42 @@ reference rejects the condition, port answers a field error against the union) i
 divergence and stays open. What changes is the attribution — it is an error-shape divergence, not a
 missing-declaration one. Fix belongs to the tool: parse `UNION_REGISTRY`, correct the note text, re-run;
 a hand edit to the generated region would be overwritten by the next `sync_ui_parity`.
+
+### What the batch K re-baseline actually attributes (2026-12-03, main `a7e1f1b4`)
+
+The evidence landed as 6 artifact files (`rust/parity/backend/api-surface-diff-2026-12-03-batchK*.{json,md}`,
+`HANDOFF-UI-PARITY-BLOCK.md`); the merge touched no ledger file. Two numbers in the narrative need the
+report's split, because a single 163 → 88 reads as batch K's achievement and it is not
+([api-surface-diff-2026-12-03-batchK.md:36](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-03-batchK.md#L36)):
+
+| window | commits | instrument | rows |
+| --- | --- | --- | --- |
+| `da1faacb → b6e0d2bf` (batches E–H) | 71 | 4 differ commits | 163 → 99 |
+| `b6e0d2bf → 7a32c708` (batches I–K) | 60 | byte-identical | 99 → 88 |
+| batch K alone `53e6cf00 → 7a32c708` | 31 | byte-identical | **no net movement** |
+
+Corrections this run forces on previously quoted verdicts:
+
+1. **The 11 closed expired-token rows are an environment effect, not parity.** The battery's case no
+   longer reaches the expiry branch, so "error battery 42/0" must not be read as expiry-path parity
+   ([report §3, §9.3](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/parity/backend/api-surface-diff-2026-12-03-batchK.md#L50)).
+   Re-derive the mint from a real `/auth/tokens` claim shape, then re-open and re-measure. Handed to #219;
+   this re-opens the row family #185/#188 was credited with.
+2. **38 `route-missing` rows are measurement gaps, not divergences.** The port mounts `/rest/{*path}`, so a
+   200 from the port proves nothing about a typed route; the tool keeps them in `totals.measurementGaps`.
+   Exactly one is real: `missing-route:/application-registration-claim/github/callback`
+   ([routes/mod.rs:32](file:///Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/server/src/routes/mod.rs#L32)) — #215's
+   premise, now measured rather than inferred.
+3. **The 2 new rows are instrument-side and are expected to vanish on the next run**: the `/webhooks/cloudflare`
+   false extra and the harvested `/{*path}` catch-all. Both depend on the round-2 tooling (`c761c1e2`)
+   being an ancestor of the measured tree — which it now is on main, so the next re-baseline should show
+   88 → 86 with zero product change.
+4. **`coreWorkflows` remains unmeasured**, not clean: the differ's port core leg does not read
+   `CORE_ROOT_FIELDS` or the dispatch arms, so the family cannot move in the ledger at all (§6.1) → #218.
+5. The `unvalidated unions` cause text is false on the measured tree (see the section above) → #217.
+
+Still-open real divergences after this run, per §9.6: 1 GitHub application-registration callback route,
+6 port-only core roots (`FileWithSignedUrl`, `FileUploadTarget`, `Boolean!`, `Workspace!`,
+`[RecordPermissionsResult!]!`, `SearchResultConnection!`), 3 unions without validated members,
+39 port-only REST routes (3 of them `/auth/impersonate*`), and the `/metadata` introspection design
+difference.
