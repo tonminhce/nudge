@@ -7,10 +7,10 @@
   python3 rust/parity/error-transport/probe-error-transport.py \
       --target port --token-file /tmp/et-port-token.json --out rust/parity/error-transport/port-before.json
 
-`--expired-token-file` adds a genuinely-expired row. The port signs its own tokens
-so `mint-expired-token.py` can build one; for the reference the only expired token
-available is one that was minted and then aged past its `exp`
-(`probe-reference-expiry.py`).
+`--expired-token-file` adds an expired row. Neither side's expired token can be
+minted on demand: both issue 30 minute access tokens, so the captured token is
+replayed after its `exp` has passed (`token_exp` records the deadline). The
+`expired` state is therefore a separate, later run than the five-state battery.
 
 Bodies are scanned for every token value and redacted before they are written, so
 no capture, diff, or report can carry a credential. `*.localhost` origins are

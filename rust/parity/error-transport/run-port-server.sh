@@ -5,7 +5,10 @@
 #
 # Reads APP_SECRET and the connection URLs from /tmp/nudge-server.env and never
 # prints them. The binary comes from the lane's own target dir so the main gate's
-# rust/target stays untouched.
+# rust/target stays untouched. NUDGE_FRONTEND_DIST is forced to this worktree's
+# bundle (the env file points it at the main checkout, which would make the
+# browser legs test main's wasm instead of this lane's); set
+# FRONTEND_DIST_OVERRIDE to serve another bundle.
 set -euo pipefail
 
 lane_root="$(cd "$(dirname "$0")/../../.." && pwd)"
@@ -28,7 +31,7 @@ export NODE_PORT="${port}"
 export PORT="${port}"
 export SERVER_URL="http://127.0.0.1:${port}"
 export FRONTEND_URL="http://127.0.0.1:${port}"
-export NUDGE_FRONTEND_DIST="${NUDGE_FRONTEND_DIST:-${lane_root}/rust/crates/front-app/dist}"
+export NUDGE_FRONTEND_DIST="${FRONTEND_DIST_OVERRIDE:-${lane_root}/rust/crates/front-app/dist}"
 export REDIS_URL="${REDIS_URL:-redis://127.0.0.1:6380}"
 export TEST_METADATA_REDIS_URL="${TEST_METADATA_REDIS_URL:-redis://127.0.0.1:6380/15}"
 export SKIP_MIGRATIONS="${SKIP_MIGRATIONS:-true}"

@@ -3,30 +3,79 @@
 Two-sided live capture of the error contract on both GraphQL planes, plus the
 client-side classification the reference performs on those tokens.
 
-Reference: `http://127.0.0.1:3001` (read-only, workspace `225e7928-607e-438c-b6c2-950a7b675206`).
-Port: `http://127.0.0.1:3022` (lane server, parity DB `nudge_ui_parity`).
+Reference: `http://127.0.0.1:3001` (read-only), probed as the app origin
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`, workspace
+`146e25fe-b7ca-4e0d-8e59-2c51e63d27e2`.
+Port: `http://127.0.0.1:3022` (lane server, parity DB `nudge_ui_parity`,
+workspace `225e7928-607e-438c-b6c2-950a7b675206`).
 
 ## Reproduce
 
 ```sh
 # reference leg (needs a live reference + a token minted on that origin)
-python3 probe-error-transport.py --base http://ws-17jjf9u2q9w7g26x29q9fwwq1k.localhost:3001 \
+python3 probe-error-transport.py --target ref \
+  --base http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 \
   --token-file /tmp/et-ref-token-longlive.json --out ref.json
 
 # port leg (build first, then serve the lane on 3022)
-CARGO_TARGET_DIR=/tmp/nudge-target-error-code-transport cargo build -j 2 -p nudge-server --bin nudge-server
+cd ../.. && CARGO_TARGET_DIR=/tmp/nudge-target-error-code-transport \
+  cargo build -j 2 -p nudge-server --bin nudge-server
 LANE_PORT=3022 ./run-port-server.sh &
-python3 probe-error-transport.py --base http://127.0.0.1:3022 \
+python3 mint-port-token.py --creds /tmp/nudge-parity-creds.json \
+  --workspace-id 225e7928-607e-438c-b6c2-950a7b675206 --out /tmp/et-port-token.json
+python3 probe-error-transport.py --target port --base http://127.0.0.1:3022 \
   --token-file /tmp/et-port-token.json --out port-before.json
-python3 probe-error-transport.py --base http://127.0.0.1:3022 \
-  --token-file /tmp/et-port-token.json --out port-after.json
 
 python3 diff-captures.py ref.json port-before.json          # console
-python3 diff-captures.py ref.json port-after.json --md rows.md
+python3 diff-captures.py ref.json port-after.json --md rows-after.md
 ```
 
-14 read-only cases x 2 planes x 5 token states = 140 rows per capture. Every
-query in `PROBES` reads; no mutation is replayed against the reference.
+`mint-port-token.py` goes through the port's own exchange (`/auth/login-token`
+then the `getAuthTokensFromLoginToken` metadata mutation, the same two calls as
+`rust/tools/seed-parity-fixture.py:82-102`), so the token carries a real
+`sub`/`workspaceId` claim set; it writes mode 0600 and prints only the decoded
+claims. The port mints 30-minute access tokens, so the token in
+`/tmp/et-port-token.json` is the one to keep for the `expired` leg and a second
+file (`/tmp/et-port-token-2.json`) is minted for the post-fix re-capture.
+
+The `expired` credential state cannot be minted on either side: the port signs
+its own access tokens with a server-side lifetime, and the reference's signing
+key is not available here, so both legs age a real token past its `exp` and then
+replay the battery against it. `token_exp` in each capture JSON is the expiry
+that was waited for.
+
+```sh
+# both sides issue 30 minute access tokens, so `expired` is reachable the same
+# morning without touching either credential store
+python3 probe-error-transport.py --target ref \
+  --base http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 \
+  --token-file /tmp/et-ref-token-longlive.json \
+  --expired-token-file /tmp/et-ref-token-longlive.json \
+  --states expired --out ref-expired.json
+python3 probe-error-transport.py --target port --base http://127.0.0.1:3022 \
+  --token-file /tmp/et-port-token-2.json \
+  --expired-token-file /tmp/et-port-token.json \
+  --states expired --out port-expired.json
+
+# after the handlers.rs rebuild the same leg is re-run onto the new binary; the
+# aged token is /tmp/et-port-token-2.json by then, so the live token rotates
+python3 probe-error-transport.py --target port --base http://127.0.0.1:3022 \
+  --token-file /tmp/et-fresh-token.json \
+  --expired-token-file /tmp/et-port-token-2.json \
+  --states expired --out port-after-expired.json
+
+# browser leg: what the bundle does with a token the server rejects
+node verify-reauth-browser.mjs --base http://127.0.0.1:3022 --route /objects/people \
+  --token-file /tmp/et-port-token-2.json --label expired \
+  --screenshot /tmp/et-app-expired-shipped.png
+node verify-reauth-browser.mjs --base http://127.0.0.1:3022 --route /objects/people \
+  --token-file /tmp/et-fresh-token.json --label valid \
+  --screenshot /tmp/et-app-valid-shipped.png
+```
+
+14 read-only cases x 2 planes x 5 token states = 140 rows per capture, plus 28
+rows per `expired` capture. Every query in `PROBES` reads; no mutation is
+replayed against the reference.
 
 `probe-error-transport.py` writes mode 0640 output and redacts every captured
 secret (bearer tokens, signing keys, the seed password) out of `raw` before the
@@ -38,14 +87,14 @@ themselves live only in `/tmp/et-*.json` with mode 0600.
 Both planes answer **HTTP 200** for every GraphQL error. The status carries no
 contract; the `errors[].extensions` tokens do.
 
-Check order, measured with the same query under five credential states:
+Check order, measured with the same query under six credential states:
 
-| query | no token | present-but-malformed | tampered signature | unparsable JWT | valid |
-| --- | --- | --- | --- | --- | --- |
-| `/graphql` unknown root field | `UNAUTHENTICATED` "Authentication required" | `UNAUTHENTICATED` "Token invalid." | `UNAUTHENTICATED` "Token invalid." | `INTERNAL_SERVER_ERROR` | `GRAPHQL_VALIDATION_FAILED` |
-| `/graphql` syntax error | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `GRAPHQL_PARSE_FAILED` |
-| `/metadata` unknown root field | `GRAPHQL_VALIDATION_FAILED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `GRAPHQL_VALIDATION_FAILED` |
-| `/metadata` syntax error | `GRAPHQL_PARSE_FAILED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `GRAPHQL_PARSE_FAILED` |
+| query | no token | present-but-malformed | tampered signature | unparsable JWT | expired | valid |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/graphql` unknown root field | `UNAUTHENTICATED` "Authentication required" | `UNAUTHENTICATED` "Token invalid." | `UNAUTHENTICATED` "Token invalid." | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` "Token has expired." | `GRAPHQL_VALIDATION_FAILED` |
+| `/graphql` syntax error | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` | `GRAPHQL_PARSE_FAILED` |
+| `/metadata` unknown root field | `GRAPHQL_VALIDATION_FAILED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` | `GRAPHQL_VALIDATION_FAILED` |
+| `/metadata` syntax error | `GRAPHQL_PARSE_FAILED` | `UNAUTHENTICATED` | `UNAUTHENTICATED` | `INTERNAL_SERVER_ERROR` | `UNAUTHENTICATED` | `GRAPHQL_PARSE_FAILED` |
 
 So the guard order is **inverted between the planes**: `/graphql` authenticates
 before it parses, `/metadata` parses and validates before it demands a
@@ -53,6 +102,14 @@ credential, and a *present but unusable* credential short-circuits both.
 `/metadata read-baseline` with no token is the resolver-level exception:
 `UNAUTHENTICATED` "Missing authentication token" (the root needs a session, the
 document does not).
+
+The `expired` leg is the sharpest form of that last clause: a token that parses,
+carries a valid shape and is simply past its `exp` beats the parse/validation
+error on **both** planes (all 28 rows of `ref-expired.json`), so the reference
+guards on the credential whenever a credential is present, and only falls
+through to the document checks when none is. All 28 `expired` rows on both planes
+are content-identical between the sides and differ only in `extensions` key
+order, so they are counted as `ORD` rather than content rows in `rows-before.md`.
 
 `userFriendlyMessage` is polymorphic on the reference: an i18n descriptor
 `{"id": "z+7x/s", "message": "..."}` on the auth middleware path, a bare string
@@ -109,14 +166,95 @@ anything else is reported.
   action at the session choke point - a `ReAuthenticate` classification calls
   `AuthState::sign_out()`, which `layout.rs:973-977` already turns into a
   navigation to the sign-in route (the reference's
-  `onUnauthenticatedError` -> `navigate(ae.SignInUp)`).
+  `onUnauthenticatedError` -> `navigate(ae.SignInUp)`). Measured in a browser
+  against this lane's own bundle: an aged token leaves `/objects/people` at
+  `/welcome` with `nudge.token` removed from local storage
+  (`/tmp/et-bv-exp3.txt`: `tokenStored false`, `signOutVisible true`), and a
+  fresh token renders the people grid with `data-auth-result="ok"`,
+  `data-auth-user="loaded"` and one `.record-table-row`
+  (`/tmp/et-bv-val3.txt`).
+- `run-port-server.sh` forces `NUDGE_FRONTEND_DIST` to this worktree's bundle.
+  `/tmp/nudge-server.env` exports the variable pointing at the main checkout, so
+  the first browser legs silently tested main's wasm: the expired-token run
+  showed the token still stored and no navigation, which was a wrong-bundle
+  artefact rather than a client defect. The lane bundle now wins unless
+  `FRONTEND_DIST_OVERRIDE` says otherwise, and
+  `curl -s http://127.0.0.1:3022/objects/people | grep -o 'nudge-front-app-[0-9a-f]*_bg.wasm'`
+  is the check that the served hash is the one in
+  `rust/crates/front-app/dist`.
+- `metadata/api/handlers.rs`: the batch member-role fetch moved to
+  `MEMBER_ROLE_BATCH_SQL` and gained `AND rt."userWorkspaceId" IS NOT NULL`, so a
+  workspace/application-targeted `roleTarget` row no longer fails the
+  `MemberRoleOwnerRow` decode and takes `currentUser` down with it (the
+  per-member fetch at `handlers.rs:2191-2204` already only reads owner-scoped
+  grants). `/metadata read-baseline` with a valid token went from
+  `INTERNAL_SERVER_ERROR` to `{"data":{"currentUser":{...}}}`, which is the one
+  ledger row this lane moved on its own.
+  `a_role_target_with_no_owner_leaves_the_member_role_batch_readable`
+  (`handlers.rs:6136`) builds the same shape the parity DB holds -
+  `31dbf99f-ee65-4b03-8653-a4d64270ec68` carries `targetApplicationId` and a NULL
+  `userWorkspaceId`, which is legal because `CHK_role_target_single_entity` needs
+  exactly one non-null entity column - and the guard's necessity is proven by
+  deleting it: the test then fails at the decode with
+  `ColumnDecode { index: "user_workspace_id", source: UnexpectedNullError }`, the
+  same error the live server returned.
 
 ## Open rows
 
 `rows-before.md` carries the per-row verdict for all 140 rows (21 exact,
-28 key-order-only, 91 content). No server-side file changed in this lane, so the
-server rows move only when the patches below land; the client rows are pinned by
+28 key-order-only, 91 content). `rows-after.md` is the same battery re-run
+against the rebuilt lane server: 22 exact, 28 key-order-only, 90 content. The row
+that moved is `/metadata read-baseline` with a valid token, closed by the
+`metadata/api/handlers.rs` fix above; the client rows are pinned by
 `front-core/src/client.rs` unit tests against these captured bodies.
+
+### A row class the ledger does not carry yet: `content-type`
+
+`diff-captures.py` folds `content-type` into body equality, so the exact /
+key-order / content split it prints understates what differs. Reclassified straight
+from the four captures (`ref.json` + `ref-expired.json` against `port-after.json` +
+`port-after-expired.json`, 168 rows) by comparing status, the raw body, the
+order-insensitive body, and `content-type`:
+
+| class | rows | which |
+| --- | --- | --- |
+| exact | 21 | `/graphql` `none` (14), `/metadata` `none` (`read-baseline`, `typename`, `unknown-root-field`), `/graphql` `valid` (2), `/metadata` `valid` (2) |
+| extensions key order only | 42 | `/graphql` `garbage`, `bad-signature`, `expired` - 14 each |
+| extensions key order **and** `content-type` | 44 | `/metadata` `garbage`, `bad-signature`, `expired` - 14 each - plus `/graphql` `valid` `bad-enum-literal`, `bad-filter-operator` |
+| `content-type` only | 1 | `/graphql` `valid` `read-baseline` |
+| content differs | 60 | 28 of them are the `garbage-jwt` class (open row 1); the rest are `none`/`valid` validation rows missing `locations` (open rows 3-5) plus fixture identity - each side has its own workspace and user ids, so a `valid` data row can never be byte-equal across two databases |
+
+53 rows carry a `content-type` difference: 42 `/metadata` guard rows and 11
+`/graphql` `valid` rows. Measured matrix:
+
+| plane / state | reference | port |
+| --- | --- | --- |
+| `/metadata` guard answers: `garbage`, `bad-signature`, `expired` (42 rows) | `application/json` | `application/json; charset=utf-8` |
+| `/metadata` `none`, `valid` (28 rows) | `application/json; charset=utf-8` | `application/json; charset=utf-8` |
+| `/graphql` `valid`, the 11 rows whose envelope keeps `"data"` | `application/json` | `application/json; charset=utf-8` |
+| `/graphql` `valid` `typename`, `unknown-root-field`, `syntax-error` | `application/json; charset=utf-8` | `application/json; charset=utf-8` |
+| `/graphql` the four error states (56 rows) | `application/json` | `application/json` |
+
+So the reference picks the writer per response. On `/metadata` the credential
+guard answers bare `application/json` and the GraphQL layer answers with charset.
+On `/graphql` the split is by answerer: the bare rows are the ones whose envelope
+carries `"data"` (Twenty's own executor), the charset rows are
+`{"errors":[...]}`-only parse/validation answers plus `query { __typename }`, which
+the GraphQL library answers before the custom executor runs. The port has no bare
+answer left on `/metadata` at all: `metadata/api.rs:70` declares
+`JSON_CONTENT_TYPE = "application/json"` and writes it at `:894`/`:1774`, then the
+global `routes/mod.rs:77` `json_content_charset` layer
+(`routes/json_charset.rs:20-37`) rewrites every bare JSON response to charset
+because `keeps_bare_content_type` (`:11-18`) exempts only `/graphql` and
+`/rest` 401/403. On `/graphql` the port stamps `SERIALISED_JSON`
+(`query/entry/graphql.rs:92`) on every `valid` answer at `:424`, `:436`, `:472`
+and `:615`. Neither file belongs to this lane, so this is handed to main as a
+42-row class (`/metadata` guard + `expired` rows) and an 11-row class
+(`/graphql valid`): in `json_charset.rs`, exempt the `/metadata` guard answers
+from the rewrite; in `graphql.rs`, pass bare `application/json` into
+`error_response_with` whenever the payload keeps its `"data"` key (the existing
+`request_error`/`root_key` branch at `:448-460` already knows which envelope is
+being written) and leave the library-shaped answers on `SERIALISED_JSON`.
 
 Ranked by rows closed, with the file each patch belongs in:
 
@@ -136,16 +274,24 @@ Ranked by rows closed, with the file each patch belongs in:
    signature/format failures. Pin in `auth/jwt_service.rs` tests: the
    `node_signed_legacy_hs256_token_verifies` fixture with a non-JSON payload
    must classify as internal, not unauthenticated.
-2. **28 rows - extensions key order on the `Token invalid.` path (every case,
-   both planes, `garbage` and `bad-signature`).** Reference
-   `{"userFriendlyMessage": …, "subCode": "UNAUTHENTICATED", "code":
-   "UNAUTHENTICATED"}`, port emits the same three keys in
-   `subCode, userFriendlyMessage, code` order. The reference's own
-   `"Authentication required"` and `"Missing authentication token"` rows use
-   `subCode` first, so the two construction sites differ. Site:
-   `metadata/api.rs:76-105` (`from_auth_error`) and the core-plane auth error
-   constructor - `metadata/api.rs` belongs to the core-workflows lane this
-   batch.
+2. **86 rows - extensions key order, mirrored at both construction sites.** On the
+   credential path (14 cases x 3 unusable-token states x 2 planes = 84 rows, plus
+   `/graphql valid` `bad-enum-literal` and `bad-filter-operator`) the two sides
+   order the same three keys in opposite ways:
+   - *Guard* rows: reference `userFriendlyMessage, subCode, code` - where
+     `userFriendlyMessage` is an **object** `{"id":"z+7x/s","message":"You must be
+     authenticated to perform this action."}` on `/metadata` and a plain string on
+     `/graphql` - port `subCode, userFriendlyMessage, code`. Sites:
+     `metadata/api.rs:76-105` (`from_auth_error`, core-workflows) and the core-plane
+     auth error constructor. The reference's own `"Authentication required"` and
+     `"Missing authentication token"` rows use `subCode` first, so even inside the
+     reference two guard sites differ; the `none`-state rows are the ones that match
+     today.
+   - *Executor* rows: reference `subCode, userFriendlyMessage, code`, port
+     `userFriendlyMessage, subCode, code`, because `friendly_graphql_error`
+     (`query/entry/graphql.rs:590-603`) inserts `userFriendlyMessage` into the
+     extensions map before `with_sub_code` adds `subCode`. One-line fix (build the
+     map in the reference's order) in a file this lane must not edit.
 3. **16 rows - `/metadata` validation errors carry no `locations`.** The
    reference emits graphql-js locations, and for variable rows it emits two, in
    this order: use-site then declaration
@@ -184,14 +330,30 @@ Ranked by rows closed, with the file each patch belongs in:
    `Maximum introspection depth exceeded` + `[1:9]` vs
    `Too many nested fragment spreads.` (`metadata/api/graphql.rs:1399`), which
    the reference never returns for this query at any depth.
-6. **1 row - `/metadata read-baseline` with a valid token**: the port answers
+6. **1 row - closed by this lane: `/metadata read-baseline` with a valid token.**
+   The port had answered
    `INTERNAL_SERVER_ERROR` with
    `error occurred while decoding column "user_workspace_id": unexpected null;
-   try decoding as an Option` for the parity fixture user, where the reference
-   returns the row. Not an error-transport divergence - the reference stores
-   `''` where the port's row decoder demands a UUID (see the Twenty contract
-   conventions); the fixture row is
-   `af0aa949-a253-4280-be73-20b9b655161c`.
+   try decoding as an Option` where the reference returns the row. The cause is
+   not the credential and not the user: `workspace_member_rows` loads every
+   member's roles in one batch (`metadata/api/handlers.rs:2024`) into
+   `MemberRoleOwnerRow { user_workspace_id: Uuid }`
+   (`metadata/api/handlers.rs:1981-1985`), while `core.roleTarget.userWorkspaceId`
+   is nullable and the parity fixture has exactly one such row -
+   `31dbf99f-ee65-4b03-8653-a4d64270ec68` ("Bulk Event Webhook Role", workspace
+   `7314bbe4-f513-487e-92d3-4f96202edb0d`, `userWorkspaceId IS NULL`). Because the
+   batch carries no workspace predicate, one orphan row in any workspace on the
+   shared DB broke `currentUser` for every workspace, which was also why the app
+   shell could not render against `nudge_ui_parity` - it does now, with
+   `data-auth-result="ok"` and one grid row. This lane's
+   `metadata/api/handlers.rs` adds `AND rt."userWorkspaceId" IS NOT NULL` to the
+   batch (`MEMBER_ROLE_BATCH_SQL`), which is what the per-member fetch already
+   does by binding an owner id (`metadata/api/handlers.rs:2191-2204`); the batch
+   now skips owner-less grants instead of failing. Pinned by
+   `a_role_target_with_no_owner_leaves_the_member_role_batch_readable`, which
+   asserts the fetch decodes and that the orphan grant reaches no member.
+   Still open: the batch scans `core.roleTarget` across every workspace with no
+   `workspaceId` predicate (`metadata/api/handlers.rs:2024-2029`).
 7. **client residuals, in files this lane does not own**:
    `front-core/src/sse.rs:358-363` reads no body on a non-200 and invents
    `"event stream request failed"`, so the reference's
@@ -201,6 +363,11 @@ Ranked by rows closed, with the file each patch belongs in:
    error toasts are raised per call site (`front-app/src/pages/onboarding.rs`
    and `front-app/src/records.rs`) rather than from one classifier, so the
    swallow set has no single home yet. `fetch_current_user_for()` needs the same
-   one-line swap at `front-app/src/app.rs:217`, `front-app/src/layout.rs:953`
-   and `front-app/src/pages/onboarding.rs:350` to extend re-auth beyond the
-   sign-in flow; all three already hold an `AuthState` in scope.
+   swap at three sites, each of which already holds an `AuthState` in scope:
+   `front-app/src/app.rs:217` (`fetch_current_user(&token)` ->
+   `fetch_current_user_for(&auth, &token)`, the clone declared at `app.rs:215`),
+   `front-app/src/layout.rs:953` (`fetch_current_user(&user_token)` ->
+   `fetch_current_user_for(&auth_for_user, &user_token)`, the clone at
+   `layout.rs:949`) and `front-app/src/pages/onboarding.rs:350`
+   (`fetch_current_user_for(&auth, &token)` inside `apply_session`). Without
+   those three the re-auth action only runs during sign-in.
