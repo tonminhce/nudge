@@ -4389,9 +4389,24 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
   written in `3c45cd9c` (2026-11-30) and now overstates the gap: the port carries the zone, the relative path
   ignores it. Closing it needs a live cell-text pair captured within a day of local midnight on both sides,
   not a source reading.
-- #272 — `abort_files_field_upload` (`origin/feature/file-attachment-hardening-gpt:rust/crates/server/src/file/upload.rs:1348`)
-  is the only audited symbol with no main counterpart under any name. main exposes `abort_file_upload`
-  (`rust/crates/server/src/file/upload.rs:928`), `abort_file_upload_inner` (:951) and
-  `graphql_abort_file_upload` (:1474). Whether the reference's files-field cancel path is observably different
-  from the generic abort (status write, pending prefix removal) is unmeasured, and this row stays open until a
-  two-sided capture says which contract the reference actually answers.
+- #272 — CLOSED as already measured, not by this sweep. `abort_files_field_upload`
+  (`origin/feature/file-attachment-hardening-gpt:rust/crates/server/src/file/upload.rs:1348`) looked like the
+  one symbol with no main counterpart, but main already settled both halves of it. The branch's abort idea is
+  recorded as superseded at `rust/UI_PARITY.md:1982` ("Main already supersedes: principal-kind in
+  permissions/context, abortFileUpload and the files-field URL enrichment"), and the parity status of main's
+  own root was live-probed on 2026-12-01: `rust/UI_PARITY.md:9655-9663` records that `currentWorkspace`,
+  `recordPermissions`, `createFileUpload`, `completeFileUpload` and `abortFileUpload` were each queried against
+  the reference and answered `Cannot query field … on type "Query"/"Mutation"`, so they stand as accepted
+  port-only surface rather than as unported reference roots. Re-confirming that probe is #257's job, not a new row.
+- What the sweep leaves genuinely owed on the file plane is the item `rust/UI_PARITY.md:1982-1984` calls the
+  AppTarball OAuth-only upload guard, which is absent from main (`git grep` over `rust/crates/server/src` finds
+  `AppTarball` in `file/folder.rs`, `metadata/api/selection.rs`, `metadata/api/service.rs` and
+  `query/entry/graphql.rs` but nothing that restricts an upload by client kind). The branch's wording is
+  however wrong, so the row is re-scoped rather than ported: upstream
+  `file/file-upload/resolvers/file-upload.resolver.ts:36-48` and `:82-93` list `oauthClient: true` alongside
+  `userSession` (`standard`/`impersonated`/`playground`), `apiKey: true` and `application: true` — an allowed
+  set, not an OAuth-only gate — and the second root additionally carries
+  `requiredPermissionFlags: [PermissionFlagType.UPLOAD_FILE]` while the first carries `[]`. That asymmetry is
+  the contract worth a port pin. The other replay item, `pendingUploadExpiresAt`, has no upstream column at
+  all: `grep -rliE 'pendingUploadExpiresAt|temporaryMediaExpiresAt'` over `twenty-server/src` returns zero
+  files, so it is a port-side name and needs an upstream anchor before anyone implements it.
