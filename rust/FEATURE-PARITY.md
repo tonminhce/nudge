@@ -3962,3 +3962,29 @@ Open rows, in dependency order:
 4. **The remaining tooling-only paths stay registered** and are deliberately port-only surface (the
    harness mints tokens through them). `/auth/microsoft/redirect` — registered, zero consumers, while
    upstream's Google leg uses `/auth/google/redirect` — is the one removal candidate.
+
+## The four `route-missing` paths are not reproducible divergences (measured 2026-12-03, main `9d9ff7b2`)
+
+Capture: `rust/parity/route-missing/probe.txt`.
+
+The round-4 block lists `/file`, `/rest/ai/generate-text`, `/rest/open-api/core` and
+`/rest/open-api/metadata` as paths the reference serves and the port does not. Every probe reachable
+without a valid credential answers identically on both sides, so the row cannot mean that:
+
+- **Unauthenticated** (`GET` and `POST`, no token): the reference answers
+  `403 {"statusCode":403,"messages":["Missing authentication token"]…}` for
+  `/rest/ai/generate-text`, `/rest/open-api/core`, `/rest/open-api/metadata` and `/rest/ai`;
+  the port answers the same body and status. `/file` is
+  `404 {"message":"Cannot GET /file"…}` on both.
+- **With an expired token**: both sides answer
+  `401 {"statusCode":401,"messages":["Token invalid."],"error":"UNAUTHENTICATED"}` on all four
+  AI/open-api paths and `404` on `/file`. `/dashboards` returns the SPA shell on both, so the probe
+  was not hitting a dead server.
+
+Interpretation, stated as an instrument limit rather than a closure: these rows are produced by a
+credential-less REST leg, where an auth-gated route and an unregistered route are distinguishable
+only by 403-vs-404 at the moment of probing. Closing them needs a valid APPLICATION token on both
+sides, which is the same blocker as task #225 and #170 — until then they stay open as
+**unproven, not divergent**. Upstream does declare the family: `@Controller(\`${ApiPath.Rest}/ai\`)`
+exists in the server tree, so `/rest/ai/*` is real surface, whereas `/file` matches no upstream
+controller and both sides 404 it.
