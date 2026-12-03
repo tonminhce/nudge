@@ -6,8 +6,8 @@ LIVE=crates/server/src/workflow/actions/live.rs
 LOG=${FLIP_LOG:-/tmp/wf-steps-2-flip.log}
 export CARGO_TARGET_DIR=/tmp/nudge-target-wf-steps-2
 export NUDGE_TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5444/nudge_wf_steps2
-export TEST_REDIS_URL=redis://127.0.0.1:6379/0
-export TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15
+export TEST_REDIS_URL=${TEST_REDIS_URL:-redis://127.0.0.1:6379/0}
+export TEST_METADATA_REDIS_URL=${TEST_METADATA_REDIS_URL:-redis://127.0.0.1:6380/15}
 
 variant=${1:-}
 pin=${2:-}
@@ -37,8 +37,11 @@ report_restored() {
 
 restore_live() {
   if [ -f "$LIVE.flipbak" ]; then
-    cp "$LIVE.flipbak" "$LIVE"
-    rm -f "$LIVE.flipbak"
+    if cp "$LIVE.flipbak" "$LIVE"; then
+      rm -f "$LIVE.flipbak"
+    else
+      echo "RESTORE_FAILED=$variant flipbak_kept=yes" | tee -a "$LOG"
+    fi
     report_restored
   fi
 }
@@ -100,7 +103,10 @@ echo "FLIP_RED_RC[$variant]=$red_rc" | tee -a "$LOG"
 echo "FLIP_RED_RC=$red_rc" | tee -a "$LOG"
 grep -E "test result:|^test .*$pin \.\.\. (ok|FAILED)$" /tmp/flip-red-$variant.log | tee -a "$LOG"
 
-cp "$LIVE.flipbak" "$LIVE"
+if ! cp "$LIVE.flipbak" "$LIVE"; then
+  echo "RESTORE_FAILED=$variant stage=before_green green_pass_skipped=yes" | tee -a "$LOG"
+  exit 1
+fi
 
 leg /tmp/flip-green-$variant.log
 green_rc=$?
