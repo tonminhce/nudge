@@ -15,10 +15,13 @@ use leptos::web_sys::{Document, KeyboardEvent, Window};
 use leptos::web_sys::{Element, Event, HtmlElement};
 
 #[cfg(target_arch = "wasm32")]
+type HiddenBackgrounds = Vec<(Element, Option<String>, bool)>;
+
+#[cfg(target_arch = "wasm32")]
 thread_local! {
     static BODY_OVERFLOW: RefCell<Option<String>> = const { RefCell::new(None) };
     static OVERLAY_STACK: RefCell<Vec<u64>> = const { RefCell::new(Vec::new()) };
-    static MODAL_BACKGROUND: RefCell<Vec<(u64, Vec<(Element, Option<String>, bool)>)>> =
+    static MODAL_BACKGROUND: RefCell<Vec<(u64, HiddenBackgrounds)>> =
         const { RefCell::new(Vec::new()) };
 }
 
