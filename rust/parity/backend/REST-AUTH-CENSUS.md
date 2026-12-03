@@ -11,7 +11,7 @@ This document is a census, not a change list: no route was removed, added, or re
 1. **Reference REST**: authed `GET` and `HEAD` for every path (`GET`/`HEAD` only — a `POST` to an
    auth endpoint is mutation-shaped and the reference is read-only). Raw capture:
    `rust/parity/backend/rest-routes/captures/ref-auth-404-sample.txt`; machine-readable statuses:
-   `/tmp/auth-census-probe.json`. All 37 answer the Nest cannot-route envelope with 404 and no route
+   `rust/parity/backend/rest-routes/probes/auth-census-probe.json`. All 37 answer the Nest cannot-route envelope with 404 and no route
    under any method the differ tried, which is the `reference cannot route /auth/<path> for any method`
    note carried in each ledger row:
 
@@ -37,7 +37,7 @@ This document is a census, not a change list: no route was removed, added, or re
    endpoint, not by an HTTP route. Existence was probed live on `/metadata` with queries whose
    arguments are invalid by construction (`mutation{name(zzzInvalidArg:1)}`), which fail validation
    before any resolver runs, so no row can be written. Raw probe output:
-   `/tmp/auth-graphql-roots.txt`, `/tmp/auth-mutation-roots.txt`, `/tmp/auth-census-extra.txt`.
+   `rust/parity/backend/rest-routes/probes/auth-graphql-roots.txt`, `…/auth-mutation-roots.txt`, `…/auth-census-extra.txt`.
    The negative control in the same battery (`authRolesProbeThatDoesNotExist`,
    `authMutationProbeThatDoesNotExist`) correctly returns `Cannot query field`, so a present-root
    verdict in this table is not the probe failing open.

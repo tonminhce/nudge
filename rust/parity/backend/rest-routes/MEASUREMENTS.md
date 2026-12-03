@@ -4,7 +4,7 @@ Ledger source: `rust/parity/backend/api-surface-diff-2026-12-03-batchM.json`, `k
 (4 rows). Measured 2026-12-03 against the live reference `ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001`
 (reached as `127.0.0.1:3001` with a `Host:` header, read-only) and the local port build on
 `127.0.0.1:3000`. Raw request/response pairs for both sides, unauthenticated and authenticated, are in
-`captures/ref/` and `captures/port/`; the condensed comparison is `../SUMMARY.json`. Provenance of the
+`captures/ref/` and `captures/port/`; the condensed comparison is `rust/parity/backend/rest-routes/SUMMARY.json`. Provenance of the
 probe scripts: `capture.py` (drives both sides), `ref_probe.py`, `port_probe.py`, `openapi_probe.py`.
 
 The differ's route-missing leg probes with an authed `GET`, so every verdict below is stated for
@@ -93,7 +93,9 @@ Reference-measured shape for the two alias legs:
 
 The port had only the public pair, registered at
 `rust/crates/server/src/routes/discovery/mod.rs:37-38`, so the authed alias leg fell through to the
-record dispatcher. The change adds the alias in this lane's own registration file:
+record dispatcher — while the port's own published API catalogue already points clients at the alias
+(`rust/crates/server/src/routes/discovery/well_known.rs:121,131`, `service-desc` hrefs under the
+`/rest` and `/rest/metadata` anchors). The change adds the alias in this lane's own registration file:
 
 - `rust/crates/server/src/routes/rest_app/open_api.rs` — `core_route` and `metadata_route`, each gated
   by the `AuthContext` extractor and delegating a non-`GET` to `rest_plane`, then calling
