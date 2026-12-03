@@ -6,6 +6,9 @@ Every case is a read-only document. The battery is deliberately split into a lit
 variable half (arguments sent as JSON, where coercion happens at request level and the reference
 answers HTTP 400). Both halves are recorded so the wording can be compared per case.
 
+Two sides are compared on three axes, because the message text alone hides divergences: the rendered
+messages, the `extensions.code` of each error, and the HTTP status.
+
 Usage:
   python3 rust/parity/workflow-roots/probe-wording.py <out.json> \
       <label> <token-file> <origin> [<label> <token-file> <origin> ...]
@@ -217,15 +220,22 @@ def main():
         left, right = labels
         comparison = {}
         for case in sides[left]["results"]:
-            a = sorted(message for message, _ in sides[left]["results"][case]["errors"])
-            b = sorted(message for message, _ in sides[right]["results"][case]["errors"])
+            left_errors = sorted(sides[left]["results"][case]["errors"])
+            right_errors = sorted(sides[right]["results"][case]["errors"])
+            a = [message for message, _ in left_errors]
+            b = [message for message, _ in right_errors]
+            ca = [code for _, code in left_errors]
+            cb = [code for _, code in right_errors]
             comparison[case] = {
                 "messagesMatch": a == b,
+                "codesMatch": ca == cb,
                 "statusMatch": sides[left]["results"][case]["httpStatus"]
                 == sides[right]["results"][case]["httpStatus"],
                 "errorCount": [len(a), len(b)],
                 "left": a,
                 "right": b,
+                "leftCodes": ca,
+                "rightCodes": cb,
             }
         matching = [case for case, verdict in comparison.items() if verdict["messagesMatch"]]
         report["wordingComparison"] = {
@@ -235,6 +245,9 @@ def main():
             "messagesMatch": len(matching),
             "messagesDiffer": len(comparison) - len(matching),
             "differingCases": [case for case in comparison if case not in matching],
+            "codeDifferingCases": [
+                case for case, verdict in comparison.items() if not verdict["codesMatch"]
+            ],
             "statusDifferingCases": [
                 case for case, verdict in comparison.items() if not verdict["statusMatch"]
             ],
@@ -256,6 +269,11 @@ def main():
         )
         for case in verdict["differingCases"]:
             print(f"  DIFFERS {case}: {verdict['cases'][case]['left']} vs {verdict['cases'][case]['right']}")
+        if verdict["codeDifferingCases"]:
+            print("  extensions code differs on " + ", ".join(verdict["codeDifferingCases"]))
+            for case in verdict["codeDifferingCases"]:
+                entry = verdict["cases"][case]
+                print(f"  CODE {case}: {entry['leftCodes']} vs {entry['rightCodes']}")
         if verdict["statusDifferingCases"]:
             print("  http status differs on: " + ", ".join(verdict["statusDifferingCases"]))
 

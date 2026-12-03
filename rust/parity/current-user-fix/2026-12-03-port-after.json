@@ -1,0 +1,28 @@
+{
+  "case": "port-after",
+  "origin": "http://localhost:3051",
+  "httpStatus": 200,
+  "response": {
+    "data": {
+      "currentUser": {
+        "id": "e0b86d82-abdf-41cb-81b5-e09f2cb30ed6",
+        "email": "probe@local.test",
+        "workspaceMembers": [
+          {
+            "id": "1f5a713a-0fa8-4b48-939e-29a5f51d41c8",
+            "userEmail": "probe@local.test",
+            "userId": "e0b86d82-abdf-41cb-81b5-e09f2cb30ed6",
+            "userWorkspaceId": "e8d7f19e-3fca-4e71-85e9-17f89a73a3ef",
+            "roles": [
+              {
+                "id": "f2b27819-a2bf-4414-9f31-101cbe40cc34",
+                "label": "Admin"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "verdict": "answered a currentUser object"
+}

@@ -1,0 +1,2325 @@
+{
+  "sides": {
+    "reference": {
+      "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+      "results": {
+        "lit-unknown-arg": {
+          "case": "lit-unknown-arg",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Unknown argument \"bogusArg\" on field \"Query.coreWorkflows\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-bad-enum": {
+          "case": "lit-bad-enum",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-nonstring-enum": {
+          "case": "lit-nonstring-enum",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Enum \"CoreWorkflowOrderByField\" cannot represent non-enum value: 5.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-bad-direction": {
+          "case": "lit-bad-direction",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-float-first": {
+          "case": "lit-float-first",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Int cannot represent non-integer value: 1.5",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-string-first": {
+          "case": "lit-string-first",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Int cannot represent non-integer value: \"60\"",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-zero-first": {
+          "case": "lit-zero-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "first must not be less than 1",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-over-max-first": {
+          "case": "lit-over-max-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "first must not be greater than 200",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-scalar": {
+          "case": "lit-filter-scalar",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Expected value of type \"CoreWorkflowFilterInput\", found \"nope\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-missing-logical": {
+          "case": "lit-filter-missing-logical",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"CoreWorkflowFilterInput.logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-missing-rules": {
+          "case": "lit-filter-missing-rules",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"CoreWorkflowFilterInput.rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-bad-logical": {
+          "case": "lit-filter-bad-logical",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-unknown-key": {
+          "case": "lit-filter-unknown-key",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-missing-fieldkey": {
+          "case": "lit-rule-missing-fieldkey",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"CoreWorkflowFilterRuleInput.fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ],
+            [
+              "Field \"CoreWorkflowFilterRuleInput.operand\" of required type \"CoreWorkflowFilterOperand!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-null": {
+          "case": "lit-rule-null",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Expected value of type \"CoreWorkflowFilterRuleInput!\", found null.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-scalar": {
+          "case": "lit-rule-scalar",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Expected value of type \"CoreWorkflowFilterRuleInput!\", found \"nope\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-value-nonstring": {
+          "case": "lit-rule-value-nonstring",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "String cannot represent a non string value: {a: 1}",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-unknown-key": {
+          "case": "lit-rule-unknown-key",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"bogus\" is not defined by type \"CoreWorkflowFilterRuleInput\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-name-is-novalue": {
+          "case": "lit-name-is-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field NAME requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-name-contains-blank": {
+          "case": "lit-name-contains-blank",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand CONTAINS on field NAME requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-name-unsupported-operand": {
+          "case": "lit-name-unsupported-operand",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_BEFORE is not supported on field NAME",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-updated-at-is-relative": {
+          "case": "lit-updated-at-is-relative",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_RELATIVE on field UPDATED_AT requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-updated-at-is-relative-value": {
+          "case": "lit-updated-at-is-relative-value",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-updated-at-is-before-novalue": {
+          "case": "lit-updated-at-is-before-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_BEFORE on field UPDATED_AT requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-statuses-contains-novalue": {
+          "case": "lit-statuses-contains-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand CONTAINS on field STATUSES requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-statuses-contains-badstatus": {
+          "case": "lit-statuses-contains-badstatus",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand CONTAINS on field STATUSES requires workflow statuses among DRAFT, ACTIVE, DEACTIVATED",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-is-system-nothing": {
+          "case": "lit-is-system-nothing",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field IS_SYSTEM requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-is-system-nonbool": {
+          "case": "lit-is-system-nonbool",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field IS_SYSTEM requires true or false",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "lit-unknown-field-key": {
+          "case": "lit-unknown-field-key",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Value \"NOPE\" does not exist in \"CoreWorkflowFilterFieldKey\" enum. Did you mean the enum value \"NAME\"?",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-unknown-operand": {
+          "case": "lit-unknown-operand",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Value \"NOPE\" does not exist in \"CoreWorkflowFilterOperand\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-bad-enum": {
+          "case": "var-bad-enum",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-nonstring-enum": {
+          "case": "var-nonstring-enum",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Enum \"CoreWorkflowOrderByField\" cannot represent non-string value: 5.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-bad-direction": {
+          "case": "var-bad-direction",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-string-first": {
+          "case": "var-string-first",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Int cannot represent non-integer value: \"60\"",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-float-first": {
+          "case": "var-float-first",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Int cannot represent non-integer value: 1.5",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-zero-first": {
+          "case": "var-zero-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "first must not be less than 1",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-over-max-first": {
+          "case": "var-over-max-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "first must not be greater than 200",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-scalar": {
+          "case": "var-filter-scalar",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Expected type \"CoreWorkflowFilterInput\" to be an object.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-missing-logical": {
+          "case": "var-filter-missing-logical",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-missing-rules": {
+          "case": "var-filter-missing-rules",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-bad-logical": {
+          "case": "var-filter-bad-logical",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-unknown-key": {
+          "case": "var-filter-unknown-key",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\".",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-rule-missing-fieldkey": {
+          "case": "var-rule-missing-fieldkey",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+              "BAD_USER_INPUT"
+            ],
+            [
+              "Field \"operand\" of required type \"CoreWorkflowFilterOperand!\" was not provided.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-rule-null": {
+          "case": "var-rule-null",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Expected non-nullable type \"CoreWorkflowFilterRuleInput!\" not to be null.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-rule-scalar": {
+          "case": "var-rule-scalar",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "Expected type \"CoreWorkflowFilterRuleInput\" to be an object.",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-rule-value-nonstring": {
+          "case": "var-rule-value-nonstring",
+          "httpStatus": 400,
+          "errors": [
+            [
+              "String cannot represent a non string value: { a: 1 }",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-name-is-novalue": {
+          "case": "var-name-is-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field NAME requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-statuses-contains-novalue": {
+          "case": "var-statuses-contains-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand CONTAINS on field STATUSES requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-is-system-nothing": {
+          "case": "var-is-system-nothing",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field IS_SYSTEM requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-updated-at-is-relative-value": {
+          "case": "var-updated-at-is-relative-value",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": null
+        },
+        "var-rules-single-object": {
+          "case": "var-rules-single-object",
+          "httpStatus": 200,
+          "errors": [],
+          "data": {
+            "coreWorkflows": {
+              "totalCount": 0,
+              "edges": [],
+              "pageInfo": {
+                "endCursor": null,
+                "hasNextPage": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "port": {
+      "origin": "http://localhost:3051",
+      "results": {
+        "lit-unknown-arg": {
+          "case": "lit-unknown-arg",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Unknown argument \"bogusArg\" on field \"Query.coreWorkflows\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-bad-enum": {
+          "case": "lit-bad-enum",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-nonstring-enum": {
+          "case": "lit-nonstring-enum",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Enum \"CoreWorkflowOrderByField\" cannot represent non-string value: 5.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-bad-direction": {
+          "case": "lit-bad-direction",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-float-first": {
+          "case": "lit-float-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Int cannot represent non-integer value: 1.5",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-string-first": {
+          "case": "lit-string-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Int cannot represent non-integer value: \"60\"",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-zero-first": {
+          "case": "lit-zero-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "first must not be less than 1",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-over-max-first": {
+          "case": "lit-over-max-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "first must not be greater than 200",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-filter-scalar": {
+          "case": "lit-filter-scalar",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Expected type \"CoreWorkflowFilterInput\" to be an object.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-missing-logical": {
+          "case": "lit-filter-missing-logical",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-missing-rules": {
+          "case": "lit-filter-missing-rules",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-bad-logical": {
+          "case": "lit-filter-bad-logical",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-filter-unknown-key": {
+          "case": "lit-filter-unknown-key",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-missing-fieldkey": {
+          "case": "lit-rule-missing-fieldkey",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-null": {
+          "case": "lit-rule-null",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Expected non-nullable type \"CoreWorkflowFilterRuleInput!\" not to be null.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-scalar": {
+          "case": "lit-rule-scalar",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Expected type \"CoreWorkflowFilterRuleInput\" to be an object.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-value-nonstring": {
+          "case": "lit-rule-value-nonstring",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "String cannot represent a non string value: { a: 1 }",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-rule-unknown-key": {
+          "case": "lit-rule-unknown-key",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"bogus\" is not defined by type \"CoreWorkflowFilterRuleInput\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-name-is-novalue": {
+          "case": "lit-name-is-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field NAME requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-name-contains-blank": {
+          "case": "lit-name-contains-blank",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand CONTAINS on field NAME requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-name-unsupported-operand": {
+          "case": "lit-name-unsupported-operand",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_BEFORE is not supported on field NAME",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-updated-at-is-relative": {
+          "case": "lit-updated-at-is-relative",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_RELATIVE on field UPDATED_AT requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-updated-at-is-relative-value": {
+          "case": "lit-updated-at-is-relative-value",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-updated-at-is-before-novalue": {
+          "case": "lit-updated-at-is-before-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_BEFORE on field UPDATED_AT requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-statuses-contains-novalue": {
+          "case": "lit-statuses-contains-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand CONTAINS on field STATUSES requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-statuses-contains-badstatus": {
+          "case": "lit-statuses-contains-badstatus",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand CONTAINS on field STATUSES requires workflow statuses among DRAFT, ACTIVE, DEACTIVATED",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-is-system-nothing": {
+          "case": "lit-is-system-nothing",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field IS_SYSTEM requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-is-system-nonbool": {
+          "case": "lit-is-system-nonbool",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field IS_SYSTEM requires true or false",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "lit-unknown-field-key": {
+          "case": "lit-unknown-field-key",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Value \"NOPE\" does not exist in \"CoreWorkflowFilterFieldKey\" enum. Did you mean the enum value \"NAME\"?",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "lit-unknown-operand": {
+          "case": "lit-unknown-operand",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Value \"NOPE\" does not exist in \"CoreWorkflowFilterOperand\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-bad-enum": {
+          "case": "var-bad-enum",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-nonstring-enum": {
+          "case": "var-nonstring-enum",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Enum \"CoreWorkflowOrderByField\" cannot represent non-string value: 5.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-bad-direction": {
+          "case": "var-bad-direction",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-string-first": {
+          "case": "var-string-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Int cannot represent non-integer value: \"60\"",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-float-first": {
+          "case": "var-float-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Int cannot represent non-integer value: 1.5",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-zero-first": {
+          "case": "var-zero-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "first must not be less than 1",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "var-over-max-first": {
+          "case": "var-over-max-first",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "first must not be greater than 200",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "var-filter-scalar": {
+          "case": "var-filter-scalar",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Expected type \"CoreWorkflowFilterInput\" to be an object.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-missing-logical": {
+          "case": "var-filter-missing-logical",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-missing-rules": {
+          "case": "var-filter-missing-rules",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-bad-logical": {
+          "case": "var-filter-bad-logical",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-filter-unknown-key": {
+          "case": "var-filter-unknown-key",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\".",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-rule-missing-fieldkey": {
+          "case": "var-rule-missing-fieldkey",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-rule-null": {
+          "case": "var-rule-null",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Expected non-nullable type \"CoreWorkflowFilterRuleInput!\" not to be null.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-rule-scalar": {
+          "case": "var-rule-scalar",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Expected type \"CoreWorkflowFilterRuleInput\" to be an object.",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-rule-value-nonstring": {
+          "case": "var-rule-value-nonstring",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "String cannot represent a non string value: { a: 1 }",
+              "GRAPHQL_VALIDATION_FAILED"
+            ]
+          ],
+          "data": null
+        },
+        "var-name-is-novalue": {
+          "case": "var-name-is-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field NAME requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "var-statuses-contains-novalue": {
+          "case": "var-statuses-contains-novalue",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand CONTAINS on field STATUSES requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "var-is-system-nothing": {
+          "case": "var-is-system-nothing",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS on field IS_SYSTEM requires a value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "var-updated-at-is-relative-value": {
+          "case": "var-updated-at-is-relative-value",
+          "httpStatus": 200,
+          "errors": [
+            [
+              "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value",
+              "BAD_USER_INPUT"
+            ]
+          ],
+          "data": {
+            "coreWorkflows": null
+          }
+        },
+        "var-rules-single-object": {
+          "case": "var-rules-single-object",
+          "httpStatus": 200,
+          "errors": [],
+          "data": {
+            "coreWorkflows": {
+              "totalCount": 0,
+              "edges": [],
+              "pageInfo": {
+                "endCursor": null,
+                "hasNextPage": false
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "wordingComparison": {
+    "left": "reference",
+    "right": "port",
+    "cases": {
+      "lit-unknown-arg": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Unknown argument \"bogusArg\" on field \"Query.coreWorkflows\"."
+        ],
+        "right": [
+          "Unknown argument \"bogusArg\" on field \"Query.coreWorkflows\"."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-bad-enum": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum."
+        ],
+        "right": [
+          "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-nonstring-enum": {
+        "messagesMatch": false,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Enum \"CoreWorkflowOrderByField\" cannot represent non-enum value: 5."
+        ],
+        "right": [
+          "Enum \"CoreWorkflowOrderByField\" cannot represent non-string value: 5."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-bad-direction": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum."
+        ],
+        "right": [
+          "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-float-first": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Int cannot represent non-integer value: 1.5"
+        ],
+        "right": [
+          "Int cannot represent non-integer value: 1.5"
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-string-first": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Int cannot represent non-integer value: \"60\""
+        ],
+        "right": [
+          "Int cannot represent non-integer value: \"60\""
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-zero-first": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "first must not be less than 1"
+        ],
+        "right": [
+          "first must not be less than 1"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-over-max-first": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "first must not be greater than 200"
+        ],
+        "right": [
+          "first must not be greater than 200"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-filter-scalar": {
+        "messagesMatch": false,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Expected value of type \"CoreWorkflowFilterInput\", found \"nope\"."
+        ],
+        "right": [
+          "Expected type \"CoreWorkflowFilterInput\" to be an object."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-filter-missing-logical": {
+        "messagesMatch": false,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Field \"CoreWorkflowFilterInput.logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided."
+        ],
+        "right": [
+          "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-filter-missing-rules": {
+        "messagesMatch": false,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Field \"CoreWorkflowFilterInput.rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided."
+        ],
+        "right": [
+          "Field \"rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-filter-bad-logical": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum."
+        ],
+        "right": [
+          "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-filter-unknown-key": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\"."
+        ],
+        "right": [
+          "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\"."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-rule-missing-fieldkey": {
+        "messagesMatch": false,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          2,
+          1
+        ],
+        "left": [
+          "Field \"CoreWorkflowFilterRuleInput.fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+          "Field \"CoreWorkflowFilterRuleInput.operand\" of required type \"CoreWorkflowFilterOperand!\" was not provided."
+        ],
+        "right": [
+          "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED",
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-rule-null": {
+        "messagesMatch": false,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Expected value of type \"CoreWorkflowFilterRuleInput!\", found null."
+        ],
+        "right": [
+          "Expected non-nullable type \"CoreWorkflowFilterRuleInput!\" not to be null."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-rule-scalar": {
+        "messagesMatch": false,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Expected value of type \"CoreWorkflowFilterRuleInput!\", found \"nope\"."
+        ],
+        "right": [
+          "Expected type \"CoreWorkflowFilterRuleInput\" to be an object."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-rule-value-nonstring": {
+        "messagesMatch": false,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "String cannot represent a non string value: {a: 1}"
+        ],
+        "right": [
+          "String cannot represent a non string value: { a: 1 }"
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-rule-unknown-key": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Field \"bogus\" is not defined by type \"CoreWorkflowFilterRuleInput\"."
+        ],
+        "right": [
+          "Field \"bogus\" is not defined by type \"CoreWorkflowFilterRuleInput\"."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-name-is-novalue": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS on field NAME requires a value"
+        ],
+        "right": [
+          "Operand IS on field NAME requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-name-contains-blank": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand CONTAINS on field NAME requires a value"
+        ],
+        "right": [
+          "Operand CONTAINS on field NAME requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-name-unsupported-operand": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS_BEFORE is not supported on field NAME"
+        ],
+        "right": [
+          "Operand IS_BEFORE is not supported on field NAME"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-updated-at-is-relative": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS_RELATIVE on field UPDATED_AT requires a value"
+        ],
+        "right": [
+          "Operand IS_RELATIVE on field UPDATED_AT requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-updated-at-is-relative-value": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+        ],
+        "right": [
+          "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-updated-at-is-before-novalue": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS_BEFORE on field UPDATED_AT requires a value"
+        ],
+        "right": [
+          "Operand IS_BEFORE on field UPDATED_AT requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-statuses-contains-novalue": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand CONTAINS on field STATUSES requires a value"
+        ],
+        "right": [
+          "Operand CONTAINS on field STATUSES requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-statuses-contains-badstatus": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand CONTAINS on field STATUSES requires workflow statuses among DRAFT, ACTIVE, DEACTIVATED"
+        ],
+        "right": [
+          "Operand CONTAINS on field STATUSES requires workflow statuses among DRAFT, ACTIVE, DEACTIVATED"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-is-system-nothing": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS on field IS_SYSTEM requires a value"
+        ],
+        "right": [
+          "Operand IS on field IS_SYSTEM requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-is-system-nonbool": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS on field IS_SYSTEM requires true or false"
+        ],
+        "right": [
+          "Operand IS on field IS_SYSTEM requires true or false"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "lit-unknown-field-key": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Value \"NOPE\" does not exist in \"CoreWorkflowFilterFieldKey\" enum. Did you mean the enum value \"NAME\"?"
+        ],
+        "right": [
+          "Value \"NOPE\" does not exist in \"CoreWorkflowFilterFieldKey\" enum. Did you mean the enum value \"NAME\"?"
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "lit-unknown-operand": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Value \"NOPE\" does not exist in \"CoreWorkflowFilterOperand\" enum."
+        ],
+        "right": [
+          "Value \"NOPE\" does not exist in \"CoreWorkflowFilterOperand\" enum."
+        ],
+        "leftCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-bad-enum": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum."
+        ],
+        "right": [
+          "Value \"NOT_A_FIELD\" does not exist in \"CoreWorkflowOrderByField\" enum."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-nonstring-enum": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Enum \"CoreWorkflowOrderByField\" cannot represent non-string value: 5."
+        ],
+        "right": [
+          "Enum \"CoreWorkflowOrderByField\" cannot represent non-string value: 5."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-bad-direction": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum."
+        ],
+        "right": [
+          "Value \"SIDEWAYS\" does not exist in \"CoreWorkflowOrderByDirection\" enum."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-string-first": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Int cannot represent non-integer value: \"60\""
+        ],
+        "right": [
+          "Int cannot represent non-integer value: \"60\""
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-float-first": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Int cannot represent non-integer value: 1.5"
+        ],
+        "right": [
+          "Int cannot represent non-integer value: 1.5"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-zero-first": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "first must not be less than 1"
+        ],
+        "right": [
+          "first must not be less than 1"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "var-over-max-first": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "first must not be greater than 200"
+        ],
+        "right": [
+          "first must not be greater than 200"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "var-filter-scalar": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Expected type \"CoreWorkflowFilterInput\" to be an object."
+        ],
+        "right": [
+          "Expected type \"CoreWorkflowFilterInput\" to be an object."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-filter-missing-logical": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided."
+        ],
+        "right": [
+          "Field \"logicalOperator\" of required type \"CoreWorkflowFilterLogicalOperator!\" was not provided."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-filter-missing-rules": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Field \"rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided."
+        ],
+        "right": [
+          "Field \"rules\" of required type \"[CoreWorkflowFilterRuleInput!]!\" was not provided."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-filter-bad-logical": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum."
+        ],
+        "right": [
+          "Value \"NOT_A_LOGIC\" does not exist in \"CoreWorkflowFilterLogicalOperator\" enum."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-filter-unknown-key": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\"."
+        ],
+        "right": [
+          "Field \"bogusKey\" is not defined by type \"CoreWorkflowFilterInput\"."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-rule-missing-fieldkey": {
+        "messagesMatch": false,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          2,
+          1
+        ],
+        "left": [
+          "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided.",
+          "Field \"operand\" of required type \"CoreWorkflowFilterOperand!\" was not provided."
+        ],
+        "right": [
+          "Field \"fieldKey\" of required type \"CoreWorkflowFilterFieldKey!\" was not provided."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT",
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-rule-null": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Expected non-nullable type \"CoreWorkflowFilterRuleInput!\" not to be null."
+        ],
+        "right": [
+          "Expected non-nullable type \"CoreWorkflowFilterRuleInput!\" not to be null."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-rule-scalar": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Expected type \"CoreWorkflowFilterRuleInput\" to be an object."
+        ],
+        "right": [
+          "Expected type \"CoreWorkflowFilterRuleInput\" to be an object."
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-rule-value-nonstring": {
+        "messagesMatch": true,
+        "codesMatch": false,
+        "statusMatch": false,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "String cannot represent a non string value: { a: 1 }"
+        ],
+        "right": [
+          "String cannot represent a non string value: { a: 1 }"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "GRAPHQL_VALIDATION_FAILED"
+        ]
+      },
+      "var-name-is-novalue": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS on field NAME requires a value"
+        ],
+        "right": [
+          "Operand IS on field NAME requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "var-statuses-contains-novalue": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand CONTAINS on field STATUSES requires a value"
+        ],
+        "right": [
+          "Operand CONTAINS on field STATUSES requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "var-is-system-nothing": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS on field IS_SYSTEM requires a value"
+        ],
+        "right": [
+          "Operand IS on field IS_SYSTEM requires a value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "var-updated-at-is-relative-value": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          1,
+          1
+        ],
+        "left": [
+          "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+        ],
+        "right": [
+          "Operand IS_RELATIVE on field UPDATED_AT requires a relative date filter value"
+        ],
+        "leftCodes": [
+          "BAD_USER_INPUT"
+        ],
+        "rightCodes": [
+          "BAD_USER_INPUT"
+        ]
+      },
+      "var-rules-single-object": {
+        "messagesMatch": true,
+        "codesMatch": true,
+        "statusMatch": true,
+        "errorCount": [
+          0,
+          0
+        ],
+        "left": [],
+        "right": [],
+        "leftCodes": [],
+        "rightCodes": []
+      }
+    },
+    "messagesMatch": 42,
+    "messagesDiffer": 9,
+    "differingCases": [
+      "lit-nonstring-enum",
+      "lit-filter-scalar",
+      "lit-filter-missing-logical",
+      "lit-filter-missing-rules",
+      "lit-rule-missing-fieldkey",
+      "lit-rule-null",
+      "lit-rule-scalar",
+      "lit-rule-value-nonstring",
+      "var-rule-missing-fieldkey"
+    ],
+    "codeDifferingCases": [
+      "lit-rule-missing-fieldkey",
+      "var-bad-enum",
+      "var-nonstring-enum",
+      "var-bad-direction",
+      "var-string-first",
+      "var-float-first",
+      "var-filter-scalar",
+      "var-filter-missing-logical",
+      "var-filter-missing-rules",
+      "var-filter-bad-logical",
+      "var-filter-unknown-key",
+      "var-rule-missing-fieldkey",
+      "var-rule-null",
+      "var-rule-scalar",
+      "var-rule-value-nonstring"
+    ],
+    "statusDifferingCases": [
+      "lit-unknown-arg",
+      "lit-bad-enum",
+      "lit-nonstring-enum",
+      "lit-bad-direction",
+      "lit-float-first",
+      "lit-string-first",
+      "lit-filter-scalar",
+      "lit-filter-missing-logical",
+      "lit-filter-missing-rules",
+      "lit-filter-bad-logical",
+      "lit-filter-unknown-key",
+      "lit-rule-missing-fieldkey",
+      "lit-rule-null",
+      "lit-rule-scalar",
+      "lit-rule-value-nonstring",
+      "lit-rule-unknown-key",
+      "lit-unknown-field-key",
+      "lit-unknown-operand",
+      "var-bad-enum",
+      "var-nonstring-enum",
+      "var-bad-direction",
+      "var-string-first",
+      "var-float-first",
+      "var-filter-scalar",
+      "var-filter-missing-logical",
+      "var-filter-missing-rules",
+      "var-filter-bad-logical",
+      "var-filter-unknown-key",
+      "var-rule-missing-fieldkey",
+      "var-rule-null",
+      "var-rule-scalar",
+      "var-rule-value-nonstring"
+    ]
+  }
+}

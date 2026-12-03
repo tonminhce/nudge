@@ -27,7 +27,7 @@ Two facts that only a live capture could establish:
 
 | side | origin | notes |
 | --- | --- | --- |
-| reference | `http://ws-17jjf9u2wv32bxbtqgcxdrib6x.localhost:3001` | **read-only** — never written, never provisioned |
+| reference | `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` | **read-only** — never written, never provisioned; workspace `146e25fe-b7ca-4e0d-8e59-2c51e63d27e2`, which holds zero workflows |
 | port | `http://localhost:3051` | this lane's second `nudge-server` on the parity database `nudge_ui_parity` |
 
 `*.localhost` names resolve only when the request goes to `127.0.0.1` with the original `Host` header, so
@@ -43,7 +43,7 @@ both scripts rewrite the target that way (`request_target`). Tokens come from
 | `capture-core-workflows.py` | replay that document against one origin/plane; writes the raw wire response plus a field-type projection. Optional 5th argument is a `{"variables": …}` override for the pagination/filter cases |
 | `seed-port-workflows.py` | **port database only** — inserts four marked workflows and twelve runs, writes the expectation manifest to `/tmp/cw-parity-seed.json`, and with `--teardown` deletes every row whose name starts with `CW-PARITY` / `cw-parity` |
 | `diff-reference-port.py` | compares the two empty-case envelopes (key order, `pageInfo` key order, `__typename`s, field types, HTTP status), checks the populated port-only case against the manifest, and lists the pagination/filter cases |
-| `probe-wording.py` | the validation battery (30 literal + 21 variable documents) against one or more origins; with two sides it reports which cases agree on error messages and which differ on HTTP status |
+| `probe-wording.py` | the validation battery (30 literal + 21 variable documents) against one or more origins; with two sides it compares each case on three axes — the rendered error messages, each error's `extensions.code`, and the HTTP status |
 
 Reproduction, in order:
 
@@ -69,22 +69,41 @@ Populated branch (**port-only** — the reference is read-only and cannot be giv
 The seeded rows are marked (`CW-PARITY …`) and torn down afterwards; the parity database was returned to
 `0` workflows and `0` seeded runs.
 
-Contract probes: `2026-12-03-argument-surface-probes.json`, `2026-12-03-variable-coercion-probes.json`,
-`2026-12-03-{reference,port}-filter-input-probes.json`, `2026-12-03-reference-filter-order-probes.json`,
-`2026-12-03-reference-enum-value-enumeration.json`, `2026-12-03-reference-arg-edge-probes.json`,
-`2026-12-03-reference-literal-arg-probes.json`, `2026-12-03-{reference,port}-value-matrix-probes.json`,
-`2026-12-03-reference-isrelative-probes.json`, `2026-12-03-reference-operand-value-requirements.json`,
-`2026-12-03-unauthenticated-gate.json`, `2026-12-03-wording-probes.json`.
+Contract probes, current build: `2026-12-03-wording-probes.json` (51 cases per side, the three-axis
+comparison described above) plus the reference-side probes
+`2026-12-03-reference-{filter-input,filter-order,enum-value-enumeration,arg-edge,literal-arg,isrelative,operand-value-requirements}-probes.json`,
+`2026-12-03-unauthenticated-gate.json`.
+
+The battery's verdict on the current build: **42/51 cases match the reference's messages**, 9 differ,
+**15 differ on `extensions.code`** and **32 differ on HTTP status**. The message differences are the
+literal/variable provenance split listed under residuals; the code differences are every `var-*` case
+(the reference tags request-level coercion `BAD_USER_INPUT`, the port tags it
+`GRAPHQL_VALIDATION_FAILED`) plus `lit-rule-missing-fieldkey`, where the reference reports two errors and
+the port one.
+
+Four port-side captures predate the validation-wording alignment commit (`af03aaf8`) and are kept as the
+before side of that change, not as current state: `2026-12-03-argument-surface-probes.json`,
+`2026-12-03-variable-coercion-probes.json`, `2026-12-03-port-filter-input-probes.json` and
+`2026-12-03-port-value-matrix-probes.json`. They record the port answering
+`Enum "CoreWorkflowOrderByField" cannot represent non-enum value: "NOT_A_FIELD".` and
+`Field Key: NOT_A_KEY not found`; the same documents now produce the reference's
+`Value "NOT_A_FIELD" does not exist in "CoreWorkflowOrderByField" enum.` and
+`Field "bogus" is not defined by type "CoreWorkflowFilterRuleInput".` The operand/value half was
+re-checked against both sides after the alignment and agrees message-for-message
+(`Operand CONTAINS on field NAME requires a value`,
+`Operand IS_BEFORE on field UPDATED_AT requires a value`,
+`Operand CONTAINS on field STATUSES requires workflow statuses among DRAFT, ACTIVE, DEACTIVATED`).
 
 ## Residuals this evidence does not close
 
 - **No `CoreWorkflowVersion`.** The version types and version roots (`publishCoreWorkflowVersion`,
   `deactivateCoreWorkflowVersion`, `coreWorkflowVersions`, …) have no port counterpart, so a workflow's
   version list and the editor's version switching stay unbacked.
-- **HTTP status and error count on the core plane.** The reference answers request-level coercion with
-  400 and reports every validation error at once; the core plane
-  (`crates/server/src/query/entry/graphql.rs`) always answers 200 with the first error. Owned by the
-  error-transport lane.
+- **HTTP status, error count and `extensions.code` on the core plane.** The reference answers request-level
+  coercion with 400 and reports every validation error at once; the core plane
+  (`crates/server/src/query/entry/graphql.rs`) always answers 200 with the first error. The same split puts
+  the code for a variable-coercion failure on `BAD_USER_INPUT` there while the port reports
+  `GRAPHQL_VALIDATION_FAILED` for all of them (15 of 51 battery cases). Owned by the error-transport lane.
 - **Literal versus variable wording.** For a literal the reference qualifies required fields with the input
   type (`Field "CoreWorkflowFilterInput.logicalOperator" of required type …`), prints scalar violations from
   the source text (`String cannot represent a non string value: {a: 1}`,
