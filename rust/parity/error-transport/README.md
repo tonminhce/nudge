@@ -40,6 +40,12 @@ python3 probe-error-transport.py --target port --planes /metadata --states valid
   --extra-queries parser-cases.json --token-file /tmp/et-port-token-4.json \
   --out parser-after.json
 # parser-before.json is the same leg against a server built from main@5d7ad215
+
+# after merging main, everything above re-runs as one job: it rebuilds the lane
+# binary, restarts :3022 on that binary, mints a fresh token, captures the three
+# batteries and their tables, then the quality legs. Markers land in
+# /tmp/et-postmerge-run.log, leg verdicts in /tmp/et-legs-merged.log.
+LANE_PORT=3022 ./re-measure-post-merge.sh
 ```
 
 `mint-port-token.py` goes through the port's own exchange (`/auth/login-token`
@@ -53,8 +59,20 @@ file (`/tmp/et-port-token-2.json`) is minted for the post-fix re-capture.
 The `expired` credential state cannot be minted on either side: the port signs
 its own access tokens with a server-side lifetime, and the reference's signing
 key is not available here, so both legs age a real token past its `exp` and then
-replay the battery against it. `token_exp` in each capture JSON is the expiry
-that was waited for.
+replay the battery against it. Each capture JSON now records both deadlines:
+`token_exp` is the `--token-file` token's expiry and `expired_token_exp` /
+`expired_token_age_seconds` the aged one actually sent, and every row carries
+`token_exp_used` plus `expired_by_seconds` so the branch that fired is readable per row.
+That distinction matters: the pre-fix `port-expired.json` was captured with both files
+already past `exp` (primary `iat` 07:30:50, `exp` 08:00:50, captured 08:05:01 +0700), while
+the post-fix re-capture passed a live primary (`/tmp/et-port-token-4.json`, `exp`
+09:52:03) and the aged `/tmp/et-port-token-2.json` (`exp` 08:01:43) as `--expired-token-file`
+at 09:22:47 - so its `token_exp` alone reads as if the leg ran on an unexpired token, which
+it did not. The branch evidence is the body: all 28 rows on both planes and both sides
+answer `"Token has expired."` with `code: UNAUTHENTICATED`, `subCode: UNAUTHENTICATED` and
+the object `userFriendlyMessage` `{"id":"z+7x/s", …}`, never the `"Token invalid."` text the
+tampered and garbage states produce. `ref-expired.json` likewise: `iat` 07:27:20, `exp`
+07:57:20, captured 08:05:00.
 
 ```sh
 # both sides issue 30 minute access tokens, so `expired` is reachable the same
@@ -149,7 +167,7 @@ on the metadata resolver path.
    re-auth path in the port at all: no `location.reload`, no 401 check, no
    session-expiry handling anywhere in `front-app` or `front-core` (grep for
    `reload()` / `== 401` returns nothing). The only sign-out is user-initiated
-   (`layout.rs:579-583`, `settings.rs:355`). `app.rs:217` sets
+   (`layout.rs:582-586`, `settings.rs:355`). `app.rs:218` sets
    `data-auth-result="err"` on a stale token and leaves the shell in place.
 
 ## Reference client contract
@@ -184,7 +202,7 @@ anything else is reported.
   the measured reference bodies pinned as unit-test fixtures.
 - `front-app/src/auth.rs`: `fetch_current_user_for()` applies the reference
   action at the session choke point - a `ReAuthenticate` classification calls
-  `AuthState::sign_out()`, which `layout.rs:973-977` already turns into a
+  `AuthState::sign_out()`, which `layout.rs:995-998` already turns into a
   navigation to the sign-in route (the reference's
   `onUnauthenticatedError` -> `navigate(ae.SignInUp)`). Measured in a browser
   against this lane's own bundle: an aged token leaves `/objects/people` at
@@ -193,7 +211,7 @@ anything else is reported.
   fresh token renders the people grid with `data-auth-result="ok"`,
   `data-auth-user="loaded"` and one `.record-table-row`
   (`/tmp/et-bv-val3.txt`). That pair of legs was measured with a **temporary** swap of
-  `app.rs:217` to `fetch_current_user_for(&auth, &token)`; the branch does not carry it
+  `app.rs:218` to `fetch_current_user_for(&auth, &token)`; the branch does not carry it
   (`app.rs`, `layout.rs` and `pages/onboarding.rs` belong to other lanes), so on this tip
   the action runs on the sign-in path only - see open row 9.
 - `run-port-server.sh` forces `NUDGE_FRONTEND_DIST` to this worktree's bundle.
@@ -376,12 +394,12 @@ Ranked by rows closed, with the file each patch belongs in:
    `[1:27, 1:57]`, `bad-filter-operator` `[1:49, 1:76]`, `missing-required-arg`
    `[1:9]`, `bad-enum-literal` `[1:40]`. Sites:
    `metadata/api/selection.rs:12074` (enum value), `:12181` (input field), `:12224`
-   (unknown argument), `:12238` (missing argument), `:12273` (variable type
+   (unknown argument), `:12238` (missing argument), `:12261` (variable type
    mismatch), `metadata/api/validation_rules.rs:101`, `:109`, `:125`, and
    `metadata/api/views.rs:321` - all core-workflows. What this lane made available
    for them: `with_locations(&[(line, column)])` at
    `metadata/api/errors.rs:43` (multi-coordinate, since the reference emits two), and
-   the parser coordinates for the operation head (`graphql.rs:88-106`
+   the parser coordinates for the operation head (`graphql.rs:88-113`
    `VariableDefinition.line/column`, `ParsedOperation.line/column`) and every
    `$name` use the parser cannot resolve
    (`ParsedDocument.unresolved_variables`, `metadata/api/graphql.rs:127`). Three
@@ -492,11 +510,11 @@ Ranked by rows closed, with the file each patch belongs in:
    and `front-app/src/records.rs`) rather than from one classifier, so the
    swallow set has no single home yet. `fetch_current_user_for()` needs the same
    swap at three sites, each of which already holds an `AuthState` in scope:
-   `front-app/src/app.rs:217` (`fetch_current_user(&token)` ->
-   `fetch_current_user_for(&auth, &token)`, the clone declared at `app.rs:215`),
-   `front-app/src/layout.rs:953` (`fetch_current_user(&user_token)` ->
+   `front-app/src/app.rs:218` (`fetch_current_user(&token)` ->
+   `fetch_current_user_for(&auth, &token)`, the clone declared at `app.rs:216`),
+   `front-app/src/layout.rs:967` (`fetch_current_user(&user_token)` ->
    `fetch_current_user_for(&auth_for_user, &user_token)`, the clone at
-   `layout.rs:949`) and `front-app/src/pages/onboarding.rs:350`
+   `layout.rs:965`) and `front-app/src/pages/onboarding.rs:350`
    (`fetch_current_user_for(&auth, &token)` inside `apply_session`). Without
    those three the re-auth action only runs during sign-in.
 10. **2 rows - the multi-root contract** (`excluded-rows.json`, `parser-rows.md`):
@@ -540,6 +558,20 @@ clippy_host_rc=0        cargo clippy -p nudge-server -p nudge-front-core -p nudg
 clippy_wasm_rc=101      cargo clippy -p nudge-front-core -p nudge-front-app --target wasm32-unknown-unknown -- -D warnings
 ```
 
+The same legs re-ran against the merged tree (`91d772b1`) into
+`/tmp/et-legs-merged.log`; nothing moved except the filtered-out counts, which grow because
+main added tests around them:
+
+```
+fmt_rc=0                cargo fmt --all --check
+front_core_test_rc=0    159 passed, 0 failed
+graphql_test_rc=0       68 passed, 0 failed, 2185 filtered out
+errors_test_rc=0        8 passed, 0 failed, 2245 filtered out
+entry_test_rc=0         56 passed, 0 failed, 2197 filtered out
+clippy_host_rc=0        no warning emitted
+clippy_wasm_rc=101      the same single file_upload.rs report, same empty diff
+```
+
 The `query::entry::graphql` leg is the one that could not be skipped: the parser at
 `metadata/api/graphql.rs` is shared with the core plane (`query/entry/graphql.rs:33`
 imports `parse_request_lenient`, `:359` calls `variable_validation_errors`), and those 56
@@ -550,7 +582,7 @@ emitted in any leg.
 `clippy_wasm_rc=101` is not this branch. It stops at one report -
 `crates/front-core/src/file_upload.rs:369`, `upload_file_with_progress` takes 8 arguments
 against clippy's 7 - in a file with an empty diff against the lane base
-(`git diff --name-only 5d7ad215..HEAD -- rust/crates/front-core/src/file_upload.rs` prints
+(`git diff --name-only refs/heads/main..HEAD -- rust/crates/front-core/src/file_upload.rs` prints
 nothing). The host leg cannot see it because the function is wasm-only, which is why it
 surfaced here rather than in the file's own lane. `file_upload.rs` is outside this lane's
 owned set, so the remedy is handed back: `#[allow(clippy::too_many_arguments)]` above
@@ -559,16 +591,36 @@ argument.
 
 ### Base note
 
-The branch was cut from `5d7ad215` and merged `origin/main` at `56da1ffe` afterwards
-(51 commits). Main touched none of the files this lane edits, so every number above was
-measured on the same code before and after that merge. The coordinates this lane hands off
-were re-read against the merged tree and refreshed: `metadata/api/selection.rs` input-field
-`:12181`, unknown-argument `:12224`, missing-argument `:12238`, variable-type `:12273`
-(were `:12167`/`:12210`/`:12224`/`:12247`), `metadata/api.rs` `JSON_CONTENT_TYPE` writers
-`:975`/`:1855` (were `:894`/`:1774`), and the two core-plane pins at
-`query/entry/graphql.rs:10400`/`:10411` (were `:10396`/`:10407`). `metadata/api.rs` gained
-136 lines and `metadata/api/selection.rs` 76 on main, which is why they moved. The
-`rust/UI_PARITY.md` seam was resolved as a content-preserving union: `git diff origin/main
--- rust/UI_PARITY.md` shows +187/-0 against main's file, i.e. main's batch I gate stamp at
-`:8636` and every section after it are intact, and this lane's error-transport block sits
-at the end of the file from `:9013`.
+The branch was cut from `5d7ad215`. Two main merges landed afterwards: first
+`origin/main` at `56da1ffe`, then this lane's local `main` at `91d772b1` (merge commit
+`3b6bb0be`), which contains the `a1b8da44` the batch owner named and sits 57 commits ahead
+of `origin/main`. `git diff --numstat refs/heads/main..HEAD` is exactly the six files this
+lane owns plus this directory, so the branch contributes nothing else to that tree.
+
+The re-measure ran against the merged tree (`re-measure-post-merge.sh`, log
+`/tmp/et-postmerge-run.log`): `build_rc=0`, `server_boot=ok after 1s`, `mint_rc=0`,
+`port_battery_rc=0`, `port_expired_rc=0`, `port_parser_rc=0`, `diff_rc=0`. Main touched
+none of the files this lane edits, and the captures prove the tree is behaviour-identical:
+comparing `port-after.json` with `port-after-merge.json` row by row - status, body and
+`content-type` - gives **0 changed rows out of 140**, and the classes are the same on both
+trees: 28 exact / 28 extensions-key-order-only / 30 key-order + content-type / 1
+content-type-only / 53 content-differs. The expired leg is 14 + 14
+(`rows-after-merge-expired.md`) and the parser battery is 26 exact / 4 content-differs
+(`parser-rows-after-merge.md`), unchanged.
+
+Coordinates handed off were re-read against `91d772b1` and refreshed once more:
+`metadata/api/selection.rs` enum-value block `:12074` (message at `:12088`), input-field
+`:12181`, unknown-argument `:12224`, missing-argument `:12238`, variable-type `:12261`
+(was `:12273` on `56da1ffe`); `metadata/api/validation_rules.rs:101`, `:109`, `:125` and
+`metadata/api/views.rs:321` unchanged; `metadata/api.rs` `JSON_CONTENT_TYPE` `:70`,
+`from_auth_error` `:76-105`, writers `:975`/`:1855` unchanged; the two core-plane pins at
+`query/entry/graphql.rs:10400`/`:10411` unchanged; `metadata/api/handlers.rs`
+member-role batch `:2024-2032` and the scoped sibling `:2191-2203`.
+`rust/UI_PARITY.md` is **byte-equal to main** on this branch: the batch owner took back
+both ledger files, so the ledger block that used to sit at the end of that file moved here
+to `LEDGER-DRAFT.md` and the row flips are listed in the lane report instead.
+
+`query/entry/schema.rs` - the file holding the HARD pin - has an empty diff against
+`refs/heads/main`, and the block reads as expected: the
+`CoreRelationFieldKind::RelationColumn | CoreRelationFieldKind::MorphHead` skip at
+`:1231-1236` and the connection-shape assertions around `:1713`.

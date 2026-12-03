@@ -1,0 +1,1513 @@
+{
+  "captured_at": "2026-12-03T09:54:33+0700",
+  "target": "port",
+  "base": "http://127.0.0.1:3022",
+  "workspace_id": "225e7928-607e-438c-b6c2-950a7b675206",
+  "token_iat": 1796266472,
+  "token_exp": 1796268272,
+  "expired_token_iat": 1796260303,
+  "expired_token_exp": 1796262103,
+  "expired_token_age_seconds": 4370,
+  "token_ttl_seconds": 1800,
+  "row_count": 28,
+  "results": [
+    {
+      "plane": "/graphql",
+      "case": "read-baseline",
+      "token_state": "expired",
+      "query": "query CoreRead { people(first: 2) { id name { firstName lastName } } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 16,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "typename",
+      "token_state": "expired",
+      "query": "query { __typename }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 7,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "unknown-root-field",
+      "token_state": "expired",
+      "query": "query { thisRootFieldDoesNotExist { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 7,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "bad-variable",
+      "token_state": "expired",
+      "query": "query BadVar($first: String!) { people(first: $first) { id } }",
+      "variables": {
+        "first": "not-a-number"
+      },
+      "status": 200,
+      "elapsed_ms": 8,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "bad-variable-value",
+      "token_state": "expired",
+      "query": "query BadVarValue($first: Int) { people(first: $first) { id } }",
+      "variables": {
+        "first": "not-a-number"
+      },
+      "status": 200,
+      "elapsed_ms": 8,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "bad-enum-literal",
+      "token_state": "expired",
+      "query": "query { people(orderBy: [{ title: NOT_A_DIRECTION }]) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 9,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "bad-filter-operator",
+      "token_state": "expired",
+      "query": "query { people(filter: { name: { notARealOperator: \"a\" } }) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 7,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "missing-required-arg",
+      "token_state": "expired",
+      "query": "query { task { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 6,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "deep-field",
+      "token_state": "expired",
+      "query": "query { __type(name: \"Person\") { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } } } } } } } } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 6,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "syntax-error",
+      "token_state": "expired",
+      "query": "query { people(first: 1",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 6,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "unknown-arg",
+      "token_state": "expired",
+      "query": "query { people(notAnArg: 1) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 6,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "unknown-input-field",
+      "token_state": "expired",
+      "query": "query { people(filter: { notAField: \"x\" }) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 6,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "undeclared-variable",
+      "token_state": "expired",
+      "query": "query { people(first: $first) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 7,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/graphql",
+      "case": "unused-variable",
+      "token_state": "expired",
+      "query": "query Unused($first: Int) { people(first: 1) { id } }",
+      "variables": {
+        "first": 1
+      },
+      "status": 200,
+      "elapsed_ms": 7,
+      "transport_error": null,
+      "content_type": "application/json",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "read-baseline",
+      "token_state": "expired",
+      "query": "query MetaRead { currentUser { id email } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 4,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "typename",
+      "token_state": "expired",
+      "query": "query { __typename }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 4,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "unknown-root-field",
+      "token_state": "expired",
+      "query": "query { thisRootFieldDoesNotExist { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "bad-variable",
+      "token_state": "expired",
+      "query": "query BadVar($id: Int!) { getView(id: $id) { id } }",
+      "variables": {
+        "id": 5
+      },
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "bad-variable-value",
+      "token_state": "expired",
+      "query": "query BadVarValue($id: String) { getView(id: $id) { id } }",
+      "variables": {
+        "id": {
+          "nested": true
+        }
+      },
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "bad-enum-literal",
+      "token_state": "expired",
+      "query": "query { getPageLayouts(pageLayoutType: NOT_A_LAYOUT_TYPE) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "bad-filter-operator",
+      "token_state": "expired",
+      "query": "query { objects(paging: { first: 1 }, filter: { notARealOperator: \"a\" }) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "missing-required-arg",
+      "token_state": "expired",
+      "query": "query { getView { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "deep-field",
+      "token_state": "expired",
+      "query": "query { __type(name: \"ObjectDTO\") { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { fields { type { name } } } } } } } } } } } } } } } } } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "syntax-error",
+      "token_state": "expired",
+      "query": "query { currentUser { id",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 3,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "unknown-arg",
+      "token_state": "expired",
+      "query": "query { getView(notAnArg: 1) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 4,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "unknown-input-field",
+      "token_state": "expired",
+      "query": "query { objects(paging: { notAField: 1 }, filter: {}) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 4,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "undeclared-variable",
+      "token_state": "expired",
+      "query": "query { getView(id: $id) { id } }",
+      "variables": null,
+      "status": 200,
+      "elapsed_ms": 4,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    },
+    {
+      "plane": "/metadata",
+      "case": "unused-variable",
+      "token_state": "expired",
+      "query": "query Unused($id: String) { currentUser { id } }",
+      "variables": {
+        "id": "x"
+      },
+      "status": 200,
+      "elapsed_ms": 4,
+      "transport_error": null,
+      "content_type": "application/json; charset=utf-8",
+      "token_exp_used": 1796262103,
+      "expired_by_seconds": 4370,
+      "raw_chars": 213,
+      "raw": "{\"errors\":[{\"message\":\"Token has expired.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+      "summary": {
+        "keys": [
+          "errors"
+        ],
+        "error_count": 1,
+        "errors": [
+          {
+            "message": "Token has expired.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": {
+                "id": "z+7x/s",
+                "message": "You must be authenticated to perform this action."
+              },
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      },
+      "shape": {
+        "top_level_keys": [
+          "errors"
+        ],
+        "errors": [
+          {
+            "keys": [
+              "message",
+              "extensions"
+            ],
+            "extensions_keys": [
+              "subCode",
+              "userFriendlyMessage",
+              "code"
+            ],
+            "has_path": false
+          }
+        ]
+      }
+    }
+  ]
+}

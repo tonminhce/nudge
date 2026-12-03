@@ -285,8 +285,17 @@ def main():
     if not base:
         raise SystemExit("--base or a token file with an origin is required")
     expired = None
+    expired_claims = {}
     if args.expired_token_file:
-        expired = json.load(open(args.expired_token_file)).get("token")
+        expired_data = json.load(open(args.expired_token_file))
+        expired = expired_data.get("token")
+        expired_claims = decode_claims(expired) or {}
+    claim_cache = {}
+
+    def exp_used(value):
+        if value not in claim_cache:
+            claim_cache[value] = (decode_claims(value) or {}).get("exp")
+        return claim_cache[value]
 
     claims = decode_claims(token) or {}
     secrets = [value for value in (token, expired, GARBAGE_TOKEN, GARBAGE_JWT) if value]
@@ -336,6 +345,10 @@ def main():
                         "elapsed_ms": elapsed,
                         "transport_error": transport_error,
                         "content_type": headers.get("content-type"),
+                        "token_exp_used": exp_used(tok),
+                        "expired_by_seconds": (
+                            int(time.time()) - exp_used(tok) if exp_used(tok) else None
+                        ),
                         "raw_chars": len(raw),
                         "raw": redacted[:3000],
                         "summary": compact(payload),
@@ -369,6 +382,13 @@ def main():
         "workspace_id": workspace,
         "token_iat": claims.get("iat"),
         "token_exp": claims.get("exp"),
+        "expired_token_iat": expired_claims.get("iat"),
+        "expired_token_exp": expired_claims.get("exp"),
+        "expired_token_age_seconds": (
+            int(time.time()) - expired_claims["exp"]
+            if expired_claims.get("exp")
+            else None
+        ),
         "token_ttl_seconds": (claims.get("exp") or 0) - (claims.get("iat") or 0)
         if claims
         else None,

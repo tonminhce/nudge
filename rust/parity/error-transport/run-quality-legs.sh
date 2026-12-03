@@ -7,7 +7,7 @@ export CARGO_TARGET_DIR=/tmp/nudge-target-error-code-transport
 export NUDGE_TEST_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5444/nudge_err_transport_lane
 export TEST_METADATA_REDIS_URL=redis://127.0.0.1:6380/15
 export TEST_REDIS_URL=redis://127.0.0.1:6379
-log=/tmp/et-legs.log
+log="${1:-/tmp/et-legs.log}"
 : > "$log"
 cd "$lane" || exit 9
 
