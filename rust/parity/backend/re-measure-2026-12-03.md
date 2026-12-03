@@ -465,3 +465,137 @@ The lane's own numbers line up with that reading rather than with the seed story
 same 66 groups as this pre-seed capture, row-for-row on `surface|kind|case`. Its "420 → 163" delta is
 measured against `api-surface-diff-2026-12-03-obj-field.json` (420 rows / 196 groups), a different
 base, so the two numbers are not comparable to this file's 412-row baseline.
+
+## Re-run on the envelope tip `bfb4a5e2` (same day, later)
+
+| item | value |
+|---|---|
+| branch / base | `feature/re-measure` reset to `bfb4a5e2` (= `origin/main`); `47657d31`'s content is in main through `a1b68862` |
+| port binary | `/tmp/nudge-target-re-measure/debug/nudge-server`, md5 `a04ca4b7a922e64a98258b55352128f9`, tree `bfb4a5e2` |
+| port instance | pid `39807`, started `Thu Dec 3 06:29:55 2026`, `NODE_PORT=3062`, `SKIP_MIGRATIONS=true`, `NUDGE_FRONTEND_DIST` = the main worktree's `rust/crates/front-app/dist` |
+| reference | `http://127.0.0.1:3001`, read-only (GET legs only; POST legs read from the stored capture) |
+| baseline artifact | `api-surface-diff-2026-12-03-re-measure.json` (163 rows / 66 groups, `da1faacb`) |
+| this capture | `api-surface-diff-2026-12-03-envelope-tip.json` (161 rows / 72 groups) |
+
+Invocation: `CARGO_TARGET_DIR=/tmp/nudge-target-re-measure cargo build -j 2 -p nudge-server`, then
+`NUDGE_BIN=<that binary> RUN_LABEL=2026-12-03-envelope-tip NUDGE_PORT=3061 bash rust/tools/differ-fidelity-run.sh`.
+
+### Totals and families
+
+`da1faacb: 163 rows / 66 groups -> bfb4a5e2: 161 rows / 72 groups`.
+
+| surface / kind | `da1faacb` | `bfb4a5e2` |
+|---|---|---|
+| `core/dto dto-field-missing` (aggregate columns) | 50 | 50 |
+| `core/dto dto-field-type` (enum flattened to `String`) | 15 | 15 |
+| `core/Query op-extra` / `core/Mutation op-extra` | 3 / 3 | 3 / 3 |
+| `metadata/dto union-unvalidated` / `union-absent` | 2 / 1 | 2 / 1 |
+| `metadata/enum enum-value-missing` | 1 | 1 |
+| `metadata/error error-message` / `core/error error-message` | 1 / 1 | 1 / 1 |
+| `port/metadata introspection` | 1 | 1 |
+| `rest route-missing` | 47 | **39** |
+| `rest route-extra` | 38 | **44** |
+
+The GraphQL planes did not move at all. Every reference denominator is identical between the two
+runs — core 534 root fields / 664 types / 1296 arguments, `/metadata` 477 ops / 730 types / 569
+arguments, arg-order roots 268 and 92, error battery 42 cases (2 with any difference), `referenceRoots`
+Mutation 309 / Query 163 / Subscription 5 — and the port side is identical too (`portCoreRootFields`
+540, `portCoreTypes` 629, `portMetadataOpsServed` 477). So no row left because the reference stopped
+answering.
+
+### The 8 rows that left the ledger
+
+All eight are `rest / route-missing`, and each corresponds to a literal `.route()` registration that
+`c68567f5` added: `rust/crates/server/src/routes/rest_clusters/mod.rs:26` (`/emailing/c/{token}`),
+`:27` (`/emailing/o/{token}`), `:28` (`/emailing/unsubscribe`), `:30` (`/emailing/unsubscribe/preferences`),
+`:34` (`/emailing/unsubscribe/all`), `:38` (`/apps/connections/list`), `:42` (`/apps/connections/get`),
+`:46` (`/cloudflare/custom-hostname-webhooks`).
+
+Live confirmation against the `bfb4a5e2` instance and the read-only reference (GET, both sides, in
+`rest-closure-and-currentuser-2026-12-03-envelope-tip.json`): status, `content-type`, `content-length`
+and the body head agree on all nine paths probed — 400 `text/html; charset=utf-8` CL 685 for
+`/emailing/c/…` and `/emailing/unsubscribe`, 200 `image/gif` CL 42 for `/emailing/o/…`, and
+`Cannot GET …` 404 JSON with matching lengths for the rest. Credential-less POST gives 403 CL 69 on
+`/apps/connections/{list,get}` and 500 CL 106 on both cloudflare paths, which are the same status/body
+the stored reference legs record (`rest-clusters-reference-2026-12-03.json`, `apps-list-post`,
+`cf-post`, `cf-webhooks-post`); with a port token the two `/apps` paths give 403 CL 96
+`This endpoint is not available to this caller`, again the reference's `apps-list-post-user` shape.
+
+### The 6 rows that entered, and why they are not gaps
+
+`rest / route-extra` for `/metadata/nope`, `/nope`, `/people`, `/rest/`, `/shell`, `/webhooks/cloudflare`.
+Five are paths the port registers only inside `#[cfg(test)]` routers, which `collect_port_routes`
+(`rust/tools/api-surface-diff.py:2331-2358`) reads from source without excluding test modules:
+`rust/crates/server/src/routes/cors.rs:120` (module at `:106`), `routes/json_framing.rs:152` (`:94`),
+`routes/json_charset.rs:59` (`:39`), `routes/json_etag.rs:189` (`:117`), `routes/server_signature.rs:32`
+(`:19`). The sixth, `/webhooks/cloudflare`, is a production registration at
+`routes/rest_clusters/mod.rs:49-51`, and the reference answers it too — the stored
+`cf-webhooks-post` leg is 500 CL 106 with the same body as the port — so the row is a limitation of the
+upstream controller scan, not an endpoint the port invented. Instrument inflation, therefore:
+`rest.portDeclared` went 86 → 104 while `rest.referenceDeclared` stayed 93.
+
+### Rows whose text moved because of the envelope slice
+
+47 of the 155 shared rows changed, and the field-level diff shows **only** `portFileLine` moved — the
+`port`/`reference`/`known` strings are byte-identical. The shifts are line drift from the slice's
+insertions: `routes/mod.rs:29 -> :32` (39 rows), `metadata/api/errors.rs:76 -> :83` (4) and
+`:143 -> :151` (2), `query/entry/graphql.rs:3546 -> :3578` (1), `metadata/api/service.rs:6237 -> :6304`
+(1). None of them is new divergence and none is restated as such. Two caveats on the attribution: the
+differ's `portFileLine` is a first-occurrence heuristic, so the 39 REST rows point at
+`routes/mod.rs:32` (`pub fn router`) rather than the `API_PREFIXES` table main cites at
+`routes/mod.rs:30` with `owns_api_path` at `:124`, and the `dto-field-type` rows point at
+`metadata/api/errors.rs:83` / a test fixture at `service.rs:6304` while the emission site of the
+flattened enum type is the fall-through arm `query/entry/graphql.rs:4888`
+(`_ => scalar_type(graphql_scalar_name(field.field_type))`, the name function at `:5073`, inside
+`schema_type_specs` at `:4099`). That file moved since the `enum-rich-types` note in
+`rust/FEATURE-PARITY.md:3215`, which cites `4751-4806`/`5001` — the note's line numbers are stale on
+this tip, its cause is not.
+
+What the ledger cannot see about the envelope change: 0 rows in either capture mention
+`transfer-encoding`, `content-length`, `charset` or `etag` as content (the two hits are file-name
+coincidences). The REST leg issues GET and compares status and body, never headers, so the framing
+verdict lives in the envelope lane's own artifacts, not here. Measured directly on the instance instead:
+every response in `auth-framing-probe-2026-12-03-envelope-tip.json` carries a `content-length` equal to
+the body length and no `transfer-encoding` (POST `/graphql` 200 CL 166, POST `/metadata` 200 CL 87,
+GET `/healthz` 200 CL 49, 403/500 refusals 69/96/106).
+
+### The `id` seed as a number
+
+The fixture's only custom object predates `ccad256d`, so no ledger run can show the seed. It was
+measured by creating new objects through `createOneObject` on the `bfb4a5e2` build
+(`rust/tools/measure-id-seed-provisioning.py` →
+`id-seed-provisioning-2026-12-03-envelope-tip.json`). Port side fresh, reference side the stored
+`probe` scalar set from `probe-fields-reference-2026-12-03.json` — the reference container stays
+read-only, so nothing was created there.
+
+| case | field rows | `id` rows | label identifier | vs reference stored `probe` scalars |
+|---|---|---|---|---|
+| `skipNameField: false` | 9 | 1 (`UUID`, non-null) | `name` | identical set (`id, createdAt, updatedAt, deletedAt, createdBy, updatedBy, position, searchVector, name`) |
+| `skipNameField: true` | 8 | 1 (`UUID`, non-null) | `id` | differs by `name` only, which the case removes by construction |
+| caller then posts `createOneField(type: UUID, name: "id")` | 9 | 1 | `name` | mutation refused: `NOT_AVAILABLE — Name "id" is not available on this object` |
+
+So: exactly one `id` row per object, seeded at the position the label identifier resolves to, and a
+caller-supplied `id` field is not seeded a second time — it is refused before a row is written. Cleanup
+left 0 residual rows for the three objects and the DB totals unchanged (556 objects / 9559 fields).
+Selecting `skipNameField` on the `Object` output type fails on both sides (port
+`GRAPHQL_VALIDATION_FAILED Cannot query field "skipNameField" on type "Object"`; the reference's
+`/metadata` `Object` type has 31 fields and none of them is it), and upstream declares it only as an
+input (`packages/twenty-server/src/engine/metadata-modules/object-metadata/dtos/create-object.input.ts:72`)
+with the same label-identifier rule (`.../flat-object-metadata/utils/from-create-object-input-to-flat-object-metadata-and-flat-field-metadatas-to-create.util.ts:52`)
+— the port's equivalent is `metadata/api/service.rs:503` and `:514`.
+
+`d78ce011` (the commit that pins these hazards with tests) is **not an ancestor of main** — it exists
+only on `origin/feature/obj-field-salvage` — so this wire measurement is the only evidence for it as of
+this capture.
+
+### One new runtime failure the instrument cannot see
+
+`{ currentUser { id email } }` over `/metadata` on this instance returns HTTP 200 with `data: null` and
+`INTERNAL_SERVER_ERROR: error occurred while decoding column "user_workspace_id": unexpected null; try
+decoding as an Option`. The decode is `MemberRoleOwnerRow` (`metadata/api/handlers.rs:1980-1985`,
+non-`Option` `user_workspace_id`) fed by the query at `handlers.rs:2024-2028`, which has no
+`workspaceId` bind; the parity DB holds one `core.roleTarget` row (`31dbf99f-ee65-4b03-8653-a4d64270ec68`,
+workspace `7314bbe4-…`, `applicationId` + `webhookId` set, `userWorkspaceId` NULL,
+`isSystemSideEffect = false`) out of 22. `currentWorkspace` and `objects` on the same token succeed, so
+this is the `currentUser` root's own read, and the differ has no leg that executes root resolvers —
+every family in this ledger stayed where it was while the root was failing.

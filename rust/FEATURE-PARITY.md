@@ -3427,3 +3427,54 @@ cache key shape from `get-cache-storage-key.util.ts`), and indexes `(nextCursor 
    lane does not race `feature/ai-runtime`.
 7. `CODE` and `LOGIC_FUNCTION` stay in the fall-through list by instruction — they need a JS engine
    and a sandbox decision upstream delegates to an out-of-process runner.
+
+## Open rows from the envelope-tip re-measure (2026-12-03, lane `feature/re-measure`, base `bfb4a5e2`)
+
+Artifact set: `rust/parity/backend/api-surface-diff-2026-12-03-envelope-tip.{json,-ledger.md}`
+(161 rows / 72 groups), `id-seed-provisioning-2026-12-03-envelope-tip.json`,
+`auth-framing-probe-2026-12-03-envelope-tip.json`,
+`rest-closure-and-currentuser-2026-12-03-envelope-tip.json`; write-up
+`rust/parity/backend/re-measure-2026-12-03.md`, section "Re-run on the envelope tip".
+
+- **`currentUser` over `/metadata` errors on the parity DB.** HTTP 200, `data: null`,
+  `INTERNAL_SERVER_ERROR: error occurred while decoding column "user_workspace_id": unexpected null;
+  try decoding as an Option`. Non-`Option` decode field `metadata/api/handlers.rs:1982`
+  (`MemberRoleOwnerRow`) fed by the unscoped query at `metadata/api/handlers.rs:2024-2028` (no
+  `workspaceId` bind); the parity DB holds 1 of 22 `core.roleTarget` rows with `userWorkspaceId NULL`
+  and `isSystemSideEffect = false` (`31dbf99f-…`, workspace `7314bbe4-…`, application/webhook-targeted).
+  `currentWorkspace` and `objects` succeed on the same token. No owner assigned; the differ has no leg
+  that executes a resolver, so no ledger row moves while this root is failing.
+- **Six `rest / route-extra` rows are collector inflation, not endpoints.** Five come from
+  `#[cfg(test)]` routers the source scan reads as declarations:
+  `routes/cors.rs:120` (module `:106`), `routes/json_framing.rs:152` (module `:94`),
+  `routes/json_charset.rs:59` (module `:39`), `routes/json_etag.rs:189` (module `:117`),
+  `routes/server_signature.rs:32` (module `:19`). Open for `rust/tools/api-surface-diff.py`:
+  `collect_port_routes` (`:2331-2358`) does not exclude test modules, so `portDeclared` rose 86 → 104
+  against a reference denominator fixed at 93.
+- **The sixth, `/webhooks/cloudflare`, is a reference-side scan miss.** The port registers it at
+  `routes/rest_clusters/mod.rs:49-51`; the reference answers POST on the same path with the identical
+  500 body (`rust/parity/backend/rest-clusters-reference-2026-12-03.json`, legs `cf-webhooks-post`,
+  `cf-post-no-body`). The upstream controller enumeration therefore omits module-registered routes —
+  open, and it caps how far any `route-extra`/`route-missing` count can be read as a gap.
+- **38 `/rest` rows stay invisible to the instrument.** `coverage.rest.unparsedRouteCalls` now records
+  `rest_metadata/mod.rs parsed: 0, sites: 6` — the whole `/rest` metadata plane is mounted through
+  call shapes the parser cannot read, so a `/rest` gap neither opens nor closes a row here. Same leg
+  also drops any path containing `*` (`api-surface-diff.py:2347-2348`) and runs without credentials
+  (`api-surface-diff.py:2210`).
+- **No leg compares response framing.** 0 rows in either capture carry header content; the REST leg
+  issues GET and diffs status plus body. The `bfb4a5e2` effects (no `transfer-encoding`, a
+  `content-length` equal to the body on 200/403/500, the auth refusal text) were measured by hand into
+  `auth-framing-probe-2026-12-03-envelope-tip.json`. Open: an `OPTIONS`/headers leg (tracker #162) and a
+  POST leg in `api-surface-diff.py`.
+- **No leg covers the `createOneObject` input surface.** `skipNameField` is absent from the `Object`
+  output type on both sides (reference 31 fields, port rejects the selection with
+  `GRAPHQL_VALIDATION_FAILED`; upstream declares it only in
+  `object-metadata/dtos/create-object.input.ts:72`), so the reserved-field seeding is only visible by
+  creating objects. The provisioning numbers are in
+  `id-seed-provisioning-2026-12-03-envelope-tip.json` (9 rows with `name`, 8 without, one `id` each,
+  caller-supplied `id` refused); the tests that pin the same hazards live in `d78ce011`, which is not an
+  ancestor of `main` (only `origin/feature/obj-field-salvage`).
+- **Stale line numbers in the `enum-rich-types` note above.** `graphql.rs:4751-4806`/`5001` are
+  `4888` (fall-through `_ => scalar_type(graphql_scalar_name(...))`) and `5073`/`4099` on `bfb4a5e2`;
+  the described cause still holds.
+

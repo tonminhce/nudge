@@ -1,0 +1,237 @@
+{
+ "capturedAt": "2026-12-03T06:39:15+07:00",
+ "portBinary": {
+  "path": "/tmp/nudge-target-re-measure/debug/nudge-server",
+  "md5": "a04ca4b7a922e64a98258b55352128f9",
+  "gitTree": "bfb4a5e2",
+  "pid": 39807,
+  "processStart": "Thu Dec  3 06:29:55 2026",
+  "origin": "http://localhost:3062",
+  "frontendDist": "/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-app/dist",
+  "database": "nudge_ui_parity",
+  "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206"
+ },
+ "reference": {
+  "origin": "http://127.0.0.1:3001",
+  "mode": "read-only, GET legs only; POST legs read from the stored capture rest-clusters-reference-2026-12-03.json"
+ },
+ "closedRouteMissingRows": {
+  "get_both": [
+   {
+    "path": "/emailing/c/probe",
+    "port_status": 400,
+    "port_content_type": "text/html; charset=utf-8",
+    "port_te": null,
+    "port_cl": "685",
+    "port_body_head": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /",
+    "ref_status": 400,
+    "ref_content_type": "text/html; charset=utf-8",
+    "ref_te": null,
+    "ref_cl": "685",
+    "ref_body_head": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /"
+   },
+   {
+    "path": "/emailing/o/probe",
+    "port_status": 200,
+    "port_content_type": "image/gif",
+    "port_te": null,
+    "port_cl": "42",
+    "port_body_head": "GIF89a\u0001\u0000\u0001\u0000\ufffd\u0000\u0000\u0000\u0000\u0000\ufffd\ufffd\ufffd!\ufffd\u0004\u0001\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0001D\u0000;",
+    "ref_status": 200,
+    "ref_content_type": "image/gif",
+    "ref_te": null,
+    "ref_cl": "42",
+    "ref_body_head": "GIF89a\u0001\u0000\u0001\u0000\ufffd\u0000\u0000\u0000\u0000\u0000\ufffd\ufffd\ufffd!\ufffd\u0004\u0001\u0000\u0000\u0000\u0000,\u0000\u0000\u0000\u0000\u0001\u0000\u0001\u0000\u0000\u0002\u0001D\u0000;"
+   },
+   {
+    "path": "/emailing/unsubscribe",
+    "port_status": 400,
+    "port_content_type": "text/html; charset=utf-8",
+    "port_te": null,
+    "port_cl": "685",
+    "port_body_head": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /",
+    "ref_status": 400,
+    "ref_content_type": "text/html; charset=utf-8",
+    "ref_te": null,
+    "ref_cl": "685",
+    "ref_body_head": "<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /"
+   },
+   {
+    "path": "/emailing/unsubscribe/all",
+    "port_status": 404,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "87",
+    "port_body_head": "{\"message\":\"Cannot GET /emailing/unsubscribe/all\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "ref_status": 404,
+    "ref_content_type": "application/json; charset=utf-8",
+    "ref_te": null,
+    "ref_cl": "87",
+    "ref_body_head": "{\"message\":\"Cannot GET /emailing/unsubscribe/all\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "path": "/emailing/unsubscribe/preferences",
+    "port_status": 404,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "95",
+    "port_body_head": "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "ref_status": 404,
+    "ref_content_type": "application/json; charset=utf-8",
+    "ref_te": null,
+    "ref_cl": "95",
+    "ref_body_head": "{\"message\":\"Cannot GET /emailing/unsubscribe/preferences\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "path": "/apps/connections/list",
+    "port_status": 404,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "84",
+    "port_body_head": "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "ref_status": 404,
+    "ref_content_type": "application/json; charset=utf-8",
+    "ref_te": null,
+    "ref_cl": "84",
+    "ref_body_head": "{\"message\":\"Cannot GET /apps/connections/list\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "path": "/apps/connections/get",
+    "port_status": 404,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "83",
+    "port_body_head": "{\"message\":\"Cannot GET /apps/connections/get\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "ref_status": 404,
+    "ref_content_type": "application/json; charset=utf-8",
+    "ref_te": null,
+    "ref_cl": "83",
+    "ref_body_head": "{\"message\":\"Cannot GET /apps/connections/get\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "path": "/cloudflare/custom-hostname-webhooks",
+    "port_status": 404,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "98",
+    "port_body_head": "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "ref_status": 404,
+    "ref_content_type": "application/json; charset=utf-8",
+    "ref_te": null,
+    "ref_cl": "98",
+    "ref_body_head": "{\"message\":\"Cannot GET /cloudflare/custom-hostname-webhooks\",\"error\":\"Not Found\",\"statusCode\":404}"
+   },
+   {
+    "path": "/webhooks/cloudflare",
+    "port_status": 404,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "82",
+    "port_body_head": "{\"message\":\"Cannot GET /webhooks/cloudflare\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "ref_status": 404,
+    "ref_content_type": "application/json; charset=utf-8",
+    "ref_te": null,
+    "ref_cl": "82",
+    "ref_body_head": "{\"message\":\"Cannot GET /webhooks/cloudflare\",\"error\":\"Not Found\",\"statusCode\":404}"
+   }
+  ],
+  "port_post_only": [
+   {
+    "path": "/apps/connections/list",
+    "port_status": 403,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "69",
+    "port_body_head": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "reference": "not probed - POST against the read-only reference"
+   },
+   {
+    "path": "/apps/connections/get",
+    "port_status": 403,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "69",
+    "port_body_head": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "reference": "not probed - POST against the read-only reference"
+   },
+   {
+    "path": "/cloudflare/custom-hostname-webhooks",
+    "port_status": 500,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "106",
+    "port_body_head": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+    "reference": "not probed - POST against the read-only reference"
+   },
+   {
+    "path": "/webhooks/cloudflare",
+    "port_status": 500,
+    "port_content_type": "application/json; charset=utf-8",
+    "port_te": null,
+    "port_cl": "106",
+    "port_body_head": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}",
+    "reference": "not probed - POST against the read-only reference"
+   }
+  ]
+ },
+ "storedReferenceLegsCompared": {
+  "apps-list-post": {
+   "status": 403,
+   "contentLength": "69",
+   "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}"
+  },
+  "apps-list-post-user": {
+   "status": 403,
+   "contentLength": "96",
+   "body": "{\"message\":\"This endpoint is not available to this caller\",\"error\":\"Forbidden\",\"statusCode\":403}"
+  },
+  "cf-post": {
+   "status": 500,
+   "contentLength": "106",
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}"
+  },
+  "cf-webhooks-post": {
+   "status": 500,
+   "contentLength": "106",
+   "body": "{\"message\":\"CLOUDFLARE_WEBHOOK_SECRET is not configured\",\"error\":\"Internal Server Error\",\"statusCode\":500}"
+  },
+  "note": "values copied from rust/parity/backend/rest-clusters-reference-2026-12-03.json (captured read-only by the provider-routes/rest-clusters work on 2026-12-03)"
+ },
+ "currentUserMetadataFailure": {
+  "query": "{ currentUser { id email } }",
+  "plane": "/metadata",
+  "http": 200,
+  "reply": {
+   "data": null,
+   "errors": [
+    {
+     "extensions": {
+      "code": "INTERNAL_SERVER_ERROR"
+     },
+     "message": "error occurred while decoding column \"user_workspace_id\": unexpected null; try decoding as an `Option`"
+    }
+   ]
+  },
+  "controlQueries": {
+   "/metadata { currentWorkspace { id displayName } }": "200 data returned",
+   "/metadata { objects(paging:{first:1}){edges{node{id}}} }": "200 data returned",
+   "/graphql { currentUser { id email } }": "200 GRAPHQL_VALIDATION_FAILED Cannot query field \"currentUser\" on type \"Query\" (layer difference, already recorded untabled)"
+  },
+  "suspectSite": "rust/crates/server/src/metadata/api/handlers.rs:1982 (MemberRoleOwnerRow.user_workspace_id: Uuid) consumed by the unscoped query at handlers.rs:2024-2028",
+  "dbEvidence": {
+   "roleTargetRowsTotal": 22,
+   "roleTargetRowsWithNullUserWorkspaceId": 1,
+   "roleTargetRowsWithNullUserWorkspaceIdAndNotSystemSideEffect": 1,
+   "offendingRow": {
+    "id": "31dbf99f-ee65-4b03-8653-a4d64270ec68",
+    "workspaceId": "7314bbe4-f513-487e-92d3-4f96202edb0d",
+    "userWorkspaceId": null,
+    "applicationId": "7ded4804-a8a3-4b62-b31f-7366eeea1f45",
+    "webhookId": "a08af5bd-387f-4bab-9c03-f663aedc62cc",
+    "isSystemSideEffect": false,
+    "createdAt": "2026-12-02T21:01:44.13401+07:00"
+   },
+   "note": "the query at handlers.rs:2024 has no workspaceId bind, so a roleTarget row from an unrelated workspace (7314bbe4) breaks currentUser for every workspace"
+  }
+ }
+}

@@ -1,0 +1,492 @@
+{
+ "measuredAt": "2026-12-03T06:30:21+0700",
+ "origin": "http://localhost:3062",
+ "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206",
+ "binary": "a04ca4b7a922e64a98258b55352128f9",
+ "portBuild": "bfb4a5e2",
+ "referenceSide": {
+  "source": "stored capture probe-fields-reference-2026-12-03.json",
+  "note": "read-only: the reference workspace is never written by this probe, so the port object is fresh and the reference field set is the stored one",
+  "probeTypeFields": {
+   "scalars": [
+    "id UUID!",
+    "createdAt DateTime!",
+    "updatedAt DateTime!",
+    "deletedAt DateTime",
+    "createdBy Actor!",
+    "updatedBy Actor!",
+    "position Position!",
+    "searchVector TSVector",
+    "name String"
+   ],
+   "inverseConnections": [
+    "attachments AttachmentConnection",
+    "noteTargets NoteTargetConnection",
+    "taskTargets TaskTargetConnection",
+    "timelineActivities TimelineActivityConnection",
+    "agentChatThreadTargets AgentChatThreadTargetConnection"
+   ]
+  }
+ },
+ "before": {
+  "objectMetadata": "556",
+  "fieldMetadata": "9559"
+ },
+ "objects": [
+  {
+   "nameSingular": "idseedname",
+   "skipNameFieldRequested": false,
+   "mutation": {
+    "id": "b6906850-fb85-4b67-bb21-ba4043478af4",
+    "nameSingular": "idseedname"
+   },
+   "objectId": "b6906850-fb85-4b67-bb21-ba4043478af4",
+   "fieldRowCount": 9,
+   "fields": [
+    {
+     "name": "createdAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Creation date",
+     "defaultValue": "\"now\""
+    },
+    {
+     "name": "createdBy",
+     "type": "ACTOR",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Created by",
+     "defaultValue": "{\"name\": \"''\", \"source\": \"'MANUAL'\"}"
+    },
+    {
+     "name": "deletedAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "t",
+     "label": "Deleted at",
+     "defaultValue": ""
+    },
+    {
+     "name": "id",
+     "type": "UUID",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "ID",
+     "defaultValue": "\"uuid\""
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "isSystem": "f",
+     "isNullable": "t",
+     "label": "Name",
+     "defaultValue": ""
+    },
+    {
+     "name": "position",
+     "type": "POSITION",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Position",
+     "defaultValue": "0"
+    },
+    {
+     "name": "searchVector",
+     "type": "TS_VECTOR",
+     "isSystem": "t",
+     "isNullable": "t",
+     "label": "Search vector",
+     "defaultValue": ""
+    },
+    {
+     "name": "updatedAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Updated at",
+     "defaultValue": "\"now\""
+    },
+    {
+     "name": "updatedBy",
+     "type": "ACTOR",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Updated by",
+     "defaultValue": "{\"name\": \"''\", \"source\": \"'MANUAL'\"}"
+    }
+   ],
+   "fieldNames": [
+    "createdAt",
+    "createdBy",
+    "deletedAt",
+    "id",
+    "name",
+    "position",
+    "searchVector",
+    "updatedAt",
+    "updatedBy"
+   ],
+   "idRowCount": 1,
+   "labelIdentifierFieldMetadataId": "aabc1570-7ce2-4b0d-b836-9f7f9aabf6b1",
+   "labelIdentifierFieldName": "name",
+   "rawFieldRows": "createdAt|DATE_TIME|t|f|Creation date|\"now\"\ncreatedBy|ACTOR|t|f|Created by|{\"name\": \"''\", \"source\": \"'MANUAL'\"}\ndeletedAt|DATE_TIME|t|t|Deleted at|\nid|UUID|t|f|ID|\"uuid\"\nname|TEXT|f|t|Name|\nposition|POSITION|t|f|Position|0\nsearchVector|TS_VECTOR|t|t|Search vector|\nupdatedAt|DATE_TIME|t|f|Updated at|\"now\"\nupdatedBy|ACTOR|t|f|Updated by|{\"name\": \"''\", \"source\": \"'MANUAL'\"}",
+   "vsReferenceStoredScalars": {
+    "referenceHasPortLacks": [],
+    "portHasReferenceLacks": [],
+    "idPresent": true
+   }
+  },
+  {
+   "nameSingular": "idseednoname",
+   "skipNameFieldRequested": true,
+   "mutation": {
+    "id": "1dae1c3d-ae5d-4835-94d4-ae5faa677627",
+    "nameSingular": "idseednoname"
+   },
+   "objectId": "1dae1c3d-ae5d-4835-94d4-ae5faa677627",
+   "fieldRowCount": 8,
+   "fields": [
+    {
+     "name": "createdAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Creation date",
+     "defaultValue": "\"now\""
+    },
+    {
+     "name": "createdBy",
+     "type": "ACTOR",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Created by",
+     "defaultValue": "{\"name\": \"''\", \"source\": \"'MANUAL'\"}"
+    },
+    {
+     "name": "deletedAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "t",
+     "label": "Deleted at",
+     "defaultValue": ""
+    },
+    {
+     "name": "id",
+     "type": "UUID",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "ID",
+     "defaultValue": "\"uuid\""
+    },
+    {
+     "name": "position",
+     "type": "POSITION",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Position",
+     "defaultValue": "0"
+    },
+    {
+     "name": "searchVector",
+     "type": "TS_VECTOR",
+     "isSystem": "t",
+     "isNullable": "t",
+     "label": "Search vector",
+     "defaultValue": ""
+    },
+    {
+     "name": "updatedAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Updated at",
+     "defaultValue": "\"now\""
+    },
+    {
+     "name": "updatedBy",
+     "type": "ACTOR",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Updated by",
+     "defaultValue": "{\"name\": \"''\", \"source\": \"'MANUAL'\"}"
+    }
+   ],
+   "fieldNames": [
+    "createdAt",
+    "createdBy",
+    "deletedAt",
+    "id",
+    "position",
+    "searchVector",
+    "updatedAt",
+    "updatedBy"
+   ],
+   "idRowCount": 1,
+   "labelIdentifierFieldMetadataId": "8686ab56-297a-49ed-be61-52d50f29fcbf",
+   "labelIdentifierFieldName": "id",
+   "rawFieldRows": "createdAt|DATE_TIME|t|f|Creation date|\"now\"\ncreatedBy|ACTOR|t|f|Created by|{\"name\": \"''\", \"source\": \"'MANUAL'\"}\ndeletedAt|DATE_TIME|t|t|Deleted at|\nid|UUID|t|f|ID|\"uuid\"\nposition|POSITION|t|f|Position|0\nsearchVector|TS_VECTOR|t|t|Search vector|\nupdatedAt|DATE_TIME|t|f|Updated at|\"now\"\nupdatedBy|ACTOR|t|f|Updated by|{\"name\": \"''\", \"source\": \"'MANUAL'\"}",
+   "vsReferenceStoredScalars": {
+    "referenceHasPortLacks": [
+     "name"
+    ],
+    "portHasReferenceLacks": [],
+    "idPresent": true
+   }
+  },
+  {
+   "nameSingular": "idseeddup",
+   "skipNameFieldRequested": false,
+   "mutation": {
+    "id": "2260af5e-f41a-458a-a265-d4df5b201ba3",
+    "nameSingular": "idseeddup"
+   },
+   "objectId": "2260af5e-f41a-458a-a265-d4df5b201ba3",
+   "fieldRowCount": 9,
+   "fields": [
+    {
+     "name": "createdAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Creation date",
+     "defaultValue": "\"now\""
+    },
+    {
+     "name": "createdBy",
+     "type": "ACTOR",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Created by",
+     "defaultValue": "{\"name\": \"''\", \"source\": \"'MANUAL'\"}"
+    },
+    {
+     "name": "deletedAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "t",
+     "label": "Deleted at",
+     "defaultValue": ""
+    },
+    {
+     "name": "id",
+     "type": "UUID",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "ID",
+     "defaultValue": "\"uuid\""
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "isSystem": "f",
+     "isNullable": "t",
+     "label": "Name",
+     "defaultValue": ""
+    },
+    {
+     "name": "position",
+     "type": "POSITION",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Position",
+     "defaultValue": "0"
+    },
+    {
+     "name": "searchVector",
+     "type": "TS_VECTOR",
+     "isSystem": "t",
+     "isNullable": "t",
+     "label": "Search vector",
+     "defaultValue": ""
+    },
+    {
+     "name": "updatedAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Updated at",
+     "defaultValue": "\"now\""
+    },
+    {
+     "name": "updatedBy",
+     "type": "ACTOR",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Updated by",
+     "defaultValue": "{\"name\": \"''\", \"source\": \"'MANUAL'\"}"
+    }
+   ],
+   "fieldNames": [
+    "createdAt",
+    "createdBy",
+    "deletedAt",
+    "id",
+    "name",
+    "position",
+    "searchVector",
+    "updatedAt",
+    "updatedBy"
+   ],
+   "idRowCount": 1,
+   "labelIdentifierFieldMetadataId": "b67502be-9472-4ff6-9e35-01bc6cdc97e3",
+   "labelIdentifierFieldName": "name",
+   "rawFieldRows": "createdAt|DATE_TIME|t|f|Creation date|\"now\"\ncreatedBy|ACTOR|t|f|Created by|{\"name\": \"''\", \"source\": \"'MANUAL'\"}\ndeletedAt|DATE_TIME|t|t|Deleted at|\nid|UUID|t|f|ID|\"uuid\"\nname|TEXT|f|t|Name|\nposition|POSITION|t|f|Position|0\nsearchVector|TS_VECTOR|t|t|Search vector|\nupdatedAt|DATE_TIME|t|f|Updated at|\"now\"\nupdatedBy|ACTOR|t|f|Updated by|{\"name\": \"''\", \"source\": \"'MANUAL'\"}",
+   "callerIdFieldMutation": {
+    "data": null,
+    "errors": [
+     {
+      "message": "Multiple validation errors occurred while creating field",
+      "extensions": {
+       "errors": {
+        "fieldMetadata": [
+         {
+          "type": "create",
+          "metadataName": "fieldMetadata",
+          "errors": [
+           {
+            "code": "NOT_AVAILABLE",
+            "message": "Name \"id\" is not available as it is already used by another field",
+            "userFriendlyMessage": "Name \"id\" is not available as it is already used by another field",
+            "value": "id"
+           }
+          ],
+          "flatEntityMinimalInformation": {
+           "universalIdentifier": "bcb93d23-0e50-46ad-b6de-cd85b1e37cef",
+           "name": "id",
+           "objectMetadataUniversalIdentifier": "292256cf-717a-442a-a88e-c8a2193fe4ba"
+          }
+         }
+        ]
+       },
+       "summary": {
+        "fieldMetadata": 1,
+        "totalErrors": 1
+       },
+       "message": "Validation failed for 1 fieldMetadata",
+       "code": "METADATA_VALIDATION_FAILED"
+      }
+     }
+    ]
+   },
+   "fieldRowCountAfterCallerId": 9,
+   "idRowCountAfterCallerId": 1,
+   "fieldsAfterCallerId": [
+    {
+     "name": "createdAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Creation date",
+     "defaultValue": "\"now\""
+    },
+    {
+     "name": "createdBy",
+     "type": "ACTOR",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Created by",
+     "defaultValue": "{\"name\": \"''\", \"source\": \"'MANUAL'\"}"
+    },
+    {
+     "name": "deletedAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "t",
+     "label": "Deleted at",
+     "defaultValue": ""
+    },
+    {
+     "name": "id",
+     "type": "UUID",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "ID",
+     "defaultValue": "\"uuid\""
+    },
+    {
+     "name": "name",
+     "type": "TEXT",
+     "isSystem": "f",
+     "isNullable": "t",
+     "label": "Name",
+     "defaultValue": ""
+    },
+    {
+     "name": "position",
+     "type": "POSITION",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Position",
+     "defaultValue": "0"
+    },
+    {
+     "name": "searchVector",
+     "type": "TS_VECTOR",
+     "isSystem": "t",
+     "isNullable": "t",
+     "label": "Search vector",
+     "defaultValue": ""
+    },
+    {
+     "name": "updatedAt",
+     "type": "DATE_TIME",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Updated at",
+     "defaultValue": "\"now\""
+    },
+    {
+     "name": "updatedBy",
+     "type": "ACTOR",
+     "isSystem": "t",
+     "isNullable": "f",
+     "label": "Updated by",
+     "defaultValue": "{\"name\": \"''\", \"source\": \"'MANUAL'\"}"
+    }
+   ],
+   "vsReferenceStoredScalars": {
+    "referenceHasPortLacks": [],
+    "portHasReferenceLacks": [],
+    "idPresent": true
+   }
+  }
+ ],
+ "cleanup": {
+  "idseedname": {
+   "mutation": {
+    "id": "b6906850-fb85-4b67-bb21-ba4043478af4"
+   },
+   "fieldRowsStillPresent": "0",
+   "objectRowsStillPresent": "0"
+  },
+  "idseednoname": {
+   "mutation": {
+    "id": "1dae1c3d-ae5d-4835-94d4-ae5faa677627"
+   },
+   "fieldRowsStillPresent": "0",
+   "objectRowsStillPresent": "0"
+  },
+  "idseeddup": {
+   "mutation": {
+    "id": "2260af5e-f41a-458a-a265-d4df5b201ba3"
+   },
+   "fieldRowsStillPresent": "0",
+   "objectRowsStillPresent": "0"
+  }
+ },
+ "skipNameFieldSelectionOnPortObjectDto": {
+  "errors": [
+   {
+    "message": "Cannot query field \"skipNameField\" on type \"Object\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ },
+ "after": {
+  "objectMetadata": "556",
+  "fieldMetadata": "9559"
+ }
+}
