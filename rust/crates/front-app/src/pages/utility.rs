@@ -8,8 +8,6 @@ use serde_json::Value;
 use crate::app::read_storage;
 use crate::app::spawn_scoped;
 use crate::pages::core_index::query_graph_data;
-use crate::pages::onboarding::ensure_onboarding_css;
-use crate::pages::onboarding::PULSE_LOGO_CLASS;
 
 #[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
 pub const MOBILE_MEDIA_QUERY: &str = "(max-width: 768px)";
@@ -17,9 +15,6 @@ pub const HOME_TARGET: &str = "/";
 pub const NOT_FOUND_TARGET: &str = "/not-found";
 pub const CHAT_TARGET: &str = "/chat";
 
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-const ONBOARDING_STATUS_DOCUMENT: &str =
-    "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }";
 const PAGE_LAYOUT_DOCUMENT: &str =
     "query GetPageLayout($id: String!) { getPageLayout(id: $id) { id name type } }";
 
@@ -39,13 +34,6 @@ impl GatedStep {
             GatedStep::BookCall => "BOOK_CALL",
             GatedStep::PlanRequired => "PLAN_REQUIRED",
         }
-    }
-}
-
-pub fn step_gate_target(status: Option<&str>, step: GatedStep) -> Option<&'static str> {
-    match status {
-        Some(current) if current != step.status_token() => Some(HOME_TARGET),
-        _ => None,
     }
 }
 
@@ -70,17 +58,6 @@ pub fn onboarding_status_of(data: &Value) -> Option<String> {
         .and_then(|user| user.get("onboardingStatus"))
         .and_then(Value::as_str)
         .map(str::to_string)
-}
-
-#[component]
-fn UtilityPending() -> impl IntoView {
-    view! {
-        <div class="onboarding-layout">
-            <div class="onboarding-verify-layout">
-                <div class={PULSE_LOGO_CLASS}></div>
-            </div>
-        </div>
-    }
 }
 
 pub fn mobile_viewport_matches() -> bool {
@@ -119,42 +96,6 @@ pub fn InboxRedirect() -> impl IntoView {
     });
 
     view! { <div class="route-gate" data-route-gate="inbox" /> }
-}
-
-#[cfg_attr(not(target_arch = "wasm32"), allow(dead_code))]
-#[component]
-pub fn OnboardingStepGate(step: GatedStep) -> impl IntoView {
-    let status = RwSignal::new(None::<String>);
-    let navigate = use_navigate();
-
-    Effect::new(move |_| {
-        ensure_onboarding_css();
-        let token = read_storage("nudge.token").unwrap_or_default();
-        if token.is_empty() {
-            return;
-        }
-        spawn_scoped(async move {
-            let result = query_graph_data(
-                ONBOARDING_STATUS_DOCUMENT,
-                "CurrentUserOnboardingStatus",
-                Endpoint::Metadata,
-                json!({}),
-                &token,
-            )
-            .await;
-            if let Ok(data) = result {
-                status.set(onboarding_status_of(&data));
-            }
-        });
-    });
-
-    Effect::new(move |_| {
-        if let Some(target) = step_gate_target(status.get().as_deref(), step) {
-            navigate(target, Default::default());
-        }
-    });
-
-    view! { <UtilityPending /> }
 }
 
 #[component]
@@ -253,35 +194,6 @@ mod tests {
             inbox_target("thread-0001/message/9"),
             "/chat/thread-0001/message/9"
         );
-    }
-
-    #[test]
-    fn step_gate_releases_only_users_past_the_step() {
-        assert_eq!(
-            step_gate_target(Some("SYNC_EMAIL"), GatedStep::SyncEmails),
-            None
-        );
-        assert_eq!(
-            step_gate_target(Some("COMPLETED"), GatedStep::SyncEmails),
-            Some("/")
-        );
-        assert_eq!(
-            step_gate_target(Some("INVITE_TEAM"), GatedStep::InviteTeam),
-            None
-        );
-        assert_eq!(
-            step_gate_target(Some("COMPLETED"), GatedStep::BookCall),
-            Some("/")
-        );
-        assert_eq!(
-            step_gate_target(Some("BOOK_CALL"), GatedStep::BookCall),
-            None
-        );
-        assert_eq!(
-            step_gate_target(Some("COMPLETED"), GatedStep::PlanRequired),
-            Some("/")
-        );
-        assert_eq!(step_gate_target(None, GatedStep::PlanRequired), None);
     }
 
     #[test]
