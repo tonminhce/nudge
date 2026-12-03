@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use redis::Client;
+use serde_json::Value;
 use sqlx::postgres::PgPoolOptions;
 use uuid::Uuid;
 
@@ -100,13 +101,37 @@ pub(crate) async fn insert_app_limit(
     period_unit: &str,
     limit_value: i64,
 ) {
+    insert_limit_with_resource_type(
+        seeded,
+        "APP",
+        operation_type,
+        spender_type,
+        spender_id,
+        unit,
+        period_unit,
+        limit_value,
+    )
+    .await;
+}
+
+pub(crate) async fn insert_limit_with_resource_type(
+    seeded: &SeededBilling,
+    resource_type: &str,
+    operation_type: &str,
+    spender_type: &str,
+    spender_id: &str,
+    unit: &str,
+    period_unit: &str,
+    limit_value: i64,
+) {
     sqlx::query(
         "INSERT INTO core.\"usageLimit\" \
          (\"workspaceId\", \"resourceType\", \"operationType\", \"spenderType\", \"spenderId\", \
           \"limitKind\", \"periodCount\", \"limitValue\", \"periodUnit\", unit) \
-         VALUES ($1, 'APP', $2, $3, $4, 'quota', 1, $5, $6, $7)",
+         VALUES ($1, $2, $3, $4, $5, 'quota', 1, $6, $7, $8)",
     )
     .bind(seeded.seeded.workspace_id)
+    .bind(resource_type)
     .bind(operation_type)
     .bind(spender_type)
     .bind(spender_id)
@@ -149,6 +174,47 @@ pub(crate) async fn insert_user_workspace(seeded: &SeededBilling, label: &str) -
     .expect("insert a user workspace");
 
     user_workspace_id
+}
+
+pub(crate) async fn soft_delete_user_workspace(seeded: &SeededBilling, user_workspace_id: Uuid) {
+    sqlx::query("UPDATE core.\"userWorkspace\" SET \"deletedAt\" = now() WHERE id = $1")
+        .bind(user_workspace_id)
+        .execute(&seeded.state().core_pool)
+        .await
+        .expect("soft-delete the user workspace");
+}
+
+pub(crate) async fn put_config_variable(state: &AppState, key: &str, value: Option<&Value>) {
+    clear_config_variable(state, key).await;
+    sqlx::query(
+        "INSERT INTO core.\"keyValuePair\" (type, key, value) \
+         VALUES ('CONFIG_VARIABLE', $1, $2)",
+    )
+    .bind(key)
+    .bind(value)
+    .execute(&state.core_pool)
+    .await
+    .expect("write a global config variable");
+}
+
+pub(crate) async fn soft_delete_config_variable(state: &AppState, key: &str) {
+    sqlx::query("UPDATE core.\"keyValuePair\" SET \"deletedAt\" = now() WHERE key = $1")
+        .bind(key)
+        .execute(&state.core_pool)
+        .await
+        .expect("soft-delete the global config variable");
+}
+
+pub(crate) async fn clear_config_variable(state: &AppState, key: &str) {
+    sqlx::query(
+        "DELETE FROM core.\"keyValuePair\" \
+         WHERE type = 'CONFIG_VARIABLE' AND key = $1 \
+           AND \"userId\" IS NULL AND \"workspaceId\" IS NULL",
+    )
+    .bind(key)
+    .execute(&state.core_pool)
+    .await
+    .expect("remove the global config variable");
 }
 
 pub(crate) async fn set_billing_operations(
