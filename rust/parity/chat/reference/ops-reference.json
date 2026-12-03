@@ -1,0 +1,36 @@
+{
+ "side": "reference",
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "captures": [
+  {
+   "name": "GetAiChatUsage",
+   "query": "query GetAiChatUsage {\n  aiChatUsage {\n    limitValue\n    consumedValue\n    periodEnd\n    kind\n    __typename\n  }\n  aiChatUserCreditsUsage {\n    limitValue\n    consumedValue\n    periodEnd\n    __typename\n  }\n}",
+   "status": 200,
+   "body": "{\"errors\":[{\"message\":\"Entity performing the request does not have permission\",\"extensions\":{\"userFriendlyMessage\":\"User does not have permission.\",\"subCode\":\"PERMISSION_DENIED\",\"code\":\"FORBIDDEN\"}},{\"message\":\"Entity performing the request does not have permission\",\"extensions\":{\"userFriendlyMessage\":\"User does not have permission.\",\"subCode\":\"PERMISSION_DENIED\",\"code\":\"FORBIDDEN\"}}],\"data\":{\"aiChatUsage\":null,\"aiChatUserCreditsUsage\":null}}"
+  },
+  {
+   "name": "GetAgentChatOpenThreadsSummary",
+   "query": "query GetAgentChatOpenThreadsSummary {\n  agentChatOpenThreadsSummary {\n    openThreadCount\n    unreadOpenThreadCount\n    needsInputThreadCount\n    mentionThreadCount\n    assignedToMeThreadCount\n    assignedThreadCount\n    unassignedThreadCount\n    hasUnreadOpenThread\n    hasUnreadMentionThread\n    hasUnreadAssignedThread\n    __typename\n  }\n}",
+   "status": 200,
+   "body": "{\"errors\":[{\"message\":\"Entity performing the request does not have permission\",\"extensions\":{\"userFriendlyMessage\":\"User does not have permission.\",\"subCode\":\"PERMISSION_DENIED\",\"code\":\"FORBIDDEN\"}}],\"data\":null}"
+  },
+  {
+   "name": "ChatThreadProbe",
+   "query": "query ChatThreadProbe { chatThread(id: \"00000000-0000-4000-8000-000000000000\") { id title } }",
+   "status": 200,
+   "body": "{\"errors\":[{\"message\":\"Entity performing the request does not have permission\",\"extensions\":{\"userFriendlyMessage\":\"User does not have permission.\",\"subCode\":\"PERMISSION_DENIED\",\"code\":\"FORBIDDEN\"}}],\"data\":null}"
+  },
+  {
+   "name": "FindManyAgentChatThreadsProbe",
+   "query": "query FindManyAgentChatThreadsProbe { agentChatThreads { edges { node { id title } } } }",
+   "status": 200,
+   "body": "{\"errors\":[{\"message\":\"Cannot query field \\\"agentChatThreads\\\" on type \\\"Query\\\". Did you mean \\\"agentChatChannels\\\" or \\\"chatThread\\\"?\",\"locations\":[{\"line\":1,\"column\":39}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  {
+   "name": "ChatMessagesProbe",
+   "query": "query ChatMessagesProbe { chatMessages(threadId: \"00000000-0000-4000-8000-000000000000\") { id role status } }",
+   "status": 200,
+   "body": "{\"errors\":[{\"message\":\"Entity performing the request does not have permission\",\"extensions\":{\"userFriendlyMessage\":\"User does not have permission.\",\"subCode\":\"PERMISSION_DENIED\",\"code\":\"FORBIDDEN\"}}],\"data\":null}"
+  }
+ ]
+}

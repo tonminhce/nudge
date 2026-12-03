@@ -90,6 +90,13 @@ fn drawer_tab_matches_path(path: &str) -> &'static str {
     }
 }
 
+fn is_bare_view_path(path: &str, is_settings: bool) -> bool {
+    is_settings
+        || path.starts_with("/workflows")
+        || path.starts_with("/agents")
+        || path.starts_with("/chat")
+}
+
 fn drawer_is_collapsed_signal() -> RwSignal<bool> {
     let collapsed = RwSignal::new(false);
     #[cfg(target_arch = "wasm32")]
@@ -895,7 +902,7 @@ pub fn WorkspaceLayout() -> impl IntoView {
     let is_home_tab = Memo::new(move |_| !is_settings_tab.get());
     let is_bare_view = Memo::new(move |_| {
         let path = url.with(|url| url.path().to_string());
-        is_settings_tab.get() || path.starts_with("/workflows") || path.starts_with("/agents")
+        is_bare_view_path(&path, is_settings_tab.get())
     });
     let is_record_band = Memo::new(move |_| {
         let path = url.with(|url| url.path().to_string());
@@ -1174,6 +1181,18 @@ mod tests {
         assert_eq!(drawer_tab_matches_path("/getting-started"), "home");
         assert_eq!(drawer_tab_matches_path("/settings"), "settings");
         assert_eq!(drawer_tab_matches_path("/settings/profile"), "settings");
+    }
+
+    #[test]
+    fn bare_view_paths_drop_the_global_header_band() {
+        assert!(is_bare_view_path("/chat", false));
+        assert!(is_bare_view_path("/chat/thread-id", false));
+        assert!(is_bare_view_path("/workflows", false));
+        assert!(is_bare_view_path("/agents", false));
+        assert!(is_bare_view_path("/settings/profile", true));
+        assert!(!is_bare_view_path("/inbox", false));
+        assert!(!is_bare_view_path("/objects/people", false));
+        assert!(!is_bare_view_path("/getting-started", false));
     }
 
     #[test]

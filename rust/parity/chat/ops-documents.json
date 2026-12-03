@@ -1,0 +1,42 @@
+[
+ {
+  "name": "GetAiChatUsage",
+  "query": "query GetAiChatUsage {\n  aiChatUsage {\n    limitValue\n    consumedValue\n    periodEnd\n    kind\n    __typename\n  }\n  aiChatUserCreditsUsage {\n    limitValue\n    consumedValue\n    periodEnd\n    __typename\n  }\n}",
+  "variables": null
+ },
+ {
+  "name": "GetAgentChatOpenThreadsSummary",
+  "query": "query GetAgentChatOpenThreadsSummary {\n  agentChatOpenThreadsSummary {\n    openThreadCount\n    unreadOpenThreadCount\n    needsInputThreadCount\n    mentionThreadCount\n    assignedToMeThreadCount\n    assignedThreadCount\n    unassignedThreadCount\n    hasUnreadOpenThread\n    hasUnreadMentionThread\n    hasUnreadAssignedThread\n    __typename\n  }\n}",
+  "variables": null
+ },
+ {
+  "name": "ChatThreadProbe",
+  "query": "query ChatThreadProbe { chatThread(id: \"00000000-0000-4000-8000-000000000000\") { id title } }",
+  "variables": null
+ },
+ {
+  "name": "FindManyAgentChatThreadsProbe",
+  "query": "query FindManyAgentChatThreadsProbe { agentChatThreads { edges { node { id title } } } }",
+  "variables": null
+ },
+ {
+  "name": "ChatMessagesProbe",
+  "query": "query ChatMessagesProbe { chatMessages(threadId: \"00000000-0000-4000-8000-000000000000\") { id role status } }",
+  "variables": null
+ },
+ {
+  "name": "AgentChatThreadProbe",
+  "query": "query AgentChatThreadProbe { agentChatThread(id: \"00000000-0000-4000-8000-000000000000\") { id title } }",
+  "variables": null
+ },
+ {
+  "name": "AgentChatChannelsProbe",
+  "query": "query AgentChatChannelsProbe { agentChatChannels { edges { node { id name } } } }",
+  "variables": null
+ },
+ {
+  "name": "AgentChatChannelsFlat",
+  "query": "query AgentChatChannelsFlat {\n  agentChatChannels {\n    __typename\n  }\n}",
+  "variables": null
+ }
+]

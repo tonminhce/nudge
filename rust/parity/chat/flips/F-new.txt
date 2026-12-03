@@ -1,0 +1,2 @@
+&& version.is_ascii_hexdigit()
+        && variant.is_ascii_hexdigit()

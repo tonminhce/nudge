@@ -34,6 +34,7 @@ use crate::head::PageTitle;
 use crate::head::RoutePageTitle;
 use crate::head::WorkspaceLogoEffect;
 use crate::layout::WorkspaceLayout;
+use crate::pages::chat::ChatPage;
 use crate::pages::core_index::AgentIndexPage;
 use crate::pages::core_index::AgentShowPage;
 use crate::pages::core_index::WorkflowIndexPage;
@@ -46,7 +47,6 @@ use crate::pages::utility::InboxRedirect;
 use crate::pages::utility::PageLayoutGate;
 use crate::pages::NotFoundPage;
 use crate::pages::RecordShowPage;
-use crate::pages::StubPage;
 use crate::record_index::RecordIndexPage;
 use crate::records::WorkspaceMetadata;
 use crate::settings::SettingsPage;
@@ -323,7 +323,7 @@ pub fn App() -> impl IntoView {
                     <Route path=path!("/workflow/:id") view=WorkflowShowPage />
                     <Route path=path!("/agents") view=AgentIndexPage />
                     <Route path=path!("/agent/:id") view=AgentShowPage />
-                    <Route path=path!("/chat/*rest") view=|| view! { <StubPage title="Chat" /> } />
+                    <Route path=path!("/chat/*rest") view=ChatPage />
                     <Route path=path!("/inbox/*rest") view=InboxRedirect />
                     <Route path=path!("/home") view=HomePage />
                     <Route path=path!("/page/:id") view=PageLayoutGate />

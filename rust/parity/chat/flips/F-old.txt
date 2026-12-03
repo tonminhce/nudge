@@ -1,0 +1,2 @@
+&& (b'1'..=b'5').contains(&version)
+        && matches!(variant, b'8' | b'9' | b'a' | b'b' | b'A' | b'B')

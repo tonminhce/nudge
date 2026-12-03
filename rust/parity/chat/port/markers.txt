@@ -1,0 +1,43 @@
+Chat-surface lane marker trail (2026-12-03)
+branch feature/chat-surface, worktree .worktrees/chat-surface
+
+== Lane gate on the final tree (gate-chat.sh, CARGO_TARGET_DIR=/tmp/nudge-target-chat, -j 2, run from rust/) ==
+FMT_RC=0
+CLIPPY_RC=0        (0 warnings)
+CHAT_RC=0          running 14 tests — 14 passed; 0 failed; 0 ignored; 453 filtered out
+LAYOUT_RC=0        running 11 tests — 11 passed; 0 failed; 0 ignored; 456 filtered out
+GATE_ALL_RC=0
+Full log: /tmp/chat-gate-all.log (legs also stamp into /tmp/chat-gate-{fmt,clippy,chat,layout}.log)
+
+== Non-vacuity round 1 (flip-chat.sh at 955f78f0, substring pins) ==
+FLIP_A_RC=101 the_splat_splits_the_surface_only_on_a_uuid_shaped_thread_id
+FLIP_B_RC=101 the_chat_route_no_longer_renders_the_stub
+FLIP_C_RC=101 the_new_thread_branch_matches_the_reference_node_count
+FLIP_D_RC=101 the_thread_branch_matches_the_reference_node_count  (2 pins fired)
+FLIP_E_RC=101 the_composer_buttons_carry_only_the_reference_attributes
+FLIP_F_RC=101 the_splat_splits_the_surface_only_on_a_uuid_shaped_thread_id
+FLIP_G_RC=0   <-- BLIND PIN: removing the two "  mask-size: 100% 100%;" lines still passed
+              because contains("mask-size: 100% 100%;") was satisfied by the -webkit-mask-size twin
+FLIP_H_RC=101 the_chat_stylesheet_carries_the_measured_geometry
+FLIP_I_RC=101 the_chat_stylesheet_carries_the_measured_geometry
+FLIP_J_RC=101 the_chat_stylesheet_carries_the_measured_geometry
+FLIP_K_RC=101 the_chat_stylesheet_carries_the_measured_geometry
+GREEN_RC=0  restored tree, running 14 tests — 14 passed
+Fix: chat.rs pins re-anchored to "\n  mask-…" (commit 3ece2b27)
+
+== Non-vacuity round 2 (flip-chat.sh at 3ece2b27, line-anchored pins) ==
+Every leg prints "running 14 tests" with the chat tests actually matched (CHATTED_TESTS=11 name lines).
+FLIP_A_RC=101 the_splat_splits_the_surface_only_on_a_uuid_shaped_thread_id
+FLIP_B_RC=101 the_chat_route_no_longer_renders_the_stub
+FLIP_C_RC=101 the_new_thread_branch_matches_the_reference_node_count
+FLIP_D_RC=101 the_thread_branch_matches_the_reference_node_count
+FLIP_E_RC=101 the_composer_buttons_carry_only_the_reference_attributes
+FLIP_F_RC=101 the_splat_splits_the_surface_only_on_a_uuid_shaped_thread_id
+FLIP_G_RC=101 the_chat_stylesheet_carries_the_measured_geometry   (FLIP_ALL_REMOVED=2)
+FLIP_H_RC=101 the_chat_stylesheet_carries_the_measured_geometry
+FLIP_I_RC=101 the_chat_stylesheet_carries_the_measured_geometry
+FLIP_J_RC=101 the_chat_stylesheet_carries_the_measured_geometry
+FLIP_K_RC=101 the_chat_stylesheet_carries_the_measured_geometry
+GREEN_RC=0  restored tree, running 14 tests — 14 passed; 0 failed
+FLIP_SCRIPT_RC=0
+Full log: /tmp/chat-flip-all.log
