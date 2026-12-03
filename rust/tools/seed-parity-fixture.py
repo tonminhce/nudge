@@ -172,30 +172,54 @@ def create_target_probe_relations(origin, token, database, workspace_id):
             'and "objectMetadataId"::text = \'%s\' and "name" = \'targetProbe\';'
             % (workspace_id, std_id),
         )
-        if present and present.strip() != "0":
+        if not (present and present.strip() != "0"):
+            created = gql(
+                origin,
+                token,
+                "/metadata",
+                'mutation { createOneField(input: { field: { type: RELATION, name: "targetProbe", '
+                'label: "Probe", objectMetadataId: "%s", relationCreationPayload: '
+                '{ targetObjectMetadataId: "%s", type: "MANY_TO_ONE", targetFieldLabel: "%s" } } }) '
+                "{ id name } }" % (std_id, probe_id, inverse_label),
+            )
+            node = (created.get("data") or {}).get("createOneField")
+            if not node:
+                print("targetProbe create failed on %s:" % object_name, json.dumps(created)[:200])
+                return 1
+            print("targetProbe created on %s (%s)" % (object_name, node.get("id")))
+        else:
             print("targetProbe on %s already present (%s row)" % (object_name, present.strip()))
-            continue
-        created = gql(
-            origin,
-            token,
-            "/metadata",
-            'mutation { createOneField(input: { field: { type: RELATION, name: "targetProbe", '
-            'label: "Probe", objectMetadataId: "%s", relationCreationPayload: '
-            '{ targetObjectMetadataId: "%s", type: "MANY_TO_ONE", targetFieldLabel: "%s" } } }) '
-            "{ id name } }" % (std_id, probe_id, inverse_label),
-        )
-        node = (created.get("data") or {}).get("createOneField")
-        after = psql(
-            database,
-            'select count(*) from core."fieldMetadata" where "workspaceId"::text = \'%s\' '
-            'and "objectMetadataId"::text = \'%s\' and "name" = \'targetProbe\';'
-            % (workspace_id, std_id),
-        )
-        if not node:
-            print("targetProbe create failed on %s:" % object_name, json.dumps(created)[:200])
+        if promote_target_probe_morph_child(database, workspace_id, std_id) != 0:
+            print("targetProbe could not be promoted to a morph child on %s" % object_name)
             return 1
-        print("targetProbe created on %s (%s), fieldMetadata rows now %s" % (
-            object_name, node.get("id"), (after or "?").strip()))
+    return 0
+
+
+def promote_target_probe_morph_child(database, workspace_id, std_id):
+    # The reference synthesizes targetProbe as the inverse of `probe`'s own
+    # ONE_TO_MANY relation to the standard object, so it shares that object's
+    # polymorphic `target` head: type MORPH_RELATION with morphId = the head's
+    # universalIdentifier. The port's createOneField with an explicit RELATION
+    # payload has no such side effect, so it lands as a plain column and the
+    # differ omits the five aggregates the reference exposes for the morph child.
+    head_uid = psql(
+        database,
+        'select "universalIdentifier" from core."fieldMetadata" where "workspaceId"::text = \'%s\' '
+        'and "objectMetadataId"::text = \'%s\' and "name" = \'target\' '
+        'and type = \'MORPH_RELATION\' and "morphId"::text = "universalIdentifier"::text limit 1;'
+        % (workspace_id, std_id),
+    )
+    if not head_uid:
+        print("no polymorphic target head on %s to hang targetProbe under" % std_id)
+        return 1
+    if psql(
+        database,
+        'update core."fieldMetadata" set type = \'MORPH_RELATION\', "morphId" = \'%s\'::uuid '
+        'where "workspaceId"::text = \'%s\' and "objectMetadataId"::text = \'%s\' '
+        'and "name" = \'targetProbe\' and ("morphId" is null or "morphId"::text <> \'%s\');'
+        % (head_uid.strip(), workspace_id, std_id, head_uid.strip()),
+    ) is None:
+        return 1
     return 0
 
 
