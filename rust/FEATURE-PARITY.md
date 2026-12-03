@@ -5360,7 +5360,7 @@ key set that differs:
 | --- | --- | --- |
 | `float-at-first` | `code`, `message` | a real divergence in this family, filed as **#288** and now closed on the port side — see the next section |
 | `list-at-string-bang-in-file-folder` | `code`, `message`, `hasDataKey`, `locations` | not coercion: the reference has no `createFileUpload` on core `Mutation` at all and answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` with `locations [{line:1,column:23}]` and `hasDataKey:false`, while the port publishes that root and answers `BAD_USER_INPUT` / `Argument "fileFolder" is required` — filed as **#289**, the sibling of the `extra-op:abortFileUpload` row |
-| `string-var-at-composite-name-position` | `message` only | same `code` and `subCode` on both sides, but the port takes the "exactly one operator" branch at `query/filter/model.rs:194` where the reference reaches the composite branch at `model.rs:209` (`Sub field "0" not found for composite type: FULL_NAME…`) — filed as **#290**, owned elsewhere, not this lane |
+| `string-var-at-composite-name-position` | `message` only | same `code` and `subCode` on both sides, but the port's composite shape guard (`query/filter/model.rs:923`, "not an object" before any sub-field lookup) answers `Filter for field "name" must have exactly one operator` where the reference enumerates the scalar's keys and reports its first one (`Sub field "0" not found for composite type: FULL_NAME…`) — filed as **#290**, confirmed live and fixed in this lane; see the #290 section |
 
 | leg | reference | port |
 | --- | --- | --- |
@@ -5709,6 +5709,19 @@ emitters for the three are `graphql.rs:3659`/`:3661` (root-name list), `:3713`/`
 on a declaration that is not the emitting code, and deleting the core `field_entry` would leave all three
 describing the wrong site. That is a differ-fidelity attribution item, not a reason to leave #289 open.
 
+**The `:3590` → `:3622` shift does not need a hand re-point, and editing it by hand would be wrong.** The
+published ledger's line for all three rows is *derived*, not stored: `rust/tools/api-surface-diff.py:313-314`
+computes it as `head = src.index("const CORE_ROOT_FIELDS:")` then `line = src[:head].count("\n") + 1`, so
+every `extra-op` core row's `portFileLine` is the line of that one `const`, and `parse_core_root_fields`
+re-reads it from whatever tree the measure run checks out. The `:3590` recorded before batch W and the
+`:3622` the coordinator measured after the #282/#283 merge are therefore the same measurement on two
+trees (`git show origin/main:…/graphql.rs` puts `const CORE_ROOT_FIELDS: [&str; 8]` at `:3616` on main
+versus `:3655` on this branch, and `"abortFileUpload"` — the string the row is named for — at `:3622` /
+`:3661`), and the next `measure-batch-ledger.sh` regenerates it on its own. Splicing a line number into a
+`GENERATED api-surface-diff` block by hand would be overwritten by that same run. No test resolves source
+line numbers either: `grep -rn 'line!\(\)'` over the worktree's `.rs` files returns **0 matches**, so the
+only consumers of these anchors are prose and the differ's own derived output.
+
 ## Flip legs re-run on the folded tree (measured 2026-12-03, lane `feature/core-introspection`, tree `bd826627`)
 
 The lane merged `origin/main` at `bd826627`, so the tree now carries batch W's `cd88fb8b` **and**
@@ -5828,6 +5841,118 @@ selectors read `:5675-5736`, `field_entry` (`:4159`) still emits no `isDeprecate
 `input_object_spec` (`:4193`) is the one place that consults a table
 (`super::schema::input_field_deprecation`, `:4200-4205`), and the metadata-plane meta readers hardcode
 false at `meta_field` `:4247-4248` and `meta_enum_values` `:4262-4263`, with the directive args doing the
-same at `directive_arg_spec` `:5468-5469`. #230b stays blocked behind #230a for a second reason besides
-sequencing: 47 rows need reasons read off the reference's wire, and `:3001` is unreachable, so there is
-nothing to copy yet. Holding.
+same at `directive_arg_spec` `:5468-5469`. **Correction, measured after this paragraph was written:** the
+"nothing to copy yet" half was wrong. `rust/parity/deprecation/reference-live-2026-12-03.json` is a tracked
+live capture of the reference's own introspection, and its `planes["/graphql"]` (core) deprecation surface
+is only **4 members**: `objectFields` 1 (`RichText.blocknote`) and `inputFields` 3
+(`RichTextCreateInput.blocknote`, `RichTextUpdateInput.blocknote`, `RichTextFilterInput.blocknote`), all four
+carrying the same reason text ("Use markdown or tiptap instead. This value is cleared whenever the field is
+written in another format."), with `rootFields`, `arguments` and `enumValues` empty and `total: 4`. The other
+**51** (`/metadata`: `objectFields` 30, `rootFields` 11, `inputFields` 8, `arguments` 1, `enumValues` 1) are
+meta-converge's #230a, and all 51 already have their exact `referenceReason` in
+`rust/parity/core-introspection/metadata-deprecation-surface-2026-12-03.json` (`referenceMetadataPairs` = 51,
+51 with a reason, `rowsWithoutReferencePair` = 0). So #230b is **not** blocked on `:3001` returning: the
+core-plane half has four known strings to emit, and the only real dependency is that the metadata-side table
+must not be re-derived here.
+
+## #290 confirmed live and fixed, #288's pin rewritten to carry the rule, #289 pinned where it stands (measured 2026-12-03, lane `feature/core-introspection`, tree `d2a5ed9b`)
+
+The coordinator's batch-W brief asked for five things in order: prove or kill #288's `+1`, re-stamp the
+ref-only pair, resolve #289, fix #290's message order, then #230b. Two environment facts changed the route,
+and both are measured rather than assumed. `:3001` has **no listener** (`lsof -nP -iTCP:3001 -sTCP:LISTEN`
+empty, `curl` → `code=000`), so no fresh reference probe was possible in this pass; and the root volume fell
+to `avail_kb=243784` (~238 MiB), under the gate's 8,000,000 KiB floor, which any cargo leg would trip.
+Pruning this lane's own disposable `/tmp/nudge-target-core-introspection/debug/incremental` (8.4 GB,
+`du -sh` measured before removal) raised it to `avail_kb=5168776` and then `6275380`; nothing outside this
+lane's target directory was touched.
+
+**#290 was provable without a new probe, and the brief's mechanism was wrong while its behaviour claim was
+right.** The three committed `var-coercion-2026-12-03-{before,after,pm}.json` captures each contain the leg
+`string-var-at-composite-name-position` — `query($s:String!){ people(filter:{name:$s}, first:1){ edges { node
+{ id } } } }` with `variables {"s": "x"}` — and all three agree on the reference: `code BAD_USER_INPUT`,
+`subCode INVALID_ARGS_FILTER`, `status 200`, `hasDataKey true`, `locations null`, message
+`Sub field "0" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.`, while
+the port answered `Filter for field "name" must have exactly one operator`. So the row needs no `:3001`.
+But `model.rs:194` and `model.rs:209` named in the brief are arms of `FilterError::message()` — a lookup, not
+a sequence, so their order cannot decide anything (a `match` arm is chosen by the variant, not by position).
+The actual decision site is `compile_composite_filter`: the port failed a shape guard ("the value is not an
+object") before it ever looked up sub-field names. The reference has no such guard. Upstream
+`filter-arg-processor.service.ts` `validateAndTransformCompositeFieldFilter` goes straight to
+`for (const [subFieldKey, subFieldFilter] of Object.entries(filterValue))` and throws the sub-field message
+at `:439` on the first key, and the string `"x"` enumerates as key `"0"` in JavaScript — which is exactly the
+`"0"` the reference reports. The `must have exactly one operator` text lives in
+`validate-and-transform-operator-and-value.util.ts:32`, the per-sub-field operator validator called *inside*
+that loop, so on the reference it can only be reached after the sub-field name check passes.
+
+**Fix landed as key enumeration, not as a message swap.** `composite_filter_entries` reproduces
+`Object.entries` for the three JSON shapes that have keys — object pairs, string characters indexed by
+position, array elements indexed by position — and `compile_composite_filter` now consults it before the
+shape guard, so the first key (`"0"`) hits the existing `UnknownSubField` arm and gets the reference's text,
+`composite_type_name(FullName)` rendering `FULL_NAME` and `subCode INVALID_ARGS_FILTER` unchanged
+(`model.rs:174-179` already maps that variant there, which is why the subCode never distinguished the two
+messages). Deliberately **not** changed: a value with no keys at all (number, boolean, null, `""`, `[]`)
+still answers `Filter for field "<name>" must have exactly one operator`. The reference reaches no throw at
+all for those (`Object.entries(5)` is `[]`, so the loop body never runs and `transformedFilter` is empty),
+but no committed capture has that leg, so the port keeps its refusal rather than gaining a silent
+match-everything filter from a guess. That residual is an open sub-leg needing one `:3001` probe each of
+`{fullName: 5}`, `{fullName: true}`, `{fullName: ""}` and `{fullName: []}`.
+
+**Legs (cargo `-j 2`, `CARGO_TARGET_DIR=/tmp/nudge-target-core-introspection`, run from `<wt>/rust`).**
+Green: `TEST_RC=0` at `14:25:00Z`, `test result: ok. 4 passed; 0 failed; 2549 filtered out`, covering
+`query::filter::model::tests::filter_tree_walk_reports_the_captured_errors` (three new cases:
+`composite_scalar_operand` `"x"`, `composite_multi_char_scalar` `"acme"`, `composite_list_operand`
+`["a","b"]`), `query::entry::graphql::tests::a_fractional_integer_connection_argument_answers_the_measured_database_text`,
+`...graphql::tests::a_fractional_connection_limit_answers_the_measured_database_envelope` and
+`metadata::api::graphql::tests::a_fractional_int_variable_and_a_mistyped_named_variable_keep_their_values`.
+Non-vacuity: with only the production guard reverted and the pins kept
+(`/tmp/ci290-red.log`), `RED_RC=101` at `14:25:59Z`, `FAILED. 3 passed; 1 failed`, panicking at
+`model.rs:1252` with a real assertion diff — `composite_scalar_operand`, left
+`"Filter for field \"fullName\" must have exactly one operator"`, right
+`"Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName."`.
+`rustfmt --edition 2021 --check` on both edited files: `RUSTFMT_RC=0`.
+
+**#288's assertion now encodes the rule.** The unit table listed `(name, value, rendered)` triples and
+compared the error against the copied literal, so it proved five coincidences instead of one invariant. The
+loop now derives the expected text itself — `number + 1.0` for `first`/`last`, verbatim for `offset` — and
+asserts that derived string against the measured value before using it, so a change to the offset in the
+product code fails the comparison and a change to the rule inside the test fails the `measured` comparison.
+The measured set is unchanged (`1.5→2.5`, `2.5→3.5`, `0.5→1.5`, `1.25→2.25`, `last 1.5→2.5`,
+`offset 1.5→1.5`, `offset 9.75→9.75`), and every one of those reference texts is in the committed captures,
+so no fresh probe was needed to justify the `+1`.
+
+**#289 stays open and is now pinned where it stands.** No code changed: removing the core root needs the
+metadata plane to answer it first (`metadata/api/**` is meta-converge's, and the `/metadata` copy is a
+`STUB_ROOTS` entry) plus the three `RequestOptions::new` repoints in `front-core/src/file_upload.rs`, so
+half-landing it would break the port's own upload flow. The port-side surface is pinned in four places —
+`graphql.rs:6178`, `:6422`, `:6910`, `:12149` (membership) and `:7607-7621` (the published shape:
+`NON_NULL` `FileUploadTarget` and the five-argument order `filename`, `size`, `fileFolder`,
+`fieldMetadataId`, `fieldMetadataUniversalIdentifier`) — so a future removal is a deliberate edit to five
+tests rather than a silent drop. The live contrast that keeps the row honest is in
+`var-coercion-2026-12-03-{before,after,pm}.json`, leg `list-at-string-bang-in-file-folder`: reference
+`GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` /
+`hasDataKey:false` / `locations [{line:1,column:23}]`; port `BAD_USER_INPUT` / `Argument "fileFolder" is
+required` / `hasDataKey:true`.
+
+**The ref-only re-stamp cannot be done, and the coordinator's attribution is inverted.** Re-capturing the
+before half from "a real pre-#282 build" needs the reference's type list from `:3001`, which has no listener,
+so any new pair would have a live port side and a dead reference side. The existing pair does not need the
+re-run for the claim it supports: `git diff -U18 8f10f267 2596bd37 -- rust/crates/server/src/query/entry/graphql.rs`
+shows the three `input_object_spec` pushes hoisted **out** of the `if relation_targets.contains(...)` gate,
+i.e. the gate was still live at `8f10f267`, so the `before` file (623 published / 43 ref-only-null) is an
+honest `8f10f267` measurement and the `after` file — stamped `8f10f267` but labelled `ci283-8f10f267` and
+reading 632/34 — measured the uncommitted hoist. The provable pair is therefore `before` (`8f10f267`) ×
+`pm` (`2596bd37`), which the `pm` capture already provides; `43 → 34` should be cited with that pairing, not
+as "an unproven before-side stamp".
+
+**Wire leg on the rebuilt binary closes the row end to end.** `SERVER_BUILD_RC=0`, new
+`BIN_SHA=a1d269ba9f85`, `READY_AFTER=1s`, and the post-restart introspection probe reads `PROBE_TYPES=632`
+— the same published count the `after`/`pm` captures recorded, so the change moved no schema surface. Against
+`:3091` (`/tmp/ci290-wire.log`), the exact reference query
+`query($s:String!){ people(filter:{name:$s}, first:1){ edges { node { id } } } }` with `{"s":"x"}` now answers
+`BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / status 200 / `hasDataKey true` / `locations null` /
+`data.people: null` with the reference's message verbatim: **all six scored keys match**
+(`SIX_KEY_MATCH=True`), leaving `contentType` as the only difference — the port's `application/json;
+charset=utf-8` against the reference's bare `application/json`, which is **#297** and not this row. Two
+extra port-side legs on the same binary: `$s = "acme"` gives the identical `"0"` message (so the rule is
+first-key, not whole-value, as `Object.entries` implies), and the two deliberately-unchanged shapes still
+refuse — `$n = 5` and `$s = ""` both answer `Filter for field "name" must have exactly one operator`.

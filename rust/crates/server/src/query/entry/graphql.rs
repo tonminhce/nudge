@@ -9045,7 +9045,7 @@ mod tests {
 
     #[test]
     fn a_fractional_integer_connection_argument_answers_the_measured_database_text() {
-        for (name, value, rendered) in [
+        for (name, value, measured) in [
             ("first", json!(1.5), "2.5"),
             ("first", json!(2.5), "3.5"),
             ("first", json!(0.5), "1.5"),
@@ -9054,6 +9054,17 @@ mod tests {
             ("offset", json!(1.5), "1.5"),
             ("offset", json!(9.75), "9.75"),
         ] {
+            let number = value.as_f64().expect("fractional connection argument");
+            let bumped = if name == "offset" {
+                number
+            } else {
+                number + 1.0
+            };
+            let rendered = format!("{bumped}");
+            assert_eq!(
+                rendered, measured,
+                "{name} {value} does not follow the measured plus-one rule"
+            );
             let error =
                 validate_connection_arguments(&group_by_field(vec![(name.to_string(), value)]))
                     .expect_err(name);

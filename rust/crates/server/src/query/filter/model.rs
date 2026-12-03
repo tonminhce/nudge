@@ -908,6 +908,26 @@ fn composite_type_name(field_type: FieldMetadataType) -> String {
     output
 }
 
+fn composite_filter_entries(value: &Value) -> Vec<(String, Value)> {
+    match value {
+        Value::Object(entries) => entries
+            .iter()
+            .map(|(key, sub_value)| (key.clone(), sub_value.clone()))
+            .collect(),
+        Value::String(text) => text
+            .chars()
+            .enumerate()
+            .map(|(index, character)| (index.to_string(), Value::String(character.to_string())))
+            .collect(),
+        Value::Array(items) => items
+            .iter()
+            .enumerate()
+            .map(|(index, item)| (index.to_string(), item.clone()))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn compile_composite_filter(
     field_name: &str,
@@ -920,11 +940,13 @@ fn compile_composite_filter(
     use_direct_table_reference: bool,
     sink: &mut ParamSink,
 ) -> Result<Vec<WhereClause>, FilterError> {
-    let Some(entries) = value.as_object() else {
+    let entries = composite_filter_entries(value);
+
+    if entries.is_empty() && !matches!(value, Value::Object(_)) {
         return Err(FilterError::NotOneOperator {
             field: field_name.to_string(),
         });
-    };
+    }
 
     let mut clauses = Vec::new();
 
@@ -1205,6 +1227,21 @@ mod tests {
                 "empty_array_in",
                 r#"{"name": {"in": []}}"#,
                 "Invalid filter value for field name. Expected non-empty array",
+            ),
+            (
+                "composite_scalar_operand",
+                r#"{"fullName":"x"}"#,
+                "Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.",
+            ),
+            (
+                "composite_multi_char_scalar",
+                r#"{"fullName":"acme"}"#,
+                "Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.",
+            ),
+            (
+                "composite_list_operand",
+                r#"{"fullName":["a","b"]}"#,
+                "Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.",
             ),
         ];
 
