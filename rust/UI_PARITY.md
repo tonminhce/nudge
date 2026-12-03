@@ -9563,11 +9563,16 @@ introspection on both planes) and a `core_operation(field, variables, is_query)`
 
 Ownership rulings recorded so the next batch cannot re-create the collision:
 
-- `crates/server/src/workflow/**` has ONE landing path: branch `feature/workflow-wake` (`301041dd`).
+- `crates/server/src/workflow/**` LANDED through `feature/auth-flow-pages` in batch N (`450375f3`), and
+  branch `feature/workflow-wake` (`301041dd`) must NEVER land. The ruling recorded at the batch M merge
+  named `feature/workflow-wake` as the single landing path because
   `git diff feature/workflow-wake feature/auth-flow-pages -- rust/crates/server/src/workflow` measured
-  EMPTY, so the two branches carry identical committed content; only `.worktrees/auth-flow-pages` holds
-  newer UNCOMMITTED edits (`pending_wake_up.rs` 1,168 lines vs the committed 1,244, `wake.rs` 967), and
-  that worktree is read-only source material for the wake lane.
+  EMPTY at that moment, with only `.worktrees/auth-flow-pages` holding newer uncommitted edits. That
+  equality no longer holds: the auth-flow lane committed the compile-and-prove slice on its own branch
+  (`3a53c302` makes the wake slice build, `29a89653` records that the build break was the branch's own),
+  so `feature/auth-flow-pages` carries the buildable version and `feature/workflow-wake` carries the same
+  files without those fixes. Measure content per path at merge time, not the branch chosen at planning
+  time; a shared path with two owners is resolved by diffing the two branches on that path.
 - `metadata/api/**` belongs to the meta-converge lane, which also carries the salvaged `#227` public-auth
   slice as `8618cab7` (from `feature/md-error-envelope@17c93cc7`). That slice has never been compiled:
   the visibility of `service::stub_root` / `stub_root_value` is unverified, so `#227` stays OPEN.
