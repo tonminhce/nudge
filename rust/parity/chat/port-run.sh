@@ -7,7 +7,7 @@
 # workspace build; the bundle under test is always this worktree's dist.
 set -e
 
-WORKTREE=$(cd "$(dirname "$0")/../.." && pwd)
+WORKTREE=$(cd "$(dirname "$0")/../../.." && pwd)
 NUDGE_PORT=${NUDGE_PORT:-3041}
 BIN=${NUDGE_BIN:-/Users/tonminh-mac/Documents/GitHub/nudge/rust/target/debug/nudge-server}
 DIST=${NUDGE_FRONTEND_DIST:-$WORKTREE/rust/crates/front-app/dist}

@@ -30,6 +30,10 @@ STYLE_PROPS = (
     "paddingLeft",
     "borderTopWidth",
     "borderTopColor",
+    "borderBottomWidth",
+    "borderBottomColor",
+    "borderRightWidth",
+    "borderRightColor",
     "borderRadius",
     "display",
     "position",
@@ -227,6 +231,8 @@ def compare(reference, port):
                 }
             )
         for prop in STYLE_PROPS:
+            if prop not in (a.get("style") or {}):
+                continue
             va = (a.get("style") or {}).get(prop)
             vb = (b.get("style") or {}).get(prop)
             if not style_equal(prop, va, vb):

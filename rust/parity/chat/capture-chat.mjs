@@ -104,7 +104,8 @@ const guard = async () => {
 const domDump = `(() => {
   const px = (n) => Math.round(n * 100) / 100;
   const keep = ['fontSize','fontWeight','lineHeight','letterSpacing','color','backgroundColor','fontFamily',
-    'paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderTopColor','borderRadius',
+    'paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopWidth','borderTopColor',
+    'borderBottomWidth','borderBottomColor','borderRightWidth','borderRightColor','borderRadius',
     'display','position','flexDirection','justifyContent','alignItems','gap','overflowY','opacity','visibility',
     'boxShadow','textAlign','whiteSpace','width','height','minHeight','maxWidth','filter','backdropFilter'];
   const nodes = [];
@@ -145,7 +146,9 @@ const domDump = `(() => {
     visibleCount: nodes.filter((n) => n.vis).length,
     text: (document.body?.innerText ?? '').slice(0, 4000),
     nodes,
-    localStorage: Object.keys(localStorage).map((k) => k + '=' + String(localStorage.getItem(k)).slice(0, 24)),
+    localStorage: Object.keys(localStorage).map((k) =>
+      /token/i.test(k) ? k + '=<redacted>' : k + '=' + String(localStorage.getItem(k)).slice(0, 24),
+    ),
   };
 })();`;
 

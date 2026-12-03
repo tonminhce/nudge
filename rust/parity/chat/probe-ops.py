@@ -12,14 +12,16 @@ def call(origin, host, token, body):
     url = origin.rstrip("/") + "/metadata"
     if host and ".localhost" in host:
         url = "http://127.0.0.1" + host.split(".localhost", 1)[1] + "/metadata"
+    headers = {
+        "content-type": "application/json",
+        "authorization": "Bearer " + token,
+    }
+    if host:
+        headers["host"] = host
     req = urllib.request.Request(
         url,
         data=json.dumps(body).encode(),
-        headers={
-            "content-type": "application/json",
-            "authorization": "Bearer " + token,
-            "host": host,
-        },
+        headers=headers,
         method="POST",
     )
     try:

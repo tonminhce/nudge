@@ -9,10 +9,11 @@ set -e
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
 CHAT=rust/crates/front-app/src/pages/chat.rs
 APP=rust/crates/front-app/src/app.rs
+CSS=rust/crates/front-app/assets/chat.css
 export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/nudge-target-chat}
 
 cd "$ROOT" || exit 1
-if [ -n "$(git status --porcelain "$CHAT" "$APP")" ]; then
+if [ -n "$(git status --porcelain "$CHAT" "$APP" "$CSS")" ]; then
   printf 'the flip legs restore from git, commit these paths first\n' >&2
   exit 1
 fi
@@ -64,8 +65,24 @@ print("FLIP_APPLIED")
 PY
 }
 
+flip_all() {
+  file=$1
+  old=$2
+  python3 - "$file" "$old" <<'PY'
+import sys
+path, old = sys.argv[1], sys.argv[2]
+text = open(path).read()
+count = text.count(old)
+if count < 1:
+    print("FLIP_TARGET_MISSING count=%s" % count)
+    raise SystemExit(1)
+open(path, "w").write(text.replace(old, ""))
+print("FLIP_ALL_REMOVED=%s" % count)
+PY
+}
+
 unflip() {
-  git checkout -- "$CHAT" "$APP"
+  git checkout -- "$CHAT" "$APP" "$CSS"
   printf 'RESTORED_NEWCOUNT=%s THREADPORTAL=%s SENDDISABLED=%s ROUTE=%s\n' \
     "$(grep -ac 'chat-spacer-top' "$CHAT")" \
     "$(grep -ac 'chat-actions-portal' "$CHAT")" \
@@ -119,5 +136,30 @@ flip_file "$CHAT" "$(dirname "$0")/flips/F-old.txt" "$(dirname "$0")/flips/F-new
 run_chat FLIP_F
 unflip
 
-printf '== leg G: restored tree ==\n'
+printf '== leg G: the avatar masks stop being stretched ==\n'
+flip_all "$CSS" '  mask-size: 100% 100%;'
+run_chat FLIP_G
+unflip
+
+printf '== leg H: the header hairline is dropped ==\n'
+flip "$CSS" '  border-bottom: 1px solid var(--t-border-color-medium);' ''
+run_chat FLIP_H
+unflip
+
+printf '== leg I: the progress ring track stops being mixed ==\n'
+flip "$CSS" '  stroke: color-mix(in srgb, var(--t-border-color-strong) 50%, var(--t-background-quaternary) 50%);' '  stroke: var(--t-border-color-medium);'
+run_chat FLIP_I
+unflip
+
+printf '== leg J: the ring track loses its rotation ==\n'
+flip "$CSS" '  transform: rotate(-90deg);' ''
+run_chat FLIP_J
+unflip
+
+printf '== leg K: the send disc falls back to the squircle default ==\n'
+flip "$CSS" '  corner-shape: round;' ''
+run_chat FLIP_K
+unflip
+
+printf '== leg L: restored tree ==\n'
 run_chat GREEN
