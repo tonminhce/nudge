@@ -15,6 +15,7 @@ pub mod server_signature;
 
 use axum::extract::OriginalUri;
 use axum::extract::Request;
+use axum::http::header::CONTENT_TYPE;
 use axum::http::HeaderMap;
 use axum::http::Uri;
 use axum::http::{Method, StatusCode};
@@ -22,6 +23,7 @@ use axum::middleware;
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
+use http_body::Body as _;
 use serde_json::json;
 use tower::ServiceExt;
 
@@ -48,7 +50,7 @@ pub fn router(state: AppState) -> Router {
     let graphql_endpoint = graphql_routes.clone().with_state(state.clone());
     let forwarded = graphql_endpoint.clone();
 
-    Router::new()
+    let planes = Router::new()
         .route("/healthz", get(health::healthz))
         .merge(auth_routes)
         .merge(connection_provider::router())
@@ -84,12 +86,44 @@ pub fn router(state: AppState) -> Router {
         .merge(crate::file::router())
         .merge(rest_clusters::routes())
         .merge(rest_app::routes())
+        .with_state(state);
+
+    Router::new()
+        .fallback_service(planes)
+        .layer(middleware::from_fn(method_mismatch_as_not_found))
         .layer(middleware::from_fn(json_charset::json_content_charset))
         .layer(middleware::from_fn(json_etag::json_entity_tag))
         .layer(middleware::from_fn(json_framing::json_body_framing))
         .layer(middleware::from_fn(cors::cors_headers))
         .layer(middleware::from_fn(server_signature::powered_by_header))
-        .with_state(state)
+}
+
+fn cannot_route_response(method: &Method, path: &str) -> Response {
+    (
+        StatusCode::NOT_FOUND,
+        Json(json!({
+            "message": format!("Cannot {} {}", method, path),
+            "error": "Not Found",
+            "statusCode": 404,
+        })),
+    )
+        .into_response()
+}
+
+fn answered_without_a_body(response: &Response) -> bool {
+    response.status() == StatusCode::METHOD_NOT_ALLOWED
+        && !response.headers().contains_key(CONTENT_TYPE)
+        && response.body().size_hint().exact() == Some(0)
+}
+
+pub async fn method_mismatch_as_not_found(request: Request, next: middleware::Next) -> Response {
+    let method = request.method().clone();
+    let path = request.uri().path().to_owned();
+    let response = next.run(request).await;
+    if !answered_without_a_body(&response) {
+        return response;
+    }
+    cannot_route_response(&method, &path)
 }
 
 async fn forward_to_graphql(inner: Router, request: Request) -> Response {
@@ -120,15 +154,7 @@ async fn not_found_fallback(
             return response;
         }
     }
-    (
-        StatusCode::NOT_FOUND,
-        Json(json!({
-            "message": format!("Cannot {} {}", method, uri.path()),
-            "error": "Not Found",
-            "statusCode": 404,
-        })),
-    )
-        .into_response()
+    cannot_route_response(&method, uri.path())
 }
 
 fn owns_api_path(path: &str) -> bool {
@@ -143,7 +169,10 @@ fn owns_api_path(path: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use axum::body::Body;
+    use axum::http::header::ACCESS_CONTROL_ALLOW_METHODS;
     use axum::http::header::ALLOW;
+    use axum::http::header::CONTENT_TYPE;
+    use axum::http::header::ETAG;
     use axum::routing::any;
 
     use super::*;
@@ -215,24 +244,153 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_write_method_outside_the_graphql_plane_is_still_refused() {
-        let app = Router::new()
-            .route("/healthz", get(echo_method))
-            .with_state(());
-        let response = app
+    async fn a_write_method_outside_the_graphql_plane_answers_the_not_found_envelope() {
+        let response = live_leg(Method::PUT, "/healthz").await;
+        assert_eq!(
+            response.status(),
+            StatusCode::NOT_FOUND,
+            "the live router answers the reference's 404 for a write outside its plane, measured as \
+             PUT /healthz 404 over 70 bytes rather than axum's 405"
+        );
+        assert!(
+            response.headers().get(ALLOW).is_none(),
+            "the measured leg carries no method declaration, headers: {:?}",
+            response.headers()
+        );
+        let bytes = axum::body::to_bytes(response.into_body(), 512)
+            .await
+            .expect("readable body");
+        assert_eq!(
+            String::from_utf8_lossy(&bytes),
+            "{\"message\":\"Cannot PUT /healthz\",\"error\":\"Not Found\",\"statusCode\":404}",
+            "the write never reaches the graphql endpoint, which would have echoed POST"
+        );
+    }
+
+    fn live_app() -> Router {
+        crate::routes::router(crate::app_billing::test_support::redis_only_state(
+            "redis://127.0.0.1:6399",
+        ))
+    }
+
+    async fn live_leg(method: Method, path: &str) -> Response {
+        live_app()
             .oneshot(
                 Request::builder()
-                    .method(Method::PUT)
-                    .uri("/healthz")
+                    .method(method)
+                    .uri(path)
                     .body(Body::empty())
                     .expect("request builds"),
             )
             .await
-            .expect("serving the request");
+            .expect("serving the request")
+    }
+
+    #[tokio::test]
+    async fn a_method_mismatch_on_a_live_route_answers_the_not_found_envelope() {
+        for (method, path, body, value) in [
+            (
+                Method::POST,
+                "/healthz",
+                "{\"message\":\"Cannot POST /healthz\",\"error\":\"Not Found\",\"statusCode\":404}",
+                "W/\"47-H2iUXXJ/sN/6ZIsErGshXAHUOVs\"",
+            ),
+            (
+                Method::PUT,
+                "/healthz",
+                "{\"message\":\"Cannot PUT /healthz\",\"error\":\"Not Found\",\"statusCode\":404}",
+                "W/\"46-WgVdFOiLf2cwNX7F+fjtyST1E3A\"",
+            ),
+            (
+                Method::DELETE,
+                "/healthz",
+                "{\"message\":\"Cannot DELETE /healthz\",\"error\":\"Not Found\",\"statusCode\":404}",
+                "W/\"49-furdN0GoeaBuoJY/OlXCtphcq9M\"",
+            ),
+            (
+                Method::POST,
+                "/auth/apps/authorize",
+                "{\"message\":\"Cannot POST /auth/apps/authorize\",\"error\":\"Not Found\",\"statusCode\":404}",
+                "W/\"53-y7Zqy9KZUw9MhlxIy9onsnJvoPY\"",
+            ),
+            (
+                Method::GET,
+                "/oauth/introspect",
+                "{\"message\":\"Cannot GET /oauth/introspect\",\"error\":\"Not Found\",\"statusCode\":404}",
+                "W/\"4f-HlLLg6o6WjX7tXkk+Y7rkOM0Rb8\"",
+            ),
+        ] {
+            let response = live_leg(method.clone(), path).await;
+            assert_eq!(
+                response.status(),
+                StatusCode::NOT_FOUND,
+                "{method} {path} answers the reference's not-found shape, measured on \
+                 127.0.0.1:3001 as a 404 rather than axum's 405"
+            );
+            assert!(
+                response.headers().get(ALLOW).is_none(),
+                "{method} {path} carries no method declaration, headers: {:?}",
+                response.headers()
+            );
+            assert_eq!(
+                response.headers()[CONTENT_TYPE],
+                "application/json; charset=utf-8",
+                "{method} {path} carries the writer's charset"
+            );
+            assert_eq!(
+                response.headers()[ETAG],
+                value,
+                "{method} {path} carries the reference tag over the same bytes"
+            );
+            let bytes = axum::body::to_bytes(response.into_body(), 512)
+                .await
+                .expect("readable body");
+            assert_eq!(
+                String::from_utf8_lossy(&bytes),
+                body,
+                "{method} {path} carries the singular message envelope"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn a_live_preflight_leg_carries_no_method_declaration() {
+        let response = live_leg(Method::OPTIONS, "/healthz").await;
+        assert_eq!(
+            response.status(),
+            StatusCode::NO_CONTENT,
+            "the preflight answers 204 as the reference does"
+        );
+        assert_eq!(
+            response.headers()[ACCESS_CONTROL_ALLOW_METHODS],
+            "GET,HEAD,PUT,PATCH,POST,DELETE",
+            "the preflight keeps its CORS method list"
+        );
+        assert!(
+            response.headers().get(ALLOW).is_none(),
+            "the reference's OPTIONS /healthz 204 over 0 bytes carries access-control-allow-methods \
+             but no allow, headers: {:?}",
+            response.headers()
+        );
+    }
+
+    #[tokio::test]
+    async fn a_handler_answered_refusal_keeps_its_own_status_and_declaration() {
+        let response = live_leg(Method::GET, "/mcp").await;
         assert_eq!(
             response.status(),
             StatusCode::METHOD_NOT_ALLOWED,
-            "the graphql relay stays on its own plane"
+            "the mcp handler writes its own refusal, so the relayed not-found rewrite leaves it alone"
+        );
+        assert_eq!(
+            response.headers()[ALLOW],
+            "POST",
+            "the handler declares the method it accepts"
+        );
+        assert_eq!(
+            response.headers()[CONTENT_TYPE],
+            "application/json; charset=utf-8",
+            "the refusal keeps its JSON framing"
         );
     }
 

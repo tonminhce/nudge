@@ -4,6 +4,7 @@ use axum::http::header::CONTENT_TYPE;
 use axum::http::header::ETAG;
 use axum::http::header::IF_NONE_MATCH;
 use axum::http::HeaderMap;
+use axum::http::HeaderName;
 use axum::http::HeaderValue;
 use axum::http::Method;
 use axum::http::Response;
@@ -17,8 +18,8 @@ use sha1::Sha1;
 
 const UNTAGGED_PREFIXES: &[&str] = &["/graphql", "/metadata"];
 const MAX_TAGGED_BODY_BYTES: u64 = 4 * 1024 * 1024;
-const JSON_MIME: &str = "application/json";
 const CHARSET_PARAMETER: &str = "charset=";
+const STREAMED_SHELL_MARKERS: &[&str] = &["cdn-cache-control", "cloudflare-cdn-cache-control"];
 
 pub async fn json_entity_tag(request: Request, next: Next) -> Response<Body> {
     let conditional = matches!(request.method(), &Method::GET | &Method::HEAD)
@@ -64,21 +65,25 @@ fn is_taggable(path: &str, headers: &HeaderMap) -> bool {
     {
         return false;
     }
+    if STREAMED_SHELL_MARKERS
+        .iter()
+        .copied()
+        .any(|marker| headers.contains_key(HeaderName::from_static(marker)))
+    {
+        return false;
+    }
     let Some(value) = headers
         .get(CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
     else {
         return false;
     };
-    let mut parameters = value.split(';');
-    let mime = parameters.next().unwrap_or_default().trim();
-    mime.eq_ignore_ascii_case(JSON_MIME)
-        && parameters.any(|parameter| {
-            parameter
-                .trim()
-                .to_ascii_lowercase()
-                .starts_with(CHARSET_PARAMETER)
-        })
+    value.split(';').skip(1).any(|parameter| {
+        parameter
+            .trim()
+            .to_ascii_lowercase()
+            .starts_with(CHARSET_PARAMETER)
+    })
 }
 
 pub(crate) fn entity_tag(bytes: &[u8]) -> String {
@@ -131,6 +136,8 @@ mod tests {
 
     const CHARSET_JSON: &str = "application/json; charset=utf-8";
     const BARE_JSON: &str = "application/json";
+    const LINKSET_JSON: &str =
+        "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"; charset=utf-8";
 
     fn served(
         body: Value,
@@ -156,6 +163,8 @@ mod tests {
         let metadata_body = body.clone();
         let rest_body = body.clone();
         let shell_body = body.clone();
+        let catalog_body = body.clone();
+        let streamed_body = body.clone();
         Router::new()
             .route(
                 "/healthz",
@@ -191,6 +200,36 @@ mod tests {
                 get(move || {
                     let body = shell_body.clone();
                     async move { served(body, "text/html; charset=utf-8", &[]) }
+                }),
+            )
+            .route(
+                "/api-catalog",
+                get(move || {
+                    let body = catalog_body.clone();
+                    async move {
+                        served(
+                            body,
+                            LINKSET_JSON,
+                            &[("cache-control", "public, max-age=3600")],
+                        )
+                    }
+                }),
+            )
+            .route(
+                "/static-shell",
+                get(move || {
+                    let body = streamed_body.clone();
+                    async move {
+                        served(
+                            body,
+                            "text/html; charset=utf-8",
+                            &[
+                                ("cache-control", "no-store"),
+                                ("cdn-cache-control", "no-store"),
+                                ("cloudflare-cdn-cache-control", "no-store"),
+                            ],
+                        )
+                    }
                 }),
             )
             .layer(axum::middleware::from_fn(json_entity_tag))
@@ -251,11 +290,54 @@ mod tests {
         );
     }
 
+    fn weak_tag(bytes: &[u8]) -> String {
+        let digest = base64::engine::general_purpose::STANDARD
+            .encode(Sha1::digest(bytes))
+            .trim_end_matches('=')
+            .to_owned();
+        format!("W/\"{:x}-{digest}\"", bytes.len())
+    }
+
     #[tokio::test]
-    async fn a_non_json_leg_carries_no_tag() {
+    async fn an_html_leg_with_a_charset_parameter_carries_the_weak_tag() {
+        let body = json!({"detail": "the unsubscription token is not valid"});
+        let value = tag("/shell", body.clone())
+            .await
+            .expect("the html leg is tagged");
+        let raw = serde_json::to_vec(&body).expect("serialisable");
+        assert_eq!(
+            value.to_str().expect("readable tag"),
+            weak_tag(&raw),
+            "the reference tags its charset-bearing text/html leg, measured as GET \
+             /emailing/unsubscribe 400 over 685 bytes with ETag W/\"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g\""
+        );
+    }
+
+    #[tokio::test]
+    async fn a_linkset_leg_with_a_charset_parameter_carries_the_weak_tag() {
+        let body = json!({"linkset": [{"anchor": "http://127.0.0.1:3001/rest"}]});
+        let value = tag("/api-catalog", body.clone())
+            .await
+            .expect("the linkset leg is tagged");
+        let raw = serde_json::to_vec(&body).expect("serialisable");
+        assert_eq!(
+            value.to_str().expect("readable tag"),
+            weak_tag(&raw),
+            "the reference tags its application/linkset+json leg, measured as GET \
+             /.well-known/api-catalog 200 over 1745 bytes with ETag \
+             W/\"6d1-QXeE2yAG06+oKYz1P4TgLkMiFyI\""
+        );
+    }
+
+    #[tokio::test]
+    async fn the_streamed_shell_leg_stays_untagged() {
         assert!(
-            tag("/shell", json!({})).await.is_none(),
-            "the served html document is not a JSON resource"
+            tag("/static-shell", json!({"markup": "<!doctype html>"}))
+                .await
+                .is_none(),
+            "the reference streams the shell document instead of writing it, measured as GET \
+             /nope-frontend-xyz 200 over 103235 bytes carrying CDN-Cache-Control and \
+             Cloudflare-CDN-Cache-Control with no ETag"
         );
     }
 
