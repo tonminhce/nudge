@@ -1019,6 +1019,81 @@ async function waitForGone(sel, ms = 6000) {
   return { goneMs: null, closing, capped: true };
 }
 
+// A widget that renders under a different role or hashed class on one side is still the same widget;
+// resolve it through the node that took focus, or through the generic overlay roles, and record which
+// route resolved it so the pair is auditable. Returns found:false plus a positioned-node inventory when
+// nothing appeared at all, which is the difference between a selector gap and a missing behavior.
+async function resolveOverlayFallback() {
+  const raw = await ev(`(() => {
+    const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 8 && r.height > 8; };
+    const ae = document.activeElement;
+    const focus = ae ? ae.tagName.toLowerCase() + '.' + String(ae.getAttribute('class') || '').slice(0, 24) : null;
+    let hit = null, how = null;
+    if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) {
+      for (let n = ae.parentElement; n && n !== document.body; n = n.parentElement) {
+        const s = getComputedStyle(n);
+        if ((s.position === 'fixed' || s.position === 'absolute') && vis(n)) { hit = n; how = 'focused-input-ancestor'; break; }
+      }
+    }
+    if (!hit) {
+      for (const sel of ['[role=dialog]', '[role=listbox]', '[class*=command-menu]', '[class*=menu-panel]']) {
+        const el = [...document.querySelectorAll(sel)].find(vis);
+        if (el) { hit = el; how = 'selector:' + sel; break; }
+      }
+    }
+    const inventory = [...document.querySelectorAll('body *')]
+      .filter((el) => { const s = getComputedStyle(el); const r = el.getBoundingClientRect(); return (s.position === 'fixed' || s.position === 'absolute') && r.width > 60 && r.height > 40 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.02; })
+      .slice(0, 8)
+      .map((el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return { tag: el.tagName.toLowerCase(), cls: String(el.getAttribute('class') || '').slice(0, 44), role: el.getAttribute('role'), text: (el.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 48), rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }, z: s.zIndex, kids: el.querySelectorAll('*').length }; });
+    if (!hit) return JSON.stringify({ found: false, focus, inventory });
+    hit.setAttribute('data-qcapture', 'fb');
+    const r = hit.getBoundingClientRect();
+    const s = getComputedStyle(hit);
+    return JSON.stringify({
+      found: true, how, focus, inventory,
+      tag: hit.tagName.toLowerCase(), cls: String(hit.getAttribute('class') || '').slice(0, 60), role: hit.getAttribute('role'),
+      rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+      transition: [s.transitionProperty, s.transitionDuration, s.transitionTimingFunction].join(' / '),
+      animation: s.animationName + ' ' + s.animationDuration,
+    });
+  })()`);
+  return JSON.parse(raw);
+}
+
+// The reference's column reorder runs on the HTML5 drag backend, which a synthetic mouse move never
+// starts, so dispatch the drag event sequence itself against the real header elements.
+async function syntheticDragStep(phase) {
+  const raw = await ev(`(() => {
+    const heads = [...document.querySelectorAll('[aria-roledescription="draggable"]')].filter((el) => !el.closest('[data-qnew]'));
+    if (heads.length < 2) return JSON.stringify({ ok: false, heads: heads.length });
+    const src = heads[0];
+    const dst = heads[Math.min(6, heads.length - 1)];
+    window.__Q_dt = window.__Q_dt || new DataTransfer();
+    const fire = (type, el) => {
+      const r = el.getBoundingClientRect();
+      el.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer: window.__Q_dt, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+    };
+    if (phase === 'start') fire('dragstart', src);
+    fire('dragenter', dst);
+    fire('dragover', dst);
+    const rc = src.getBoundingClientRect();
+    return JSON.stringify({ ok: true, heads: heads.length, from: (src.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 18), to: (dst.innerText || '').replace(/\\s+/g, ' ').trim().slice(0, 18), rect: { x: Math.round(rc.x), y: Math.round(rc.y), w: Math.round(rc.width), h: Math.round(rc.height) } });
+  })()`);
+  return JSON.parse(raw);
+}
+
+async function endSyntheticDrag() {
+  return ev(`(() => {
+    const heads = [...document.querySelectorAll('[aria-roledescription="draggable"]')];
+    if (!heads.length || !window.__Q_dt) return 'no-drag-state';
+    const dst = heads[0];
+    const r = dst.getBoundingClientRect();
+    dst.dispatchEvent(new DragEvent('dragend', { bubbles: true, cancelable: true, composed: true, dataTransfer: window.__Q_dt, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+    delete window.__Q_dt;
+    return 'dragend-dispatched';
+  })()`);
+}
+
 async function resetTo(page, readySel) {
   await pressEscape();
   await delay(100);
@@ -1064,14 +1139,20 @@ const ADD_COLUMN_SEL = '[aria-label="Add column"],.record-table-column-add-colum
 // and the one that actually grew the panel is the one recorded for the rep.
 async function triggerCommandMenu() {
   const count = () => ev(`document.querySelectorAll(${JSON.stringify(SEL['command-menu'])}).length`);
+  // A palette that renders under hashed classes never grows the pinned selector, so the chord is
+  // credited when it moves focus into a text field; the leg then resolves the root structurally.
+  const focusInput = () => ev(`/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')`);
   const before = await count();
+  const beforeFocus = await focusInput();
   const tried = [];
   for (const mods of [4, 2]) {
     await key('k', 'KeyK', 75, mods, 'k');
     await delay(220);
     const n = await count();
-    tried.push({ mods, n });
+    const f = await focusInput();
+    tried.push({ mods, n, focusInput: f });
     if (n > before) return { ok: true, how: mods === 4 ? 'meta+k' : 'ctrl+k', before, tried };
+    if (f && !beforeFocus) return { ok: true, how: `${mods === 4 ? 'meta' : 'ctrl'}+k:focus-signal`, before, tried };
   }
   // The reference styles with hashed emotion classes and its chord listener needs page focus, so
   // fall back to the semantic trigger the app itself renders and record which one opened the panel.
@@ -1114,14 +1195,18 @@ async function triggerToastPath() {
     return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
   })()`);
   if (!mark) return 'NO_EMAIL_INPUT';
+  // The reset-link throttle is keyed by address (three per fifteen minutes), so a constant probe
+  // address silently turns reps 4+ into a 429 and no toast on the port. A fresh address per rep
+  // keeps the same code path - unknown email, no reset target - and removes the limiter as a variable.
+  const email = `no-such-user-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@nowhere.test`;
   const p = JSON.parse(mark);
   await clickPt(p.x, p.y);
-  await session.insertText('no-such-user-216b@nowhere.test');
+  await session.insertText(email);
   await delay(500);
   await ev('(() => { const b = [...document.querySelectorAll("button")].find((x) => /continue|next/i.test(x.textContent || "")); if (b) b.click(); return b ? "continue" : null; })()');
   await delay(2200);
   await ev('(() => { const b = [...document.querySelectorAll("button,a")].find((x) => /forgot/i.test(x.textContent || "")); if (b) b.click(); return b ? "forgot" : null; })()');
-  return 'email+continue+forgot';
+  return { how: 'email+continue+forgot', email };
 }
 // Column order read from the real header row (the drag clone is excluded so a mid-drag sample stays honest).
 async function headerOrder() {
@@ -1236,7 +1321,8 @@ const SCENARIOS_CFG = {
       await delay(80);
       await session.cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x: lastDrag.x, y: lastDrag.y + 4, button: 'left', buttons: 0 });
       await delay(120);
-      return 'escape-cancel-then-release-at-origin';
+      const synth = await endSyntheticDrag();
+      return `escape-cancel-then-release-at-origin+${synth}`;
     },
   },
   focus: {
@@ -1277,13 +1363,40 @@ async function runOverlayRep(name, cfg, dir, prefix, rep) {
     }
     r.newNodes = tagged;
     r.topNode = tagged[0] || null;
-    appearedMs = Date.now() - t0;
-    capSel = tagged.length ? SEL.drag : cfg.sel;
+    r.dragTransport = 'pointer-moves';
+    if (!tagged.length) {
+      const t1 = Date.now();
+      let started = null;
+      while (Date.now() - t1 < 2000) {
+        started = await syntheticDragStep(tagged.length ? 'over' : 'start');
+        tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagNew(${JSON.stringify((lastDrag && lastDrag.hint) || '')}))`));
+        if (tagged.length) break;
+        await delay(60);
+      }
+      r.dragTransport = 'synthetic-dragevent';
+      r.dragSynth = started;
+      r.newNodes = tagged;
+      r.topNode = tagged[0] || null;
+      appearedMs = Date.now() - t0;
+      capSel = tagged.length ? SEL.drag : cfg.sel;
+    } else {
+      appearedMs = Date.now() - t0;
+    }
   } else {
-    appearedMs = await waitForSel(cfg.sel, name === 'toast' ? 9000 : 6000);
+    appearedMs = await waitForSel(cfg.sel, name === 'toast' ? 12000 : 6000);
     const tagged = JSON.parse(await ev(`JSON.stringify(window.__Q.tagCapture(${JSON.stringify(cfg.sel)}))`));
     r.tagged = tagged;
     capSel = tagged.tagged ? '[data-qcapture="1"]' : cfg.sel;
+    r.capSource = tagged.tagged ? 'primary' : null;
+    if (!tagged.tagged) {
+      const fb = await resolveOverlayFallback();
+      r.fallback = { found: fb.found, how: fb.how || null, focus: fb.focus || null, inventory: fb.inventory || [] };
+      if (fb.found) {
+        capSel = '[data-qcapture="fb"]';
+        r.capSource = 'fallback:' + fb.how;
+        if (appearedMs === null) appearedMs = await waitForSel(capSel, 1500);
+      }
+    }
   }
   r.appearedMs = appearedMs;
   r.capSel = capSel;
