@@ -1,0 +1,12 @@
+auth surface GET /auth/me -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+auth surface GET /auth/roles -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+auth surface POST /auth/api-keys -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+auth surface POST /auth/workspace -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+auth surface POST /auth/impersonate -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+auth surface POST /auth/stop-impersonation -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+auth surface POST /auth/workspace-invitations -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+auth surface GET /auth/workspace-invitations -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+data plane GET /rest/people?limit=2 -> 403 {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+data plane GET /rest/objects -> 403 {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+graphql plane POST /metadata -> 200 {"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+core plane POST /graphql -> 200 {"errors":[{"message":"Authentication required","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":{"id":"z+7x/s","message":"You must be authenticated to perform this action."},"code":"UNAUTHENTICATED"}}]}
