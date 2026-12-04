@@ -1,0 +1,4 @@
+SIZE 32MB /metadata sent=33554486 http=413 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+SIZE 32MB /graphql sent=33554486 http=413 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+SIZE 64MB /metadata sent=67108918 http=413 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}
+SIZE 64MB /graphql sent=67108918 http=413 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}

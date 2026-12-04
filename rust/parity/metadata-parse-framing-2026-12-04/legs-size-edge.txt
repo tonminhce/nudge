@@ -1,0 +1,3 @@
+WALL bytes=25000001 http=413 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENT
+WALL bytes=25000002 http=413 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENT
+WALL bytes=25165824 http=413 body={"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENT

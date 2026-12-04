@@ -12915,3 +12915,122 @@ unrelated to the arm under test. The probe email is now generated per run
 - The differ's `port-Mutation.txt` / `port-Query.txt` legs still answer from a failed introspection,
   so a port-only root such as `search` is invisible to the instrument and cannot be scored as
   `op-extra`. That is an instrument defect owned by the coordinator, not a parity claim.
+
+## Batch AW leg — the metadata payload framing row, the op-extra plane census, and the 25,000,000-byte wall
+
+Lane `9162a9af-e1bd-5528-abb8-df5b61a2a8ff` (`feature/meta-converge-2`), written on the AV tip
+`20ec9439` (43 rows / 39 groups). Two commits: `2ae177d8` (product + `rust/parity/metadata-parse-framing-2026-12-04/`)
+and `d18daa2a` (`rust/parity/metadata-op-extra-2026-12-04/`, `rust/parity/content-type-envelope-ae-2026-12-04/`).
+
+**The `framing` row is a status-code question, and the reference answers it in its body parser.**
+`POST /metadata` with the differ's shape: reference **400 / 111**, port was **200 / 103**. Four
+independent arguments that the 400 is parse-time and not validation-time, all captured on `:3001` with a
+signed root returning `data` first (`README.md` §1, `legs-two-sided-initial.txt`,
+`reference-layer-{refusals,headers,order}.txt`):
+
+- no parser-layer 400 carries `allow: GET, POST`; every handler-layer 400 does;
+- the parser message names a body parameter, never a GraphQL construct;
+- a syntactically valid document is refused identically when the media type makes the body an opaque
+  urlencoded string, and executes when the same bytes are declared `application/json`;
+- `{}` without a document key is refused as invalid JSON with a `SyntaxError` `originalError` (400 / 195),
+  while the handler's own missing-document answer is the **200** `Must provide query string.` reached only
+  by `query: null`.
+
+The row is real, not a fixture artifact. Measured pair after the change: `FRAMING ref POST /metadata
+http=400 bytes=111` against `port … http=400 bytes=111` with the same header set
+(`legs-differ-framing-{before,after}.txt`; before was `port http=200 bytes=103`).
+
+**Responder path now** (`crates/server/src/metadata/api.rs`): `POST_BODY_INVALID_JSON` `:78`,
+`query_less_refusal` `:127`, `request_media_type` `:164`, `payload_parser_refusal` `:190`,
+`unexpected_parameter_refusal` `:209`, `unsupported_media_refusal` `:217`, `parameter_type_refusal` `:227`,
+`unaccepted_type_word` `:242`, `form_payload` `:258`, `query_parameter_refusal` `:312`,
+`json_payload` `:323`, `request_payload` `:350`, `framing_gate` `:366`, `graphql_endpoint` `:382`.
+Media type selects the reader: `application/json` parses an object, `application/graphql` is the document,
+`application/x-www-form-urlencoded` and an undeclared type go through a qs-shaped pair reader (percent and
+`+` decoding, repeated names and a trailing `[]` becoming lists), anything else is the empty 415 streamed
+frame. Type words are the reference's: `string`, `number`, `boolean`, `array`, with `null` and object
+accepted, `variables` checked before `extensions` regardless of key order. 29 of 33 captured legs are now
+byte-identical on both sides.
+
+**Non-vacuity.** 27 mutants over the 28-leg pin
+`a_metadata_payload_is_refused_by_the_layer_that_reads_it` (`api.rs:2361`), log
+`rust/parity/metadata-parse-framing-2026-12-04/flip-log.txt`: `BASE_RC=0`
+(`test result: ok. 1 passed; 0 failed; … 2671 filtered out`), `ANCHOR_CENSUS_RC=0` with every anchor
+`hits=1`, 26 mutants `RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1`, `RESTORE_MATCH=1` on 27/27,
+`RESTORED_PATCH_LINES=657` equals `BASELINE_PATCH_LINES=657`, `FLIP_GREEN_RC=0` on the restored tree.
+Three rows read with care: `array-word-is-object` and `number-word-is-string` are caught but reported on
+an earlier leg (`EXPECT_HITS=0`) because the pin is one `#[test]` looping over the leg table and the first
+mismatch aborts the loop; `null-parameter-refused` is **green and equivalent** — serde maps a JSON null to
+`Option::None`, so the `Value::Null` arm of `unaccepted_type_word` is unreachable, while the reachable
+sibling (a `variables` value arriving as a string, which only a urlencoded body can produce) is captured
+byte-identical on both sides, 12/12 POST legs in `legs-string-variables.txt`. The
+`serde_json::from_slice` error arm is deliberately unflipped: the reference answers malformed JSON with its
+framework's exception document, not the GraphQL envelope (`README.md` §3, §7).
+
+**Legs run for this block.** `cargo fmt --all --check` rc 0. `cargo clippy -j 2 -p nudge-server
+--all-targets -- -D warnings` rc 0 (`/tmp/mc-ae-legs.log`, 15:13:48Z). The module suite
+`cargo test -p nudge-server --lib metadata::api` reads **297 passed / 80 failed** with
+`NUDGE_TEST_DATABASE_URL` emptied — 47 `metadata::api::service::db_tests`, 18
+`query/runner/test_support.rs:96`, 14 `metadata/api/handlers.rs` and 1 redis leg, and every failure message
+is `Database(Configuration(RelativeUrlWithoutBase))` or `… Redis: NotPresent`. That is an environment stamp,
+not a code verdict: the coordinator's `gate-batch.sh AW` is live (pids 20105 / 21027) on
+`nudge_workspace_test`, and `nudge_ui_parity` is the ledger instrument's. The DB-gated legs re-run on
+request once either is free.
+
+**Six `op-extra` rows: four are a plane mismatch, one is an instrument false positive, one is justified.**
+Census on both planes, both sides, signed (`rust/parity/metadata-op-extra-2026-12-04/`,
+`legs-root-{shapes,existence}.txt`, `legs-search-signature.txt`). The reference declares
+`currentWorkspace: Workspace!`, `recordPermissions(targets: [RecordTargetInput!]!)`,
+`createFileUpload(filename, size, fileFolder: FileFolder!, …): FileUploadTarget!` and
+`completeFileUpload(fileId: String!): FileWithSignedUrl!` on **/metadata** and none of them on /graphql
+(execution-time `Cannot query field`, which is stronger than an introspection miss). The port carries all
+six on **/graphql** and the same four on /metadata — proven behaviourally, since my /metadata refuses
+`__schema`: the missing-argument refusals come back byte-identical to the reference's, e.g.
+`Field "completeFileUpload" argument "fileId" of type "String!" is required, but it was not provided.`
+So four rows are roots the port declares twice, not roots the reference lacks, and the differ's anchor is
+wherever the return-type name is grepped. Callers pinned on the core transport:
+`front-core/src/file_upload.rs:246/:258/:265` (`Endpoint::Core`, asserted at `:647/:663/:674`),
+`front-app/src/record_merge.rs:250`; `currentWorkspace` has **0** frontend callers on this tip
+(`grep -rn currentWorkspace front-app front-core front-ui` prints none). Closing the four needs the core
+registration dropped in `query/entry/graphql.rs` and the caller transport moved in the same commit —
+neither file is mine.
+
+`search` is the false positive: the reference's core plane resolves it
+(`searchInput: String!` and `limit: Int!` required, proven by coercion errors; `after` reaching
+`Invalid cursor: x`; `includedObjectNameSingulars` and `filter` executing; `edges.node → SearchRecord`,
+`pageInfo → SearchResultPageInfo`, no `nodes` field) while its `__schema` omits the root from 116 query
+fields. An `op-extra` row derived from that dump cannot be read as absence, and the same hiding is why the
+port's own metadata roots are invisible to the instrument.
+
+`abortFileUpload` stays a port-only extension with the reference-side capture showing no counterpart:
+/metadata answers `Cannot query field "abortFileUpload" on type "Mutation". Did you mean
+"createFileUpload" or "completeFileUpload"?`, /graphql refuses it, and no root on either reference plane
+contains `abort` or `search`. Every mutation leg in that directory omits its required arguments so nothing
+can persist, with a record census before and after.
+
+**The reference's request wall is 25,000,000 bytes; the port caps at 1 MiB and answers 200.**
+Bisection on the reference metadata plane with a valid document inside (`legs-size-{limit,exact,edge}.txt`):
+2 MB through **25,000,000** answer `200 {"data":{"__typename":"Query"}}`; **25,000,001** and above answer
+`413 {"errors":[{"message":"Request body too large","extensions":{"code":"REQUEST_ENTITY_TOO_LARGE"}}]}`
+(98 bytes, no `allow`), and the core plane moves identically at every size. The port compares against
+`MAX_BODY_BYTES` (`api.rs:74`, used at `:385`) and answers **200** with
+`Request body was too large or could not be read.` (`legs-body-limit.txt`). Two halves to a fix, both in
+this file: the constant with the reference's `> limit` equality semantics, and `DefaultBodyLimit::max(...)`
+on the metadata router built at `api.rs:117` — no `DefaultBodyLimit` exists anywhere in the crate, so
+axum's 2 MiB default silently gates the 1–2 MiB band before the handler ever runs. Not changed in this
+commit: it is a new divergence class, not the row under test, and the oversized-body answer is a
+DoS-shaped tradeoff the coordinator should see the numbers for first.
+
+**Open after this block.**
+1. Operation-name resolution, metadata plane (`metadata/api/graphql.rs`): four legs where the reference
+   answers 400 `OPERATION_RESOLUTION_FAILURE` and the port answers 200 `GRAPHQL_VALIDATION_FAILED`
+   (`legs-three-shapes-two-sided.txt`). Status code and code string, both sides captured.
+2. Nested `qs` bracket syntax (`variables[a][b]=1`) — the reference builds a nested object, the port models
+   only a repeated name and a trailing `[]`.
+3. `GET /metadata` with an unparseable `variables` string — reference **500 / 78**, port 200 / 117. A 500
+   is not a contract worth copying; recorded.
+4. Core-plane framing residuals for `query/entry/graphql.rs`: the port answers 200 / 89 and 200 / 117 where
+   the reference answers 400 / 195, the reference's two-operations leg is a 500 / 1079 stack trace, and
+   `format!("{name:?}")` escaping gives 152 bytes against the reference's 111/144.
+5. The metadata plane's `__schema` refusal (`api.rs:477` answers only the `__type` root when signed). It is
+   the single `introspection` row and it blocks the instrument from pairing metadata roots.

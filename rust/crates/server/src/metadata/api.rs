@@ -72,6 +72,10 @@ pub const JSON_CONTENT_TYPE: &str = "application/json";
 pub const METADATA_ALLOW_METHODS: &str = "GET, POST";
 
 const MAX_BODY_BYTES: usize = 1024 * 1024;
+const GRAPHQL_MEDIA_TYPE: &str = "application/graphql";
+const FORM_MEDIA_TYPE: &str = "application/x-www-form-urlencoded";
+const REQUEST_PARAMETERS: [&str; 4] = ["query", "operationName", "variables", "extensions"];
+const POST_BODY_INVALID_JSON: &str = "POST body sent invalid JSON.";
 
 impl GraphQlError {
     pub fn from_auth_error(error: &AuthError) -> Self {
@@ -120,7 +124,7 @@ pub fn router() -> Router<AppState> {
         .fallback(unrouted_path)
 }
 
-fn query_less_get_refusal(headers: &HeaderMap) -> Response {
+fn query_less_refusal(headers: &HeaderMap) -> Response {
     declare_supported_methods(graphql_json_response(
         StatusCode::OK,
         headers,
@@ -148,8 +152,236 @@ async fn unrouted_path() -> Response {
     (StatusCode::NOT_FOUND, ()).into_response()
 }
 
+enum RequestPayload {
+    Parsed(GraphqlRequestBody),
+    Refusal(Response),
+}
+
+/// The reference settles a metadata payload in two layers. Its body parser rejects a payload that is
+/// not a parameter object before the handler runs, and the handler rejects the shapes it can parse.
+/// Only the handler's refusals carry the verb allowance, and the ledger's framing row turns on which
+/// layer answered.
+fn request_media_type(headers: &HeaderMap) -> String {
+    headers
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_default()
+        .split(';')
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_lowercase()
+}
+
+fn bad_request_frame(message: String, headers: &HeaderMap, declares_methods: bool) -> Response {
+    let response = graphql_json_response(
+        StatusCode::BAD_REQUEST,
+        headers,
+        json!({"errors": [GraphQlError::new(message, "BAD_REQUEST").to_json()]}),
+    );
+
+    if declares_methods {
+        declare_supported_methods(response)
+    } else {
+        response
+    }
+}
+
+fn payload_parser_refusal(headers: &HeaderMap) -> Response {
+    graphql_json_response(
+        StatusCode::BAD_REQUEST,
+        headers,
+        json!({
+            "errors": [{
+                "message": POST_BODY_INVALID_JSON,
+                "extensions": {
+                    "code": "BAD_REQUEST",
+                    "originalError": {
+                        "name": "SyntaxError",
+                        "message": "Unexpected end of JSON input, \"\" is not valid JSON",
+                    },
+                },
+            }],
+        }),
+    )
+}
+
+fn unexpected_parameter_refusal(name: &str, headers: &HeaderMap) -> Response {
+    bad_request_frame(
+        format!("Unexpected parameter \"{name}\" in the request body."),
+        headers,
+        false,
+    )
+}
+
+fn unsupported_media_refusal() -> Response {
+    (
+        StatusCode::UNSUPPORTED_MEDIA_TYPE,
+        axum::body::Body::empty(),
+    )
+        .into_response()
+}
+
+/// `variables` and `extensions` only accept an absent value, a null, or an object, so a form value
+/// reaches the reference's type check as the string it is even when it is empty.
+fn parameter_type_refusal(body: &GraphqlRequestBody) -> Option<(&'static str, &'static str)> {
+    for (name, value) in [
+        ("variables", body.variables.as_ref()),
+        ("extensions", body.extensions.as_ref()),
+    ] {
+        if let Some(word) = value.and_then(unaccepted_type_word) {
+            return Some((name, word));
+        }
+    }
+
+    None
+}
+
+/// The type word the reference prints, spelled the way its validator spells it: an array is `array`,
+/// not the `object` that JavaScript's `typeof` answers, and `null` is an absent value.
+fn unaccepted_type_word(value: &Value) -> Option<&'static str> {
+    match value {
+        Value::Null | Value::Object(_) => None,
+        Value::Bool(_) => Some("boolean"),
+        Value::Number(_) => Some("number"),
+        Value::String(_) => Some("string"),
+        Value::Array(_) => Some("array"),
+    }
+}
+
+fn form_field(raw: &str) -> String {
+    percent_encoding::percent_decode_str(&raw.replace('+', " "))
+        .decode_utf8_lossy()
+        .into_owned()
+}
+
+fn form_payload(bytes: &[u8], headers: &HeaderMap) -> RequestPayload {
+    let text = String::from_utf8_lossy(bytes);
+    let mut body = GraphqlRequestBody {
+        query: None,
+        operation_name: None,
+        variables: None,
+        extensions: None,
+    };
+    let mut fields: Vec<(String, Vec<String>, bool)> = Vec::new();
+
+    for pair in text.split('&').filter(|pair| !pair.is_empty()) {
+        let (raw_name, raw_value) = pair.split_once('=').unwrap_or((pair, ""));
+        let decoded = form_field(raw_name);
+        let bracketed = decoded.ends_with("[]");
+        let name = decoded.strip_suffix("[]").unwrap_or(&decoded).to_string();
+
+        if !REQUEST_PARAMETERS.contains(&name.as_str()) {
+            return RequestPayload::Refusal(unexpected_parameter_refusal(&name, headers));
+        }
+
+        let value = form_field(raw_value);
+        match fields.iter_mut().find(|(seen, _, _)| *seen == name) {
+            Some((_, values, repeated)) => {
+                *repeated = true;
+                values.push(value);
+            }
+            None => fields.push((name, vec![value], bracketed)),
+        }
+    }
+
+    for (name, values, repeated) in fields {
+        let value = if repeated {
+            Value::Array(values.into_iter().map(Value::String).collect())
+        } else {
+            Value::String(values.into_iter().next().unwrap_or_default())
+        };
+
+        match name.as_str() {
+            "query" if !matches!(value, Value::String(_)) => {
+                return query_parameter_refusal(&value, headers)
+            }
+            "query" => body.query = Some(value.as_str().unwrap_or_default().to_string()),
+            "operationName" => {
+                body.operation_name = Some(value.as_str().unwrap_or_default().to_string())
+            }
+            "variables" => body.variables = Some(value),
+            "extensions" => body.extensions = Some(value),
+            _ => {}
+        }
+    }
+
+    RequestPayload::Parsed(body)
+}
+
+fn query_parameter_refusal(value: &Value, headers: &HeaderMap) -> RequestPayload {
+    RequestPayload::Refusal(bad_request_frame(
+        format!(
+            "Expected \"query\" param to be a string, but given {}.",
+            unaccepted_type_word(value).unwrap_or("object")
+        ),
+        headers,
+        true,
+    ))
+}
+
+fn json_payload(bytes: &[u8], headers: &HeaderMap) -> RequestPayload {
+    let Ok(raw) = serde_json::from_slice::<Value>(bytes) else {
+        return RequestPayload::Refusal(payload_parser_refusal(headers));
+    };
+    let Some(fields) = raw.as_object() else {
+        return RequestPayload::Refusal(payload_parser_refusal(headers));
+    };
+
+    if let Some(key) = fields
+        .keys()
+        .find(|key| !REQUEST_PARAMETERS.contains(&key.as_str()))
+    {
+        return RequestPayload::Refusal(unexpected_parameter_refusal(key, headers));
+    }
+
+    match fields.get("query") {
+        None => RequestPayload::Refusal(payload_parser_refusal(headers)),
+        Some(Value::String(_)) | Some(Value::Null) => {
+            match serde_json::from_value::<GraphqlRequestBody>(raw) {
+                Ok(body) => RequestPayload::Parsed(body),
+                Err(_) => RequestPayload::Refusal(payload_parser_refusal(headers)),
+            }
+        }
+        Some(value) => query_parameter_refusal(value, headers),
+    }
+}
+
+fn request_payload(media_type: &str, bytes: &[u8], headers: &HeaderMap) -> RequestPayload {
+    match media_type {
+        JSON_CONTENT_TYPE => json_payload(bytes, headers),
+        GRAPHQL_MEDIA_TYPE => RequestPayload::Parsed(GraphqlRequestBody {
+            query: Some(String::from_utf8_lossy(bytes).to_string()),
+            operation_name: None,
+            variables: None,
+            extensions: None,
+        }),
+        FORM_MEDIA_TYPE | "" => form_payload(bytes, headers),
+        _ => RequestPayload::Refusal(unsupported_media_refusal()),
+    }
+}
+
+/// A payload the parser accepted still has to reach the handler's own refusals, and the reference
+/// settles the absent document before it checks the type of `variables`.
+fn framing_gate(body: &GraphqlRequestBody, headers: &HeaderMap) -> Option<Response> {
+    if body.query.is_none() {
+        return Some(query_less_refusal(headers));
+    }
+
+    if let Some((name, word)) = parameter_type_refusal(body) {
+        return Some(bad_request_frame(
+            format!("Expected \"{name}\" param to be empty or an object, but given {word}."),
+            headers,
+            true,
+        ));
+    }
+
+    None
+}
+
 async fn graphql_endpoint(State(state): State<AppState>, request: Request) -> Response {
     let (parts, body) = request.into_parts();
+    let media_type = request_media_type(&parts.headers);
     let bytes = match axum::body::to_bytes(body, MAX_BODY_BYTES).await {
         Ok(bytes) => bytes,
         Err(_) => {
@@ -162,18 +394,15 @@ async fn graphql_endpoint(State(state): State<AppState>, request: Request) -> Re
             )
         }
     };
-    let body: GraphqlRequestBody = match serde_json::from_slice(&bytes) {
-        Ok(body) => body,
-        Err(_) => {
-            return graphql_json_response(
-                StatusCode::OK,
-                &parts.headers,
-                error_payload(&[GraphQlError::validation(
-                    "POST body missing, invalid, or not JSON.",
-                )]),
-            )
-        }
+    let body = match request_payload(&media_type, &bytes, &parts.headers) {
+        RequestPayload::Parsed(body) => body,
+        RequestPayload::Refusal(response) => return response,
     };
+
+    if let Some(response) = framing_gate(&body, &parts.headers) {
+        return response;
+    }
+
     execute_metadata_request(state, parts, body).await
 }
 
@@ -183,7 +412,7 @@ async fn graphql_get_response(
     headers: HeaderMap,
 ) -> Response {
     let Some(query) = parameters.get("query") else {
-        return query_less_get_refusal(&headers);
+        return query_less_refusal(&headers);
     };
     let variables = match parameters.get("variables") {
         Some(raw) => match serde_json::from_str(raw) {
@@ -2104,8 +2333,8 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_get_without_a_query_declares_the_supported_methods() {
-        let response = query_less_get_refusal(&HeaderMap::new());
+    async fn a_request_without_a_query_declares_the_supported_methods() {
+        let response = query_less_refusal(&HeaderMap::new());
 
         assert_eq!(response.status(), StatusCode::OK);
         assert_eq!(
@@ -2126,6 +2355,348 @@ mod tests {
                 }]
             })
         );
+    }
+
+    #[tokio::test]
+    async fn a_metadata_payload_is_refused_by_the_layer_that_reads_it() {
+        enum Outcome {
+            Document(&'static str),
+            Streamed(StatusCode),
+            Frame(StatusCode, bool, Value),
+        }
+
+        let invalid_json = json!({
+            "errors": [{
+                "message": POST_BODY_INVALID_JSON,
+                "extensions": {
+                    "code": "BAD_REQUEST",
+                    "originalError": {
+                        "name": "SyntaxError",
+                        "message": "Unexpected end of JSON input, \"\" is not valid JSON"
+                    }
+                }
+            }]
+        });
+        let parameter_frame = |param: &str, word: &str| {
+            json!({"errors": [{
+                "message": format!(
+                    "Expected \"{param}\" param to be empty or an object, but given {word}."
+                ),
+                "extensions": {"code": "BAD_REQUEST"}
+            }]})
+        };
+        let document_frame = |word: &str| {
+            json!({"errors": [{
+                "message": format!("Expected \"query\" param to be a string, but given {word}."),
+                "extensions": {"code": "BAD_REQUEST"}
+            }]})
+        };
+        let legs = [
+            (
+                "form body that is not a parameter pair",
+                FORM_MEDIA_TYPE,
+                b"{}".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    false,
+                    json!({"errors": [{
+                        "message": "Unexpected parameter \"{}\" in the request body.",
+                        "extensions": {"code": "BAD_REQUEST"}
+                    }]}),
+                ),
+            ),
+            (
+                "body with no declared media type",
+                "",
+                b"{}".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    false,
+                    json!({"errors": [{
+                        "message": "Unexpected parameter \"{}\" in the request body.",
+                        "extensions": {"code": "BAD_REQUEST"}
+                    }]}),
+                ),
+            ),
+            (
+                "json object with no document parameter",
+                JSON_CONTENT_TYPE,
+                b"{}".as_slice(),
+                Outcome::Frame(StatusCode::BAD_REQUEST, false, invalid_json.clone()),
+            ),
+            (
+                "json array body",
+                JSON_CONTENT_TYPE,
+                b"[]".as_slice(),
+                Outcome::Frame(StatusCode::BAD_REQUEST, false, invalid_json.clone()),
+            ),
+            (
+                "json body with an unknown parameter",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"query{ __typename }\",\"bogus\":1}".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    false,
+                    json!({"errors": [{
+                        "message": "Unexpected parameter \"bogus\" in the request body.",
+                        "extensions": {"code": "BAD_REQUEST"}
+                    }]}),
+                ),
+            ),
+            (
+                "document parameter that is not a string",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":123}".as_slice(),
+                Outcome::Frame(StatusCode::BAD_REQUEST, true, document_frame("number")),
+            ),
+            (
+                "document parameter that is null",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":null}".as_slice(),
+                Outcome::Frame(
+                    StatusCode::OK,
+                    true,
+                    json!({"errors": [{
+                        "message": "Must provide query string.",
+                        "extensions": {"code": "BAD_REQUEST"}
+                    }]}),
+                ),
+            ),
+            (
+                "form document with a string variables value",
+                FORM_MEDIA_TYPE,
+                b"query=query%7B__typename%7D&variables=%7B%7D".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("variables", "string"),
+                ),
+            ),
+            (
+                "form document with an empty variables value",
+                FORM_MEDIA_TYPE,
+                b"query=query%7B__typename%7D&variables=".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("variables", "string"),
+                ),
+            ),
+            (
+                "form document with an empty extensions value",
+                FORM_MEDIA_TYPE,
+                b"query=query%7B__typename%7D&extensions=".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("extensions", "string"),
+                ),
+            ),
+            (
+                "form document with a bracketed variables value",
+                FORM_MEDIA_TYPE,
+                b"query=query%7B__typename%7D&variables%5B%5D=a".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("variables", "array"),
+                ),
+            ),
+            (
+                "form document repeated so the reference sees a list",
+                FORM_MEDIA_TYPE,
+                b"query=query%7B__typename%7D&query=query%7B__typename%7D".as_slice(),
+                Outcome::Frame(StatusCode::BAD_REQUEST, true, document_frame("array")),
+            ),
+            (
+                "body with a number variables value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"query{ __typename }\",\"variables\":123}".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("variables", "number"),
+                ),
+            ),
+            (
+                "body with an array variables value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"query{ __typename }\",\"variables\":[]}".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("variables", "array"),
+                ),
+            ),
+            (
+                "body with a boolean extensions value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"query{ __typename }\",\"extensions\":true}".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("extensions", "boolean"),
+                ),
+            ),
+            (
+                "body with a string extensions value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"query{ __typename }\",\"extensions\":\"x\"}".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("extensions", "string"),
+                ),
+            ),
+            (
+                "body with an object document value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":{\"a\":1}}".as_slice(),
+                Outcome::Frame(StatusCode::BAD_REQUEST, true, document_frame("object")),
+            ),
+            (
+                "body with two unusable parameters",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"query{ __typename }\",\"variables\":\"v\",\"extensions\":true}"
+                    .as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("variables", "string"),
+                ),
+            ),
+            (
+                "body whose extensions key comes first",
+                JSON_CONTENT_TYPE,
+                b"{\"extensions\":\"e\",\"query\":\"query{ __typename }\",\"variables\":\"v\"}"
+                    .as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    parameter_frame("variables", "string"),
+                ),
+            ),
+            (
+                "body with an array document value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":[]}".as_slice(),
+                Outcome::Frame(StatusCode::BAD_REQUEST, true, document_frame("array")),
+            ),
+            (
+                "body with a boolean document value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":true}".as_slice(),
+                Outcome::Frame(StatusCode::BAD_REQUEST, true, document_frame("boolean")),
+            ),
+            (
+                "body with an object variables value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"query{ __typename }\",\"variables\":{\"a\":1}}".as_slice(),
+                Outcome::Document("query{ __typename }"),
+            ),
+            (
+                "body with a null variables value",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"query{ __typename }\",\"variables\":null}".as_slice(),
+                Outcome::Document("query{ __typename }"),
+            ),
+            (
+                "media type neither layer parses",
+                "text/plain",
+                b"{\"query\":\"query{ __typename }\"}".as_slice(),
+                Outcome::Streamed(StatusCode::UNSUPPORTED_MEDIA_TYPE),
+            ),
+            (
+                "document that is an empty string",
+                JSON_CONTENT_TYPE,
+                b"{\"query\":\"\"}".as_slice(),
+                Outcome::Document(""),
+            ),
+            (
+                "media type with parameters and mixed case",
+                "application/JSON; CHARSET=UTF-8",
+                b"{\"query\":\"query{ __typename }\"}".as_slice(),
+                Outcome::Document("query{ __typename }"),
+            ),
+            (
+                "form document whose spacing came from a plus sign",
+                FORM_MEDIA_TYPE,
+                b"query=query+{+__typename+}".as_slice(),
+                Outcome::Document("query { __typename }"),
+            ),
+            (
+                "raw document media type",
+                GRAPHQL_MEDIA_TYPE,
+                b"query { __typename }".as_slice(),
+                Outcome::Document("query { __typename }"),
+            ),
+        ];
+
+        for (name, media, raw, outcome) in legs {
+            let mut headers = HeaderMap::new();
+
+            if !media.is_empty() {
+                headers.insert(
+                    CONTENT_TYPE,
+                    HeaderValue::from_str(media).expect("media type header"),
+                );
+            }
+
+            let media_type = request_media_type(&headers);
+            let (refusal, document) = match request_payload(&media_type, raw, &headers) {
+                RequestPayload::Parsed(body) => (framing_gate(&body, &headers), body.query.clone()),
+                RequestPayload::Refusal(response) => (Some(response), None),
+            };
+
+            match outcome {
+                Outcome::Document(expected) => {
+                    assert!(
+                        refusal.is_none(),
+                        "leg {name}: the reference hands this payload to its document parser, so no framing layer may refuse it"
+                    );
+                    assert_eq!(
+                        document.as_deref(),
+                        Some(expected),
+                        "leg {name}: the text reaching the document parser is the decoded body the reference executes"
+                    );
+                }
+                Outcome::Streamed(status) => {
+                    let response =
+                        refusal.unwrap_or_else(|| panic!("leg {name}: no streamed frame answered"));
+                    assert_eq!(response.status(), status, "leg {name}");
+                    assert!(
+                        response.headers().get(CONTENT_TYPE).is_none(),
+                        "leg {name}: the reference streams this refusal without a content type"
+                    );
+                    assert!(
+                        axum::body::to_bytes(response.into_body(), 4_096)
+                            .await
+                            .expect("readable body")
+                            .is_empty(),
+                        "leg {name}: the reference gives up the body and the length together"
+                    );
+                }
+                Outcome::Frame(status, declares_methods, expected) => {
+                    let response =
+                        refusal.unwrap_or_else(|| panic!("leg {name}: no frame answered"));
+                    assert_eq!(response.status(), status, "leg {name}");
+                    assert_eq!(
+                        response.headers().get(ALLOW).is_some(),
+                        declares_methods,
+                        "leg {name}: only the handler's own refusals declare the supported methods, the body parser answers before it"
+                    );
+                    let body = axum::body::to_bytes(response.into_body(), 4_096)
+                        .await
+                        .expect("readable body");
+
+                    assert_eq!(
+                        serde_json::from_slice::<Value>(&body).expect("json body"),
+                        expected,
+                        "leg {name}"
+                    );
+                }
+            }
+        }
     }
 
     #[test]
