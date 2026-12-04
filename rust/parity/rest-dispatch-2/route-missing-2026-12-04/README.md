@@ -145,8 +145,8 @@ without the capability existing, which is the metric-gaming this leg exists to c
 | --- | --- | --- | --- |
 | `revert_guard` | `item_route` back to `Uuid::parse_str` | 101 | `a_rejected_metadata_identifier_answers_the_measured_nest_pipe_body ... FAILED` |
 | `version_1_to_5` | version nibble narrowed to Nest's set | 101 | `the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... FAILED` |
-| `drop_nil_max` | nil/max forms rejected | 101 | `the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... FAILED` |
-| `widen_variant` | variant nibble accepts `c`-`f` | 101 | `the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... FAILED` |
+| `drop_nil_max` | the `MAX_UUID` acceptance arm dropped | 101 | `the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... FAILED` |
+| `widen_variant` | variant nibble also accepts `c`/`C` | 101 | `the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... FAILED` |
 
 Each leg ends with `RESTORED_IDENTICAL=<mutant>`; the closing run is `LEG=green_full RC=0` with
 `test result: ok. 21 passed; 0 failed; 2583 filtered out` (`/tmp/rd2/test-green-1.log`, `TEST_RC=0`).
@@ -172,6 +172,19 @@ Artifacts: `rust/parity/backend/api-surface-diff-2026-12-04-1c41b3c8-seeded.{jso
 `rust/UI_PARITY.md` group examples, not part of any row identity.
 `rust/UI_PARITY.md` is untouched in this worktree (`git diff --stat -- rust/UI_PARITY.md` is empty) —
 the splice between the GENERATED markers is yours.
+
+## Post-merge legs and the coordinator's own confirmation
+
+`1c41b3c8` was folded into main by the batch AB merge `b109352b`, main then published the post-AB ledger as
+`44edebe4`. This branch merged main (`196b0031`, merge of `b0c5c5fc`, which descends from `d6e57e35`) and the
+module legs were re-run on the merged tip: `FMT_RC=0`, `TEST_RC=0`,
+`test result: ok. 21 passed; 0 failed; 2585 filtered out`, `ERROR_LINES=0`
+(`post-merge-legs.log`; the filtered count rose from 2583 to 2585 because main brought two new tests).
+
+Main's published table independently confirms both metadata legs closed — `rust/UI_PARITY.md` on `44edebe4`
+lists exactly one `route-missing` row (`:6512`, `/rest/dashboards/{}/duplicate`) and its dispatcher note
+(`:6519`) reads "32 paths cleared as dispatcher/live-served", matching this lane's
+`dispatchCoveredMissing` 30 → 32. The anchor string on main already carries the `mod.rs:55` drift.
 
 ## Two things measured on the way that are not in the brief
 
