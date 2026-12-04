@@ -861,6 +861,48 @@ mod tests {
             "database"
         );
     }
+
+    #[test]
+    fn the_consume_mount_spawns_both_recovery_loops() {
+        let source = std::fs::read_to_string(format!(
+            "{}/src/workflow/dispatcher.rs",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .expect("the dispatcher source ships with the crate");
+        let marker = "if consume {";
+        let from = source
+            .find(marker)
+            .expect("the installer has a consume branch");
+        let bytes = source.as_bytes();
+        let mut depth = 0usize;
+        let mut index = from + marker.len() - 1;
+        let mut until = source.len();
+
+        while index < bytes.len() {
+            match bytes[index] {
+                b'{' => depth += 1,
+                b'}' if depth == 1 => {
+                    until = index;
+                    break;
+                }
+                b'}' => depth -= 1,
+                _ => {}
+            }
+            index += 1;
+        }
+
+        let spawned = &source[from..until];
+
+        for name in [
+            "tokio::spawn(run_stale_run_reconciler(",
+            "tokio::spawn(run_run_retention_sweeper(",
+        ] {
+            assert!(
+                spawned.contains(name),
+                "the consume mount must spawn {name} or the recovery loop never runs"
+            );
+        }
+    }
 }
 
 #[cfg(test)]
