@@ -1,0 +1,5 @@
+18a1a406 Merge commit '4f8c2c33'
+ce1cb130 Merge commit '694da39d'
+694da39d Merge the published tip c4004239 into feature/rest-dispatch-2
+ec11b58c Port the reference's /rest/ai/generate-text denial and record the dashboard gap
+4f8c2c33 Initialize validation rule auth fixtures with the merged principal fields
