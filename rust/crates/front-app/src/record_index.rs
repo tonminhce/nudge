@@ -145,6 +145,7 @@ use crate::records::set_view_field_position;
 use crate::records::set_view_field_visibility;
 use crate::records::set_view_filters;
 use crate::records::set_view_sort;
+use crate::records::update_record;
 use crate::records::view_field_id_for;
 use crate::records::view_field_positions;
 use crate::records::view_filter_payloads;
@@ -153,6 +154,7 @@ use crate::records::KanbanGroupQuery;
 use crate::records::RecordMetadata;
 use crate::records::RecordPageArgs;
 use crate::records::RecordScanCancellation;
+use crate::records::ViewFieldPosition;
 use crate::records::WorkspaceMetadata;
 use crate::view_query::view_filter;
 use crate::view_query::view_order_by;
@@ -1058,6 +1060,240 @@ fn install_column_drag_listeners(state: ColumnDragState) {
     });
 }
 
+const ROW_DRAG_ACTIVATION_DISTANCE: f64 = 8.0;
+
+#[derive(Clone, Copy)]
+struct PendingRowDrag {
+    source: usize,
+    pointer_y: f64,
+}
+
+#[derive(Clone, Copy)]
+struct RowDrag {
+    source: usize,
+    seam: Option<usize>,
+    offset_y: f64,
+}
+
+fn row_seam_from_rects(rows: &[(usize, f64, f64)], pointer_y: f64) -> Option<usize> {
+    let mut best: Option<(f64, usize, f64)> = None;
+    for &(index, top, height) in rows {
+        let midpoint = top + height / 2.0;
+        let distance = (midpoint - pointer_y).abs();
+        if best.is_none_or(|(best_distance, _, _)| distance < best_distance) {
+            best = Some((distance, index, midpoint));
+        }
+    }
+    let (_, index, midpoint) = best?;
+    Some(if pointer_y < midpoint {
+        index
+    } else {
+        index + 1
+    })
+}
+
+pub fn record_row_drag_enabled(active_sort_count: usize) -> bool {
+    active_sort_count == 0
+}
+
+pub fn record_row_positions(records: &[Value]) -> Vec<ViewFieldPosition> {
+    records
+        .iter()
+        .filter_map(|record| {
+            let id = record["id"].as_str()?;
+            Some(ViewFieldPosition {
+                id: id.to_string(),
+                position: record["position"].as_f64().unwrap_or_default(),
+            })
+        })
+        .collect()
+}
+
+pub fn dropped_record_position(
+    ordered: &[ViewFieldPosition],
+    dragged_id: &str,
+    destination_index: usize,
+) -> Option<f64> {
+    let last = ordered.len().checked_sub(1)?;
+    let target = &ordered[destination_index.min(last)];
+    dragged_view_field_position(ordered, dragged_id, &target.id)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RecordRowDrop {
+    pub source: usize,
+    pub destination: usize,
+    pub position: f64,
+}
+
+pub fn record_row_drop(
+    records: &[Value],
+    dragged_id: &str,
+    seam: usize,
+    active_sort_count: usize,
+) -> Option<RecordRowDrop> {
+    if !record_row_drag_enabled(active_sort_count) {
+        return None;
+    }
+    let ordered = record_row_positions(records);
+    let source = ordered.iter().position(|row| row.id == dragged_id)?;
+    let destination = column_drag_destination(seam, source);
+    if destination == source {
+        return None;
+    }
+    let position = dropped_record_position(&ordered, dragged_id, destination)?;
+    Some(RecordRowDrop {
+        source,
+        destination,
+        position,
+    })
+}
+
+pub fn reorder_records(records: &[Value], source: usize, destination: usize) -> Option<Vec<Value>> {
+    let mut next = records.to_vec();
+    if source >= next.len() {
+        return None;
+    }
+    let record = next.remove(source);
+    next.insert(destination.min(next.len()), record);
+    Some(next)
+}
+
+#[derive(Clone, Copy)]
+struct RowDragState {
+    body: NodeRef<leptos::html::Div>,
+    pending: RwSignal<Option<PendingRowDrag>>,
+    drag: RwSignal<Option<RowDrag>>,
+    suppress_click: RwSignal<bool>,
+    on_commit: Callback<(usize, usize)>,
+}
+
+impl RowDragState {
+    fn row_rects(&self) -> Vec<(usize, f64, f64)> {
+        let Some(body) = self.body.get() else {
+            return Vec::new();
+        };
+        let Ok(nodes) = body.query_selector_all(":scope > .record-table-row[data-record-id]")
+        else {
+            return Vec::new();
+        };
+        (0..nodes.length())
+            .filter_map(|position| nodes.item(position))
+            .filter_map(|node| node.dyn_into::<web_sys::Element>().ok())
+            .filter_map(|element| {
+                let index = element
+                    .get_attribute("data-row-index")?
+                    .parse::<usize>()
+                    .ok()?;
+                let rect = element.get_bounding_client_rect();
+                Some((index, rect.top(), rect.height()))
+            })
+            .collect()
+    }
+
+    fn seam_at(&self, pointer_y: f64) -> Option<usize> {
+        row_seam_from_rects(&self.row_rects(), pointer_y)
+    }
+
+    fn reset(&self) {
+        self.drag.set(None);
+        self.pending.set(None);
+    }
+
+    fn begin_pointer(&self, source: usize, pointer_y: f64, target: &web_sys::Element) {
+        if self.drag.get_untracked().is_some() {
+            return;
+        }
+        if target.closest(".cell-drag").ok().flatten().is_none() {
+            return;
+        }
+        self.suppress_click.set(true);
+        self.pending.set(Some(PendingRowDrag { source, pointer_y }));
+    }
+
+    fn activate(&self, pending: PendingRowDrag, pointer_y: f64) {
+        self.drag.set(Some(RowDrag {
+            source: pending.source,
+            seam: self.seam_at(pointer_y),
+            offset_y: pointer_y - pending.pointer_y,
+        }));
+    }
+
+    fn move_pointer(&self, pointer_y: f64) {
+        let Some(pending) = self.pending.get_untracked() else {
+            return;
+        };
+        let Some(active) = self.drag.get_untracked() else {
+            if (pointer_y - pending.pointer_y).abs() < ROW_DRAG_ACTIVATION_DISTANCE {
+                return;
+            }
+            self.activate(pending, pointer_y);
+            return;
+        };
+        self.drag.set(Some(RowDrag {
+            seam: self.seam_at(pointer_y).or(active.seam),
+            offset_y: pointer_y - pending.pointer_y,
+            ..active
+        }));
+    }
+
+    fn end_pointer(&self) {
+        let Some(active) = self.drag.get_untracked() else {
+            self.pending.set(None);
+            return;
+        };
+        if let Some(seam) = active.seam {
+            self.on_commit.run((active.source, seam));
+        }
+        self.reset();
+    }
+}
+
+fn install_row_drag_listeners(state: RowDragState) {
+    let move_state = state;
+    let on_move = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::PointerEvent)>::new(
+        move |event: &web_sys::PointerEvent| move_state.move_pointer(event.client_y() as f64),
+    ));
+    let end_state = state;
+    let on_end = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::PointerEvent)>::new(
+        move |_event: &web_sys::PointerEvent| end_state.end_pointer(),
+    ));
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    on_move.with_value(|callback| {
+        let _ = window
+            .add_event_listener_with_callback("pointermove", callback.as_ref().unchecked_ref());
+    });
+    on_end.with_value(|callback| {
+        let _ =
+            window.add_event_listener_with_callback("pointerup", callback.as_ref().unchecked_ref());
+        let _ = window
+            .add_event_listener_with_callback("pointercancel", callback.as_ref().unchecked_ref());
+    });
+    on_cleanup(move || {
+        let Some(window) = web_sys::window() else {
+            return;
+        };
+        on_move.with_value(|callback| {
+            let _ = window.remove_event_listener_with_callback(
+                "pointermove",
+                callback.as_ref().unchecked_ref(),
+            );
+        });
+        on_end.with_value(|callback| {
+            let _ = window.remove_event_listener_with_callback(
+                "pointerup",
+                callback.as_ref().unchecked_ref(),
+            );
+            let _ = window.remove_event_listener_with_callback(
+                "pointercancel",
+                callback.as_ref().unchecked_ref(),
+            );
+        });
+    });
+}
+
 fn record_table_drag_clone(
     drag: ColumnDragState,
     field: FieldMetadata,
@@ -1922,6 +2158,7 @@ fn record_table_row(
     record: Value,
     plural: String,
     state: RecordTableState,
+    row_drag: RowDragState,
     on_activate: UnsyncCallback<String>,
     on_toggle: UnsyncCallback<(Value, bool)>,
 ) -> AnyView {
@@ -1939,8 +2176,28 @@ fn record_table_row(
             tabindex="0"
             data-record-id=row_dataset_id
             data-row-index=index
-            style=format!("top: {}px", index * ROW_HEIGHT)
+            data-dnd-dragging=move || {
+                row_drag
+                    .drag
+                    .get()
+                    .filter(|drag| drag.source == index && drag.seam.is_some())
+                    .map(|_| "true")
+            }
+            style=move || {
+                let base = format!("top: {}px", index * ROW_HEIGHT);
+                match row_drag.drag.get() {
+                    Some(drag) if drag.source == index && drag.seam.is_some() => format!(
+                        "{base}; transform: translateY({}px)",
+                        drag.offset_y.round()
+                    ),
+                    _ => base,
+                }
+            }
             on:click=move |_| {
+                if row_drag.suppress_click.get_untracked() {
+                    row_drag.suppress_click.set(false);
+                    return;
+                }
                 let path = format!("/objects/{click_plural}/{row_route_id}");
                 on_activate.run(path);
             }
@@ -1956,7 +2213,20 @@ fn record_table_row(
                 }
             }
         >
-            <div class="cell-drag table-cell record-table-column-drag-and-drop"></div>
+            <div
+                class="cell-drag table-cell record-table-column-drag-and-drop"
+                data-dnd-sortable-handle="true"
+                on:pointerdown=move |event| {
+                    let Some(target) = event
+                        .target()
+                        .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+                    else {
+                        return;
+                    };
+                    event.prevent_default();
+                    row_drag.begin_pointer(index, event.client_y() as f64, &target);
+                }
+            ></div>
             <div class="cell-checkbox table-cell record-table-column-checkbox">
                 <Show when=move || state.can_merge.get() fallback=|| view! { <span /> }>
                     <input
@@ -3418,6 +3688,78 @@ pub fn RecordIndexPage() -> impl IntoView {
             column_drag_state.layout_seams();
         }
     });
+    let row_sort_count = Signal::derive(move || {
+        let view_sorts = selected_view_id.get().map_or(0, |view_id| {
+            metadata.get().map_or(0, |record_metadata| {
+                record_metadata.view_metadata.sorts_for_view(&view_id).len()
+            })
+        });
+        if sort.get().is_some() {
+            view_sorts + 1
+        } else {
+            view_sorts
+        }
+    });
+    let row_drag_body = NodeRef::<leptos::html::Div>::new();
+    let row_drag_state = RowDragState {
+        body: row_drag_body,
+        pending: RwSignal::new(None::<PendingRowDrag>),
+        drag: RwSignal::new(None::<RowDrag>),
+        suppress_click: RwSignal::new(false),
+        on_commit: Callback::new(move |(source, seam): (usize, usize)| {
+            let current = records.get_untracked();
+            let Some(dragged_id) = current
+                .get(source)
+                .and_then(|record| record["id"].as_str())
+                .map(str::to_string)
+            else {
+                return;
+            };
+            let Some(drop) =
+                record_row_drop(&current, &dragged_id, seam, row_sort_count.get_untracked())
+            else {
+                return;
+            };
+            let Some(mut reordered) = reorder_records(&current, drop.source, drop.destination)
+            else {
+                return;
+            };
+            if let Some(moved) = reordered
+                .get_mut(drop.destination)
+                .and_then(Value::as_object_mut)
+            {
+                moved.insert(String::from("position"), Value::from(drop.position));
+            }
+            let previous = current;
+            records.set(reordered);
+            let Some(token) = auth.token.get_untracked() else {
+                return;
+            };
+            let plural = params.get_untracked().get("plural").unwrap_or_default();
+            let Some(record_metadata) = metadata.get_untracked() else {
+                return;
+            };
+            let Some(object) = record_metadata
+                .objects
+                .into_iter()
+                .find(|item| item.name_plural == plural)
+            else {
+                return;
+            };
+            let position = drop.position;
+            error.set(None);
+            leptos::task::spawn_local(async move {
+                let data = serde_json::json!({ "position": position });
+                if update_record(&token, &object, &dragged_id, data)
+                    .await
+                    .is_err()
+                {
+                    records.set(previous);
+                }
+            });
+        }),
+    };
+    install_row_drag_listeners(row_drag_state);
     let column_choices = Memo::new(move |_| {
         let Some(metadata) = metadata.get() else {
             return Vec::new();
@@ -4481,6 +4823,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                 <div class="record-table" style=table_style>
                     {move || record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state, column_menu, add_column)}
                     <div class="record-table-body"
+                        node_ref=row_drag_body
                         style=move || format!("height: {}px", records.with(|records| records.len()) * ROW_HEIGHT)
                         on:scroll=move |event| {
                             let Some(target) = event.target().and_then(|target| target.dyn_into::<web_sys::Element>().ok()) else {
@@ -4496,7 +4839,7 @@ pub fn RecordIndexPage() -> impl IntoView {
                         <For each=rows key=|(index, _)| *index let((index, record))>
                             {
                                 let row_plural = plural();
-                                record_table_row(index, record, row_plural, table_state, on_row_activate, on_row_toggle)
+                                record_table_row(index, record, row_plural, table_state, row_drag_state, on_row_activate, on_row_toggle)
                             }
                         </For>
                     </div>
@@ -5093,6 +5436,249 @@ mod tests {
         assert!(!row_keydown_activates(" ", true));
     }
 
+    #[test]
+    fn the_row_drop_seam_is_the_nearest_rows_vertical_half() {
+        let rows = [(0usize, 0.0f64, 33.0), (1, 33.0, 33.0), (2, 66.0, 33.0)];
+
+        assert_eq!(row_seam_from_rects(&rows, 10.0), Some(0));
+        assert_eq!(row_seam_from_rects(&rows, 20.0), Some(1));
+        assert_eq!(row_seam_from_rects(&rows, 40.0), Some(1));
+        assert_eq!(row_seam_from_rects(&rows, 55.0), Some(2));
+        assert_eq!(row_seam_from_rects(&rows, 200.0), Some(3));
+        assert_eq!(row_seam_from_rects(&[], 10.0), None);
+    }
+
+    #[test]
+    fn a_seam_below_a_neighbour_feeds_the_record_row_drop_decision() {
+        let rows = vec![
+            serde_json::json!({"id": "a", "position": 1}),
+            serde_json::json!({"id": "b", "position": 2}),
+        ];
+        let rects = [(0usize, 0.0f64, 33.0), (1, 33.0, 33.0)];
+
+        let seam = row_seam_from_rects(&rects, 55.0).expect("seam");
+        assert_eq!(seam, 2);
+        let drop = record_row_drop(&rows, "a", seam, 0).expect("drop");
+        assert_eq!((drop.source, drop.destination), (0, 1));
+    }
+
+    fn record_positions_fixture() -> Vec<ViewFieldPosition> {
+        ["1.0", "2.0", "3.0", "4.0"]
+            .iter()
+            .zip(["a", "b", "c", "d"])
+            .map(|(position, id)| ViewFieldPosition {
+                id: id.to_string(),
+                position: position.parse().expect("position"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn record_row_drag_is_enabled_only_without_active_sorts() {
+        assert!(record_row_drag_enabled(0));
+        assert!(!record_row_drag_enabled(1));
+        assert!(!record_row_drag_enabled(2));
+    }
+
+    #[test]
+    fn record_row_positions_read_id_and_position_in_view_order() {
+        let records = [
+            serde_json::json!({"id": "a", "position": 1}),
+            serde_json::json!({"id": "b", "position": 2}),
+            serde_json::json!({"id": "c"}),
+        ]
+        .to_vec();
+
+        assert_eq!(
+            record_row_positions(&records),
+            vec![
+                ViewFieldPosition {
+                    id: String::from("a"),
+                    position: 1.0
+                },
+                ViewFieldPosition {
+                    id: String::from("b"),
+                    position: 2.0
+                },
+                ViewFieldPosition {
+                    id: String::from("c"),
+                    position: 0.0
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn record_row_positions_skip_rows_without_an_id() {
+        let records = [
+            serde_json::json!({"id": "a", "position": 1}),
+            serde_json::json!({"position": 2}),
+        ]
+        .to_vec();
+
+        assert_eq!(
+            record_row_positions(&records),
+            vec![ViewFieldPosition {
+                id: String::from("a"),
+                position: 1.0
+            }]
+        );
+    }
+
+    #[test]
+    fn a_record_moved_past_the_last_row_lands_after_it() {
+        let rows = record_positions_fixture();
+
+        assert_eq!(dropped_record_position(&rows, "a", 4), Some(5.0));
+        assert_eq!(dropped_record_position(&rows, "a", 9), Some(5.0));
+    }
+
+    #[test]
+    fn a_record_moved_to_the_first_row_lands_before_it() {
+        let rows = record_positions_fixture();
+
+        assert_eq!(dropped_record_position(&rows, "c", 0), Some(0.0));
+    }
+
+    #[test]
+    fn a_record_moved_between_two_rows_lands_on_the_midpoint() {
+        let rows = record_positions_fixture();
+
+        assert_eq!(dropped_record_position(&rows, "a", 1), Some(2.5));
+        assert_eq!(dropped_record_position(&rows, "d", 2), Some(2.5));
+    }
+
+    #[test]
+    fn a_record_dropped_on_itself_keeps_its_position() {
+        let rows = record_positions_fixture();
+
+        assert_eq!(dropped_record_position(&rows, "b", 1), Some(2.0));
+    }
+
+    #[test]
+    fn a_record_dropped_into_an_empty_view_is_not_moved() {
+        assert_eq!(dropped_record_position(&[], "a", 0), None);
+    }
+
+    fn record_rows_fixture() -> Vec<Value> {
+        [
+            serde_json::json!({"id": "a", "position": 1}),
+            serde_json::json!({"id": "b", "position": 2}),
+            serde_json::json!({"id": "c", "position": 3}),
+            serde_json::json!({"id": "d", "position": 4}),
+        ]
+        .to_vec()
+    }
+
+    fn row_ids(records: &[Value]) -> Vec<&str> {
+        records
+            .iter()
+            .filter_map(|record| record["id"].as_str())
+            .collect()
+    }
+
+    #[test]
+    fn a_row_dropped_between_two_rows_resolves_the_seam_target_and_position() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(
+            record_row_drop(&rows, "a", 2, 0),
+            Some(RecordRowDrop {
+                source: 0,
+                destination: 1,
+                position: 2.5,
+            })
+        );
+    }
+
+    #[test]
+    fn a_row_dropped_at_the_trailing_seam_moves_after_the_last_row() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(
+            record_row_drop(&rows, "a", 4, 0),
+            Some(RecordRowDrop {
+                source: 0,
+                destination: 3,
+                position: 5.0,
+            })
+        );
+    }
+
+    #[test]
+    fn a_row_dropped_at_the_leading_seam_moves_to_the_top() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(
+            record_row_drop(&rows, "c", 0, 0),
+            Some(RecordRowDrop {
+                source: 2,
+                destination: 0,
+                position: 0.0,
+            })
+        );
+    }
+
+    #[test]
+    fn a_row_dropped_on_its_own_seam_is_not_moved() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(record_row_drop(&rows, "b", 1, 0), None);
+        assert_eq!(record_row_drop(&rows, "b", 2, 0), None);
+    }
+
+    #[test]
+    fn a_row_drag_with_active_sorts_is_not_persisted() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(record_row_drop(&rows, "a", 2, 1), None);
+        assert_eq!(record_row_drop(&rows, "a", 2, 2), None);
+    }
+
+    #[test]
+    fn an_unknown_dragged_record_is_not_moved() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(record_row_drop(&rows, "z", 2, 0), None);
+    }
+
+    #[test]
+    fn reordering_moves_the_record_to_the_destination_index() {
+        let rows = record_rows_fixture();
+
+        assert_eq!(
+            row_ids(&reorder_records(&rows, 0, 1).expect("reordered")),
+            vec!["b", "a", "c", "d"]
+        );
+        assert_eq!(
+            row_ids(&reorder_records(&rows, 3, 0).expect("reordered")),
+            vec!["d", "a", "b", "c"]
+        );
+    }
+
+    #[test]
+    fn reordering_an_unknown_source_index_returns_nothing() {
+        let rows = record_rows_fixture();
+
+        assert!(reorder_records(&rows, 9, 0).is_none());
+    }
+
+    #[test]
+    fn the_record_row_handle_carries_the_sortable_marker() {
+        let html = rendered_record_table();
+        let nodes = rendered_nodes(&html);
+
+        let handle = nodes
+            .iter()
+            .find(|node| {
+                node.has_class("cell-drag")
+                    && node.has_class("table-cell")
+                    && node.attribute("data-dnd-sortable-handle").is_some()
+            })
+            .expect("row drag handle carries the sortable marker");
+        assert_eq!(handle.attribute("data-dnd-sortable-handle"), Some("true"));
+    }
+
     fn column_drag_fixture(columns: RwSignal<Vec<FieldMetadata>>) -> ColumnDragState {
         ColumnDragState {
             head: NodeRef::new(),
@@ -5101,6 +5687,16 @@ mod tests {
             drag: RwSignal::new(None::<ColumnDrag>),
             clone_slot: RwSignal::new(None::<(usize, FieldMetadata)>),
             announcement: RwSignal::new(None::<String>),
+            suppress_click: RwSignal::new(false),
+            on_commit: Callback::new(|_: (usize, usize)| {}),
+        }
+    }
+
+    fn row_drag_fixture() -> RowDragState {
+        RowDragState {
+            body: NodeRef::new(),
+            pending: RwSignal::new(None::<PendingRowDrag>),
+            drag: RwSignal::new(None::<RowDrag>),
             suppress_click: RwSignal::new(false),
             on_commit: Callback::new(|_: (usize, usize)| {}),
         }
@@ -5166,6 +5762,7 @@ mod tests {
                     }),
                     String::from("people"),
                     state,
+                    row_drag_fixture(),
                     on_activate,
                     on_toggle,
                 );
