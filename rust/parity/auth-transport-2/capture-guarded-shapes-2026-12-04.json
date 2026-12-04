@@ -1,0 +1,114 @@
+{
+ "reference": [
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Missing authentication token\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":\"You must be authenticated to perform this action.\",\"code\":\"UNAUTHENTICATED\"}}],\"data\":null}",
+   "plane": "/metadata",
+   "case": "no-token"
+  },
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Token invalid.\",\"extensions\":{\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"subCode\":\"UNAUTHENTICATED\",\"code\":\"UNAUTHENTICATED\"}}]}",
+   "plane": "/metadata",
+   "case": "garbage"
+  },
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+   "plane": "/graphql",
+   "case": "no-token"
+  },
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Token invalid.\",\"extensions\":{\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"subCode\":\"UNAUTHENTICATED\",\"code\":\"UNAUTHENTICATED\"}}]}",
+   "plane": "/graphql",
+   "case": "garbage"
+  },
+  {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+   "plane": "/rest/objects",
+   "case": "no-token-get"
+  },
+  {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+   "plane": "/rest/people",
+   "case": "no-token-get"
+  },
+  {
+   "http": 200,
+   "body": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/images/icons/android/android-launchericon-48-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/images/icons/ios/192.png\" />\n    <link rel=\"manifest\" href=\"/manifest.json\" crossorigin=\"use-credentials\" />\n\n  ",
+   "plane": "/api/objects",
+   "case": "no-token-get"
+  },
+  {
+   "http": 404,
+   "body": "{\"message\":\"Cannot GET /auth/metadata\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "plane": "/auth/metadata",
+   "case": "no-token-get"
+  },
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+   "plane": "/graphql?ws=1",
+   "case": "no-token-get"
+  }
+ ],
+ "port": [
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Missing authentication token\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":\"You must be authenticated to perform this action.\",\"code\":\"UNAUTHENTICATED\"}}],\"data\":null}",
+   "plane": "/metadata",
+   "case": "no-token"
+  },
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Token invalid.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+   "plane": "/metadata",
+   "case": "garbage"
+  },
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+   "plane": "/graphql",
+   "case": "no-token"
+  },
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Token invalid.\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+   "plane": "/graphql",
+   "case": "garbage"
+  },
+  {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+   "plane": "/rest/objects",
+   "case": "no-token-get"
+  },
+  {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+   "plane": "/rest/people",
+   "case": "no-token-get"
+  },
+  {
+   "http": 200,
+   "body": "<!doctype html>\n<html lang=\"en\" translate=\"no\" class=\"light\">\n  <head>\n    <meta charset=\"UTF-8\" />\n\n    \n    \n    \n    \n    <link\n      rel=\"icon\"\n      type=\"image/x-icon\"\n      href=\"/icons/nudge-mark-48.png\"\n      data-rh=\"true\"\n    />\n    <link rel=\"apple-touch-icon\" href=\"/icons/nudge-mark-192.png\" />\n    <link rel=\"manifest\" href=\"/manifest.json\" crossorigin=\"use-credentials\" />\n\n    <meta ",
+   "plane": "/api/objects",
+   "case": "no-token-get"
+  },
+  {
+   "http": 404,
+   "body": "{\"message\":\"Cannot GET /auth/metadata\",\"error\":\"Not Found\",\"statusCode\":404}",
+   "plane": "/auth/metadata",
+   "case": "no-token-get"
+  },
+  {
+   "http": 200,
+   "body": "{\"errors\":[{\"message\":\"Authentication required\",\"extensions\":{\"subCode\":\"UNAUTHENTICATED\",\"userFriendlyMessage\":{\"id\":\"z+7x/s\",\"message\":\"You must be authenticated to perform this action.\"},\"code\":\"UNAUTHENTICATED\"}}]}",
+   "plane": "/graphql?ws=1",
+   "case": "no-token-get"
+  }
+ ]
+}

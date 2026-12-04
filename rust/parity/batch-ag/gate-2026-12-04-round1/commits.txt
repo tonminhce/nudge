@@ -1,0 +1,8 @@
+6f71bf4d Merge commit '584ebcf4'
+584ebcf4 Record the post-merge auth verification legs and the metadata-root re-check
+9c98fef2 Merge origin/main 2ff75f42 (batch AD verdict stamped) into feature/auth-transport-2
+15a3a4bf Merge origin/main 5022c0f6 (batch AD published) into feature/auth-transport-2
+8428fc24 Disclose the peer-database write from a port collision and the route census
+a002bb75 Merge origin/main 43ef3131 (carries the briefed base cdce8697) into feature/auth-transport-2
+cc2427c5 Answer a credential-less /auth request with the reference's 401 leg
+8b969a6f Merge the published AC tip into feature/auth-transport-2

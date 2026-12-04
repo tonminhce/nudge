@@ -1,0 +1,26 @@
+{
+ "keyframeRulesTotal": 19,
+ "animatingNow": [],
+ "wantedRules": [
+  {
+   "name": "blink-s1wm3at",
+   "href": "f9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabListHeight-BDPq_E9L.css",
+   "css": "@keyframes blink-s1wm3at { \n  0%, 100% { opacity: 1; }\n  50% { opacity: 0; }\n}"
+  },
+  {
+   "name": "shimmer-wave-s1mdoo3h",
+   "href": "f9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabListHeight-BDPq_E9L.css",
+   "css": "@keyframes shimmer-wave-s1mdoo3h { \n  0% { background-position: 200% 0px; }\n  100% { background-position: -200% 0px; }\n}"
+  },
+  {
+   "name": "animated-circle-loading-animatedCircleLoadingSpin-cetqbid",
+   "href": "w16ju9hkk0noxopgi.localhost:3001/assets/LogicFunctionLogs-DQxmMKUj.css",
+   "css": "@keyframes animated-circle-loading-animatedCircleLoadingSpin-cetqbid { \n  0% { transform: rotate(0deg); }\n  100% { transform: rotate(360deg); }\n}"
+  },
+  {
+   "name": "developer-mode-caret-blink-s1b83kyq",
+   "href": "/ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/index-CU0Df6zP.css",
+   "css": "@keyframes developer-mode-caret-blink-s1b83kyq { \n  50% { opacity: 0; }\n}"
+  }
+ ]
+}

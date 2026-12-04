@@ -1,0 +1,1788 @@
+{
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "theme": "dark",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 238,
+    "second": 238
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+   "landedPath": "/chat",
+   "title": "Twenty",
+   "nodeCount": 239,
+   "visibleCount": 215,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 493,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 1105,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 1805,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2922,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4990,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 238,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 1,
+     "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [
+    {
+     "i": 6,
+     "tag": "a",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "Create a workflow",
+     "cls": "_button_1tycy_1"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "label": "Create a record",
+     "cls": "_button_1tycy_1"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "label": "See what I can do",
+     "cls": "_button_1tycy_1"
+    },
+    {
+     "i": 12,
+     "tag": "div",
+     "label": "",
+     "cls": "tiptap ProseMirror"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1"
+    },
+    {
+     "i": 15,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1"
+    },
+    {
+     "i": 16,
+     "tag": "button",
+     "label": "x",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    {
+     "i": 17,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_k3e4y_1"
+    },
+    {
+     "i": 18,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 6,
+     "tag": "a",
+     "label": "",
+     "liveLabel": "",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.114 0.114 0.114)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.114 0.114 0.114)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.133 0.133 0.133)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "i": 6,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    }
+   ],
+   "typing": {
+    "editor": null,
+    "buttonDiff": []
+   }
+  },
+  "/chat/00000000-0000-4000-8000-000000000000": {
+   "requested": "/chat/00000000-0000-4000-8000-000000000000",
+   "settled": {
+    "surface": true,
+    "first": 98,
+    "second": 98
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+   "landedPath": "/chat/00000000-0000-4000-8000-000000000000",
+   "title": "Twenty",
+   "nodeCount": 99,
+   "visibleCount": 90,
+   "skeletonCount": 14,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 373,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 841,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 1423,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 4365,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 3500,
+     "realMs": 6183,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 98,
+     "surface": true,
+     "skeleton": 14,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings",
+   "stateTargets": [
+    {
+     "i": 0,
+     "tag": "div",
+     "label": "MMy Workspace",
+     "cls": "s1jucczu"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "label": "Home",
+     "cls": "s1uu8zwp"
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "label": "Settings",
+     "cls": "s1uu8zwp"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 0,
+     "tag": "div",
+     "label": "MMy Workspace",
+     "liveLabel": "MMy Workspace",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.059)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.059)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.102)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "label": "Home",
+     "liveLabel": "Home",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "label": "Settings",
+     "liveLabel": "Settings",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "i": 1,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 3,
+     "label": "Home",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    },
+    {
+     "i": 4,
+     "label": "Settings",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    }
+   ],
+   "typing": {
+    "editor": null,
+    "buttonDiff": []
+   }
+  },
+  "/agents": {
+   "requested": "/agents",
+   "settled": {
+    "surface": true,
+    "first": 152,
+    "second": 152
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents",
+   "landedPath": "/agents",
+   "title": "Agents",
+   "nodeCount": 153,
+   "visibleCount": 138,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 1150,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents",
+     "ready": "loading",
+     "nodes": 0,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 1841,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 2560,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 3669,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 3500,
+     "realMs": 6627,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/agents",
+     "ready": "complete",
+     "nodes": 152,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nAgents\nCreate\nSomething went wrong\nWe could not load your Agents. Please try again later."
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nAgents\nCreate\nSomething went wrong\nWe could not load your Agents. Please try again later.",
+   "stateTargets": [
+    {
+     "i": 6,
+     "tag": "button",
+     "label": "Create",
+     "cls": "_button_1tycy_1"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1"
+    },
+    {
+     "i": 0,
+     "tag": "div",
+     "label": "MMy Workspace",
+     "cls": "s1jucczu"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "label": "Home",
+     "cls": "s1uu8zwp"
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "label": "Settings",
+     "cls": "s1uu8zwp"
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 6,
+     "tag": "button",
+     "label": "Create",
+     "liveLabel": "Create",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "color(display-p3 0.276 0.384 0.837)",
+        "color(display-p3 0.354 0.445 0.866)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "color(display-p3 0.276 0.384 0.837)",
+        "color(display-p3 0.354 0.445 0.866)"
+       ],
+       "outlineColor": [
+        "color(display-p3 1 1 1)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "color(display-p3 0.276 0.384 0.837)",
+        "color(display-p3 0.848 0.881 0.99)"
+       ],
+       "outlineColor": [
+        "color(display-p3 1 1 1)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.114 0.114 0.114)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.114 0.114 0.114)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.133 0.133 0.133)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 0,
+     "tag": "div",
+     "label": "MMy Workspace",
+     "liveLabel": "MMy Workspace",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.059)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.059)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.102)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "label": "Home",
+     "liveLabel": "Home",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "label": "Settings",
+     "liveLabel": "Settings",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "i": 6,
+     "label": "Create",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 7,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 1,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 3,
+     "label": "Home",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    },
+    {
+     "i": 4,
+     "label": "Settings",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    }
+   ]
+  },
+  "/settings/ai": {
+   "requested": "/settings/ai",
+   "settled": {
+    "surface": true,
+    "first": 868,
+    "second": 868
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai",
+   "landedPath": "/settings/ai",
+   "title": "Twenty",
+   "nodeCount": 869,
+   "visibleCount": 724,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 457,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai",
+     "ready": "loading",
+     "nodes": 0,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 5742,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai",
+     "ready": "complete",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 7143,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai",
+     "ready": "complete",
+     "nodes": 277,
+     "surface": true,
+     "skeleton": 4,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 8307,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai",
+     "ready": "complete",
+     "nodes": 726,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integrat"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 20773,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai",
+     "ready": "complete",
+     "nodes": 842,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integrat"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integration or prefill clients that accept MCP install links.\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\nAccess your workspace data from your favorite MCP client like Claude, Codex or Curs",
+   "stateTargets": [
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "MCP",
+     "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "Models",
+     "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "label": "Skills",
+     "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "label": "Tools",
+     "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "label": "Usage",
+     "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "label": "+5 More",
+     "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    {
+     "i": 15,
+     "tag": "textarea",
+     "label": "",
+     "cls": "inputarea monaco-mouse-cursor-text"
+    },
+    {
+     "i": 0,
+     "tag": "div",
+     "label": "MMy Workspace",
+     "cls": "s1jucczu"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "label": "",
+     "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "label": "Home",
+     "cls": "s1uu8zwp"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 14,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.059)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.059)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.102)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 0,
+     "tag": "div",
+     "label": "MMy Workspace",
+     "liveLabel": "MMy Workspace",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "label": "Home",
+     "liveLabel": "Home",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "i": 8,
+     "label": "MCP",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 9,
+     "label": "Models",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 10,
+     "label": "Skills",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 11,
+     "label": "Tools",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 12,
+     "label": "Usage",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 13,
+     "label": "+5 More",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 14,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 3,
+     "label": "Home",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    }
+   ]
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "bodyBg": "color(display-p3 0.114 0.114 0.114)",
+  "stored": "[object Object]"
+ }
+}
