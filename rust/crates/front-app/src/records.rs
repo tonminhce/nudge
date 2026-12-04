@@ -969,6 +969,33 @@ pub fn dragged_view_field_position(
     Some(target.position - (target.position - before) / 2.0)
 }
 
+pub fn record_row_drag_enabled(active_sort_count: usize) -> bool {
+    active_sort_count == 0
+}
+
+pub fn record_row_positions(records: &[Value]) -> Vec<ViewFieldPosition> {
+    records
+        .iter()
+        .filter_map(|record| {
+            let id = record["id"].as_str()?;
+            Some(ViewFieldPosition {
+                id: id.to_string(),
+                position: record["position"].as_f64().unwrap_or_default(),
+            })
+        })
+        .collect()
+}
+
+pub fn dropped_record_position(
+    ordered: &[ViewFieldPosition],
+    dragged_id: &str,
+    destination_index: usize,
+) -> Option<f64> {
+    let last = ordered.len().checked_sub(1)?;
+    let target = &ordered[destination_index.min(last)];
+    dragged_view_field_position(ordered, dragged_id, &target.id)
+}
+
 pub async fn set_view_field_position(
     token: &str,
     view_field_id: &str,
@@ -2095,6 +2122,104 @@ mod tests {
             dragged_view_field_position(&dragged_fields(), "field-1", "gone"),
             None
         );
+    }
+
+    fn record_positions_fixture() -> Vec<ViewFieldPosition> {
+        ["1.0", "2.0", "3.0", "4.0"]
+            .iter()
+            .zip(["a", "b", "c", "d"])
+            .map(|(position, id)| ViewFieldPosition {
+                id: id.to_string(),
+                position: position.parse().expect("position"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn record_row_drag_is_enabled_only_without_active_sorts() {
+        assert!(record_row_drag_enabled(0));
+        assert!(!record_row_drag_enabled(1));
+        assert!(!record_row_drag_enabled(2));
+    }
+
+    #[test]
+    fn record_row_positions_read_id_and_position_in_view_order() {
+        let records = [
+            serde_json::json!({"id": "a", "position": 1}),
+            serde_json::json!({"id": "b", "position": 2}),
+            serde_json::json!({"id": "c"}),
+        ]
+        .to_vec();
+
+        assert_eq!(
+            record_row_positions(&records),
+            vec![
+                ViewFieldPosition {
+                    id: String::from("a"),
+                    position: 1.0
+                },
+                ViewFieldPosition {
+                    id: String::from("b"),
+                    position: 2.0
+                },
+                ViewFieldPosition {
+                    id: String::from("c"),
+                    position: 0.0
+                },
+            ]
+        );
+    }
+
+    #[test]
+    fn record_row_positions_skip_rows_without_an_id() {
+        let records = [
+            serde_json::json!({"id": "a", "position": 1}),
+            serde_json::json!({"position": 2}),
+        ]
+        .to_vec();
+
+        assert_eq!(
+            record_row_positions(&records),
+            vec![ViewFieldPosition {
+                id: String::from("a"),
+                position: 1.0
+            }]
+        );
+    }
+
+    #[test]
+    fn a_record_moved_past_the_last_row_lands_after_it() {
+        let rows = record_positions_fixture();
+
+        assert_eq!(dropped_record_position(&rows, "a", 4), Some(5.0));
+        assert_eq!(dropped_record_position(&rows, "a", 9), Some(5.0));
+    }
+
+    #[test]
+    fn a_record_moved_to_the_first_row_lands_before_it() {
+        let rows = record_positions_fixture();
+
+        assert_eq!(dropped_record_position(&rows, "c", 0), Some(0.0));
+    }
+
+    #[test]
+    fn a_record_moved_between_two_rows_lands_on_the_midpoint() {
+        let rows = record_positions_fixture();
+
+        assert_eq!(dropped_record_position(&rows, "a", 1), Some(2.5));
+        assert_eq!(dropped_record_position(&rows, "d", 2), Some(2.5));
+    }
+
+    #[test]
+    fn a_record_dropped_on_itself_keeps_its_position() {
+        let rows = record_positions_fixture();
+
+        assert_eq!(dropped_record_position(&rows, "b", 1), Some(2.0));
+    }
+
+    #[test]
+    fn a_record_dropped_into_an_empty_view_is_not_moved() {
+        assert_eq!(dropped_record_position(&[], "a", 0), None);
     }
 
     #[test]
