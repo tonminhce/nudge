@@ -77,6 +77,31 @@ SIGN_IN_QUERY='{"query":"mutation($email: String!, $password: String!) { signIn(
 EXCHANGE_QUERY='{"query":"mutation($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"loginToken":"%s","origin":"%s"}}'
 RENEW_QUERY='{"query":"mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"appToken":"%s"}}'
 SIGN_OUT_QUERY='{"query":"mutation($refreshToken: String) { signOut(refreshToken: $refreshToken) }","variables":{"refreshToken":"%s"}}'
+RESET_LINK_QUERY='{"query":"mutation($email: String!) { emailPasswordResetLink(email: $email) { success } }","variables":{"email":"%s"}}'
+VALIDATE_RESET_QUERY='{"query":"query($passwordResetToken: String!) { validatePasswordResetToken(passwordResetToken: $passwordResetToken) { id email hasPassword } }","variables":{"passwordResetToken":"%s"}}'
+UPDATE_PASSWORD_QUERY='{"query":"mutation($passwordResetToken: String!, $newPassword: String!) { updatePasswordViaResetToken(passwordResetToken: $passwordResetToken, newPassword: $newPassword) { success } }","variables":{"passwordResetToken":"%s","newPassword":"%s"}}'
+RESEND_VERIFICATION_QUERY='{"query":"mutation($email: String!, $origin: String!) { resendEmailVerificationToken(email: $email, origin: $origin) { success } }","variables":{"email":"%s","origin":"%s"}}'
+VERIFY_EMAIL_QUERY='{"query":"mutation($email: String!, $emailVerificationToken: String!, $origin: String!) { verifyEmailAndGetLoginToken(email: $email, emailVerificationToken: $emailVerificationToken, origin: $origin) { loginToken { token expiresAt } workspaceUrls { subdomainUrl } } }","variables":{"email":"%s","emailVerificationToken":"%s","origin":"%s"}}'
+
+md_reset_link() {
+  meta_post "$(printf "$RESET_LINK_QUERY" "$1")"
+}
+
+md_validate_reset() {
+  meta_post "$(printf "$VALIDATE_RESET_QUERY" "$1")"
+}
+
+md_update_password() {
+  meta_post "$(printf "$UPDATE_PASSWORD_QUERY" "$1" "$2")"
+}
+
+md_resend_verification() {
+  meta_post "$(printf "$RESEND_VERIFICATION_QUERY" "$1" "${2:-$BASE}")"
+}
+
+md_verify_email() {
+  meta_post "$(printf "$VERIFY_EMAIL_QUERY" "$1" "$2" "${3:-$BASE}")"
+}
 
 md_check_user() {
   meta_post "$(printf "$CHECK_USER_QUERY" "$1")"
@@ -104,6 +129,11 @@ md_sign_out() {
 
 error_sub_code() {
   printf '%s' "$BODY" | grep -o '"subCode":"[^"]*"' | head -1 | cut -d'"' -f4
+}
+
+jwt_sub() {
+  printf '%s' "$1" | cut -d. -f2 | tr '_-' '/+' | python3 -c \
+    'import base64,json,sys; print(json.loads(base64.b64decode(sys.stdin.read() + "==")).get("sub", ""))'
 }
 
 extract() {
