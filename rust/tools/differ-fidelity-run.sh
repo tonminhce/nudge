@@ -28,6 +28,46 @@ set -a
 . /tmp/nudge-server.env
 set +a
 
+# The env file is a mutable /tmp artifact: it has been seen carrying PG_DATABASE_URL for the Homebrew server
+# on :5444, where no parity database exists, and a REDIS_URL for a port nothing binds. The instance this
+# script measures through is therefore pointed at the single sanctioned Postgres (AGENTS.md), keeping only
+# the database name from the file, and at a redis that actually answers.
+. "$(dirname "$0")/pg-shared.sh"
+differ_db="${PG_DATABASE_URL##*/}"
+case "$differ_db" in
+  "$nudge_parity_db" | "$nudge_harness_db") : ;;
+  *) differ_db="$nudge_parity_db" ;;
+esac
+PG_DATABASE_URL=$(nudge_pg_url "$differ_db")
+REDIS_URL=$(nudge_redis_url_live) || {
+  printf 'no redis answered on the env URL or 127.0.0.1:6379\n' >&2
+  exit 3
+}
+export PG_DATABASE_URL REDIS_URL
+echo "instance database=$differ_db redis=$REDIS_URL"
+
+# The database is signed by whichever APP_SECRET provisioned it (core.signingKey stores the private
+# key in an enc:v2 envelope keyed by that secret's fingerprint). Booting with a different one makes
+# /auth/sign-up answer 500 `no encryption key matches the envelope key id`, and the differ then
+# measures a workspace that has nothing in it.
+secret_env=$(nudge_app_secret_env "$PG_DATABASE_URL" || true)
+case "$secret_env" in
+  CURRENT) : ;;
+  '')
+    printf 'no /tmp env file carries the APP_SECRET whose fingerprint matches %s core.signingKey: sign-up will 500. Boot with the secret that provisioned the database, or re-provision it.\n' "$differ_db" >&2
+    exit 3
+    ;;
+  *)
+    APP_SECRET=$(nudge_env_value "$secret_env" APP_SECRET)
+    if [ -z "$APP_SECRET" ]; then
+      printf 'APP_SECRET could not be read from %s\n' "$secret_env" >&2
+      exit 3
+    fi
+    export APP_SECRET
+    printf 'instance APP_SECRET taken from %s (it signed %s)\n' "$secret_env" "$differ_db"
+    ;;
+esac
+
 NODE_PORT=$NUDGE_PORT \
 SERVER_URL="http://127.0.0.1:$NUDGE_PORT" \
 FRONTEND_URL="http://localhost:$NUDGE_PORT" \
