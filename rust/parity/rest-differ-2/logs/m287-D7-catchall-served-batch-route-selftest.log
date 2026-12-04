@@ -1,0 +1,1 @@
+batch-route-selftest: a status delta or a differing http 400 body on either order emits exactly one row while the plain-object control agrees, agreement in either direction, a 200-vs-200 body difference and any diverging control emit none, and the anchor resolves to rust/crates/server/src/query/entry/rest.rs:1656

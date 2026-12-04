@@ -1,0 +1,8 @@
+BEFORE_HASH=c0fef39eee6d01aa
+MUTANT_APPLIED_OK
+SYNTAX_OK
+r3b RC=1
+r3b NAMED_FAILS=1
+FAIL fidelity: the diverging control and a payload mismatch artifact shape renders without the clause(s) ['DIVERGED (scalar-at-list: status ref=200 port=400)'], so the ledger states something other than what the block records
+RESTORED_IDENTICAL=1
+GREEN_RC=0
