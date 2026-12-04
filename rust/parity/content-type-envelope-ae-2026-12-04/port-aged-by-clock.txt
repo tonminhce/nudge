@@ -1,0 +1,20 @@
+CAPTURE_START=2026-12-04T14:13:15Z
+TIP=25fe4826
+healthz_port_short=200
+healthz_ref=200
+mint_port_rc=0 stderr=
+port_token alg=ES256 iat=1796393596 exp=1796393616 lifetime=20 workspaceId=c9cfa6a7-b5ed-40d7-a286-129ec7d899ad len=590
+aged_ref=found exp=1796376724 now=1796393596
+census-before port=http=200 totalCount=1 ref=http=200 totalCount=1
+AGED core/port/fresh http=200 code=None subCode=None message='' reachedExpiry=False content-type='application/json; charset=utf-8' hasLocations=False data=object
+AGED metadata/port/fresh http=200 code=None subCode=None message='' reachedExpiry=False content-type='application/json; charset=utf-8' hasLocations=False data=object
+AGED core/reference/fresh http=200 code=None subCode=None message='' reachedExpiry=False content-type='application/json' hasLocations=False data=object
+AGED metadata/reference/fresh http=200 code=None subCode=None message='' reachedExpiry=False content-type='application/json; charset=utf-8' hasLocations=False data=object
+AGED core/reference/naturally-aged http=200 code='UNAUTHENTICATED' subCode='UNAUTHENTICATED' message='Token has expired.' reachedExpiry=True content-type='application/json' hasLocations=False data=null
+AGED metadata/reference/naturally-aged http=200 code='UNAUTHENTICATED' subCode='UNAUTHENTICATED' message='Token has expired.' reachedExpiry=True content-type='application/json' hasLocations=False data=null
+AGING_WAIT_SECONDS=24
+now=1796393620 exp=1796393616 past=True
+AGED core/port/naturally-aged http=200 code='UNAUTHENTICATED' subCode='UNAUTHENTICATED' message='Token has expired.' reachedExpiry=True content-type='application/json' hasLocations=False data=null
+AGED metadata/port/naturally-aged http=200 code='UNAUTHENTICATED' subCode='UNAUTHENTICATED' message='Token has expired.' reachedExpiry=True content-type='application/json' hasLocations=False data=null
+census-after port=http=200 totalCount=None ref=http=200 totalCount=1
+CAPTURE_DONE=2026-12-04T14:13:40Z

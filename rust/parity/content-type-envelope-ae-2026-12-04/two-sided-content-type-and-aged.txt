@@ -1,0 +1,40 @@
+CAPTURE_START=2026-12-04T14:11:36Z
+TIP=25fe4826
+healthz_ref=200
+healthz_port=200
+mint_ref_rc=0 stderr=
+mint_port_rc=0 stderr=
+port_identity email=None workspaceId=c9cfa6a7-b5ed-40d7-a286-129ec7d899ad
+ref_alg=ES256 port_alg=ES256 port_len=590
+signed_root_ref=http=200 totalCount=1
+signed_root_port=http=200 totalCount=1
+aged_ref_found=True
+aged_ref exp=1796376724 now=1796393496 past=True
+aged_port_found=True secret_len=21 exp=1796393436 past=True
+census-before ref=http=200 totalCount=1 port=http=200 totalCount=1
+CT core/reference/unknown-field-under-connection-node http=200 content-type='application/json' transfer='chunked' errors=0 data=object code=None
+CT core/port/unknown-field-under-connection-node http=200 content-type='application/json; charset=utf-8' transfer=None errors=0 data=object code=None
+CT core/reference/missing-required-argument http=200 content-type='application/json' transfer='chunked' errors=1 data=object code='BAD_USER_INPUT'
+CT core/port/missing-required-argument http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=object code='BAD_USER_INPUT'
+CT core/reference/typename-alongside-root-field http=200 content-type='application/json' transfer='chunked' errors=1 data=null code='BAD_USER_INPUT'
+CT core/port/typename-alongside-root-field http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=null code='BAD_USER_INPUT'
+CT core/reference/page-layout-create-bad-payload http=200 content-type='application/json' transfer='chunked' errors=1 data=object code='BAD_USER_INPUT'
+CT core/port/page-layout-create-bad-payload http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=object code='BAD_USER_INPUT'
+CT core/reference/page-layout-destroy-bad-payload http=200 content-type='application/json' transfer='chunked' errors=1 data=object code='BAD_USER_INPUT'
+CT core/port/page-layout-destroy-bad-payload http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=object code='BAD_USER_INPUT'
+CT metadata/reference/unknown-field-under-connection-node http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=null code='GRAPHQL_VALIDATION_FAILED'
+CT metadata/port/unknown-field-under-connection-node http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=null code='GRAPHQL_VALIDATION_FAILED'
+CT metadata/reference/missing-required-argument http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=null code='GRAPHQL_VALIDATION_FAILED'
+CT metadata/port/missing-required-argument http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=null code='GRAPHQL_VALIDATION_FAILED'
+CT metadata/reference/typename-alongside-root-field http=200 content-type='application/json; charset=utf-8' transfer=None errors=0 data=object code=None
+CT metadata/port/typename-alongside-root-field http=200 content-type='application/json; charset=utf-8' transfer=None errors=0 data=object code=None
+CT metadata/reference/page-layout-create-bad-payload http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=null code='GRAPHQL_VALIDATION_FAILED'
+CT metadata/port/page-layout-create-bad-payload http=200 content-type='application/json; charset=utf-8' transfer=None errors=1 data=null code='GRAPHQL_VALIDATION_FAILED'
+CT metadata/reference/page-layout-destroy-bad-payload http=200 content-type='application/json; charset=utf-8' transfer=None errors=2 data=null code='GRAPHQL_VALIDATION_FAILED'
+CT metadata/port/page-layout-destroy-bad-payload http=200 content-type='application/json; charset=utf-8' transfer=None errors=2 data=null code='GRAPHQL_VALIDATION_FAILED'
+AGED core/reference http=200 code='UNAUTHENTICATED' subCode='UNAUTHENTICATED' message='Token has expired.' reachedExpiry=True content-type='application/json' hasLocations=False
+AGED core/port http=200 code='UNAUTHENTICATED' subCode='UNAUTHENTICATED' message='Token invalid.' reachedExpiry=False content-type='application/json' hasLocations=False
+AGED metadata/reference http=200 code='UNAUTHENTICATED' subCode='UNAUTHENTICATED' message='Token has expired.' reachedExpiry=True content-type='application/json' hasLocations=False
+AGED metadata/port http=200 code='UNAUTHENTICATED' subCode='UNAUTHENTICATED' message='Token invalid.' reachedExpiry=False content-type='application/json' hasLocations=False
+census-after ref=http=200 totalCount=1 port=http=200 totalCount=1
+CAPTURE_DONE=2026-12-04T14:11:36Z
