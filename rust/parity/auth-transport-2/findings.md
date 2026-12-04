@@ -241,13 +241,17 @@ with `SERVER_URL=http://localhost:3000` (`.github/workflows/ci.yml:159`, `:171`)
 checking the port first. Another lane's server (`pid 81264`, `PG_DATABASE_URL=…/nudge_ab_recapture`)
 already owned that port, so my bind failed with `Address already in use`
 (`/tmp/auth-3081.log`), the health poll answered 200 from *their* process, and
-`bash rust/tools/auth-e2e.sh` ran against it — writing sign-ups, api keys and workspaces into
-`nudge_ab_recapture`, and producing a meaningless `289 checks, 94 failures` (`/tmp/clean-run.log`).
+`bash rust/tools/auth-e2e.sh` ran against it — writing sign-ups, api keys, workspace schemas and
+invitations into `nudge_ab_recapture`, and producing a meaningless `289 checks, 94 failures` against a
+foreign binary (`/tmp/clean-run.log`).
 Nothing from that run is used as evidence, including its plane probe. The corrected procedure is in
 `/tmp/clean-run2.sh`: pick a port only after a `socket.bind` test, then assert the canary
 `GET /auth/me → 401` (only my build answers 401) before running a single suite leg.
 **Action needed from the owner of `nudge_ab_recapture`:** re-seed it
 (`python3 rust/tools/seed-parity-fixture.py`) or filter my rows out; the emails the suite creates are
 `*-<SUFFIX>@nudge.test` with `SUFFIX=$(date +%s)` around `09:01:20Z–09:02:38Z` 2026-12-04
-(`imp-`, `ws-cookie-`, `oc-`, `tfa-`, `at-` prefixes).
+(`founder-`, `cookies-`, `tokens-`, `inviter-`, `target-imp-`, `SSO-`, `2fa-`, `ws-`, `ws-other-`,
+`ws-cookie-` prefixes; the `oc-` probe users went to my own database, not theirs). Full disclosure, the unusable artifacts from that
+run, the read-only census query and the two-step procedure change: `PEER-DB-NOTE.md`.
+
 
