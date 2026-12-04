@@ -1,0 +1,77 @@
+# wf-stale-2 — stale workflow-run reconciliation (#248)
+
+Lane evidence only. Nothing on this page is a gate result: the legs were run from
+`.worktrees/wf-stale-2` against a throwaway database and a private redis, never through
+`rust/tools/test-workspace.sh`, and port 3040 was never touched.
+
+Reference path root, abbreviated `REF` below:
+`/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0/packages/twenty-server/src/modules/workflow/workflow-runner`
+
+## Ledger row → upstream evidence → port site
+
+| # | Divergence closed | Upstream read (file:line) | Port site (file:line) | Pin |
+|---|---|---|---|---|
+| 1 | sweep partitioned over the ACTIVE universe | `workflow-run-queue/cron/jobs/workflow-handle-staled-runs.cron.job.ts:59-70`, `:140-153`, `:29-33` | `workflow/recovery.rs:602-615` (`partition_of_page`), `:617-697` (`sweep_staled_runs_once`), `:44-49` + `:51-60` (cache keys), `:62-71` (partition maths), `workflow/repository.rs:570-589` (`active_workspace_ids`) | `workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does`, `workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition` |
+| 2 | four existence probes run before anything is enqueued | `workflow-handle-staled-runs.cron.job.ts:106-138`, probe SQL `:155-207` | `workflow/recovery.rs:198-213` (`WorkspaceRecoveryProbe::any_matched`), `:229-266` (`probe_workspace`), `:583-600` (`check_and_handle_workspace`), `workflow/repository.rs:407-431` / `:506-530` | `workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued` |
+| 3 | `NOT_STARTED` compared as text, `ENQUEUED` with `enqueuedAt < threshold OR enqueuedAt IS NULL` | `workflow-run-queue/utils/get-staled-runs-find-options.util.ts:9-29` (`:10` carries the dropped-2.61-command reason), `cron.job.ts:160` | `workflow/repository.rs:349-356` (`staled_runs_where`), used by `:375-405`, `:407-431`, `:433-465` | `workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison` |
+| 4 | threshold is one hour, not 120 s | `workflow-run-queue/constants/staled-runs-threshold.ts:1` (`60 * 60 * 1000`) | `workflow/recovery.rs:31`, consumed at `:239` and by `workflow/dispatcher.rs:46` | `workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants`, `workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one` |
+| 5 | stuck classes: STUCK_RUNNING / STUCK_STOPPING thresholds, three handlers, monitor-only flag-and-recheck | `cron.job.ts:171-197`; `workspace-services/workflow-handle-staled-runs.workspace-service.ts:130-150` (stuck stopping), `:152-255` (flag + recheck + false positive), `:257-302` (outcome table); `utils/get-stuck-running-runs-find-options.util.ts:9-19`, `utils/get-stuck-stopping-runs-find-options.util.ts:9-19`, `constants/stuck-running-runs-threshold.ts:1`, `constants/stuck-stopping-runs-threshold.ts:1`, `utils/get-stuck-running-runs-monitor-cache-key.util.ts:1-2` | `workflow/recovery.rs:32-33` (thresholds), `:48-49` + `:55-60` (monitor key), `:128-180` (flag map read/write), `:269-303` (`compute_stuck_running_run_outcome`), `:400-465` (stuck stopping), `:467-581` (stuck running monitor), `workflow/repository.rs:467-472` (`stuck_runs_where`) + `:474-504` / `:506-530`; `persist_workflow_run_progress` stamps `updatedAt` at `workflow/repository.rs:782` | `workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table`, `workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped`, `workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized` |
+| 6 | retention job | `cron/jobs/workflow-clean-workflow-runs.cron.job.ts:31-35`, `:57-105`, `:107-124`, `:141-170`; `jobs/workflow-clean-workflow-runs.job.ts:42` (BATCH_SIZE 200), `:65-101` (old runs), `:103-148` (excess per workflow); `utils/get-runs-to-clean-find-options.util.ts:9-19`; `constants/runs-to-clean-threshold.ts:1`, `constants/number-of-workflow-runs-to-keep.ts:1` | `workflow/recovery.rs:34-35`, `:40`, `:42`, `:46-47` (keys), `:699-719` (`clean_workspace_runs_if_needed`), `:721-790` (`clean_workspace_runs`), `:764-830` (`sweep_run_retention_once`), `:857-873`; `workflow/repository.rs:591-633` (`has_workflow_runs_to_clean`), `:635-665` (`delete_old_workflow_runs`), `:667-702` (`delete_excess_workflow_runs`) | `workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow`, cadence pins inside `the_recovery_cadence_and_thresholds_are_the_reference_constants` |
+| 7 | universe made deterministic deliberately (row 7 of the brief) | `workspace-service.ts:304-338` (`collectRuns` offset paging, `order: { createdAt: 'ASC', id: 'ASC' }`, `take: QUERY_MAX_RECORDS`) | `workflow/repository.rs:570-589` (workspace universe), `:375-405` (run page), `:474-504` (stuck page); `provisioned_workspace_ids` at `:549-568` left as it was | `workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats` |
+| 8 | in-flight dedupe before re-enqueue | `workspace-service.ts:58-78`; `utils/build-in-flight-workflow-run-ids.util.ts:6-29` | `workflow/queue.rs:217` (`run_id_of_job_id`), `:227` (pure `in_flight_workflow_run_ids`), `:277-300` (`queued_job_ids*`, `in_flight_workflow_run_ids()`); `workflow/recovery.rs:182-196` (`in_flight_run_ids`), applied at `:333-337` and `:510` / `:525` / `:547` | `workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job` |
+| 9 | claim re-applies the full staled predicate and stamps both columns | `workspace-service.ts:85-116` (`chunk(lostRuns, QUERY_MAX_RECORDS)`, update where = staled options + `In(batch)`, set `status` and `enqueuedAt`, return `['id','coreWorkflowId']`) | `workflow/repository.rs:433-465` (`claim_staled_workflow_runs`), called from `workflow/recovery.rs:338-345` | `workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given` |
+
+## Deliberate deviations from the reference
+
+* Workspace universe and run pages use a keyset cursor (`WHERE ($n::uuid IS NULL OR id > $n)
+  ORDER BY id ASC LIMIT`) instead of the reference's offset paging
+  (`workspace-service.ts:328-331`). An existing cursor test in `workflow/repository.rs`
+  depends on the id cursor, and offset paging over a mutating set is the behaviour the brief
+  asked to make deterministic. Ordering is `id ASC`, not the reference's
+  `createdAt ASC, id ASC`.
+* `ORDER BY id ASC` is added inside the `delete_old_workflow_runs` subselect
+  (`repository.rs:654`) and `ORDER BY rn ASC` inside `runs_to_delete` (`repository.rs:689`).
+  The reference has `LIMIT` with no `ORDER BY` there
+  (`workflow-clean-workflow-runs.job.ts:83`, `:128`), so its choice of rows is arbitrary;
+  the port makes it stable so a partial delete is reproducible.
+* The reference enqueues one queue job per workspace and does the four-part work inside the
+  job consumer; the port runs the whole per-workspace path inline in the sweep
+  (`recovery.rs:663-678`). No second queue hop exists in this port to carry it.
+* The reference fans a batch out with `Promise.allSettled`
+  (`cron.job.ts:84-86`, `:112-117`); the port awaits sequentially under `cargo -j 2` so a
+  lane leg cannot be timed out by its own concurrency.
+* Port `WORKFLOW_RUN_RECOVERY_BATCH = 50` (`dispatcher.rs`) versus the reference
+  `QUERY_MAX_RECORDS = 200` (`workspace-service.ts:94`, `:329`). A claim batch therefore
+  covers one port page.
+* `fail_workflow_run` (`repository.rs:324`) does not bump `updatedAt`; only
+  `persist_workflow_run_progress` (`:782`) does, which is what the stuck predicates read.
+
+## Still open
+
+* Two-sided behavioural capture against the live reference (`:3001`) is owed for every row:
+  reference queue job names and payloads, the partition counter actually advancing in the
+  workflow cache namespace, the flag map keys written by the monitor, and the retention
+  delete counts. The reference app was unreachable (`curl` rc 7) for the whole lane, so none
+  of it was measured.
+* Row 3's motivating condition — a workspace whose `workflowRun_status_enum` lacks the
+  `NOT_STARTED` label — is not reproducible here: the fixture workspaces are provisioned from
+  the current baseline, which carries the label. The text comparison is ported and pinned
+  behaviourally; the missing-label case itself is unmeasured.
+* Row 6's `SentryCronMonitor` decorators and the `MetricsKeys.WorkflowRunStuckRunning*`
+  counters (`workspace-service.ts:202-205`, `:242-245`) have no port equivalent; the port
+  emits `tracing::warn!` with the same content (`recovery.rs:527-534`, `:567-573`).
+* Row 4's 120 s default in `dispatcher.rs` is now an alias of the hour constant; the live
+  sweep interval on the reference deployment (cron `*/10 * * * *` at `cron.job.ts:29`) has not
+  been compared against the port's tick loop.
+
+## How the flip evidence is produced
+
+`rust/tools/wfstale-flips.sh` creates one throwaway database on the existing postgres at
+port 5444 and uses a private redis on `WFSTALE_REDIS_PORT` (default 3047). It refuses to start
+below 8,000,000 KiB of free space, refuses to flip anything unless the unflipped
+`workflow::recovery` baseline exits 0, applies one literal single-occurrence replacement per
+flip, runs the named legs, restores the file from the bytes it read, and re-runs the same legs.
+Markers: `BASELINE_RC`, `FLIP_RED_RC[flip::test]`, `ARM_RESTORED=<flip>`,
+`FLIP_GREEN_RC[flip::test]`, `NON_VACUITY_ALARM=<flip>` when a flip stayed green,
+`FLIP_RED_COMPILE_ERRORS=<flip>` so an ENOSPC-style event cannot read as a verdict,
+`FINAL_RC`, `CLEAN_AFTER`.
