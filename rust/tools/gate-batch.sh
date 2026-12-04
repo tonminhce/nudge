@@ -86,6 +86,7 @@ STAMP "harness precheck free_kib=$FREE db_state=$DB_STATE"
   prev=up
   while :; do
     sleep 15
+    kill -0 "$PPID" 2>/dev/null || exit 0
     if nudge_pg_can_connect; then cur=up; else cur=down; fi
     if [ "$cur" != "$prev" ]; then
       printf 'DB_TRANSITION=%s@%s\n' "$cur" "$(/bin/date -u +%FT%TZ)" >> "$GLOG"
@@ -98,7 +99,10 @@ DBWATCH=$!
 STAMP "harness leg start (canonical test-workspace.sh)"
 bash "$REPO/rust/tools/test-workspace.sh" > "$HLOG" 2>&1
 HRC=$?
-/usr/bin/kill "$DBWATCH" 2>/dev/null
+# The builtin, not /usr/bin/kill: that path does not exist here, and with stderr discarded the failed
+# kill leaked the watcher as an orphan that kept stamping DB_TRANSITION lines after the leg had ended.
+kill "$DBWATCH" 2>/dev/null || true
+wait "$DBWATCH" 2>/dev/null || true
 DB_END="$(nudge_pg_state)"
 LOST=$(/usr/bin/grep -cE 'connection closed|ConnectionRefused|PoolTimedOut|getaddrinfo|db error' "$HLOG")
 # The postgres probe only covers the database. A harness whose test redis is gone fails the
