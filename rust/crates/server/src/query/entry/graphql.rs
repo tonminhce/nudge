@@ -191,7 +191,7 @@ async fn execute_graphql(
     let (mut parts, body) = request.into_parts();
     let auth = match AuthContext::from_request_parts(&mut parts, &state).await {
         Ok(context) => context,
-        Err(error) => return transport_refusal_response(&parts.headers, &[auth_error(&error)]),
+        Err(error) => return transport_refusal_response(&[auth_error(&error)]),
     };
 
     if auth.agent_id.is_some() {
@@ -462,11 +462,7 @@ fn auth_error(error: &AuthError) -> GraphQlError {
 }
 
 fn error_response(headers: &HeaderMap, errors: &[GraphQlError]) -> Response {
-    error_response_with(headers, None, errors, SERIALISED_JSON)
-}
-
-fn transport_refusal_response(headers: &HeaderMap, errors: &[GraphQlError]) -> Response {
-    error_response_with(headers, None, errors, TRANSPORT_JSON)
+    error_response_with(headers, None, errors)
 }
 
 fn error_response_for_key(
@@ -474,14 +470,13 @@ fn error_response_for_key(
     root_key: Option<&str>,
     errors: &[GraphQlError],
 ) -> Response {
-    error_response_with(headers, root_key, errors, SERIALISED_JSON)
+    error_response_with(headers, root_key, errors)
 }
 
 fn error_response_with(
     _headers: &HeaderMap,
     root_key: Option<&str>,
     errors: &[GraphQlError],
-    content_type: &'static str,
 ) -> Response {
     let errors = errors.iter().map(GraphQlError::to_json).collect::<Vec<_>>();
     let request_error = !errors.is_empty()
@@ -492,6 +487,23 @@ fn error_response_with(
                     | Some(crate::metadata::api::errors::GRAPHQL_PARSE_FAILED)
             )
         });
+    let content_type = writer_for(root_key, request_error, &errors);
+    refusal_response(root_key, request_error, &errors, content_type)
+}
+
+/// The authentication refusal is raised by the transport layer that fronts the plane, so the
+/// reference gives it the engine writer whatever code the underlying auth failure carries.
+fn transport_refusal_response(errors: &[GraphQlError]) -> Response {
+    let errors = errors.iter().map(GraphQlError::to_json).collect::<Vec<_>>();
+    refusal_response(None, false, &errors, TRANSPORT_JSON)
+}
+
+fn refusal_response(
+    root_key: Option<&str>,
+    request_error: bool,
+    errors: &[Value],
+    content_type: &'static str,
+) -> Response {
     let payload = match root_key {
         Some(key) if !request_error => json!({
             "data": { key: Value::Null },
@@ -505,6 +517,31 @@ fn error_response_with(
         Json(payload),
     )
         .into_response()
+}
+
+/// The reference answers the core plane from two writers, and which one answered is part of the
+/// contract: a request the framework refused before the engine ran carries
+/// `application/json; charset=utf-8` with a declared length, while anything carrying an engine
+/// answer — a data key, or an engine-raised user-input code — carries bare `application/json` with
+/// chunked transfer. Measured leg by leg, the meta-field `__typename` is the one root the framework
+/// answers even when it carries data.
+fn writer_for(root_key: Option<&str>, request_error: bool, errors: &[Value]) -> &'static str {
+    if matches!(root_key, Some("__typename")) {
+        return SERIALISED_JSON;
+    }
+    if root_key.is_some() && !request_error {
+        return TRANSPORT_JSON;
+    }
+    if errors.iter().any(|error| {
+        matches!(
+            error["extensions"]["code"].as_str(),
+            Some(crate::metadata::api::errors::UNAUTHENTICATED)
+                | Some(crate::metadata::api::errors::BAD_USER_INPUT)
+        )
+    }) {
+        return TRANSPORT_JSON;
+    }
+    SERIALISED_JSON
 }
 
 /// The reference refuses a verb neither GraphQL plane serves with the allowance it serves, and a
@@ -773,7 +810,7 @@ fn record_not_found_graphql_error() -> GraphQlError {
 fn data_response(_headers: &HeaderMap, key: &str, value: Value) -> Response {
     (
         StatusCode::OK,
-        [(CONTENT_TYPE, SERIALISED_JSON)],
+        [(CONTENT_TYPE, writer_for(Some(key), false, &[]))],
         Json(json!({ "data": { key: value } })),
     )
         .into_response()
@@ -12487,6 +12524,282 @@ mod tests {
                 "the {label} leg declares the payload it carries"
             );
         }
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    fn stamped_writer(response: &Response) -> String {
+        response
+            .headers()
+            .get(CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .unwrap_or_default()
+            .to_string()
+    }
+
+    #[test]
+    fn the_core_writer_follows_the_answer_the_client_receives() {
+        let empty: Vec<Value> = Vec::new();
+        let validation = vec![json!({"extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}})];
+        let parse = vec![json!({"extensions": {"code": "GRAPHQL_PARSE_FAILED"}})];
+        let bad_request = vec![json!({"extensions": {"code": "BAD_REQUEST"}})];
+        let user_input = vec![json!({"extensions": {"code": "BAD_USER_INPUT"}})];
+        let unauthenticated = vec![json!({"extensions": {"code": "UNAUTHENTICATED"}})];
+
+        assert_eq!(
+            writer_for(Some("people"), false, &empty),
+            TRANSPORT_JSON,
+            "an executed core root is answered by the engine writer"
+        );
+        assert_eq!(
+            writer_for(Some("destroyPerson"), false, &user_input),
+            TRANSPORT_JSON,
+            "an engine refusal that keeps its data root is answered by the engine writer"
+        );
+        assert_eq!(
+            writer_for(Some("people"), false, &validation),
+            TRANSPORT_JSON,
+            "a nested refusal under a root the engine served keeps the engine writer"
+        );
+        assert_eq!(
+            writer_for(None, false, &user_input),
+            TRANSPORT_JSON,
+            "an engine-raised split-request refusal is answered by the engine writer"
+        );
+        assert_eq!(
+            writer_for(None, false, &unauthenticated),
+            TRANSPORT_JSON,
+            "an authentication refusal is answered by the engine writer"
+        );
+        assert_eq!(
+            writer_for(Some("findManyPeople"), true, &validation),
+            SERIALISED_JSON,
+            "a refusal that drops the data root stays with the framework writer"
+        );
+        assert_eq!(
+            writer_for(Some("__typename"), false, &empty),
+            SERIALISED_JSON,
+            "the meta-field root is answered by the framework writer even with data"
+        );
+        assert_eq!(
+            writer_for(None, true, &parse),
+            SERIALISED_JSON,
+            "a parse refusal stays with the framework writer"
+        );
+        assert_eq!(
+            writer_for(None, false, &bad_request),
+            SERIALISED_JSON,
+            "a body framing refusal stays with the framework writer"
+        );
+    }
+
+    #[test]
+    fn the_core_builders_stamp_the_writer_their_answer_belongs_to() {
+        let headers = HeaderMap::new();
+
+        assert_eq!(
+            stamped_writer(&data_response(
+                &headers,
+                "people",
+                json!({ "totalCount": 1 })
+            )),
+            TRANSPORT_JSON
+        );
+        assert_eq!(
+            stamped_writer(&data_response(&headers, "__typename", json!("Query"))),
+            SERIALISED_JSON
+        );
+        assert_eq!(
+            stamped_writer(&error_response_for_key(
+                &headers,
+                Some("findManyPeople"),
+                &[GraphQlError::validation(
+                    "Variable \"$undeclaredN\" is not defined.",
+                )],
+            )),
+            SERIALISED_JSON
+        );
+        assert_eq!(
+            stamped_writer(&error_response_for_key(
+                &headers,
+                Some("destroyPerson"),
+                &[GraphQlError::user_input(
+                    "Missing required argument: \"id\" (UUID)"
+                )],
+            )),
+            TRANSPORT_JSON
+        );
+        assert_eq!(
+            stamped_writer(&error_response(&headers, &[GraphQlError::user_input(
+                "This query cannot be executed as a single request. Please split it into separate queries.",
+            )])),
+            TRANSPORT_JSON
+        );
+        assert_eq!(
+            stamped_writer(&transport_refusal_response(&[GraphQlError::forbidden(
+                "Could not retrieve workspace ID",
+            )])),
+            TRANSPORT_JSON
+        );
+    }
+
+    async fn core_writer_leg(
+        state: &AppState,
+        auth: &AuthContext,
+        method: Method,
+        uri: &str,
+        content_type: Option<&str>,
+        body: &str,
+    ) -> (String, String) {
+        use tower::ServiceExt as _;
+
+        let mut builder = Request::builder().method(method).uri(uri);
+        if let Some(request_writer) = content_type {
+            builder = builder.header(CONTENT_TYPE, request_writer);
+        }
+        let mut request = builder
+            .body(Body::from(body.to_string()))
+            .expect("building the core writer request");
+        request.extensions_mut().insert(auth.clone());
+
+        let response = router()
+            .with_state(state.clone())
+            .oneshot(request)
+            .await
+            .expect("serving the core writer request");
+        let writer = stamped_writer(&response);
+        let bytes = axum::body::to_bytes(response.into_body(), 512_000)
+            .await
+            .expect("reading the core writer response");
+
+        (writer, String::from_utf8_lossy(&bytes).into_owned())
+    }
+
+    #[tokio::test]
+    async fn the_core_plane_splits_its_writers_between_the_framework_and_the_engine() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded core writer workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+        let json = Some("application/json");
+
+        let served = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"query{ people(first:1){ totalCount } }\"}",
+        )
+        .await;
+        assert_eq!(
+            served.0, TRANSPORT_JSON,
+            "the served-root success leg carried {:?}",
+            served.1
+        );
+        assert!(
+            served.1.starts_with("{\"data\":{\"people\""),
+            "the served-root success leg answers with its data root: {:?}",
+            served.1
+        );
+
+        let executed = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"mutation{ destroyPerson { id } }\"}",
+        )
+        .await;
+        assert_eq!(
+            executed.0, TRANSPORT_JSON,
+            "the answered execution leg carried {:?}",
+            executed.1
+        );
+        assert!(
+            executed.1.starts_with("{\"data\":{\"destroyPerson\":null}"),
+            "the answered execution leg keeps its data root: {:?}",
+            executed.1
+        );
+        assert!(
+            executed.1.contains("BAD_USER_INPUT"),
+            "the answered execution leg carries the engine code: {:?}",
+            executed.1
+        );
+
+        let split = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"query{ __typename people(first:1){ edges { node { id } } } }\"}",
+        )
+        .await;
+        assert_eq!(
+            split.0, TRANSPORT_JSON,
+            "the split-request refusal carried {:?}",
+            split.1
+        );
+        assert!(
+            !split.1.contains("\"data\""),
+            "the split-request refusal carries no data root: {:?}",
+            split.1
+        );
+        assert!(
+            split.1.contains("split it into separate queries"),
+            "the split-request refusal names the split: {:?}",
+            split.1
+        );
+
+        let refused = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::POST,
+            "/",
+            json,
+            "{\"query\":\"query{ bogusRootZzz { id } }\"}",
+        )
+        .await;
+        assert_eq!(
+            refused.0, SERIALISED_JSON,
+            "the root-level validation refusal carried {:?}",
+            refused.1
+        );
+        assert!(
+            !refused.1.contains("\"data\""),
+            "a request the engine never ran drops the data root: {:?}",
+            refused.1
+        );
+        assert!(
+            refused.1.contains("GRAPHQL_VALIDATION_FAILED"),
+            "the root-level refusal carries the validation code: {:?}",
+            refused.1
+        );
+
+        let meta = core_writer_leg(
+            &seeded.state,
+            &auth,
+            Method::GET,
+            "/?query=%7B__typename%7D",
+            None,
+            "",
+        )
+        .await;
+        assert_eq!(
+            meta.0, SERIALISED_JSON,
+            "the meta-field answer carried {:?}",
+            meta.1
+        );
+        assert_eq!(meta.1, "{\"data\":{\"__typename\":\"Query\"}}");
 
         test_support::drop_workspace(&seeded).await;
     }
