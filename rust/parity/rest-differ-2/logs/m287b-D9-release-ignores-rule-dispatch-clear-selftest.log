@@ -1,0 +1,2 @@
+FAIL dispatch-clear-selftest: the REST leg releases a path from the route-missing count on something other than a covered verdict, so a bare handler answer clears the row again
+FAIL dispatch-clear-selftest: the REST leg consults the clearing rule 0 time(s), so a second release site could bypass the control gate

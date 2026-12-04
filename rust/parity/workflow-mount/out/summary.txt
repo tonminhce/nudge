@@ -1,0 +1,11 @@
+date: 2026-12-03T10:45:05Z
+port=3071 redis=redis://127.0.0.1:6379/14 db=nudge_wf_mount_50812
+worker consume=true mount lines:
+[2m2026-12-03T10:45:02.739513Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m workflow trigger dispatcher installed
+[2m2026-12-03T10:45:02.739541Z[0m [32m INFO[0m [2mnudge_server[0m[2m:[0m nudge worker consuming [3mqueues[0m[2m=[0m["webhook-queue", "email-queue"]
+rc:
+legA_RC=SKIPPED
+legB_RC=SKIPPED
+build_rc=0
+legA_RC=0
+legB_RC=CAPTURED

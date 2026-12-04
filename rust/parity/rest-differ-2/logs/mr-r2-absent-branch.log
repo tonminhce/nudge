@@ -1,0 +1,2 @@
+FAIL fidelity: the absent block artifact shape renders without the clause(s) ['carries no graphqlCoercion block'], so the ledger states something other than what the block records
+differ-fidelity-selftest: 1 check(s) failed

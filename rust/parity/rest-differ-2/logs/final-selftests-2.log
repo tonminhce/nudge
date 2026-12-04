@@ -1,0 +1,11 @@
+HEAD=babc01ee DIRTY=1
+DIFF_VS_HEAD_LINES=+132 -1
+DISK_AVAIL_KIB=6612672 AT=2026-12-04T00:23:09Z
+--route-selftest RC=0 TAIL=
+--differ-fidelity-selftest RC=0 TAIL=differ-fidelity-selftest: dispatcher family resolves 30 /rest/metadata routes from rust/cr
+--dispatch-clear-selftest RC=0 TAIL=dispatch-clear-selftest: 7 unmatched pairs stay rows (the measured #287 swallow, a same-st
+--batch-route-selftest RC=0 TAIL=batch-route-selftest: a status delta or a differing http 400 body on either order emits ex
+--enum-selftest RC=0 TAIL=enum-selftest: a port with no registry entry yields reference-only rows (omits/declares, s
+--deprecation-selftest RC=0 TAIL=deprecation-selftest: parity and one-side-only members emit nothing while a changed flag, 
+ANCHOR_LINES=6477
+DETERMINISM_RC=0 TAIL=determinism: 9 permutations of 141 rows produced byte-identical ledger text and group json

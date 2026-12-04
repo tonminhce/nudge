@@ -1,0 +1,5 @@
+FAIL fidelity: render_ledger raised TypeError for the absent block artifact shape, so the batch measure would lose its ledger at write time: not enough arguments for format string (got 1)
+FAIL fidelity: render_ledger raised TypeError for the agreeing controls artifact shape, so the batch measure would lose its ledger at write time: not enough arguments for format string (got 1)
+FAIL fidelity: render_ledger raised TypeError for the diverging control and a payload mismatch artifact shape, so the batch measure would lose its ledger at write time: not enough arguments for format string (got 1)
+FAIL fidelity: render_ledger raised TypeError for the framing leg never run artifact shape, so the batch measure would lose its ledger at write time: not enough arguments for format string (got 1)
+differ-fidelity-selftest: 4 check(s) failed

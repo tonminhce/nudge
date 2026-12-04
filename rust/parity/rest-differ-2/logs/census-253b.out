@@ -1,0 +1,16 @@
+UPSTREAM_SRC=/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src
+HARVESTED=101 CONTROLLER_BASES=42 BASES_WITH_A_LITERAL_EMPTY_ARG_VERB=23
+HARVESTED_PATHS_THAT_ARE_A_CONTROLLER_BASE=23
+UNEXPLAINED_HANDLERLESS_BASES_IN_ROUTE_SET=0 []
+ROOT_HANDLER_PATHS_ALSO_HARVESTED=23
+BASES_WITHOUT_A_HANDLER_EXCLUDED=19 (of 42)
+EXCLUDED_SAMPLE=['/.well-known', '/app/billing', '/application-registration-claim', '/apps/connections', '/auth', '/auth/apps', '/auth/apps/custom', '/auth/oauth-propagator', '/emailing', '/oauth', '/rest', '/rest/ai']
+WEBHOOKS_FAMILY_harvested=['/webhooks/cloudflare', '/webhooks/google/calendar', '/webhooks/google/messaging', '/webhooks/messaging/resend', '/webhooks/messaging/ses/inbound', '/webhooks/messaging/ses/outbound', '/webhooks/microsoft/calendar', '/webhooks/microsoft/messaging', '/webhooks/stripe', '/webhooks/workflows/{}/{}']
+WEBHOOKS_FAMILY_bases=['/webhooks']
+FILE_FAMILY_harvested=['/file-upload/{}', '/file/record-export/{}', '/file/{}/{}']
+FILE_FAMILY_bases=[]
+ALT_CHECKOUT=/Users/tonminh-mac/Documents/GitHub/twenty-v2.61.0/packages/twenty-server/src controllers=50 harvested=101
+ALT_VS_CONFIGURED_SET_DIFFERENCE=[]
+ARTIFACT_route-missing=1 cases=['missing-route:/file']
+  case=/file is_a_controller_base=False has_root_handler=False still_harvested_on_tip=False
+CENSUS_B_DONE=2026-12-04T00:15:14Z

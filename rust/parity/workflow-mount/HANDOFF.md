@@ -73,3 +73,29 @@ to the default server boot leg.
   apply Fix 1 + Fix 2.
 - If a single-process deploy is intended instead, the loops must be spawned from `run_api` — but
   that diverges from the reference and risks double-consumption; prefer the worker service.
+
+## What #247 inherits
+
+- Proven (Leg A, `legA_RC=0`, see `RUNTIME-PROOF.md`): launching `nudge-worker` takes the
+  consume=true branch, so applying Fix 1 + Fix 2 is sufficient to make the loops run in
+  deployment. No code change in `workflow/**` or `lib.rs` is needed for the mount.
+- Not yet proven: an engine-driven WAIT resumed across the two processes. `run-mount-and-resume.sh`
+  currently snapshots the wake queue instead of driving a run. To close it, create and activate a
+  workflow whose step is the **verified engine shape** (checked, not recalled):
+  `{"type":"DELAY","input":{"delayType":"SCHEDULED_DATE","scheduledDateTime":<future ISO8601>}}`
+  (`WorkflowActionType::Delay` gate at `actions/exec.rs:1188`, literals at `:1159-1160`), then trigger
+  a run against the server and poll for the `core."pendingWakeUp"` row appearing (server side) and
+  disappearing (worker side).
+  - A past date is rejected on this path: `delay_in_ms < 0` returns
+    `DELAY_SCHEDULED_DATE_IN_PAST_MESSAGE` (`actions/exec.rs:1155`, `:1234-1238`). So the brief's
+    "use a past due timestamp to avoid the 300s wait" works only at unit level, where
+    `arm_step_wait` is called directly with `{"type":"TIME","resumeAt":"2020-01-01T00:00:00.000Z"}`
+    (`wake.rs:739`). Through the engine, use a near-future date (now + a few seconds) instead — no
+    constant change needed.
+- Cadence to expect: both the run consumer and the wake consumer tick every 200 ms
+  (`WORKFLOW_RUN_POLL_INTERVAL_MS = 200` at `executor.rs:29`, used at `wake.rs:542`), and the wake
+  drain claims `WORKFLOW_WAKE_CLAIMS_PER_TICK = 4` per tick (`wake.rs:54`, `wake.rs:461`). The 300 s
+  sweeper is only the safety net for rows whose queue job was lost. Do not shorten those constants
+  to make a test faster.
+- The capture script (`run-mount-and-resume.sh`) now drops its own scratch database on exit, so
+  repeated runs stop inflating the workspace counts other lanes read on the shared parity host.

@@ -1,0 +1,1 @@
+FAIL dispatch-clear-selftest: the REST leg releases a path from the route-missing count on something other than a covered verdict, so a bare handler answer clears the row again

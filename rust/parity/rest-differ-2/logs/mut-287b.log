@@ -1,0 +1,83 @@
+PRISTINE_SHA=e147b0d7f05e8bdcebd1cdf25b8b7dcc255079ab=
+BASELINE_dispatch-clear-selftest_RC=0
+BASELINE_dispatch-clear-selftest_FAILS=0
+BASELINE_differ-fidelity-selftest_RC=0
+BASELINE_differ-fidelity-selftest_FAILS=0
+D1-any-answer-clears_dispatch-clear-selftest_RC=1
+D1-any-answer-clears_dispatch-clear-selftest_FAILS=3
+  D1-any-answer-clears dispatch-clear-selftest FAIL dispatch-clear-selftest: the clear/gate truth table released clears=True control=False as covered instead of gap
+  D1-any-answer-clears dispatch-clear-selftest FAIL dispatch-clear-selftest: the clear/gate truth table released clears=False control=True as covered instead of gap
+D1-any-answer-clears_differ-fidelity-selftest_RC=0
+D1-any-answer-clears_differ-fidelity-selftest_FAILS=0
+D2-no-status-class_dispatch-clear-selftest_RC=1
+D2-no-status-class_dispatch-clear-selftest_FAILS=1
+  D2-no-status-class dispatch-clear-selftest FAIL dispatch-clear-selftest: the measured #287 swallow reported 'envelope ref=json[data] port=json[error,messages,statusCode]' instead of naming 'status class'
+D2-no-status-class_differ-fidelity-selftest_RC=0
+D2-no-status-class_differ-fidelity-selftest_FAILS=0
+D3-no-error-code_dispatch-clear-selftest_RC=1
+D3-no-error-code_dispatch-clear-selftest_FAILS=1
+  D3-no-error-code dispatch-clear-selftest FAIL dispatch-clear-selftest: error status codes differ reported 'envelope ref=json[error,statusCode] port=json[error,messages,statusCode]' instead of naming 'status code'
+D3-no-error-code_differ-fidelity-selftest_RC=0
+D3-no-error-code_differ-fidelity-selftest_FAILS=0
+D4-no-envelope_dispatch-clear-selftest_RC=1
+D4-no-envelope_dispatch-clear-selftest_FAILS=6
+  D4-no-envelope dispatch-clear-selftest FAIL dispatch-clear-selftest: same error status, different envelope keys cleared, so an unmatched pair is back to being silent
+  D4-no-envelope dispatch-clear-selftest FAIL dispatch-clear-selftest: same error status, different envelope keys reported None instead of naming 'envelope'
+D4-no-envelope_differ-fidelity-selftest_RC=0
+D4-no-envelope_differ-fidelity-selftest_FAILS=0
+D5-truncated-error-clears_dispatch-clear-selftest_RC=1
+D5-truncated-error-clears_dispatch-clear-selftest_FAILS=2
+  D5-truncated-error-clears dispatch-clear-selftest FAIL dispatch-clear-selftest: a 400 head truncated before its root closed cleared, so an unmatched pair is back to being silent
+  D5-truncated-error-clears dispatch-clear-selftest FAIL dispatch-clear-selftest: a 400 head truncated before its root closed reported None instead of naming 'error head truncated'
+D5-truncated-error-clears_differ-fidelity-selftest_RC=0
+D5-truncated-error-clears_differ-fidelity-selftest_FAILS=0
+D6-control-ignored_dispatch-clear-selftest_RC=1
+D6-control-ignored_dispatch-clear-selftest_FAILS=1
+  D6-control-ignored dispatch-clear-selftest FAIL dispatch-clear-selftest: the clear/gate truth table released clears=True control=False as covered instead of gap
+D6-control-ignored_differ-fidelity-selftest_RC=0
+D6-control-ignored_differ-fidelity-selftest_FAILS=0
+D7-catchall-served_dispatch-clear-selftest_RC=0
+D7-catchall-served_dispatch-clear-selftest_FAILS=0
+D7-catchall-served_differ-fidelity-selftest_RC=1
+D7-catchall-served_differ-fidelity-selftest_FAILS=2
+  D7-catchall-served differ-fidelity-selftest FAIL fidelity: rest-ai-todo (record catch-all) wrongly classified as served
+  D7-catchall-served differ-fidelity-selftest FAIL fidelity: rest-fake-catchall (record catch-all) wrongly classified as served
+D8-bodyless-served_dispatch-clear-selftest_RC=0
+D8-bodyless-served_dispatch-clear-selftest_FAILS=0
+D8-bodyless-served_differ-fidelity-selftest_RC=1
+D8-bodyless-served_differ-fidelity-selftest_FAILS=1
+  D8-bodyless-served differ-fidelity-selftest FAIL fidelity: a bodyless 404 HEAD was classified as a served port handler
+D9-release-ignores-rule_dispatch-clear-selftest_RC=1
+D9-release-ignores-rule_dispatch-clear-selftest_FAILS=2
+  D9-release-ignores-rule dispatch-clear-selftest FAIL dispatch-clear-selftest: the REST leg releases a path from the route-missing count on something other than a covered verdict, so a bare handler answer clears the row again
+  D9-release-ignores-rule dispatch-clear-selftest FAIL dispatch-clear-selftest: the REST leg consults the clearing rule 0 time(s), so a second release site could bypass the control gate
+D9-release-ignores-rule_differ-fidelity-selftest_RC=0
+D9-release-ignores-rule_differ-fidelity-selftest_FAILS=0
+D10-no-served-guard_dispatch-clear-selftest_RC=1
+D10-no-served-guard_dispatch-clear-selftest_FAILS=1
+  D10-no-served-guard dispatch-clear-selftest FAIL dispatch-clear-selftest: the REST leg no longer requires a specific handler answer before it may clear a route-missing row
+D10-no-served-guard_differ-fidelity-selftest_RC=0
+D10-no-served-guard_differ-fidelity-selftest_FAILS=0
+D11-no-gap-record_dispatch-clear-selftest_RC=1
+D11-no-gap-record_dispatch-clear-selftest_FAILS=1
+  D11-no-gap-record dispatch-clear-selftest FAIL dispatch-clear-selftest: the gap bucket is never filled, so a path this rule re-opened has no record naming the axis it diverged on
+D11-no-gap-record_differ-fidelity-selftest_RC=0
+D11-no-gap-record_differ-fidelity-selftest_FAILS=0
+D12-verdict-input_dispatch-clear-selftest_RC=1
+D12-verdict-input_dispatch-clear-selftest_FAILS=1
+  D12-verdict-input dispatch-clear-selftest FAIL dispatch-clear-selftest: the REST leg does not compare the two heads it probed, so the verdict is computed over something other than the captured answer pair
+D12-verdict-input_differ-fidelity-selftest_RC=0
+D12-verdict-input_differ-fidelity-selftest_FAILS=0
+D13-no-continue_dispatch-clear-selftest_RC=1
+D13-no-continue_dispatch-clear-selftest_FAILS=1
+  D13-no-continue dispatch-clear-selftest FAIL dispatch-clear-selftest: the REST leg releases a path from the route-missing count on something other than a covered verdict, so a bare handler answer clears the row again
+D13-no-continue_differ-fidelity-selftest_RC=0
+D13-no-continue_differ-fidelity-selftest_FAILS=0
+RESTORED_IDENTICAL=1
+FINAL_dispatch-clear-selftest_RC=0
+FINAL_differ-fidelity-selftest_RC=0
+FINAL_route-selftest_RC=0
+FINAL_batch-route-selftest_RC=0
+DIFFER_DIRTY_LINES=1=
+DIFFER_VS_HEAD_NUMSTAT=33	0	rust/tools/api-surface-diff.py=
+BATTERY_DONE=2026-12-04T00:14:37Z=
