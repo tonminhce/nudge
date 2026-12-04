@@ -1,0 +1,94 @@
+# route-extra carrier map — measured 2026-12-04T14:45Z (batch AW dispatch)
+
+Reference: live twenty-ref :3001 __schema on BOTH planes (/metadata 461 roots, /graphql 534). Read-only introspection.
+Port: the batch-AV-gated binary (20ec9439) on nudge_ui_parity :3071. /metadata refuses __schema ("GraphQL introspection has been disabled" — that is the open port/metadata/introspection row), so each candidate root was probed by execution: { root { __typename } } for query roots, `mutation { root }` with no arguments for mutations (argument validation rejects before execution, so nothing is written).
+STUB_ROOTS read from main: metadata/api/service.rs:12361 (341 entries).
+Reproduce: python3 /tmp/carrier-map4.py
+
+### route-extra -> reference carrier (live __schema) -> port metadata state (live probe)
+/auth/api-keys                         apiKeys(query)=METADATA_STUB  apiKey(query)=METADATA_STUB
+/auth/api-keys/revoke                  revokeApiKey(mutation)=METADATA_STUB  apiKeys(query)=METADATA_STUB
+/auth/api-keys/token                   getAuthTokensFromLoginToken(mutation)=METADATA_STUB  generateSessionToken=ref_absent
+/auth/impersonate                      impersonate(mutation)=METADATA_STUB
+/auth/impersonation/tokens             getAuthTokensFromLoginToken(mutation)=METADATA_STUB
+/auth/login-token                      getAuthTokensFromLoginToken(mutation)=METADATA_STUB
+/auth/me                               currentUser(query)=METADATA_REAL
+/auth/otp/backup-codes                 generateTwoFactorAuthenticationBackupCodes(mutation)=METADATA_STUB
+/auth/otp/backup-codes/status          twoFactorAuthenticationBackupCodeStatus(query)=METADATA_STUB
+/auth/otp/method/delete                deleteTwoFactorAuthenticationMethod(mutation)=METADATA_STUB
+/auth/otp/provision                    initiateOTPProvisioning(mutation)=METADATA_STUB
+/auth/otp/provision-user               initiateOTPProvisioningForAuthenticatedUser(mutation)=METADATA_STUB
+/auth/otp/recovery/generate            generateTwoFactorAuthenticationRecoveryCode(mutation)=METADATA_STUB
+/auth/otp/recovery/tokens              getAuthTokensFromTwoFactorAuthenticationRecoveryCode(mutation)=METADATA_STUB
+/auth/otp/tokens                       getAuthTokensFromOTP(mutation)=METADATA_STUB
+/auth/otp/verify                       verifyTwoFactorAuthenticationMethodForAuthenticatedUser(mutation)=METADATA_STUB  getAuthTokensFromOTP(mutation)=METADATA_STUB
+/auth/roles                            getRoles(query)=METADATA_REAL  getRole(query)=METADATA_DECLARED
+/auth/sign-out                         signOut(mutation)=METADATA_STUB
+/auth/sign-up                          signUp(mutation)=METADATA_DECLARED
+/auth/sso/exchange-token               exchangeSSORefreshToken=ref_absent  getAuthTokensFromLoginToken(mutation)=METADATA_STUB
+/auth/stop-impersonation               stopImpersonation(mutation)=METADATA_STUB
+/auth/token                            renewToken(mutation)=METADATA_DECLARED  getAuthTokensFromLoginToken(mutation)=METADATA_STUB
+/auth/tokens                           signIn(mutation)=METADATA_DECLARED  renewToken(mutation)=METADATA_DECLARED
+/auth/verify-email                     verifyEmailAndGetLoginToken(mutation)=METADATA_DECLARED
+/auth/workspace                        currentWorkspace(query)=METADATA_REAL
+/auth/workspace-invitations            findWorkspaceInvitations(query)=METADATA_STUB  sendInvitations(mutation)=METADATA_STUB
+/auth/workspace-invitations/accept     verifyEmailAndGetLoginToken(mutation)=METADATA_DECLARED
+/auth/workspace-invitations/delete     deleteWorkspaceInvitation(mutation)=METADATA_STUB
+/auth/workspace-invitations/resend     resendWorkspaceInvitation(mutation)=METADATA_DECLARED
+/auth/workspace/activate               activateWorkspace(mutation)=METADATA_STUB
+
+A. carrier REAL/DECLARED on the port metadata plane -> closeable by the auth lane alone: 9
+   /auth/me
+   /auth/roles
+   /auth/sign-up
+   /auth/token
+   /auth/tokens
+   /auth/verify-email
+   /auth/workspace
+   /auth/workspace-invitations/accept
+   /auth/workspace-invitations/resend
+B. carrier in STUB_ROOTS -> needs the metadata lane to make the root real: 21
+   /auth/api-keys
+   /auth/api-keys/revoke
+   /auth/api-keys/token
+   /auth/impersonate
+   /auth/impersonation/tokens
+   /auth/login-token
+   /auth/otp/backup-codes
+   /auth/otp/backup-codes/status
+   /auth/otp/method/delete
+   /auth/otp/provision
+   /auth/otp/provision-user
+   /auth/otp/recovery/generate
+   /auth/otp/recovery/tokens
+   /auth/otp/tokens
+   /auth/otp/verify
+   /auth/sign-out
+   /auth/sso/exchange-token
+   /auth/stop-impersonation
+   /auth/workspace-invitations
+   /auth/workspace-invitations/delete
+   /auth/workspace/activate
+C. no carrier found on either reference plane: 0
+
+### de-stub demand (rows blocked per root)
+   getAuthTokensFromLoginToken                          5
+   apiKeys                                              2
+   getAuthTokensFromOTP                                 2
+   activateWorkspace                                    1
+   apiKey                                               1
+   deleteTwoFactorAuthenticationMethod                  1
+   deleteWorkspaceInvitation                            1
+   findWorkspaceInvitations                             1
+   generateTwoFactorAuthenticationBackupCodes           1
+   generateTwoFactorAuthenticationRecoveryCode          1
+   getAuthTokensFromTwoFactorAuthenticationRecoveryCode 1
+   impersonate                                          1
+   initiateOTPProvisioning                              1
+   initiateOTPProvisioningForAuthenticatedUser          1
+   revokeApiKey                                         1
+   sendInvitations                                      1
+   signOut                                              1
+   stopImpersonation                                    1
+   twoFactorAuthenticationBackupCodeStatus              1
+   verifyTwoFactorAuthenticationMethodForAuthenticatedUser 1

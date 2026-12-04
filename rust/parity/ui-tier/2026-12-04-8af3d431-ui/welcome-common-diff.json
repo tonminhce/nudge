@@ -1,0 +1,67 @@
+{
+  "matched": true,
+  "tolerance": 0,
+  "visualOnly": true,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.body.attributes.class",
+    "selectors.body.attributes.for",
+    "selectors.body.attributes.id",
+    "selectors.body.attributes.style",
+    "selectors.button.attributes.class",
+    "selectors.button.attributes.for",
+    "selectors.button.attributes.id",
+    "selectors.button.attributes.style",
+    "selectors.form.attributes.class",
+    "selectors.form.attributes.for",
+    "selectors.form.attributes.id",
+    "selectors.form.attributes.style",
+    "selectors.input.attributes.class",
+    "selectors.input.attributes.for",
+    "selectors.input.attributes.id",
+    "selectors.input.attributes.style",
+    "selectors.privacy.attributes.class",
+    "selectors.privacy.attributes.for",
+    "selectors.privacy.attributes.id",
+    "selectors.privacy.attributes.style",
+    "selectors.terms.attributes.class",
+    "selectors.terms.attributes.for",
+    "selectors.terms.attributes.id",
+    "selectors.terms.attributes.style"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "body": "body",
+        "form": "form",
+        "input": "form input",
+        "button": "form button",
+        "privacy": "a[href*=\"privacy\"]",
+        "terms": "a[href*=\"terms\"]"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "body": "body",
+        "form": "form",
+        "input": "form input",
+        "button": "form button",
+        "privacy": "a[href*=\"privacy\"]",
+        "terms": "a[href*=\"terms\"]"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 0,
+  "differences": []
+}

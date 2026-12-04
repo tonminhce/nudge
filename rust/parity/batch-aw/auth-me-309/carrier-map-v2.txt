@@ -1,0 +1,120 @@
+# route-extra carrier map v2 — reconciled, measured 2026-12-04T14:55Z (supersedes carrier-map.txt section B/C)
+
+Why a v2: two earlier runs disagreed, and each was wrong in one axis.
+  * v1 keyed the carrier by camelCase guesses off the REST path — wrong for 5 rows. The authoritative
+    mapping is the differ's own table, tools/build-rest-route-artifact.py OPS (line 40) + NO_EQUIVALENT:81.
+  * the auth lane's census read STUB_ROOTS membership and stopped; STUB_ROOTS (metadata/api/service.rs:12361,
+    341 entries on this tip) is only the FALLTHROUGH at handlers.rs:1462 (anonymous_stub_answer). A name can
+    sit in STUB_ROOTS and still be answered, because dispatch_public matches its real arm first
+    (handlers.rs:1422-1461). Three roots are like that, verified on this tip by both greps:
+      signOut                      arm handlers.rs:1444   stub entry service.rs:13703
+      getAuthTokensFromLoginToken  arm handlers.rs:1430   stub entry service.rs:13418
+      getLoginTokenFromCredentials arm handlers.rs:1434   stub entry service.rs:13443
+    (workspaceFromInviteHash, the fourth v1 suspected, has no `name: "…"` row in STUB_ROOTS at all.)
+  * NEW, measured here: the allow-list and the arm table disagree. `PUBLIC_AUTH_ROOT_FIELDS`
+    (handlers.rs:1389) declares 20 names anonymous callers may hit, `dispatch_public` arms 16 of them,
+    so 6 declared-public roots fall through the stub answer at handlers.rs:1462 and return a stub
+    `data` object to an UNAUTHENTICATED caller: getAuthTokensFromOTP (stub service.rs:13423),
+    getAuthTokensFromSSOExchangeToken (:13428), getAuthTokensFromTwoFactorAuthenticationRecoveryCode
+    (:13433), getAuthorizationUrlForSSO (:13438), signUpInWorkspace (:13713),
+    verifyEmailAndGetWorkspaceAgnosticToken (:14028). Each needs either a real arm or removal from the
+    list — that is the metadata lane's file, and it is the cheapest de-stub work in this table because
+    the public surface is already declared.
+  * reference plane + argument counts: live twenty-ref :3001 __schema on /metadata and /graphql, read-only.
+
+REST path                              metadata carrier (differ OPS)                      reference (live)       port resolver    open row
+/auth/api-keys                         createApiKey                                       mutation(1 args)       STUB fallthrough open
+/auth/api-keys/revoke                  revokeApiKey                                       mutation(1 args)       STUB fallthrough open
+/auth/api-keys/token                   generateApiKeyToken                                mutation(2 args)       STUB fallthrough open
+/auth/impersonate                      impersonate                                        mutation(2 args)       STUB fallthrough open
+/auth/impersonation/tokens             getAuthTokensFromLoginToken                        mutation(2 args)       public arm       open
+/auth/login-token                      getLoginTokenFromCredentials                       mutation(6 args)       public arm       open
+/auth/me                               currentUser                                        query(0 args)          authenticated arm open
+/auth/otp/backup-codes                 generateTwoFactorAuthenticationBackupCodes         mutation(1 args)       STUB fallthrough open
+/auth/otp/backup-codes/status          twoFactorAuthenticationBackupCodeStatus            query(0 args)          STUB fallthrough open
+/auth/otp/method/delete                deleteTwoFactorAuthenticationMethod                mutation(1 args)       STUB fallthrough open
+/auth/otp/provision                    initiateOTPProvisioning                            mutation(2 args)       STUB fallthrough open
+/auth/otp/provision-user               initiateOTPProvisioningForAuthenticatedUser        mutation(0 args)       STUB fallthrough open
+/auth/otp/recovery/generate            generateTwoFactorAuthenticationRecoveryCode        mutation(2 args)       STUB fallthrough open
+/auth/otp/recovery/tokens              getAuthTokensFromTwoFactorAuthenticationRecoveryCode mutation(4 args)       STUB fallthrough open
+/auth/otp/tokens                       getAuthTokensFromOTP                               mutation(4 args)       STUB fallthrough open
+/auth/otp/verify                       verifyTwoFactorAuthenticationMethodForAuthenticatedUser mutation(1 args)       STUB fallthrough open
+/auth/roles                            — NO_EQUIVALENT —                                  -                      -                the reference has no REST roles route and no root ro
+/auth/sign-out                         signOut                                            mutation(1 args)       public arm       open
+/auth/sign-up                          signUp                                             mutation(6 args)       public arm       open
+/auth/sso/exchange-token               getAuthTokensFromSSOExchangeToken                  mutation(1 args)       STUB fallthrough open
+/auth/stop-impersonation               stopImpersonation                                  mutation(0 args)       STUB fallthrough open
+/auth/token                            renewToken                                         mutation(1 args)       public arm       open
+/auth/tokens                           getAuthTokensFromLoginToken                        mutation(2 args)       public arm       open
+/auth/verify-email                     verifyEmailAndGetLoginToken                        mutation(4 args)       public arm       open
+/auth/workspace                        — NO_EQUIVALENT —                                  -                      -                the reference creates a workspace through signUp, no
+/auth/workspace-invitations            sendInvitations                                    mutation(2 args)       STUB fallthrough open
+/auth/workspace-invitations/accept     signUpInWorkspace                                  mutation(8 args)       STUB fallthrough open
+/auth/workspace-invitations/delete     deleteWorkspaceInvitation                          mutation(1 args)       STUB fallthrough open
+/auth/workspace-invitations/resend     resendWorkspaceInvitation                          mutation(1 args)       authenticated arm open
+/auth/workspace/activate               activateWorkspace                                  mutation(1 args)       STUB fallthrough open
+
+TALLY over the 30 open route-extra rows: carrier REAL 9, STUB-blocked 19, NO_EQUIVALENT 2.
+  (the lane's own census, on its tree where /auth/verify-email is already dropped, split 29 rows as
+   7 caller-blocked + 20 stub-blocked + 2 no-root. Two rows account for the difference against this
+   table: /auth/verify-email (its `26f8b749` deletes the registration, not yet folded) and
+   /auth/workspace-invitations/resend — resendWorkspaceInvitation is dispatched at the authenticated
+   handler (handlers.rs:267) and has no STUB_ROOTS row, so its blocker is the harness leg, not a
+   metadata arm. The lane listed it under stub-blocked with the site "not in stub table".)
+
+ROWS WITH A REAL CARRIER — closeable by moving callers + harness legs, no metadata edit:
+   /auth/impersonation/tokens             via getAuthTokensFromLoginToken
+   /auth/login-token                      via getLoginTokenFromCredentials
+   /auth/me                               via currentUser
+   /auth/sign-out                         via signOut
+   /auth/sign-up                          via signUp
+   /auth/token                            via renewToken
+   /auth/tokens                           via getAuthTokensFromLoginToken
+   /auth/verify-email                     via verifyEmailAndGetLoginToken
+   /auth/workspace-invitations/resend     via resendWorkspaceInvitation
+
+ROWS BLOCKED ON STUB_ROOTS — each needs one dispatch arm in metadata/api/** (the metadata lane's file):
+   /auth/api-keys                         needs createApiKey
+   /auth/api-keys/revoke                  needs revokeApiKey
+   /auth/api-keys/token                   needs generateApiKeyToken
+   /auth/impersonate                      needs impersonate
+   /auth/otp/backup-codes                 needs generateTwoFactorAuthenticationBackupCodes
+   /auth/otp/backup-codes/status          needs twoFactorAuthenticationBackupCodeStatus
+   /auth/otp/method/delete                needs deleteTwoFactorAuthenticationMethod
+   /auth/otp/provision                    needs initiateOTPProvisioning
+   /auth/otp/provision-user               needs initiateOTPProvisioningForAuthenticatedUser
+   /auth/otp/recovery/generate            needs generateTwoFactorAuthenticationRecoveryCode
+   /auth/otp/recovery/tokens              needs getAuthTokensFromTwoFactorAuthenticationRecoveryCode
+   /auth/otp/tokens                       needs getAuthTokensFromOTP
+   /auth/otp/verify                       needs verifyTwoFactorAuthenticationMethodForAuthenticatedUser
+   /auth/sso/exchange-token               needs getAuthTokensFromSSOExchangeToken
+   /auth/stop-impersonation               needs stopImpersonation
+   /auth/workspace-invitations            needs sendInvitations
+   /auth/workspace-invitations/accept     needs signUpInWorkspace
+   /auth/workspace-invitations/delete     needs deleteWorkspaceInvitation
+   /auth/workspace/activate               needs activateWorkspace
+
+NO_EQUIVALENT — the port keeps the route; these need a keep-decision capture, not code:
+   /auth/roles                            the reference has no REST roles route and no root roles operation for this payload
+   /auth/workspace                        the reference creates a workspace through signUp, not a standalone workspace route
+
+Reference argument shapes the metadata lane must match (live __schema, /metadata plane):
+   createApiKey                                         mutation(1 args)
+   revokeApiKey                                         mutation(1 args)
+   generateApiKeyToken                                  mutation(2 args)
+   impersonate                                          mutation(2 args)
+   generateTwoFactorAuthenticationBackupCodes           mutation(1 args)
+   twoFactorAuthenticationBackupCodeStatus              query(0 args)
+   deleteTwoFactorAuthenticationMethod                  mutation(1 args)
+   initiateOTPProvisioning                              mutation(2 args)
+   initiateOTPProvisioningForAuthenticatedUser          mutation(0 args)
+   generateTwoFactorAuthenticationRecoveryCode          mutation(2 args)
+   getAuthTokensFromTwoFactorAuthenticationRecoveryCode mutation(4 args)
+   getAuthTokensFromOTP                                 mutation(4 args)
+   verifyTwoFactorAuthenticationMethodForAuthenticatedUser mutation(1 args)
+   getAuthTokensFromSSOExchangeToken                    mutation(1 args)
+   stopImpersonation                                    mutation(0 args)
+   sendInvitations                                      mutation(2 args)
+   signUpInWorkspace                                    mutation(8 args)
+   deleteWorkspaceInvitation                            mutation(1 args)
+   activateWorkspace                                    mutation(1 args)

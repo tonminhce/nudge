@@ -1,0 +1,1409 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.container.attributes.class",
+    "selectors.container.attributes.for",
+    "selectors.container.attributes.id",
+    "selectors.container.attributes.style",
+    "selectors.container.svg.markup.innerHTML",
+    "selectors.headerAddColumn.attributes.class",
+    "selectors.headerAddColumn.attributes.for",
+    "selectors.headerAddColumn.attributes.id",
+    "selectors.headerAddColumn.attributes.style",
+    "selectors.headerAddColumn.svg.markup.innerHTML",
+    "selectors.headerCreated.attributes.class",
+    "selectors.headerCreated.attributes.for",
+    "selectors.headerCreated.attributes.id",
+    "selectors.headerCreated.attributes.style",
+    "selectors.headerCreated.svg.markup.innerHTML",
+    "selectors.headerEmails.attributes.class",
+    "selectors.headerEmails.attributes.for",
+    "selectors.headerEmails.attributes.id",
+    "selectors.headerEmails.attributes.style",
+    "selectors.headerEmails.svg.markup.innerHTML",
+    "selectors.headerName.attributes.class",
+    "selectors.headerName.attributes.for",
+    "selectors.headerName.attributes.id",
+    "selectors.headerName.attributes.style",
+    "selectors.headerName.svg.markup.innerHTML",
+    "selectors.rowCreated.attributes.class",
+    "selectors.rowCreated.attributes.for",
+    "selectors.rowCreated.attributes.id",
+    "selectors.rowCreated.attributes.style",
+    "selectors.rowCreated.svg.markup.innerHTML",
+    "selectors.rowEmails.attributes.class",
+    "selectors.rowEmails.attributes.for",
+    "selectors.rowEmails.attributes.id",
+    "selectors.rowEmails.attributes.style",
+    "selectors.rowEmails.svg.markup.innerHTML",
+    "selectors.rowFirst.attributes.class",
+    "selectors.rowFirst.attributes.for",
+    "selectors.rowFirst.attributes.id",
+    "selectors.rowFirst.attributes.style",
+    "selectors.rowFirst.svg.markup.innerHTML",
+    "selectors.rowName.attributes.class",
+    "selectors.rowName.attributes.for",
+    "selectors.rowName.attributes.id",
+    "selectors.rowName.attributes.style",
+    "selectors.rowName.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "container": "[class*=\"record-index-container\"]",
+        "headerName": ".header-cell.record-table-column-field-0",
+        "headerEmails": ".header-cell.record-table-column-field-1",
+        "headerCreated": ".header-cell.record-table-column-field-5",
+        "headerAddColumn": ".header-cell.record-table-column-add-column-button",
+        "rowFirst": "[id^=\"record-table-cell-people\"][id*=\"-0-\"]",
+        "rowName": ".table-cell-0-0 .record-table-cell-display",
+        "rowEmails": ".table-cell-0-1 .record-table-cell-display",
+        "rowCreated": ".table-cell-0-5 .record-table-cell-display"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "container": ".record-index",
+        "headerName": ".record-table-head [role=columnheader]:nth-of-type(2)",
+        "headerEmails": ".record-table-head [role=columnheader]:nth-of-type(3)",
+        "headerCreated": ".record-table-head [role=columnheader]:nth-of-type(7)",
+        "headerAddColumn": ".record-table-head [role=columnheader]:last-of-type",
+        "rowFirst": ".record-table-row",
+        "rowName": ".record-table-row [role=cell]:nth-of-type(2)",
+        "rowEmails": ".record-table-row [role=cell]:nth-of-type(3)",
+        "rowCreated": ".record-table-row [role=cell]:nth-of-type(7)"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 327,
+  "differences": [
+    {
+      "path": "selectors.container.children[0].rect.bottom",
+      "nudge": 900
+    },
+    {
+      "path": "selectors.container.children[0].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[0].rect.right",
+      "nudge": 1440
+    },
+    {
+      "path": "selectors.container.children[0].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[0].rect.x",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[0].rect.y",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[0].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[0].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[1].rect.bottom",
+      "nudge": 852
+    },
+    {
+      "path": "selectors.container.children[1].rect.height",
+      "nudge": 48
+    },
+    {
+      "path": "selectors.container.children[1].rect.right",
+      "nudge": 140
+    },
+    {
+      "path": "selectors.container.children[1].rect.width",
+      "nudge": 1067
+    },
+    {
+      "path": "selectors.container.children[1].rect.x",
+      "nudge": 233
+    },
+    {
+      "path": "selectors.container.children[1].rect.y",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[1].tag",
+      "nudge": "HEADER"
+    },
+    {
+      "path": "selectors.container.children[1].text",
+      "nudge": "People"
+    },
+    {
+      "path": "selectors.container.children[2].rect.bottom",
+      "nudge": 852
+    },
+    {
+      "path": "selectors.container.children[2].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[2].rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[2].rect.width",
+      "nudge": 1219
+    },
+    {
+      "path": "selectors.container.children[2].rect.x",
+      "nudge": 221
+    },
+    {
+      "path": "selectors.container.children[2].rect.y",
+      "nudge": 48
+    },
+    {
+      "path": "selectors.container.children[2].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[2].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[3].rect.bottom",
+      "nudge": 852
+    },
+    {
+      "path": "selectors.container.children[3].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[3].rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[3].rect.width",
+      "nudge": 1219
+    },
+    {
+      "path": "selectors.container.children[3].rect.x",
+      "nudge": 221
+    },
+    {
+      "path": "selectors.container.children[3].rect.y",
+      "nudge": 48
+    },
+    {
+      "path": "selectors.container.children[3].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[3].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[4].rect.bottom",
+      "nudge": 812
+    },
+    {
+      "path": "selectors.container.children[4].rect.height",
+      "nudge": 40
+    },
+    {
+      "path": "selectors.container.children[4].rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[4].rect.width",
+      "nudge": 1207
+    },
+    {
+      "path": "selectors.container.children[4].rect.x",
+      "nudge": 233
+    },
+    {
+      "path": "selectors.container.children[4].rect.y",
+      "nudge": 48
+    },
+    {
+      "path": "selectors.container.children[4].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.container.children[4].text",
+      "nudge": "All People· 2All PeoplePerson Record Page FieldsList Members TableTableKanbanCalendarListFilterSortOptionsCreate PersonCalendar Event ParticipantsAvatarCompanyJ"
+    },
+    {
+      "path": "selectors.container.children[5].rect.bottom",
+      "nudge": 812
+    },
+    {
+      "path": "selectors.container.children[5].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[5].rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[5].rect.width",
+      "nudge": 1219
+    },
+    {
+      "path": "selectors.container.children[5].rect.x",
+      "nudge": 221
+    },
+    {
+      "path": "selectors.container.children[5].rect.y",
+      "nudge": 88
+    },
+    {
+      "path": "selectors.container.children[5].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[5].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[6].rect.bottom",
+      "nudge": 649
+    },
+    {
+      "path": "selectors.container.children[6].rect.height",
+      "nudge": 163
+    },
+    {
+      "path": "selectors.container.children[6].rect.right",
+      "nudge": -121
+    },
+    {
+      "path": "selectors.container.children[6].rect.width",
+      "nudge": 1340
+    },
+    {
+      "path": "selectors.container.children[6].rect.x",
+      "nudge": 221
+    },
+    {
+      "path": "selectors.container.children[6].rect.y",
+      "nudge": 88
+    },
+    {
+      "path": "selectors.container.children[6].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.container.children[6].text",
+      "nudge": "NameContact's nameFilterSortEmailsContact's EmailsFilterSortMove rightHideCreated byThe creator of the recordFilterSortMove leftMove rightHideCompanyContact's c"
+    },
+    {
+      "path": "selectors.container.children[7].rect.bottom",
+      "nudge": 649
+    },
+    {
+      "path": "selectors.container.children[7].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[7].rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[7].rect.width",
+      "nudge": 1219
+    },
+    {
+      "path": "selectors.container.children[7].rect.x",
+      "nudge": 221
+    },
+    {
+      "path": "selectors.container.children[7].rect.y",
+      "nudge": 251
+    },
+    {
+      "path": "selectors.container.children[7].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[7].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[8].rect.bottom",
+      "nudge": 900
+    },
+    {
+      "path": "selectors.container.children[8].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[8].rect.right",
+      "nudge": 1440
+    },
+    {
+      "path": "selectors.container.children[8].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[8].rect.x",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[8].rect.y",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[8].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[8].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.children[9].rect.bottom",
+      "nudge": 900
+    },
+    {
+      "path": "selectors.container.children[9].rect.height",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[9].rect.right",
+      "nudge": 1440
+    },
+    {
+      "path": "selectors.container.children[9].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[9].rect.x",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[9].rect.y",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.children[9].tag",
+      "nudge": "SPAN"
+    },
+    {
+      "path": "selectors.container.children[9].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.container.found",
+      "reference": false,
+      "nudge": true
+    },
+    {
+      "path": "selectors.container.matchCount",
+      "reference": 0,
+      "nudge": 1,
+      "delta": 1
+    },
+    {
+      "path": "selectors.container.rect.bottom",
+      "nudge": 15
+    },
+    {
+      "path": "selectors.container.rect.height",
+      "nudge": 837
+    },
+    {
+      "path": "selectors.container.rect.right",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.container.rect.width",
+      "nudge": 1219
+    },
+    {
+      "path": "selectors.container.rect.x",
+      "nudge": 221
+    },
+    {
+      "path": "selectors.container.rect.y",
+      "nudge": 48
+    },
+    {
+      "path": "selectors.container.style.alignItems",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.container.style.alignSelf",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.container.style.animationDelay",
+      "nudge": "0s"
+    },
+    {
+      "path": "selectors.container.style.animationDuration",
+      "nudge": "0s"
+    },
+    {
+      "path": "selectors.container.style.animationFillMode",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.animationName",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.animationPlayState",
+      "nudge": "running"
+    },
+    {
+      "path": "selectors.container.style.animationTimingFunction",
+      "nudge": "ease"
+    },
+    {
+      "path": "selectors.container.style.background",
+      "nudge": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.container.style.backgroundColor",
+      "nudge": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.container.style.backgroundImage",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.border",
+      "nudge": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.container.style.borderRadius",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.container.style.bottom",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.container.style.boxShadow",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.color",
+      "nudge": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.container.style.display",
+      "nudge": "flex"
+    },
+    {
+      "path": "selectors.container.style.flexDirection",
+      "nudge": "column"
+    },
+    {
+      "path": "selectors.container.style.flexWrap",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.container.style.fontFamily",
+      "nudge": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.container.style.fontSize",
+      "nudge": "13px"
+    },
+    {
+      "path": "selectors.container.style.fontStyle",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.container.style.fontWeight",
+      "nudge": "400"
+    },
+    {
+      "path": "selectors.container.style.gap",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.container.style.gridTemplateColumns",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.gridTemplateRows",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.height",
+      "nudge": "837px"
+    },
+    {
+      "path": "selectors.container.style.inset",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.container.style.justifyContent",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.container.style.left",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.container.style.letterSpacing",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.container.style.lineHeight",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.container.style.margin",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.container.style.maxHeight",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.maxWidth",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.minHeight",
+      "nudge": "100%"
+    },
+    {
+      "path": "selectors.container.style.minWidth",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.container.style.opacity",
+      "nudge": "1"
+    },
+    {
+      "path": "selectors.container.style.outline",
+      "nudge": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.container.style.overflow",
+      "nudge": "visible"
+    },
+    {
+      "path": "selectors.container.style.overflowX",
+      "nudge": "visible"
+    },
+    {
+      "path": "selectors.container.style.overflowY",
+      "nudge": "visible"
+    },
+    {
+      "path": "selectors.container.style.padding",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.container.style.position",
+      "nudge": "static"
+    },
+    {
+      "path": "selectors.container.style.right",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.container.style.textAlign",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.container.style.textDecoration",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.textTransform",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.top",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.container.style.transform",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.style.transition",
+      "nudge": "all"
+    },
+    {
+      "path": "selectors.container.style.whiteSpace",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.container.style.width",
+      "nudge": "1219px"
+    },
+    {
+      "path": "selectors.container.style.zIndex",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.container.svg.height",
+      "nudge": "16"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.class",
+      "nudge": "tabler-icon tabler-icon-user "
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.fill",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.height",
+      "nudge": "16"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.stroke",
+      "nudge": "var(--t-color-blue10)"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.stroke-linecap",
+      "nudge": "round"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.stroke-linejoin",
+      "nudge": "round"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.stroke-width",
+      "nudge": "2"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.viewBox",
+      "nudge": "0 0 24 24"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.width",
+      "nudge": "16"
+    },
+    {
+      "path": "selectors.container.svg.markup.attributes.xmlns",
+      "nudge": "http://www.w3.org/2000/svg"
+    },
+    {
+      "path": "selectors.container.svg.rect.bottom",
+      "nudge": 868
+    },
+    {
+      "path": "selectors.container.svg.rect.height",
+      "nudge": 16
+    },
+    {
+      "path": "selectors.container.svg.rect.right",
+      "nudge": 1191
+    },
+    {
+      "path": "selectors.container.svg.rect.width",
+      "nudge": 16
+    },
+    {
+      "path": "selectors.container.svg.rect.x",
+      "nudge": 233
+    },
+    {
+      "path": "selectors.container.svg.rect.y",
+      "nudge": 16
+    },
+    {
+      "path": "selectors.container.svg.stroke",
+      "nudge": "var(--t-color-blue10)"
+    },
+    {
+      "path": "selectors.container.svg.width",
+      "nudge": "16"
+    },
+    {
+      "path": "selectors.container.tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.container.text",
+      "nudge": "PeopleAll People· 2All PeoplePerson Record Page FieldsList Members TableTableKanbanCalendarListFilterSortOptionsCreate PersonCalendar Event ParticipantsAvatarCompanyJob TitleAvatar FileDeleted atEmailsTasksOpportunitiesMessage ParticipantsUpdated byNotesCreation dateCreated byAttachmentsCalendar eventsNameListsLinkedinPhonesLast updateChatsEmailsEventsNameContact's nameFilterSortEmailsContact's EmailsFilterSortMove rightHideCreated byThe creator of the recordFilterSortMove leftMove rightHideCompanyContact's companyFilterSortMove leftMove rightHidePhonesContact's phone numbersFilterSortMove leftMove rightHideCreation dateCreation dateFilterSortMove leftMove rightHideJob TitleContact's job titleFilterSortMove leftMove rightHideLinkedinContact's Linkedin accountFilterSortMove leftHideTo pick up a draggable item, press the space bar. While dragging, use the arrow keys to move the item in a given direction. Press space again to drop the item in its new position, or press escape to cancel.--27 minutes agoBBob DiazSSystem6 days agoAdd NewCalculateUnique of Emails0Empty of Phones100%Earliest of Creation date6 days ago"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-record-id",
+      "nudge": "3edc0cb0-1ef9-41b5-9806-b4262d5716b8"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.data-row-index",
+      "nudge": "0"
+    },
+    {
+      "path": "selectors.rowFirst.attributes.tabindex",
+      "nudge": "0"
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.right",
+      "nudge": 1207
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.width",
+      "nudge": 12
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.x",
+      "nudge": 221
+    },
+    {
+      "path": "selectors.rowFirst.children[0].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[0].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[0].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.right",
+      "nudge": -113
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.width",
+      "nudge": 32
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.x",
+      "nudge": 1521
+    },
+    {
+      "path": "selectors.rowFirst.children[10].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[10].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[10].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.right",
+      "nudge": -113
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.width",
+      "nudge": 0
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.x",
+      "nudge": 1553
+    },
+    {
+      "path": "selectors.rowFirst.children[11].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[11].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[11].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.right",
+      "nudge": 1179
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.width",
+      "nudge": 28
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.x",
+      "nudge": 233
+    },
+    {
+      "path": "selectors.rowFirst.children[1].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[1].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[1].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.right",
+      "nudge": 969
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.width",
+      "nudge": 210
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.x",
+      "nudge": 261
+    },
+    {
+      "path": "selectors.rowFirst.children[2].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[2].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[2].text",
+      "nudge": "-"
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.right",
+      "nudge": 819
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.width",
+      "nudge": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.x",
+      "nudge": 471
+    },
+    {
+      "path": "selectors.rowFirst.children[3].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[3].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[3].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.right",
+      "nudge": 669
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.width",
+      "nudge": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.x",
+      "nudge": 621
+    },
+    {
+      "path": "selectors.rowFirst.children[4].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[4].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[4].text",
+      "nudge": "-"
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.right",
+      "nudge": 519
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.width",
+      "nudge": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.x",
+      "nudge": 771
+    },
+    {
+      "path": "selectors.rowFirst.children[5].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[5].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[5].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.right",
+      "nudge": 369
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.width",
+      "nudge": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.x",
+      "nudge": 921
+    },
+    {
+      "path": "selectors.rowFirst.children[6].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[6].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[6].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.right",
+      "nudge": 219
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.width",
+      "nudge": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.x",
+      "nudge": 1071
+    },
+    {
+      "path": "selectors.rowFirst.children[7].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[7].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[7].text",
+      "nudge": "27 minutes ago"
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.right",
+      "nudge": 69
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.width",
+      "nudge": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.x",
+      "nudge": 1221
+    },
+    {
+      "path": "selectors.rowFirst.children[8].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[8].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[8].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.right",
+      "nudge": -81
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.width",
+      "nudge": 150
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.x",
+      "nudge": 1371
+    },
+    {
+      "path": "selectors.rowFirst.children[9].rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.children[9].tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.children[9].text",
+      "nudge": ""
+    },
+    {
+      "path": "selectors.rowFirst.found",
+      "reference": false,
+      "nudge": true
+    },
+    {
+      "path": "selectors.rowFirst.matchCount",
+      "reference": 0,
+      "nudge": 2,
+      "delta": 2
+    },
+    {
+      "path": "selectors.rowFirst.rect.bottom",
+      "nudge": 746
+    },
+    {
+      "path": "selectors.rowFirst.rect.height",
+      "nudge": 33
+    },
+    {
+      "path": "selectors.rowFirst.rect.right",
+      "nudge": -113
+    },
+    {
+      "path": "selectors.rowFirst.rect.width",
+      "nudge": 1332
+    },
+    {
+      "path": "selectors.rowFirst.rect.x",
+      "nudge": 221
+    },
+    {
+      "path": "selectors.rowFirst.rect.y",
+      "nudge": 121
+    },
+    {
+      "path": "selectors.rowFirst.style.alignItems",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.alignSelf",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationDelay",
+      "nudge": "0s"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationDuration",
+      "nudge": "0s"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationFillMode",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationName",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationPlayState",
+      "nudge": "running"
+    },
+    {
+      "path": "selectors.rowFirst.style.animationTimingFunction",
+      "nudge": "ease"
+    },
+    {
+      "path": "selectors.rowFirst.style.background",
+      "nudge": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.rowFirst.style.backgroundColor",
+      "nudge": "rgba(0, 0, 0, 0)"
+    },
+    {
+      "path": "selectors.rowFirst.style.backgroundImage",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.border",
+      "nudge": "0px none color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowFirst.style.borderRadius",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.bottom",
+      "nudge": "33px"
+    },
+    {
+      "path": "selectors.rowFirst.style.boxShadow",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.color",
+      "nudge": "color(display-p3 0.922 0.922 0.922)"
+    },
+    {
+      "path": "selectors.rowFirst.style.display",
+      "nudge": "flex"
+    },
+    {
+      "path": "selectors.rowFirst.style.flexDirection",
+      "nudge": "row"
+    },
+    {
+      "path": "selectors.rowFirst.style.flexWrap",
+      "nudge": "nowrap"
+    },
+    {
+      "path": "selectors.rowFirst.style.fontFamily",
+      "nudge": "Inter, sans-serif"
+    },
+    {
+      "path": "selectors.rowFirst.style.fontSize",
+      "nudge": "13px"
+    },
+    {
+      "path": "selectors.rowFirst.style.fontStyle",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.fontWeight",
+      "nudge": "400"
+    },
+    {
+      "path": "selectors.rowFirst.style.gap",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.gridTemplateColumns",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.gridTemplateRows",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.height",
+      "nudge": "33px"
+    },
+    {
+      "path": "selectors.rowFirst.style.inset",
+      "nudge": "0px 8px 33px 0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.justifyContent",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.left",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.letterSpacing",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.lineHeight",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.margin",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.maxHeight",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.maxWidth",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.minHeight",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.minWidth",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.opacity",
+      "nudge": "1"
+    },
+    {
+      "path": "selectors.rowFirst.style.outline",
+      "nudge": "color(display-p3 0.922 0.922 0.922) none 3px"
+    },
+    {
+      "path": "selectors.rowFirst.style.overflow",
+      "nudge": "visible"
+    },
+    {
+      "path": "selectors.rowFirst.style.overflowX",
+      "nudge": "visible"
+    },
+    {
+      "path": "selectors.rowFirst.style.overflowY",
+      "nudge": "visible"
+    },
+    {
+      "path": "selectors.rowFirst.style.padding",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.position",
+      "nudge": "absolute"
+    },
+    {
+      "path": "selectors.rowFirst.style.right",
+      "nudge": "8px"
+    },
+    {
+      "path": "selectors.rowFirst.style.textAlign",
+      "nudge": "start"
+    },
+    {
+      "path": "selectors.rowFirst.style.textDecoration",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.textTransform",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.top",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.rowFirst.style.transform",
+      "nudge": "none"
+    },
+    {
+      "path": "selectors.rowFirst.style.transition",
+      "nudge": "all"
+    },
+    {
+      "path": "selectors.rowFirst.style.whiteSpace",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.rowFirst.style.width",
+      "nudge": "1332px"
+    },
+    {
+      "path": "selectors.rowFirst.style.zIndex",
+      "nudge": "auto"
+    },
+    {
+      "path": "selectors.rowFirst.svg",
+      "nudge": null
+    },
+    {
+      "path": "selectors.rowFirst.tag",
+      "nudge": "DIV"
+    },
+    {
+      "path": "selectors.rowFirst.text",
+      "nudge": "--27 minutes ago"
+    }
+  ]
+}
