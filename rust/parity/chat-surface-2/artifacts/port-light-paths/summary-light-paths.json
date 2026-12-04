@@ -1,0 +1,396 @@
+{
+ "origin": "http://127.0.0.1:3041",
+ "theme": "light",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/settings/ai": {
+   "requested": "/settings/ai",
+   "settled": {
+    "surface": false,
+    "first": 590,
+    "second": 590
+   },
+   "landedUrl": "http://127.0.0.1:3041/settings/ai",
+   "landedPath": "/settings/ai",
+   "title": "Nudge",
+   "nodeCount": 591,
+   "visibleCount": 489,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 123,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 400,
+     "realMs": 525,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1158,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2215,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4039,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess yo",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai/models": {
+   "requested": "/settings/ai/models",
+   "settled": {
+    "surface": false,
+    "first": 590,
+    "second": 590
+   },
+   "landedUrl": "http://127.0.0.1:3041/settings/ai/models",
+   "landedPath": "/settings/ai/models",
+   "title": "Nudge",
+   "nodeCount": 591,
+   "visibleCount": 489,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 129,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 400,
+     "realMs": 555,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1236,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2325,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4158,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess yo",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai/skills": {
+   "requested": "/settings/ai/skills",
+   "settled": {
+    "surface": false,
+    "first": 590,
+    "second": 590
+   },
+   "landedUrl": "http://127.0.0.1:3041/settings/ai/skills",
+   "landedPath": "/settings/ai/skills",
+   "title": "Nudge",
+   "nodeCount": 591,
+   "visibleCount": 489,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 123,
+     "url": "http://127.0.0.1:3041/settings/ai/skills",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 400,
+     "realMs": 524,
+     "url": "http://127.0.0.1:3041/settings/ai/skills",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1145,
+     "url": "http://127.0.0.1:3041/settings/ai/skills",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2196,
+     "url": "http://127.0.0.1:3041/settings/ai/skills",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4032,
+     "url": "http://127.0.0.1:3041/settings/ai/skills",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess yo",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai/tools": {
+   "requested": "/settings/ai/tools",
+   "settled": {
+    "surface": false,
+    "first": 590,
+    "second": 590
+   },
+   "landedUrl": "http://127.0.0.1:3041/settings/ai/tools",
+   "landedPath": "/settings/ai/tools",
+   "title": "Nudge",
+   "nodeCount": 591,
+   "visibleCount": 489,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 123,
+     "url": "http://127.0.0.1:3041/settings/ai/tools",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 400,
+     "realMs": 530,
+     "url": "http://127.0.0.1:3041/settings/ai/tools",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1148,
+     "url": "http://127.0.0.1:3041/settings/ai/tools",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2181,
+     "url": "http://127.0.0.1:3041/settings/ai/tools",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4019,
+     "url": "http://127.0.0.1:3041/settings/ai/tools",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess yo",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai/usage": {
+   "requested": "/settings/ai/usage",
+   "settled": {
+    "surface": false,
+    "first": 590,
+    "second": 590
+   },
+   "landedUrl": "http://127.0.0.1:3041/settings/ai/usage",
+   "landedPath": "/settings/ai/usage",
+   "title": "Nudge",
+   "nodeCount": 591,
+   "visibleCount": 489,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 123,
+     "url": "http://127.0.0.1:3041/settings/ai/usage",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 400,
+     "realMs": 519,
+     "url": "http://127.0.0.1:3041/settings/ai/usage",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1140,
+     "url": "http://127.0.0.1:3041/settings/ai/usage",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2157,
+     "url": "http://127.0.0.1:3041/settings/ai/usage",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3978,
+     "url": "http://127.0.0.1:3041/settings/ai/usage",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess yo",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "rootTheme": null,
+  "bodyBg": "rgb(252, 252, 252)",
+  "stored": null,
+  "storedNudge": "light"
+ }
+}

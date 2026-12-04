@@ -1,0 +1,201 @@
+{
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "theme": "light",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 238,
+    "second": 238
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+   "landedPath": "/chat",
+   "title": "Twenty",
+   "nodeCount": 239,
+   "visibleCount": 215,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 331,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 807,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 1489,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2771,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 98,
+     "surface": true,
+     "skeleton": 14,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4625,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 238,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 1,
+     "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "typing": {
+    "editor": {
+     "tag": "div",
+     "cls": "tiptap ProseMirror ProseMirror-focused",
+     "text": "Parity probe, never sent",
+     "rect": [
+      472,
+      552,
+      718,
+      24
+     ],
+     "minHeight": "24px",
+     "fontSize": "13px",
+     "lineHeight": "16px",
+     "color": "color(display-p3 0.2 0.2 0.2)"
+    },
+    "modelText": null,
+    "modelTextAfter": null,
+    "usedPath": "cdp-key-events/no-flip",
+    "flipsFromBefore": 0,
+    "buttonDiff": []
+   }
+  },
+  "/chat/00000000-0000-4000-8000-000000000000": {
+   "requested": "/chat/00000000-0000-4000-8000-000000000000",
+   "settled": {
+    "surface": true,
+    "first": 136,
+    "second": 136
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+   "landedPath": "/chat/00000000-0000-4000-8000-000000000000",
+   "title": "Chat",
+   "nodeCount": 137,
+   "visibleCount": 119,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 316,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 795,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 1403,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2763,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 98,
+     "surface": true,
+     "skeleton": 14,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4605,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 136,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nUntitled"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nUntitled",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "typing": {
+    "editor": null,
+    "modelText": null,
+    "modelTextAfter": null,
+    "usedPath": "no-editor/no-flip",
+    "flipsFromBefore": 0,
+    "buttonDiff": []
+   }
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "rootTheme": null,
+  "bodyBg": "color(display-p3 0.945 0.945 0.945)",
+  "stored": "[object Object]",
+  "storedNudge": null
+ }
+}

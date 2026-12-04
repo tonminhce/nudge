@@ -8,6 +8,14 @@ use axum::middleware::Next;
 pub(crate) const CHARSET_JSON: &str = "application/json; charset=utf-8";
 const BARE_JSON: &str = "application/json";
 
+#[derive(Clone, Copy)]
+pub(crate) struct BareContentType;
+
+pub(crate) fn mark_bare_content_type(mut response: Response<Body>) -> Response<Body> {
+    response.extensions_mut().insert(BareContentType);
+    response
+}
+
 fn keeps_bare_content_type(path: &str, status: StatusCode) -> bool {
     if path == "/graphql" || path.starts_with("/graphql/") {
         return true;
@@ -20,7 +28,9 @@ fn keeps_bare_content_type(path: &str, status: StatusCode) -> bool {
 pub async fn json_content_charset(request: Request, next: Next) -> Response<Body> {
     let path = request.uri().path().to_owned();
     let mut response = next.run(request).await;
-    if keeps_bare_content_type(&path, response.status()) {
+    if keeps_bare_content_type(&path, response.status())
+        || response.extensions().get::<BareContentType>().is_some()
+    {
         return response;
     }
     let bare = response
@@ -39,6 +49,7 @@ pub async fn json_content_charset(request: Request, next: Next) -> Response<Body
 #[cfg(test)]
 mod tests {
     use axum::http::Method;
+    use axum::response::IntoResponse;
     use axum::routing::get;
     use axum::Json;
     use axum::Router;
@@ -50,11 +61,22 @@ mod tests {
     fn app() -> Router {
         let payload = || async { Json(json!({ "ok": true })) };
         let refusal = || async { (StatusCode::FORBIDDEN, Json(json!({ "ok": true }))) };
+        let marked = || async {
+            mark_bare_content_type(
+                (
+                    StatusCode::OK,
+                    [(CONTENT_TYPE, BARE_JSON)],
+                    Json(json!({ "ok": true })),
+                )
+                    .into_response(),
+            )
+        };
         Router::new()
             .route("/healthz", get(payload))
             .route("/graphql", get(payload))
             .route("/graphql/nope", get(payload))
             .route("/metadata", get(payload))
+            .route("/metadata/rejection", get(marked))
             .route("/rest", get(payload))
             .route("/rest/", get(payload))
             .route("/rest/people", get(refusal))
@@ -85,6 +107,15 @@ mod tests {
         for path in ["/graphql", "/graphql/nope", "/rest/people"] {
             assert_eq!(content_type(path).await, BARE_JSON, "leg {path}");
         }
+    }
+
+    #[tokio::test]
+    async fn a_marked_writer_leg_keeps_the_bare_content_type() {
+        assert_eq!(
+            content_type("/metadata/rejection").await,
+            BARE_JSON,
+            "the reference answers a rejected metadata credential with bare application/json, so a writer that marks its answer must not be rewritten here"
+        );
     }
 
     #[tokio::test]

@@ -1,0 +1,17 @@
+START=2026-12-04T09:06:05Z
+TIP=5a8292fe
+BIN_MTIME=2026-12-04T16:06:05Z BIN_BYTES=113528192
+DIST_MISSING=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/front-app/dist
+SERVER_PID=76161 NODE_PORT=3049
+SERVER_READY=1
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/aab-port-token.json
+MINT_PORT_RC=0
+login token len 450 -> /tmp/aab-login-token.json
+MINT_LOGIN_RC=0
+wrote /tmp/aab-ref-token.json token_len 668 workspaces 1
+MINT_REF_RC=0
+REF_HEALTH=http=200
+PROBE_PORT_RC=0
+PROBE_REF_RC=0
+SERVER_STOPPED=1
+ERROR_LEG_DONE=2026-12-04T09:06:09Z

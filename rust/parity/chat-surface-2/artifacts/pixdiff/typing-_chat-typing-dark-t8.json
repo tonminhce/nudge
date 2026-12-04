@@ -1,0 +1,16 @@
+{
+  "referenceSize": [
+    2880,
+    1800
+  ],
+  "nudgeSize": [
+    2880,
+    1800
+  ],
+  "sameSize": true,
+  "differentPixels": 48445,
+  "totalPixels": 5184000,
+  "differentRatio": 0.009345,
+  "tolerance": 8,
+  "diffImage": "/tmp/cs2-pixdiff/typing-_chat-typing-dark-t8-diff.png"
+}

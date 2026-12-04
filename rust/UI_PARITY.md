@@ -6692,14 +6692,38 @@ The `.rs` delta of this batch against the previous published tip is exactly two 
 
 `commits.txt` lists every commit carried by this push. `chain.log` is the full leg-by-leg chain output including the `GATE_DONE` marker. `ledger-delta.txt` records the post-batch measurement.
 
+# Batch AN canonical gate verdict
+
+Instrument: `bash rust/tools/gate-batch.sh AF`. Tip under gate: `267c6f3f`.
+
+| leg | marker | rc |
+| --- | --- | --- |
+| `cargo fmt --all --check` | FMT_RC | 0 |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | CLIPPY_RC | 0 (1 `Checking nudge-server` line) |
+| wasm clippy `nudge-front-core --lib` | WASM_CLIPPY_RC[nudge-front-core --lib] | 0 |
+| wasm clippy `nudge-front-ui --lib` | WASM_CLIPPY_RC[nudge-front-ui --lib] | 0 |
+| wasm clippy `nudge-front-app --bins` | WASM_CLIPPY_RC[nudge-front-app --bins] | 0 |
+| `bash rust/tools/test-workspace.sh` | HARNESS_RC | 0 |
+
+Harness tally: 11 `test result:` lines, 3478 passed, 0 failed, 0 `FAILED` lines, 0 `no space left` lines.
+
+## Components folded in batch AE
+
+- `417101bc` meta-converge: the content-type seam - `mark_bare_content_type` in the credential rejection, honoured by `rust/crates/server/src/routes/json_charset.rs`, so the reference's BARE `application/json` for a rejected credential survives while every validation error keeps `application/json; charset=utf-8` (MATCH_CONTENTTYPE 13/13, ENVELOPE_DRIFT=0, 21 flips RC=101, module suite 365/0). Evidence under `rust/parity/metadata-op-extra-aa-2026-12-04/` and the auth-roots comparison scripts.
+- `32ec6c0d` rest-dispatch: the #294 evidence set.
+
+The `.rs` delta of this batch against the previous published tip is exactly two files: `rust/crates/server/src/auth/account_tokens.rs` and `rust/crates/front-app/src/pages/onboarding.rs`. HEAD at stamp time: `267c6f3f`.
+
+`commits.txt` lists every commit carried by this push. `chain.log` is the full leg-by-leg chain output including the `GATE_DONE` marker. `ledger-delta.txt` records the post-batch measurement.
+
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-04-7d8973f0-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-04-de53e729-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **58** (58 API divergences, 0 data-derived), collapsed into **46 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-7d8973f0-seeded.json`.
+Rows: **50** (50 API divergences, 0 data-derived), collapsed into **45 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-de53e729-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6724,13 +6748,11 @@ REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the G
 
 Variable coercion: 5 cases compared over `live` (status, error code, subCode, message, data-key presence): 0 diverge. The controls `control-null-at-first`, `control-valid-first` agree on both sides, so 0 row(s) read as coercion claims and 0 are filed against the harness instead. Payload/answer consistency: 1 leg(s) answered with a number their filed query never sent: `float-at-first` quotes 3.5 over `query{ people(first:2.5){ edges { node { id } } } }`. Against the pre-fix capture the same cases diverged 3 time(s), so the count change is -3
 
-Error battery: 47 cases executed across both planes, 14 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+Error battery: 47 cases executed across both planes, 6 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| metadata/error | error-hasLocations | error-hasLocations | true | false | `rust/crates/server/src/metadata/api/errors.rs:189` | 6 | the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there |
-| core/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:991` | 5 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
-| metadata/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:991` | 3 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
+| core/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:992` | 5 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
 | rest-framing | framing | framing | http 400 ct=application/json; charset=utf-8 len=111/111 te=- | http 200 ct=application/json; charset=utf-8 len=103/103 te=- | `rust/crates/server/src/routes/mod.rs:45` | 2 | the leg sends an empty JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4284` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4313` | 1 |  |
@@ -6738,7 +6760,8 @@ Error battery: 47 cases executed across both planes, 14 differ. Every mutation c
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:251` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4229` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12667` | 1 |  |
+| metadata/error | error-contentType | error-contentType | application/json; charset=utf-8 | application/json | `rust/crates/server/src/metadata/api.rs:992` | 1 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
+| port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12697` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/resend-email-verification-token | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/email-password-reset-link for a | port registers /auth/email-password-reset-link (post) | `rust/crates/server/src/auth/account_tokens.rs:63` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -6783,7 +6806,7 @@ Known rows carried from earlier lanes, now measured:
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
 - **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:6923` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
-- **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 3 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
+- **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
 - **`__typename` counted as a root field** (1 rows): on `/metadata` the reference validates `query{ __typename objects(paging:{first:1}){…} }` and answers data while the port answers an error — `rust/crates/server/src/metadata/api/graphql.rs:196` counts the meta field as a root field, where graphql-js excludes it from the count (0 rows). On core `/graphql` both sides reject the same document with the same message, so only the envelope differs (1 rows: `contentType`).
 <!-- END GENERATED api-surface-diff -->
 
@@ -11486,3 +11509,77 @@ exactly the credentialed `POST` variants. The two `no-auth` legs - `403`, 92 B, 
 `application/json`, keys `statusCode,messages,error` - match the reference on all four axes, which is
 the independent confirmation that the unauthenticated arm is already at parity and the divergence sits
 in the caller's flags, not in guard order.
+
+## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-two open rows and one blocked pair, port anchors verified)
+
+Artifacts and the full write-up: `rust/parity/chat-surface-2/NOTES.md` §§1–9 with
+`rust/parity/chat-surface-2/artifacts/**` (reference half under `<theme>-<label>`, port half under
+`port-<theme>-<label>`; 876 tracked files / 49,428 KB / 31 dirs, `NOTES.md` §8.1), one instrument
+`capture-ai-ref.mjs` (`side=reference|port`) driven by `ref-run.sh` / `port-run.sh`, then compared by
+`diff-sides.py`, `geometry.py`, `icon-census.py`, `pixel-diff.sh`. The end-to-end command per half is
+`NOTES.md` §0.1; every leg's verdict is read from an rc marker echoed into its log, never from the
+wrapper's exit code. This appends **below** the
+`<!-- END GENERATED api-surface-diff -->` marker (`:6788` on this tip, and the file has exactly the two
+marker lines so the guard can locate them), so the next differ run cannot clobber it.
+
+Nothing here is a parity claim: every row is an OPEN difference or an explicitly uncapturable leg, and
+the three run states (queued / running / finished) were not observable on **either** half.
+
+| row | measured difference (ref → port) | port anchor | status |
+| --- | --- | --- | --- |
+| #201-a | 10 chat controls carry `transition: background / 0.1s / ease` on the reference, `all / 0s` on the port (5 composer controls, 3 prompt chips, header home, header command-menu) — theme-invariant: the same 16 controls resolve on both halves in each theme, 7 agree and the other 9 differ with identical light/dark values | `assets/chat.css` declares exactly one transition, the ring's `stroke-dashoffset` at `:462`; `.app-icon-button` has a `:hover` background and no transition at `style.css:230-241`; the tenth member measured in the single-target `menu` leg, `NOTES.md` §9.5 | OPEN |
+| #201-b | tier bars: reference marks the 2 darker bars active, the port marks the 3 lighter ones (same 5 bars, 3.2×8, x 1124.5→1145.2) | `pages/chat.rs:211-221` (`chat-tier-bar--active`) | OPEN |
+| #201-c | drawer rail rows `[8,96,32×32]` / `[8,130,32×32]` with radius 8px vs port `[8,48,32×28]` / `[8,78,32×28]` with radius 4px | `assets/drawer-tabs.css:14-24` (`height: var(--t-spacing-7)`, `border-radius: var(--t-border-radius-sm-round)`) | OPEN |
+| #201-d | composer editor computed `cursor: text` → `auto` | `assets/chat.css:395-402` styles `.tiptap` with no cursor | OPEN |
+| #201-e | `/settings/ai/**` carries no surface marker at all, so the DOM projection has nothing to scope to (the chat page does emit one) | `src/settings.rs:357` `div.settings-page`, `:400` `section.settings-content`; `grep -c data-page-surface src/settings.rs` = 0 | OPEN |
+| #201-f | active settings tab is `data-active="true"` on the reference; the port has 0 such attributes and uses a class | `src/settings.rs:2233`, `:2417`, `:3089`; styled at `assets/settings-leaf.css:281` | OPEN |
+| #201-g | tab widths 66/82/69/69/76 × 40 at y 48 vs port 29.8/45.7/32.5/33.5/39.7 × 34 at y 50.5 at the same 13px/500 | `assets/settings-leaf.css:269` `.settings-tab` | OPEN |
+| #201-h | addressing inversion: the reference deep-links tabs by **hash** and answers the path form with its 404 surface (1137 nodes); the port registers the path form and renders an identical panel for all five paths (591/489 each, 128 identical text lines) | `src/settings.rs:2788` `AI_TABS`, `:2749` `leaf_tab_index`, `:3356` `AiSettings` (0 route reads in `:3356`–`:3560`) | OPEN, decide one form |
+| #201-i | wire: the reference requests `GetAiChatUsage` and `GetAgentChatOpenThreadsSummary` on `/chat`, the port requests neither, so the thread list and the usage ring have no data path | 0 hits for both operation names across `front-app/src` + `front-core/src`; the only `AddQueryToEventStream` in the tier is `front-core/src/sse.rs:254`, `:262` | OPEN |
+| #201-j | the composer's disabled state is not a state: `Send message` and `Fast` cannot change after any input path (three tried, `flipsFromBefore=0`) | `pages/chat.rs:295`/`:301` (tier) and `:313`/`:320` (send) write `data-disabled`/`disabled` as literals; 0 `create_signal` and 0 `on:` handlers in the 753-line file; pins at `:699-700` assert the disabled shape | OPEN |
+| #201-k | no run-queueing UI exists in the port's frontend tier (queued list, remove affordance, the "{n} more" / "Show less" overflow) | the only `Queued` in the tier is the file-upload plane: `src/file_field.rs:191` `FileUploadState::Queued` → literal `"Waiting"` at `:617`; 0 matches for queue/*progressbar* in `front-ui/src` (39 `.rs`, 4 `.css`) | OPEN |
+| #201-l | `assets/animations.css` ships the reference's hashed keyframe names (`shimmer-wave-s1mdoo3h`, `blink-s1wm3at`, `_defaultIdle_15z29_1`, …) but no chat element consumes them | `assets/chat.css` has 0 `animation:` declarations (reference animates only the two avatar eye spans, `_defaultIdle_15z29_1 5.19s ease-in-out`) | OPEN |
+| #201-m | `/chat` structure: 239/215 → 288/210 nodes/visible; tag deltas `a 2→10`, `button 15→20`, `svg 19→31`, `path 41→82`, `div 86→50`, `nav/header/main/kbd 0→n` | shell additions in `src/layout.rs` (drawer links, `⌘K` at `:1033`/`:1035`), icon-per-instance cost in `assets/chat.css` | OPEN as a census, no single fix |
+| #201-n | document extent 1840×900 → 1440×900: the reference parks a 400px side panel at `[1440,0,400×900]`, the port reserves 220px for the left drawer and parks nothing | `assets/style.css:302` `.workspace-shell { grid-template-columns: 220px … }`, token `tokens-light.css:1046`; the port's parked node is the action portal at `pages/chat.rs:477` (`top: -9999px`) | OPEN |
+| #201-o | route-scope gap, not an absent control: on `/chat` the command-menu trigger is a pair (both halves, both themes, `rect [1404, 11.5, 24×24]`, icon colour p3 0.4 light / 0.702 dark, 3 svg shapes each, transition the tenth of #201-a), but on `/objects/...` the **reference still resolves it** (`found: true`, same rect) and the **port does not** (`found: false`, both themes, 2 fresh tokens each) — the reference can open the AI panel from a record page, the port cannot | `pages/chat.rs:77-95` (the slot + `button.chat-icon-button`, `data-click-outside-id="page-header-side-panel-button"`), mounted only inside the chat view at `:423` and `:485`; `CAPTURE_{light,dark}_menu_RC=0` in `/tmp/cs2-port-menu2.log`, `/tmp/cs2-ref-menu2.log` | OPEN |
+| #201-q | drawer collapse glyph: same `button[aria-label=Collapse sidebar]` at `[188, 11.5, 24×24]` and same svg rect `[193, 16.5, 14×14]`, but reference `layout-sidebar-left-collapse` (3 paths, hidden by its wrapper span) → port `chevrons-left` (2 paths, no `aria-hidden` anywhere inside the button); the only colour-census DIFF (15 of 16 controls identical on `iconColor`/`iconFill`/`iconStroke`/shape count in each theme) | `front-app/src/layout.rs:1051-1054` (the `drawer_collapsed` conditional picks `IconChevronRight`/`IconChevronsLeft`); the reference glyph is already in the port's table at `front-ui/src/icons/generated.rs:19863` with 0 exported wrappers, and `front-ui/src/icons.rs:112` takes `aria_hidden` | OPEN, call-site only |
+| #201-r | `button[aria-label=Edit navigation]` at the identical `[186, 98, 24×24]` with the identical svg rect `[191, 103, 14×14]`: reference `tool` (1 path, hidden) → port `pencil` (2 paths, not hidden) | `front-app/src/layout.rs:1098-1099`; def present at `front-ui/src/icons/generated.rs:31175`, no exported wrapper | OPEN, call-site only |
+| #201-s | `button[aria-label=Search]` at the identical `[162, 11.5, 24×24]` renders the identical glyph at the identical `[167, 16.5, 14×14]` with 2 paths on both sides — the only difference is that the reference wraps it in `span._icon_1tycy_223[aria-hidden=true]` and the port exposes it | `front-app/src/layout.rs:1043` (`<IconSearch size=14 color=FONT_SECONDARY />`, no wrapper, no `aria_hidden`); a second unhidden `search` svg sits at `[0,0,0,0]` on the port (the hidden `header.app-header`, #201-t) | OPEN, call-site only |
+| #201-t | a11y wrapper rule: the reference hides every icon inside a button (`span._icon_1tycy_223`, 14 of 19 svgs) so 5 are exposed; the port hides chat icons only (`span.chat-button-icon`) so **13 of 31** are exposed, 7 of them laid out at `[0,0,0,0]` — the `header.app-header` the port keeps mounted under `workspace-shell is-bare-view` | `pages/chat.rs:99`/`:126`/`:163`/`:323`/`:372` (the only `chat-button-icon` wrappers); `layout.rs:1043`/`:1051-1054`/`:1098` (drawer icons with no wrapper); `aria_hidden` is absent-by-default, pinned at `front-ui/src/icons/tests.rs:265-271` | OPEN |
+| #201-u | icon colour agreement is exact for the 16 paired controls but reached differently: reference `stroke="currentColor"` (the button colour cascades in) vs port `stroke="var(--t-font-color-secondary)"` pinned on the svg — the computed match only holds while the token and the button colour agree, so any hover/disabled divergence shows up as colour where the reference stays correct | `layout.rs:1043`/`:1052`/`:1054` pass `color=FONT_SECONDARY`; `front-ui/src/icons/generated.rs` emits the var per glyph | OPEN |
+| #201-v | reference-only glyphs on `/chat`: `chevron-right` — the section-title disclosure, `svg` at `[76.69, 104, 12×12]` inside `div.section-title-container` (the port's `div.drawer-section-label` at `[8, 96, 204×28]` has no disclosure control at all, `layout.rs:1096-1100`) — plus `layout-sidebar-left-collapse`, `tool`, `number-123`. Port-only names (`bell`, `sun`, `user`, `building-skyscraper`, `layout-dashboard`, `notes`, `target-arrow`, `file`, `checkbox`, `chevrons-left`, `pencil`) are mostly the seeded object rows and the drawer: the reference workspace lists one object (`number-123` at `[13,132,16×16]`, `a.navigation-drawer-item`), the port lists seven | icon census `python3 rust/parity/chat-surface-2/icon-census.py <theme>` (identical in light and dark, both halves); no `chevron-right` svg exists anywhere in the port's `/chat` dump (only `chevron-down` on the switcher and `chevrons-left` on collapse) | OPEN |
+| #201-w | the composer is static markup, not an editor: `contenteditable` lets the DOM accept text (`editorFinal.text = "probe"` on both halves) but no input path — `cdp-insertText`, `execCommand`, per-character `Input.dispatchKeyEvent` — flips any control, and the port never gains the reference's `ProseMirror-focused` class. `pmViewDesc` is `null` on both halves, so the residual the typing legs add (~6.6 k px light, ~26 k px dark, §9.7) is focus state the port cannot enter | `pages/chat.rs:246-268` (`ChatComposer`), `:252-262` the hard-coded `.tiptap` block; 0 hits for `tiptap\|prosemirror` in `crates/front-app/Cargo.toml` and `crates/front-ui/Cargo.toml`; `assets/chat.css:395-402` styles it visually only | OPEN |
+| #201-p | queued / running / finished run states: no observation on either half — the affordance-by-affordance pair is in `NOTES.md` §9.9 (queued list, streaming shimmer, disabled composer, spinner vs skeleton, progress ring) | same guard both halves (`AddQueryToEventStream` aborted on every navigation), no AI provider configured, empty thread list | BLOCKED pair, see `NOTES.md` §4 + §9.9 |
+
+Measured pixel pairs (port vs reference, both halves 2880×1800 = 1440×900 @ DPR 2, so `sameSize: true`
+and no rescaling; `compare-objects-plane-pixels.py`, no colour-space conversion; 8 pairs × 2 tolerances =
+16 legs, every `PIX_*_RC=0` and `PIXDIFF_DONE` in `/tmp/cs2-pixdiff-all.log`, JSONs staged under
+`artifacts/pixdiff/`):
+
+| pair | tolerance 2 | tolerance 8 |
+| --- | --- | --- |
+| `/chat` light | 789,211 (15.224 %) | **15,616 (0.3012 %)** |
+| `/chat/<uuid>` light | 788,469 (15.210 %) | **14,908 (0.2876 %)** |
+| `/chat` light after the 3-path typing probe | 815,425 (15.730 %) | **22,267 (0.4295 %)** |
+| `/chat/<uuid>` light typing | 788,469 (15.210 %) | 14,908 (0.2876 %) |
+| `/chat` dark | 46,113 (0.890 %) | **22,263 (0.4295 %)** |
+| `/chat/<uuid>` dark | 45,366 (0.875 %) | 21,561 (0.4159 %) |
+| `/chat` dark typing | 72,356 (1.396 %) | 48,445 (0.9345 %) |
+| `/chat/<uuid>` dark typing | 45,366 (0.875 %) | 21,561 (0.4159 %) |
+
+The light tolerance-2 figure is dominated by display-p3-vs-sRGB rendering of the *same* token colour
+(dark is not: 46 k vs 789 k); the tolerance-8 set is the same residual family the batch-S leg measured
+(15,234 px / 0.002939 after p3→sRGB, `:11038` on this tip). Two readings carry more than the totals: the
+thread-route typing pair **is** the thread-route idle pair byte-for-byte, because neither half renders a
+composer at `/chat/<uuid>`; and typing adds ~6.6 k px (light) / ~26 k px (dark) on the `/chat` pair,
+which is the focus state recorded in #201-w rather than a different string — both editors hold `probe`
+at the same rect `[472, 552, 718×24]`.
+
+Ownership: rows a–g and l are `front-app/assets/**` + one class/attribute in `settings.rs` — the
+frontend tier belongs to the ui-parity lane (`fa9e2d22-d141-5749-a422-4e9ff1a2c3da`), so they are
+reported here, not edited. Rows q–v are all `front-app/src/layout.rs` call sites (glyph name, an
+`aria_hidden` prop, a wrapper span) — no `front-ui/**` change is needed, the glyphs and the prop already
+exist, so this is the same tier the ui-parity lane owns. Row w is the composer's missing editor and
+belongs to the `pages/chat.rs` owner. Rows i–k are the chat surface's missing data/reactive layer and
+need the `pages/chat.rs` owner plus the metadata-plane lanes (28 of the `/metadata` AI roots behind
+`BLOCKED-STUB`). Row h is a routing decision for the coordinator: one addressing form, not both.

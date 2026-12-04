@@ -1,0 +1,9 @@
+267c6f3f Fold the meta-converge content-type seam and fix the lints it surfaced
+d061389d Merge commit '417101bc'
+ed34f3b7 Merge commit '32ec6c0d2445890a7356fbe61e28dbee5d2a926e'
+32ec6c0d Record the #294 flip battery, the lost build target, and the framing attribution
+417101bc Keep a rejected metadata credential bare past the charset rewrite
+d2ef2ce9 Merge origin/main 36b92882 (post-AD ledger) into feature/meta-converge-2
+9724e3cd Answer checkUserExists as the reference does and publish the introspected type reference
+5a8292fe Merge origin/main into feature/meta-converge-2 for the batch AC base
+16a47ec0 Carry the reference's error locations onto the metadata plane and pin the roots it declares

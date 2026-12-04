@@ -1,0 +1,16 @@
+{
+ "keyframeRulesTotal": 2,
+ "animatingNow": [],
+ "wantedRules": [
+  {
+   "name": "merge-spin",
+   "href": "http://127.0.0.1:3041/style-79d6ad9430f10943.css",
+   "css": "@keyframes merge-spin { \n  100% { transform: rotate(360deg); }\n}"
+  },
+  {
+   "name": "t-code-caret-blink",
+   "href": "http://127.0.0.1:3041/style-79d6ad9430f10943.css",
+   "css": "@keyframes t-code-caret-blink { \n  50% { opacity: 0; }\n}"
+  }
+ ]
+}

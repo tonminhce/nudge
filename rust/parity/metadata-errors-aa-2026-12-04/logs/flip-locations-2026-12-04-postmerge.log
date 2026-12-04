@@ -1,0 +1,72 @@
+FLIP_START=2026-12-04T09:06:09Z
+TIP=5a8292fe WORKTREE_DIRTY=0
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=0
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.01s
+BASE_COMPILE_ERRORS=0
+APPLY condition-offset crates/server/src/metadata/api/selection.rs
+FLIP_condition-offset_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="getPageLayoutWidget"
+FLIP_condition-offset_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_condition-offset_EXPECT_HITS=1
+FLIP_condition-offset_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43057173) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ getPageLayoutWidget(id:"11111111-1111-1111-1111-111111111111"){ position { ... on Nope { x } } } } 
+FLIP_condition-offset_RESTORE_MATCH=1
+APPLY input-object-key-position crates/server/src/metadata/api/selection.rs
+FLIP_input-object-key-position_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="bogusZzz"
+FLIP_input-object-key-position_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_input-object-key-position_EXPECT_HITS=1
+FLIP_input-object-key-position_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43060777) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging: { bogusZzz: 1 }){ edges{ node{ id } } } } 
+FLIP_input-object-key-position_RESTORE_MATCH=1
+APPLY input-value-position crates/server/src/metadata/api/selection.rs
+FLIP_input-value-position_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="first: "one""
+FLIP_input-value-position_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_input-value-position_EXPECT_HITS=1
+FLIP_input-value-position_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43064491) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging: { first: "one" }){ edges{ node{ id } } } } 
+FLIP_input-value-position_RESTORE_MATCH=1
+APPLY object-spread-position crates/server/src/metadata/api/selection.rs
+FLIP_object-spread-position_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="edges { node { ... on Nope"
+FLIP_object-spread-position_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_object-spread-position_EXPECT_HITS=1
+FLIP_object-spread-position_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43067039) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging:{first:1}){ edges { node { ... on Nope { id } } } } } 
+FLIP_object-spread-position_RESTORE_MATCH=1
+APPLY parser-key-stamp crates/server/src/metadata/api/graphql.rs
+FLIP_parser-key-stamp_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="bogusZzz"
+FLIP_parser-key-stamp_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_parser-key-stamp_EXPECT_HITS=1
+FLIP_parser-key-stamp_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43068819) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging: { bogusZzz: 1 }){ edges{ node{ id } } } } 
+FLIP_parser-key-stamp_RESTORE_MATCH=1
+APPLY parser-value-stamp crates/server/src/metadata/api/graphql.rs
+FLIP_parser-value-stamp_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="first: "one""
+FLIP_parser-value-stamp_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_parser-value-stamp_EXPECT_HITS=1
+FLIP_parser-value-stamp_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43070178) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging: { first: "one" }){ edges{ node{ id } } } } 
+FLIP_parser-value-stamp_RESTORE_MATCH=1
+APPLY subscription-locations crates/server/src/metadata/api/selection.rs
+FLIP_subscription-locations_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the introspection refusal locates the top level field"
+FLIP_subscription-locations_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_subscription-locations_EXPECT_HITS=1
+FLIP_subscription-locations_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43073419) panicked at crates/server/src/metadata/api/selection.rs:17918:9: assertion `left == right` failed: the introspection refusal locates the top level field the way the reference does 
+FLIP_subscription-locations_RESTORE_MATCH=1
+APPLY union-spread-position crates/server/src/metadata/api/selection.rs
+FLIP_union-spread-position_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="getPageLayoutWidget"
+FLIP_union-spread-position_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_union-spread-position_EXPECT_HITS=1
+FLIP_union-spread-position_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43076922) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ getPageLayoutWidget(id:"11111111-1111-1111-1111-111111111111"){ position { ... on Nope { x } } } } 
+FLIP_union-spread-position_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=0
+RESTORED_PATCH_LINES=0 BASELINE_PATCH_LINES=0
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.01s
+FLIP_DONE=2026-12-04T09:11:39Z

@@ -1,0 +1,12 @@
+connect=http://127.0.0.1:3000/graphql path=/graphql
+__type(Query) http=200 fields=119
+__type(Query, includeDeprecated) http=200 fields=119 deprecated=0
+__type(Mutation) http=200 fields=421
+__type(Mutation, includeDeprecated) http=200 fields=421 deprecated=0
+currentWorkspace     http=200 declared=present data[currentWorkspace=dict] code=- message=-
+recordPermissions    http=200 declared=present data[recordPermissions=null] code=BAD_USER_INPUT message=objectMetadataId must be a UUID
+search               http=200 declared=present data[search=dict] code=- message=-
+abortFileUpload      http=200 declared=present data[abortFileUpload=null] code=NOT_FOUND message=File not found: 00000000-0000-0000-0000-000000000000
+completeFileUpload   http=200 declared=present data[completeFileUpload=null] code=NOT_FOUND message=File not found: 00000000-0000-0000-0000-000000000000
+createFileUpload     http=200 declared=present data[createFileUpload=null] code=BAD_USER_INPUT message=Argument "fileFolder" is required
+search-typename      http=200 declared=absent data[search=dict] code=- message=-

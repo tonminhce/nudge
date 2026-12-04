@@ -1,0 +1,16 @@
+{
+  "referenceSize": [
+    2880,
+    1800
+  ],
+  "nudgeSize": [
+    2880,
+    1800
+  ],
+  "sameSize": true,
+  "differentPixels": 46113,
+  "totalPixels": 5184000,
+  "differentRatio": 0.008895,
+  "tolerance": 2,
+  "diffImage": "/tmp/cs2-pixdiff/core-_chat-dark-t2-diff.png"
+}
