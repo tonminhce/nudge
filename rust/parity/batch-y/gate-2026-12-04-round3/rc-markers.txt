@@ -1,0 +1,11 @@
+measured_at=2026-12-04T03:20:54Z
+gate_letter=Y3 tip=c315292a origin_main_before_push=0b55f5e4
+FMT_RC=0
+CLIPPY_RC=0
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+HARNESS_RC=0
+GATE_DONE
+harness_test_result_lines=11 harness_passed=3391 harness_failed_markers=0
+chain_bytes=1053
