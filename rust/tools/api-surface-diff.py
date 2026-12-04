@@ -5055,13 +5055,21 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
     login_token = None
     try:
         creds = json.load(open(os.environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json")))
-        req = urllib.request.Request(
-            PORT_ORIGIN + "/auth/login-token",
-            data=json.dumps({"email": creds["email"], "password": creds["password"],
-                             "workspaceId": port_token_workspace()}).encode(),
-            headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=45) as resp:
-            login_token = json.loads(resp.read()).get("loginToken")
+        _, sign_in = post(
+            PORT_ORIGIN + "/metadata",
+            None,
+            None,
+            "mutation signIn { signIn(email: %s, password: %s) { availableWorkspaces "
+            "{ availableWorkspacesForSignIn { id loginToken } } } }"
+            % (json.dumps(creds["email"]), json.dumps(creds["password"])),
+        )
+        entries = (
+            (((sign_in.get("data") or {}).get("signIn") or {}).get("availableWorkspaces") or {}).get(
+                "availableWorkspacesForSignIn"
+            )
+            or []
+        )
+        login_token = entries[0].get("loginToken") if entries else None
     except Exception:
         login_token = None
 
