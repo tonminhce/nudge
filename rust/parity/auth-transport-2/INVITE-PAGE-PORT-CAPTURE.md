@@ -96,3 +96,25 @@ SHORT     10 s  hasViewportLabel=false hasMsg=false
 * Full crate: `cargo test -p nudge-front-app --bin nudge-front-app` → `503 passed; 0 failed; 1 ignored`.
 * `cargo clippy -p nudge-front-app --all-targets -- -D warnings` → `0`; same for
   `--target wasm32-unknown-unknown` → `0`.
+
+## 5. The account-status probe after the transport move (bundle `8bd75d0ebaf7a510`)
+
+Same port (3067, re-bound by the same server pid whose cwd is this worktree), same instrument, on the
+`/welcome` auth page. The shell was re-read after the rebuild to prove the browser ran the new bundle:
+`performance.getEntriesByType("resource")` named `nudge-front-app-8bd75d0ebaf7a510_bg.wasm`, the same file
+`trunk build --release` had just written, and `curl http://127.0.0.1:3067/ | grep -o 'nudge-front-app-…'`
+returned it twice.
+
+| leg | typed address | rendered step | network since navigation |
+| --- | --- | --- | --- |
+| account exists | the lane's own founder address | `text:Email` + `password:Password`, copy `Welcome, …` / **Sign in** / `Forgot your password?` | `GET /client-config`, 3 × `POST /metadata`, **0** `/auth/**` |
+| account absent | a `probe-<epoch>@nowhere.test` address never created anywhere | `text:Email` + `password:Password`, copy `At least 8 characters long.` / **Sign up** / `Forgot your password?` | same, **0** `/auth/**` |
+
+So `auth_mode` is driven by the metadata-plane answer, not by the REST route: the known address selects the
+sign-in step and the absent one selects the sign-up step, and the request filter for `/auth/` came back
+empty in both legs. The REST registration is deliberately still live — `POST /auth/check-user` answers
+`{"exists":true}` `200` on this tip — because the six other paths have not moved yet.
+
+The invite hash used for the DOM legs above stays out of this artifact (file-read, sha256 prefix only), and
+the `tabs.list()` output observed during the session printed two invite paths into the chat transcript; no
+hash was written to any committed file here.
