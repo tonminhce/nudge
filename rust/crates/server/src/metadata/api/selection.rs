@@ -13456,6 +13456,100 @@ mod tests {
     }
 
     #[test]
+    fn every_argument_default_parses_and_agrees_with_its_declared_type() {
+        let mut offenders: Vec<String> = Vec::new();
+        let mut seen_roots: Vec<&str> = Vec::new();
+        let mut checked = 0usize;
+
+        for (root, args) in ARG_DEFAULTS {
+            if seen_roots.contains(root) {
+                offenders.push(format!("{root} appears twice in the ARG_DEFAULTS table"));
+            }
+            seen_roots.push(root);
+
+            let Some((_, specs)) = ARG_SPECS.iter().find(|(name, _)| *name == *root) else {
+                offenders.push(format!("{root} declares defaults but no argument specs"));
+                continue;
+            };
+
+            let mut seen_args: Vec<&str> = Vec::new();
+
+            for (arg, text) in *args {
+                checked += 1;
+
+                if seen_args.contains(arg) {
+                    offenders.push(format!(
+                        "{root}.{arg} appears twice in its ARG_DEFAULTS row"
+                    ));
+                }
+                seen_args.push(arg);
+
+                let Some(spec) = specs.iter().find(|(name, ..)| *name == *arg) else {
+                    offenders.push(format!("{root}.{arg} has a default but no argument spec"));
+                    continue;
+                };
+
+                let value = match serde_json::from_str::<Value>(text) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        offenders.push(format!(
+                            "{root}.{arg} default {text:?} is not valid JSON: {error}"
+                        ));
+                        continue;
+                    }
+                };
+
+                if argument_default(root, arg).as_ref() != Some(&value) {
+                    offenders.push(format!(
+                        "{root}.{arg} default {text:?} parses but the lookup answers no value"
+                    ));
+                }
+
+                let declared = if spec.3.starts_with("I:") {
+                    "object"
+                } else if spec.3.starts_with("E:") {
+                    "string"
+                } else if is_list_type(spec.1) {
+                    "array"
+                } else {
+                    match bare_type(spec.1) {
+                        "Boolean" => "bool",
+                        "Int" | "Float" => "number",
+                        "String" | "ID" | "UUID" | "DateTime" | "Timestamp" => "string",
+                        _ => "any",
+                    }
+                };
+
+                let actual = match &value {
+                    Value::Object(_) => "object",
+                    Value::Array(_) => "array",
+                    Value::Bool(_) => "bool",
+                    Value::Number(_) => "number",
+                    Value::String(_) => "string",
+                    Value::Null => "null",
+                };
+
+                if declared != "any" && declared != actual {
+                    offenders.push(format!(
+                        "{root}.{arg} default {text:?} is {actual} but the spec declares {}",
+                        spec.1
+                    ));
+                }
+            }
+        }
+
+        assert!(
+            checked > 0,
+            "the ARG_DEFAULTS table carries no argument entries at all"
+        );
+        assert_eq!(
+            offenders,
+            Vec::<String>::new(),
+            "an ARG_DEFAULTS entry the lookup drops without an error"
+        );
+    }
+
+    #[test]
     fn defaulted_arguments_stay_omittable_and_still_type_check() {
         for query in [
             "query{ objects{ edges{ node{ id } } } }",
