@@ -56,64 +56,112 @@ text before `#[cfg(test)]`; tools legs = request-shaped matches under `rust/tool
 the ops artifact and the `dispatch_public` arms.
 
 ### root_status=REAL (8 paths)
-| path | frontend product callers | rust/tools legs | tool files |
+| path | frontend product callers | request-shaped tool legs | other tool mentions |
 | --- | --- | --- | --- |
-| `/auth/check-user` | 0 | 0 | - |
-| `/auth/email-password-reset-link` | 0 | 4 | tools/e2e/account-tokens.inc.sh:4 |
-| `/auth/resend-email-verification-token` | 0 | 1 | tools/e2e/account-tokens.inc.sh:1 |
-| `/auth/sign-up` | 1 | 9 | tools/auth-e2e.sh:2, tools/capture-event-bus-two-process.sh:2, tools/e2e/account-tokens.inc.sh:1, tools/e2e/workspace-lifecycle.inc.sh:2 |
-| `/auth/token` | 0 | 1 | tools/reference-command-menu-items-probe.py:1 |
-| `/auth/update-password-via-reset-token` | 0 | 2 | tools/e2e/account-tokens.inc.sh:2 |
-| `/auth/validate-password-reset-token` | 0 | 3 | tools/e2e/account-tokens.inc.sh:3 |
-| `/auth/verify-email` | 1 | 4 | tools/e2e/account-tokens.inc.sh:4 |
+| `/auth/check-user` | 0 (moved to `checkUserExists`) | 0 | 0 |
+| `/auth/email-password-reset-link` | 0 | 1 | 0 |
+| `/auth/resend-email-verification-token` | 0 | 1 | 0 |
+| `/auth/sign-up` | 1 | 3 | 18 |
+| `/auth/token` | 0 | 1 | 3 |
+| `/auth/update-password-via-reset-token` | 0 | 2 | 0 |
+| `/auth/validate-password-reset-token` | 0 | 1 | 0 |
+| `/auth/verify-email` | 1 | 1 | 0 |
 
 ### root_status=STUB (24 paths)
-| path | frontend product callers | rust/tools legs | tool files |
+| path | frontend product callers | request-shaped tool legs | other tool mentions |
 | --- | --- | --- | --- |
-| `/auth/api-keys` | 0 | 11 | tools/auth-e2e.sh:9, tools/e2e/workspace-lifecycle.inc.sh:2 |
-| `/auth/api-keys/revoke` | 0 | 1 | tools/auth-e2e.sh:1 |
-| `/auth/api-keys/token` | 0 | 4 | tools/auth-e2e.sh:3, tools/e2e/workspace-lifecycle.inc.sh:1 |
-| `/auth/impersonate` | 0 | 8 | tools/e2e/impersonation-success.inc.sh:1, tools/e2e/workspace-lifecycle.inc.sh:7 |
-| `/auth/impersonation/tokens` | 0 | 1 | tools/e2e/workspace-lifecycle.inc.sh:1 |
-| `/auth/login-token` | 0 | 1 | tools/perf-mint-token.py:1 |
-| `/auth/otp/backup-codes` | 0 | 4 | tools/e2e/two-factor.inc.sh:4 |
-| `/auth/otp/backup-codes/status` | 0 | 3 | tools/e2e/two-factor.inc.sh:3 |
-| `/auth/otp/method/delete` | 0 | 1 | tools/e2e/two-factor.inc.sh:1 |
-| `/auth/otp/provision` | 0 | 3 | tools/e2e/two-factor.inc.sh:3 |
-| `/auth/otp/provision-user` | 0 | 1 | tools/e2e/two-factor.inc.sh:1 |
-| `/auth/otp/recovery/generate` | 0 | 1 | tools/e2e/two-factor.inc.sh:1 |
-| `/auth/otp/recovery/tokens` | 0 | 4 | tools/e2e/two-factor.inc.sh:4 |
-| `/auth/otp/tokens` | 0 | 4 | tools/e2e/two-factor.inc.sh:4 |
-| `/auth/otp/verify` | 0 | 2 | tools/e2e/two-factor.inc.sh:2 |
-| `/auth/sign-out` | 0 | 0 | - |
-| `/auth/sso/exchange-token` | 0 | 3 | tools/e2e/sso.inc.sh:3 |
-| `/auth/stop-impersonation` | 0 | 3 | tools/e2e/impersonation-success.inc.sh:1, tools/e2e/workspace-lifecycle.inc.sh:2 |
-| `/auth/tokens` | 0 | 0 | - |
-| `/auth/workspace-invitations` | 0 | 21 | tools/e2e/account-tokens.inc.sh:21 |
-| `/auth/workspace-invitations/accept` | 0 | 6 | tools/e2e/account-tokens.inc.sh:6 |
-| `/auth/workspace-invitations/delete` | 0 | 2 | tools/e2e/account-tokens.inc.sh:2 |
-| `/auth/workspace-invitations/resend` | 0 | 1 | tools/e2e/account-tokens.inc.sh:1 |
-| `/auth/workspace/activate` | 0 | 2 | tools/e2e/workspace-lifecycle.inc.sh:2 |
+| `/auth/api-keys` | 0 | 0 | 6 |
+| `/auth/api-keys/revoke` | 0 | 0 | 1 |
+| `/auth/api-keys/token` | 0 | 0 | 4 |
+| `/auth/impersonate` | 0 | 0 | 8 |
+| `/auth/impersonation/tokens` | 0 | 0 | 2 |
+| `/auth/login-token` | 0 | 5 | 6 |
+| `/auth/otp/backup-codes` | 0 | 0 | 1 |
+| `/auth/otp/backup-codes/status` | 0 | 0 | 3 |
+| `/auth/otp/method/delete` | 0 | 0 | 1 |
+| `/auth/otp/provision` | 0 | 0 | 2 |
+| `/auth/otp/provision-user` | 0 | 0 | 1 |
+| `/auth/otp/recovery/generate` | 0 | 0 | 1 |
+| `/auth/otp/recovery/tokens` | 0 | 0 | 4 |
+| `/auth/otp/tokens` | 0 | 0 | 4 |
+| `/auth/otp/verify` | 0 | 0 | 2 |
+| `/auth/sign-out` | 0 | 0 | 1 |
+| `/auth/sso/exchange-token` | 0 | 0 | 3 |
+| `/auth/stop-impersonation` | 0 | 1 | 3 |
+| `/auth/tokens` | 0 | 3 | 8 |
+| `/auth/workspace-invitations` | 0 | 1 | 12 |
+| `/auth/workspace-invitations/accept` | 0 | 0 | 6 |
+| `/auth/workspace-invitations/delete` | 0 | 0 | 2 |
+| `/auth/workspace-invitations/resend` | 0 | 0 | 1 |
+| `/auth/workspace/activate` | 0 | 0 | 2 |
 
 ### root_status=NO_ARM (1 paths)
-| path | frontend product callers | rust/tools legs | tool files |
+| path | frontend product callers | request-shaped tool legs | other tool mentions |
 | --- | --- | --- | --- |
-| `/auth/me` | 0 | 4 | tools/e2e/account-tokens.inc.sh:2, tools/e2e/sso.inc.sh:1, tools/e2e/workspace-lifecycle.inc.sh:1 |
+| `/auth/me` | 0 | 0 | 17 |
 
 ### root_status=ABSENT_FROM_OPS (2 paths)
-| path | frontend product callers | rust/tools legs | tool files |
+| path | frontend product callers | request-shaped tool legs | other tool mentions |
 | --- | --- | --- | --- |
-| `/auth/roles` | 0 | 8 | tools/auth-e2e.sh:5, tools/e2e/workspace-lifecycle.inc.sh:3 |
-| `/auth/workspace` | 0 | 28 | tools/e2e/account-tokens.inc.sh:21, tools/e2e/workspace-lifecycle.inc.sh:7 |
+| `/auth/roles` | 0 | 0 | 8 |
+| `/auth/workspace` | 0 | 0 | 6 |
 
-## Ready to drop as soon as the harness legs move (5 paths, 11 legs, 2 files)
+## Tool legs, located line by line (corrects the earlier census)
 
-`/auth/email-password-reset-link` (4), `/auth/token` (1), `/auth/update-password-via-reset-token` (2),
-`/auth/validate-password-reset-token` (3), `/auth/resend-email-verification-token` (1) — all have a real
-metadata carrier, 0 frontend product callers, and their only remaining references sit in
-`rust/tools/e2e/account-tokens.inc.sh` and `rust/tools/reference-command-menu-items-probe.py`. Those
-files belong to the coordinator plus `feature/auth-harness-legs`; my write surface is `auth/**` and
-`front-app/**`, so they were not touched here.
+An earlier pass counted 151 tool references and blamed `rust/tools/e2e/account-tokens.inc.sh`. That
+number conflated the instrument's own mapping tables (`build-rest-route-artifact.py`,
+`api-surface-diff.py`) and prose mentions with live requests. Counted boundary-aware (the path must be
+followed by a non-path character, so `/auth/token` does not match `/auth/tokens`) and restricted to
+request-shaped lines (`request(`, `post(`, `get(`, `curl`, `fetch(`, `origin +`, `url =`), the 35 paths
+hold **20 request lines across 11 paths** and 136 mentions. The 119 mentions that are not requests do
+not keep a route alive.
+
+| path | request legs | file:line |
+| --- | --- | --- |
+| `/auth/email-password-reset-link` | 1 | email-flow-e2e.py:162 |
+| `/auth/login-token` | 5 | ui-parity-titles.mjs:70, email-flow-e2e.py:130, email-flow-e2e.py:149, email-flow-e2e.py:196, perf-mint-token.py:46 |
+| `/auth/resend-email-verification-token` | 1 | email-flow-e2e.py:143 |
+| `/auth/sign-up` | 3 | capture-event-bus-two-process.sh:95, capture-event-bus-two-process.sh:99, email-flow-e2e.py:100 |
+| `/auth/stop-impersonation` | 1 | e2e/impersonation-success.inc.sh:76 |
+| `/auth/token` | 1 | reference-command-menu-items-probe.py:81 |
+| `/auth/tokens` | 3 | ui-parity-titles.mjs:80, email-flow-e2e.py:156, email-flow-e2e.py:201 |
+| `/auth/update-password-via-reset-token` | 2 | email-flow-e2e.py:181, email-flow-e2e.py:191 |
+| `/auth/validate-password-reset-token` | 1 | email-flow-e2e.py:189 |
+| `/auth/verify-email` | 1 | email-flow-e2e.py:136 |
+| `/auth/workspace-invitations` | 1 | email-flow-e2e.py:211 |
+
+`rust/tools/email-flow-e2e.py` owns 13 of the 20. Moving that file onto the metadata roots is what
+turns the 7 remaining REAL-carrier paths into droppable registrations; the files are owned by the
+coordinator plus `feature/auth-harness-legs`, not by this lane.
+
+## Instrument note from this re-measure attempt
+
+`/tmp/nudge-server.env` (the instrument's `ENV_FILE`) points `PG_DATABASE_URL` at `127.0.0.1:5444` and
+`REDIS_URL` at `127.0.0.1:6380`. `AGENTS.md` makes `infra-db-1` on `127.0.0.1:5432` the only Postgres,
+and `redis` actually listens on `6379`. Against the canonical container two further things bite, both
+outside `auth/**`:
+
+- `rust/tools/seed-parity-fixture.py` calls bare `psql` and gets `fe_sendauth: no password supplied`;
+  `rust/tools/pg-shared.sh:34` sets `PGPASSWORD` for its own probes, the fixture does not.
+- The instrument's `MEAS_PORT` 3021 was already owned by another session's instance during the run, so
+  the script correctly refused to read an answer from a binary it did not start.
+
+## Nearest four closures, with the exact leg to move
+
+These have a real metadata carrier, 0 frontend product callers, and only request-shaped tool legs
+between them and a drop. Root names taken from the instrument's own mapping table
+(`rust/tools/build-rest-route-artifact.py:65`-`:68`):
+
+| path | carrier | request legs to move |
+| --- | --- | --- |
+| `/auth/email-password-reset-link` | `emailPasswordResetLink` | `rust/tools/email-flow-e2e.py:162` |
+| `/auth/resend-email-verification-token` | `resendEmailVerificationToken` | `rust/tools/email-flow-e2e.py:143` |
+| `/auth/validate-password-reset-token` | `validatePasswordResetToken` | `rust/tools/email-flow-e2e.py:189` |
+| `/auth/update-password-via-reset-token` | `updatePasswordViaResetToken` | `rust/tools/email-flow-e2e.py:181`, `:191` |
+
+Five legs in one file. `rust/tools/email-flow-e2e.py` and `rust/tools/build-rest-route-artifact.py` belong to the coordinator plus `feature/auth-harness-legs` (`a628ce71-8d43-59e0-acf1-ae344b31a0e6`), not to this lane. A carrier-only drop here loses no transport: `SET_COOKIE` is written in only four files (`auth/routes.rs`, `auth/sso.rs`, `auth/two_factor.rs`, `auth/workspace_lifecycle.rs`) and `auth/account_tokens.rs` - which registers all four of these paths - is not one of them, so each handler returns a plain JSON body.
+
+`/auth/token` is **not** in that set, correcting what this section first said: `renew_token` (`auth/routes.rs:122`) issues the session cookie through `session::issue_session_for_token_pair(..., CreationOrigin::RenewalBridge)` at `auth/routes.rs:131` and returns via `response_with_cookies` at `:139`. It therefore joins `/auth/tokens` and `/auth/sign-out` in the cookie-transport hold, not the leg-move list.
 
 ## Two REAL-root paths that need a carrier, not just a leg move
 
