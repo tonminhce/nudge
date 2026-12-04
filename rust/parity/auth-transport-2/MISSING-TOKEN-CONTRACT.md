@@ -164,3 +164,55 @@ logs in with the suite's `$PASSWORD`. Any sign-up made against that database *be
 hijacks the block and the legs answer 401 — that is what a probe sign-up did to one intermediate run, not
 a product regression. The clean run uses a database nothing else has written to.
 
+## 5. Verification re-run after merging the published main (2026-12-04)
+
+The suite, the pins, `cargo fmt` and `cargo clippy` were re-run after `git merge origin/main` so the
+numbers above belong to a tip that already carries the published block.
+
+| leg | tip | result | raw log |
+| --- | --- | --- | --- |
+| `cargo test -p nudge-server --lib auth::` | `a002bb75` | `RC=0`, `187 passed; 0 failed; 2427 filtered out` | `/tmp/merged-tip.log` |
+| the three neighbour pins (`rest.rs`, `graphql.rs`, `metadata/api.rs` credential legs) + `auth::middleware` | `a002bb75` | `PIN_REST/CORE/META RC=0`, `PIN_SUITES RC=0` (21 passed) | `/tmp/merged-tip.log` |
+| `cargo fmt --all --check`, `cargo test auth::`, `cargo clippy --workspace --all-targets -- -D warnings` | `15a3a4bf` | `FMT_RC=0`, `PINS_AUTH_RC=0` (187 passed / 0 failed), `CLIPPY_RC=0` | `/tmp/final-clip.log`, `/tmp/fc-clippy.log` |
+| `auth-e2e.sh`, fresh DB `nudge_ci_sim4`, bind-tested `FREE_PORT=3090`, canary `GET /auth/me -> 401` | `15a3a4bf` | `379 checks, 4 failures` - the same four legs as section 4 | `/tmp/final-suite.log`, `/tmp/e2e-final.log` |
+
+Two things that would otherwise be misread as verdicts:
+
+1. The first clippy leg on `a002bb75` reported `CLIPPY_RC=101`. Its whole log was one line:
+   `error: could not find 'Cargo.toml' in .../.worktrees/auth-transport` - the script had `cd`'d to the
+   worktree root for the suite leg and the cargo root is `.../rust`, so clippy never ran. Re-invoked from
+   the cargo root it is `CLIPPY_RC=0`. A cargo log with no `Checking` line means the leg did not execute;
+   its rc is a script event, not a result.
+2. `origin/main` moved twice while this section was being written (`5022c0f6`, then `2ff75f42`). Both
+   advances carry zero `.rs` changes relative to the base already in this branch
+   (`git diff --stat 43ef3131..origin/main -- '*.rs'` empty, and `git diff --stat 15a3a4bf..HEAD -- '*.rs'`
+   empty), so the table above measures the pushed tip rather than a claim transferred by argument. The
+   lane branch now has `origin/main` as an ancestor, and the `.rs` surface this lane contributes is 3
+   files, +133/-2 (`auth/error.rs`, `auth/middleware.rs`, `auth/workspace_lifecycle.rs`).
+
+## 6. The root half of item (d), re-checked against the published tip
+
+`METADATA-ROOT-HANDOFF.md` classified the seven roots from a `const STUB_ROOTS` parse. Re-running that
+classification by name against `origin/main` `2ff75f42` (not this branch) gives the same verdict, and it
+is the reason the front-end retarget did not happen here:
+
+| root | dispatch mention in `metadata/api/handlers.rs` | in `STUB_ROOTS` | real answer? |
+| --- | --- | --- | --- |
+| `checkUserExists` | 1 (`CHECK_USER_EXISTS_FIELD` at `:1373`) | no | yes, but the malformed-address leg diverges |
+| `signIn` | 3 | no | yes (the front-end already uses it, `front-app/src/auth.rs:414`) |
+| `getAuthTokensFromLoginToken` | 3 (`GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD` at `:1372`) | yes | yes - the name sits in both lists, so the stub entry is stale |
+| `signUp` | 1 (bare name in a list at `:1395`) | yes | no |
+| `emailPasswordResetLink` | 1 (`:1384`) | yes | no |
+| `verifyEmailAndGetLoginToken` | 1 (`:1399`) | yes | no |
+| `validatePasswordResetToken` | 1 (`:1398`) | yes | no |
+| `updatePasswordViaResetToken` | 1 (`:1397`) | yes | no |
+| `resendEmailVerificationToken` | 0 | yes | no |
+
+Six of the seven REST auth paths the front-end still calls (`auth.rs:360`, `:372`, `:400` and
+`onboarding.rs:75-78`) have no `/metadata` root to retarget onto, and the seventh
+(`/auth/check-user` -> `checkUserExists`) needs its malformed-address fix inside `metadata/api/**`,
+which the brief assigns to meta-converge and forbids here. The two credential-minting calls the brief
+points at as the pattern are already GraphQL (`auth.rs:414` `signIn`, `:434`
+`getAuthTokensFromLoginToken`), so they are not part of that seven. That is the pinned-divergence outcome
+the brief asked for instead of a silent closure: the REST routes stay, each with the caller `file:line`
+recorded in section 2 and in the handoff table.
