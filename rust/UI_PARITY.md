@@ -11418,7 +11418,7 @@ Artifacts and the full write-up: `rust/parity/chat-surface-2/NOTES.md` §§1–1
 `pair-diff.sh` → `pair-index.py` → `pair-classify.py`. The end-to-end command per half is
 `NOTES.md` §0.1; every leg's verdict is read from an rc marker echoed into its log, never from the
 wrapper's exit code. This appends **below** the
-`<!-- END GENERATED api-surface-diff -->` marker (`:6788` on this tip, and the file has exactly the two
+`<!-- END GENERATED api-surface-diff -->` marker (`:6811` on this tip, and the file has exactly the two
 marker lines so the guard can locate them), so the next differ run cannot clobber it.
 
 The pair run (`NOTES.md` §10) measures 14 legs — seven surfaces × two themes — through the repo's own
@@ -11479,7 +11479,7 @@ and no rescaling; `compare-objects-plane-pixels.py`, no colour-space conversion;
 
 The light tolerance-2 figure is dominated by display-p3-vs-sRGB rendering of the *same* token colour
 (dark is not: 46 k vs 789 k); the tolerance-8 set is the same residual family the batch-S leg measured
-(15,234 px / 0.002939 after p3→sRGB, `:11038` on this tip). Two readings carry more than the totals: the
+(15,234 px / 0.002939 after p3→sRGB, `:11061` on this tip). Two readings carry more than the totals: the
 thread-route typing pair **is** the thread-route idle pair byte-for-byte, because neither half renders a
 composer at `/chat/<uuid>`; and typing adds ~6.6 k px (light) / ~26 k px (dark) on the `/chat` pair,
 which is the focus state recorded in #201-w rather than a different string — both editors hold `probe`
