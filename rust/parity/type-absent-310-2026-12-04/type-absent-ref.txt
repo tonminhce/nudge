@@ -1,0 +1,10 @@
+ref keys: ['origin', 'token', 'workspaceId']
+ref tok len 668
+=== REF metadata ===
+errors: [{"message": "Cannot query field \"isDeprecated\" on type \"__Type\".", "locations": [{"line": 2, "column": 44}], "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}}, {"message": "Cannot query field \"deprecationReason\" on type \"__Type\".", "locations": [{"line": 2, "column": 57}], "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}}, {"message": "Cannot query field \"isDeprecated\" on type \"_
+=== REF graphql ===
+n0 RichText kind=OBJECT dep=None reason=None fields=markdown,tiptap inputFields=- enum=- possible=-
+n1 -> null
+n2 RichTextFilterInput kind=INPUT_OBJECT dep=None reason=None fields=- inputFields=markdown,tiptap enum=- possible=-
+n3 -> null
+n4 -> null

@@ -1,0 +1,20 @@
+=== REF metadata ===
+ n0                     -> null
+ n1                     kind=OBJECT fields=[markdown:String, tiptap:String] inputFields=[]
+ n2                     kind=INPUT_OBJECT fields=[] inputFields=[and:LIST, or:LIST, id:UUIDFilterComparison]
+ n3                     -> null
+ n4                     -> null
+ n5                     -> null
+ n6                     -> null
+=== REF core ===
+ n0                     kind=OBJECT fields=[markdown:String, tiptap:String] inputFields=[]
+ n1                     -> null
+ n2                     -> null
+ n3                     -> null
+ n4                     kind=INPUT_OBJECT fields=[] inputFields=[markdown:StringFilter, tiptap:StringFilter]
+--- metadata __Type shape (reference) ---
+=== REF metadata __Type ===
+Traceback (most recent call last):
+  File "<stdin>", line 30, in <module>
+  File "<stdin>", line 23, in show
+KeyError: 'kind'

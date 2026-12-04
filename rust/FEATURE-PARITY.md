@@ -7045,3 +7045,54 @@ unthreaded), `relative_distance_in_zone` `:253`, its call inside `format_date_ti
 `:1634`. `record_fields.rs:316`/`:349` are identical on both sides. `the_relative_label_takes_no_viewer_timezone`
 (`date_format.rs:533`) is untouched by this lane and no assertion of main's was deleted, weakened or
 re-pointed to get any leg green.
+
+## Batch AA re-measure: four `deprecation-unmeasurable` rows are missing type declarations, not a tool ceiling (measured 2026-12-04T07:25Z, tree `485c92c0`, reference `:3001`)
+
+The AA ledger moved 138 → **69 rows / 53 groups / 6 gaps** (`rust/UI_PARITY.md` generated block,
+artifact `rust/parity/backend/api-surface-diff-2026-12-04-e7ec2eb7-seeded.json`, masked log
+`rust/parity/backend/measure-ledger-2026-12-04-e7ec2eb7.log`). Four of the 69 carry
+`kind=deprecation-unmeasurable`, and reading them individually shows they are not instrument
+limits: each says *"the reference's type X is absent from the port's `metadata` (or `core`) surface
+and unfilled by any other leg"*, with `portFileLine` at
+`rust/crates/server/src/metadata/api/selection.rs` for `IndexFilter` / `RichTextBody` and
+`rust/crates/server/src/query/entry/schema.rs:1170` for `RichText` / `RichTextFilterInput`. A type
+the port never declares cannot be scored for deprecation, so the family was hiding a real gap.
+
+Live reference contract, captured read-only with `__type` probes over both GraphQL planes
+(`rust/parity/type-absent-310-2026-12-04/type-absent-ref2.txt`; the first attempt
+`type-absent-ref.txt` also records that the reference's `/metadata` `__Type` has no
+`isDeprecated`/`deprecationReason`, so a core-shaped introspection query is rejected there with
+`GRAPHQL_VALIDATION_FAILED`):
+
+| plane | type | reference shape | deprecated members |
+| --- | --- | --- | --- |
+| `/metadata` | `RichTextBody` | OBJECT `markdown:String`, `tiptap:String` | none |
+| `/metadata` | `IndexFilter` | INPUT_OBJECT `and:LIST`, `or:LIST`, `id:UUIDFilterComparison` | none |
+| `/graphql` | `RichText` | OBJECT `markdown:String`, `tiptap:String` | none |
+| `/graphql` | `RichTextFilterInput` | INPUT_OBJECT `markdown:StringFilter`, `tiptap:StringFilter` | none |
+
+Two things the table settles that a source read would have got wrong. The planes use **different
+names for the same payload** — `__type(name:"RichText")` is null on `/metadata` and
+`__type(name:"RichTextBody")` is null on `/graphql` — so one shared type name in the port would be
+wrong on one plane. And the reference publishes only `markdown` + `tiptap` over GraphQL even though
+the port's storage/validation layer also carries `blocknote`
+(`rust/crates/server/src/workflow/expression/fields.rs:61` declares
+`&["blocknote", "markdown", "tiptap"]`, `rust/crates/server/src/validation/record.rs:350`/`:362`
+accepts both key spellings, `rust/crates/server/src/workspace_migrations/column_defs/composite_types.rs:36`
+owns the DDL half), so the projection must not widen to three members.
+
+Open tasks this creates, with owners fixed by exclusive file rights: `#310` metadata half
+(`RichTextBody`, `IndexFilter`) dispatched to the `metadata/api/**` owner, session
+`9162a9af-e1bd-5528-abb8-df5b61a2a8ff`, on `feature/meta-converge-2` rebased onto `485c92c0`;
+`#310` core half (`RichText`, `RichTextFilterInput`) held for `83964a70-d53b-5136-a9bd-df25a137a99b`
+until `#304b` folds, because that worktree is dirty mid-edit and must not be touched before its
+fold; `#219` covers the two `error-envelope` rows that the same artifact shows as
+`reference reachedExpiry=False (code=None), port reachedExpiry=True (code=UNAUTHENTICATED)` — the
+probe reuses a token minted seconds earlier and a reference access token lives ~30 min, so the
+reference side never reaches the expiry branch and the case stays a gap until the measure script
+persists a token whose `exp` has passed.
+
+Reference write audit for this leg: none. The four probes are `__type` introspection queries over
+`POST /metadata` and `POST /graphql` with an already-minted token, no mutation was issued, and no
+credential value is in the tracked files (the captures record token *lengths* only,
+`ref tok len 668`).
