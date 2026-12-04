@@ -1,0 +1,74 @@
+[
+ {
+  "label": "nil",
+  "plane": "record-path",
+  "portHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'00000000-0000-0000-0000-000000000000' is not a valid UUID\"]}",
+  "portStatus": 400,
+  "refHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'00000000-0000-0000-0000-000000000000' is not a valid UUID\"]}",
+  "refStatus": 400,
+  "value": "00000000-0000-0000-0000-000000000000"
+ },
+ {
+  "label": "max-f",
+  "plane": "record-path",
+  "portHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'ffffffff-ffff-ffff-ffff-ffffffffffff' is not a valid UUID\"]}",
+  "portStatus": 400,
+  "refHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'ffffffff-ffff-ffff-ffff-ffffffffffff' is not a valid UUID\"]}",
+  "refStatus": 400,
+  "value": "ffffffff-ffff-ffff-ffff-ffffffffffff"
+ },
+ {
+  "label": "version-6",
+  "plane": "record-path",
+  "portHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-6111-8111-111111111111' is not a valid UUID\"]}",
+  "portStatus": 400,
+  "refHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-6111-8111-111111111111' is not a valid UUID\"]}",
+  "refStatus": 400,
+  "value": "11111111-1111-6111-8111-111111111111"
+ },
+ {
+  "label": "version-8",
+  "plane": "record-path",
+  "portHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-8111-8111-111111111111' is not a valid UUID\"]}",
+  "portStatus": 400,
+  "refHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-8111-8111-111111111111' is not a valid UUID\"]}",
+  "refStatus": 400,
+  "value": "11111111-1111-8111-8111-111111111111"
+ },
+ {
+  "label": "version-9",
+  "plane": "record-path",
+  "portHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-9111-8111-111111111111' is not a valid UUID\"]}",
+  "portStatus": 400,
+  "refHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-9111-8111-111111111111' is not a valid UUID\"]}",
+  "refStatus": 400,
+  "value": "11111111-1111-9111-8111-111111111111"
+ },
+ {
+  "label": "version-1",
+  "plane": "record-path",
+  "portHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-1111-8111-111111111111' is not a valid UUID\"]}",
+  "portStatus": 400,
+  "refHead": "{\"statusCode\":404,\"error\":\"NotFoundException\",\"messages\":[\"Record not found\"]}",
+  "refStatus": 404,
+  "value": "11111111-1111-1111-8111-111111111111"
+ },
+ {
+  "label": "variant-c",
+  "plane": "record-path",
+  "portHead": "{\"statusCode\":404,\"error\":\"NotFoundException\",\"messages\":[\"Record not found\"]}",
+  "portStatus": 404,
+  "refHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-4111-c111-111111111111' is not a valid UUID\"]}",
+  "refStatus": 400,
+  "value": "11111111-1111-4111-c111-111111111111"
+ },
+ {
+  "label": "differ-null-id",
+  "plane": "record-path",
+  "portHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-1111-1111-111111111111' is not a valid UUID\"]}",
+  "portStatus": 400,
+  "refHead": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-1111-1111-111111111111' is not a valid UUID\"]}",
+  "refStatus": 400,
+  "value": "11111111-1111-1111-1111-111111111111"
+ }
+]

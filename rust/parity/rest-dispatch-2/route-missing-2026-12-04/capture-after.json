@@ -1,0 +1,202 @@
+{
+ "binary": "/tmp/nudge-target-rest-dispatch-2/debug/nudge-server",
+ "port": 3055,
+ "rows": [
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+   "method": "GET",
+   "path": "/rest/metadata/fields/11111111-1111-1111-1111-111111111111",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+   "method": "GET",
+   "path": "/rest/metadata/objects/11111111-1111-1111-1111-111111111111",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+   "method": "GET",
+   "path": "/rest/metadata/fields/not-a-uuid",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Object metadata not found\"],\"code\":\"OBJECT_METADATA_NOT_FOUND\"}",
+   "method": "GET",
+   "path": "/rest/metadata/objects/00000000-0000-0000-0000-000000000000",
+   "status": 404,
+   "topKeys": [
+    "code",
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Object metadata not found\"],\"code\":\"OBJECT_METADATA_NOT_FOUND\"}",
+   "method": "GET",
+   "path": "/rest/metadata/objects/ffffffff-ffff-ffff-ffff-ffffffffffff",
+   "status": 404,
+   "topKeys": [
+    "code",
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Object metadata not found\"],\"code\":\"OBJECT_METADATA_NOT_FOUND\"}",
+   "method": "GET",
+   "path": "/rest/metadata/objects/11111111-1111-6111-8111-111111111111",
+   "status": 404,
+   "topKeys": [
+    "code",
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+   "method": "GET",
+   "path": "/rest/metadata/objects/11111111-1111-9111-8111-111111111111",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+   "method": "GET",
+   "path": "/rest/metadata/objects/11111111-1111-4111-c111-111111111111",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+   "method": "GET",
+   "path": "/rest/metadata/fields/11111111111111111111111111111111",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+   "method": "PATCH",
+   "path": "/rest/metadata/objects/11111111-1111-1111-1111-111111111111",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+   "method": "DELETE",
+   "path": "/rest/metadata/fields/11111111-1111-1111-1111-111111111111",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+   "method": "GET",
+   "path": "/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+   "method": "POST",
+   "path": "/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"data\":{\"companies\":[{\"id\":\"c071696c-102d-416e-8983-5b5bed694acc\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"deletedAt\":null,\"name\":\"Initech\",\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"9f2dd53e-7ac4-4a1e-9c1b-3e6f5a8b2d40\",\"name\":\"\",\"context\":null},\"cre",
+   "method": "GET",
+   "path": "/rest/companies",
+   "status": 200,
+   "topKeys": "truncated-or-non-json"
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'11111111-1111-1111-1111-111111111111' is not a valid UUID\"]}",
+   "method": "GET",
+   "path": "/rest/companies/11111111-1111-1111-1111-111111111111",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  },
+  {
+   "contentType": "application/json; charset=utf-8",
+   "head": "{\"statusCode\":404,\"error\":\"NotFoundException\",\"messages\":[\"Record not found\"]}",
+   "method": "GET",
+   "path": "/rest/companies/11111111-1111-1111-8111-111111111111",
+   "status": 404,
+   "topKeys": [
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  }
+ ],
+ "writesIssued": [
+  "POST /metadata signIn + login-token exchange on the port instance only (token mint)",
+  "POST /rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate against the PORT only, never the reference",
+  "PATCH/DELETE /rest/metadata/{objects,fields}/11111111-1111-1111-1111-111111111111 against the PORT only, rejected by the pipe"
+ ]
+}

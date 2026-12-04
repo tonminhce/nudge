@@ -1,0 +1,64 @@
+{
+ "case": "missing-route:/rest/dashboards/{}/duplicate",
+ "instrumentRule": {
+  "closednessRule": "#287: a truncated head on an http>=400 answer never clears",
+  "portHeadBytes": 300,
+  "referenceHeadBytes": 200,
+  "source": "rust/tools/api-surface-diff.py:121-123 (reference get) and :85/:109 (port http_probe)"
+ },
+ "port": [
+  {
+   "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+   "bodyLength": 228,
+   "contentType": "application/json; charset=utf-8",
+   "head200": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies",
+   "head300": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+   "method": "GET",
+   "path": "/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  },
+  {
+   "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+   "bodyLength": 228,
+   "contentType": "application/json; charset=utf-8",
+   "head200": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies",
+   "head300": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+   "method": "POST",
+   "path": "/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  }
+ ],
+ "portHasNoDuplicatePrimitive": "no duplicateDashboard / page-layout duplication exists in rust/crates/server/src (grep 'duplicate' returns only webhook dedup, workflow message classification and tests)",
+ "reference": [
+  {
+   "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+   "bodyLength": 228,
+   "contentType": "application/json; charset=utf-8",
+   "head200": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies",
+   "head300": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+   "method": "GET",
+   "path": "/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate",
+   "status": 400,
+   "topKeys": [
+    "error",
+    "messages",
+    "statusCode"
+   ]
+  }
+ ],
+ "referenceNoMutationProof": "GET /rest/dashboards on the reference returns totalCount 0 and data.dashboards [] (reference-dashboard-census.json), so the dashboard table holds no row, duplicated or otherwise",
+ "writesIssued": [
+  "reference: GET only (read-only rule respected in this run)",
+  "port: GET and POST /rest/dashboards/<nil-variant id>/duplicate against this lane's own instance"
+ ]
+}

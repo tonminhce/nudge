@@ -1,0 +1,257 @@
+{
+ "noteNullIdVariant": "NULL_ID's variant nibble is '1', outside RFC 4122's 8/9/a/b, so a strict UUID pipe rejects it before any lookup",
+ "nullId": "11111111-1111-1111-1111-111111111111",
+ "pairs": [
+  {
+   "method": "GET",
+   "path": "/rest/metadata/fields/11111111-1111-1111-1111-111111111111",
+   "port": {
+    "body": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Field metadata not found\"],\"code\":\"FIELD_METADATA_NOT_FOUND\"}",
+    "bytes": 108,
+    "contentType": "application/json; charset=utf-8",
+    "status": 404,
+    "topKeys": [
+     "code",
+     "error",
+     "messages",
+     "statusCode"
+    ]
+   },
+   "reference": {
+    "body": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+    "bytes": 89,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "message",
+     "statusCode"
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/metadata/objects/11111111-1111-1111-1111-111111111111",
+   "port": {
+    "body": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Object metadata not found\"],\"code\":\"OBJECT_METADATA_NOT_FOUND\"}",
+    "bytes": 110,
+    "contentType": "application/json; charset=utf-8",
+    "status": 404,
+    "topKeys": [
+     "code",
+     "error",
+     "messages",
+     "statusCode"
+    ]
+   },
+   "reference": {
+    "body": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+    "bytes": 89,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "message",
+     "statusCode"
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/metadata/fields/not-a-uuid",
+   "port": {
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'not-a-uuid' is not a valid UUID\"]}",
+    "bytes": 96,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "messages",
+     "statusCode"
+    ]
+   },
+   "reference": {
+    "body": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+    "bytes": 89,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "message",
+     "statusCode"
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/metadata/objects/not-a-uuid",
+   "port": {
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'not-a-uuid' is not a valid UUID\"]}",
+    "bytes": 96,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "messages",
+     "statusCode"
+    ]
+   },
+   "reference": {
+    "body": "{\"message\":\"Validation failed (uuid is expected)\",\"error\":\"Bad Request\",\"statusCode\":400}",
+    "bytes": 89,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "message",
+     "statusCode"
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate",
+   "port": {
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+    "bytes": 228,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "messages",
+     "statusCode"
+    ]
+   },
+   "reference": {
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+    "bytes": 228,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "messages",
+     "statusCode"
+    ]
+   }
+  },
+  {
+   "method": "POST",
+   "path": "/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate",
+   "port": {
+    "body": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"Query path '/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies\"]}",
+    "bytes": 228,
+    "contentType": "application/json; charset=utf-8",
+    "status": 400,
+    "topKeys": [
+     "error",
+     "messages",
+     "statusCode"
+    ]
+   },
+   "reference": {
+    "body": "{\"statusCode\":404,\"error\":\"Error\",\"messages\":[\"Dashboard with ID \\\"11111111-1111-1111-1111-111111111111\\\" not found\"],\"code\":\"DASHBOARD_NOT_FOUND\"}",
+    "bytes": 147,
+    "contentType": "application/json; charset=utf-8",
+    "status": 404,
+    "topKeys": [
+     "code",
+     "error",
+     "messages",
+     "statusCode"
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/dashboards",
+   "port": {
+    "body": "{\"data\":{\"dashboards\":[]},\"totalCount\":0,\"pageInfo\":{\"startCursor\":null,\"endCursor\":null,\"hasNextPage\":false,\"hasPreviousPage\":false}}",
+    "bytes": 134,
+    "contentType": "application/json; charset=utf-8",
+    "status": 200,
+    "topKeys": [
+     "data",
+     "pageInfo",
+     "totalCount"
+    ]
+   },
+   "reference": {
+    "body": "{\"data\":{\"dashboards\":[]},\"totalCount\":0,\"pageInfo\":{\"startCursor\":null,\"endCursor\":null,\"hasNextPage\":false,\"hasPreviousPage\":false}}",
+    "bytes": 134,
+    "contentType": "application/json; charset=utf-8",
+    "status": 200,
+    "topKeys": [
+     "data",
+     "pageInfo",
+     "totalCount"
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/companies",
+   "port": {
+    "body": "{\"data\":{\"companies\":[{\"id\":\"c071696c-102d-416e-8983-5b5bed694acc\",\"name\":\"Initech\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"searchVector\":\"'initech':1\",\"deletedAt\":null,\"annualRevenue\":{\"amountMicros\":null,\"currencyCode\":null},\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"position\":0,\"domainName\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"address\":{\"addressStreet1\":\"\",\"addressStreet2\":\"\",\"addressCity\":\"\",\"addressPostcode\":\"\",\"addressState\":\"\",\"addressCountry\":\"\",\"addressLat\":null,\"addressLng\":null},\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"9f2dd53e-7ac4-4a1e-9c1b-3e6f5a8b2d40\",\"name\":\"\",\"context\":null},\"accountOwnerId\":null},{\"id\":\"feec5bf5-a6cf-441c-acad-8d84d2c18f71\",\"name\":\"Acme Corp\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"searchVector\":\"'acme':1 'corp':2\",\"deletedAt\":null,\"annualRevenue\":{\"amountMicros\":null,\"currencyCode\":null},\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"position\":1,\"domainName\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"address\":{\"addressStreet1\":\"\",\"addressStreet2\":\"\",\"addressCity\":\"\",\"addressPostcode\":\"\",\"addressState\":\"\",\"addressCountry\":\"\",\"addressLat\":null,\"addressLng\":null},\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"9f2dd53e-7ac4-4a1e-9c1b-3e6f5a8b2d40\",\"name\":\"\",\"context\":null},\"accountOwnerId\":null}]},\"totalCount\":2,\"pageInfo\":{\"startCursor\":\"eyJpZCI6ImMwNzE2OTZjLTEwMmQtNDE2ZS04OTgzLTViNWJlZDY5NGFjYyJ9\",\"endCursor\":\"eyJpZCI6ImZlZWM1YmY1LWE2Y2YtNDQxYy1hY2FkLThkODRkMmMxOGY3MSJ9\",\"hasNextPage\":false,\"hasPreviousPage\":false}}",
+    "bytes": 1864,
+    "contentType": "application/json; charset=utf-8",
+    "status": 200,
+    "topKeys": [
+     "data",
+     "pageInfo",
+     "totalCount"
+    ]
+   },
+   "reference": {
+    "body": "{\"data\":{\"companies\":[{\"id\":\"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{}},\"domainName\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"name\":\"Initech\",\"accountOwnerId\":null,\"address\":{\"addressStreet1\":\"\",\"addressStreet2\":\"\",\"addressCity\":\"\",\"addressPostcode\":\"\",\"addressState\":\"\",\"addressCountry\":\"\",\"addressLat\":null,\"addressLng\":null},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{}},\"annualRevenue\":{\"amountMicros\":null,\"currencyCode\":null},\"deletedAt\":null,\"updatedAt\":\"2026-11-28T16:44:12.611Z\",\"position\":-1,\"searchVector\":\"'initech':1\",\"createdAt\":\"2026-11-28T16:44:12.611Z\"},{\"id\":\"f9f99349-5a48-4c52-8482-b64b8a501b0a\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{}},\"domainName\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"name\":\"Acme Corp\",\"accountOwnerId\":null,\"address\":{\"addressStreet1\":\"\",\"addressStreet2\":\"\",\"addressCity\":\"\",\"addressPostcode\":\"\",\"addressState\":\"\",\"addressCountry\":\"\",\"addressLat\":null,\"addressLng\":null},\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":\"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1\",\"name\":\" \",\"context\":{}},\"annualRevenue\":{\"amountMicros\":null,\"currencyCode\":null},\"deletedAt\":null,\"updatedAt\":\"2026-11-28T16:44:12.596Z\",\"position\":0,\"searchVector\":\"'acme':1 'corp':2\",\"createdAt\":\"2026-11-28T16:44:12.596Z\"}]},\"totalCount\":2,\"pageInfo\":{\"startCursor\":\"eyJpZCI6IjVjZTU3MDc1LWRmZmEtNGM4Ni05NzAzLTFiNmNmNmM1ZmRmNyJ9\",\"endCursor\":\"eyJpZCI6ImY5Zjk5MzQ5LTVhNDgtNGM1Mi04NDgyLWI2NGI4YTUwMWIwYSJ9\",\"hasNextPage\":false,\"hasPreviousPage\":false}}",
+    "bytes": 1917,
+    "contentType": "application/json; charset=utf-8",
+    "status": 200,
+    "topKeys": [
+     "data",
+     "pageInfo",
+     "totalCount"
+    ]
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/metadata/objects",
+   "port": {
+    "body": "{\"data\":{\"objects\":[{\"id\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"universalIdentifier\":\"41410724-723c-48ab-8312-9b85131b4d84\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"nameSingular\":\"messageSuppression\",\"namePlural\":\"messageSuppressions\",\"labelSingular\":\"Message suppression\",\"labelPlural\":\"Message suppressions\",\"description\":\"Message suppression\",\"icon\":\"IconBan\",\"isRemote\":false,\"isActive\":true,\"isSystem\":true,\"isAuditLogged\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"isUIReadOnly\":false,\"isSearchable\":false,\"openRecordIn\":\"USER_CHOICE\",\"disabledObjectPermissionActions\":null,\"isLabelSyncedWithName\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"labelIdentifierFieldMetadataId\":\"fbb25405-aef4-4398-b81b-30eb4cd980b7\",\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\",\"fields\":[{\"id\":\"5a0eaf23-a02a-4d73-9c51-939e047961aa\",\"universalIdentifier\":\"d44cd615-c3ff-4ac5-a0cc-bfbda700df8e\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"TEXT\",\"name\":\"emailAddress\",\"label\":\"Email Address\",\"description\":\"Email Address\",\"icon\":\"IconMail\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"75d5ffb9-55cc-4131-8751-39b7a22e339d\",\"universalIdentifier\":\"f5986304-7eb7-5ef1-aa47-abea42b95655\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"DATE_TIME\",\"name\":\"updatedAt\",\"label\":\"Updated At\",\"description\":\"Updated At\",\"icon\":\"IconCalendar\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"7d65df4f-5945-416d-a1f8-712a06b0bea6\",\"universalIdentifier\":\"42c74315-d6d3-47f7-8f72-d7d40e41cc84\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"UUID\",\"name\":\"unsubscribeTopicId\",\"label\":\"Unsubscribe Topic ID\",\"description\":\"Unsubscribe Topic ID\",\"icon\":\"IconTags\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"8998f50d-9e5c-4269-a2ca-0dddbc09492d\",\"universalIdentifier\":\"2829a0be-f463-423c-810f-abf7b7a38454\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"TEXT\",\"name\":\"reason\",\"label\":\"Reason\",\"description\":\"Reason\",\"icon\":\"IconBan\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"931c4fbb-ec1e-43eb-973c-12445971b69c\",\"universalIdentifier\":\"c0111315-babb-44ab-b4bb-8393ca7a4f98\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"TEXT\",\"name\":\"source\",\"label\":\"Source\",\"description\":\"Source\",\"icon\":\"IconPlugConnected\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"d0609feb-5706-407f-88f5-ba4d530248d2\",\"universalIdentifier\":\"93195ec3-cddc-5b8e-b018-9b5be8ad4748\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"DATE_TIME\",\"name\":\"createdAt\",\"label\":\"Created At\",\"description\":\"Created At\",\"icon\":\"IconCalendar\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"d169833c-1a44-44ac-9667-9c07a7bbb041\",\"universalIdentifier\":\"4959b0da-3ce2-42f7-8cc0-36fd20799a20\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"TEXT\",\"name\":\"providerEventId\",\"label\":\"Provider Event ID\",\"description\":\"Provider Event ID\",\"icon\":\"IconId\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"f84a804b-5647-4f30-89c8-0edd13b995ab\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"eac41efc-2fc1-48e6-83dc-43a8a0a2f48f\",\"universalIdentifier\":\"e171cb63-5ae1-5e1b-aeec-b1ce1931ce55\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"DATE_TIME\",\"name\":\"deletedAt\",\"label\":\"Deleted At\",",
+    "bytes": 479601,
+    "contentType": "application/json; charset=utf-8",
+    "status": 200,
+    "topKeys": null
+   },
+   "reference": {
+    "body": "{\"data\":{\"objects\":[{\"id\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"universalIdentifier\":\"20202020-6736-4337-b5c4-8b39fae325a5\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"nameSingular\":\"timelineActivity\",\"namePlural\":\"timelineActivities\",\"labelSingular\":\"Timeline Activity\",\"labelPlural\":\"Timeline Activities\",\"description\":\"Aggregated / filtered event to be displayed on the timeline\",\"icon\":\"IconTimelineEvent\",\"isRemote\":false,\"isActive\":true,\"isSystem\":true,\"isAuditLogged\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"isUIReadOnly\":false,\"isSearchable\":false,\"openRecordIn\":\"USER_CHOICE\",\"disabledObjectPermissionActions\":null,\"isLabelSyncedWithName\":false,\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"labelIdentifierFieldMetadataId\":\"cee3a282-a339-4f2b-9f25-cbfa70c6a0ae\",\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\",\"fields\":[{\"id\":\"33ac346b-2cf1-4f33-9ee7-8d9471e07713\",\"universalIdentifier\":\"01b33b31-f011-5b55-942f-5bf3ec56f9b3\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"DATE_TIME\",\"name\":\"updatedAt\",\"label\":\"Last update\",\"description\":\"Last time the record was changed\",\"icon\":\"IconCalendarClock\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"defaultValue\":\"now\",\"settings\":{\"displayFormat\":\"RELATIVE\"},\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"9639956c-d791-47e7-b387-c735de88eab6\",\"universalIdentifier\":\"02c2a94c-f393-5de2-9fe9-71ff4f76980d\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"POSITION\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Timeline activity record position\",\"icon\":\"IconHierarchy2\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":true,\"isUIReadOnly\":false,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"defaultValue\":0,\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"077447a7-642a-4be4-ae8c-a48cdb34a21f\",\"universalIdentifier\":\"092b187a-fba1-5d19-ba45-da7b1c60c196\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"UUID\",\"name\":\"id\",\"label\":\"ID\",\"description\":\"ID\",\"icon\":\"Icon123\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"defaultValue\":\"uuid\",\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"71a3c153-7b61-4d28-936d-e0eb6f5a4ef4\",\"universalIdentifier\":\"0a1c0f53-5cbe-5ae8-8dde-e0dd7a7d136f\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"MORPH_RELATION\",\"name\":\"targetDashboard\",\"label\":\"Dashboard\",\"description\":\"Event target\",\"icon\":\"IconTimelineEvent\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"settings\":{\"onDelete\":\"SET_NULL\",\"relationType\":\"MANY_TO_ONE\",\"joinColumnName\":\"targetDashboardId\"},\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"isLabelSyncedWithName\":false,\"morphId\":\"20202020-9a2b-4c3d-a4e5-f6a7b8c9d0e1\",\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"6c7fd564-4cab-4c91-9bcf-6a45e2754e88\",\"universalIdentifier\":\"1598c13c-d539-52c8-a56c-974a6b724393\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"MORPH_RELATION\",\"name\":\"targetOpportunity\",\"label\":\"Opportunity\",\"description\":\"Event target\",\"icon\":\"IconTimelineEvent\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"settings\":{\"onDelete\":\"SET_NULL\",\"relationType\":\"MANY_TO_ONE\",\"joinColumnName\":\"targetOpportunityId\"},\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"isLabelSyncedWithName\":false,\"morphId\":\"20202020-9a2b-4c3d-a4e5-f6a7b8c9d0e1\",\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"32490325-4278-42c0-bd24-8fb14a48f51a\",\"universalIdentifier\":\"1e86bb84-06a0-599a-8742-acd9b4ec7b9d\",\"applicationId\":\"a9a498ba-1890-4c8f-9899-fcbd305fe99d\",\"type\":\"MORPH_RELATION\",\"name\":\"targetProbe\",\"label\":\"Probe\",\"description\":\"TimelineActivities Probe\",\"icon\":\"IconTimelineEvent\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":true,\"isUIReadOnly\":false,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"settings\":{\"onDelete\":\"SET_NULL\",\"relationType\":\"MANY_TO_ONE\",\"joinColumnName\":\"targetProbeId\"},\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"fd6d81f2-32a9-4684-894d-e61e3293a37b\",\"isLabelSyncedWithName\":false,\"morphId\":\"20202020-9a2b-4c3d-a4e5-f6a7b8c9d0e1\",\"createdAt\":\"2026-12-01T09:32:26.713Z\",\"updatedAt\":\"2026-12-01T09:32:26.713Z\"},{\"id\":\"a864f6f4-4cda-4942-b9df-dbfe38500049\",\"universalIdentifier\":\"20202020-2e0e-48c0-b445-ee6c1e61687d\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"UUID\",\"name\":\"linkedRecordId\",\"label\":\"Linked Record id\",\"description\":\"Linked Record id\",\"ico",
+    "bytes": 537752,
+    "contentType": "application/json; charset=utf-8",
+    "status": 200,
+    "topKeys": null
+   }
+  },
+  {
+   "method": "GET",
+   "path": "/rest/metadata/fields",
+   "port": {
+    "body": "{\"data\":{\"fields\":[{\"id\":\"fffd18fd-1492-466a-9eb8-70fd5510ebf8\",\"universalIdentifier\":\"2a0e0b57-e55b-5432-9ec1-04a43f4cd8b8\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"RELATION\",\"name\":\"attachments\",\"label\":\"Attachments\",\"description\":\"Attachments linked to the chat thread\",\"icon\":\"IconPaperclip\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"495ef019-769b-42ab-b7ae-a320c4a24c69\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"ff6fc32b-3edc-4ec1-81f7-b1819aca0cb0\",\"universalIdentifier\":\"5dba94e8-6be5-56b9-bad4-12f12c0fdbdf\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"ACTOR\",\"name\":\"updatedBy\",\"label\":\"Updated by\",\"description\":\"The workspace member who last updated the record\",\"icon\":\"IconUserCircle\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"a2ffaa4f-3bc9-41bb-9903-5a352c4f9d21\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"fe89871d-a1ff-4940-a51e-0eb04478a0db\",\"universalIdentifier\":\"20202020-551c-402c-bb6d-dfe9efe86bcb\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"BOOLEAN\",\"name\":\"isFullDay\",\"label\":\"Is Full Day\",\"description\":\"Is Full Day\",\"icon\":\"IconHours24\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"75308f32-90f6-46bc-972e-8a0280a58144\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"fe48718e-0fcf-4a3c-9d82-aa2cd22b2ae8\",\"universalIdentifier\":\"20202020-3115-404f-aade-e1154b28e35a\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"RELATION\",\"name\":\"messages\",\"label\":\"Messages\",\"description\":\"Messages from the thread.\",\"icon\":\"IconMessage\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"f8465a57-58d0-4814-92db-0af1932afa42\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"fddd4771-89bc-4545-840a-9ec33e217a53\",\"universalIdentifier\":\"20202020-95b8-4e10-9881-edb5d4765f9d\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"RELATION\",\"name\":\"accountOwner\",\"label\":\"Account Owner\",\"description\":\"Your team member responsible for managing the company account\",\"icon\":\"IconUserCircle\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":true,\"isUIReadOnly\":false,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"e0ac684f-e39a-4251-91b8-b19f3b20ab1d\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"fd830a10-b23d-48b1-85df-cbc1ea347062\",\"universalIdentifier\":\"82711ab6-00a2-57e7-9db8-9f77dde9944c\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"RELATION\",\"name\":\"timelineActivities\",\"label\":\"Timeline Activities\",\"description\":\"Timeline activities linked to the dashboard\",\"icon\":\"IconTimelineEvent\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":true,\"isUIReadOnly\":false,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"54c5915b-8d55-4c21-9d91-dafe65db5933\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"fd5d7466-3223-4c90-b71a-cb665598974c\",\"universalIdentifier\":\"81077535-1363-586c-a393-2dcb3903782c\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"ACTOR\",\"name\":\"createdBy\",\"label\":\"Created by\",\"description\":\"The creator of the record\",\"icon\":\"IconCreativeCommonsSa\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"dd7f6c10-d51d-4f0c-847b-9e3f7a771618\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"fd34b517-3141-4ac2-85ab-f4d3c91408a7\",\"universalIdentifier\":\"1f982757-a05a-54c1-8a74-89d01621c1f8\",\"applicationId\":\"9a778791-3e2e-4f27-9213-1279ed60486a\",\"type\":\"RELATION\",\"name\":\"messageThreadTargets\",\"label\":\"Emails\",\"description\":\"Message threads tied to the opportunity\",\"icon\":\"IconMail\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"workspaceId\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"objectMetadataId\":\"30fa6893-19d9-485b-b178-13808c3dad1f\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-12-01T12:12:09.722Z\",\"updatedAt\":\"2026-12-01T12:12:09.722Z\"},{\"id\":\"fd02cc67-97b1-4e0a-8461-8cc9ddeee147\",\"universalIdentifier\":\"9022391d-5b5b-519e-be9f-fa954856bb29\"",
+    "bytes": 43637,
+    "contentType": "application/json; charset=utf-8",
+    "status": 200,
+    "topKeys": null
+   },
+   "reference": {
+    "body": "{\"data\":{\"fields\":[{\"id\":\"fffd4ee6-683f-44f1-8461-5850d24c6457\",\"universalIdentifier\":\"2951cfaa-d05e-47be-af17-c7af4685e4c0\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"TEXT\",\"name\":\"sourceDocumentTitle\",\"label\":\"Source Document Title\",\"description\":\"Source Document Title\",\"icon\":\"IconText\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"c84538d5-e204-4db4-8a59-87fda38b5069\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"fff98bbe-7f74-438d-8e05-ae87906dcfee\",\"universalIdentifier\":\"1bc72f46-815a-59ac-82ec-2d32d18ba621\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"ACTOR\",\"name\":\"createdBy\",\"label\":\"Created by\",\"description\":\"The creator of the record\",\"icon\":\"IconCreativeCommonsSa\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"defaultValue\":{\"name\":\"'System'\",\"source\":\"'MANUAL'\",\"workspaceMemberId\":null},\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"cdfa4b92-b480-47ed-8f88-aba4427319ec\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"ff9b1d9a-69ba-4790-a237-10d066b10d90\",\"universalIdentifier\":\"61a3fefa-1c81-5941-becf-cd1490e138db\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"ACTOR\",\"name\":\"createdBy\",\"label\":\"Created by\",\"description\":\"The creator of the record\",\"icon\":\"IconCreativeCommonsSa\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"defaultValue\":{\"name\":\"'System'\",\"source\":\"'MANUAL'\",\"workspaceMemberId\":null},\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"07e5ccd3-a43c-459b-9ed3-cd9b2ea0f2d0\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"fea416d2-7317-43be-8510-999f99af6301\",\"universalIdentifier\":\"62372fb7-d2aa-5c03-8690-37f9c561a9dd\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"DATE_TIME\",\"name\":\"deletedAt\",\"label\":\"Deleted at\",\"description\":\"Date when the record was deleted\",\"icon\":\"IconCalendarMinus\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"settings\":{\"displayFormat\":\"RELATIVE\"},\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"c0247563-2502-4fd9-b755-0fdae4171c23\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"fe792bba-804f-4de6-ad34-c17937820e7e\",\"universalIdentifier\":\"a6d3e080-9928-50a1-ac2d-869f773d1e3b\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"DATE_TIME\",\"name\":\"deletedAt\",\"label\":\"Deleted at\",\"description\":\"Date when the record was deleted\",\"icon\":\"IconCalendarMinus\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"settings\":{\"displayFormat\":\"RELATIVE\"},\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"07e5ccd3-a43c-459b-9ed3-cd9b2ea0f2d0\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"fe0abcc3-c082-4ec1-9159-c7faab1de2f8\",\"universalIdentifier\":\"865d188f-3178-4173-a986-80d01a8c7147\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"NUMBER\",\"name\":\"uniqueOpenCount\",\"label\":\"Unique opens\",\"description\":\"Number of recipients who opened the email\",\"icon\":\"IconEye\",\"isActive\":true,\"isSystem\":false,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":true,\"defaultValue\":0,\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"0edb7bbb-41ad-4a97-93be-a5f07adc33d7\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"fd7dcea3-95e2-43dc-b69c-32e13fa9621f\",\"universalIdentifier\":\"f5986304-7eb7-5ef1-aa47-abea42b95655\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"DATE_TIME\",\"name\":\"updatedAt\",\"label\":\"Updated At\",\"description\":\"Updated At\",\"icon\":\"IconCalendar\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":true,\"disabledFieldPermissionActions\":null,\"isNullable\":false,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"defaultValue\":\"now\",\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"8ff0a151-9f9f-48e1-bfdc-40f8065a3120\",\"isLabelSyncedWithName\":false,\"createdAt\":\"2026-11-28T16:44:11.311Z\",\"updatedAt\":\"2026-11-28T16:44:11.311Z\"},{\"id\":\"fd6e47c2-95cd-4533-8681-7cb48c4686f6\",\"universalIdentifier\":\"5a3f55ff-a486-4a69-a673-7873deb306bd\",\"applicationId\":\"8f0ee64d-19bd-4909-b673-653649978652\",\"type\":\"UUID\",\"name\":\"channelId\",\"label\":\"Channel\",\"description\":\"Channel the thread is triaged in\",\"icon\":\"IconHash\",\"isActive\":true,\"isSystem\":true,\"isUIEditable\":false,\"isUIReadOnly\":true,\"isSystemSideEffect\":false,\"disabledFieldPermissionActions\":null,\"isNullable\":true,\"isUnique\":false,\"isSearchable\":false,\"isAuditLogged\":false,\"workspaceId\":\"146e25fe-b7ca-4e0d-8e59-2c51e63d27e2\",\"objectMetadataId\":\"ccb5ffef-220a-459a-bc6e-acd1515ec8b2\",\"isLabelSyncedWithN",
+    "bytes": 46654,
+    "contentType": "application/json; charset=utf-8",
+    "status": 200,
+    "topKeys": null
+   }
+  }
+ ],
+ "writes": [
+  "reference: POST /metadata signIn mutation + login-token exchange via rust/tools/mint-reference-token.py (a login-token row is created; no record row)",
+  "port: rust/tools/mint-port-token.py against http://127.0.0.1:3000 (main's build)"
+ ]
+}
