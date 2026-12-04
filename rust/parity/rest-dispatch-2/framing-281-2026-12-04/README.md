@@ -110,6 +110,43 @@ the reference never reaches its handler, which my `POST /metadata` legs agree wi
 
 Nothing here is a reason for me to edit `query/entry/graphql.rs` or `metadata/api/**`.
 
+## Re-measured against the published tip, and what my own middleware does to their fix
+
+Read out of the generated block in `rust/UI_PARITY.md` at `43ef3131` (markers at `:6475`/`:6570`,
+measure label `2026-12-04-a8efc280-seeded`, header at `:6481` reads **62 rows / 48 groups**):
+
+| group | rows field on the published tip | row text |
+| --- | --- | --- |
+| `rest-framing` / `framing` | **3**, still open | `http 200 ct=application/json; charset=utf-8 len=89/89 te=- n` vs `… len=103/103 te=-`, anchored `rust/crates/server/src/routes/mod.rs:45` |
+| `rest` / `route-missing` | **1**, still open | `reference declares /rest/dashboards/{}/duplicate (src/module` vs `port answers http 400 via handler http 400: {"statusCode":40`, same anchor |
+
+The 89-vs-103 byte pair in the published row text is exactly the `framing:GET /graphql` pair in
+`capture-281-differ-shaped.json`, so the capture and the ledger describe the same divergence. The
+`routes/mod.rs:45` anchor is the differ naming the mount, not a defect site: `:45` is
+`pub fn router(state: AppState) -> Router`.
+
+Why the port accepts a verb the reference refuses, at source level on `43ef3131`:
+`rust/crates/server/src/query/entry/graphql.rs:97-98` is
+
+```rust
+pub fn router() -> Router<AppState> {
+    Router::new().route("/", any(graphql_any_endpoint))
+}
+```
+
+so there is no method guard and no `allow` emission anywhere in that file (a grep for
+`METHOD_NOT_ALLOWED` / `header::ALLOW` returns nothing there, while `metadata/api.rs:125` and
+`:136` carry both reference-shaped writers). Their `cc5ca006` keeps `any(graphql_any_endpoint)` at
+`:106` and moves the refusal into the handler (`method_refusal_response`), which is the right shape.
+
+One cross-file check I owed myself because the middleware is mine: a handler-level 405 will **not**
+be rewritten into the singular `Cannot {METHOD} {path}` envelope.
+`answered_without_a_body` at `rust/crates/server/src/routes/mod.rs:127-131` requires
+`METHOD_NOT_ALLOWED` **and** no `CONTENT_TYPE` **and** an exact-zero body, and the reference's own
+`PUT /graphql` refusal is 405 / 107 B / `application/json; charset=utf-8` + `allow: GET, POST`. A
+fix that copies that frame therefore passes my middleware untouched, and `is_405` legs stay theirs.
+No coordination needed from `routes/**`.
+
 ## Blocked, with the exact unblock
 
 ```sh
