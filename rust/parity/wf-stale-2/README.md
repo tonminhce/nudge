@@ -56,10 +56,12 @@ lane had just written, not in the pin:
 * `stuck_workflow_run_ids` numbered its keyset placeholder and `LIMIT` as `$4`/`$5` while only
   three binds preceded them, so Postgres tried to cast bigint to uuid (`repository.rs:474-504`).
 * `make_interval` has no `days => bigint` or `days => double precision` overload — `days` is
-  `int` only, while `secs` is `double precision`. Measured directly:
-  `select make_interval(days => 3::int)` returns `3 days`, `days => 3::bigint` and
-  `days => 3::double precision` both raise `42883`. The two retention sites and the test helper
-  now cast to `::int` and bind `i32`, and the `secs` sites bind `f64`
+  `int` only, while `secs` is `double precision`. Read from the live server at 5444:
+  `select proargtypes::regtype[] from pg_proc where proname='make_interval'` returns
+  `{integer,integer,integer,integer,integer,integer,"double precision"}` for
+  (years, months, weeks, days, hours, mins, secs); `select pg_typeof(1)` returns `integer`;
+  `select pg_typeof(extract(epoch from now())::bigint)` returns `bigint`. The two retention sites
+  and the test helper now cast to `::int` and bind `i32`, and the `secs` sites bind `f64`
   (`repository.rs:608`, `:653`, `recovery.rs:1122-1149`), matching the sibling idiom at
   `workflow/core_list.rs:1054`.
 * `a_run_with_a_live_queue_job_is_left_for_its_job` inserted one run id twice and hit
