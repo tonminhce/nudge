@@ -45,6 +45,17 @@ Reference path root, abbreviated `REF` below:
   covers one port page.
 * `fail_workflow_run` (`repository.rs:324`) does not bump `updatedAt`; only
   `persist_workflow_run_progress` (`:782`) does, which is what the stuck predicates read.
+* The flagged-runs leg of the probe swallows a redis failure: `recovery.rs:259-265` ends in
+  `unwrap_or_default()`, so an unreachable cache reads as "nothing flagged" and the other three
+  legs can still trigger the workspace. The reference lets the cache error reject that workspace
+  and reports it (`cron.job.ts:85-98`), because for it the probes only decide whether to enqueue.
+  Kept as-is deliberately — in the port the same call decides whether recovery runs at all, and a
+  cache outage should not stop a stuck run from being finalised. Worth a second look if the
+  flag map ever becomes load-bearing for correctness rather than for repeat warnings.
+* The reference compares the staled threshold as a bound `timestamptz`
+  (`cron.job.ts:160`, `"enqueuedAt" < $3` with a JS `Date`); the port computes the cutoff in
+  SQL with `make_interval(secs => $2::double precision)` (`repository.rs:353`). Same predicate
+  shape, different place for the arithmetic.
 
 ## Defects the lane's own leg tests caught
 
