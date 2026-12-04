@@ -98,19 +98,33 @@ else
   redis_pid="$REDIS_PID"
 fi
 
-if ! port_is_open 6380; then
+# The docker VM can keep a stale allocation for 6380 with no host listener answering, so the
+# metadata redis walks a candidate list instead of failing the whole gate on one pinned port.
+metadata_redis_port=""
+for candidate in 6380 $(seq 6401 6419); do
+  if port_is_open "$candidate"; then
+    redis-cli -p "$candidate" ping 2>/dev/null | grep -q PONG || continue
+    metadata_redis_port="$candidate"
+    printf 'Reusing the metadata redis already answering on %s\n' "$candidate"
+    break
+  fi
   if [ "$use_docker_redis" = "1" ]; then
-    docker run --detach --rm --name "$metadata_redis_container" --publish 127.0.0.1:6380:6379 redis:7 >/dev/null
+    docker run --detach --rm --name "$metadata_redis_container" \
+      --publish "127.0.0.1:${candidate}:6379" redis:7 >/dev/null 2>&1 || continue
   else
-    redis-server --port 6380 --save '' --appendonly no >/dev/null 2>&1 &
+    redis-server --port "$candidate" --save '' --appendonly no >/dev/null 2>&1 &
     metadata_redis_pid=$!
   fi
-  if ! wait_for_redis 6380; then
-    printf 'The metadata redis on port 6380 did not answer PING\n' >&2
-    exit 1
+  if wait_for_redis "$candidate"; then
+    metadata_redis_port="$candidate"
+    break
   fi
-  metadata_redis_url="redis://127.0.0.1:6380/15"
+done
+if [ -z "$metadata_redis_port" ]; then
+  printf 'No candidate port could serve the metadata redis (tried 6380 and 6401-6419)\n' >&2
+  exit 1
 fi
+metadata_redis_url="redis://127.0.0.1:${metadata_redis_port}/15"
 
 printf "Running workspace tests against the shared database %s on %s:%s (recreated by the next run), redis %s and metadata redis %s\n" \
   "$database_name" "$nudge_pg_host" "$nudge_pg_port" "$redis_port" "$metadata_redis_url"
