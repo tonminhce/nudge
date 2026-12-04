@@ -438,6 +438,45 @@ compared — closing those needs a reference view with two rendered rows.
 
 ---
 
+## The keyboard-shortcuts dialog, the side-panel route, the visual row focus and the empty-state proof
+
+**Keyboard-shortcuts dialog (implemented).** The reference opens a **Keyboard shortcuts** dialog
+on `shift+/`; the port had no such surface. Two-sided capture:
+`shortcuts-dialog-{reference,port}.json`.
+
+| | reference | port (before) | port (after) |
+|---|---|---|---|
+| trigger | `shift+/` | nothing | `shift+/` |
+| dialog box | 400 wide, centred, radius 16, padding 0 | — | 400 wide, centred, radius 16, padding 0 |
+| open/close animation | `opacity 0.3s ease-out` | — | `opacity 0.3s ease-out` |
+| close control | `tabler-icon-x` 16×16, stroke `0.702 0.702 0.702`, stroke-width 2px, `aria-label="Close keyboard shortcuts"` | — | identical |
+| focus on open / Escape | the close button / closes | — | the close button / closes |
+
+`hotkeys.rs` owns the map (`SHORTCUT_GROUPS`), the dialog (`KeyboardShortcutsDialog`) and the
+window trigger (`install_shortcut_trigger`); `front-ui/src/components/dialog.rs` gained the
+optional close control; the record index installs the trigger and renders the dialog. Pin
+`the_shortcuts_dialog_renders_the_reference_groups_and_close_control`; flips S1/S2.
+
+**The side panel opens as a `?panel=` overlay (implemented).** The port replaced the list route
+with the record route; it now carries the record in `?panel=` and keeps the list route. Pin
+`the_panel_opens_as_an_overlay_query_on_the_list_route`; flips S3/S4.
+
+**The visual row focus (measured, not implemented).** The reference's ArrowDown sets
+`data-focused="true"` on the row and leaves `document.activeElement` on the body; the port moves
+DOM focus onto the row. The port sites are the grid's ArrowUp/ArrowDown handlers calling
+`focus_row_at` (`hotkeys.rs:149`) and the rows' `tabindex="0"`. Porting it needs the Enter path
+moved onto the grid handler, and the reference's ring is not on the row element itself — so the
+ring's surface is still unmeasured.
+
+**The empty-state live proof (blocked by the workspace, not a stale binary).** A server rebuilt
+from this worktree (`SERVER_BUILD_RC=0`) still publishes 10 objects without `opportunity`, and
+the re-seed (`SEED_RC=0`) reports `workspace already present` and never re-creates the standard
+objects. The two column lists match by construction: the reference's measured `Name, Amount,
+Created by, Close date, Company, Point of Contact` vs `standard_objects.rs:234`'s `name, amount,
+createdBy, closeDate, company, pointOfContact`.
+
+---
+
 ## Open rows (not closed by this lane)
 
 1. **The reference's Filter dropdown does not restore focus on Escape** (focus lands on `body`);

@@ -1,0 +1,26 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+error[E0308]: mismatched types
+   --> crates/front-app/src/hotkeys.rs:199:49
+    |
+199 |   pub const SHORTCUT_GROUPS: [ShortcutGroup; 3] = [
+    |  ____________________________------------------___^
+    | |                            |
+    | |                            expected because of the type of the constant
+200 | |     ShortcutGroup {
+201 | |         title: "Table",
+202 | |         rows: &[
+...   |
+213 | |     },
+214 | | ];
+    | |_^ expected an array with a size of 3, found one with a size of 2
+    |
+    = note: expected array `[ShortcutGroup; 3]`
+               found array `[ShortcutGroup; 2]`
+help: consider specifying the actual array length
+    |
+199 - pub const SHORTCUT_GROUPS: [ShortcutGroup; 3] = [
+199 + pub const SHORTCUT_GROUPS: [ShortcutGroup; 2] = [
+    |
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `nudge-front-app` (bin "nudge-front-app" test) due to 1 previous error

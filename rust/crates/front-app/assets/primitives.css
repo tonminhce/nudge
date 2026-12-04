@@ -566,3 +566,62 @@
     corner-shape: var(--t-corner-shape, superellipse(2.2));
   }
 }
+
+.t-dialog-close {
+  display: inline-flex;
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: var(--t-font-color-light);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.t-dialog-close:hover {
+  background: var(--t-background-transparent-light);
+}
+
+.t-shortcuts-dialog .t-dialog-header {
+  justify-content: space-between;
+}
+
+.t-shortcuts-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-spacing-4);
+  padding: var(--t-spacing-6);
+}
+
+.t-shortcuts-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.t-shortcuts-group-title {
+  margin: 0 0 var(--t-spacing-2);
+  color: var(--t-font-color-primary);
+  font-family: var(--t-font-family);
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-semi-bold);
+}
+
+.t-shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  height: 24px;
+  color: var(--t-font-color-secondary);
+  font-size: var(--t-font-size-sm);
+}
+
+.t-shortcuts-keys {
+  color: var(--t-font-color-tertiary);
+}

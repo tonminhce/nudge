@@ -11840,3 +11840,94 @@ Probe note for the next reader: `__Field` has `isDeprecated`, not `deprecated`. 
 selection fails validation and every leg of the probe reads `TYPE_NULL` on both sides - that false negative is what made
 an earlier pass of this investigation report the four deprecation types as undeclared.
  9e2be93c
+
+### Keyboard-shortcuts dialog — the port had no such surface; it does now (UI parity lane, 2026-12-04, lane tip `3fb93881`)
+
+The reference opens a **Keyboard shortcuts** dialog on `shift+/`; the port had no such surface at
+all (`hotkeys.rs` was a combo parser with no help surface). Two-sided capture:
+`rust/parity/ui-parity-2026-12-04/shortcuts-dialog-{reference,port}.json` (+ PNGs).
+
+| property | reference | port (before) | port (after) |
+|---|---|---|---|
+| trigger | `shift+/` opens the dialog | nothing | `shift+/` opens the dialog |
+| dialog box | 400 wide, centred (`x 520`), radius 16, padding 0 | — | 400 wide, centred (`x 520`), radius 16, padding 0 |
+| open/close animation | `transition: opacity 0.3s ease-out` | — | `opacity 0.3s ease-out` |
+| close control | `tabler-icon-x` 16×16, stroke `color(display-p3 0.702 0.702 0.702)`, stroke-width 2px, `aria-label="Close keyboard shortcuts"` | — | identical |
+| focus on open | the close button | — | the close button |
+| Escape | closes the dialog | — | closes the dialog |
+| content | three groups (Table / Side Panel / General) with the reference's rows | — | the port's own bindings in the same three groups |
+
+Implementation: `rust/crates/front-app/src/hotkeys.rs` owns the shortcut map
+(`SHORTCUT_GROUPS`), the dialog (`KeyboardShortcutsDialog`) and the window-level trigger
+(`install_shortcut_trigger`); `rust/crates/front-ui/src/components/dialog.rs` gained the
+optional close control (`close` / `close_label`, the `t-dialog-close` class); the record index
+installs the trigger and renders the dialog. Pin
+`the_shortcuts_dialog_renders_the_reference_groups_and_close_control`, flip-proven by
+`rust/parity/ui-parity-2026-12-04/flip-shortcuts-and-panel.sh` (S1 the close control removed,
+S2 a group removed — each `rc 101`, each restore `rc 0` and byte-identical).
+
+**Residual:** the reference's focus ring on the close button is a themed
+`2px solid color(display-p3 0.276 0.384 0.837)`; the port's is the browser default
+(`rgb(0, 95, 204) auto 1px`). The reference's shortcut LIST is Twenty's own map; the port lists
+its own bindings (the same three groups).
+
+### The reference's row focus is VISUAL, the port's is DOM focus (OPEN, measured)
+
+Measured on the same capture (`shortcuts-dialog-{reference,port}.json`, the `arrow-down` step):
+
+| | reference | port |
+|---|---|---|
+| after `ArrowDown` | the row carries **`data-focused="true"`** (idle rows carry `data-focused="false"`) | the row carries no focused marker |
+| `document.activeElement` | stays on the **body** | moves to the **row** (`record-table-row`) |
+| the focused row's own computed style | unchanged (no outline / background / shadow change) | the row is focused natively |
+
+Port sites to change: `rust/crates/front-app/src/record_index.rs` — the grid's ArrowUp/ArrowDown
+handlers call `focus_row_at(next)` (the DOM focus call defined at
+`rust/crates/front-app/src/hotkeys.rs:149`), and the rows are `tabindex="0"`, so the row's own
+`on:keydown` is what activates a record. Porting the reference means the grid keeps the DOM
+focus where it is, marks the focused row with `data-focused="true"`, renders the reference's
+focus ring on that row, and moves the Enter/activate path onto the grid's handler (reading the
+tracked focused index) instead of the row's own key handler. **Not implemented in this pass** —
+the reference's ring is not on the row element itself, so the ring's exact surface is still
+unmeasured.
+
+### The side panel opens as a `?panel=` overlay on the list route (UI parity lane, 2026-12-04)
+
+`rust/crates/front-app/src/side_panel.rs` now implements the reference's route shape: the
+panel's target rides in a `?panel=` query parameter and the list route is preserved, instead of
+the list route being replaced by the record route.
+
+| | reference | port (before) | port (after) |
+|---|---|---|---|
+| URL after opening a record | `/objects/people?panel=%2Fobjects%2Fpeople%2F<uuid>` — the list route survives | `/objects/people/<uuid>` — the list route was replaced | `/objects/people?panel=%2Fobjects%2Fpeople%2F<uuid>` |
+| the panel's class | an overlay | `routed-record-side-panel-shell` (the routed mode) | the overlay mode (no `routed-` marker) |
+| closing | back to the list route | back to the list route | back to the list route, with the `panel=` parameter dropped and the other query parameters kept |
+
+Implementation: `parse_panel_overlay` / `panel_overlay_route` / `list_search_without_panel` in
+`side_panel.rs`; the record index's row activation now navigates to the overlay route.
+Pin `the_panel_opens_as_an_overlay_query_on_the_list_route`, flip-proven by
+`flip-shortcuts-and-panel.sh` (S3 the panel query no longer encoded, S4 the close no longer
+drops it — each `rc 101`, each restore `rc 0` and byte-identical).
+
+**Residual:** the reference's panel parameter carries the **singular** record route
+(`/object/person/<uuid>`); the port carries its own plural route shape
+(`/objects/people/<uuid>`), which is the port's route convention everywhere else.
+
+### The empty-state live proof is blocked by the WORKSPACE, not by a stale binary (UI parity lane, 2026-12-04)
+
+Rebuilt the server from this worktree (`cargo build -p nudge-server` → `SERVER_BUILD_RC=0`), swapped
+it into the lane's instance on `:3089` and re-ran the metadata census: the fresh binary still
+publishes **10 objects without `opportunity`**, exactly like the binary it replaced. The
+re-seed (`python3 rust/tools/seed-parity-fixture.py nudge_ui_parity`, `SEED_RC=0`) reports
+`workspace already present: 225e7928-607e-438c-b6c2-950a7b675206` and never re-creates the
+standard objects — that workspace was created before `opportunity` was added to
+`rust/crates/server/src/standard_objects.rs:234`, and the seed script reuses an existing
+workspace instead of signing up a new one. **The two column lists match by construction:**
+
+| reference (measured, `/objects/opportunities`) | port (`rust/crates/server/src/standard_objects.rs:234`) |
+|---|---|
+| Name, Amount, Created by, Close date, Company, Point of Contact | `name`, `amount`, `createdBy`, `closeDate`, `company`, `pointOfContact` — the same six, in the same order |
+
+A live pair needs a parity workspace created **after** that change (a fresh signup seeds the
+standard objects); the fixture seeder alone cannot add them.
+ 8d28f5f9

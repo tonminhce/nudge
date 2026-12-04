@@ -1,0 +1,25 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.22s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test hotkeys::tests::the_shortcuts_dialog_renders_the_reference_groups_and_close_control ... FAILED
+
+failures:
+
+---- hotkeys::tests::the_shortcuts_dialog_renders_the_reference_groups_and_close_control stdout ----
+
+thread 'hotkeys::tests::the_shortcuts_dialog_renders_the_reference_groups_and_close_control' (43836680) panicked at crates/front-app/src/hotkeys.rs:294:13:
+the reference dialog closes with a labelled control: <div role="presentation" class="t-dialog-backdrop"></div><div role="presentation" data-backdrop-hidden="false" data-state="open" class="t-dialog-viewport"><div data-size="md" role="dialog" aria-labelledby="t-dialog-1-title" tabindex="-1" class="t-dialog-popup t-shortcuts-dialog" style="inline-size: var(--t-modal-size-md-width);;"><div class="t-dialog-header"><h2 id="t-dialog-1-title" class="t-dialog-title">Keyboard shortcuts</h2><!><!></div><div class="t-dialog-body"><div class="t-shortcuts-groups"><section class="t-shortcuts-group"><h3 class="t-shortcuts-group-title">Table</h3><div class="t-shortcuts-row"><span class="t-shortcuts-label">Move down</span><span class="t-shortcuts-keys">↓ / j</span></div><div class="t-shortcuts-row"><span class="t-shortcuts-label">Move up</span><span class="t-shortcuts-keys">↑ / k</span></div><div class="t-shortcuts-row"><span class="t-shortcuts-label">Select row</span><span class="t-shortcuts-keys">x</span></div><div class="t-shortcuts-row"><span class="t-shortcuts-label">Select all</span><span class="t-shortcuts-keys">⌘A</span></div><div class="t-shortcuts-row"><span class="t-shortcuts-label">Clear selection</span><span class="t-shortcuts-keys">esc</span></div><!></section><section class="t-shortcuts-group"><h3 class="t-shortcuts-group-title">Side Panel</h3><div class="t-shortcuts-row"><span class="t-shortcuts-label">Close panel</span><span class="t-shortcuts-keys">esc</span></div><!></section><section class="t-shortcuts-group"><h3 class="t-shortcuts-group-title">General</h3><div class="t-shortcuts-row"><span class="t-shortcuts-label">Open command menu</span><span class="t-shortcuts-keys">⌘K</span></div><div class="t-shortcuts-row"><span class="t-shortcuts-label">Keyboard shortcuts</span><span class="t-shortcuts-keys">⇧/</span></div><!></section><!></div></div><!></div></div>
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    hotkeys::tests::the_shortcuts_dialog_renders_the_reference_groups_and_close_control
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 505 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

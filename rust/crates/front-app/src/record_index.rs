@@ -3399,8 +3399,16 @@ pub fn RecordIndexPage() -> impl IntoView {
         }
         refresh_selection.with_value(|refresh| refresh(selected));
     });
+    let shortcuts_open = RwSignal::new(false);
+    #[cfg(target_arch = "wasm32")]
+    crate::hotkeys::install_shortcut_trigger(shortcuts_open, HotkeySpec::parse("shift+?, shift+/"));
     let on_row_activate = UnsyncCallback::new(move |path: String| {
-        navigate.with_value(|navigate| navigate(&path, Default::default()));
+        let list_route = path
+            .rsplit_once('/')
+            .map(|(head, _)| head.to_string())
+            .unwrap_or_else(|| path.clone());
+        let target = crate::side_panel::panel_overlay_route(&list_route, &path);
+        navigate.with_value(|navigate| navigate(&target, Default::default()));
     });
     let on_reset_selection = UnsyncCallback::new(move |_: ()| {
         if selected_records.get_untracked().is_empty() {
@@ -4625,6 +4633,10 @@ pub fn RecordIndexPage() -> impl IntoView {
 
     view! {
         <div class="record-index">
+            <crate::hotkeys::KeyboardShortcutsDialog
+                open=shortcuts_open
+                on_open_change=Callback::new(move |next: bool| shortcuts_open.set(next))
+            />
             {move || metadata.get().and_then(|metadata| metadata.objects.first().map(|object| {
                 let label = object.label_plural.clone();
                 view! { <PageTitle title=move || label.clone() /> }
