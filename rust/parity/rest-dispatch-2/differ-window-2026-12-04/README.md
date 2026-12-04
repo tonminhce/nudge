@@ -93,6 +93,47 @@ content-type asymmetry on that one case is real and belongs to `metadata/api/**`
 meta-converge lane. It is handed off, not fixed here. `error-contentType` therefore reads 7 → 8 while
 `route-missing` goes 1 → 0 and `error-envelope` 2 → 0.
 
+## Confirmation run on the published base, where only one row is left to move
+
+Re-measured after the merge of live `origin/main` `43ef3131`, from this branch tip `335ebc47`, with the
+canonical runner only:
+
+```
+WAITED_FOR_HEADROOM_SECS=487  HEADROOM_OK avail_kib=60509888
+START=2026-12-04T08:41:33Z  BUILD_RC=0  GUARD=depinfo sources=315 newer_than_bin=0  BIN_FRESH=1
+SEED_RC=0  MEASURE_RC=0  SEEDED_MEASURE_DONE=1  END=2026-12-04T08:45:14Z
+```
+
+The run waited rather than skipping: the volume read 2,758,752 KiB at the start of the turn, under the
+8,000,000 KiB floor, and a `skip if under floor` outcome voids the suite silently. `SYNC_UI_PARITY=0`
+so no ledger prose was touched — the splice belongs to the fold.
+
+| column | published tip (`rust/UI_PARITY.md` block on `43ef3131`, label `2026-12-04-a8efc280-seeded`) | this branch (`335ebc47-framingbase-seeded`) |
+| --- | --- | --- |
+| rows | 62 (60 API) | **61 (59 API)** |
+| groups | 48 | **47** |
+| measurement gaps | 2 | 2 |
+| `route-missing` table rows | 1 | **0** |
+| dispatch answers that did not clear | 1 rows (`/rest/dashboards/{}/duplicate`, "error head truncated before the root closed") | **0 rows**: none on this run |
+| route-missing resolved by port behaviour | 32 rows | **33 rows** |
+| `framing` | 3 | 3 |
+| `error-contentType` / `route-extra` / `error-hasLocations` / `op-extra` / `deprecation-unmeasurable` / `introspection` | 8 / 35 / 6 / 6 / 2 / 1 | 8 / 35 / 6 / 6 / 2 / 1 |
+
+Two corrections to the table above, because that one was measured on `5ba9a8d7` and this base is
+newer. On `43ef3131` the `error-envelope` pair is already **absent** — the auth-transport fold closed
+it independently, so my window change contributes 0 of those 2 rows here, not 2. And
+`error-contentType` already reads **8** on the published block, so this run neither opened nor closed a
+contentType row: the `expired-token:metadata/contentType` row belongs to the batch-AD baseline, not to
+this branch. The only row this branch moves on the current base is
+`missing-route:/rest/dashboards/{}/duplicate`, which is the row named verbatim in the published
+"did not clear" paragraph.
+
+Artifacts: `rust/parity/backend/api-surface-diff-335ebc47-framingbase-seeded.{json,ledger.md,ui-parity-block.md}`
+— the label has no date prefix because `RUN_LABEL` carried the whole suffix, so the filename differs
+from the `2026-12-04-*` siblings. The baseline `a8efc280` artifact JSON is not tracked on main, so the
+left column above is read out of main's spliced block text (lines `:6475`-`:6570` of
+`rust/UI_PARITY.md`), not from a JSON diff. Scanned clean: 0 token-shaped hits.
+
 ## Flip evidence (Python selftests exit 1, not cargo's 101)
 
 `logs/flip-differ.log` with per-leg bodies in `logs/flip-differ-red-asymmetric.log`,
