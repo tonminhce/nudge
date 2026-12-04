@@ -1,0 +1,107 @@
+{
+ "origin": "http://127.0.0.1:3041",
+ "theme": "dark",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 287,
+    "second": 287
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat",
+   "landedPath": "/chat",
+   "title": "Nudge",
+   "nodeCount": 288,
+   "visibleCount": 210,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 132,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "N\nNudge workspace\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 400,
+     "realMs": 523,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1118,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2106,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3910,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "namedStates": [
+    {
+     "name": "header-command-menu",
+     "sel": "[data-testid=\"page-header-side-panel-button\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    }
+   ]
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "rootTheme": null,
+  "bodyBg": "rgb(27, 27, 27)",
+  "stored": null,
+  "storedNudge": "dark"
+ }
+}

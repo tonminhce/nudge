@@ -1,10 +1,13 @@
 # chat-surface-2 — reference-half capture notes (ledger task #201)
 
-Baseline branch: `feature/chat-surface-2` cut from main tip `d6e57e35`.
-No `cargo` and no `rust/tools/test-workspace.sh` were run in this leg (port 3040 is the
-batch gate mutex), so **nothing in this file is a two-sided result** — every number below is
-a reference measurement. The port half needs a post-gate go-ahead because it requires a
-fresh `nudge-server`/front-app build.
+Baseline branch: `feature/chat-surface-2`, cut from main tip `d6e57e35` and merged to the published
+tip `43ef3131` (`git ls-remote origin refs/heads/main`; the coordinator's stated base `44edebe4` is
+its ancestor). The port anchors in §6 were re-verified against the merged tree — every line number
+held except `chat.rs`, where `CHAT_NEW_TITLE` moved from `:8` to `:7`.
+No `cargo` and no `rust/tools/test-workspace.sh` was run for **§§1–8** (the reference half), so every
+number in those sections is a reference measurement. §9 is the port half; it builds this branch's
+bundle with `rust/tools/build-frontend.sh` and serves it on a dedicated port, and it never starts the
+canonical harness (port 3040 is the coordinator gate mutex).
 
 Reference under test: `http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001` (Twenty 2.61.0,
 workspace "My Workspace", viewer 1440×900 @ deviceScaleFactor 2).
@@ -48,6 +51,33 @@ A raw dump is a **flat** list of node records `{i, depth, parent, tag, cls, attr
 style}` rooted at `body` (depth 0–25 measured), not a nested tree — the projection rebuilds the
 nesting from `parent`. Nothing in this leg emits a separate per-pass "lens" file; the viewport and
 node counts live in `summary-<theme>-<label>.json` (`width`, `height`, `routes[]`).
+
+### 0.1 The pair, end to end (one command per half)
+
+The ad-hoc invocations above are what the two tracked drivers now encode. Both halves are produced by
+one instrument with `side=reference|port`, and every leg echoes an rc marker into its log — the verdict
+is read from `CAPTURE_<theme>_<label>_RC=`, `PORT_CAPTURE_DONE`, `REF_CAPTURE_DONE`, `PIX_*_RC=`,
+`PIXDIFF_DONE`, never from an exit code of the wrapper:
+
+    # reference half (READ-ONLY: guard stays on, creds read from /tmp/nudge-ref-creds.json, never printed)
+    ONLY="core core2 hash named bar kf typing menu" THEME="light dark" \
+      sh rust/parity/chat-surface-2/ref-run.sh
+    # port half: serves THIS worktree's bundle on NUDGE_PORT=3041 (3040 is the gate mutex, never bound)
+    ONLY="core hash named bar kf paths typing menu" THEME="light dark" \
+      sh rust/parity/chat-surface-2/port-run.sh
+    # 16 pixel legs through the repo's own differ, then stage the tracked subset
+    THEMES="light dark" sh rust/parity/chat-surface-2/pixel-diff.sh
+    SIDES=port sh rust/parity/chat-surface-2/stage-artifacts.sh
+    SIDES=ref LABELS="menu typing" sh rust/parity/chat-surface-2/stage-artifacts.sh
+
+Analysis tools in this directory, all reading the raw `/tmp` dumps: `project-dom.py` (projection),
+`geometry.py` (rect digest, §9.4), `diff-sides.py` (two-sided style/state/typing diff, §§9.5/9.8),
+`icon-census.py` (§9.5.1's per-control colour and shape table), `icon-pairs.py` (glyph + hidden-state
+paired by the labelled control that owns it), `icon-wrapper.py` (the `aria-hidden` wrapper walk of §9.5.1),
+`svg-subtree.py` (verbatim svg/path attributes under a labelled button), `named-state-dump.py` (one named
+control's full state object). `menu` is the single-target `namedSel` leg; `typing` is the isolated
+three-path input probe; both exist so a finding does not depend on the order of the 19-target `named`
+walk.
 
 ## 1. Read-only posture (proof, and what it cost)
 
@@ -461,7 +491,7 @@ against a measured reference number, and none is claimed fixed.
 | 2 | `front-app/src/settings.rs:491` (`SettingsSection::Ai => AiSettings()`) and `:3356` (`fn AiSettings`) | §3.4: five panels measuring 869 / 610 / 470 / 9453 / 454 nodes with distinct headings and header actions (`New Skill`, `New Tool`) | one MCP-only panel rendered for every tab index |
 | 3 | `front-app/src/settings.rs:2788-2794` (`AI_TABS` hrefs `/settings/ai/{models,skills,tools,usage}`) + `:2749-2757` (`leaf_tab_index`) | §2/§3.4: reference tab anchors are `href=/settings/ai#<tab>`; the path form `/settings/ai/models` renders the reference 404 ("Off the beaten path", 1137 nodes) | path-addressed tabs, so deep links point at URLs the reference does not serve |
 | 4 | `front-app/assets/settings-leaf.css:260-284` (`.settings-tabs`, `.settings-tab { border-bottom: 2px solid transparent }`, `.settings-tab-active { border-bottom-color: … }`) | §3.4: element `border-bottom-width: 0px` / `style: none`; indicator is `::after` h 1px, w = text width (65.75px for MCP), `bottom: 0`, painted with the primary font colour; row height 40, weight 500 both states | 2px element border instead of a 1px pseudo bar; no `::after` in the file |
-| 5 | `front-app/src/pages/chat.rs:8` `CHAT_NEW_TITLE = "New chat"` (and the element it renders into) | §3.1: the reference's "New chat" is a non-interactive `div` (233,15.5,59.14,16, 13px/600, colour 0.2/0.922) and the sidebar control is labelled **"New conversation"** | needs the port-side capture to see whether the port makes the title focusable/labelled differently |
+| 5 | `front-app/src/pages/chat.rs:7` `CHAT_NEW_TITLE = "New chat"` (rendered into `div.chat-title` at `:399`) | §3.1: the reference's "New chat" is a non-interactive `div` (233,15.5,59.14,16, 13px/600, colour 0.2/0.922) and the sidebar control is labelled **"New conversation"** | needs the port-side capture to see whether the port makes the title focusable/labelled differently |
 | 6 | `front-app/src/pages/chat.rs` + `assets/chat.css` — no `skeleton`/`shimmer` identifiers anywhere in either file | §3.3: 8 (light) / 14 (dark) skeleton nodes mid-hydration on `/chat`, 0 on the thread route; §4.1: `shimmer-wave-s1mdoo3h` measured as `200% 0px → -200% 0px` on the reference, plus the upstream `AiChatSkeletonLoader` (one 20px line, `mdRound`) and `ShimmeringText` (`shimmer-wave 1s infinite linear`, gradient light→primary→light, `background-size: 200% 100%`, reduced-motion off) | no loading/skeleton/shimmer contract on the chat plane |
 | 7 | `front-app/src/pages/chat.rs:462-492` (`ChatThreadView`) | §3.2: 136 nodes, `Untitled` at colour p3 0.506 13px/600, single command-menu button, empty 1219×852 content container, no composer | shape agrees; awaiting the port capture to record the pair |
 | 8 | `front-app/src/app.rs:320-327` (`/settings/*rest`, `/agents`, `/agent/:id`, `/chat/*rest`, `/inbox/*rest`) | §2: reference `/inbox` redirects to `/chat`; `/agents` renders a list surface whose populated state was not observable | routes exist; the `/inbox` redirect target and the agents error/list pair need measuring |
@@ -519,6 +549,49 @@ against a measured reference number, and none is claimed fixed.
 
 ## 8. Tracked artifacts
 
+### 8.1 Whole-directory tally after the port half
+
+`sh rust/parity/chat-surface-2/stage-artifacts.sh` (with `SIDES=port`, then `SIDES=ref LABELS="menu
+typing"`) leaves **876 files / 49,428 KB in 31 artifact directories**: 415 files / 22,628 KB in the 15
+reference dirs (§8.2), 445 files / 26,736 KB in the 15 `port-*` dirs, and 16 files / 64 KB in
+`pixdiff/`. The whole directory is 890 files / 49,616 KB — the extra 14 are this file plus the 13
+tracked scripts listed in §0.1, which are the reason the artifact counts are reproducible rather than
+narrated.
+
+Per-side directory sets are symmetric except for two documented cases: the reference has
+`{light,dark}-core2` (the Escape-patched index re-run, §7) and the port has
+`{light,dark}-paths` (the settings plane is path-addressed there, §9.6); the `kf` leg is dark-only on
+both sides. Measured files / KB per dir:
+
+| dir | ref | port |
+| --- | --- | --- |
+| `core` | 49 / 3,184 + 3,444 | 49 / 3,336 + 3,408 |
+| `hash` | 32 / 2,892 + 3,020 | 32 / 2,336 + 2,388 |
+| `named` | 56 / 1,912 + 2,060 | 56 / 1,988 + 2,024 |
+| `typing` | 26 / 796 + 888 | 26 / 1,364 + 1,380 |
+| `menu` | 14 / 440 + 432 | 14 / 788 + 804 |
+| `bar` | 5 / 852 + 984 | 5 / 800 + 816 |
+| `kf` | 25 / dark 656 | 25 / dark 1,232 |
+| `core2` | 13 / 540 + 528 | — |
+| `paths` | — | 28 / 2,012 + 2,060 |
+
+(`light + dark` in that order.) The port dirs are larger for the same file count because the port
+DOM carries the `header.app-header` subtree and the seeded drawer rows (§9.5.1), so its projections and
+screenshots are bigger, not because extra passes ran.
+
+New file kinds the pair adds on top of §8.2's list:
+
+* `*-geometry.json` — the `geometry.py` digest of each raw dump (the projections carry no rects, so
+  this is what backs the §9.4 container table).
+* `{light,dark}-menu/`, `port-{light,dark}-menu/` — the single-target `namedSel` leg of §9.5.
+* `port-{light,dark}-paths/` — the port-only path-form settings walk of §9.6.
+* `pixdiff/<label>-<slug>-<theme>-t<tol>.json` — the 16 differ reports of §9.7 (the `-diff.png` files
+  they name are 5 MB each and stay in `/tmp/cs2-pixdiff/`).
+
+### 8.2 Reference-half inventory
+
+The Phase-1 staging (reference half only) was 317 files / 19,568 KB; the numbers below are that pass,
+kept because they identify what each file kind is — §8.1 has the current counts, which are higher.
 317 files, 19,568 KB under `artifacts/`, one directory per theme × pass label. Measured per dir:
 `core` 44 files (2,976 light / 3,220 dark KB), `core2` 13 (540 / 528), `hash` 31 (2,920 / 3,036),
 `bar` 5 (872 / 1,000), `named` 54 (1,872 / 2,012), `kf` 23 (dark only, 592). The click-driven tab
@@ -547,3 +620,366 @@ synthetic clicks never changed the tab. That is why §3.4 is measured from the d
 passes instead. Raw DOM dumps that do not project usefully (the two 11 MB `#settings_ai_tools`
 DOMs) and the uncited load/tabs screenshots stayed outside the repository; regenerate them with the
 commands in §0. `*-wire-*.json` contains request URLs and operation names only — no auth headers.
+
+## 9. The port half, and the two-sided pair
+
+This section is the second half of #201: the same instrument (`capture-ai-ref.mjs`, now with
+`side=port`), run against this branch's own bundle, so every number below has a reference twin in
+§§2–5 measured through the same code path.
+
+### 9.0 How the port half was produced
+
+`sh rust/parity/chat-surface-2/port-run.sh` (tracked) does the whole half:
+
+1. `rust/tools/build-frontend.sh` builds this worktree's bundle (`BUILD_FRONTEND_RC=0`,
+   `/tmp/cs2-build.log`).
+2. The server binary is main's warm `rust/target/debug/nudge-server` — **this lane touches no server
+   code**, so the binary is not this branch's; only the bundle under test is. It is served with
+   `NODE_PORT=3041`, `NUDGE_FRONTEND_DIST=<worktree>/rust/crates/front-app/dist`,
+   `SKIP_MIGRATIONS=true`, env from `/tmp/nudge-server.env`. 3040 is the coordinator gate mutex and is
+   never bound; the canonical harness is never started.
+3. Auth is a localStorage seed (`nudge.token`, `nudge.workspaceId`, `nudge.serverUrl`, `nudge.theme`),
+   token minted by `rust/tools/mint-port-token.py` (prints lengths only: `token len 590`). The port
+   token lives ~30 min, which is why the driver mints per theme — the first dark set run with a
+   start-of-run token and its later routes silently fell back to `/settings/profile`
+   (288 → 138 nodes); those dirs were deleted and re-captured.
+4. Each pass echoes `CAPTURE_<theme>_<label>_RC=<n>` into its log; the light set
+   (`/tmp/cs2-port-*.log`) and the re-run dark set (`/tmp/cs2-port-dark2.log`) are the verdict input.
+   `paths` covers the five `/settings/ai/**` path forms; `typing` is the isolated composer leg.
+
+The mutation guard stays enabled on the port too, which is what makes the §4 "no live run observable"
+condition symmetric instead of an artefact of one half.
+
+### 9.1 Route reach, node census, addressing (light unless noted)
+
+| route | reference nodes/visible | port nodes/visible | what the pair shows |
+| --- | --- | --- | --- |
+| `/chat` | 239 / 215 | 288 / 210 | same 210-ish visible text, 49 more nodes in the port shell |
+| `/chat/00000000-…` | 137 / 119 | 186 / 114 | the header-only thread shell exists on both; port +49 nodes, −5 visible |
+| `/inbox` | lands `/chat` (239) | lands `/chat` (288) | redirect agrees |
+| `/agents` | 153 / 139 | 200 / 132 | port renders a real list, reference an error panel (§3.5) |
+| `/settings/ai` | 869 / 724 | 591 / 489 | reference panel is 278 nodes larger |
+| `/settings/ai/models` | **1137 / 1091 = the 404 page** | 591 / 489 | addressing inversion, see below |
+
+**The addressing model is inverted, and it is not a styling difference.** The reference deep-links
+settings tabs by hash (`/settings/ai#models`) and answers the path form with its 404 surface; the port
+registers the path form (`settings.rs:2788 AI_TABS` carries `/settings/ai/models|skills|tools|usage`
+hrefs) and its hash forms land on the same component. Measured on the port `paths` pass: all five
+routes — `/settings/ai`, `/models`, `/skills`, `/tools`, `/usage` — produce **591 nodes / 489 visible**
+with byte-identical panel text (128 lines, identical), i.e. the path changes which tab is highlighted
+and nothing else (`settings.rs:2749 leaf_tab_index`, `:3356 AiSettings` has 0 route reads or signals in
+`:3356`–`:3560`). Consequence for the pair: the reference's `#mcp` panel and the port's `/tools`
+panel are the only way to compare the same content, which is what §9.6 does.
+
+### 9.2 Wire census on `/chat`
+
+Reference 11 operations vs port 8.
+
+* reference-only: `GetCurrentUser`, `GetPublicWorkspaceDataByDomain`, `FindMinimalMetadata`,
+  `FindManyApplications`, `MyConnectedAccounts`, `GetAiChatUsage`,
+  `GetAgentChatOpenThreadsSummary`, `FindOneWorkspaceMember`, `AggregateProbes`, `FindManyProbes`
+* port-only: `AggregatePeople`, `FindAllViews`, `FindFieldsWidgetViews`, `FindManyCommandMenuItems`,
+  `FindManyPeople`, `FindTableWidgetViews`, `PublicWorkspaceData`
+* both: the anonymous query plus `OnEventSubscription`
+
+The two operations §3.1 needed for the thread list and the usage ring
+(`GetAgentChatOpenThreadsSummary`, `GetAiChatUsage`) have **0 hits across `front-app/src` and
+`front-core/src`** — the port never asks, which is why its ring is pinned at 0 % and its thread list
+is empty by construction rather than by data.
+
+Blocked-mutation counts differ by an order of magnitude (reference 13 aborts / 2 distinct operations on
+`/chat`, port 1 / 1) because the reference auto-attempts analytics and the port does not; nothing
+reached either database.
+
+### 9.3 Structure: what each side adds
+
+Tag census on `/chat` (reference → port): `a 2→10`, `button 15→20`, `svg 19→31`, `path 41→82`,
+`div 86→50`, `span 66→75`, `circle 2→3`, `input 2→1`, `nav 0→2`, `header 0→1`, `main 0→1`,
+`kbd 0→1`, `title 0→1`, `script 0→2`. The port's extra `a`/`nav`/`header`/`main`/`kbd` come from the
+shell (`layout.rs` drawer links, the `⌘K` hint), and its 49 extra `path` nodes are the ported icon set
+drawn per instance.
+
+Document extent: reference (1840, 900) vs port (1440, 900). The reference's extra 400 px is a parked
+side panel (`aside` at `[1440, 0, 400×900]`); the port's `aside` is the left drawer
+(`[0, 0, 220×900]`, `style.css:302` `.workspace-shell { grid-template-columns: 220px … }`, token
+`--t-navigation-drawer-default-width: 220px` at `tokens-light.css:1046`).
+
+`data-page-surface` — the anchor `project-dom.py` uses to isolate the product surface — exists on the
+port's chat page only (`pages/chat.rs`); `grep -c data-page-surface crates/front-app/src/settings.rs`
+= **0**, so on `/settings/ai/**` the port has no surface marker at all and the projection falls back
+to the whole body.
+
+### 9.4 The `/chat` interactive pool agrees on geometry
+
+`maxTargets=12`, same instrument, same route. All twelve indices resolve to the same tag, label and
+rect on both sides, e.g. `Create a workflow` `[609, 439, 149×32]`, the editor `div` 
+`[472, 552, 718×24]`, `Fast` `[1116, 590, 42×24]`, `Send message` `[1166, 590, 24×24]`. The named
+selector pass (§9.5) confirms it control by control: 15 of 19 named controls match to ≤1 px.
+
+Two cloned controls are exact down to the hashed CSS modules:
+
+* **progress ring** — `role=progressbar aria-valuenow="0" aria-valuetext="0%" data-progressing=""` at
+  `[528, 594, 16×16]`, same `_root_14fj6_1 / _ring_14fj6_11 / _track_14fj6_20 / _indicator_14fj6_25`
+  class family, indicator stroke `color(display-p3 0.276 0.384 0.837)`, track
+  `color(srgb 0.880385 …)`, `strokeWidth 2px` (port: `pages/chat.rs:176-208`, `assets/chat.css:434-463`).
+* **tier bars** — 5 bars of 3.2×8 from x 1124.5 to 1145.2, two at p3 0.4 and three at p3 0.8. The
+  **active set is inverted**: the reference marks the two darker bars, the port's
+  `chat-tier-bar--active` (`pages/chat.rs:211-221`) is applied to the three lighter ones.
+
+### 9.5 Computed-style differences (named pass, light)
+
+Rectangles (`ref → port`, px): identical except `nav-home` `[8, 96, 32×32] → [8, 48, 32×28]`,
+`nav-settings` `[8, 130, 32×32] → [8, 78, 32×28]`, `nav-search` `[162, 11.5, 24×24]` both, and
+`chip-record` y 438.22 → 439.22. The reference's rail rows are 32×32 at y 96/130; the port's
+`drawer-tab` is `height: var(--t-spacing-7)` (28 px) with 2 px less radius (`borderRadius 8px → 4px`,
+`assets/drawer-tabs.css:17`).
+
+Transitions — **the one contract every chat control breaks**:
+
+| control | reference | port |
+| --- | --- | --- |
+| `composer-add` / `-dictation` / `-context` / `-tier` / `-send` | `background / 0.1s / ease` | `all / 0s / ease` |
+| `chip-workflow` / `chip-record` / `chip-what-i-can-do` | `background / 0.1s / ease` | `all / 0s / ease` |
+| `header-home` | `background / 0.1s / ease` | `all / 0s / ease` |
+| `header-command-menu` | `background / 0.1s / ease` at `[1404, 11.5, 24×24]` | selector unresolved in the light `named` run, **present at the identical rect in that side's `core` run** — see the note below |
+
+| `composer-editor` / `greeting-h2` / `provider-banner` | `all / 0s` | `all / 0s` ✓ |
+| `nav-search` / `nav-collapse` | `background / 0.1s / ease` | `background / 0.1s / ease` ✓ |
+| `nav-home` / `nav-settings` | `background, color, gap / 0.15s, 0.15s, 0.3s` | same ✓ |
+
+Recomputed for the dark `named` run: **the same 16 controls resolve on both halves in each theme, the
+same 7 agree, and the same 9 differ with identical values in light and dark**
+(`python3 -c` over `states.idle.style.transition*` of the two `_chat-named-<theme>.json` files). The gap
+is theme-invariant, not a light-pass artifact.
+
+So the gap is specific to the chat controls, not global: `chat.css` declares exactly **one**
+`transition` (the ring's `stroke-dashoffset`, `assets/chat.css:462`) and `.app-icon-button`
+(`assets/style.css:230-241`) has a `:hover` background with no transition, while the drawer tabs do
+carry the reference's three-property transition (`assets/drawer-tabs.css:29-33`, pinned by
+`front-app/src/main.rs:264-266`). Ten controls (the nine above plus `header-command-menu`, measured in
+the `menu` leg below), one anchor family, no timing anywhere a chat control changes state. `chat.css`
+also has **0 `animation:` declarations**, and `chat.rs` has **0 `create_signal` / 0 `on:` handlers** in
+753 lines.
+
+Other measured deltas: `composer-editor cursor: text → auto` (the reference styles the editor as a text
+cursor, the port leaves `auto` — `assets/chat.css:395-402` styles the tiptap block without a cursor).
+`greeting-h2` resolves on both sides at the same rect `[706.27, 388.78, 248.47×26.44]`, the reference's
+emotion hash `sg0t78y` against the port's `chat-greeting`. `new-chat` and `header-close` resolve on
+neither side (the reference renders "New chat" in a plain `div`, §5).
+
+**`header-command-menu` is a route-scope gap, not an absent control.** The light port `named` run
+reported the selector `[data-testid="page-header-side-panel-button"]` as `found: false`, and so did the
+dark re-run with a fresh token. Both halves' `core` runs show why that is not a rendering gap: the
+`named` order activates `header-home` at position 13, and by the time it reaches position 15 the app has
+left `/chat` on **both** sides (reference idle url `/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7`,
+port `/objects/people`). On `/chat` the port renders the pair — `div.chat-side-panel-slot` carrying
+`data-click-outside-id="page-header-side-panel-button"` and `button.chat-icon-button` with
+`aria-label="Command Menu"` at `[1404, 11.5, 24×24]`, `visible: true`, under
+`div.chat-actions < div.chat-header < div.chat-header-band < div.chat-column` (`pages/chat.rs:77-95`,
+mounted at `:423`) — at the reference's exact rect.
+
+Two legs settle it:
+
+* `ONLY=menu` (`namedSel='header-command-menu=[data-testid="page-header-side-panel-button"]'`,
+  `routes=/chat`, so nothing moves the page first) resolves on both halves and both themes:
+  rect `[1404, 11.5, 24×24]` and icon colour p3 0.4 (light) / 0.702 (dark) and **3 svg shapes on each
+  side** agree, while the transition is `background / 0.1s / ease` on the reference against
+  `all / 0s / ease` on the port — the tenth member of the family above. `CAPTURE_{light,dark}_menu_RC=0`
+  in `/tmp/cs2-port-menu2.log` and `/tmp/cs2-ref-menu2.log`.
+* On the `/objects/...` route the **reference still resolves** the trigger (`found: true`, same rect,
+  `background / 0.1s / ease`, 3 shapes, both themes) and the **port does not** (`found: false`, both
+  themes, 2 fresh tokens each). The port mounts the trigger only inside the chat view
+  (`pages/chat.rs:423` and `:485`), so the reference can open the AI panel from a record page and the
+  port cannot. That is the open row, not "the button is missing".
+
+### 9.5.1 Icon set with colours (both themes, `core` dump of `/chat`)
+
+The census is identical in light and dark, so the icon inventory is theme-invariant on both halves:
+
+| | reference | port |
+| --- | --- | --- |
+| `<svg>` nodes | 19 (17 distinct names) | 31 (22 distinct names) |
+| names shared with the other side | 12 | 12 |
+| names only this side renders | `chevron-right`, `layout-sidebar-left-collapse`, `number-123`, `tool` | `bell`, `sun`, `user`, `building-skyscraper`, `layout-dashboard`, `notes`, `target-arrow`, `file`, `checkbox`, `chevrons-left`, `pencil` |
+| svgs hidden by `aria-hidden` | 14 of 19 (`span._icon_1tycy_223`, every icon inside a button) | 11 of 31 (`span.chat-button-icon`, `pages/chat.rs:99`/`:126`/`:163`/`:323`/`:372` — chat only) |
+| visible and **not** hidden | 5 | 13 |
+| laid out at `[0,0,0,0]` and not hidden | 0 | 7 (the `header.app-header` the port keeps mounted under `workspace-shell is-bare-view`) |
+
+Paired by the labelled control that owns them (`python3 rust/parity/chat-surface-2/icon-pairs.py`), 12 of 15
+comparable controls agree on glyph *and* hidden-state; three differ, and all three are the drawer. The
+control rect and the svg rect are identical on both halves for all three — only the glyph and the
+hidden-state differ, and the hidden difference is a **wrapper**: the reference puts every button icon
+inside `button > span._content_1tycy_208 > span._icon_1tycy_223[aria-hidden=true] > span._icon_1qwl0_33 > svg`,
+the port renders `button > svg` with no `aria-hidden` on any node in the subtree
+(`python3 rust/parity/chat-surface-2/icon-wrapper.py light`):
+
+| labelled control | reference | port | anchor |
+| --- | --- | --- | --- |
+| `button[Collapse sidebar]` `[188, 11.5, 24×24]`, svg `[193, 16.5, 14×14]` | `layout-sidebar-left-collapse`, 3 paths (`M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12`, `M9 4v16`, `M15 10l-2 2l2 2`), hidden | `chevrons-left`, 2 paths (`M11 7l-5 5l5 5`, `M17 7l-5 5l5 5`), **not** hidden | `front-app/src/layout.rs:1051-1054` |
+| `button[Edit navigation]` `[186, 98, 24×24]`, svg `[191, 103, 14×14]` | `tool`, 1 path, hidden | `pencil`, 2 paths, **not** hidden | `layout.rs:1098-1099` |
+| `button[Search]` `[162, 11.5, 24×24]`, svg `[167, 16.5, 14×14]`, 2 paths both sides | `search`, hidden | `search`, **not** hidden | `layout.rs:1043` |
+
+The port also renders a *second* `Search` button at `[0, 0, 0, 0]` (#201-t's laid-out-zero header), so the
+exposed-icon count double-counts that control.
+
+The disclosure glyph is a structural gap, not a substitution: the reference's `chevron-right` sits at
+`[76.69, 104, 12×12]` inside `div.section-title-container > div.s16oxxo6 > div.s1gro1wk`, and the port's
+`div.drawer-section-label` at `[8, 96, 204×28]` (`layout.rs:1096-1100`) contains only the `"Workspace"`
+span and the `Edit navigation` button — no disclosure control. No `chevron-right` svg exists anywhere in
+the port's `/chat` dump (the only chevrons it renders there are `chevron-down` on the workspace switcher
+and `chevrons-left` on the collapse button).
+
+Reproduction note: these counts come from the **raw** `/chat` dumps
+(`/tmp/cs2-<side>-<theme>-core/_chat-<theme>-dom.json`, 239 / 288 nodes), not from the tracked
+projections — a projection keeps 73 nodes and only 2 of its svgs, so `grep chevron artifacts/**`
+under-reports. Re-run the `core` leg of `ref-run.sh` / `port-run.sh` to regenerate the dumps.
+
+The two substituted glyphs already exist in the port's table with the reference's exact class strings
+(`front-ui/src/icons/generated.rs:19863` `layout-sidebar-left-collapse`, `:31175` `tool`) but have no
+exported wrapper (`grep -oE 'pub fn Icon(Tool|LayoutSidebarLeftCollapse)\b' generated.rs` = 0 hits), and
+`front-ui/src/icons.rs:112` takes `aria_hidden` (its absence is pinned by `icons/tests.rs:265-271`), so
+both gaps are call-site facts, not missing capability. The remaining extras are data: the reference
+workspace lists one object row (`number-123` at `[13,132]`), the port's seeded workspace lists seven.
+
+Colour agreement is exact, not approximate: for the 16 controls that resolve on both halves,
+`python3 rust/parity/chat-surface-2/icon-census.py <theme>` reports **15 of 16 identical on
+`iconColor` + `iconFill` + `iconStroke` + shape count**, with `nav-collapse` the single DIFF (3 shapes vs
+2 at the same colour), in each theme. The mechanism differs though — verbatim from
+`python3 rust/parity/chat-surface-2/svg-subtree.py "Collapse sidebar"`, the reference's svg attributes are
+`viewBox="0 0 24 24" fill="none" stroke="currentColor"` (the button colour cascades in), the port's are
+`viewBox="0 0 24 24" fill="none" stroke="var(--t-font-color-secondary)"` (`layout.rs:1043`/`:1052`/`:1054`
+pass `color=FONT_SECONDARY`), which is why the computed values agree only while the token and the button
+colour agree: any `:hover`/`:disabled` button colour the reference inherits, the port ignores.
+
+
+### 9.6 Settings tab strip (path form on the port, hash form on the reference)
+
+Both sides: active tab colour p3 0.2, inactive p3 0.4, font-weight 500, strip height 40/36. Port
+`nav` `[441, 48, 984×40]` with `a.settings-tab` widths 29.8 / 45.7 / 32.5 / 33.5 / 39.7 at y 50.5 and
+`button.settings-tab-more` "+5 More" 56.1×36 at `[1035.5, 49.5]`; reference visible tabs 66 / 82 / 69 /
+69 / 76 × 40 at y 48. Two measured gaps: the reference marks the active tab with **`data-active="true"`**
+(the port has 0 such attributes anywhere — `grep -c data-active crates/front-app/src/settings.rs` = 0,
+it uses the class `settings-tab-active` at `settings.rs:2233/:2417/:3089`, styled at
+`assets/settings-leaf.css:281`), and every reference tab is ~2.2× wider than the port's at the same
+font size, i.e. the port strips the horizontal padding (`padding: 0 var(--t-spacing-1_5)` family).
+
+### 9.7 Pixel pairs
+
+`sh rust/parity/chat-surface-2/pixel-diff.sh` (tracked) drives the repo's existing dependency-free
+differ `rust/tools/compare-objects-plane-pixels.py`; both halves are 2880×1800 (1440×900 @ DPR 2) so
+`sameSize` is true and no rescaling happens. No colour-space conversion is applied, which is why the
+tolerance-2 leg is dominated by p3-vs-sRGB rendering of the *same* token colour:
+
+| pair | tolerance 2 | tolerance 8 |
+| --- | --- | --- |
+| `/chat` light | 789,211 / 5,184,000 (15.224 %) | **15,616 (0.3012 %)** |
+| `/chat/<uuid>` light | 788,469 (15.210 %) | **14,908 (0.2876 %)** |
+| `/chat` light, after the 3-path typing probe | 815,425 (15.730 %) | **22,267 (0.4295 %)** |
+| `/chat/<uuid>` light, typing | 788,469 (15.210 %) | 14,908 (0.2876 %) |
+| `/chat` dark | 46,113 (0.890 %) | **22,263 (0.4295 %)** |
+| `/chat/<uuid>` dark | 45,366 (0.875 %) | 21,561 (0.4159 %) |
+| `/chat` dark, typing | 72,356 (1.396 %) | 48,445 (0.9345 %) |
+| `/chat/<uuid>` dark, typing | 45,366 (0.875 %) | 21,561 (0.4159 %) |
+
+16 legs, all `sameSize: true` at 2880×1800, `PIX_*_RC=0` for every leg and `PIXDIFF_DONE` in
+`/tmp/cs2-pixdiff-all.log`. Two readings that matter more than the totals:
+
+* **the thread-route typing pair is the thread-route idle pair** (788,469 / 14,908 light and
+  45,366 / 21,561 dark, byte-for-byte the same counts): neither half has a composer on
+  `/chat/<uuid>`, so the typed-text screenshot *is* the empty shell. That is the pair confirming §9.9's
+  "no thread list, no composer there" on both sides, not a measurement accident.
+* light is dominated by colour-space, dark is not (789 k vs 46 k at tolerance 2). The tolerance-8 figure
+  is the one comparable with the batch-S leg (`/chat` light 15,234 px / 0.002939 after p3→sRGB,
+  `UI_PARITY.md:10816`): 15,616 here, i.e. the same residual set, measured with a different instrument.
+  Typing text adds ~6.6 k px in light (15,616 → 22,267) and ~26 k px in dark (22,263 → 48,445). It is
+  not the string: both editors hold `probe` at the same rect `[472, 552, 718×24]` after the leg (§9.8),
+  so the extra residual is state the reference enters and the port does not — the reference's editor
+  class becomes `tiptap ProseMirror ProseMirror-focused`, the port's stays `tiptap ProseMirror`, because
+  there is no editor behind it (`pages/chat.rs:252-262` is static markup;
+  `grep -rn "tiptap\|prosemirror" crates/front-app/Cargo.toml crates/front-ui/Cargo.toml` = 0 hits).
+
+Diff images are written to `/tmp/cs2-pixdiff/*-diff.png` (not tracked, 5 MB each); the JSON reports are
+staged under `artifacts/pixdiff/`.
+
+### 9.8 Composer content, three input paths
+
+§4's proxy ("20 buttons before/after, zero deltas") could not distinguish *typing does not enable the
+composer* from *the synthetic insert never reached the editor state*, so the typing probe now tries
+three paths and records which one moved anything: `cdp-insertText`, `execCommand`, then per-character
+`Input.dispatchKeyEvent`. It also reads the ProseMirror model through `pmViewDesc`.
+
+Isolated leg (`ONLY=typing`, `type=1 maxTargets=0 routes=/chat,/chat/<uuid>`, fresh navigation, no
+click-state in the way). Reference results measured 17:04:53 in `/tmp/cs2-ref-typing4.log`, port results
+17:52 in `/tmp/cs2-port-tm.log`; all four `CAPTURE_{light,dark}_typing_RC=0` legs on each side landed, so
+every bullet below is a pair:
+
+| leg | reference | port |
+| --- | --- | --- |
+| `/chat` editor | resolves at `[472, 552, 718×24]`, class `tiptap ProseMirror` → `… ProseMirror-focused` | **same rect**, class stays `tiptap ProseMirror` (no focus class ever appears) |
+| `/chat` probe text | `editorFinal.text = "probe"` | `editorFinal.text = "probe"` |
+| `/chat` controls before → after | 15 → 15, **0 flips** | 20 → 20, **0 flips** |
+| `usedPath` | `cdp-key-events/no-flip` | `cdp-key-events/no-flip` |
+| `/chat/<uuid>` | `editor=null`, `usedPath=no-editor/no-flip`, 6 → 6 controls | `editor=null`, `usedPath=no-editor/no-flip`, 11 → 11 controls |
+| `modelText` / `modelTextAfter` | `null`, both routes, both themes | `null`, both routes, both themes |
+
+* the editor's computed box is a pair too (from the `named` pass, `composer-editor`, both themes):
+  `13px / 16px line-height / 24px minHeight`, colour p3 0.2 (light) / 0.922 (dark),
+  `borderRadius 0px`, `backgroundColor rgba(0, 0, 0, 0)`, rect `[471.5, 552.22, 718×24]` — identical on
+  both halves, with the single `cursor: text → auto` delta recorded in §9.5.
+* the idle disabled contract is a pair, not an assumption (`named` pass, `composer-send` /
+  `composer-tier`, both themes, both halves): `Send message` `disabled=true`, `cursor=default`,
+  `opacity=1`; `Fast` `disabled=true`, `cursor=not-allowed`, `opacity=0.5`.
+* the path column reads `usedPath=cdp-key-events/no-flip` on both halves: insertText produced no flip,
+  `execCommand` produced no flip, and the per-character `Input.dispatchKeyEvent` run — whose text
+  (`probe`) is present in `editorFinal.text` on **both** sides, so the keystrokes landed in the DOM —
+  also produced **no flip**.
+* the thread route has no composer on either side: 6 labelled controls on the reference, 11 on the port
+  (the extras are the laid-out-zero `header.app-header` buttons and the seeded drawer rows, §9.5.1), and
+  the port's `ChatThreadView` (`pages/chat.rs:462-492`) renders an empty `.chat-thread-record`.
+* `pmViewDesc` returned `null` on every attempt on both routes, both themes and **both halves**, so the
+  model-vs-DOM question is not decidable with this instrument. What is decidable is that no input path
+  changes any composer control's state on either side. Recorded as `modelText` / `modelTextAfter: null`,
+  `usedPath`, `flipsFromBefore` in `*-typing-<theme>.json`.
+
+**Why the port cannot flip, stated from source rather than inferred**: the composer is static markup —
+`ChatComposer` (`pages/chat.rs:246-268`) emits `div.tiptap.ProseMirror[contenteditable=true][role=textbox]`
+with a hard-coded `<p class="is-empty is-editor-empty">` and `<br class="ProseMirror-trailingBreak">`
+(`:252-262`), and there is no editor dependency (`grep -rn "tiptap\|prosemirror" crates/front-app/Cargo.toml
+crates/front-ui/Cargo.toml` = 0 hits). `contenteditable` lets the browser mutate the DOM, which is why
+`probe` appears, but there is no document, no `handleFocus`, no transaction listener, and
+`chat.rs:295/:301/:313/:320` write `disabled` as literals — so no keystroke can reach a state that would
+enable `Send`. `assets/chat.css:395-402` styles the tiptap block visually only.
+
+
+### 9.9 The run-queueing behaviour diff
+
+The mandate asks what the user sees when a run is queued. Measured answer, both halves:
+
+| affordance | reference (measured) | port (measured + anchor) |
+| --- | --- | --- |
+| queued-message list | not reachable: `AiChatQueuedMessages` returns null unless a thread has queued messages, and no thread exists (§4). Upstream declares a `Queued` header + count, collapse at 3, per-row `Remove queued message` | **no such component exists**: 0 matches for `queue`/`Queued` in `front-app/src/pages/chat.rs`; the only `Queued` in the frontend tier is `file_field.rs:191 FileUploadState::Queued` → the literal `"Waiting"` at `:617`, a different plane |
+| streaming/shimmering answer | `shimmer-wave-s1mdoo3h` is loaded and applied to **nothing** on either chat route; `animatingNow` on `/chat` is only the two avatar eye spans | `assets/animations.css` ships 89 `@keyframes` including the same hashed names, and `chat.css` has **0 `animation:` declarations** → the keyframe library is present, nothing consumes it |
+| disabled composer | `Send message` `disabled=true` / `Fast` `opacity 0.5, not-allowed`, unchanged by typing (§9.8) | `chat.rs:295/:301` (tier) and `:313/:320` (send) write the attributes as literals; with 0 signals in the file they cannot change. Pins `chat.rs:699-700` assert exactly that disabled state |
+| spinner vs skeleton | hydration skeletons: 8 nodes at 2482 ms (light) / 14 at 1631 ms (dark) → 0 by 3500 ms on `/chat`; 0 at every sample on the thread route | `skel=0` at every sample on every route (both themes) — the port paints synchronously from the Leptos render, so there is no skeleton state to diff |
+| progress indication | ring `aria-valuenow="0"` with a live `stroke-dashoffset` transition | same DOM, same 0 %, same rect (16×16 at `[528, 594]`) — but static: `chat.rs:22 CHAT_PROGRESS_RING_VALUE` is a fixed dash offset and no code writes it |
+
+So the honest verdict is narrower than "the port is missing run queueing": **the reference's queued
+state was never observable in this pair either** (same guard, same no-provider workspace), so no
+two-sided pixel or style row for it can be written. What is two-sided and decided is the baseline the
+queued UI would attach to: identical 12-control geometry, identical ring markup, and a port that has
+no writer for any of it.
+
+### 9.10 What the pair does NOT measure
+
+* queued / running / finished run states (§4 blockers apply to both halves).
+* any thread-list row, since neither workspace surfaces one to this session.
+* `Send message` never leaves `disabled` on either side, so the affordance a queued run would attach to
+  is not observable: the composer has no editor behind it on the port (§9.8) and the reference has no
+  provider on this workspace (§4).
+* the settings plane has pixel captures on both sides but no differ run (only `/chat` and the thread
+  route are paired in §9.7), and `/agents` is reference-only: the port renders no `/agents` route
+  (§9.1), so there is nothing to pair.
+* theme runtime: `data-theme` is absent on both halves and `color-scheme` is `light light` /
+  `normal normal`, so the dark pass is a **re-render with a different token set**, not the reference's
+  live scheme toggle (see §2's `rootScheme: null` caveat).
+

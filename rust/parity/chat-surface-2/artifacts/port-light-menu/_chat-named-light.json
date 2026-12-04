@@ -1,0 +1,382 @@
+[
+ {
+  "name": "header-command-menu",
+  "sel": "[data-testid=\"page-header-side-panel-button\"]",
+  "found": true,
+  "states": {
+   "idle": {
+    "url": "/chat",
+    "tag": "button",
+    "cls": "chat-icon-button chat-icon-button--inline",
+    "label": "",
+    "rect": [
+     1404,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "aria-label": "Command Menu",
+     "data-testid": "page-header-side-panel-button",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "outline",
+     "data-color": "neutral",
+     "data-size": "sm"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "color(display-p3 0 0 0 / 0.039)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "inline-flex",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "iconStroke": "color(display-p3 0.4 0.4 0.4)",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "url": "/chat",
+    "tag": "button",
+    "cls": "chat-icon-button chat-icon-button--inline",
+    "label": "",
+    "rect": [
+     1404,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "aria-label": "Command Menu",
+     "data-testid": "page-header-side-panel-button",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "outline",
+     "data-color": "neutral",
+     "data-size": "sm"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "color(display-p3 0 0 0 / 0.039)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "inline-flex",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "iconStroke": "color(display-p3 0.4 0.4 0.4)",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "url": "/chat",
+    "tag": "button",
+    "cls": "chat-icon-button chat-icon-button--inline",
+    "label": "",
+    "rect": [
+     1404,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "aria-label": "Command Menu",
+     "data-testid": "page-header-side-panel-button",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "outline",
+     "data-color": "neutral",
+     "data-size": "sm"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "color(display-p3 0 0 0 / 0.039)",
+     "boxShadow": "none",
+     "outlineColor": "rgb(0, 95, 204)",
+     "outlineWidth": "1px",
+     "outlineStyle": "auto",
+     "transform": "none",
+     "display": "inline-flex",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "iconStroke": "color(display-p3 0.4 0.4 0.4)",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   },
+   "active": {
+    "url": "/chat",
+    "tag": "button",
+    "cls": "chat-icon-button chat-icon-button--inline",
+    "label": "",
+    "rect": [
+     1404,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "aria-label": "Command Menu",
+     "data-testid": "page-header-side-panel-button",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "outline",
+     "data-color": "neutral",
+     "data-size": "sm"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "color(display-p3 0 0 0 / 0.039)",
+     "boxShadow": "none",
+     "outlineColor": "rgb(0, 95, 204)",
+     "outlineWidth": "1px",
+     "outlineStyle": "auto",
+     "transform": "none",
+     "display": "inline-flex",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "iconStroke": "color(display-p3 0.4 0.4 0.4)",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   }
+  },
+  "rect": [
+   1404,
+   11.5,
+   24,
+   24
+  ],
+  "changed": {
+   "focus": {
+    "outlineColor": [
+     "color(display-p3 0.4 0.4 0.4)",
+     "rgb(0, 95, 204)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "1px"
+    ],
+    "outlineStyle": [
+     "none",
+     "auto"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   },
+   "active": {
+    "outlineColor": [
+     "color(display-p3 0.4 0.4 0.4)",
+     "rgb(0, 95, 204)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "1px"
+    ],
+    "outlineStyle": [
+     "none",
+     "auto"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   }
+  },
+  "nav": []
+ }
+]

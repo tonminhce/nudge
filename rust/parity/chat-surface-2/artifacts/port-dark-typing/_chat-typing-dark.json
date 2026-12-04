@@ -1,0 +1,1750 @@
+{
+ "editor": {
+  "tag": "div",
+  "cls": "tiptap ProseMirror",
+  "text": "Parity probe, never sent",
+  "rect": [
+   472,
+   552,
+   718,
+   24
+  ],
+  "minHeight": "24px",
+  "fontSize": "13px",
+  "lineHeight": "16px",
+  "color": "color(display-p3 0.922 0.922 0.922)"
+ },
+ "before": [
+  {
+   "label": "Search⌘ K",
+   "cls": "global-search",
+   "attrs": {},
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "color(display-p3 0.106 0.106 0.106)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.133 0.133 0.133)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "app-icon-button",
+   "attrs": {
+    "aria-label": "Notifications"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "app-icon-button theme-toggle",
+   "attrs": {
+    "aria-label": "Toggle theme"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "user-avatar",
+   "attrs": {
+    "aria-label": "Sign out probe"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.922 0.922 0.922)",
+   "bg": "color(display-p3 0.114 0.114 0.114)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgb(255, 255, 255)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.922 0.922 0.922)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-header-button",
+   "attrs": {
+    "aria-label": "Search"
+   },
+   "disabled": false,
+   "rect": [
+    162,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-header-button",
+   "attrs": {
+    "aria-label": "Collapse sidebar"
+   },
+   "disabled": false,
+   "rect": [
+    188,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Home",
+   "cls": "drawer-tab is-active",
+   "attrs": {
+    "aria-label": "Home",
+    "aria-current": "true"
+   },
+   "disabled": false,
+   "rect": [
+    8,
+    54,
+    69,
+    28
+   ],
+   "color": "color(display-p3 0.922 0.922 0.922)",
+   "bg": "color(display-p3 1 1 1 / 0.059)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.922 0.922 0.922)",
+   "boxShadow": "none",
+   "transition": [
+    "background, color, gap",
+    "0.15s, 0.15s, 0.3s",
+    "ease, ease, ease"
+   ],
+   "iconColor": "color(display-p3 0.922 0.922 0.922)"
+  },
+  {
+   "label": "Settings",
+   "cls": "drawer-tab",
+   "attrs": {
+    "aria-label": "Settings"
+   },
+   "disabled": false,
+   "rect": [
+    79,
+    54,
+    28,
+    28
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.506 0.506 0.506)",
+   "boxShadow": "none",
+   "transition": [
+    "background, color, gap",
+    "0.15s, 0.15s, 0.3s",
+    "ease, ease, ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-section-action",
+   "attrs": {
+    "aria-label": "Edit navigation"
+   },
+   "disabled": false,
+   "rect": [
+    186,
+    98,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.506 0.506 0.506)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button",
+   "attrs": {
+    "aria-label": "Close",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    1372,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--inline",
+   "attrs": {
+    "aria-label": "Command Menu",
+    "data-testid": "page-header-side-panel-button",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    1404,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Create a workflow",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    609,
+    439,
+    149,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Create a record",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    766,
+    439,
+    132,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "See what I can do",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    906,
+    439,
+    146,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Add files, records or skills",
+    "aria-expanded": "false",
+    "aria-haspopup": "menu",
+    "data-base-ui-click-trigger": "",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    472,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Start dictation",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    498,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "x",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Context and usage, context window unavailable",
+    "aria-expanded": "false",
+    "aria-haspopup": "dialog",
+    "data-emphasis": "standard",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    524,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--tier",
+   "attrs": {
+    "aria-label": "Fast",
+    "aria-expanded": "false",
+    "aria-haspopup": "dialog",
+    "data-base-ui-click-trigger": "",
+    "data-disabled": "",
+    "data-emphasis": "subtle",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": true,
+   "rect": [
+    1116,
+    590,
+    42,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "0.5",
+   "cursor": "not-allowed",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": null
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--send",
+   "attrs": {
+    "aria-label": "Send message",
+    "data-disabled": "",
+    "data-icon-size": "sm",
+    "data-shape": "round",
+    "data-variant": "solid",
+    "data-color": "accent",
+    "data-size": "sm"
+   },
+   "disabled": true,
+   "rect": [
+    1166,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "color(display-p3 0.133 0.133 0.133)",
+   "opacity": "1",
+   "cursor": "default",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "mobile-nav-button",
+   "attrs": {
+    "aria-label": "Search"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.482 0.482 0.482)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.482 0.482 0.482)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.482 0.482 0.482)"
+  }
+ ],
+ "after": [
+  {
+   "label": "Search⌘ K",
+   "cls": "global-search",
+   "attrs": {},
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "color(display-p3 0.106 0.106 0.106)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.133 0.133 0.133)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "app-icon-button",
+   "attrs": {
+    "aria-label": "Notifications"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "app-icon-button theme-toggle",
+   "attrs": {
+    "aria-label": "Toggle theme"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "user-avatar",
+   "attrs": {
+    "aria-label": "Sign out probe"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.922 0.922 0.922)",
+   "bg": "color(display-p3 0.114 0.114 0.114)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgb(255, 255, 255)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.922 0.922 0.922)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-header-button",
+   "attrs": {
+    "aria-label": "Search"
+   },
+   "disabled": false,
+   "rect": [
+    162,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-header-button",
+   "attrs": {
+    "aria-label": "Collapse sidebar"
+   },
+   "disabled": false,
+   "rect": [
+    188,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Home",
+   "cls": "drawer-tab is-active",
+   "attrs": {
+    "aria-label": "Home",
+    "aria-current": "true"
+   },
+   "disabled": false,
+   "rect": [
+    8,
+    54,
+    69,
+    28
+   ],
+   "color": "color(display-p3 0.922 0.922 0.922)",
+   "bg": "color(display-p3 1 1 1 / 0.059)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.922 0.922 0.922)",
+   "boxShadow": "none",
+   "transition": [
+    "background, color, gap",
+    "0.15s, 0.15s, 0.3s",
+    "ease, ease, ease"
+   ],
+   "iconColor": "color(display-p3 0.922 0.922 0.922)"
+  },
+  {
+   "label": "Settings",
+   "cls": "drawer-tab",
+   "attrs": {
+    "aria-label": "Settings"
+   },
+   "disabled": false,
+   "rect": [
+    79,
+    54,
+    28,
+    28
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.506 0.506 0.506)",
+   "boxShadow": "none",
+   "transition": [
+    "background, color, gap",
+    "0.15s, 0.15s, 0.3s",
+    "ease, ease, ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-section-action",
+   "attrs": {
+    "aria-label": "Edit navigation"
+   },
+   "disabled": false,
+   "rect": [
+    186,
+    98,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.506 0.506 0.506)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button",
+   "attrs": {
+    "aria-label": "Close",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    1372,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--inline",
+   "attrs": {
+    "aria-label": "Command Menu",
+    "data-testid": "page-header-side-panel-button",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    1404,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Create a workflow",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    609,
+    439,
+    149,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Create a record",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    766,
+    439,
+    132,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "See what I can do",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    906,
+    439,
+    146,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Add files, records or skills",
+    "aria-expanded": "false",
+    "aria-haspopup": "menu",
+    "data-base-ui-click-trigger": "",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    472,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Start dictation",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    498,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "x",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Context and usage, context window unavailable",
+    "aria-expanded": "false",
+    "aria-haspopup": "dialog",
+    "data-emphasis": "standard",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    524,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--tier",
+   "attrs": {
+    "aria-label": "Fast",
+    "aria-expanded": "false",
+    "aria-haspopup": "dialog",
+    "data-base-ui-click-trigger": "",
+    "data-disabled": "",
+    "data-emphasis": "subtle",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": true,
+   "rect": [
+    1116,
+    590,
+    42,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "0.5",
+   "cursor": "not-allowed",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": null
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--send",
+   "attrs": {
+    "aria-label": "Send message",
+    "data-disabled": "",
+    "data-icon-size": "sm",
+    "data-shape": "round",
+    "data-variant": "solid",
+    "data-color": "accent",
+    "data-size": "sm"
+   },
+   "disabled": true,
+   "rect": [
+    1166,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "color(display-p3 0.133 0.133 0.133)",
+   "opacity": "1",
+   "cursor": "default",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "mobile-nav-button",
+   "attrs": {
+    "aria-label": "Search"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.482 0.482 0.482)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.482 0.482 0.482)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.482 0.482 0.482)"
+  }
+ ],
+ "finalAfter": [
+  {
+   "label": "Search⌘ K",
+   "cls": "global-search",
+   "attrs": {},
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "color(display-p3 0.106 0.106 0.106)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.133 0.133 0.133)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "app-icon-button",
+   "attrs": {
+    "aria-label": "Notifications"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "app-icon-button theme-toggle",
+   "attrs": {
+    "aria-label": "Toggle theme"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "user-avatar",
+   "attrs": {
+    "aria-label": "Sign out probe"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.922 0.922 0.922)",
+   "bg": "color(display-p3 0.114 0.114 0.114)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgb(255, 255, 255)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.922 0.922 0.922)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-header-button",
+   "attrs": {
+    "aria-label": "Search"
+   },
+   "disabled": false,
+   "rect": [
+    162,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-header-button",
+   "attrs": {
+    "aria-label": "Collapse sidebar"
+   },
+   "disabled": false,
+   "rect": [
+    188,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.702 0.702 0.702)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Home",
+   "cls": "drawer-tab is-active",
+   "attrs": {
+    "aria-label": "Home",
+    "aria-current": "true"
+   },
+   "disabled": false,
+   "rect": [
+    8,
+    54,
+    69,
+    28
+   ],
+   "color": "color(display-p3 0.922 0.922 0.922)",
+   "bg": "color(display-p3 1 1 1 / 0.059)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.922 0.922 0.922)",
+   "boxShadow": "none",
+   "transition": [
+    "background, color, gap",
+    "0.15s, 0.15s, 0.3s",
+    "ease, ease, ease"
+   ],
+   "iconColor": "color(display-p3 0.922 0.922 0.922)"
+  },
+  {
+   "label": "Settings",
+   "cls": "drawer-tab",
+   "attrs": {
+    "aria-label": "Settings"
+   },
+   "disabled": false,
+   "rect": [
+    79,
+    54,
+    28,
+    28
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.506 0.506 0.506)",
+   "boxShadow": "none",
+   "transition": [
+    "background, color, gap",
+    "0.15s, 0.15s, 0.3s",
+    "ease, ease, ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "drawer-section-action",
+   "attrs": {
+    "aria-label": "Edit navigation"
+   },
+   "disabled": false,
+   "rect": [
+    186,
+    98,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.506 0.506 0.506)",
+   "boxShadow": "none",
+   "transition": [
+    "background",
+    "0.1s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button",
+   "attrs": {
+    "aria-label": "Close",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    1372,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--inline",
+   "attrs": {
+    "aria-label": "Command Menu",
+    "data-testid": "page-header-side-panel-button",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    1404,
+    12,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Create a workflow",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    609,
+    439,
+    149,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "Create a record",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    766,
+    439,
+    132,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "See what I can do",
+   "cls": "chat-prompt-button",
+   "attrs": {
+    "data-variant": "outline",
+    "data-color": "neutral",
+    "data-size": "md"
+   },
+   "disabled": false,
+   "rect": [
+    906,
+    439,
+    146,
+    32
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "color(display-p3 1 1 1 / 0.031)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Add files, records or skills",
+    "aria-expanded": "false",
+    "aria-haspopup": "menu",
+    "data-base-ui-click-trigger": "",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    472,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Start dictation",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    498,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "x",
+   "cls": "chat-icon-button chat-icon-button--ghost",
+   "attrs": {
+    "aria-label": "Context and usage, context window unavailable",
+    "aria-expanded": "false",
+    "aria-haspopup": "dialog",
+    "data-emphasis": "standard",
+    "data-icon-size": "sm",
+    "data-shape": "square",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": false,
+   "rect": [
+    524,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.702 0.702 0.702)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.702 0.702 0.702)"
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--tier",
+   "attrs": {
+    "aria-label": "Fast",
+    "aria-expanded": "false",
+    "aria-haspopup": "dialog",
+    "data-base-ui-click-trigger": "",
+    "data-disabled": "",
+    "data-emphasis": "subtle",
+    "data-variant": "ghost",
+    "data-color": "neutral",
+    "data-size": "sm"
+   },
+   "disabled": true,
+   "rect": [
+    1116,
+    590,
+    42,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "0.5",
+   "cursor": "not-allowed",
+   "borderColor": "rgba(0, 0, 0, 0)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": null
+  },
+  {
+   "label": "",
+   "cls": "chat-icon-button chat-icon-button--send",
+   "attrs": {
+    "aria-label": "Send message",
+    "data-disabled": "",
+    "data-icon-size": "sm",
+    "data-shape": "round",
+    "data-variant": "solid",
+    "data-color": "accent",
+    "data-size": "sm"
+   },
+   "disabled": true,
+   "rect": [
+    1166,
+    590,
+    24,
+    24
+   ],
+   "color": "color(display-p3 0.506 0.506 0.506)",
+   "bg": "color(display-p3 0.133 0.133 0.133)",
+   "opacity": "1",
+   "cursor": "default",
+   "borderColor": "color(display-p3 1 1 1 / 0.059)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.506 0.506 0.506)"
+  },
+  {
+   "label": "",
+   "cls": "mobile-nav-button",
+   "attrs": {
+    "aria-label": "Search"
+   },
+   "disabled": false,
+   "rect": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "color": "color(display-p3 0.482 0.482 0.482)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "opacity": "1",
+   "cursor": "pointer",
+   "borderColor": "color(display-p3 0.482 0.482 0.482)",
+   "boxShadow": "none",
+   "transition": [
+    "all",
+    "0s",
+    "ease"
+   ],
+   "iconColor": "color(display-p3 0.482 0.482 0.482)"
+  }
+ ],
+ "modelText": null,
+ "modelTextAfter": null,
+ "usedPath": "cdp-key-events/no-flip",
+ "flipsFromBefore": 0,
+ "editorFinal": {
+  "cls": "tiptap ProseMirror",
+  "text": "probe",
+  "rect": [
+   472,
+   552,
+   718,
+   24
+  ]
+ }
+}

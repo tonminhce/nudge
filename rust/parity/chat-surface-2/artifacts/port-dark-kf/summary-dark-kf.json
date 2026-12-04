@@ -1,0 +1,203 @@
+{
+ "origin": "http://127.0.0.1:3041",
+ "theme": "dark",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 287,
+    "second": 287
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat",
+   "landedPath": "/chat",
+   "title": "Nudge",
+   "nodeCount": 288,
+   "visibleCount": 210,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 121,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 400,
+     "realMs": 519,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1123,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2134,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3941,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "keyframes": {
+    "keyframeRulesTotal": 2,
+    "animatingNow": [],
+    "wantedRules": [
+     {
+      "name": "merge-spin",
+      "href": "http://127.0.0.1:3041/style-79d6ad9430f10943.css",
+      "css": "@keyframes merge-spin { \n  100% { transform: rotate(360deg); }\n}"
+     },
+     {
+      "name": "t-code-caret-blink",
+      "href": "http://127.0.0.1:3041/style-79d6ad9430f10943.css",
+      "css": "@keyframes t-code-caret-blink { \n  50% { opacity: 0; }\n}"
+     }
+    ]
+   }
+  },
+  "/chat/00000000-0000-4000-8000-000000000000": {
+   "requested": "/chat/00000000-0000-4000-8000-000000000000",
+   "settled": {
+    "surface": true,
+    "first": 185,
+    "second": 185
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+   "landedPath": "/chat/00000000-0000-4000-8000-000000000000",
+   "title": "Chat",
+   "nodeCount": 186,
+   "visibleCount": 114,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 181,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "N\nNudge workspace\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 400,
+     "realMs": 586,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1214,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2222,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4044,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "keyframes": {
+    "keyframeRulesTotal": 2,
+    "animatingNow": [],
+    "wantedRules": [
+     {
+      "name": "merge-spin",
+      "href": "http://127.0.0.1:3041/style-79d6ad9430f10943.css",
+      "css": "@keyframes merge-spin { \n  100% { transform: rotate(360deg); }\n}"
+     },
+     {
+      "name": "t-code-caret-blink",
+      "href": "http://127.0.0.1:3041/style-79d6ad9430f10943.css",
+      "css": "@keyframes t-code-caret-blink { \n  50% { opacity: 0; }\n}"
+     }
+    ]
+   }
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "rootTheme": null,
+  "bodyBg": "color(display-p3 0.114 0.114 0.114)",
+  "stored": null,
+  "storedNudge": "dark"
+ }
+}

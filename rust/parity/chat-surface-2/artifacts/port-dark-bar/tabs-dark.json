@@ -1,0 +1,3964 @@
+{
+ "tabRoot": "/settings/ai",
+ "tabRecords": [
+  {
+   "label": null,
+   "via": "initial",
+   "path": "/settings/ai",
+   "nodes": 590,
+   "mainNodes": null,
+   "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess your workspace data from your favorite MCP client like Claude, Codex or Cursor.\n\nMCP client configuration\n{\n\"mcpServers\":{\n\"twenty\":{\n\"url\":\"http://127.0.0.1:3041/mcp\",\n\"headers\":{\n\"Authorization\":\"Bearer <YOUR_API_KEY>\"\n}\n}\n}\n}\nOther clients\n\nConnect additional MCP clients using install links or client docs.\n\nCursor\nInstall link\nInstall\nOpen Cursor's MCP installer with the Twenty remote server config.\nVS Code\nInstall link\nInstall\nInstall the remote MCP server into a VS Code profile.\nGoose\nInstall link\nInstall\nAdd Twenty as a Streamable HTTP extension in Goose.\nReplit Agent\nInstall link\nOpen Replit with the Twenty remote server config.\nLM Studio\nInstall link\nInstall\nAdd the Twenty remote server with LM Studio's install link.\nCline\nManual\nDocs\nConfigure the Twenty MCP server manually in Cline",
+   "tabs": [
+    {
+     "idx": 5,
+     "label": "",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-header-button",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      162,
+      12,
+      24,
+      24
+     ]
+    },
+    {
+     "idx": 6,
+     "label": "",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-header-button",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      188,
+      12,
+      24,
+      24
+     ]
+    },
+    {
+     "idx": 7,
+     "label": "Home",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-tab",
+     "href": null,
+     "color": "color(display-p3 0.506 0.506 0.506)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.506 0.506 0.506)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.506 0.506 0.506)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      54,
+      28,
+      28
+     ]
+    },
+    {
+     "idx": 8,
+     "label": "Settings",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": "true",
+     "cls": "drawer-tab is-active",
+     "href": null,
+     "color": "color(display-p3 0.922 0.922 0.922)",
+     "bg": "color(display-p3 1 1 1 / 0.059)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.922 0.922 0.922)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.922 0.922 0.922)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      38,
+      54,
+      83,
+      28
+     ]
+    },
+    {
+     "idx": 9,
+     "label": "",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-section-action",
+     "href": null,
+     "color": "color(display-p3 0.506 0.506 0.506)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "600",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.506 0.506 0.506)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.506 0.506 0.506)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      186,
+      98,
+      24,
+      24
+     ]
+    },
+    {
+     "idx": 10,
+     "label": "Companies",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/companies",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      126,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 11,
+     "label": "Dashboards",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/dashboards",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      156,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 12,
+     "label": "Notes",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/notes",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      186,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 13,
+     "label": "Opportunities",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/opportunities",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      216,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 14,
+     "label": "People",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/people",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      246,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 15,
+     "label": "Probes",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/probes",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      276,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 16,
+     "label": "Tasks",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/tasks",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      306,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 17,
+     "label": "Profile",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/profile",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      36,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 18,
+     "label": "Experience",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/experience",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      70,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 19,
+     "label": "General",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/general",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      142,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 20,
+     "label": "Data model",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/objects",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      176,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 21,
+     "label": "Layout",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/layout",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      210,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 22,
+     "label": "Members",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/members",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      244,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 23,
+     "label": "Developers",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/developers",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      278,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 24,
+     "label": "Apps",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/applications",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      312,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 25,
+     "label": "AI",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": "page",
+     "cls": "settings-nav-item",
+     "href": "/settings/ai",
+     "color": "color(display-p3 0.922 0.922 0.922)",
+     "bg": "color(display-p3 0.114 0.114 0.114)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.922 0.922 0.922)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      346,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 26,
+     "label": "Communication",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/communications",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      380,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 27,
+     "label": "Community",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/community",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      452,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 28,
+     "label": "Documentation",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "https://docs.nudgecrm.com",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      486,
+      195,
+      30
+     ]
+    },
+    {
+     "idx": 29,
+     "label": "Logout",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item settings-nav-logout",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      518,
+      195,
+      30
+     ]
+    },
+    {
+     "idx": 30,
+     "label": "Workspace",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "",
+     "href": "/settings/general",
+     "color": "color(display-p3 0.506 0.506 0.506)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.506 0.506 0.506)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      453,
+      16,
+      70,
+      16
+     ]
+    },
+    {
+     "idx": 31,
+     "label": "MCP",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": "page",
+     "cls": "settings-tab settings-tab-active",
+     "href": "/settings/ai",
+     "color": "color(display-p3 0.922 0.922 0.922)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "color(display-p3 0.922 0.922 0.922)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      774,
+      51,
+      30,
+      34
+     ]
+    },
+    {
+     "idx": 32,
+     "label": "Models",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab",
+     "href": "/settings/ai/models",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      820,
+      51,
+      46,
+      34
+     ]
+    },
+    {
+     "idx": 33,
+     "label": "Skills",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab",
+     "href": "/settings/ai/skills",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      882,
+      51,
+      33,
+      34
+     ]
+    },
+    {
+     "idx": 34,
+     "label": "Tools",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab",
+     "href": "/settings/ai/tools",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      930,
+      51,
+      33,
+      34
+     ]
+    },
+    {
+     "idx": 35,
+     "label": "Usage",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab",
+     "href": "/settings/ai/usage",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      980,
+      51,
+      40,
+      34
+     ]
+    },
+    {
+     "idx": 36,
+     "label": "+5 More",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab settings-tab-more",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgb(107, 107, 107)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1035,
+      50,
+      56,
+      36
+     ]
+    },
+    {
+     "idx": 37,
+     "label": "Open",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://chatgpt.com/apps/twenty/asdk_app_6a0ac8d7e28c8191a58ea65bb0ca3d5c",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      847,
+      369,
+      67,
+      24
+     ]
+    },
+    {
+     "idx": 38,
+     "label": "",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "t-button leaf-editor-copy",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.506 0.506 0.506)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1244,
+      552,
+      24,
+      24
+     ]
+    },
+    {
+     "idx": 39,
+     "label": "Install",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://cursor.com/en/install-mcp?name=twenty&config=eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjMwNDEvbWNwIiwiaGVhZGVycyI6eyJBdXRob3JpemF0aW9uIjoiQmVhcmVyIDxZT1VSX0FQSV9LRVk%2BIn19",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      844,
+      910,
+      70,
+      24
+     ]
+    },
+    {
+     "idx": 40,
+     "label": "Install",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "vscode:mcp/install?%7B%22name%22%3A%22twenty%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22http%3A%2F%2F127.0.0.1%3A3041%2Fmcp%22%2C%22headers%22%3A%7B%22Authorization%22%3A%22Bearer%20%3CYOUR_API_KEY%3E%22%7D%7D",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1198,
+      910,
+      70,
+      24
+     ]
+    },
+    {
+     "idx": 41,
+     "label": "Install",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "goose://extension?url=http%3A%2F%2F127.0.0.1%3A3041%2Fmcp&type=streamable_http&timeout=300&id=twenty&name=Twenty&description=Access+your+Twenty+workspace+through+MCP&header=Authorization%3DBearer+%3CYOUR_API_KEY%3E",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      844,
+      1010,
+      70,
+      24
+     ]
+    },
+    {
+     "idx": 42,
+     "label": "Install",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "lmstudio://add_mcp?name=twenty&config=eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjMwNDEvbWNwIiwiaGVhZGVycyI6eyJBdXRob3JpemF0aW9uIjoiQmVhcmVyIDxZT1VSX0FQSV9LRVk%2BIn19",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      844,
+      1110,
+      70,
+      24
+     ]
+    },
+    {
+     "idx": 43,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.cline.bot/mcp/mcp-overview",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1110,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 44,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://zed.dev/docs/ai/mcp",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1210,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 45,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.devin.ai/desktop/cascade/mcp",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1210,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 46,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://manual.raycast.com/ai/model-context-protocol",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1310,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 47,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.warp.dev/agent-platform/capabilities/mcp/",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1310,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 48,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://www.jetbrains.com/help/ai-assistant/mcp.html",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1410,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 49,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://geminicli.com/docs/tools/mcp-server/",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1410,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 50,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/qdev-mcp.html",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1510,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 51,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://www.librechat.ai/docs/features/mcp",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1510,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 52,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.augmentcode.com/setup-augment/mcp",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1610,
+      65,
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "label": "mcp",
+   "clicked": {
+    "tag": "a",
+    "role": null,
+    "cls": "settings-tab settings-tab-active",
+    "href": "/settings/ai",
+    "rect": [
+     774,
+     51,
+     30,
+     34
+    ]
+   },
+   "path": "/settings/ai",
+   "nodes": 590,
+   "mainNodes": null,
+   "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess your workspace data from your favorite MCP client like Claude, Codex or Cursor.\n\nMCP client configuration\n{\n\"mcpServers\":{\n\"twenty\":{\n\"url\":\"http://127.0.0.1:3041/mcp\",\n\"headers\":{\n\"Authorization\":\"Bearer <YOUR_API_KEY>\"\n}\n}\n}\n}\nOther clients\n\nConnect additional MCP clients using install links or client docs.\n\nCursor\nInstall link\nInstall\nOpen Cursor's MCP installer with the Twenty remote server config.\nVS Code\nInstall link\nInstall\nInstall the remote MCP server into a VS Code profile.\nGoose\nInstall link\nInstall\nAdd Twenty as a Streamable HTTP extension in Goose.\nReplit Agent\nInstall link\nOpen Replit with the Twenty remote server config.\nLM Studio\nInstall link\nInstall\nAdd the Twenty remote server with LM Studio's install link.\nCline\nManual\nDocs\nConfigure the Twenty MCP server manually in Cline",
+   "tabs": [
+    {
+     "idx": 5,
+     "label": "",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-header-button",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      162,
+      12,
+      24,
+      24
+     ]
+    },
+    {
+     "idx": 6,
+     "label": "",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-header-button",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      188,
+      12,
+      24,
+      24
+     ]
+    },
+    {
+     "idx": 7,
+     "label": "Home",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-tab",
+     "href": null,
+     "color": "color(display-p3 0.506 0.506 0.506)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.506 0.506 0.506)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.506 0.506 0.506)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      54,
+      28,
+      28
+     ]
+    },
+    {
+     "idx": 8,
+     "label": "Settings",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": "true",
+     "cls": "drawer-tab is-active",
+     "href": null,
+     "color": "color(display-p3 0.922 0.922 0.922)",
+     "bg": "color(display-p3 1 1 1 / 0.059)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.922 0.922 0.922)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.922 0.922 0.922)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      38,
+      54,
+      83,
+      28
+     ]
+    },
+    {
+     "idx": 9,
+     "label": "",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-section-action",
+     "href": null,
+     "color": "color(display-p3 0.506 0.506 0.506)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "600",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.506 0.506 0.506)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.506 0.506 0.506)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      186,
+      98,
+      24,
+      24
+     ]
+    },
+    {
+     "idx": 10,
+     "label": "Companies",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/companies",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      126,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 11,
+     "label": "Dashboards",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/dashboards",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      156,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 12,
+     "label": "Notes",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/notes",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      186,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 13,
+     "label": "Opportunities",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/opportunities",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      216,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 14,
+     "label": "People",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/people",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      246,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 15,
+     "label": "Probes",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/probes",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      276,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 16,
+     "label": "Tasks",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "drawer-item",
+     "href": "/objects/tasks",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "400",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      8,
+      306,
+      204,
+      28
+     ]
+    },
+    {
+     "idx": 17,
+     "label": "Profile",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/profile",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      36,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 18,
+     "label": "Experience",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/experience",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      70,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 19,
+     "label": "General",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/general",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      142,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 20,
+     "label": "Data model",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/objects",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      176,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 21,
+     "label": "Layout",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/layout",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      210,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 22,
+     "label": "Members",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/members",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      244,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 23,
+     "label": "Developers",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/developers",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      278,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 24,
+     "label": "Apps",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/applications",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      312,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 25,
+     "label": "AI",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": "page",
+     "cls": "settings-nav-item",
+     "href": "/settings/ai",
+     "color": "color(display-p3 0.922 0.922 0.922)",
+     "bg": "color(display-p3 0.114 0.114 0.114)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.922 0.922 0.922)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      346,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 26,
+     "label": "Communication",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/communications",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      380,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 27,
+     "label": "Community",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "/settings/community",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      452,
+      195,
+      32
+     ]
+    },
+    {
+     "idx": 28,
+     "label": "Documentation",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item",
+     "href": "https://docs.nudgecrm.com",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      486,
+      195,
+      30
+     ]
+    },
+    {
+     "idx": 29,
+     "label": "Logout",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-nav-item settings-nav-logout",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.702 0.702 0.702)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      233,
+      518,
+      195,
+      30
+     ]
+    },
+    {
+     "idx": 30,
+     "label": "Workspace",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "",
+     "href": "/settings/general",
+     "color": "color(display-p3 0.506 0.506 0.506)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "0px",
+      "color(display-p3 0.506 0.506 0.506)",
+      "none"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      453,
+      16,
+      70,
+      16
+     ]
+    },
+    {
+     "idx": 31,
+     "label": "MCP",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": "page",
+     "cls": "settings-tab settings-tab-active",
+     "href": "/settings/ai",
+     "color": "color(display-p3 0.922 0.922 0.922)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "color(display-p3 0.922 0.922 0.922)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      774,
+      51,
+      30,
+      34
+     ]
+    },
+    {
+     "idx": 32,
+     "label": "Models",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab",
+     "href": "/settings/ai/models",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      820,
+      51,
+      46,
+      34
+     ]
+    },
+    {
+     "idx": 33,
+     "label": "Skills",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab",
+     "href": "/settings/ai/skills",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      882,
+      51,
+      33,
+      34
+     ]
+    },
+    {
+     "idx": 34,
+     "label": "Tools",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab",
+     "href": "/settings/ai/tools",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      930,
+      51,
+      33,
+      34
+     ]
+    },
+    {
+     "idx": 35,
+     "label": "Usage",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab",
+     "href": "/settings/ai/usage",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      980,
+      51,
+      40,
+      34
+     ]
+    },
+    {
+     "idx": 36,
+     "label": "+5 More",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "settings-tab settings-tab-more",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgb(107, 107, 107)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "2px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": null,
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1035,
+      50,
+      56,
+      36
+     ]
+    },
+    {
+     "idx": 37,
+     "label": "Open",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://chatgpt.com/apps/twenty/asdk_app_6a0ac8d7e28c8191a58ea65bb0ca3d5c",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      847,
+      369,
+      67,
+      24
+     ]
+    },
+    {
+     "idx": 38,
+     "label": "",
+     "tag": "button",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "t-button leaf-editor-copy",
+     "href": null,
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "rgba(0, 0, 0, 0)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "rgba(0, 0, 0, 0)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.506 0.506 0.506)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1244,
+      552,
+      24,
+      24
+     ]
+    },
+    {
+     "idx": 39,
+     "label": "Install",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://cursor.com/en/install-mcp?name=twenty&config=eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjMwNDEvbWNwIiwiaGVhZGVycyI6eyJBdXRob3JpemF0aW9uIjoiQmVhcmVyIDxZT1VSX0FQSV9LRVk%2BIn19",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      844,
+      910,
+      70,
+      24
+     ]
+    },
+    {
+     "idx": 40,
+     "label": "Install",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "vscode:mcp/install?%7B%22name%22%3A%22twenty%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22http%3A%2F%2F127.0.0.1%3A3041%2Fmcp%22%2C%22headers%22%3A%7B%22Authorization%22%3A%22Bearer%20%3CYOUR_API_KEY%3E%22%7D%7D",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1198,
+      910,
+      70,
+      24
+     ]
+    },
+    {
+     "idx": 41,
+     "label": "Install",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "goose://extension?url=http%3A%2F%2F127.0.0.1%3A3041%2Fmcp&type=streamable_http&timeout=300&id=twenty&name=Twenty&description=Access+your+Twenty+workspace+through+MCP&header=Authorization%3DBearer+%3CYOUR_API_KEY%3E",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      844,
+      1010,
+      70,
+      24
+     ]
+    },
+    {
+     "idx": 42,
+     "label": "Install",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "lmstudio://add_mcp?name=twenty&config=eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjMwNDEvbWNwIiwiaGVhZGVycyI6eyJBdXRob3JpemF0aW9uIjoiQmVhcmVyIDxZT1VSX0FQSV9LRVk%2BIn19",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      844,
+      1110,
+      70,
+      24
+     ]
+    },
+    {
+     "idx": 43,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.cline.bot/mcp/mcp-overview",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1110,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 44,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://zed.dev/docs/ai/mcp",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1210,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 45,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.devin.ai/desktop/cascade/mcp",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1210,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 46,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://manual.raycast.com/ai/model-context-protocol",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1310,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 47,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.warp.dev/agent-platform/capabilities/mcp/",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1310,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 48,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://www.jetbrains.com/help/ai-assistant/mcp.html",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1410,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 49,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://geminicli.com/docs/tools/mcp-server/",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1410,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 50,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/qdev-mcp.html",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1510,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 51,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://www.librechat.ai/docs/features/mcp",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      1203,
+      1510,
+      65,
+      24
+     ]
+    },
+    {
+     "idx": 52,
+     "label": "Docs",
+     "tag": "a",
+     "role": null,
+     "ariaSelected": null,
+     "ariaCurrent": null,
+     "cls": "ai-card-link",
+     "href": "https://docs.augmentcode.com/setup-augment/mcp",
+     "color": "color(display-p3 0.702 0.702 0.702)",
+     "bg": "color(display-p3 1 1 1 / 0.031)",
+     "fontWeight": "500",
+     "borderBottom": [
+      "1px",
+      "color(display-p3 1 1 1 / 0.102)",
+      "solid"
+     ],
+     "boxShadow": "none",
+     "iconColor": "color(display-p3 0.702 0.702 0.702)",
+     "iconBoxColor": null,
+     "after": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto",
+      "w": "auto",
+      "bottom": "auto",
+      "radius": "0px"
+     },
+     "before": {
+      "content": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "h": "auto"
+     },
+     "rect": [
+      849,
+      1610,
+      65,
+      24
+     ]
+    }
+   ]
+  }
+ ],
+ "wire": [
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": null,
+   "roots": [
+    "query",
+    "currentUser",
+    "workspaceMember",
+    "name",
+    "roles",
+    "currentUserWorkspace",
+    "objectRecordsPermissions",
+    "rowLevelRecordsPermissions"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "PublicWorkspaceData",
+   "roots": [
+    "PublicWorkspaceData",
+    "getPublicWorkspaceDataByDomain"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindAllViews",
+   "roots": [
+    "FindAllViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindFieldsWidgetViews",
+   "roots": [
+    "FindFieldsWidgetViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindTableWidgetViews",
+   "roots": [
+    "FindTableWidgetViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindManyCommandMenuItems",
+   "roots": [
+    "FindManyCommandMenuItems",
+    "commandMenuItems",
+    "CommandMenuItem",
+    "frontComponent",
+    "payload",
+    "PathCommandMenuItemPayload"
+   ]
+  }
+ ],
+ "blocked": []
+}
