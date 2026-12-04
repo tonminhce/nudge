@@ -1,0 +1,9 @@
+PORT_READY=1 pid=15408
+GET /graphql           ref=200/89B port=200/103B ref-only=['allow'] port-only=[]
+POST /graphql {}       ref=400/195B port=200/103B ref-only=[] port-only=[]
+POST /metadata {}      ref=400/195B port=200/103B ref-only=[] port-only=[]
+GET /graphql no-auth   ref=200/89B port=200/103B ref-only=['allow'] port-only=[]
+OPTIONS /graphql       ref=204/0B port=204/0B ref-only=[] port-only=[]
+PUT /graphql {}        ref=405/107B port=200/103B ref-only=['allow'] port-only=[]
+WROTE=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch-2/rust/parity/rest-dispatch-2/framing-281-2026-12-04/capture-281.json legs=6
+SERVER_STOPPED rc=0
