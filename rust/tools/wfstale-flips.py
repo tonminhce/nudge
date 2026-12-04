@@ -214,13 +214,35 @@ with open(log_path, "a") as handle:
         sys.exit(2)
 
     originals = {name: path.read_text() for name, path in files.items()}
+    side = {
+        name: pathlib.Path(f"/tmp/wfstale-orig-{os.getpid()}-{name}")
+        for name in files
+    }
+    for name, path in files.items():
+        side[name].write_text(originals[name])
+
+    def restored_lines(name):
+        out = subprocess.run(
+            ["git", "diff", "--numstat", "--", f"crates/server/src/workflow/{name}"],
+            cwd=str(root.parent), capture_output=True, text=True).stdout.split()
+        if not out:
+            return 0
+        try:
+            return int(out[0]) + int(out[1])
+        except ValueError:
+            return -1
+
     for flip_id, name, old, new in flips:
         files[name].write_text(originals[name].replace(old, new, 1))
         print(f"FLIP_APPLIED={flip_id}")
         red, red_errors = run_legs(flip_id, "FLIP_RED_RC", tests[flip_id], handle)
 
         files[name].write_text(originals[name])
-        restored = files[name].read_text() == originals[name]
+        cmp_rc = subprocess.run(["cmp", "-s", str(files[name]), str(side[name])]).returncode
+        print(f"CMP_RESTORED[{flip_id}]={'clean' if cmp_rc == 0 else 'MISMATCH'}")
+        diff_lines = restored_lines(name)
+        print(f"RESTORED_DIFF_LINES[{flip_id}]={diff_lines}")
+        restored = cmp_rc == 0 and diff_lines == 0
         print(f"ARM_RESTORED={flip_id} {'yes' if restored else 'NO'}")
         if not restored:
             print(f"RESTORE_ALARM={flip_id}")
@@ -251,4 +273,6 @@ with open(log_path, "a") as handle:
             ["git", "status", "--short", "--", str(path.relative_to(root.parent))],
             cwd=str(root.parent), capture_output=True, text=True).stdout.strip()
         print(f"CLEAN_AFTER[{name}]={'yes' if not dirty else dirty!r}")
+        if side[name].exists():
+            side[name].unlink()
     print(f"DROP_LANE_DB=db_name={db_name} container=local")

@@ -144,11 +144,12 @@ lane had just written, not in the pin:
 
 ## Still open
 
-* Two-sided behavioural capture against the live reference (`:3001`) is owed for every row:
-  reference queue job names and payloads, the partition counter actually advancing in the
-  workflow cache namespace, the flag map keys written by the monitor, and the retention
-  delete counts. The reference app was unreachable (`curl` rc 7) for the whole lane, so none
-  of it was measured.
+* Two-sided behavioural capture against the live reference (`:3001`) is owed for every row, with
+  the reason `reference_unreachable`: reference queue job names and payloads, the partition counter
+  actually advancing in the workflow cache namespace, the flag map keys written by the monitor, and
+  the retention delete counts. The reference app was unreachable for the whole lane
+  (`curl` rc 7; re-checked `2026-12-04T01:18:59Z` → `http_code=000`, rc 7), so none of it was
+  measured and no one-sided number stands in for it.
 * Row 3's motivating condition — a workspace whose `workflowRun_status_enum` lacks the
   `NOT_STARTED` label — is not reproducible here: the fixture workspaces are provisioned from
   the current baseline, which carries the label. The text comparison is ported and pinned
@@ -165,20 +166,26 @@ lane had just written, not in the pin:
 `rust/tools/wfstale-flips.sh` is the prelude: it checks for `cargo python3 redis-cli createdb
 dropdb df`, runs `rust/tools/wfstale-flips.py check`, then refuses to go further below
 8,000,000 KiB of free space, creates one throwaway database on the existing postgres at port
-5444, and brings up a private redis on `WFSTALE_REDIS_PORT` (default 3047). The `.py` driver
-holds the flip table and runs the legs: 20 flips, each a literal single-occurrence replacement
-across `recovery.rs` / `repository.rs`, mapped to 30 test legs. It exits before any build when
-an anchor does not match exactly once, refuses to flip anything unless the unflipped
-`workflow::recovery` baseline exits 0, restores each file from the bytes it read, and re-runs the
-same legs from the restored state.
+5444, and starts its own private redis. The port scan begins at `WFSTALE_REDIS_PORT` (default 3049)
+and walks up to ten ports, printing `REDIS_PORT_BUSY=<n>` for each occupied one and refusing to run
+at all (`REDIS_PORT_FREE_FOUND=0`, exit 6) rather than adopting a redis it did not start — 3047 and
+3048 were measured occupied by another lane's pair at `2026-12-04T01:06:36Z`, and the shared `:6380`
+is known to produce cross-claim reds. The `.py` driver holds the flip table and runs the legs: 20
+flips, each a literal single-occurrence replacement across `recovery.rs` / `repository.rs`, mapped to
+30 test legs. It exits before any build when an anchor does not match exactly once, refuses to flip
+anything unless the unflipped `workflow::recovery` baseline exits 0, restores each file from the
+bytes it read, proves the restore two ways (`cmp -s` against a side copy and `git diff --numstat`
+against the committed tree), and re-runs the same legs from the restored state.
 
 Markers, one set per flip: `ANCHOR_CHECK=ok flips=20 legs=30`, `DISK_AVAIL_KIB`, `DB_READY`,
-`REDIS_READY`, `BASELINE_RC` / `BASELINE_COMPILE_ERRORS` / `BASELINE_RESULT` / `BASELINE_FAILED`,
-`FLIP_APPLIED`, `FLIP_RED_RC[flip]` with `FLIP_RED_RC_DISK_KIB`, `_COMPILE_ERRORS`, `_RESULT`,
-`_FAILED`, `_SELECTED` variants, `ARM_RESTORED=<flip> yes`, `FLIP_GREEN_RC[flip]` and its
-variants, `FINAL_RC` and its variants, `CLEAN_AFTER[<file>]`, `DROP_LANE_DB`.
+`REDIS_READY`, `REDIS_PORT=<n> owner=lane`, `BASELINE_RC` / `BASELINE_COMPILE_ERRORS` /
+`BASELINE_RESULT` / `BASELINE_FAILED`, `FLIP_APPLIED`, `FLIP_RED_RC[flip]` with
+`FLIP_RED_RC_DISK_KIB`, `_COMPILE_ERRORS`, `_RESULT`, `_FAILED`, `_SELECTED` variants,
+`CMP_RESTORED[flip]=clean`, `RESTORED_DIFF_LINES[flip]=0`, `ARM_RESTORED=<flip> yes`,
+`FLIP_GREEN_RC[flip]` and its variants, `FINAL_RC` and its variants, `CLEAN_AFTER[<file>]`,
+`DROP_LANE_DB`.
 Alarms, any of which invalidates the run: `ANCHOR_ALARM` / `ANCHOR_GUARD_TRIPPED`,
 `DISK_GUARD_TRIPPED` (also `=mid_run after=<flip>`), `BASELINE_NOT_GREEN`,
 `NON_VACUITY_ALARM=<flip>` when a flip stayed green, `GREEN_ALARM=<flip>` when the restored tree
 went red, `COMPILE_ALARM=<flip>` when a leg failed to build rather than failing an assertion,
-`RESTORE_ALARM=<flip>`.
+`RESTORE_ALARM=<flip>` (also fired by a non-zero `cmp` or any diff line against the committed tree).

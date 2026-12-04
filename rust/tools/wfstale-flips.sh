@@ -8,7 +8,7 @@ log="${WFSTALE_FLIP_LOG:-/tmp/wfstale-flips.log}"
 db_stem="nudge_wf_stale_2"
 db_name="${db_stem}_$$"
 base_url="${NUDGE_TEST_BASE_DATABASE_URL:-postgres://postgres:postgres@127.0.0.1:5444/postgres}"
-redis_port="${WFSTALE_REDIS_PORT:-3047}"
+redis_port="${WFSTALE_REDIS_PORT:-3049}"
 disk_floor_kib="${WFSTALE_DISK_FLOOR_KIB:-8000000}"
 : >"$log"
 
@@ -38,10 +38,22 @@ createdb --maintenance-db="$base_url" "$db_name" >>"$log" 2>&1 || {
 }
 printf 'DB_READY=1\n' | tee -a "$log"
 
-redis-cli -p "$redis_port" ping >/dev/null 2>&1 || {
-  redis-server --port "$redis_port" --save '' --appendonly no >/dev/null 2>&1 &
-  redis_pid=$!
-}
+redis_pid=""
+chosen=""
+for candidate in $(seq "$redis_port" $((redis_port + 9))); do
+  if ! redis-cli -p "$candidate" ping >/dev/null 2>&1; then
+    chosen="$candidate"
+    break
+  fi
+  printf 'REDIS_PORT_BUSY=%s\n' "$candidate" | tee -a "$log"
+done
+if [ -z "$chosen" ]; then
+  printf 'REDIS_PORT_FREE_FOUND=0 refusing to share a redis with another lane\n' | tee -a "$log"
+  exit 6
+fi
+redis_port="$chosen"
+redis-server --port "$redis_port" --save '' --appendonly no >/dev/null 2>&1 &
+redis_pid=$!
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   redis-cli -p "$redis_port" ping 2>/dev/null | grep -q PONG && break
   sleep 1
@@ -52,6 +64,7 @@ if ! redis-cli -p "$redis_port" ping 2>/dev/null | grep -q PONG; then
   exit 6
 fi
 printf 'REDIS_READY=1\n' | tee -a "$log"
+printf 'REDIS_PORT=%s owner=lane\n' "$redis_port" | tee -a "$log"
 
 cleanup() {
   [ -n "${redis_pid:-}" ] && kill "$redis_pid" >/dev/null 2>&1
