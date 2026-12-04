@@ -23,7 +23,7 @@ MEAS_PORT=${MEAS_PORT:-3021}
 # parity database through sign-up yields a new id, and a stale literal here made a run die as SEED_RC=1
 # with no explanation of why. NUDGE_MEASURE_WS still wins.
 TOKEN_WS=$(python3 -c 'import json;print(json.load(open("/tmp/nudge-token-mine.json")).get("workspaceId") or "")' 2>/dev/null)
-WS=${NUDGE_MEASURE_WS:-${TOKEN_WS:-225e7928-607e-438c-b6c2-950a7b675206}}
+WS=${NUDGE_MEASURE_WS:-${TOKEN_WS:-}}
 DB=${NUDGE_MEASURE_DB:-nudge_ui_parity}
 # shellcheck source=/dev/null
 . "$(dirname "$0")/pg-shared.sh"
@@ -139,6 +139,29 @@ if [ -z "$ws_schema" ] || [ "$ws_schema" = "NO_SCHEMA" ]; then
   PIN_WS=""
 else
   PIN_WS="$WS"
+fi
+
+# One identity end to end: the fixture signs in with the creds file, and the workspace it seeds is the
+# pinned id. If those name different workspaces the metadata API rejects the fixture's relation create
+# (the target object is not visible to that token) and SEED_RC=1 looks like a product regression.
+# Called without a command substitution: the function exports the variable, and a `$(...)` capture would
+# set it only in the subshell, leaving the fixture signed in as the default parity email while the pin
+# names another workspace.
+nudge_ledger_creds > /dev/null || true
+CREDS_FILE="${NUDGE_PARITY_CREDS:-/tmp/nudge-parity-creds.json}"
+say "SEED_CREDS=$CREDS_FILE"
+creds_email=$(nudge_creds_email "$CREDS_FILE" | tr -d "'\"\\\\;")
+own_ws=""
+if [ -n "$creds_email" ] && command -v psql >/dev/null 2>&1; then
+  own_ws=$(nudge_psql "$DB" -tAc \
+    "select uw.\"workspaceId\" from core.\"userWorkspace\" uw join core.user u on u.id = uw.\"userId\"
+     where u.email = '$creds_email' and uw.\"deletedAt\" is null order by uw.\"createdAt\" limit 1;" \
+    2>/dev/null | tr -d '[:space:]')
+fi
+say "SEED_CREDS_EMAIL=$creds_email own_ws=${own_ws:-NO_MEMBERSHIP}"
+if [ -n "$PIN_WS" ] && [ -n "$own_ws" ] && [ "$own_ws" != "$PIN_WS" ]; then
+  say "SEED_IDENTITY_SPLIT=the creds email belongs to $own_ws while the pin is $PIN_WS: the fixture would seed a workspace its token cannot see. Not a code verdict."
+  exit 3
 fi
 
 SEED_LOG="/tmp/measure-ledger-seed-$$.log"

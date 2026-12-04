@@ -18,6 +18,7 @@ creation is idempotent (skipped when the row already exists) and must run agains
 the live server, so the origin is taken from NUDGE_PORT_ORIGIN when set.
 """
 
+import base64
 import json
 import os
 import subprocess
@@ -111,6 +112,17 @@ def access_token(origin, creds, signed_up_token, workspace_id):
             "accessOrWorkspaceAgnosticToken"
         ]["token"]
     except (KeyError, TypeError):
+        return None
+
+
+def token_workspace(token):
+    if not token or token.count(".") < 2:
+        return None
+    payload = token.split(".")[1]
+    payload += "=" * (-len(payload) % 4)
+    try:
+        return json.loads(base64.urlsafe_b64decode(payload)).get("workspaceId")
+    except (ValueError, TypeError):
         return None
 
 
@@ -355,6 +367,17 @@ def main():
     )
 
     seed_token = access_token(origin, creds, token, workspace_id)
+    # The token authenticates one workspace and the idempotence checks below query another, so a split
+    # makes an existing relation look absent and the create is refused as a duplicate — which reads as a
+    # metadata validation bug in the port rather than a fixture identity problem.
+    token_ws = token_workspace(seed_token)
+    if token_ws and token_ws != workspace_id:
+        print(
+            "identity split: the minted token authenticates workspace %s while the seed targets %s. "
+            "Point NUDGE_PARITY_CREDS at a creds file whose email founds the pinned workspace (or let "
+            "the runner pin the token's own id); the seed cannot proceed." % (token_ws, workspace_id)
+        )
+        return 1
     if create_probe_object(origin, seed_token, database, workspace_id) != 0:
         return 1
     if create_target_probe_relations(origin, seed_token, database, workspace_id) != 0:
