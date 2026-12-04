@@ -6398,6 +6398,30 @@ Harness tally from `harness-markers.txt`: 11 `test result:` lines, 3436 passed, 
 ## Ledger state at verdict time
 
 No post-AA ledger number is published in this commit: `sh rust/tools/measure-batch-ledger.sh` runs after the push, because the differ measures a build of the tip it is run from. #219 becomes decidable only at the re-measure after the chronicle has aged past the reference token TTL.
+# Batch AB canonical gate verdict
+
+Instrument: `bash rust/tools/gate-batch.sh AB`. Tip under gate: `b109352b` (origin/main was `b0c5c5fc` when the gate started).
+
+| leg | marker | rc |
+| --- | --- | --- |
+| `cargo fmt --all --check` | FMT_RC | 0 |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | CLIPPY_RC | 0 |
+| wasm clippy `nudge-front-core --lib` | WASM_CLIPPY_RC[nudge-front-core --lib] | 0 |
+| wasm clippy `nudge-front-ui --lib` | WASM_CLIPPY_RC[nudge-front-ui --lib] | 0 |
+| wasm clippy `nudge-front-app --bins` | WASM_CLIPPY_RC[nudge-front-app --bins] | 0 |
+| `bash rust/tools/test-workspace.sh` | HARNESS_RC | 0 |
+
+Harness tally: 11 `test result:` lines, 3439 passed, 0 failed, 0 `FAILED` lines, 0 `no space left` lines.
+
+## Components folded in batch AB
+
+- `190bad4cd` meta-converge: #310 metadata half - declares `RichTextBody` and `IndexFilter` on the /metadata plane (`rust/crates/server/src/metadata/api/selection.rs`). Live reference probe shows a deprecated `blocknote` member on RichTextBody and a deprecated `isCustom` on IndexFilter; the implementation follows the probe, not the original brief.
+- `1c41b3c8` rest-dispatch: #251 record-dispatcher last-segment rule and #252 export envelope (`rust/crates/server/src/rest_metadata/mod.rs`).
+
+Both merges were checked with `git merge-tree --write-tree` before folding: rc 0 / 0 CONFLICT, and each delta touches only its owning lane's file.
+
+`commits.txt` lists every commit carried by this push. `chain.log` is the full leg-by-leg chain output including the `GATE_DONE` marker.
+
 <!-- BEGIN GENERATED api-surface-diff -->
 
 ## API surface divergence (measured 2026-12-04-43fd18dc-seeded, feature/api-surface-diff)
