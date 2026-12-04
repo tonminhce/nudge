@@ -6647,12 +6647,12 @@ The `.rs` delta of this batch against the previous published tip is exactly two 
 
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-04-816c851d-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-04-eb3171e7-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **89** (89 API divergences, 0 data-derived), collapsed into **49 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-816c851d-seeded.json`.
+Rows: **57** (57 API divergences, 0 data-derived), collapsed into **46 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-eb3171e7-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6681,7 +6681,6 @@ Error battery: 47 cases executed across both planes, 14 differ. Every mutation c
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| core/types | type-missing | type-missing | reference declares INPUT_OBJECT ActorFilterInput (30 distinc | not served | `rust/crates/server/src/query/entry/schema.rs:254` | 30 |  |
 | metadata/error | error-hasLocations | error-hasLocations | true | false | `rust/crates/server/src/metadata/api/errors.rs:189` | 6 | the reference attaches locations to this /metadata error; the port builds GraphQlError without locations there |
 | core/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:991` | 5 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
 | metadata/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:991` | 3 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
@@ -6691,8 +6690,6 @@ Error battery: 47 cases executed across both planes, 14 differ. Every mutation c
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:251` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4229` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| core/types | type-missing | type-missing | reference declares SCALAR ConnectionCursor | not served | `rust/crates/server/src/metadata/api/selection.rs:3548` | 1 |  |
-| core/types | type-missing | type-missing | reference declares SCALAR Cursor | not served | `rust/crates/server/src/query/cursor/mod.rs:33` | 1 |  |
 | port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12667` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/resend-email-verification-token | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
