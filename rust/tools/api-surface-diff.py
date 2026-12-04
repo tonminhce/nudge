@@ -2645,8 +2645,14 @@ def fidelity_selftest():
     diffs = framing_divergences(refusal_ref, refusal_port)
     if not any(d.startswith("auth-refusal") for d in diffs):
         failures.append("the reference's caller-refusal text is not compared: %r" % (diffs,))
-    if framing_cause(diffs)[0] != "guard-order":
-        failures.append("the refusal divergence classified as %r" % (framing_cause(diffs)[0],))
+    if framing_cause(diffs)[0] != "guard-body":
+        failures.append("the both-sides-refusal divergence classified as %r" % (framing_cause(diffs)[0],))
+    mismatch_diffs = framing_divergences(shape(403, ["content-type"], 96,
+                                              head='{"message":"This endpoint is not available"}'),
+                                         shape(400, ["content-type"], 89, head='{"message":"bad request"}'))
+    if framing_cause(mismatch_diffs)[0] != "guard-mismatch":
+        failures.append("the reference-refuses/port-parses divergence classified as %r"
+                        % (framing_cause(mismatch_diffs)[0],))
     inv = framing_invariants([{"reference": md_ref, "port": md_port},
                               {"reference": honest, "port": honest}])
     if inv["port"]["lengthMatchesBody"] != 1 or inv["reference"]["of"] != 2:
@@ -5979,9 +5985,15 @@ def framing_crosscheck(results, capture):
 def framing_cause(diffs):
     """What a framing row means, so the ledger can group rows by cause instead of by path."""
     joined = " | ".join(diffs)
-    if "auth-refusal" in joined or re.search(r"status ref=403 port=(400|403)\b", joined):
-        return "guard-order", ("the reference's caller guard answers before the body is parsed "
-                               "(tracker #181), the port parses first and answers a different code")
+    if "auth-refusal" in joined:
+        return "guard-body", ("both sides refuse with the same status and only the refusal TEXT differs: "
+                              "the guard fired on both sides, so this is the refusal envelope, not the "
+                              "order in which the guard runs")
+    if re.search(r"status ref=403 port=400\b", joined):
+        return "guard-mismatch", ("the reference's guard answers 403 and the port answers 400: the cause "
+                                  "can be the guard order (tracker #181), the PROBE'S OWN role/seed flags, "
+                                  "or a different envelope - the wire alone cannot tell them apart, so the "
+                                  "owning lane must attribute it")
     if re.search(r"status ref=404 port=405\b", joined):
         return "method-dispatch", ("axum answers a registered path with an unregistered method as "
                                    "405 with no body, while the reference falls through to its 404 "
