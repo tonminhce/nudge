@@ -1,0 +1,358 @@
+{
+ "reference GET /graphql": {
+  "status": 200,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "allow",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 89,
+  "lengthHeaders": {
+   "content-length": "89"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": "GET, POST",
+  "bodyLen": 89,
+  "bodyHead": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}",
+  "headerNameDiff": {
+   "refOnly": [],
+   "portOnly": []
+  }
+ },
+ "reference POST /graphql": {
+  "status": 400,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 111,
+  "lengthHeaders": {
+   "content-length": "111"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": null,
+  "bodyLen": 111,
+  "bodyHead": "{\"errors\":[{\"message\":\"Unexpected parameter \\\"{}\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}",
+  "headerNameDiff": {
+   "refOnly": [],
+   "portOnly": []
+  }
+ },
+ "reference POST /metadata": {
+  "status": 400,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 111,
+  "lengthHeaders": {
+   "content-length": "111"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": null,
+  "bodyLen": 111,
+  "bodyHead": "{\"errors\":[{\"message\":\"Unexpected parameter \\\"{}\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}",
+  "headerNameDiff": {
+   "refOnly": [],
+   "portOnly": []
+  }
+ },
+ "reference PUT /graphql": {
+  "status": 405,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "allow",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 107,
+  "lengthHeaders": {
+   "content-length": "107"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": "GET, POST",
+  "bodyLen": 107,
+  "bodyHead": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+ },
+ "reference HEAD /graphql": {
+  "status": 405,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "allow",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 107,
+  "lengthHeaders": {
+   "content-length": "107"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": "GET, POST",
+  "bodyLen": 0,
+  "bodyHead": ""
+ },
+ "reference GET /metadata": {
+  "status": 200,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "allow",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 89,
+  "lengthHeaders": {
+   "content-length": "89"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": "GET, POST",
+  "bodyLen": 89,
+  "bodyHead": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+ },
+ "port GET /graphql": {
+  "status": 200,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "allow",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://127.0.0.1:3091",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 89,
+  "lengthHeaders": {
+   "content-length": "89"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": "GET, POST",
+  "bodyLen": 89,
+  "bodyHead": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+ },
+ "port POST /graphql": {
+  "status": 400,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://127.0.0.1:3091",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 111,
+  "lengthHeaders": {
+   "content-length": "111"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": null,
+  "bodyLen": 111,
+  "bodyHead": "{\"errors\":[{\"message\":\"Unexpected parameter \\\"{}\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+ },
+ "port POST /metadata": {
+  "status": 200,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://127.0.0.1:3091",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 103,
+  "lengthHeaders": {
+   "content-length": "103"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": null,
+  "bodyLen": 103,
+  "bodyHead": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+ },
+ "port PUT /graphql": {
+  "status": 405,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "allow",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://127.0.0.1:3091",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 107,
+  "lengthHeaders": {
+   "content-length": "107"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": "GET, POST",
+  "bodyLen": 107,
+  "bodyHead": "{\"errors\":[{\"message\":\"GraphQL only supports GET and POST requests.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+ },
+ "port HEAD /graphql": {
+  "status": 405,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "allow",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://127.0.0.1:3091",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 107,
+  "lengthHeaders": {
+   "content-length": "107"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": "GET, POST",
+  "bodyLen": 0,
+  "bodyHead": ""
+ },
+ "port GET /metadata": {
+  "status": 200,
+  "headerNames": [
+   "access-control-allow-credentials",
+   "access-control-allow-origin",
+   "access-control-expose-headers",
+   "allow",
+   "connection",
+   "content-length",
+   "content-type",
+   "date",
+   "vary",
+   "x-powered-by"
+  ],
+  "accessControl": {
+   "access-control-allow-origin": "http://127.0.0.1:3091",
+   "access-control-allow-credentials": "true",
+   "access-control-expose-headers": "WWW-Authenticate"
+  },
+  "declaredLength": 89,
+  "lengthHeaders": {
+   "content-length": "89"
+  },
+  "transferEncoding": null,
+  "contentType": "application/json; charset=utf-8",
+  "allow": "GET, POST",
+  "bodyLen": 89,
+  "bodyHead": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+ }
+}
