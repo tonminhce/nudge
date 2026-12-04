@@ -1,0 +1,22 @@
+START 08:58:40
+NOTICE:  database "nudge_oc_a" does not exist, skipping
+BOOT port=3079 iters=1 code=200 origins=http://127.0.0.1:3000,http://127.0.0.1:3079,http://localhost:3079
+PROBE[A] status=403
+PROBE[A] body={"statusCode":403,"messages":["Request origin is not allowed to receive a session cookie"],"error":"FORBIDDEN_EXCEPTION"}
+NOTICE:  database "nudge_oc_b" does not exist, skipping
+BOOT port=3080 iters=1 code=200 origins=http://localhost:3000,http://127.0.0.1:3000,http://127.0.0.1:3080,http://localhost:3080
+PROBE[B] status=201
+PROBE[B] body={"user":{"id":"bd2ddc43-d83b-4ab4-81ca-e5fe6c0718f3"},"workspace":{"id":"16c837db-6bdd-4612-b2e2-4e626184f98b"},"workspaceId":"16c837db-6bdd-4612-b2e2-4e626184f98b","accessToken":"<masked>
+PROBE_RC=0
+PROBEPLANES auth surface GET /auth/me -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PROBEPLANES auth surface GET /auth/roles -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PROBEPLANES auth surface POST /auth/api-keys -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PROBEPLANES auth surface POST /auth/workspace -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PROBEPLANES auth surface POST /auth/impersonate -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PROBEPLANES auth surface POST /auth/stop-impersonation -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PROBEPLANES auth surface POST /auth/workspace-invitations -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PROBEPLANES auth surface GET /auth/workspace-invitations -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PROBEPLANES data plane GET /rest/people?limit=2 -> 403 {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+PROBEPLANES data plane GET /rest/objects -> 403 {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+PROBEPLANES graphql plane POST /metadata -> 200 {"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+PROBEPLANES core plane POST /graphql -> 200 {"errors":[{"message":"Authentication required","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":{"id":"z+7x/s","message":"You must be authenticated to perform this action."},"code":"UNAUTHENTICATED"}}]}

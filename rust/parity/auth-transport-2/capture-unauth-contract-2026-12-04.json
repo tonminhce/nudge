@@ -1,0 +1,197 @@
+[
+ {
+  "leg": "me without token",
+  "method": "GET",
+  "path": "/auth/me",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot GET /auth/me\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "me with cookie without opt-in",
+  "method": "GET",
+  "path": "/auth/me",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot GET /auth/me\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "session token as bearer rejected",
+  "method": "GET",
+  "path": "/auth/me",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot GET /auth/me\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 401,
+   "body": "{\"statusCode\":401,\"messages\":[\"Session tokens are only accepted from the session cookie\"],\"error\":\"UNAUTHENTICATED\"}"
+  }
+ },
+ {
+  "leg": "signed out session rejected",
+  "method": "GET",
+  "path": "/auth/me",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot GET /auth/me\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 401,
+   "body": "{\"statusCode\":401,\"messages\":[\"Session is invalid or has expired.\"],\"error\":\"UNAUTHENTICATED\"}"
+  }
+ },
+ {
+  "leg": "tokens: invitations need auth",
+  "method": "GET",
+  "path": "/auth/workspace-invitations",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot GET /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "tokens: invitations list needs auth",
+  "method": "POST",
+  "path": "/auth/workspace-invitations",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot POST /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "rest: unauthenticated list",
+  "method": "GET",
+  "path": "/rest/people",
+  "reference": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "rest: unauthenticated list objects",
+  "method": "GET",
+  "path": "/rest/objects",
+  "reference": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "workspace creation needs auth",
+  "method": "POST",
+  "path": "/auth/workspace",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot POST /auth/workspace\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "impersonation start needs auth",
+  "method": "POST",
+  "path": "/auth/impersonate",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot POST /auth/impersonate\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "stop impersonation needs auth",
+  "method": "POST",
+  "path": "/auth/stop-impersonation",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot POST /auth/stop-impersonation\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "api key creation needs auth",
+  "method": "POST",
+  "path": "/auth/api-keys",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot POST /auth/api-keys\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 403,
+   "body": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}"
+  }
+ },
+ {
+  "leg": "renewal without session",
+  "method": "POST",
+  "path": "/auth/token",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot POST /auth/token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 401,
+   "body": "{\"statusCode\":401,\"messages\":[\"Token invalid.\"],\"error\":\"UNAUTHENTICATED\"}"
+  }
+ },
+ {
+  "leg": "login token with no creds",
+  "method": "POST",
+  "path": "/auth/login-token",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot POST /auth/login-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 422,
+   "body": "Failed to deserialize the JSON body into the target type: missing field `email` at line 1 column 2"
+  }
+ },
+ {
+  "leg": "sign out without session",
+  "method": "POST",
+  "path": "/auth/sign-out",
+  "reference": {
+   "http": 404,
+   "body": "{\"message\":\"Cannot POST /auth/sign-out\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "port": {
+   "http": 200,
+   "body": "{\"success\":true}"
+  }
+ }
+]
