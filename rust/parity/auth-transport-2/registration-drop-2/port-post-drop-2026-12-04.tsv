@@ -1,5 +1,6 @@
 # reference = http://127.0.0.1:3001 (twenty-ref, read-only, empty JSON body, nothing mutated), 2026-12-04T13:59Z
-# port      = http://127.0.0.1:3067, lane build of feature/auth-transport-2 tip after the drop,
+# port      = http://127.0.0.1:3067, lane build of feature/auth-transport-2 after the drop; the same
+#             rows re-measured on the merged tip fab6368e at 2026-12-04T14:05Z with identical answers,
 #             DB nudge_ui_parity, secret adopted from /tmp/nudge-server-ui-parity.env (fingerprint 82e2b213),
 #             SKIP_MIGRATIONS=true, no fixture seeded
 # The three held rows are controls: a route that stays registered still answers its own status.
