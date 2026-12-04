@@ -11,12 +11,26 @@ PDIR=$WT/rust/parity/metadata-errors-aa-2026-12-04
 MUT=$PDIR/flip_mutate.py
 SEL=$WT/rust/crates/server/src/metadata/api/selection.rs
 GQL=$WT/rust/crates/server/src/metadata/api/graphql.rs
+HDL=$WT/rust/crates/server/src/metadata/api/handlers.rs
 GROUP=${GROUP:-locations}
-if [ "$GROUP" = root-fields ]; then
-  TEST=the_metadata_plane_keeps_the_roots
-else
-  TEST=every_reference_located_metadata_error
-fi
+case "$GROUP" in
+  root-fields)
+    TEST=the_metadata_plane_keeps_the_roots
+    FILES="$SEL $GQL"
+    ;;
+  type-ref)
+    TEST=an_introspected_member_publishes_the_reference_type_reference
+    FILES="$SEL"
+    ;;
+  check-user)
+    TEST=check_user_exists_answers_absent_for_a_malformed_address
+    FILES="$HDL"
+    ;;
+  *)
+    TEST=every_reference_located_metadata_error
+    FILES="$SEL $GQL"
+    ;;
+esac
 SNAP=${SNAP:-/tmp/mc-$GROUP-snap}
 LOG=${LOG:-/tmp/mc-$GROUP-flip.log}
 OUT=/tmp/mc-$GROUP-test.out
@@ -30,14 +44,14 @@ export TEST_METADATA_REDIS_URL='redis://127.0.0.1:6380/15'
 say() { printf '%s\n' "$*" >> "$LOG"; }
 
 say "FLIP_START=$(date -u +%FT%TZ)"
+say "GROUP=$GROUP TEST_FILTER=$TEST MUTANTS=$(python3 "$MUT" names "$GROUP" | tr '\n' ' ')"
+say "FLIP_FILES=$(for f in $FILES; do basename "$f"; done | tr '\n' ' ')"
 say "TIP=$(git -C "$WT" rev-parse --short HEAD) WORKTREE_DIRTY=$(git -C "$WT" status --porcelain rust/crates | wc -l | tr -d ' ')"
 mkdir -p "$SNAP" || exit 3
-cp "$SEL" "$SNAP/selection.rs" || exit 3
-cp "$GQL" "$SNAP/graphql.rs" || exit 3
+for f in $FILES; do cp "$f" "$SNAP/$(basename "$f")" || exit 3; done
 python3 "$MUT" anchors >> "$LOG" 2>&1
 say "ANCHOR_CENSUS_RC=$?"
-git -C "$WT" diff -- rust/crates/server/src/metadata/api/selection.rs \
-  rust/crates/server/src/metadata/api/graphql.rs > "$SNAP/baseline.patch" || exit 3
+git -C "$WT" diff -- $FILES > "$SNAP/baseline.patch" || exit 3
 say "BASELINE_PATCH_LINES=$(wc -l < "$SNAP/baseline.patch" | tr -d ' ')"
 
 run_leg() {
@@ -87,17 +101,17 @@ for name in $(python3 "$MUT" names "$GROUP"); do
   say "FLIP_${name}_RC=$red COMPILE_ERRORS=$errs FAILED_LEGS=$failed LEG_HIT_LINES=$hit WANT=\"$expect\""
   leg_evidence "$name" "$expect"
 
-  cp "$SNAP/selection.rs" "$SEL"
-  cp "$SNAP/graphql.rs" "$GQL"
-  if cmp -s "$SEL" "$SNAP/selection.rs" && cmp -s "$GQL" "$SNAP/graphql.rs"; then
+  for f in $FILES; do cp "$SNAP/$(basename "$f")" "$f" || exit 3; done
+  restored=1
+  for f in $FILES; do cmp -s "$f" "$SNAP/$(basename "$f")" || restored=0; done
+  if [ "$restored" = 1 ]; then
     say "FLIP_${name}_RESTORE_MATCH=1"
   else
     say "FLIP_${name}_RESTORE_MATCH=0"
   fi
 done
 
-git -C "$WT" diff -- rust/crates/server/src/metadata/api/selection.rs \
-  rust/crates/server/src/metadata/api/graphql.rs > /tmp/mc-$GROUP-after.patch
+git -C "$WT" diff -- $FILES > /tmp/mc-$GROUP-after.patch
 say "RESTORED_DIFF_LINES=$(wc -l < /tmp/mc-$GROUP-after.patch | awk -v b="$SNAP/baseline.patch" '
   {n=$1} END{system("wc -l < " b " | tr -d \" \"")}' 2>/dev/null | tail -1)"
 say "RESTORED_PATCH_LINES=$(wc -l < /tmp/mc-$GROUP-after.patch | tr -d ' ') BASELINE_PATCH_LINES=$(wc -l < "$SNAP/baseline.patch" | tr -d ' ')"

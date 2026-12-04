@@ -45,6 +45,13 @@ grep -E '^test result:' /tmp/mc-module-suite.out | head -1 >> "$LOG"
 say "MODULE_FAILED=$(grep -c '\.\.\. FAILED' /tmp/mc-module-suite.out)"
 say "MODULE_COMPILE_ERRORS=$(grep -E '^error' /tmp/mc-module-suite.out | grep -vc 'error: test failed')"
 
+# The flip groups restore their snapshots with `cp`, which moves the source mtimes past the binary
+# built above, so `introspection-leg.sh` would refuse to run. Rebuild for it.
+cargo build -j 2 -p nudge-server --bin nudge-server >> "$LOG" 2>&1
+say "BUILD_FOR_INTROSPECTION_RC=$?"
+sh "$PDIR/introspection-leg.sh" >> "$LOG" 2>&1
+say "INTROSPECTION_LEG_RC=$?"
+
 cargo fmt --all --check >> "$LOG" 2>&1
 say "FMT_RECHECK_RC=$?"
 git -C "$WT" diff --stat -- rust/crates/server/src/metadata/api >> "$LOG" 2>&1

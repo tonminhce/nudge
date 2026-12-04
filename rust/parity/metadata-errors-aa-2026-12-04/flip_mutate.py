@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Apply or undo one named mutation of the metadata error-location code paths.
 
-Each mutant removes one of the eight mechanisms that make a `/metadata` validation error carry
-the same `locations` entry the reference answers, so a mutant that no pin notices means that
-mechanism is unproven. `anchors` counts the matches for every anchor without writing anything.
+Each mutant removes one mechanism that a pin on this block depends on: the eight that make a
+`/metadata` validation error carry the reference's `locations` entry, the four that keep the
+reference's root fields declared, the seven that build an introspected `type` reference, and the
+two that make `checkUserExists` answer `exists:false` instead of erroring. A mutant that no pin
+notices means that mechanism is unproven. `anchors` counts the matches for every anchor without
+writing anything.
 
 Prints `ANCHOR_HITS=<n>` and exits 3 when an anchor is not unique, so a renamed or duplicated
 site cannot silently skip a flip leg.
@@ -13,6 +16,41 @@ import sys
 
 SEL = "crates/server/src/metadata/api/selection.rs"
 GQL = "crates/server/src/metadata/api/graphql.rs"
+HDL = "crates/server/src/metadata/api/handlers.rs"
+
+TYPE_ARM = (
+    '            "type" => declared_type\n'
+    "                .map(|text| introspected_type_ref_answer(text, &selection.selection))\n"
+    "                .unwrap_or(Value::Null),\n"
+)
+OBJECT_LOOKUP = (
+    "                    object_field_type(type_name, name)\n"
+    "                        .or_else(|| scalar_field_type(type_name, name))\n"
+)
+ROOT_TEXTS = (
+    "                    ROOT_TYPE_TEXTS\n"
+    "                        .iter()\n"
+    "                        .find(|(root, _)| *root == name)\n"
+    "                        .map(|(_, text)| *text)\n"
+)
+INPUT_TYPE = (
+    "                    input_field_deprecation(type_name, name),\n"
+    "                    None,\n"
+    "                    Some(type_text),\n"
+)
+ARG_TYPE = (
+    "                    argument_deprecation(root_name, field_name, arg),\n"
+    "                    None,\n"
+    "                    Some(type_text),\n"
+)
+MALFORMED_OK = "    Ok(crate::auth::service::normalize_email(email).ok())\n"
+EMPTY_GUARD = (
+    '    if email.trim().is_empty() {\n'
+    '        return Err(GraphQlError::user_input("email should not be empty"));\n'
+    "    }\n"
+    "\n" + MALFORMED_OK
+)
+EXISTS_LEAF = "the reference declares CheckUserExist.exists as Boolean!"
 
 OBJECT_SPREAD = (
     "        if let Some(condition) = field.type_condition.as_deref() {\n"
@@ -108,6 +146,66 @@ MUTANTS = {
         "",
         "createFileUpload is declared by the live reference",
     ),
+    "type-arm-removed": (
+        SEL,
+        TYPE_ARM,
+        '            "type" => Value::Null,\n',
+        EXISTS_LEAF,
+    ),
+    "type-scalar-table-fallback": (
+        SEL,
+        OBJECT_LOOKUP,
+        "                    object_field_type(type_name, name)\n",
+        EXISTS_LEAF,
+    ),
+    "type-non-null-wrapper": (
+        SEL,
+        '        ("NON_NULL", None, stripped)\n',
+        '        ("NON_NULL", Some(stripped), "")\n',
+        EXISTS_LEAF,
+    ),
+    "type-list-wrapper": (
+        SEL,
+        '        ("LIST", None, rest)\n',
+        '        ("LIST", Some(rest), "")\n',
+        "a list member keeps its own NON_NULL wrapper",
+    ),
+    "type-root-texts": (
+        SEL,
+        ROOT_TEXTS,
+        "                    None\n",
+        "a root field resolves through ROOT_TYPE_TEXTS",
+    ),
+    "type-input-field": (
+        SEL,
+        INPUT_TYPE,
+        "                    input_field_deprecation(type_name, name),\n"
+        "                    None,\n"
+        "                    None,\n",
+        "an input object field carries its type reference too",
+    ),
+    "type-argument": (
+        SEL,
+        ARG_TYPE,
+        "                    argument_deprecation(root_name, field_name, arg),\n"
+        "                    None,\n"
+        "                    None,\n",
+        "an introspected argument carries the same wrapper chain as a field",
+    ),
+    "check-user-malformed-refused": (
+        HDL,
+        MALFORMED_OK,
+        "    crate::auth::service::normalize_email(email)\n"
+        "        .map(Some)\n"
+        '        .map_err(|_| GraphQlError::user_input("Email is not a valid email address"))\n',
+        "so the root must not error",
+    ),
+    "check-user-empty-allowed": (
+        HDL,
+        EMPTY_GUARD,
+        MALFORMED_OK,
+        "an empty email must be refused rather than answered as absent",
+    ),
 }
 
 
@@ -127,6 +225,19 @@ GROUPS = {
         "root-fields-record-permissions",
         "root-fields-complete-file-upload",
         "root-fields-create-file-upload",
+    ),
+    "type-ref": (
+        "type-arm-removed",
+        "type-input-field",
+        "type-list-wrapper",
+        "type-non-null-wrapper",
+        "type-root-texts",
+        "type-scalar-table-fallback",
+        "type-argument",
+    ),
+    "check-user": (
+        "check-user-empty-allowed",
+        "check-user-malformed-refused",
     ),
 }
 

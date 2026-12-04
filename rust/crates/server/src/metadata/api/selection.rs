@@ -13026,6 +13026,7 @@ fn include_deprecated(selection: &FieldSelection) -> bool {
 
 fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
     let roots = crate::metadata::api::operation_kind::roots_of_type_name(type_name);
+    let from_roots = roots.is_some();
     let entries: Vec<(&'static str, Option<&'static str>)> = if let Some(names) = roots {
         names
             .into_iter()
@@ -13058,7 +13059,23 @@ fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
             .into_iter()
             .filter(|(_, reason)| keep || reason.is_none())
             .map(|(name, reason)| {
-                member_answer(name, reason, Some(type_name), &selection.selection)
+                let declared = if from_roots {
+                    ROOT_TYPE_TEXTS
+                        .iter()
+                        .find(|(root, _)| *root == name)
+                        .map(|(_, text)| *text)
+                } else {
+                    object_field_type(type_name, name)
+                        .or_else(|| scalar_field_type(type_name, name))
+                };
+
+                member_answer(
+                    name,
+                    reason,
+                    Some(type_name),
+                    declared,
+                    &selection.selection,
+                )
             })
             .collect(),
     )
@@ -13074,11 +13091,12 @@ fn input_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
         fields
             .iter()
             .filter(|(name, _, _, _)| keep || input_field_deprecation(type_name, name).is_none())
-            .map(|(name, _, _, _)| {
+            .map(|(name, type_text, _, _)| {
                 member_answer(
                     name,
                     input_field_deprecation(type_name, name),
                     None,
+                    Some(type_text),
                     &selection.selection,
                 )
             })
@@ -13086,10 +13104,47 @@ fn input_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
     )
 }
 
+fn introspected_type_ref_answer(type_text: &str, selections: &[FieldSelection]) -> Value {
+    let (kind, name, inner) = if let Some(stripped) = type_text.strip_suffix('!') {
+        ("NON_NULL", None, stripped)
+    } else if let Some(rest) = type_text
+        .strip_prefix('[')
+        .and_then(|value| value.strip_suffix(']'))
+    {
+        ("LIST", None, rest)
+    } else {
+        match resolve_introspected_type(type_text) {
+            Some((kind, leaf)) => (kind, Some(leaf), ""),
+            None => return Value::Null,
+        }
+    };
+    let mut output = Map::new();
+
+    for selection in selections {
+        let value = match selection.name.as_str() {
+            "kind" => json!(kind),
+            "name" => name.map(|name| json!(name)).unwrap_or(Value::Null),
+            "ofType" => {
+                if inner.is_empty() {
+                    Value::Null
+                } else {
+                    introspected_type_ref_answer(inner, &selection.selection)
+                }
+            }
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), value);
+    }
+
+    Value::Object(output)
+}
+
 fn member_answer(
     name: &str,
     reason: Option<&'static str>,
     root_type: Option<&str>,
+    declared_type: Option<&'static str>,
     selections: &[FieldSelection],
 ) -> Value {
     let mut output = Map::new();
@@ -13099,6 +13154,9 @@ fn member_answer(
             "name" => json!(name),
             "isDeprecated" => json!(reason.is_some()),
             "deprecationReason" => reason.map(|reason| json!(reason)).unwrap_or(Value::Null),
+            "type" => declared_type
+                .map(|text| introspected_type_ref_answer(text, &selection.selection))
+                .unwrap_or(Value::Null),
             "args" => {
                 let Some(type_name) = root_type else {
                     output.insert(
@@ -13133,11 +13191,12 @@ fn field_arguments_answer(root_name: &str, field_name: &str, selection: &FieldSe
             .filter(|(arg, _, _, _)| {
                 keep || argument_deprecation(root_name, field_name, arg).is_none()
             })
-            .map(|(arg, _, _, _)| {
+            .map(|(arg, type_text, _, _)| {
                 member_answer(
                     arg,
                     argument_deprecation(root_name, field_name, arg),
                     None,
+                    Some(type_text),
                     &selection.selection,
                 )
             })
@@ -17939,5 +17998,90 @@ mod tests {
                  so it stays in ROOT_FIELDS even though the reference core /graphql omits it"
             );
         }
+    }
+
+    #[test]
+    fn an_introspected_member_publishes_the_reference_type_reference_on_metadata() {
+        let (object, _) = selected_operation(
+            "query T { __type(name: \"CheckUserExist\") { fields { name type { kind name ofType { kind name ofType { kind name } } } } } }",
+        );
+        let answer = introspection_type_answer(object.argument("name"), &object.selection);
+
+        assert_eq!(
+            member_entry(&answer, "fields", "exists")["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "SCALAR", "name": "Boolean", "ofType": null
+            }}),
+            "the reference declares CheckUserExist.exists as Boolean! and the plane must carry the wrapper"
+        );
+
+        let (application, _) = selected_operation(
+            "query T { __type(name: \"Application\") { fields { name type { kind name ofType { kind name ofType { kind name ofType { kind name ofType { kind name } } } } } } } }",
+        );
+        let application_answer =
+            introspection_type_answer(application.argument("name"), &application.selection);
+
+        assert_eq!(
+            member_entry(&application_answer, "fields", "agents")["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "LIST", "name": null, "ofType": {
+                    "kind": "NON_NULL", "name": null, "ofType": {
+                        "kind": "OBJECT", "name": "Agent", "ofType": null
+                    }
+                }
+            }}),
+            "a list member keeps its own NON_NULL wrapper the way the reference renders [Agent!]!"
+        );
+
+        let (root, _) = selected_operation(
+            "query T { __type(name: \"Query\") { fields { name type { kind name ofType { kind name ofType { kind name } } } } } }",
+        );
+        let root_answer = introspection_type_answer(root.argument("name"), &root.selection);
+
+        assert_eq!(
+            member_entry(&root_answer, "fields", "checkUserExists")["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "OBJECT", "name": "CheckUserExist", "ofType": null
+            }}),
+            "a root field resolves through ROOT_TYPE_TEXTS, not only an object field"
+        );
+
+        let (input, _) = selected_operation(
+            "query T { __type(name: \"CreateApiKeyInput\") { inputFields { name type { kind name ofType { kind name ofType { kind name } } } } } }",
+        );
+        let input_answer = introspection_type_answer(input.argument("name"), &input.selection);
+
+        assert_eq!(
+            member_entry(&input_answer, "inputFields", "name")["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "SCALAR", "name": "String", "ofType": null
+            }}),
+            "an input object field carries its type reference too"
+        );
+
+        let (mutation, _) = selected_operation(
+            "query T { __type(name: \"Mutation\") { fields { name args { name type { kind name ofType { kind name ofType { kind name } } } } } } }",
+        );
+        let mutation_answer =
+            introspection_type_answer(mutation.argument("name"), &mutation.selection);
+        let renew = member_entry(&mutation_answer, "fields", "renewToken");
+
+        assert_eq!(
+            renew["args"].as_array().map(|args| args.len()),
+            Some(1),
+            "renewToken declares only appToken on the reference plane"
+        );
+        assert_eq!(
+            renew["args"][0]["name"],
+            json!("appToken"),
+            "the argument name the reference declares, which the REST step does not use"
+        );
+        assert_eq!(
+            renew["args"][0]["type"],
+            json!({"kind": "NON_NULL", "name": null, "ofType": {
+                "kind": "SCALAR", "name": "String", "ofType": null
+            }}),
+            "an introspected argument carries the same wrapper chain as a field"
+        );
     }
 }

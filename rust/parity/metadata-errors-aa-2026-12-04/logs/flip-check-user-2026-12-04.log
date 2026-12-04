@@ -1,0 +1,47 @@
+FLIP_START=2026-12-04T09:27:42Z
+GROUP=check-user TEST_FILTER=check_user_exists_answers_absent_for_a_malformed_address MUTANTS=check-user-empty-allowed check-user-malformed-refused 
+FLIP_FILES=handlers.rs 
+TIP=5a8292fe WORKTREE_DIRTY=2
+ANCHOR check-user-empty-allowed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR check-user-malformed-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-argument hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-arm-removed hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-input-field hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-list-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-non-null-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-root-texts hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-scalar-table-fallback hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=107
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2610 filtered out; finished in 0.01s
+BASE_COMPILE_ERRORS=0
+APPLY check-user-empty-allowed crates/server/src/metadata/api/handlers.rs
+FLIP_check-user-empty-allowed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="an empty email must be refused rather than answered as absent"
+FLIP_check-user-empty-allowed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_check-user-empty-allowed_EXPECT_HITS=1
+FLIP_check-user-empty-allowed_PANIC=thread 'metadata::api::handlers::tests::check_user_exists_answers_absent_for_a_malformed_address_and_refuses_an_empty_one' (43165119) panicked at crates/server/src/metadata/api/handlers.rs:6672:18: an empty email must be refused rather than answered as absent 
+FLIP_check-user-empty-allowed_RESTORE_MATCH=1
+APPLY check-user-malformed-refused crates/server/src/metadata/api/handlers.rs
+FLIP_check-user-malformed-refused_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="so the root must not error"
+FLIP_check-user-malformed-refused_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_check-user-malformed-refused_EXPECT_HITS=1
+FLIP_check-user-malformed-refused_PANIC=thread 'metadata::api::handlers::tests::check_user_exists_answers_absent_for_a_malformed_address_and_refuses_an_empty_one' (43171449) panicked at crates/server/src/metadata/api/handlers.rs:6659:9: the live reference answers checkUserExists(exists:false) for a malformed address, so the root must not error: Err(GraphQlError { message: "Email is not a valid email address", code: "BAD_USER_INPUT", extensions: Object {}, locations: None, sub_code_for_rest_only: false }) 
+FLIP_check-user-malformed-refused_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=107
+RESTORED_PATCH_LINES=107 BASELINE_PATCH_LINES=107
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2610 filtered out; finished in 0.00s
+FLIP_DONE=2026-12-04T09:29:42Z

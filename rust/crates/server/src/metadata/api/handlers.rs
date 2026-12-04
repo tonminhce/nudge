@@ -1906,16 +1906,33 @@ async fn sign_out(
     Ok(json!(true))
 }
 
+fn absent_user_answer() -> Value {
+    json!({
+        "__typename": "CheckUserExist",
+        "exists": false,
+        "availableWorkspacesCount": 0,
+        "isEmailVerified": false,
+    })
+}
+
+fn check_user_email_argument(email: &str) -> Result<Option<String>, GraphQlError> {
+    if email.trim().is_empty() {
+        return Err(GraphQlError::user_input("email should not be empty"));
+    }
+
+    Ok(crate::auth::service::normalize_email(email).ok())
+}
+
 async fn check_user_exists(
     state: &AppState,
     selection: &FieldSelection,
     variables: &Value,
 ) -> Result<Value, GraphQlError> {
-    let email = public_argument_text(selection, variables, "email")
-        .filter(|value| !value.trim().is_empty())
-        .ok_or_else(|| GraphQlError::user_input("email is required"))?;
-    let email = crate::auth::service::normalize_email(&email)
-        .map_err(|error| auth_graphql_error(&error))?;
+    let Some(email) = check_user_email_argument(
+        &public_argument_text(selection, variables, "email").unwrap_or_default(),
+    )? else {
+        return Ok(absent_user_answer());
+    };
     let user: Option<(Uuid, bool)> = sqlx::query_as(
         "SELECT id, \"isEmailVerified\" FROM core.\"user\" \
          WHERE email = $1 AND \"deletedAt\" IS NULL",
@@ -1925,12 +1942,7 @@ async fn check_user_exists(
     .await
     .map_err(|error| GraphQlError::internal(error.to_string()))?;
     let Some((user_id, is_email_verified)) = user else {
-        return Ok(json!({
-            "__typename": "CheckUserExist",
-            "exists": false,
-            "availableWorkspacesCount": 0,
-            "isEmailVerified": false,
-        }));
+        return Ok(absent_user_answer());
     };
     let available_workspaces_count: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM core.\"userWorkspace\" uw \
@@ -6636,5 +6648,50 @@ mod tests {
             "the metadata plane renders the message descriptor rather than publishing the object"
         );
         assert!(mapped.extensions["userFriendlyMessage"].is_string());
+    }
+
+    #[test]
+    fn check_user_exists_answers_absent_for_a_malformed_address_and_refuses_an_empty_one() {
+        let malformed = super::check_user_email_argument("not-a-email");
+
+        assert!(
+            matches!(malformed, Ok(None)),
+            "the live reference answers checkUserExists(exists:false) for a malformed address, \
+             so the root must not error: {malformed:?}"
+        );
+
+        let normalized = super::check_user_email_argument(" Mixed@Example.COM ")
+            .ok()
+            .flatten();
+
+        assert_eq!(
+            normalized,
+            Some("mixed@example.com".to_string()),
+            "a well-formed address reaches the query normalized the way the reference stores it"
+        );
+
+        for blank in ["", "   "] {
+            let error = super::check_user_email_argument(blank)
+                .err()
+                .expect("an empty email must be refused rather than answered as absent");
+
+            assert_eq!(error.code, "BAD_USER_INPUT");
+            assert_eq!(error.message, "email should not be empty");
+        }
+
+        assert_eq!(
+            super::absent_user_answer()["exists"],
+            json!(false),
+            "the absent-user answer carries the reference's exists:false"
+        );
+        assert_eq!(
+            super::absent_user_answer()["availableWorkspacesCount"],
+            json!(0)
+        );
+        assert_eq!(
+            super::absent_user_answer()["isEmailVerified"],
+            json!(false),
+            "the reference answers all three CheckUserExist fields for an unknown address"
+        );
     }
 }
