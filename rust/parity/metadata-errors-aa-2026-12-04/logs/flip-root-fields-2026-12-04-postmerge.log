@@ -1,0 +1,48 @@
+FLIP_START=2026-12-04T09:11:39Z
+TIP=5a8292fe WORKTREE_DIRTY=0
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=0
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.00s
+BASE_COMPILE_ERRORS=0
+APPLY root-fields-current-workspace crates/server/src/metadata/api/selection.rs
+FLIP_root-fields-current-workspace_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="currentWorkspace is declared by the live reference"
+FLIP_root-fields-current-workspace_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_root-fields-current-workspace_EXPECT_HITS=1
+FLIP_root-fields-current-workspace_PANIC=thread 'metadata::api::selection::tests::the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata' (43084472) panicked at crates/server/src/metadata/api/selection.rs:17935:13: currentWorkspace is declared by the live reference /metadata and reached through server/src/query/entry/graphql.rs:3729, so it stays in ROOT_FIELDS even though the reference core /graphql omits it 
+FLIP_root-fields-current-workspace_RESTORE_MATCH=1
+APPLY root-fields-record-permissions crates/server/src/metadata/api/selection.rs
+FLIP_root-fields-record-permissions_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="recordPermissions is declared by the live reference"
+FLIP_root-fields-record-permissions_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_root-fields-record-permissions_EXPECT_HITS=1
+FLIP_root-fields-record-permissions_PANIC=thread 'metadata::api::selection::tests::the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata' (43085696) panicked at crates/server/src/metadata/api/selection.rs:17935:13: recordPermissions is declared by the live reference /metadata and reached through front-app/src/record_merge.rs:250, so it stays in ROOT_FIELDS even though the reference core /graphql omits it 
+FLIP_root-fields-record-permissions_RESTORE_MATCH=1
+APPLY root-fields-complete-file-upload crates/server/src/metadata/api/selection.rs
+FLIP_root-fields-complete-file-upload_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="completeFileUpload is declared by the live reference"
+FLIP_root-fields-complete-file-upload_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_root-fields-complete-file-upload_EXPECT_HITS=1
+FLIP_root-fields-complete-file-upload_PANIC=thread 'metadata::api::selection::tests::the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata' (43086835) panicked at crates/server/src/metadata/api/selection.rs:17935:13: completeFileUpload is declared by the live reference /metadata and reached through front-core/src/file_upload.rs:258, so it stays in ROOT_FIELDS even though the reference core /graphql omits it 
+FLIP_root-fields-complete-file-upload_RESTORE_MATCH=1
+APPLY root-fields-create-file-upload crates/server/src/metadata/api/selection.rs
+FLIP_root-fields-create-file-upload_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="createFileUpload is declared by the live reference"
+FLIP_root-fields-create-file-upload_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_root-fields-create-file-upload_EXPECT_HITS=1
+FLIP_root-fields-create-file-upload_PANIC=thread 'metadata::api::selection::tests::the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata' (43088204) panicked at crates/server/src/metadata/api/selection.rs:17935:13: createFileUpload is declared by the live reference /metadata and reached through front-core/src/file_upload.rs:246, so it stays in ROOT_FIELDS even though the reference core /graphql omits it 
+FLIP_root-fields-create-file-upload_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=0
+RESTORED_PATCH_LINES=0 BASELINE_PATCH_LINES=0
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.00s
+FLIP_DONE=2026-12-04T09:12:47Z

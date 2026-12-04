@@ -1,0 +1,12 @@
+connect=http://127.0.0.1:3001/graphql path=/graphql
+__type(Query) http=200 fields=116
+__type(Query, includeDeprecated) http=200 fields=116 deprecated=0
+__type(Mutation) http=200 fields=418
+__type(Mutation, includeDeprecated) http=200 fields=418 deprecated=0
+currentWorkspace     http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "currentWorkspace" on type "Query".
+recordPermissions    http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "recordPermissions" on type "Query".
+search               http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "id" on type "SearchRecord".
+abortFileUpload      http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "abortFileUpload" on type "Mutation".
+completeFileUpload   http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "completeFileUpload" on type "Mutation".
+createFileUpload     http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "createFileUpload" on type "Mutation".
+search-typename      http=200 declared=absent data[search=dict] code=- message=-

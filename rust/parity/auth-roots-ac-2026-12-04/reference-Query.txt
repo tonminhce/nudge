@@ -1,0 +1,25 @@
+# plane=Query introspection_http=200 fields=163
+SIGNATURE checkUserExists(email: String!, captchaToken: String): CheckUserExist!
+NOARGS checkUserExists http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"checkUserExists\" argument \"email\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG checkUserExists http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Query.checkUserExists\"."
+BADARG checkUserExists http=200 code=- subCode=- data={"checkUserExists": {"__typename": "CheckUserExist"}} errorCount=0 message="-"
+UNAUTH checkUserExists http=200 code=- subCode=- data={"checkUserExists": {"__typename": "CheckUserExist"}} errorCount=0 message="-"
+ROOT checkUserExists argTypes=String
+SIGNATURE validatePasswordResetToken(passwordResetToken: String!): ValidatePasswordResetToken!
+NOARGS validatePasswordResetToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"validatePasswordResetToken\" argument \"passwordResetToken\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG validatePasswordResetToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Query.validatePasswordResetToken\"."
+BADARG validatePasswordResetToken http=200 code=BAD_USER_INPUT subCode=- data=null errorCount=1 message="passwordResetToken should not be empty"
+UNAUTH validatePasswordResetToken http=200 code=BAD_USER_INPUT subCode=- data=null errorCount=1 message="passwordResetToken should not be empty"
+ROOT validatePasswordResetToken argTypes=String
+SIGNATURE findWorkspaceInvitations(): [WorkspaceInvitation!]!
+NOARGS findWorkspaceInvitations SKIP no declared arguments
+UNKNOWNARG findWorkspaceInvitations http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Unknown argument \"zzParityProbe\" on field \"Query.findWorkspaceInvitations\"."
+BADARG findWorkspaceInvitations http=200 code=- subCode=- data={"findWorkspaceInvitations": []} errorCount=0 message="-"
+UNAUTH findWorkspaceInvitations http=200 code=UNAUTHENTICATED subCode=UNAUTHENTICATED data=null errorCount=1 message="Missing authentication token"
+ROOT findWorkspaceInvitations argTypes=-
+SIGNATURE twoFactorAuthenticationBackupCodeStatus(): TwoFactorAuthenticationBackupCodeStatus!
+NOARGS twoFactorAuthenticationBackupCodeStatus SKIP no declared arguments
+UNKNOWNARG twoFactorAuthenticationBackupCodeStatus http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Unknown argument \"zzParityProbe\" on field \"Query.twoFactorAuthenticationBackupCodeStatus\"."
+BADARG twoFactorAuthenticationBackupCodeStatus http=200 code=- subCode=- data={"twoFactorAuthenticationBackupCodeStatus": {"__typename": "TwoFactorAuthenticationBackupC errorCount=0 message="-"
+UNAUTH twoFactorAuthenticationBackupCodeStatus http=200 code=UNAUTHENTICATED subCode=UNAUTHENTICATED data=null errorCount=1 message="Missing authentication token"
+ROOT twoFactorAuthenticationBackupCodeStatus argTypes=-
