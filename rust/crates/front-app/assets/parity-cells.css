@@ -29,7 +29,8 @@
 }
 
 .record-index-toolbar-button,
-.record-index-toolbar-actions .record-sort-popover > .t-popover-trigger {
+.record-index-toolbar-actions .record-sort-popover > .t-popover-trigger,
+.record-index-toolbar-actions .record-filter-popover > .t-popover-trigger {
   position: relative;
   top: 0;
   left: 0;
@@ -53,8 +54,9 @@
 }
 
 .record-index-toolbar-button:hover:not(:disabled),
-.record-index-toolbar-actions .record-sort-popover > .t-popover-trigger:hover {
-  background: var(--t-background-tertiary);
+.record-index-toolbar-actions .record-sort-popover > .t-popover-trigger:hover,
+.record-index-toolbar-actions .record-filter-popover > .t-popover-trigger:hover {
+  background: var(--t-background-transparent-light);
 }
 
 .record-index-toolbar-button:disabled {

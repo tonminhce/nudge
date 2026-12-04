@@ -1,0 +1,349 @@
+{
+  "target": "nudge",
+  "origin": "http://127.0.0.1:3043",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T09:24:41.306Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "opened": true,
+  "idle": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "body",
+      "cls": [],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": null,
+      "placeholder": null,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      }
+    },
+    "items": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0
+    },
+    "overlay": null,
+    "sidePanelPresent": false
+  },
+  "addColumnOpen": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "input",
+      "cls": [
+        "record-column-add-search-input"
+      ],
+      "ariaLabel": "Search fields",
+      "role": null,
+      "tabindex": null,
+      "placeholder": "Search fields",
+      "rect": {
+        "x": 1244,
+        "y": 138.5,
+        "w": 182,
+        "h": 15
+      }
+    },
+    "items": [
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Lists"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Emails"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Opportunities"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Message Participants"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Tasks"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Updated by"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Notes"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Chats"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Avatar File"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Events"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Last update"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Avatar"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0
+    },
+    "overlay": null,
+    "sidePanelPresent": false
+  },
+  "afterArrowDown": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "input",
+      "cls": [
+        "record-column-add-search-input"
+      ],
+      "ariaLabel": "Search fields",
+      "role": null,
+      "tabindex": null,
+      "placeholder": "Search fields",
+      "rect": {
+        "x": 1244,
+        "y": 138.5,
+        "w": 182,
+        "h": 15
+      }
+    },
+    "items": [
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Lists"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Emails"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Opportunities"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Message Participants"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Tasks"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Updated by"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Notes"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Chats"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Avatar File"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Events"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Last update"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": null,
+        "ariaLabel": null,
+        "text": "Avatar"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0
+    },
+    "overlay": null,
+    "sidePanelPresent": false
+  },
+  "recordLinkClicked": true,
+  "sidePanel": {
+    "url": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "side-panel-icon-button",
+        "side-panel-icon-button-outline"
+      ],
+      "ariaLabel": "Close side panel",
+      "role": null,
+      "tabindex": null,
+      "placeholder": null,
+      "rect": {
+        "x": 1408,
+        "y": 11.5,
+        "w": 24,
+        "h": 24
+      }
+    },
+    "items": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0
+    },
+    "overlay": {
+      "cls": [
+        "record-side-panel-shell",
+        "routed-record-side-panel-shell"
+      ],
+      "position": "fixed",
+      "inset": "0px 0px 0px 1040px",
+      "zIndex": "21",
+      "width": "400px",
+      "height": "900px",
+      "rect": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      }
+    },
+    "sidePanelPresent": true
+  }
+}
