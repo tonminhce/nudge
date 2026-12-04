@@ -3170,6 +3170,56 @@ def fidelity_selftest():
     if jwt_claims("a.b.c") != {} or jwt_claims(None) != {}:
         failures.append("jwt_claims does not return an empty claim set for a malformed token, so the "
                         "expired-token age proof would raise instead of marking the case unproven")
+    import base64 as _b64
+
+    def _aged_jwt(exp_value):
+        def _seg(obj):
+            return _b64.urlsafe_b64encode(json.dumps(obj).encode()).decode().rstrip("=")
+        return "%s.%s.sig" % (_seg({"alg": "HS256", "typ": "JWT"}), _seg({"exp": exp_value}))
+
+    _probe_now = 1000000
+    _aged = _aged_jwt(_probe_now - 10)
+    _live = _aged_jwt(_probe_now + 3600)
+    _stale = _aged_jwt(_probe_now - REF_TOKEN_KEEP_SECONDS - 5)
+    _spent, _kept = take_expired_ref_token([{"token": _aged}, {"token": _live}], _probe_now)
+    if _spent != _aged or len(_kept) != 1 or _kept[0].get("token") != _live:
+        failures.append("take_expired_ref_token does not spend exactly the aged reference token and keep "
+                        "the live one, so the #219 probe either replays a token forever or throws away "
+                        "the entry the next run needs")
+    _again, _kept_again = take_expired_ref_token(_kept, _probe_now)
+    if _again or len(_kept_again) != 1:
+        failures.append("take_expired_ref_token spends a token whose exp is still in the future, so a "
+                        "fresh reference token would answer the expiry probe and read as parity")
+    if ref_token_exp("a.b.c") or ref_token_exp(None) or ref_token_exp(_aged) != _probe_now - 10:
+        failures.append("ref_token_exp does not report 0 for an unusable token and the real exp for a "
+                        "readable one, so the chronicle could keep an entry no run can age")
+    _stored = keep_ref_token(_kept, _live, _probe_now)
+    if len(_stored) != 2 or _stored[-1].get("exp") != _probe_now + 3600 or not _stored[-1].get("storedAt"):
+        failures.append("keep_ref_token does not append the live reference token with its exp, so the "
+                        "deferred expiry probe can never become decidable in a later run")
+    if keep_ref_token([{"token": _stale}], None, _probe_now):
+        failures.append("keep_ref_token holds a reference token past the aging window, so the chronicle "
+                        "grows across runs and an entry nobody can spend stays on disk")
+    if keep_ref_token(_kept, "a.b.c", _probe_now) != _kept:
+        failures.append("keep_ref_token stores a token with no readable exp, so a later run cannot tell "
+                        "it from a genuinely aged reference token")
+    if load_ref_token_chronicle("/tmp/definitely-not-a-chronicle.json") != []:
+        failures.append("load_ref_token_chronicle does not treat a missing sidecar as empty, so the "
+                        "first run after a /tmp sweep would raise instead of filing the gap")
+    if not save_ref_token_chronicle([], "/tmp/nudge-chronicle-selftest.json"):
+        failures.append("save_ref_token_chronicle cannot write the sidecar, so aged tokens would never "
+                        "be available to the next measure run")
+    try:
+        _mode = _os_stat_perm("/tmp/nudge-chronicle-selftest.json")
+    except OSError:
+        _mode = None
+    if _mode is not None and _mode & 0o077:
+        failures.append("the reference-token chronicle is world-readable, so a credential file would be "
+                        "exposed to every process on the host")
+    try:
+        os.remove("/tmp/nudge-chronicle-selftest.json")
+    except OSError:
+        pass
     unresolved_probe = {"broken": "x.rs:0"}
     if not [k for k in ("broken",) if str(unresolved_probe.get(k, "")).endswith(":0")]:
         failures.append("the loud anchor guard predicate never flags an unresolved :0 anchor, so a "
@@ -4795,6 +4845,69 @@ def envelope_probe_fields(env):
 
 EXPIRED_PROOF = {}
 
+REF_TOKEN_CHRONICLE = os.environ.get("NUDGE_REF_TOKEN_CHRONICLE",
+                                     "/tmp/nudge-ref-token-chronicle.json")
+REF_TOKEN_KEEP_SECONDS = 24 * 3600
+
+
+def ref_token_exp(token):
+    try:
+        return int(jwt_claims(token).get("exp") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def load_ref_token_chronicle(path=None):
+    try:
+        stored = json.load(open(path or REF_TOKEN_CHRONICLE))
+    except Exception:
+        return []
+    return stored if isinstance(stored, list) else []
+
+
+def take_expired_ref_token(entries, now=None):
+    now = int(time.time()) if now is None else now
+    spent = None
+    kept = []
+    for entry in entries:
+        token = entry.get("token") if isinstance(entry, dict) else entry
+        exp = ref_token_exp(token)
+        if exp and exp < now and spent is None:
+            spent = token
+            continue
+        kept.append(entry)
+    return spent, kept
+
+
+def keep_ref_token(entries, token, now=None):
+    now = int(time.time()) if now is None else now
+    kept = []
+    for entry in entries:
+        entry_token = entry.get("token") if isinstance(entry, dict) else entry
+        exp = ref_token_exp(entry_token)
+        if exp and exp > now - REF_TOKEN_KEEP_SECONDS:
+            kept.append(entry)
+    if token:
+        exp = ref_token_exp(token)
+        if exp:
+            kept.append(OrderedDict((("token", token), ("exp", exp), ("storedAt", now))))
+    return kept
+
+
+def save_ref_token_chronicle(entries, path=None):
+    target = path or REF_TOKEN_CHRONICLE
+    try:
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as handle:
+            json.dump(entries, handle)
+        return True
+    except Exception:
+        return False
+
+
+def _os_stat_perm(path):
+    return os.stat(path).st_mode & 0o777
+
 
 def mint_expired_token():
     env_path = os.environ.get("NUDGE_SERVER_ENV", "/tmp/nudge-server.env")
@@ -4930,7 +5043,14 @@ def people_total(url, token, host):
 
 def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port_core_url,
                       ref_token, port_token, ref_host, ref_creds):
-    expired_ref = ref_creds.get("accessToken")
+    chronicle = load_ref_token_chronicle()
+    expired_ref, chronicle = take_expired_ref_token(chronicle)
+    expired_ref_source = "chronicle" if expired_ref else "none"
+    if ref_creds.get("accessToken"):
+        expired_ref = ref_creds["accessToken"]
+        expired_ref_source = "creds"
+    chronicle = keep_ref_token(chronicle, ref_token)
+    chronicle_saved = save_ref_token_chronicle(chronicle)
     expired_port = mint_expired_token()
     login_token = None
     try:
@@ -5037,6 +5157,9 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
             EXPIRED_PROOF[plane] = OrderedDict((
                 ("reference", envelope_probe_fields(ref_env)),
                 ("port", envelope_probe_fields(port_env)),
+                ("referenceTokenSource", expired_ref_source),
+                ("referenceChronicleEntries", len(chronicle)),
+                ("referenceChronicleSaved", chronicle_saved),
                 ("referenceTokenExpired", bool(expired_ref
                     and jwt_claims(expired_ref).get("exp", 0) < int(time.time()))),
                 ("portTokenExpired", bool(expired_port
@@ -5053,7 +5176,11 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
                     line_for(None, None, "error-code", plane),
                     "error-envelope",
                     note="measurement gap: the expired-token probe did not reach the expiry "
-                         "rejection on both sides, so parity for this case is unproven")
+                         "rejection on both sides, so parity for this case is unproven (reference "
+                         "token source %s, %d aged entry(ies) held; the reference half needs a token "
+                         "from a run at least one access-token lifetime earlier, since its signing "
+                         "secret is not ours to forge an expiry with)" % (
+                             expired_ref_source, len(chronicle)))
                 continue
         elif case["name"].startswith("wrong-token-type:"):
             if not login_token:
