@@ -1,0 +1,27 @@
+START=2026-12-04T09:11:08Z
+START_AVAIL_KIB=49682168
+PRIOR_LEGS_LOG=/tmp/ci290-flips.log (BASE, M1-M6)
+FLIP M7 line=127
+APPLIED line=127 -> Operator::Is,
+M7_PRE_AVAIL_KIB=49681888
+M7_RC=101
+M7_RESULT=test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.01s
+M7_COMPILE_ERRORS=0
+M7_FAILED=1
+M7_ENOSPC=0
+M7_FAILDETAIL=thread 'query::filter::model::tests::the_keyset_and_search_operators_stay_reachable_past_the_type_gate' (43080628) panicked at crates/server/src/query/filter/model.rs:1465:17:|search refused: Operator "search" is not valid for field "searchVector" of type TS_VECTOR - Allowed operators: eq, neq, is|n
+M7_POST_AVAIL_KIB=49182004
+RESTORE_EXACT model True
+GREEN_PRE_AVAIL_KIB=49183796
+GREEN_RC=0
+GREEN_RESULT=test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.01s
+GREEN_COMPILE_ERRORS=0
+GREEN_FAILED=0
+GREEN_ENOSPC=0
+GREEN_FAILDETAIL=
+GREEN_POST_AVAIL_KIB=48961656
+DISK avail=48961656 KiB
+RC_LEGS=2
+RESTORES=1
+END=2026-12-04T09:12:01Z
+FLIPS_DONE=1
