@@ -1,0 +1,144 @@
+# level1_types=28
+TYPE ActivateWorkspaceInput kind=INPUT_OBJECT http=200 members=1
+  displayName: String
+TYPE ApiKey kind=OBJECT http=200 members=7
+  id: UUID!
+  name: String!
+  expiresAt: DateTime!
+  revokedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  role: Role!
+TYPE ApiKeyToken kind=OBJECT http=200 members=1
+  token: String!
+TYPE AuthTokens kind=OBJECT http=200 members=1
+  tokens: AuthTokenPair!
+TYPE AvailableWorkspacesAndAccessTokens kind=OBJECT http=200 members=2
+  tokens: AuthTokenPair!
+  availableWorkspaces: AvailableWorkspaces!
+TYPE CheckUserExist kind=OBJECT http=200 members=3
+  exists: Boolean!
+  availableWorkspacesCount: Float!
+  isEmailVerified: Boolean!
+TYPE CreateApiKeyInput kind=INPUT_OBJECT http=200 members=4
+  name: String!
+  expiresAt: String!
+  revokedAt: String
+  roleId: UUID!
+TYPE DeleteTwoFactorAuthenticationMethod kind=OBJECT http=200 members=1
+  success: Boolean!
+TYPE EmailPasswordResetLink kind=OBJECT http=200 members=1
+  success: Boolean!
+TYPE Impersonate kind=OBJECT http=200 members=2
+  loginToken: AuthToken!
+  workspace: WorkspaceUrlsAndId!
+TYPE InitiateTwoFactorAuthenticationProvisioning kind=OBJECT http=200 members=1
+  uri: String!
+TYPE InvalidatePassword kind=OBJECT http=200 members=1
+  success: Boolean!
+TYPE ResendEmailVerificationToken kind=OBJECT http=200 members=1
+  success: Boolean!
+TYPE RevokeApiKeyInput kind=INPUT_OBJECT http=200 members=1
+  id: UUID!
+TYPE SendInvitations kind=OBJECT http=200 members=3
+  success: Boolean!
+  errors: [String!]!
+  result: [WorkspaceInvitation!]!
+TYPE SignUp kind=OBJECT http=200 members=2
+  loginToken: AuthToken!
+  workspace: WorkspaceUrlsAndId!
+TYPE StopImpersonation kind=OBJECT http=200 members=1
+  canRestoreImpersonatorSession: Boolean!
+TYPE String kind=SCALAR http=200 members=0
+TYPE TwoFactorAuthenticationBackupCodeStatus kind=OBJECT http=200 members=1
+  remainingBackupCodeCount: Int!
+TYPE TwoFactorAuthenticationBackupCodes kind=OBJECT http=200 members=1
+  backupCodes: [String!]!
+TYPE TwoFactorAuthenticationRecoveryCode kind=OBJECT http=200 members=2
+  recoveryCode: String!
+  expiresAt: DateTime!
+TYPE TwoFactorAuthenticationRecoveryCodeRedemption kind=OBJECT http=200 members=3
+  tokens: AuthTokenPair
+  provisioningUri: String
+  isTwoFactorAuthenticationReset: Boolean!
+TYPE UUID kind=SCALAR http=200 members=0
+TYPE ValidatePasswordResetToken kind=OBJECT http=200 members=3
+  id: UUID!
+  email: String!
+  hasPassword: Boolean!
+TYPE VerifyEmailAndGetLoginToken kind=OBJECT http=200 members=2
+  loginToken: AuthToken!
+  workspaceUrls: WorkspaceUrls!
+TYPE VerifyTwoFactorAuthenticationMethod kind=OBJECT http=200 members=2
+  success: Boolean!
+  backupCodes: [String!]
+TYPE Workspace kind=OBJECT http=200 members=63
+  id: UUID!
+  displayName: String
+  logo: String
+  logoFileId: UUID
+  inviteHash: String
+  deletedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+  allowImpersonation: Boolean!
+  isPublicInviteLinkEnabled: Boolean!
+  isCampaignClickTrackingEnabled: Boolean!
+  isCampaignOpenTrackingEnabled: Boolean!
+  workspaceDiscoverability: WorkspaceDiscoverability!
+  trashRetentionDays: Float!
+  eventLogRetentionDays: Float!
+  workspaceMembersCount: Float
+  activationStatus: WorkspaceActivationStatus!
+  views: [View!]
+  viewFields: [ViewField!]
+  viewFilters: [ViewFilter!]
+  viewFilterGroups: [ViewFilterGroup!]
+  viewGroups: [ViewGroup!]
+  viewSorts: [ViewSort!]
+  metadataVersion: Float!
+  databaseSchema: String
+  subdomain: String!
+  customDomain: String
+  isGoogleAuthEnabled: Boolean!
+  isGoogleAuthBypassEnabled: Boolean!
+  isTwoFactorAuthenticationEnforced: Boolean!
+  isPasswordAuthEnabled: Boolean!
+  isPasswordAuthBypassEnabled: Boolean!
+  isMicrosoftAuthEnabled: Boolean!
+  isMicrosoftAuthBypassEnabled: Boolean!
+  isCustomDomainEnabled: Boolean!
+  isInternalMessagesImportEnabled: Boolean!
+  allowedEmbeddingOrigins: [String!]
+  iframeMediaPermissions: [IframeMediaPermission!]
+  editableProfileFields: [String!]
+  defaultRole: Role
+  aiChatModelTier: AiModelTier!
+  aiAgentModelTier: AiModelTier!
+  isAutoModelSelectionEnabled: Boolean!
+  aiModelIdByTier: JSON!
+  aiEvaluationModelId: String
+  aiChatDirectMessageAssistantMode: AiChatAssistantMode!
+  aiChatInboxAssistantMode: AiChatAssistantMode!
+  aiChatAssistantProfile: AiChatAssistantProfile!
+  aiAdditionalInstructions: String
+  workspaceCustomApplication: Application
+  featureFlags: [FeatureFlag!]
+  isInternalImportEnabled: Boolean!
+  aiDataPolicy: AiDataPolicy
+  billingSubscriptions: [BillingSubscription!]!
+  installedApplications: [Application!]!
+  currentBillingSubscription: BillingSubscription
+  isTrialAvailable: Boolean!
+  billingCustomer: BillingCustomer
+  billingEntitlements: [BillingEntitlement!]!
+  hasValidSignedEnterpriseKey: Boolean!
+  hasValidEnterpriseValidityToken: Boolean!
+  workspaceUrls: WorkspaceUrls!
+  workspaceCustomApplicationId: String!
+TYPE WorkspaceInvitation kind=OBJECT http=200 members=4
+  id: UUID!
+  email: String!
+  roleId: UUID
+  expiresAt: DateTime!
+# level2_unfetched=29 AiChatAssistantMode,AiChatAssistantProfile,AiDataPolicy,AiModelTier,Application,AuthToken,AuthTokenPair,AvailableWorkspaces,BillingCustomer,BillingEntitlement,BillingSubscription,Boolean,DateTime,FeatureFlag,Float,IframeMediaPermission,Int,JSON,Role,View,ViewField,ViewFilter,ViewFilterGroup,ViewGroup,ViewSort,WorkspaceActivationStatus,WorkspaceDiscoverability,WorkspaceUrls,WorkspaceUrlsAndId

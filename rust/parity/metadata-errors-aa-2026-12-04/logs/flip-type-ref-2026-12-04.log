@@ -1,0 +1,77 @@
+FLIP_START=2026-12-04T09:29:42Z
+GROUP=type-ref TEST_FILTER=an_introspected_member_publishes_the_reference_type_reference MUTANTS=type-arm-removed type-input-field type-list-wrapper type-non-null-wrapper type-root-texts type-scalar-table-fallback type-argument 
+FLIP_FILES=selection.rs 
+TIP=5a8292fe WORKTREE_DIRTY=2
+ANCHOR check-user-empty-allowed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR check-user-malformed-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-argument hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-arm-removed hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-input-field hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-list-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-non-null-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-root-texts hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-scalar-table-fallback hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=213
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2610 filtered out; finished in 0.01s
+BASE_COMPILE_ERRORS=0
+APPLY type-arm-removed crates/server/src/metadata/api/selection.rs
+FLIP_type-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the reference declares CheckUserExist.exists as Boolean!"
+FLIP_type-arm-removed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_type-arm-removed_EXPECT_HITS=1
+FLIP_type-arm-removed_PANIC=thread 'metadata::api::selection::tests::an_introspected_member_publishes_the_reference_type_reference_on_metadata' (43176384) panicked at crates/server/src/metadata/api/selection.rs:18008:9: assertion `left == right` failed: the reference declares CheckUserExist.exists as Boolean! and the plane must carry the wrapper 
+FLIP_type-arm-removed_RESTORE_MATCH=1
+APPLY type-input-field crates/server/src/metadata/api/selection.rs
+FLIP_type-input-field_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="an input object field carries its type reference too"
+FLIP_type-input-field_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_type-input-field_EXPECT_HITS=1
+FLIP_type-input-field_PANIC=thread 'metadata::api::selection::tests::an_introspected_member_publishes_the_reference_type_reference_on_metadata' (43177769) panicked at crates/server/src/metadata/api/selection.rs:18054:9: assertion `left == right` failed: an input object field carries its type reference too 
+FLIP_type-input-field_RESTORE_MATCH=1
+APPLY type-list-wrapper crates/server/src/metadata/api/selection.rs
+FLIP_type-list-wrapper_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="a list member keeps its own NON_NULL wrapper"
+FLIP_type-list-wrapper_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_type-list-wrapper_EXPECT_HITS=1
+FLIP_type-list-wrapper_PANIC=thread 'metadata::api::selection::tests::an_introspected_member_publishes_the_reference_type_reference_on_metadata' (43178969) panicked at crates/server/src/metadata/api/selection.rs:18024:9: assertion `left == right` failed: a list member keeps its own NON_NULL wrapper the way the reference renders [Agent!]! 
+FLIP_type-list-wrapper_RESTORE_MATCH=1
+APPLY type-non-null-wrapper crates/server/src/metadata/api/selection.rs
+FLIP_type-non-null-wrapper_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the reference declares CheckUserExist.exists as Boolean!"
+FLIP_type-non-null-wrapper_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_type-non-null-wrapper_EXPECT_HITS=1
+FLIP_type-non-null-wrapper_PANIC=thread 'metadata::api::selection::tests::an_introspected_member_publishes_the_reference_type_reference_on_metadata' (43179912) panicked at crates/server/src/metadata/api/selection.rs:18010:9: assertion `left == right` failed: the reference declares CheckUserExist.exists as Boolean! and the plane must carry the wrapper 
+FLIP_type-non-null-wrapper_RESTORE_MATCH=1
+APPLY type-root-texts crates/server/src/metadata/api/selection.rs
+FLIP_type-root-texts_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="a root field resolves through ROOT_TYPE_TEXTS"
+FLIP_type-root-texts_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_type-root-texts_EXPECT_HITS=1
+FLIP_type-root-texts_PANIC=thread 'metadata::api::selection::tests::an_introspected_member_publishes_the_reference_type_reference_on_metadata' (43181402) panicked at crates/server/src/metadata/api/selection.rs:18038:9: assertion `left == right` failed: a root field resolves through ROOT_TYPE_TEXTS, not only an object field 
+FLIP_type-root-texts_RESTORE_MATCH=1
+APPLY type-scalar-table-fallback crates/server/src/metadata/api/selection.rs
+FLIP_type-scalar-table-fallback_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the reference declares CheckUserExist.exists as Boolean!"
+FLIP_type-scalar-table-fallback_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_type-scalar-table-fallback_EXPECT_HITS=1
+FLIP_type-scalar-table-fallback_PANIC=thread 'metadata::api::selection::tests::an_introspected_member_publishes_the_reference_type_reference_on_metadata' (43182782) panicked at crates/server/src/metadata/api/selection.rs:18009:9: assertion `left == right` failed: the reference declares CheckUserExist.exists as Boolean! and the plane must carry the wrapper 
+FLIP_type-scalar-table-fallback_RESTORE_MATCH=1
+APPLY type-argument crates/server/src/metadata/api/selection.rs
+FLIP_type-argument_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="an introspected argument carries the same wrapper chain as a field"
+FLIP_type-argument_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_type-argument_EXPECT_HITS=1
+FLIP_type-argument_PANIC=thread 'metadata::api::selection::tests::an_introspected_member_publishes_the_reference_type_reference_on_metadata' (43184235) panicked at crates/server/src/metadata/api/selection.rs:18079:9: assertion `left == right` failed: an introspected argument carries the same wrapper chain as a field 
+FLIP_type-argument_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=213
+RESTORED_PATCH_LINES=213 BASELINE_PATCH_LINES=213
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2610 filtered out; finished in 0.01s
+FLIP_DONE=2026-12-04T09:32:18Z

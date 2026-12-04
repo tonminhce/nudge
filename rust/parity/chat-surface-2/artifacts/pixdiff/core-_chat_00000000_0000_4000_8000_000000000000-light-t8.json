@@ -1,0 +1,16 @@
+{
+  "referenceSize": [
+    2880,
+    1800
+  ],
+  "nudgeSize": [
+    2880,
+    1800
+  ],
+  "sameSize": true,
+  "differentPixels": 14908,
+  "totalPixels": 5184000,
+  "differentRatio": 0.002876,
+  "tolerance": 8,
+  "diffImage": "/tmp/cs2-pixdiff/core-_chat_00000000_0000_4000_8000_000000000000-light-t8-diff.png"
+}

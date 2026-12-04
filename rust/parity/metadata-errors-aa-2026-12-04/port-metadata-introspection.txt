@@ -1,0 +1,6 @@
+connect=http://127.0.0.1:3050/metadata path=/metadata
+INTROSPECT_0 type-variable-Query http=200 data[__type] fields=162 types=0 error="-"
+INTROSPECT_1 type-variable-Mutation-deprecated http=200 data[__type] fields=309 types=0 error="-"
+INTROSPECT_2 type-literal http=200 data[__type] fields=0 types=0 error="-"
+INTROSPECT_3 schema-querytype http=200 data[-]  error="GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+INTROSPECT_4 schema-types http=200 data[-]  error="GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."

@@ -1,0 +1,201 @@
+{
+ "origin": "http://127.0.0.1:3041",
+ "theme": "dark",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 287,
+    "second": 287
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat",
+   "landedPath": "/chat",
+   "title": "Nudge",
+   "nodeCount": 288,
+   "visibleCount": 210,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 124,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 400,
+     "realMs": 482,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1068,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2070,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3887,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "typing": {
+    "editor": {
+     "tag": "div",
+     "cls": "tiptap ProseMirror",
+     "text": "Parity probe, never sent",
+     "rect": [
+      472,
+      552,
+      718,
+      24
+     ],
+     "minHeight": "24px",
+     "fontSize": "13px",
+     "lineHeight": "16px",
+     "color": "color(display-p3 0.922 0.922 0.922)"
+    },
+    "modelText": null,
+    "modelTextAfter": null,
+    "usedPath": "cdp-key-events/no-flip",
+    "flipsFromBefore": 0,
+    "buttonDiff": []
+   }
+  },
+  "/chat/00000000-0000-4000-8000-000000000000": {
+   "requested": "/chat/00000000-0000-4000-8000-000000000000",
+   "settled": {
+    "surface": true,
+    "first": 185,
+    "second": 185
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+   "landedPath": "/chat/00000000-0000-4000-8000-000000000000",
+   "title": "Chat",
+   "nodeCount": 186,
+   "visibleCount": 114,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 124,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 400,
+     "realMs": 526,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1099,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2096,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3877,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "typing": {
+    "editor": null,
+    "modelText": null,
+    "modelTextAfter": null,
+    "usedPath": "no-editor/no-flip",
+    "flipsFromBefore": 0,
+    "buttonDiff": []
+   }
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "rootTheme": null,
+  "bodyBg": "rgb(27, 27, 27)",
+  "stored": null,
+  "storedNudge": "dark"
+ }
+}

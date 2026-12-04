@@ -440,6 +440,41 @@ mod tests {
         assert!(bytes.is_empty(), "a head leg answers without a body");
     }
 
+    #[tokio::test]
+    async fn the_ai_mount_leaves_the_unauthenticated_frame_of_the_reference_alone() {
+        const MISSING_CREDENTIAL: &str = concat!(
+            "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],",
+            "\"error\":\"FORBIDDEN_EXCEPTION\"}"
+        );
+        let app = live_app();
+        for method in [Method::POST, Method::GET] {
+            let response = live_leg(&app, method.clone(), "/rest/ai/generate-text").await;
+            assert_eq!(
+                response.status(),
+                StatusCode::FORBIDDEN,
+                "{method} /rest/ai/generate-text without a credential stays at 403, the status the \
+                 reference answers on the same request"
+            );
+            assert_eq!(
+                response.headers()[CONTENT_TYPE],
+                "application/json",
+                "{method} /rest/ai/generate-text keeps the bare content type the reference sends \
+                 for this refusal, headers: {:?}",
+                response.headers()
+            );
+            let bytes = axum::body::to_bytes(response.into_body(), 512)
+                .await
+                .expect("readable body");
+            assert_eq!(
+                String::from_utf8_lossy(&bytes),
+                MISSING_CREDENTIAL,
+                "{method} /rest/ai/generate-text answers the 92-byte credential refusal measured \
+                 on 127.0.0.1:3001 — the mount registers the route in front of the record \
+                 dispatcher, so a mount that resolved the caller itself would replace this frame"
+            );
+        }
+    }
+
     #[test]
     fn unmatched_api_paths_stay_outside_the_frontend_fallback() {
         for path in [
@@ -449,6 +484,7 @@ mod tests {
             "/metadata/people",
             "/rest",
             "/rest/people",
+            "/rest/ai/generate-text",
             "/auth/nope",
             "/app/billing",
             "/file/x",

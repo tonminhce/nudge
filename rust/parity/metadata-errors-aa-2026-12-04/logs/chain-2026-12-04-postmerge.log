@@ -1,0 +1,189 @@
+LEGS_START=2026-12-04T09:04:27Z
+FMT_RC=0
+    Checking nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+warning: unnecessary closure used with `bool::then`
+  --> crates/server/src/metadata/api/graphql.rs:67:9
+   |
+67 |         (self.line > 0).then(|| (self.line, self.column))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#unnecessary_lazy_evaluations
+   = note: `#[warn(clippy::unnecessary_lazy_evaluations)]` on by default
+help: use `then_some` instead
+   |
+67 -         (self.line > 0).then(|| (self.line, self.column))
+67 +         (self.line > 0).then_some((self.line, self.column))
+   |
+
+warning: unnecessary closure used with `bool::then`
+  --> crates/server/src/metadata/api/graphql.rs:71:9
+   |
+71 |         (self.key_line > 0).then(|| (self.key_line, self.key_column))
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.98.0/index.html#unnecessary_lazy_evaluations
+help: use `then_some` instead
+   |
+71 -         (self.key_line > 0).then(|| (self.key_line, self.key_column))
+71 +         (self.key_line > 0).then_some((self.key_line, self.key_column))
+   |
+
+warning: `nudge-server` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p nudge-server -- ` to apply 2 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.93s
+CLIPPY_RC=0
+    Blocking waiting for file lock on package cache
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 04s
+BUILD_RC=0
+BIN_MTIME=2026-12-04T16:06:05Z BIN_BYTES=113528192
+ERROR_LEG_RC=0
+case=malformed-bearer
+    port       http=200 contentType='application/json; charset=utf-8' hasLocations=False locations=- code=UNAUTHENTICATED
+    reference  http=200 contentType='application/json' hasLocations=False locations=- code=UNAUTHENTICATED
+case=wrong-token-type
+    port       http=200 contentType='application/json; charset=utf-8' hasLocations=False locations=- code=UNAUTHENTICATED
+    reference  http=200 contentType='application/json' hasLocations=False locations=- code=UNAUTHENTICATED
+CASES=13
+MATCH_HTTP=13/13
+MATCH_CONTENTTYPE=11/13
+MATCH_HASLOCATIONS=13/13
+MATCH_LOCATIONS=13/13
+MATCH_CODE=13/13
+MATCH_MESSAGE=13/13
+ENVELOPE_DRIFT=0
+COMPARE_RC=0
+LOCATIONS_FLIP_RC=0
+ROOT_FLIP_RC=0
+MODULE_RC=0
+test result: ok. 362 passed; 0 failed; 0 ignored; 0 measured; 2247 filtered out; finished in 10.37s
+MODULE_FAILED=0
+MODULE_COMPILE_ERRORS=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.24s
+BUILD_FOR_INTROSPECTION_RC=0
+INTROSPECTION_LEG_RC=0
+FMT_RECHECK_RC=0
+FINAL_DIRTY_LINES=0
+--- copied from /tmp/mc-locations-flip.log ---
+FLIP_START=2026-12-04T09:06:09Z
+TIP=5a8292fe WORKTREE_DIRTY=0
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=0
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.01s
+BASE_COMPILE_ERRORS=0
+APPLY condition-offset crates/server/src/metadata/api/selection.rs
+FLIP_condition-offset_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="getPageLayoutWidget"
+FLIP_condition-offset_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_condition-offset_EXPECT_HITS=1
+FLIP_condition-offset_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43057173) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ getPageLayoutWidget(id:"11111111-1111-1111-1111-111111111111"){ position { ... on Nope { x } } } } 
+FLIP_condition-offset_RESTORE_MATCH=1
+APPLY input-object-key-position crates/server/src/metadata/api/selection.rs
+FLIP_input-object-key-position_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="bogusZzz"
+FLIP_input-object-key-position_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_input-object-key-position_EXPECT_HITS=1
+FLIP_input-object-key-position_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43060777) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging: { bogusZzz: 1 }){ edges{ node{ id } } } } 
+FLIP_input-object-key-position_RESTORE_MATCH=1
+APPLY input-value-position crates/server/src/metadata/api/selection.rs
+FLIP_input-value-position_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="first: "one""
+FLIP_input-value-position_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_input-value-position_EXPECT_HITS=1
+FLIP_input-value-position_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43064491) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging: { first: "one" }){ edges{ node{ id } } } } 
+FLIP_input-value-position_RESTORE_MATCH=1
+APPLY object-spread-position crates/server/src/metadata/api/selection.rs
+FLIP_object-spread-position_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="edges { node { ... on Nope"
+FLIP_object-spread-position_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_object-spread-position_EXPECT_HITS=1
+FLIP_object-spread-position_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43067039) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging:{first:1}){ edges { node { ... on Nope { id } } } } } 
+FLIP_object-spread-position_RESTORE_MATCH=1
+APPLY parser-key-stamp crates/server/src/metadata/api/graphql.rs
+FLIP_parser-key-stamp_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="bogusZzz"
+FLIP_parser-key-stamp_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_parser-key-stamp_EXPECT_HITS=1
+FLIP_parser-key-stamp_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43068819) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging: { bogusZzz: 1 }){ edges{ node{ id } } } } 
+FLIP_parser-key-stamp_RESTORE_MATCH=1
+APPLY parser-value-stamp crates/server/src/metadata/api/graphql.rs
+FLIP_parser-value-stamp_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="first: "one""
+FLIP_parser-value-stamp_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_parser-value-stamp_EXPECT_HITS=1
+FLIP_parser-value-stamp_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43070178) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ objects(paging: { first: "one" }){ edges{ node{ id } } } } 
+FLIP_parser-value-stamp_RESTORE_MATCH=1
+APPLY subscription-locations crates/server/src/metadata/api/selection.rs
+FLIP_subscription-locations_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the introspection refusal locates the top level field"
+FLIP_subscription-locations_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_subscription-locations_EXPECT_HITS=1
+FLIP_subscription-locations_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43073419) panicked at crates/server/src/metadata/api/selection.rs:17918:9: assertion `left == right` failed: the introspection refusal locates the top level field the way the reference does 
+FLIP_subscription-locations_RESTORE_MATCH=1
+APPLY union-spread-position crates/server/src/metadata/api/selection.rs
+FLIP_union-spread-position_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="getPageLayoutWidget"
+FLIP_union-spread-position_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_union-spread-position_EXPECT_HITS=1
+FLIP_union-spread-position_PANIC=thread 'metadata::api::selection::tests::every_reference_located_metadata_error_reports_the_same_line_and_column' (43076922) panicked at crates/server/src/metadata/api/selection.rs:17899:13: assertion `left == right` failed: the error must carry the reference location for query{ getPageLayoutWidget(id:"11111111-1111-1111-1111-111111111111"){ position { ... on Nope { x } } } } 
+FLIP_union-spread-position_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=0
+RESTORED_PATCH_LINES=0 BASELINE_PATCH_LINES=0
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.01s
+FLIP_DONE=2026-12-04T09:11:39Z
+--- copied from /tmp/mc-root-fields-flip.log ---
+FLIP_START=2026-12-04T09:11:39Z
+TIP=5a8292fe WORKTREE_DIRTY=0
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=0
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.00s
+BASE_COMPILE_ERRORS=0
+APPLY root-fields-current-workspace crates/server/src/metadata/api/selection.rs
+FLIP_root-fields-current-workspace_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="currentWorkspace is declared by the live reference"
+FLIP_root-fields-current-workspace_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_root-fields-current-workspace_EXPECT_HITS=1
+FLIP_root-fields-current-workspace_PANIC=thread 'metadata::api::selection::tests::the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata' (43084472) panicked at crates/server/src/metadata/api/selection.rs:17935:13: currentWorkspace is declared by the live reference /metadata and reached through server/src/query/entry/graphql.rs:3729, so it stays in ROOT_FIELDS even though the reference core /graphql omits it 
+FLIP_root-fields-current-workspace_RESTORE_MATCH=1
+APPLY root-fields-record-permissions crates/server/src/metadata/api/selection.rs
+FLIP_root-fields-record-permissions_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="recordPermissions is declared by the live reference"
+FLIP_root-fields-record-permissions_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_root-fields-record-permissions_EXPECT_HITS=1
+FLIP_root-fields-record-permissions_PANIC=thread 'metadata::api::selection::tests::the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata' (43085696) panicked at crates/server/src/metadata/api/selection.rs:17935:13: recordPermissions is declared by the live reference /metadata and reached through front-app/src/record_merge.rs:250, so it stays in ROOT_FIELDS even though the reference core /graphql omits it 
+FLIP_root-fields-record-permissions_RESTORE_MATCH=1
+APPLY root-fields-complete-file-upload crates/server/src/metadata/api/selection.rs
+FLIP_root-fields-complete-file-upload_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="completeFileUpload is declared by the live reference"
+FLIP_root-fields-complete-file-upload_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_root-fields-complete-file-upload_EXPECT_HITS=1
+FLIP_root-fields-complete-file-upload_PANIC=thread 'metadata::api::selection::tests::the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata' (43086835) panicked at crates/server/src/metadata/api/selection.rs:17935:13: completeFileUpload is declared by the live reference /metadata and reached through front-core/src/file_upload.rs:258, so it stays in ROOT_FIELDS even though the reference core /graphql omits it 
+FLIP_root-fields-complete-file-upload_RESTORE_MATCH=1
+APPLY root-fields-create-file-upload crates/server/src/metadata/api/selection.rs
+FLIP_root-fields-create-file-upload_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="createFileUpload is declared by the live reference"
+FLIP_root-fields-create-file-upload_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_root-fields-create-file-upload_EXPECT_HITS=1
+FLIP_root-fields-create-file-upload_PANIC=thread 'metadata::api::selection::tests::the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata' (43088204) panicked at crates/server/src/metadata/api/selection.rs:17935:13: createFileUpload is declared by the live reference /metadata and reached through front-core/src/file_upload.rs:246, so it stays in ROOT_FIELDS even though the reference core /graphql omits it 
+FLIP_root-fields-create-file-upload_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=0
+RESTORED_PATCH_LINES=0 BASELINE_PATCH_LINES=0
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.00s
+FLIP_DONE=2026-12-04T09:12:47Z
+LEGS_DONE=2026-12-04T09:13:58Z

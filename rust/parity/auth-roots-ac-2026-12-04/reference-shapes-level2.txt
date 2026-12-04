@@ -1,0 +1,45 @@
+# level1_types=6
+TYPE AuthToken kind=OBJECT http=200 members=2
+  token: String!
+  expiresAt: DateTime!
+TYPE AuthTokenPair kind=OBJECT http=200 members=2
+  accessOrWorkspaceAgnosticToken: AuthToken!
+  refreshToken: AuthToken!
+TYPE AvailableWorkspaces kind=OBJECT http=200 members=2
+  availableWorkspacesForSignIn: [AvailableWorkspace!]!
+  availableWorkspacesForSignUp: [AvailableWorkspace!]!
+TYPE WorkspaceUrls kind=OBJECT http=200 members=2
+  customUrl: String
+  subdomainUrl: String!
+TYPE WorkspaceUrlsAndId kind=OBJECT http=200 members=2
+  workspaceUrls: WorkspaceUrls!
+  id: UUID!
+TYPE Role kind=OBJECT http=200 members=27
+  id: UUID!
+  universalIdentifier: UUID
+  applicationId: UUID!
+  label: String!
+  description: String
+  icon: String
+  isEditable: Boolean!
+  canBeAssignedToUsers: Boolean!
+  canBeAssignedToAgents: Boolean!
+  canBeAssignedToApiKeys: Boolean!
+  workspaceMembers: [WorkspaceMember!]!
+  agents: [Agent!]!
+  apiKeys: [ApiKeyForRole!]!
+  canUpdateAllSettings: Boolean!
+  canAccessAllTools: Boolean!
+  canAccessAllAgentChatChannels: Boolean!
+  canReadAllObjectRecords: Boolean!
+  canUpdateAllObjectRecords: Boolean!
+  canSoftDeleteAllObjectRecords: Boolean!
+  canDestroyAllObjectRecords: Boolean!
+  permissionFlags: [RolePermissionFlag!]
+  objectPermissions: [ObjectPermission!]
+  fieldPermissions: [FieldPermission!]
+  rowLevelPermissionFieldPermissions: [FieldPermission!]
+  rowLevelPermissionPredicates: [RowLevelPermissionPredicate!]
+  rowLevelPermissionPredicateGroups: [RowLevelPermissionPredicateGroup!]
+  rowLevelPermissionRules: [RowLevelPermissionRule!]
+# level2_unfetched=14 Agent,ApiKeyForRole,AvailableWorkspace,Boolean,DateTime,FieldPermission,ObjectPermission,RolePermissionFlag,RowLevelPermissionPredicate,RowLevelPermissionPredicateGroup,RowLevelPermissionRule,String,UUID,WorkspaceMember

@@ -1,0 +1,8 @@
+connect=http://127.0.0.1:3001/graphql login_token=present
+malformed-bearer                               http=200 contentType=-                                  hasLocations=False locations=- code=UNAUTHENTICATED message=Token invalid.
+wrong-token-type                               http=200 contentType=-                                  hasLocations=False locations=- code=UNAUTHENTICATED message=Token invalid.
+unknown-field-under-connection-node            http=200 contentType=application/json                   hasLocations=False locations=- code=- message={"data":{"people":{"edges":[{"node":{"id":"bc41a498-9c3b-44b
+missing-required-argument                      http=200 contentType=application/json                   hasLocations=False locations=- code=BAD_USER_INPUT message=Missing required argument: "id" (UUID)
+typename-alongside-root-field                  http=200 contentType=application/json                   hasLocations=False locations=- code=BAD_USER_INPUT message=This query cannot be executed as a single request. Please split it into separate queries.
+page-layout-create-bad-payload                 http=200 contentType=application/json                   hasLocations=False locations=- code=BAD_USER_INPUT message=Missing required argument: "data" (object)
+page-layout-destroy-bad-payload                http=200 contentType=application/json                   hasLocations=False locations=- code=BAD_USER_INPUT message=Missing required argument: "id" (UUID)

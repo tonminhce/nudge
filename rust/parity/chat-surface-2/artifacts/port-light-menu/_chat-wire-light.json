@@ -1,0 +1,91 @@
+{
+ "wire": [
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": null,
+   "roots": [
+    "query",
+    "currentUser",
+    "workspaceMember",
+    "name",
+    "roles",
+    "currentUserWorkspace",
+    "objectRecordsPermissions",
+    "rowLevelRecordsPermissions"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "PublicWorkspaceData",
+   "roots": [
+    "PublicWorkspaceData",
+    "getPublicWorkspaceDataByDomain"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindAllViews",
+   "roots": [
+    "FindAllViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindFieldsWidgetViews",
+   "roots": [
+    "FindFieldsWidgetViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindTableWidgetViews",
+   "roots": [
+    "FindTableWidgetViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindManyCommandMenuItems",
+   "roots": [
+    "FindManyCommandMenuItems",
+    "commandMenuItems",
+    "CommandMenuItem",
+    "frontComponent",
+    "payload",
+    "PathCommandMenuItemPayload"
+   ]
+  }
+ ],
+ "blocked": [],
+ "netlog": []
+}
