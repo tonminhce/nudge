@@ -1,0 +1,364 @@
+{
+  "target": "nudge",
+  "origin": "http://127.0.0.1:3043",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T09:11:18.509Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "idle": {
+    "tokens": {
+      "--t-animation-duration-instant": "0.075",
+      "--t-animation-duration-fast": "0.15",
+      "--t-animation-duration-normal": "0.3",
+      "--t-animation-duration-slow": "1.5",
+      "--t-font-size-sm": "0.92rem",
+      "--t-font-size-md": "1rem"
+    },
+    "filterButton": {
+      "cls": [
+        "t-popover-trigger"
+      ],
+      "rect": {
+        "x": 1270.09,
+        "y": 55.5,
+        "w": 48.77,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "sortButton": {
+      "cls": [
+        "t-popover-trigger"
+      ],
+      "rect": {
+        "x": 1320.86,
+        "y": 55.5,
+        "w": 43.5,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "optionsButton": {
+      "cls": [
+        "record-index-toolbar-button"
+      ],
+      "rect": {
+        "x": 1366.36,
+        "y": 55.5,
+        "w": 65.64,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "headerCell": {
+      "cls": [
+        "record-header-cell",
+        "header-cell",
+        "record-table-column-field-0"
+      ],
+      "rect": {
+        "x": 261,
+        "y": 88,
+        "w": 210,
+        "h": 32
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "color(display-p3 1 1 1)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.6 0.6 0.6) none 3px"
+    },
+    "row": {
+      "cls": [
+        "record-table-row",
+        "record-row-link"
+      ],
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "w": 1332,
+        "h": 33
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "cursor": "auto",
+      "outline": "color(display-p3 0.2 0.2 0.2) none 3px"
+    },
+    "cell": {
+      "cls": [
+        "cell-drag",
+        "table-cell",
+        "record-table-column-drag-and-drop"
+      ],
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "w": 12,
+        "h": 33
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "color(display-p3 1 1 1)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "cursor": "auto",
+      "outline": "color(display-p3 0.2 0.2 0.2) none 3px"
+    },
+    "skeleton": null,
+    "rowCandidates": [
+      {
+        "cls": [
+          "record-table-row",
+          "record-row-link"
+        ],
+        "rect": {
+          "x": 221,
+          "y": 121,
+          "w": 1332,
+          "h": 33
+        },
+        "transitionProperty": "all",
+        "transitionDuration": "0s",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  },
+  "hovered": {
+    "tokens": {
+      "--t-animation-duration-instant": "0.075",
+      "--t-animation-duration-fast": "0.15",
+      "--t-animation-duration-normal": "0.3",
+      "--t-animation-duration-slow": "1.5",
+      "--t-font-size-sm": "0.92rem",
+      "--t-font-size-md": "1rem"
+    },
+    "filterButton": {
+      "cls": [
+        "t-popover-trigger"
+      ],
+      "rect": {
+        "x": 1270.09,
+        "y": 55.5,
+        "w": 48.77,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "sortButton": {
+      "cls": [
+        "t-popover-trigger"
+      ],
+      "rect": {
+        "x": 1320.86,
+        "y": 55.5,
+        "w": 43.5,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "optionsButton": {
+      "cls": [
+        "record-index-toolbar-button"
+      ],
+      "rect": {
+        "x": 1366.36,
+        "y": 55.5,
+        "w": 65.64,
+        "h": 24
+      },
+      "transitionProperty": "background",
+      "transitionDuration": "0.1s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.4 0.4 0.4) none 3px"
+    },
+    "headerCell": {
+      "cls": [
+        "record-header-cell",
+        "header-cell",
+        "record-table-column-field-0"
+      ],
+      "rect": {
+        "x": 261,
+        "y": 88,
+        "w": 210,
+        "h": 32
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "color(display-p3 1 1 1)",
+      "color": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "cursor": "pointer",
+      "outline": "color(display-p3 0.6 0.6 0.6) none 3px"
+    },
+    "row": {
+      "cls": [
+        "record-table-row",
+        "record-row-link"
+      ],
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "w": 1332,
+        "h": 33
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "cursor": "auto",
+      "outline": "color(display-p3 0.2 0.2 0.2) none 3px"
+    },
+    "cell": {
+      "cls": [
+        "cell-drag",
+        "table-cell",
+        "record-table-column-drag-and-drop"
+      ],
+      "rect": {
+        "x": 221,
+        "y": 121,
+        "w": 12,
+        "h": 33
+      },
+      "transitionProperty": "all",
+      "transitionDuration": "0s",
+      "transitionTimingFunction": "ease",
+      "transitionDelay": "0s",
+      "animationName": "none",
+      "animationDuration": "0s",
+      "animationTimingFunction": "ease",
+      "animationIterationCount": "1",
+      "backgroundColor": "color(display-p3 1 1 1)",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "cursor": "auto",
+      "outline": "color(display-p3 0.2 0.2 0.2) none 3px"
+    },
+    "skeleton": null,
+    "rowCandidates": [
+      {
+        "cls": [
+          "record-table-row",
+          "record-row-link"
+        ],
+        "rect": {
+          "x": 221,
+          "y": 121,
+          "w": 1332,
+          "h": 33
+        },
+        "transitionProperty": "all",
+        "transitionDuration": "0s",
+        "backgroundColor": "rgba(0, 0, 0, 0)"
+      }
+    ]
+  }
+}
