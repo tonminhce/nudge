@@ -165,3 +165,36 @@ but the tool reads `/tmp/ref-rest-surface.json`, `/tmp/port-routes.json` and
 - `:3031` is held by a LISTEN socket that `lsof` cannot attribute to a pid, so this lane measures on
   `SEED_PORT=3037 MEAS_PORT=3057` instead of the briefed `3031`; the ports were test-bound before the
   run because `measure-batch-ledger.sh:71-80` only checks `lsof -t`, which is blind to that holder.
+
+## 9. Re-measure on the AB tip, and the instrument default that had to be overridden
+
+`NUDGE_BIN=<worktree>/rust/target/debug/nudge-server
+NUDGE_FRONTEND_DIST=<worktree>/rust/crates/front-app/dist SEED_PORT=3037 MEAS_PORT=3057
+RUN_LABEL=2026-12-04-e6fe9923-auth-transport sh rust/tools/measure-batch-ledger.sh` against tip
+`e6fe9923`: `BUILD_RC=0`, `GUARD=depinfo sources=315 newer_than_bin=0`, `BIN_FRESH=1`, `SEED_RC=0`,
+`MEASURE_RC=0` (`/tmp/ml-auth2.log`). Result **63 rows / 50 groups / 4 gaps**, `route-extra 35`.
+Against the published AB ledger (65 / 52 / 4) this fold moved exactly the two predicted rows and no
+others. Against the 69-row `e7ec2eb7` artifact the totals differ by six: `route-extra 37→35` (this
+lane) plus `deprecation-unmeasurable 4→2` and `route-missing 3→1`, which are batch AB's own folds.
+Both invite literals are absent from the new artifact, and every remaining `route-extra` row names
+an `/auth/` path.
+
+`measure-batch-ledger.sh` does not pass `NUDGE_BIN` or `NUDGE_FRONTEND_DIST` through to
+`differ-fidelity-run.sh`, whose defaults are the **main checkout's** binary and dist
+(`differ-fidelity-run.sh:12-13`). Without the override the live measure legs would run main's
+pre-removal binary while the static route harvest reads this worktree, so the two halves of one run
+would describe two different trees. The override is exported in the command above and has to be part
+of any re-run of this measure.
+
+## 10. Section 2's tooling block re-checked on the merged tip
+
+The block is still real, and wider than first recorded: `/auth/login-token` is posted by
+`rust/tools/api-surface-diff.py:5059` (the expired-token battery), `seed-parity-fixture.py:88`,
+`mint-port-token.py:70` and `nudge-token.py:27`. `/auth/tokens` is no longer named in the differ, but
+`differ-fidelity-run.sh:54` runs `mint-port-token.py`, which posts it at `mint-port-token.py:78`
+(and `nudge-token.py:39`), so the route is still load-bearing for the measure pipeline itself.
+`/auth/impersonation/tokens` is label-only in the differ (`api-surface-diff.py:5516`, `known_extra`)
+but is posted by `e2e/impersonation-success.inc.sh:61` and `e2e/workspace-lifecycle.inc.sh:101`, so
+deleting it breaks CI legs rather than a row. Net: those three rows stay open by measurement, not by
+assumption; removing any of them makes the next run read `SEED_RC=1` or a red e2e job instead of
+moving a number.

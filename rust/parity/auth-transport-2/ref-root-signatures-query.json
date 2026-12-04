@@ -1,0 +1,31 @@
+{
+ "validatePasswordResetToken": {
+  "args": [
+   "passwordResetToken: String!"
+  ],
+  "returns": "ValidatePasswordResetToken!"
+ },
+ "checkUserExists": {
+  "args": [
+   "email: String!",
+   "captchaToken: String"
+  ],
+  "returns": "CheckUserExist!"
+ },
+ "findWorkspaceFromInviteHash": {
+  "args": [
+   "inviteHash: String!"
+  ],
+  "returns": "WorkspaceFromInviteHash!"
+ },
+ "currentUser": {
+  "args": [],
+  "returns": "User!"
+ },
+ "checkWorkspaceInviteHashIsValid": {
+  "args": [
+   "inviteHash: String!"
+  ],
+  "returns": "WorkspaceInviteHashValid!"
+ }
+}
