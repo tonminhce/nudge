@@ -1,0 +1,7 @@
+reg_account_tokens=4
+pin[the_reset_and_verification_flows_keep_only_their_metadata_carrier]=HEAD:rust/crates/server/src/auth/account_tokens.rs:1 
+pin[the_invite_hash_flows_are_routed_on_the_metadata_plane_only]=HEAD:rust/crates/server/src/auth/account_tokens.rs:1 
+pin[VERIFY_EMAIL_MUTATION]=HEAD:rust/crates/front-app/src/pages/onboarding.rs:4 
+pin[PUBLIC_WORKSPACE_QUERY]=HEAD:rust/crates/front-app/src/pages/onboarding.rs:3 
+pin[VERIFY_EMAIL_REST_PATH]=
+pin[auth/verify-email]=HEAD:rust/crates/front-app/src/pages/onboarding.rs:1 HEAD:rust/crates/server/src/auth/account_tokens.rs:1 

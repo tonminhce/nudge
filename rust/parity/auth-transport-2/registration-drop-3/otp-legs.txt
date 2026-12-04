@@ -1,0 +1,22 @@
+=== two-factor.inc.sh otp legs ===
+51:post /auth/otp/provision "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+59:post /auth/otp/provision "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+69:post /auth/otp/verify "{\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $TFA_ACCESS"
+78:get /auth/otp/backup-codes/status -H "authorization: Bearer $TFA_ACCESS"
+93:post /auth/otp/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"otp\":\"$FUTURE_OTP\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+98:post /auth/otp/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"otp\":\"$FUTURE_OTP\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+102:post /auth/otp/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"otp\":\"$TFA_OTP\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+106:post /auth/otp/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"otp\":\"$TFA_OTP\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+113:post /auth/otp/recovery/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"recoveryCode\":\"$FIRST_BACKUP_CODE\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+122:post /auth/otp/recovery/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"recoveryCode\":\"$FIRST_BACKUP_CODE\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+127:post /auth/otp/recovery/generate "{\"userId\":\"$TFA_USER_ID\",\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+133:post /auth/otp/backup-codes "{\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+138:get /auth/otp/backup-codes/status -H "authorization: Bearer $RECOVERY_ACCESS"
+144:post /auth/otp/recovery/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"recoveryCode\":\"$SECOND_BACKUP_CODE\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+147:post /auth/otp/recovery/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"recoveryCode\":\"totally-wrong-code\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+151:post /auth/otp/method/delete "{\"twoFactorAuthenticationMethodId\":\"$TFA_METHOD_ID\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+155:get /auth/otp/backup-codes/status -H "authorization: Bearer $RECOVERY_ACCESS"
+165:post /auth/otp/verify "{\"otp\":\"000000\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+169:post /auth/otp/provision-user "" -H "authorization: Bearer $TFA_ACCESS"
+=== count ===
+19

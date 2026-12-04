@@ -1,0 +1,12 @@
+port_signIn_token_len=427
+port_GET_auth_roles=403 keys=dict ['error', 'messages', 'statusCode']
+ref_GET_auth_roles=404
+ref_POST_auth_roles=404
+ref_GET_workspace=404
+ref_POST_workspace=404
+ref_workspace_rows=67
+port_workspace_rows_before=393
+port_POST_workspace_empty=400 body={"statusCode":400,"messages":["Workspace name is required"],"error":"INVALID_INPUT"}
+port_POST_workspace_noauth=401 body={"statusCode":400,"messages":["Workspace name is required"],"error":"INVALID_INPUT"}
+port_workspace_rows_after=393
+port_unauth_GET_roles=401

@@ -1,0 +1,3 @@
+145:                    AuthMode::SignUp => sign_up(&email_value, &password_value, &display_name).await,
+383:async fn sign_up(email: &str, password: &str, display_name: &str) -> Result<Session, String> {
+387:            "/auth/sign-up",

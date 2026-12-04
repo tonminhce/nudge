@@ -1,0 +1,43 @@
+            ("newEmail", "String!", true, ""),
+            ("verifyEmailRedirectPath", "String", false, ""),
+        ],
+    ),
+    (
+        "updateWorkspace",
+        &[(
+            "data",
+            "UpdateWorkspaceInput!",
+            true,
+            "I:UpdateWorkspaceInput",
+        )],
+    ),
+    (
+        "updateWorkspaceAllowedEmbeddingOrigins",
+        &[(
+            "data",
+            "UpdateWorkspaceAllowedEmbeddingOriginsInput!",
+            true,
+            "I:UpdateWorkspaceAllowedEmbeddingOriginsInput",
+        )],
+=== service.rs 13955-13975 ===
+        return_type: "BillingCustomer!",
+    },
+    StubRoot {
+        name: "updateUserEmail",
+        kind: StubRootKind::Mutation,
+        return_type: "Boolean!",
+    },
+    StubRoot {
+        name: "updateWorkspace",
+        kind: StubRootKind::Mutation,
+        return_type: "Workspace!",
+    },
+    StubRoot {
+        name: "updateWorkspaceAllowedEmbeddingOrigins",
+        kind: StubRootKind::Mutation,
+        return_type: "Workspace!",
+    },
+    StubRoot {
+        name: "updateWorkspaceIframeMediaPermissions",
+        kind: StubRootKind::Mutation,
+        return_type: "Workspace!",

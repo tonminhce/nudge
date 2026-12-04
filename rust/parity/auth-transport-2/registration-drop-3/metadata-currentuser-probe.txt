@@ -1,0 +1,9 @@
+SEEDED user=551832a4-7a0f-4b12-9b26-9f61f426ec68 ws=9672d00b-bcf5-49e8-b0b1-3f08e1d95b77
+MINTED access_token_len=590
+SEL [currentUser { id }] -> code=INTERNAL_SERVER_ERROR msg=error returned from database: relation "workspace_8wnd06vatuaidggg8qmih0d4n.workspaceMember" does not exist at data=None
+SEL [currentUser { id email }] -> code=INTERNAL_SERVER_ERROR msg=error returned from database: relation "workspace_8wnd06vatuaidggg8qmih0d4n.workspaceMember" does not exist at data=None
+SEL [currentUser { id currentUserWorkspace { id } }] -> code=INTERNAL_SERVER_ERROR msg=error returned from database: relation "workspace_8wnd06vatuaidggg8qmih0d4n.workspaceMember" does not exist at data=None
+SEL [currentUser { id firstName }] -> code=INTERNAL_SERVER_ERROR msg=error returned from database: relation "workspace_8wnd06vatuaidggg8qmih0d4n.workspaceMember" does not exist at data=None
+REST_ME=200 body={"user":{"id":"551832a4-7a0f-4b12-9b26-9f61f426ec68","email":"ve-probe-1796394709@nudge.test","firstName":"VE Probe","lastName":""},"workspace":{"id":"9672d00b-
+REF_ME=404
+CLEANUP deleted=ve-probe-1796394709@nudge.test remaining=0

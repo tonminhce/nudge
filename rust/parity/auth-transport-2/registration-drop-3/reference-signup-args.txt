@@ -1,0 +1,5 @@
+ref-root-signatures.json: bytes=982 signUp_at=1
+   ctx: {"signUp": {"args": ["email: String!", "password: String!", "captchaToken: String", "locale: String", "verifyEmailRedirectPath: String", "affiliatePartnerName: String"], "returns": "AvailableWorkspacesAndAccessTokens!"}, "verifyEmailAndGetLoginToken": {"args": ["emailVerificationToken: String!", "email: String!", "captchaToken: String", "origin: String!"], "returns": "VerifyEmailAndGetLoginToken!"}, "resendEmailVerifi
+ref-root-signatures-query.json: bytes=482 signUp_at=-1
+probe-ref-roots.json: bytes=3306 signUp_at=113
+   ctx: {"metadata": {"total": 461, "ops": {"checkUserExists": {"kind": "queryType", "args": ["email", "captchaToken"]}, "signUp": {"kind": "mutationType", "args": ["email", "password", "captchaToken", "locale", "verifyEmailRedirectPath", "affiliatePartnerName"]}, "getLoginTokenFromCredentials": {"kind": "mutationType", "args": ["email", "password", "captchaToken", "locale", "verifyEmailRedirectPath", "origin"]}, "getAuthTokensFromLoginToken": {"kind": "mutationType", "args": ["loginToken", "origin"]}, "renewToken": {"kind
