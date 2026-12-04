@@ -1,0 +1,54 @@
+dispatch_public_arms=42 authenticated_arms=42
+stub_root_names=357
+OTP /auth/otp/provision                fn=provision              root=initiateOTPProvisioning                                    no-arm   STUB            
+OTP /auth/otp/provision-user           fn=provision_for_user     root=initiateOTPProvisioningForAuthenticatedUser                no-arm   STUB            
+OTP /auth/otp/verify                   fn=verify_method          root=verifyTwoFactorAuthenticationMethodForAuthenticatedUser    no-arm   STUB            
+OTP /auth/otp/tokens                   fn=otp_tokens             root=getAuthTokensFromOTP                                       no-arm   STUB            
+OTP /auth/otp/recovery/tokens          fn=recovery_tokens        root=getAuthTokensFromTwoFactorAuthenticationRecoveryCode       no-arm   STUB            
+OTP /auth/otp/backup-codes             fn=backup_codes_generate  root=generateTwoFactorAuthenticationBackupCodes                 no-arm   STUB            
+OTP /auth/otp/backup-codes/status      fn=backup_codes_status    root=twoFactorAuthenticationBackupCodeStatus                    no-arm   STUB            
+OTP /auth/otp/method/delete            fn=method_delete          root=deleteTwoFactorAuthenticationMethod                        no-arm   STUB            
+OTP /auth/otp/recovery/generate        fn=recovery_generate      root=generateTwoFactorAuthenticationRecoveryCode                no-arm   STUB            
+OTP_WITH_REAL_CARRIER=0
+=== callers ===
+/auth/otp/provision: product=0 tools=5 e2e_inc=3
+   CI: tools/e2e/two-factor.inc.sh:51:post /auth/otp/provision "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+   CI: tools/e2e/two-factor.inc.sh:59:post /auth/otp/provision "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+   CI: tools/e2e/two-factor.inc.sh:169:post /auth/otp/provision-user "" -H "authorization: Bearer $TFA_ACCESS"
+/auth/otp/provision-user: product=0 tools=2 e2e_inc=1
+   CI: tools/e2e/two-factor.inc.sh:169:post /auth/otp/provision-user "" -H "authorization: Bearer $TFA_ACCESS"
+/auth/otp/verify: product=0 tools=3 e2e_inc=2
+   CI: tools/e2e/two-factor.inc.sh:69:post /auth/otp/verify "{\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $TFA_ACCESS"
+   CI: tools/e2e/two-factor.inc.sh:165:post /auth/otp/verify "{\"otp\":\"000000\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+/auth/otp/tokens: product=0 tools=5 e2e_inc=4
+   CI: tools/e2e/two-factor.inc.sh:93:post /auth/otp/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"otp\":\"$FUTURE_OTP\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+   CI: tools/e2e/two-factor.inc.sh:98:post /auth/otp/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"otp\":\"$FUTURE_OTP\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+   CI: tools/e2e/two-factor.inc.sh:102:post /auth/otp/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"otp\":\"$TFA_OTP\",\"workspaceId\":\"$TFA_WORKSPACE\"}"
+/auth/otp/recovery/tokens: product=0 tools=5 e2e_inc=4
+   CI: tools/e2e/two-factor.inc.sh:113:post /auth/otp/recovery/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"recoveryCode\":\"$FIRST_BACKUP_CODE\",\"workspaceId\":\"$
+   CI: tools/e2e/two-factor.inc.sh:122:post /auth/otp/recovery/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"recoveryCode\":\"$FIRST_BACKUP_CODE\",\"workspaceId\":\"$
+   CI: tools/e2e/two-factor.inc.sh:144:post /auth/otp/recovery/tokens "{\"loginToken\":\"$TFA_LOGIN_TOKEN\",\"recoveryCode\":\"$SECOND_BACKUP_CODE\",\"workspaceId\":\"
+/auth/otp/backup-codes: product=0 tools=6 e2e_inc=4
+   CI: tools/e2e/two-factor.inc.sh:78:get /auth/otp/backup-codes/status -H "authorization: Bearer $TFA_ACCESS"
+   CI: tools/e2e/two-factor.inc.sh:133:post /auth/otp/backup-codes "{\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $RECOVERY_ACCESS"
+   CI: tools/e2e/two-factor.inc.sh:138:get /auth/otp/backup-codes/status -H "authorization: Bearer $RECOVERY_ACCESS"
+/auth/otp/backup-codes/status: product=0 tools=4 e2e_inc=3
+   CI: tools/e2e/two-factor.inc.sh:78:get /auth/otp/backup-codes/status -H "authorization: Bearer $TFA_ACCESS"
+   CI: tools/e2e/two-factor.inc.sh:138:get /auth/otp/backup-codes/status -H "authorization: Bearer $RECOVERY_ACCESS"
+   CI: tools/e2e/two-factor.inc.sh:155:get /auth/otp/backup-codes/status -H "authorization: Bearer $RECOVERY_ACCESS"
+/auth/otp/method/delete: product=0 tools=2 e2e_inc=1
+   CI: tools/e2e/two-factor.inc.sh:151:post /auth/otp/method/delete "{\"twoFactorAuthenticationMethodId\":\"$TFA_METHOD_ID\"}" -H "authorization: Bearer $RECOVERY_ACCE
+/auth/otp/recovery/generate: product=0 tools=2 e2e_inc=1
+   CI: tools/e2e/two-factor.inc.sh:127:post /auth/otp/recovery/generate "{\"userId\":\"$TFA_USER_ID\",\"otp\":\"$TFA_OTP\"}" -H "authorization: Bearer $RECOVERY_ACCESS
+=== handler fn referenced outside its own file? ===
+provision: refs_outside_two_factor=18
+    crates/server/src/auth/sso/flow.rs:380:async fn has_provisioned_destination(state: &AppState, email: &str) -> AuthResult<bool> {
+    crates/server/src/auth/sso/flow.rs:445:    if has_provisioned_destination(state, email).await? {
+provision_for_user: refs_outside_two_factor=0
+verify_method: refs_outside_two_factor=0
+otp_tokens: refs_outside_two_factor=0
+recovery_tokens: refs_outside_two_factor=0
+backup_codes_generate: refs_outside_two_factor=0
+backup_codes_status: refs_outside_two_factor=0
+method_delete: refs_outside_two_factor=0
+recovery_generate: refs_outside_two_factor=0

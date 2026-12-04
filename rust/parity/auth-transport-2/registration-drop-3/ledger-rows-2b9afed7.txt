@@ -1,0 +1,34 @@
+totals: {"apiDivergences": 43, "argOrder": {"core": {"argumentsShapeMatched": 1296, "argumentsShapeTotal": 1296, "declarationOrderDiffers": 0, "declarationOrderMatches": 268, "orderRowsEmitted": 0, "rootsWithTwoOrMoreArgs": 268}
+route_extra_rows: 30
+distinct_auth_paths: 30
+   /auth/api-keys 1
+   /auth/api-keys/revoke 1
+   /auth/api-keys/token 1
+   /auth/impersonate 1
+   /auth/impersonation/tokens 1
+   /auth/login-token 1
+   /auth/me 1
+   /auth/otp/backup-codes 1
+   /auth/otp/backup-codes/status 1
+   /auth/otp/method/delete 1
+   /auth/otp/provision 1
+   /auth/otp/provision-user 1
+   /auth/otp/recovery/generate 1
+   /auth/otp/recovery/tokens 1
+   /auth/otp/tokens 1
+   /auth/otp/verify 1
+   /auth/roles 1
+   /auth/sign-out 1
+   /auth/sign-up 1
+   /auth/sso/exchange-token 1
+   /auth/stop-impersonation 1
+   /auth/token 1
+   /auth/tokens 1
+   /auth/verify-email 1
+   /auth/workspace 1
+   /auth/workspace-invitations 1
+   /auth/workspace-invitations/accept 1
+   /auth/workspace-invitations/delete 1
+   /auth/workspace-invitations/resend 1
+   /auth/workspace/activate 1
+non_auth_rows: 0
