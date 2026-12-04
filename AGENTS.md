@@ -31,11 +31,24 @@
 ## Worktrees and lanes
 
 - One lane = one worktree under `.worktrees/` + one branch, with exclusive file ownership.
-- After a lane's work is folded into `main`, **remove its worktree and delete its branch** in the same
-  batch (`git worktree remove <path>`, `git branch -d <name>`), and delete its `/tmp/nudge-target-*`
-  build directory once no process references it.
 - Fold with `git merge <lane-tip>` (always pass the ref), then verify with
   `git merge-tree --write-tree origin/main <tip>` before committing.
+- After a lane's work is folded into `main`, **remove its worktree, delete its branch, and delete its
+  build cache** in the same batch:
+  1. `git worktree remove <path>` then `git branch -d <name>` (only after `git merge-base
+     --is-ancestor <lane-tip> HEAD` proves the fold).
+  2. Delete the lane's build cache: `rm -rf /tmp/nudge-target-<lane>` and any
+     `.worktrees/<lane>/**/target`.
+  3. Probe first: a target dir is safe to delete only when `lsof +D <dir> | wc -l` is 0 **and**
+     `find <dir> -type f -mmin -180` is empty. An idle-looking lane can restart a build; deleting a
+     live target forces a full cold rebuild.
+- A lane builds into its own `CARGO_TARGET_DIR=/tmp/nudge-target-<lane>` and removes it when its own
+  work lands. Never point a lane at the canonical `rust/target`: the gate compiles from it, and a
+  lane building there while a gate runs corrupts the gate's fingerprint.
+- `rust/target` belongs to the gate. Never `cargo clean`, never delete `rust/target/debug/incremental`
+  while any `cargo` process from this workspace is alive (`pgrep -fl 'gate-batch|test-workspace|cargo'`).
+- Scratch dirs a session made for itself (`/tmp/*probe*/target`, one-off fixtures) get removed in the
+  same turn the measurement is captured, not left for the next batch.
 
 ## Gates
 
