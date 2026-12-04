@@ -265,6 +265,9 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             crate::ai::dispatch(ctx).await
         }
         "resendWorkspaceInvitation" if !ctx.is_query => resend_workspace_invitation_root(ctx).await,
+        "deleteTwoFactorAuthenticationMethod" if !ctx.is_query => {
+            delete_two_factor_authentication_method_root(ctx).await
+        }
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -1585,6 +1588,39 @@ fn public_argument_text(
         .and_then(Value::as_str)
         .or_else(|| selection.argument(name).and_then(Value::as_str))
         .map(str::to_string)
+}
+
+async fn delete_two_factor_authentication_method_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let method_id = argument_value(ctx, "twoFactorAuthenticationMethodId");
+    let Some(method_id) = method_id.as_str() else {
+        return Err(GraphQlError::validation(
+            "Field \"deleteTwoFactorAuthenticationMethod\" argument \
+             \"twoFactorAuthenticationMethodId\" of type \"UUID!\" is required, but it was not \
+             provided.",
+        ));
+    };
+    let Ok(method_id) = Uuid::parse_str(method_id) else {
+        return Err(GraphQlError::internal(format!(
+            "invalid input syntax for type uuid: \"{method_id}\""
+        ))
+        .with_user_friendly_message("An error occurred."));
+    };
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    crate::auth::two_factor::delete_method(ctx.state, user_id, workspace_id, method_id)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({ "success": true }))
 }
 
 async fn resend_workspace_invitation_root(
@@ -7633,6 +7669,131 @@ mod tests {
             ),
             "appTokenId is required on the reference root, and the refusal is the validator's own \
              category rather than a user-input one"
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_delete_two_factor_method_removes_the_row_it_names() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the two-factor deletion test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let (user_workspace_id,): (Uuid,) = sqlx::query_as(
+            "SELECT id FROM core.\"userWorkspace\" WHERE \"userId\" = $1 AND \"workspaceId\" = $2",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("the seeded membership the method hangs from");
+
+        let method_id = Uuid::new_v4();
+        sqlx::query(
+            "INSERT INTO core.\"twoFactorAuthenticationMethod\" (id, \"userWorkspaceId\", secret, \
+             status, strategy, \"workspaceId\") VALUES ($1, $2, $3, 'PENDING', 'TOTP', $4)",
+        )
+        .bind(method_id)
+        .bind(user_workspace_id)
+        .bind("enc:v2:nudge-test-secret")
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("seeding the enrolled method");
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let variables = json!({});
+
+        let owned_document = format!(
+            r#"mutation {{ deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: "{method_id}") {{ success }} }}"#
+        );
+        let owned = selected_root(&owned_document);
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &owned.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        assert_eq!(
+            payload.data,
+            Some(json!({ "deleteTwoFactorAuthenticationMethod": { "success": true } })),
+            "the reference answers its own method id with the success node, so the carrier must \
+             reach the enrollment table rather than the stub shape (rust/parity/\
+             metadata-stub-arms-2026-12-05/legs-reference-answers.txt, LEG \
+             deleteTwoFactorAuthenticationMethod-owned-row)"
+        );
+
+        let (remaining,): (i64,) = sqlx::query_as(
+            "SELECT count(*) FROM core.\"twoFactorAuthenticationMethod\" WHERE id = $1",
+        )
+        .bind(method_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("counting the method row after the carrier ran");
+        assert_eq!(
+            remaining, 0,
+            "the success node is only parity when the row it names is gone"
+        );
+
+        let bogus = selected_root(
+            r#"mutation { deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: "00000000-dead-4000-8000-000000000000") { success } }"#,
+        );
+        let ctx = OperationContext {
+            state: &state,
+            workspace_id,
+            auth: Some(&auth),
+            selection: &bogus.field,
+            variables: &variables,
+            is_query: false,
+        };
+        let payload = dispatch(&ctx).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a method id with no row is refused by the enrollment lookup");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "BAD_USER_INPUT",
+                "Two-factor authentication method not found"
+            ),
+            "the live reference refuses a method id it does not own with this exact pair"
+        );
+        assert_eq!(
+            error.extensions["subCode"],
+            json!("INVALID_INPUT"),
+            "the refusal keeps the auth layer's own subCode"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("Invalid input provided."),
+            "the refusal carries the descriptor the reference sends, as a bare string"
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
