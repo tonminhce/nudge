@@ -1,4 +1,10 @@
+use leptos::prelude::*;
+#[cfg(target_arch = "wasm32")]
+use leptos::{ev, leptos_dom::helpers::window_event_listener};
 use wasm_bindgen::JsCast;
+
+use front_ui::components::dialog::Modal;
+use front_ui::components::dialog::ModalSize;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct Modifiers {
@@ -185,8 +191,133 @@ pub fn focus_board_card(column: usize, row: usize) -> bool {
     element.focus().is_ok()
 }
 
+pub struct ShortcutGroup {
+    pub title: &'static str,
+    pub rows: &'static [(&'static str, &'static str)],
+}
+
+pub const SHORTCUT_GROUPS: [ShortcutGroup; 3] = [
+    ShortcutGroup {
+        title: "Table",
+        rows: &[
+            ("Move down", "↓ / j"),
+            ("Move up", "↑ / k"),
+            ("Select row", "x"),
+            ("Select all", "⌘A"),
+            ("Clear selection", "esc"),
+        ],
+    },
+    ShortcutGroup {
+        title: "Side Panel",
+        rows: &[("Close panel", "esc")],
+    },
+    ShortcutGroup {
+        title: "General",
+        rows: &[("Open command menu", "⌘K"), ("Keyboard shortcuts", "⇧/")],
+    },
+];
+
+fn shortcuts_groups() -> AnyView {
+    let groups = SHORTCUT_GROUPS
+        .iter()
+        .map(|group| {
+            let rows = group
+                .rows
+                .iter()
+                .map(|(label, keys)| {
+                    view! {
+                        <div class="t-shortcuts-row">
+                            <span class="t-shortcuts-label">{*label}</span>
+                            <span class="t-shortcuts-keys">{*keys}</span>
+                        </div>
+                    }
+                })
+                .collect_view();
+            view! {
+                <section class="t-shortcuts-group">
+                    <h3 class="t-shortcuts-group-title">{group.title}</h3>
+                    {rows}
+                </section>
+            }
+        })
+        .collect_view();
+    view! { <div class="t-shortcuts-groups">{groups}</div> }.into_any()
+}
+
+#[component]
+pub fn KeyboardShortcutsDialog(
+    open: RwSignal<bool>,
+    on_open_change: Callback<bool>,
+) -> impl IntoView {
+    view! {
+        <Modal
+            title="Keyboard shortcuts"
+            size=ModalSize::Md
+            open=move || open.get()
+            on_open_change=move |next: bool| on_open_change.run(next)
+            class="t-shortcuts-dialog"
+            close=Callback::new(move |_| on_open_change.run(false))
+            close_label="Close keyboard shortcuts"
+        >
+            {shortcuts_groups()}
+        </Modal>
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub fn install_shortcut_trigger(open: RwSignal<bool>, spec: HotkeySpec) {
+    let handle = window_event_listener(ev::keydown, move |event| {
+        if spec.matches_event(&event) {
+            event.prevent_default();
+            open.set(true);
+        }
+    });
+    on_cleanup(move || handle.remove());
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn the_shortcuts_dialog_renders_the_reference_groups_and_close_control() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let html = Memo::new(move |_| {
+                KeyboardShortcutsDialog(KeyboardShortcutsDialogProps {
+                    open: RwSignal::new(true),
+                    on_open_change: Callback::new(|_: bool| {}),
+                })
+                .to_html()
+            })
+            .get_untracked();
+            assert!(
+                html.contains("Keyboard shortcuts"),
+                "the reference dialog is titled Keyboard shortcuts: {html}"
+            );
+            assert!(
+                html.contains("aria-label=\"Close keyboard shortcuts\""),
+                "the reference dialog closes with a labelled control: {html}"
+            );
+            assert!(
+                html.contains("role=\"dialog\""),
+                "the reference dialog is a dialog: {html}"
+            );
+            for group in ["Table", "Side Panel", "General"] {
+                assert!(
+                    html.contains(group),
+                    "the reference dialog groups the shortcuts under {group}: {html}"
+                );
+            }
+            assert!(
+                html.contains("t-shortcuts-group-title") && html.contains("t-shortcuts-row"),
+                "the reference dialog renders a group title and a row per shortcut: {html}"
+            );
+            assert!(
+                html.contains("t-dialog-close"),
+                "the reference dialog carries the close control: {html}"
+            );
+        });
+    }
+
     use super::*;
 
     const CTRL: Modifiers = Modifiers {

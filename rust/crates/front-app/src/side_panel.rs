@@ -186,6 +186,47 @@ impl PanelEntry {
     }
 }
 
+pub fn encode_panel_path(path: &str) -> String {
+    path.replace('/', "%2F")
+}
+
+pub fn decode_panel_path(value: &str) -> String {
+    value.replace("%2F", "/")
+}
+
+pub fn panel_overlay_route(list_route: &str, record_route: &str) -> String {
+    format!("{list_route}?panel={}", encode_panel_path(record_route))
+}
+
+pub fn parse_panel_overlay(search: &str) -> Option<(String, String)> {
+    let value = search
+        .split('&')
+        .map(|part| part.trim_start_matches('?'))
+        .find_map(|part| part.strip_prefix("panel="))?;
+    let decoded = decode_panel_path(value);
+    let mut parts = decoded.split('/').filter(|part| !part.is_empty());
+    match (parts.next(), parts.next(), parts.next(), parts.next()) {
+        (Some("objects"), Some(plural), Some(id), None) => {
+            Some((plural.to_string(), id.to_string()))
+        }
+        _ => None,
+    }
+}
+
+pub fn list_search_without_panel(search: &str) -> String {
+    let kept: Vec<String> = search
+        .split('&')
+        .map(|part| part.trim_start_matches('?'))
+        .filter(|part| !part.starts_with("panel="))
+        .map(str::to_string)
+        .collect();
+    if kept.is_empty() {
+        String::new()
+    } else {
+        format!("?{}", kept.join("&"))
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 struct PanelHistory {
     entries: Vec<PanelEntry>,
@@ -690,7 +731,14 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
     let history = RwSignal::new(PanelHistory::default());
     let local_target = RwSignal::new(None::<PanelEntry>);
     let browser_navigation = RwSignal::new(false);
+    let panel_overlay = Memo::new(move |_| {
+        let search = location.search.get();
+        parse_panel_overlay(&search)
+    });
     let open = Memo::new(move |_| {
+        if panel_overlay.get().is_some() {
+            return true;
+        }
         params.get().get("id").is_some_and(|id| {
             !id.is_empty()
                 && params
@@ -744,7 +792,7 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
         if plural.is_empty() {
             return;
         }
-        let search = location.search.get_untracked();
+        let search = list_search_without_panel(&location.search.get_untracked());
         let hash = location.hash.get_untracked();
         navigate.with_value(|navigate| {
             navigate(
@@ -815,20 +863,26 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
     Effect::new(move |_| {
         let _ = metadata_cache.revision.get();
         let params = params.get();
-        let plural = params.get("plural").unwrap_or_default();
-        let Some(id) = params.get("id").filter(|id| !id.is_empty()) else {
-            generation.set(generation.get_untracked() + 1);
-            history.set(PanelHistory::default());
-            record.set(None);
-            object.set(None);
-            view_metadata.set(None);
-            loading.set(false);
-            error.set(None);
-            return;
+        let (plural, id) = match panel_overlay.get() {
+            Some((plural, id)) => (plural, id),
+            None => {
+                let plural = params.get("plural").unwrap_or_default();
+                let Some(id) = params.get("id").filter(|id| !id.is_empty()) else {
+                    generation.set(generation.get_untracked() + 1);
+                    history.set(PanelHistory::default());
+                    record.set(None);
+                    object.set(None);
+                    view_metadata.set(None);
+                    loading.set(false);
+                    error.set(None);
+                    return;
+                };
+                if plural.is_empty() {
+                    return;
+                }
+                (plural.to_string(), id)
+            }
         };
-        if plural.is_empty() {
-            return;
-        }
         let entry = PanelEntry {
             plural: plural.clone(),
             id: id.clone(),
@@ -974,7 +1028,13 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
         <Show when=move || mounted.get() fallback=|| view! { <span /> }>
             <div class="side-panel-backdrop" data-state=move || if open.get() { "open" } else { "closed" } on:click=move |_| close_panel.run(())>
                 <div
-                    class="record-side-panel-shell routed-record-side-panel-shell"
+                    class=move || {
+                        if panel_overlay.get().is_some() {
+                            "record-side-panel-shell"
+                        } else {
+                            "record-side-panel-shell routed-record-side-panel-shell"
+                        }
+                    }
                     style=move || format!("width: {}px;", if open.get() && entered.get() { width.get() } else { 0.0 })
                     data-state=move || if open.get() { "open" } else { "closed" }
                     data-resizing=move || resize_start.get().is_some().then_some("")
@@ -984,7 +1044,13 @@ pub fn RoutedRecordSidePanel() -> impl IntoView {
                 >
                 <aside
                     node_ref=panel_ref
-                    class="record-side-panel routed-record-side-panel"
+                    class=move || {
+                        if panel_overlay.get().is_some() {
+                            "record-side-panel"
+                        } else {
+                            "record-side-panel routed-record-side-panel"
+                        }
+                    }
                     style=move || format!("width: {}px;", width.get())
                     data-state=move || if open.get() { "open" } else { "closed" }
                     inert=move || (!open.get()).then_some("")
@@ -1054,6 +1120,40 @@ mod tests {
     use super::*;
     use front_core::metadata_store::MinimalView;
     use front_core::metadata_store::RecordViewField;
+
+    #[test]
+    fn the_panel_opens_as_an_overlay_query_on_the_list_route() {
+        assert_eq!(
+            panel_overlay_route("/objects/people", "/objects/people/record-1"),
+            "/objects/people?panel=%2Fobjects%2Fpeople%2Frecord-1",
+            "the reference keeps the list route and carries the record in a panel query"
+        );
+        assert_eq!(
+            parse_panel_overlay("?panel=%2Fobjects%2Fpeople%2Frecord-1"),
+            Some((String::from("people"), String::from("record-1"))),
+            "the panel query must resolve back to the record target"
+        );
+        assert_eq!(
+            parse_panel_overlay("?viewId=7&panel=%2Fobjects%2Fpeople%2Frecord-1"),
+            Some((String::from("people"), String::from("record-1"))),
+            "the panel query must survive another query parameter"
+        );
+        assert_eq!(
+            parse_panel_overlay("?viewId=7"),
+            None,
+            "without a panel query the list route has no panel target"
+        );
+        assert_eq!(
+            list_search_without_panel("?panel=%2Fobjects%2Fpeople%2Frecord-1"),
+            String::new(),
+            "closing the panel must drop the panel query"
+        );
+        assert_eq!(
+            list_search_without_panel("?viewId=7&panel=%2Fobjects%2Fpeople%2Frecord-1"),
+            String::from("?viewId=7"),
+            "closing the panel must keep the other query parameters"
+        );
+    }
 
     fn field(id: &str, name: &str, field_type: &str) -> FieldMetadata {
         FieldMetadata {
