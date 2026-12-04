@@ -104,3 +104,19 @@ against the exact tree being committed, so they did not need re-running.
   token-mix leg stays open until a reference API key is minted through its own flow.
 - The impersonation chain has not been re-measured against a database whose earliest
   `canImpersonate` user carries the harness default password. That is a fixture choice, not a port fix.
+
+## Post-merge verification legs (lane tip `47c9d011`, main `1a06c960`)
+
+| leg | command | result |
+| --- | --- | --- |
+| format | `cargo fmt --all --check` | rc 0 |
+| server lint | `cargo clippy -j 2 -p nudge-server --all-targets -- -D warnings` | rc 0, 0 `^error`, 0 warnings |
+| server auth module | `cargo test -j 2 -p nudge-server --lib auth::` | rc 0, **187 passed / 0 failed**, 2469 filtered out |
+| frontend | `cargo test -p nudge-front-app --bin nudge-front-app` | rc 0, **505 passed / 0 failed**, 1 ignored |
+
+The 187 is the same count the module carried before the merge, so the visibility widening neither added
+nor removed an auth test, and the merge from main (which brought the frontend count from 503 to 505) did
+not disturb the server module. The merge conflicted in one file, `auth/account_tokens.rs`, where both
+sides add `pub(crate)`; the resolution took this lane's superset, so the fn-level widening from main
+`1a06c960` (14 roots in `account_tokens.rs`, 3 in `workspace_lifecycle.rs`) is kept and the field-level
+widening (12 structs, 19 fields, plus `AppTokenRow`) sits on top of it.
