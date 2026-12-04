@@ -100,6 +100,7 @@
   overflow: hidden;
 }
 .chat-icon-button {
+  transition: background 0.1s ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -393,6 +394,7 @@
   display: block;
 }
 .chat-composer-editor .tiptap {
+  cursor: text;
   display: block;
   min-height: 24px;
   overflow-y: auto;

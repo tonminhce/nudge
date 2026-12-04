@@ -1,0 +1,24 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.27s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test settings::tests::the_ai_tabs_are_hash_addressed_like_the_reference ... FAILED
+
+failures:
+
+---- settings::tests::the_ai_tabs_are_hash_addressed_like_the_reference stdout ----
+
+thread 'settings::tests::the_ai_tabs_are_hash_addressed_like_the_reference' (43932054) panicked at crates/front-app/src/settings.rs:3539:9:
+assertion `left == right` failed: the reference addresses the AI tabs by hash
+  left: "/settings/ai"
+ right: "#mcp"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    settings::tests::the_ai_tabs_are_hash_addressed_like_the_reference
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`

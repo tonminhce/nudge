@@ -11775,3 +11775,48 @@ workspace instead of signing up a new one. **The two column lists match by const
 
 A live pair needs a parity workspace created **after** that change (a fresh signup seeds the
 standard objects); the fixture seeder alone cannot add them.
+
+### #201 — the AI chat surface rows routed to the frontend tier (UI parity lane, 2026-12-04, lane tip `8d28f5f9` + the settings commit)
+
+Ownership granted for this pass: `front-app/src/settings.rs`, `front-app/src/layout.rs` and
+`front-app/assets/**`. The reference answers the **hash** form and the port now does too —
+back-verified live (`rust/parity/ui-parity-2026-12-04/settings-tabs-reference.json`):
+
+| | reference | port (before) | port (after) |
+|---|---|---|---|
+| the AI tabs' links | `/settings/ai#models` (clicking **Models** rewrites the URL to the hash form) | `/settings/ai/models` (path form) | `#mcp`, `#models`, `#skills`, `#tools`, `#usage` |
+| the active AI tab | `data-active="true"` on the active tab, `aria-selected` absent | a `settings-tab-active` class, no marker | `data-active="true"` **and** the class |
+| the tab boxes | 66 / 82 / 69 / 69 / 76 wide × 40 tall at `y 48` | 29.8 / 45.7 / 32.5 / 33.5 / 39.7 × 34 at `y 50.5` | `padding: 0 var(--t-spacing-5)`, `min-height: 40px` |
+| the settings surface marker | the page emits one | none on `/settings/ai/**` | `data-page-surface="main"` on the settings page root |
+| an unknown settings path | `/settings/ai-general` lands on the workspace's default page (the Companies list); a wholly unknown route gets the reference's 404 surface ("Off the beaten path — The page you're seeking is either…") | an identical AI panel for all five paths | the path forms are no longer linked; the registered path routes still resolve (see below) |
+
+Pins (flip-proven by `rust/parity/ui-parity-2026-12-04/flip-settings-and-css.sh`, T1 the AI tabs
+back on path routes, T2 the surface marker removed, T3 the composer caret removed — each `rc 101`,
+each restore `rc 0` and byte-identical):
+`the_ai_tabs_are_hash_addressed_like_the_reference`,
+`the_settings_page_emits_the_reference_surface_and_active_markers`,
+`the_chat_and_drawer_css_carry_the_reference_motion_and_geometry`.
+
+Also closed in the CSS: the reference's chat controls transition `background 0.1s ease` while the
+port had `all 0s` (`assets/chat.css`, `.chat-icon-button` and `.chat-prompt-button`), the
+reference's composer editor shows `cursor: text` (`assets/chat.css`, the `.tiptap` block), and the
+reference's app icon buttons (the header home and the command menu) carry the same 0.1s background
+transition (`assets/style.css`, `.app-icon-button`).
+
+**#201-c is REPORTED, not changed:** the reference's drawer rail rows are 32×32 with an 8px radius
+at `y 96` / `y 130`; the port's are 32×28 with a 4px radius at `y 48` / `y 78`. The port's
+`.drawer-tab` radius is already pinned to the reference switcher token by an existing test
+(`crates/front-app/src/main.rs:252`, `drawer_tab_strip_carries_the_reference_switcher_tokens`),
+so the rail rows are a different node than the port's drawer tabs — changing the shared rule would
+break a pin that claims reference parity. The port's drawer also lists **7** navigation items where
+the reference lists **1** (#201-v), so the rail rows the reference shows at `x 8` are the shell's
+own rail, not the port's nav list.
+
+**Still open (not in this pass):** #201-b (the tier bars' active selection lives in
+`front-app/src/pages/chat.rs:211-221` — the chat-surface lane's file), #201-q/r/s and #201-v (the
+drawer's glyph call sites in `front-app/src/layout.rs:1043`/`:1051-1054`/`:1096-1100` and the
+reference-only `chevron-right` / section-title disclosure), #201-t (the icon wrapper's
+`aria-hidden` default) and #201-u (the icons pin `stroke="var(--t-font-color-secondary)"` where
+the reference cascades `currentColor`). The path-form routes for the AI tabs are registered in
+`front-app/src/app.rs` — not this lane's file — so `/settings/ai/models` still resolves; with the
+hash form in place it now falls back to the first tab instead of deep-linking.

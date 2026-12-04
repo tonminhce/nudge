@@ -477,6 +477,35 @@ createdBy, closeDate, company, pointOfContact`.
 
 ---
 
+## #201 — the AI chat surface rows routed to the frontend tier
+
+**#201-h (the routing decision), back-verified on the reference first.** The reference's AI tabs
+are **hash**-addressed: clicking **Models** rewrites the URL to `/settings/ai#models`, the active
+tab carries `data-active="true"`, and the reference's settings nav is path-based
+(`/settings/general`, `/settings/objects`, `/settings/ai`, …). The reference answers an unknown
+settings path with the **workspace's default page** (the Companies list) and a wholly unknown
+route with its 404 surface ("Off the beaten path — The page you're seeking is either…"). The port
+now uses the hash form (`#mcp`, `#models`, `#skills`, `#tools`, `#usage`), emits `data-active` on
+the active tab, and emits `data-page-surface="main"` on the settings page root. Captures:
+`settings-tabs-reference.json`.
+
+Pins: `the_ai_tabs_are_hash_addressed_like_the_reference`,
+`the_settings_page_emits_the_reference_surface_and_active_markers`,
+`the_chat_and_drawer_css_carry_the_reference_motion_and_geometry` (flips T1/T2/T3).
+
+**Also closed:** the chat controls' `background 0.1s ease` transition (`assets/chat.css`), the
+composer editor's `cursor: text` (`assets/chat.css`), the app icon buttons' 0.1s background
+transition (`assets/style.css`), the settings tab boxes (`padding: 0 var(--t-spacing-5)`,
+`min-height: 40px`, `assets/settings-leaf.css`).
+
+**Reported, not changed:** #201-b (the tier bars' active selection is in `pages/chat.rs` — the
+chat lane's file), #201-c (the port's `.drawer-tab` radius is already pinned to a reference
+token by `main.rs:252`; the reference's rail rows are a different node), #201-q/r/s and #201-v
+(the drawer's glyph call sites in `layout.rs`), #201-t and #201-u (the icon wrapper's
+`aria-hidden` and the pinned `stroke=` colour).
+
+---
+
 ## Open rows (not closed by this lane)
 
 1. **The reference's Filter dropdown does not restore focus on Escape** (focus lands on `body`);

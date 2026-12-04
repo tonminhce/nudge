@@ -1,0 +1,22 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.30s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test settings::tests::the_settings_page_emits_the_reference_surface_and_active_markers ... FAILED
+
+failures:
+
+---- settings::tests::the_settings_page_emits_the_reference_surface_and_active_markers stdout ----
+
+thread 'settings::tests::the_settings_page_emits_the_reference_surface_and_active_markers' (43933479) panicked at crates/front-app/src/settings.rs:3561:9:
+the settings page must emit the surface marker the DOM projection scopes to
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    settings::tests::the_settings_page_emits_the_reference_surface_and_active_markers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 508 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
