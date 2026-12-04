@@ -132,6 +132,11 @@ export async function openSession(options = {}) {
     deviceScaleFactor: 2,
     mobile: false,
   });
+  if (options.colorScheme) {
+    await send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-color-scheme', value: options.colorScheme }],
+    });
+  }
 
   const evaluate = async (expression) => {
     const result = await send('Runtime.evaluate', {

@@ -1,0 +1,204 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.actions.animationDuration",
+    "selectors.actions.animationName",
+    "selectors.actions.attributes.class",
+    "selectors.actions.attributes.for",
+    "selectors.actions.attributes.id",
+    "selectors.actions.attributes.style",
+    "selectors.actions.svg.markup.innerHTML",
+    "selectors.close.animationDuration",
+    "selectors.close.animationName",
+    "selectors.close.attributes.class",
+    "selectors.close.attributes.for",
+    "selectors.close.attributes.id",
+    "selectors.close.attributes.style",
+    "selectors.close.svg.markup.innerHTML",
+    "selectors.content.animationDuration",
+    "selectors.content.animationName",
+    "selectors.content.attributes.class",
+    "selectors.content.attributes.for",
+    "selectors.content.attributes.id",
+    "selectors.content.attributes.style",
+    "selectors.content.svg.markup.innerHTML",
+    "selectors.countdown.animationDuration",
+    "selectors.countdown.animationName",
+    "selectors.countdown.attributes.class",
+    "selectors.countdown.attributes.for",
+    "selectors.countdown.attributes.id",
+    "selectors.countdown.attributes.style",
+    "selectors.countdown.svg.markup.innerHTML",
+    "selectors.header.animationDuration",
+    "selectors.header.animationName",
+    "selectors.header.attributes.class",
+    "selectors.header.attributes.for",
+    "selectors.header.attributes.id",
+    "selectors.header.attributes.style",
+    "selectors.header.svg.markup.innerHTML",
+    "selectors.icon.animationDuration",
+    "selectors.icon.animationName",
+    "selectors.icon.attributes.class",
+    "selectors.icon.attributes.for",
+    "selectors.icon.attributes.id",
+    "selectors.icon.attributes.style",
+    "selectors.icon.svg.markup.innerHTML",
+    "selectors.item.animationDuration",
+    "selectors.item.animationName",
+    "selectors.item.attributes.class",
+    "selectors.item.attributes.for",
+    "selectors.item.attributes.id",
+    "selectors.item.attributes.style",
+    "selectors.item.svg.markup.innerHTML",
+    "selectors.message.animationDuration",
+    "selectors.message.animationName",
+    "selectors.message.attributes.class",
+    "selectors.message.attributes.for",
+    "selectors.message.attributes.id",
+    "selectors.message.attributes.style",
+    "selectors.message.svg.markup.innerHTML",
+    "selectors.progress.animationDuration",
+    "selectors.progress.animationName",
+    "selectors.progress.attributes.class",
+    "selectors.progress.attributes.for",
+    "selectors.progress.attributes.id",
+    "selectors.progress.attributes.style",
+    "selectors.progress.svg.markup.innerHTML",
+    "selectors.toast.animationDuration",
+    "selectors.toast.animationName",
+    "selectors.toast.attributes.class",
+    "selectors.toast.attributes.for",
+    "selectors.toast.attributes.id",
+    "selectors.toast.attributes.style",
+    "selectors.toast.svg.markup.innerHTML",
+    "selectors.viewport.animationDuration",
+    "selectors.viewport.animationName",
+    "selectors.viewport.attributes.class",
+    "selectors.viewport.attributes.for",
+    "selectors.viewport.attributes.id",
+    "selectors.viewport.attributes.style",
+    "selectors.viewport.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "viewport": "body > div[class*=\"1q2cc_\"]",
+        "item": "[class^=\"_item_1q2cc\"]",
+        "content": "[class^=\"_itemContent_1q2cc\"]",
+        "toast": "#toast-1",
+        "progress": "[class^=\"_progress_181ka\"]",
+        "countdown": "[class^=\"_countdown_\"]",
+        "header": "[class^=\"_header_181ka\"]",
+        "icon": "[class^=\"_icon_181ka\"]",
+        "message": "[class^=\"_message_181ka\"]",
+        "actions": "[class^=\"_actions_181ka\"]",
+        "close": "[class*=\"closeButton\"]"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "viewport": ".t-toast-viewport",
+        "item": ".t-toast-item",
+        "content": ".t-toast-item-content",
+        "toast": ".t-toast",
+        "progress": ".t-toast-progress",
+        "countdown": ".t-toast-countdown",
+        "header": ".t-toast-header",
+        "icon": ".t-toast-icon",
+        "message": ".t-toast-message",
+        "actions": ".t-toast-actions",
+        "close": ".t-toast-dismiss"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 15,
+  "differences": [
+    {
+      "path": "selectors.close.attributes.data-color",
+      "reference": "neutral"
+    },
+    {
+      "path": "selectors.close.attributes.data-size",
+      "reference": "sm"
+    },
+    {
+      "path": "selectors.close.attributes.data-variant",
+      "reference": "ghost"
+    },
+    {
+      "path": "selectors.countdown.rect.right",
+      "reference": 66.28125,
+      "nudge": 67.09375,
+      "delta": 0.8125
+    },
+    {
+      "path": "selectors.countdown.rect.width",
+      "reference": 241.71875,
+      "nudge": 240.90625,
+      "delta": -0.8125
+    },
+    {
+      "path": "selectors.countdown.style.background",
+      "reference": "rgba(17, 255, 153, 0.176) none repeat scroll 0% 0% / auto padding-box border-box",
+      "nudge": "rgba(0, 164, 51, 0.098) none repeat scroll 0% 0% / auto padding-box border-box"
+    },
+    {
+      "path": "selectors.countdown.style.backgroundColor",
+      "reference": "rgba(17, 255, 153, 0.176)",
+      "nudge": "rgba(0, 164, 51, 0.098)"
+    },
+    {
+      "path": "selectors.countdown.style.width",
+      "reference": "241.719px",
+      "nudge": "240.906px"
+    },
+    {
+      "path": "selectors.icon.style.justifyContent",
+      "reference": "normal",
+      "nudge": "center"
+    },
+    {
+      "path": "selectors.progress.children[0].rect.right",
+      "reference": 66.28125,
+      "nudge": 67.09375,
+      "delta": 0.8125
+    },
+    {
+      "path": "selectors.progress.children[0].rect.width",
+      "reference": 241.71875,
+      "nudge": 240.90625,
+      "delta": -0.8125
+    },
+    {
+      "path": "selectors.toast.attributes.data-duration",
+      "nudge": "6000"
+    },
+    {
+      "path": "selectors.toast.attributes.data-tone",
+      "nudge": "success"
+    },
+    {
+      "path": "selectors.viewport.attributes.tabindex",
+      "nudge": "-1"
+    },
+    {
+      "path": "selectors.viewport.style.zIndex",
+      "reference": "10002",
+      "nudge": "2147483647"
+    }
+  ]
+}

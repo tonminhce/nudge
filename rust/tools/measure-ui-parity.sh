@@ -13,12 +13,20 @@
 set -u
 
 WORKTREE=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-BIN=$WORKTREE/rust/target/debug/nudge-server
+# A lane builds into its own CARGO_TARGET_DIR (AGENTS.md: never share rust/target with the gate), so
+# the binary has to be looked up there. Without this the lane's runner reports BIN_MISSING while the
+# build it just did sits in /tmp, and the tempting workaround is a `cargo build` into the gate's dir.
+BIN=${BIN:-${CARGO_TARGET_DIR:-$WORKTREE/rust/target}/debug/nudge-server}
 DIST=$WORKTREE/rust/crates/front-app/dist
 ENV_FILE=${NUDGE_MEASURE_ENV:-/tmp/nudge-server.env}
 DB=${NUDGE_MEASURE_DB:-nudge_ui_parity}
 PORT=${UI_PARITY_PORT:-3023}
 CDP_PORT=${UI_PARITY_CDP_PORT:-9441}
+# One scenario per node process, and the list is overridable so a lane iterating on a single map can
+# re-run one leg in ~1 min instead of the whole tier. The full five are still the default, and the
+# python blocks below read this same value so a filtered run never stamps a scenario as NOT_RUN for
+# work it was never asked to do.
+SCENARIOS=${SCENARIOS:-"welcome signin password toast objects"}
 REF=${REFERENCE_PARITY_ORIGIN:-http://127.0.0.1:3001}
 RUN_LABEL=${RUN_LABEL:-$(date -u +%Y-%m-%d)-$(git -C "$WORKTREE" rev-parse --short HEAD)-ui}
 OUT=${OUT:-$WORKTREE/rust/parity/ui-tier/$RUN_LABEL}
@@ -29,7 +37,7 @@ say() { printf '%s\n' "$*" >> "$LOG"; }
 
 say "START=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 say "TIP=$(git -C "$WORKTREE" rev-parse --short HEAD)"
-say "RUN_LABEL=$RUN_LABEL PORT=$PORT CDP_PORT=$CDP_PORT REF=$REF OUT=$OUT"
+say "RUN_LABEL=$RUN_LABEL PORT=$PORT CDP_PORT=$CDP_PORT REF=$REF OUT=$OUT SCENARIOS=$SCENARIOS"
 
 for tool in cargo node curl lsof; do
   command -v "$tool" >/dev/null 2>&1 || { say "ENV_MISSING=$tool"; exit 3; }
@@ -168,7 +176,7 @@ mkdir -p "$OUT"
 SCEN_LOG_DIR="/tmp/measure-ui-scen-$$"
 mkdir -p "$SCEN_LOG_DIR"
 : > "$SCEN_LOG_DIR/rcs.txt"
-for scenario in welcome signin password toast objects; do
+for scenario in $SCENARIOS; do
   REFERENCE_PARITY_ORIGIN="$REF" NUDGE_PARITY_ORIGIN="http://127.0.0.1:$PORT" NUDGE_PARITY_PORT="$PORT" \
     node "$WORKTREE/rust/tools/ui-parity-scenarios.mjs" --port "$CDP_PORT" --directory "$OUT" \
       --scenario "$scenario" \
@@ -182,15 +190,15 @@ say "UI_SCENARIO_FAILURES=$UI_RC"
 
 # One line per scenario, from the runner's own summary plus the artifact it stored, and the rc of the
 # node process that owned it. A scenario with no diff artifact is NOT_RUN with its reason, never 0.
-python3 - "$WORKTREE" "$OUT" "$SCEN_LOG_DIR" "$RUN_LABEL" "$UI_RC" >> "$LOG" 2>&1 <<'PY'
+python3 - "$WORKTREE" "$OUT" "$SCEN_LOG_DIR" "$RUN_LABEL" "$UI_RC" "$SCENARIOS" >> "$LOG" 2>&1 <<'PY'
 import json
 import os
 import re
 import sys
 
-worktree, out, scendir, label, rc = sys.argv[1:6]
+worktree, out, scendir, label, rc, scenario_list = sys.argv[1:7]
 rcs = dict(l.split()[:2] for l in open(os.path.join(scendir, "rcs.txt")) if l.strip())
-names = ["welcome", "signin", "password", "toast", "objects"]
+names = scenario_list.split()
 
 
 def scan(name):
@@ -239,21 +247,31 @@ from urllib.parse import urlparse  # noqa: E402
 invalid_surfaces = 0
 for name in names:
     paths = {}
+    declared = {}
+    row_counts = {}
     for surface in ("reference", "nudge"):
         cap = os.path.join(out, "%s-%s.json" % (name, surface))
         url = ""
         sel = {}
         ready = ""
+        route = ""
         if os.path.exists(cap):
             try:
                 data = json.load(open(cap))
                 url = (data.get("document") or {}).get("url") or ""
                 sel = data.get("selectors") or {}
                 ready = str(data.get("ready") or "")
+                route = str(data.get("declaredRoute") or "")
             except Exception:
                 url = "unreadable"
         paths[surface] = urlparse(url).path or "-"
+        declared[surface] = urlparse(route).path if route else ""
+        first = sel.get("rowFirst") if isinstance(sel, dict) else None
+        if isinstance(first, dict) and first.get("found"):
+            row_counts[surface] = first.get("matchCount")
         print("UI_URL %s %s=%s" % (name, surface, url or "-"))
+        if declared[surface]:
+            print("UI_ROUTE %s %s=%s" % (name, surface, declared[surface]))
         if sel or ready:
             found = sum(1 for v in sel.values() if isinstance(v, dict) and v.get("found"))
             print("UI_SURFACE %s %s selectors=%d/%d ready=%s"
@@ -263,15 +281,35 @@ for name in names:
                 print("UI_NO_SELECTOR_HIT %s %s: no selector of this surface's map resolved, so the "
                       "count for this scenario describes an unrendered page, not a style gap"
                       % (name, surface))
+    if "reference" in row_counts or "nudge" in row_counts:
+        ref_rows = row_counts.get("reference", "-")
+        port_rows = row_counts.get("nudge", "-")
+        print("UI_ROW_COUNT %s reference=%s port=%s" % (name, ref_rows, port_rows))
+        if ref_rows != port_rows:
+            print("UI_ROW_COUNT_MISMATCH %s reference=%s port=%s: the two surfaces list a different "
+                  "number of body rows, so the row legs score different records. Re-seed with "
+                  "`python3 rust/tools/seed-parity-fixture.py <database>` — this is a fixture event, "
+                  "not a style verdict" % (name, ref_rows, port_rows))
     if paths["reference"] != paths["nudge"]:
         print("UI_URL_MISMATCH %s reference=%s nudge=%s: this diff compares two different pages"
               % (name, paths["reference"], paths["nudge"]))
     # signin / password / toast all captured /welcome on BOTH surfaces in the first full run: the flow
     # never got past the welcome screen, so their differenceCount describes a sign-in page, not the
     # scenario target. Same path on both sides is not enough to make a row about the intended surface.
-    if paths["nudge"] == "/welcome" and not name.startswith("welcome"):
-        print("UI_NOT_SIGNED_IN %s landed=/welcome: the signed-in flow did not take, so this row is a "
-              "sign-in-page diff (check the creds files and the sign-in scenario legs)" % name)
+    # Drift is measured against the route the scenario itself declared, so a scenario that lives on
+    # /welcome by design is no longer stamped as a failed sign-in.
+    want = declared["nudge"] or declared["reference"]
+    for surface in ("reference", "nudge"):
+        landed = paths[surface]
+        if not want or landed in ("-", want):
+            continue
+        print("UI_ROUTE_DRIFT %s %s declared=%s landed=%s: this capture is of a page the scenario "
+              "never asked for, so its count is not evidence about the intended surface"
+              % (name, surface, want, landed))
+        if landed == "/welcome":
+            print("UI_NOT_SIGNED_IN %s %s landed=/welcome: the signed-in flow did not take, so this "
+                  "row is a sign-in-page diff (check the creds files and the sign-in scenario legs)"
+                  % (name, surface))
 print("UI_INVALID_SURFACES=%d" % invalid_surfaces)
 print("UI_SCREENSHOT_FILES=%d" % len([f for f in os.listdir(out) if f.endswith('.png')]))
 print("UI_ARTIFACT_DIR=%s" % out)
@@ -279,14 +317,14 @@ print("UI_RC=%s" % rc)
 PY
 
 say "UI_TABLE_BEGIN"
-python3 - "$OUT" "$SCEN_LOG_DIR" "$RUN_LABEL" >> "$LOG" 2>&1 <<'PY'
+python3 - "$OUT" "$SCEN_LOG_DIR" "$RUN_LABEL" "$SCENARIOS" >> "$LOG" 2>&1 <<'PY'
 import json
 import os
 import re
 import sys
 
-out, scendir, label = sys.argv[1:4]
-names = ["welcome", "signin", "password", "toast", "objects"]
+out, scendir, label, scenario_list = sys.argv[1:5]
+names = scenario_list.split()
 lines = ["<!-- BEGIN GENERATED ui-parity-diff -->",
          "UI tier, measured two-sided against the live reference with `sh rust/tools/measure-ui-parity.sh`",
          "(computed style + geometry + DOM attributes, `tolerance: 0`, branding-only text ignored).",
@@ -295,6 +333,9 @@ lines = ["<!-- BEGIN GENERATED ui-parity-diff -->",
          "",
          "| scenario | differences | verdict |",
          "| --- | --- | --- |"]
+if names != ["welcome", "signin", "password", "toast", "objects"]:
+    lines.append("")
+    lines.append("**Filtered run: this table covers `%s` only.**" % " ".join(names))
 rows = []
 for name in names:
     diff_path = os.path.join(out, "%s-diff.json" % name)
@@ -324,9 +365,10 @@ say "UI_TABLE_END"
 
 # A table with a NOT_RUN row is not a UI verdict. The first trial exited 0 on a 3/5 run and wrote
 # SEEDED_UI_MEASURE_DONE=1, which is exactly the shape that gets published by mistake.
-missing=$(awk '$2 != "ran" { n++ } END { print n + 0 }' "$OUT/scenario-status.txt" 2>/dev/null || echo 6)
+total=$(set -- $SCENARIOS; echo $#)
+missing=$(awk '$2 != "ran" { n++ } END { print n + 0 }' "$OUT/scenario-status.txt" 2>/dev/null || echo "$total")
 if [ "$missing" != 0 ] && [ "${UI_ALLOW_PARTIAL:-0}" != 1 ]; then
-  say "UI_PARTIAL=$missing of 6 scenarios produced no diff artifact: read the NOT_RUN reasons above. Set UI_ALLOW_PARTIAL=1 to write the block anyway."
+  say "UI_PARTIAL=$missing of $total scenarios produced no diff artifact: read the NOT_RUN reasons above. Set UI_ALLOW_PARTIAL=1 to write the block anyway."
   say "END=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   exit 1
 fi
