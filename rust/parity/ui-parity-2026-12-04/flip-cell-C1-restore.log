@@ -1,0 +1,21 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.09s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 13 tests
+test dashboard::tests::a_picked_widget_lands_on_the_selected_cell ... ok
+test dashboard::tests::cancelling_replaces_the_hash_of_a_discarded_tab ... ok
+test dashboard::tests::overlay_cells_map_onto_grid_positions ... ok
+test record_aggregates::tests::the_footer_renders_a_cell_per_column_bounded_by_the_row_placeholders ... ok
+test record_index::tests::a_numeric_cell_renders_the_reference_empty_display ... ok
+test record_index::tests::a_position_cell_renders_the_reference_empty_display ... ok
+test record_index::tests::a_rating_cell_renders_the_reference_star_slider ... ok
+test record_index::tests::a_ts_vector_cell_renders_the_reference_empty_display ... ok
+test record_index::tests::dump_cell_renderer_markup_for_the_ledger ... ignored, evidence generator: cargo test -p nudge-front-app --bins dump_cell_renderer -- --nocapture
+test record_index::tests::rendered_record_row_keeps_a_focusable_checkbox_cell ... ok
+test record_index::tests::the_label_identifier_cell_renders_the_avatar_chip_and_the_actor_cell_falls_back ... ok
+test record_merge::tests::cancelled_search_completion_cannot_wedge_a_reopened_dialog ... ok
+test records::tests::record_scan_cancellation_is_shared_with_in_flight_clones ... ok
+
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 489 filtered out; finished in 0.01s
+

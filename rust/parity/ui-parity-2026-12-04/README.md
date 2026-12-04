@@ -1,23 +1,23 @@
-# UI parity lane — #202 Filter CTA, #209/#210 cell renderers, record-index motion, #216(c)/(d) report
+# UI parity lane — #202 Filter CTA, #209/#210 cell types, sort UI, hotkeys, animation tokens, #216(c)/(d) report
 
-Lane: `feature/ui-parity` (worktree `.worktrees/ui-parity`), base `44edebe4`.
-Date: 2026-12-04. Reference: `http://127.0.0.1:3001` (read-only, never written to).
-Port: the lane's own Trunk bundle served by `rust/tools/serve-lane-bundle.sh 3043 <dist>`
-against the shared parity database `nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`.
+Lane: `feature/ui-parity` (worktree `.worktrees/ui-parity`).
+Base: `44edebe4`, merged with the published tip **`a7913770`** (`git merge a7913770`, rc 0, no conflict).
+Reference: `http://127.0.0.1:3001` (read-only, never written to).
+Port: the lane's own Trunk bundle served by `rust/tools/serve-lane-bundle.sh 3043 <dist>` against the
+shared parity database `nudge_ui_parity`, workspace `225e7928-607e-438c-b6c2-950a7b675206`.
 
 Tools (all in this directory):
 
 | script | what it captures |
 |---|---|
 | `capture-filter-cta.mjs` | the Filter (or Sort) CTA: trigger rect + computed style, popover rect + surface style, `getAnimations()` during the open, focus entry, Escape behaviour, header icon set |
-| `capture-record-index-motion.mjs` | the record-index motion surfaces (toolbar buttons, header cell, row, cell, skeleton) + the animation tokens + the hover state |
+| `capture-cell-types.mjs` | the live record grid's cells: count, empty count, rating sliders, header labels, icons |
+| `capture-record-index-motion.mjs` | the record-index motion surfaces (toolbar buttons, header cell, row, cell, skeleton) + 39 design tokens + the hover state |
 | `capture-216-focus-and-side-panel.mjs` | the add-column popover focus trail (open → ArrowDown) and the side-panel open mode (URL + panel box) |
-| `flip-filter-cta.sh` | the four flip legs for the #202 pins |
-
-Artifacts: `filter-cta-{reference,port}.json` (+ `-open.png`), `filter-cta-port-before.json`
-(the port BEFORE the change), `sort-cta-reference.json`, `record-index-motion-{reference,port}.json`,
-`216-focus-side-panel-{reference,port}.json`, `cell-type-census-reference-2026-12-04.txt`,
-`cell-renderer-port-dump-2026-12-04.txt`, `filters-sort-reference.json`, and the flip logs.
+| `probe-cell-types.py` | the metadata census of the four cell types, on either side |
+| `diff-tokens.mjs` | the token diff between the two motion captures |
+| `flip-filter-cta.sh` | the five flip legs for the CTA pins |
+| `flip-cell-types.sh` | the four flip legs for the cell-renderer pins |
 
 ---
 
@@ -89,8 +89,9 @@ The 8px offset and the `bottom-end` placement are the reference's own values: up
 | `the_filter_cta_css_carries_the_reference_geometry` | `width: 322px`, `min-width: 322px`, `border-radius: 16px`, the open-state background, the tertiary close-icon colour |
 | `the_filter_cta_css_does_not_fade_the_panel` | `transition: none` on the filter panel |
 | `the_filter_cta_capture_matches_the_reference` | the two capture artifacts agree on the trigger rect, 13 trigger style properties, the open background, the content rect (322 × 87.5), 4 surface properties, the transition, the focus entry and the header icon set |
+| `the_sort_popup_autofocuses_its_search_field` | the sort popover's search field carries `autofocus` (the reference focuses it on open) |
 
-`flip-filter-cta.sh` (logs `flip-base.log`, `flip-F{1..4}.log`, `flip-F{1..4}-restore.log`):
+`flip-filter-cta.sh` (logs `flip-base.log`, `flip-F{1..5}.log`, `flip-F{1..5}-restore.log`):
 
 | leg | mutation | result |
 |---|---|---|
@@ -99,6 +100,7 @@ The 8px offset and the `bottom-end` placement are the reference's own values: up
 | F2 | delete `autofocus` from the search input | `F2_RC=101` — `the_filter_panel_autofocuses_the_search_field` FAILED; restore clean, `F2_RESTORE_RC=0` |
 | F3 | `width: 322px` → `320px` | `F3_RC=101` — `the_filter_cta_css_carries_the_reference_geometry` FAILED; restore clean, `F3_RESTORE_RC=0` |
 | F4 | `transition: none` → `opacity 0.15s ease-out` | `F4_RC=101` — `the_filter_cta_css_does_not_fade_the_panel` FAILED; restore clean, `F4_RESTORE_RC=0` |
+| F5 | delete `autofocus` from the sort search field | `F5_RC=101` — `the_sort_popup_autofocuses_its_search_field` FAILED; restore clean, `F5_RESTORE_RC=0` |
 
 Each leg fails a **different** test, and every restore is byte-identical (`cmp`).
 
@@ -108,7 +110,8 @@ Each leg fails a **different** test, and every restore is byte-identical (`cmp`)
   became `record_filter_panel` inside a `Popover` (`kind=Picker`, `placement=BottomEnd`,
   default `side_offset` 8px); the submit handler moved into the `apply_filters` callback;
   `add_filter_rule` became a `Callback`; the close icon stroke moved from `IconStroke::Sm`
-  (1.6) to `IconStroke::Md` (2) on both the filter and the sort close buttons.
+  (1.6) to `IconStroke::Md` (2) on both the filter and the sort close buttons; the sort
+  search field gained `autofocus`.
 - `rust/crates/front-app/assets/record-filters.css` — the popover surface, header, close
   button, title, search row, rules and actions.
 - `rust/crates/front-app/assets/parity-cells.css` — the filter popover trigger joins the
@@ -118,59 +121,201 @@ Each leg fails a **different** test, and every restore is byte-identical (`cmp`)
 
 ---
 
-## Record-index motion (item 3) — measured on both sides
+## #209/#210 — the four cell types
+
+### The premise, corrected
+
+The brief stated that the port has **no renderer** for NUMERIC, RATING, POSITION and TS_VECTOR
+because a grep for `Numeric|Rating|Position|TsVector` finds only
+`rust/crates/front-ui/src/icons/generated.rs`. That grep misses the port's dispatch, because the
+type names appear as **uppercase string literals**:
+
+| type | the port's renderer | file:line |
+|---|---|---|
+| RATING | `CellContent::Rating` → `record_table_rating` (a `role="slider"` 5-star control) | `rust/crates/front-core/src/record_fields.rs:475` → `rust/crates/front-app/src/record_index.rs:1688` |
+| NUMERIC / POSITION / TS_VECTOR | `CellContent::Text(String::new())` → the empty cell | `rust/crates/front-core/src/record_fields.rs:482-487` |
+
+So the port renders all four, and it renders what the reference renders.
+
+### What the reference renders for each
+
+The reference's own source (`/Users/tonminh-mac/Documents/GitHub/twenty-2610`, upstream 2.61.0):
+
+- `packages/twenty-front/src/modules/object-record/record-field/ui/components/FieldDisplay.tsx`
+  ends its dispatch chain with `: null` and has **no branch** for NUMERIC, POSITION or
+  TS_VECTOR — so those cells render **empty**. Its RATING branch
+  (`isFieldRating(fieldDefinition) ? <RatingFieldDisplay readonly={…} />`) renders
+  `RatingInput`: a `role="slider"`, `aria-label="Rating"`, `aria-valuemin={1}`,
+  `aria-valuemax={5}` (`RATING_VALUES.length`), `aria-valuenow={selectedIndex + 1}` (0 when the
+  value is null), `tabIndex={0}`, five `IconTwentyStarFilled` at `theme.icon.size.md` = 16,
+  active colour `themeCssVariables.font.color.secondary`, inactive
+  `themeCssVariables.background.quaternary`.
+- `meta-types/display/utils/isFieldIdentifierDisplay.ts:7-15` gates the label-identifier chip
+  on `isFieldText || isFieldFullName || isFieldNumber || isFieldUuid` — **NUMERIC is excluded**,
+  so a NUMERIC label column is empty too.
+
+The port matches that contract exactly: the empty cell for the three types, the star slider for
+RATING (5 stars at 16px, `data-active` per star instead of an inline colour because the
+reference's Linaria class names are build-specific — the colour comes from the same two theme
+tokens in `parity-cells.css`).
+
+### Two-sided census — `cell-type-census-{reference,port}-2026-12-04.txt`
+
+`probe-cell-types.py` posts one read-only metadata query per side:
+
+| type | reference | port |
+|---|---|---|
+| NUMERIC | 4 fields, **0 non-system** | 0 fields, 0 non-system |
+| RATING | 0 fields | 0 fields |
+| POSITION | 7 fields, **0 non-system** | 7 fields, **0 non-system** |
+| TS_VECTOR | 7 fields, **0 non-system** | 7 fields, **0 non-system** |
+
+Every field of these types is `isSystem=True` (`agentChatThread.total*Credits`,
+`*.position`, `*.searchVector`), and a system field never reaches a record-table cell. RATING
+does not exist as a field on either side. **Neither side can render a cell of these four
+types**, so a live two-sided DOM capture of a rendered cell is impossible without writing to
+the reference, which this lane may not do.
+
+### Two-sided DOM leg — `cell-types-{reference,port}.json`
+
+`capture-cell-types.mjs` opens the live grid on both sides:
+
+| | reference | port |
+|---|---|---|
+| cells in the grid | 11 | 15 |
+| empty cells | 9 | 12 |
+| `role="slider"` cells (the RATING marker) | **0** | **0** |
+| headers matched by the port's class names | 0 (the reference's classes are hashed) | 8 |
+
+### Port renderer capture — `cell-renderer-port-dump-2026-12-04.txt`
+
+The SSR dump of the four cells (`dump_cell_renderer -- --include-ignored --nocapture`): RATING
+renders the 5-star slider (`aria-valuenow` 3 / 5 / 0 for the three fixtures), and NUMERIC /
+POSITION / TS_VECTOR render `<div class="record-table-cell-inner"><span> </span></div>`.
+The dump is **byte-identical** before and after this lane's cell-path change
+(`diff` → 0 lines).
+
+### What changed in the port
+
+`rust/crates/front-app/src/record_index.rs` — `record_table_cell` now dispatches the four
+types by name instead of letting them fall through the generic text arm:
+
+```
+"RATING" => CellContent::Rating(rating) => record_table_rating(rating)
+"NUMERIC" | "POSITION" | "TS_VECTOR" => record_table_empty_cell()
+```
+
+The rendered DOM is unchanged (byte-identical dump) — the change makes the four types
+first-class in the port's cell path, which is the seam a future per-type renderer would use.
+The dispatch that maps a field to a `CellContent` stays in `front-core/src/record_fields.rs`
+(not this lane's file); the DOM arms are here.
+
+### Pins (flip-proven)
+
+The bundled `a_rating_cell_renders_the_star_slider_and_a_numeric_cell_renders_empty` and
+`position_and_ts_vector_cells_render_an_empty_display_and_no_chip` are split into **one pin per
+type** (every assertion carried over, plus the reference's contract in each failure message):
+
+| pin | guards |
+|---|---|
+| `a_rating_cell_renders_the_reference_star_slider` | the slider's 6 attributes, 5 stars at 16px, the 3/2 active split, and the null case (`aria-valuenow=0`, no lit star) |
+| `a_numeric_cell_renders_the_reference_empty_display` | no value, no chip, no slider, and no chip fallback for a NUMERIC label identifier |
+| `a_position_cell_renders_the_reference_empty_display` | the cell stays empty |
+| `a_ts_vector_cell_renders_the_reference_empty_display` | the cell stays empty |
+
+`flip-cell-types.sh` (logs `flip-cell-{base,C1..C4,-restore}.log`):
+
+| leg | mutation | result |
+|---|---|---|
+| base | — | `BASE_RC=0`, 12 passed |
+| C1 | clamp the rating slider to four stars | `C1_RC=101` — `a_rating_cell_renders_the_reference_star_slider` FAILED; restore clean, `C1_RESTORE_RC=0` |
+| C2 | render the numeric value | `C2_RC=101` — `a_numeric_cell_renders_the_reference_empty_display` FAILED; restore clean, `C2_RESTORE_RC=0` |
+| C3 | render the position value | `C3_RC=101` — `a_position_cell_renders_the_reference_empty_display` FAILED; restore clean, `C3_RESTORE_RC=0` |
+| C4 | render the search vector | `C4_RC=101` — `a_ts_vector_cell_renders_the_reference_empty_display` FAILED; restore clean, `C4_RESTORE_RC=0` |
+
+Each leg fails a **different** test; every restore is byte-identical.
+
+---
+
+## The sort UI (`record_order.rs` / the sort popover) — two-sided pair completed
+
+`sort-cta-{reference,port}.json`:
+
+| property | reference | port | verdict |
+|---|---|---|---|
+| trigger rect | `1320.86 / 55.5 / 43.5 / 24` | `1320.86 / 55.5 / 43.5 / 24` | MATCH |
+| content rect | `1044.5 / 87.5 / 320 / 566.28` | `1044.36 / 87.5 / 320 / 570` | MATCH (position + width; the height is content) |
+| surface background / radius / shadow / blur | the reference's glass values | identical | MATCH |
+| open transition | `opacity 0.15s ease-out` | `opacity 0.15s ease-out` | MATCH |
+| open animation | `CSSTransition` **150 ms, easing `ease-out`** | `CSSTransition` **150 ms, easing `ease-out`** | MATCH |
+| focus on open | the **search field** | the search field (was the close button) | MATCH after this lane's fix |
+| focus after Escape | the trigger button | the trigger button | MATCH |
+
+The focus divergence was closed by giving the sort popover's search field `autofocus` (the port's
+`focus_first` prefers an `autofocus` element, exactly like the reference's base-ui
+`Dropdown.Search`). The pin is `the_sort_popup_autofocuses_its_search_field`; flip F5 proves it
+bites.
+
+---
+
+## Record-index motion and the animation token layer — measured on both sides
 
 `record-index-motion-{reference,port}.json`:
 
 | surface | reference | port | verdict |
 |---|---|---|---|
-| animation tokens | `0.075 / 0.15 / 0.3 / 1.5`, `--t-font-size-sm .92rem`, `--t-font-size-md 1rem` | identical | MATCH |
-| Filter button transition | `background` `0.1s` `ease` | identical | MATCH |
-| Sort button transition | `background` `0.1s` `ease` | identical | MATCH |
-| Options button transition | `background` `0.1s` `ease` | identical | MATCH |
+| Filter / Sort / Options button transition | `background` `0.1s` `ease` | identical | MATCH |
 | toolbar button hover background | `color(display-p3 0 0 0 / 0.039)` | `color(display-p3 0 0 0 / 0.039)` | MATCH after the fix (the port was `color(display-p3 0.945 0.945 0.945)`) |
 | table row transition | none (`all` / `0s`) | none (`all` / `0s`) | MATCH |
 | table cell transition | none (`all` / `0s`) | none (`all` / `0s`) | MATCH |
-| table header cell transition | (not reachable with the reference's hashed classes) | none (`all` / `0s`) | not measured on the reference |
-| Sort popover surface transition | `opacity 0.15s ease-out` | `opacity 0.15s ease-out` | MATCH (`sort-cta-reference.json` vs the port's `.record-sort-popover`) |
+| table header cell transition | (not reachable: the reference's classes are hashed) | none (`all` / `0s`) | reference side not measured |
 | Filter popover surface transition | none | none | MATCH |
+| Sort popover surface transition | `opacity 0.15s ease-out` | `opacity 0.15s ease-out` | MATCH |
 
-The one measured divergence (the toolbar hover background) was closed by pointing the hover rule
-at `--t-background-transparent-light`, the token that carries the reference's
+The toolbar hover divergence was closed by pointing the hover rule at
+`--t-background-transparent-light`, the token that carries the reference's
 `color(display-p3 0 0 0 / 0.039)`.
+
+**Token layer** — `token-diff-reference-vs-port.txt` (39 custom properties, the computed value of
+each on the themed root): **39 same, 0 differing** after normalising the CSS text (the reference
+stylesheet is minified without leading zeros and with the compact colour alpha syntax, so
+`0.15` vs `.15` and `rgb(1 1 1/.5)` vs `rgb(1 1 1 / 0.5)` are the same computed value). The set
+covers the four animation durations (`0.075 / 0.15 / 0.3 / 1.5`), the icon sizes and strokes
+(`14/16/20`, `1.6/2/2.5`), the font sizes and weights, the radii, the transparent backgrounds,
+the font colours, the blur, the strong box-shadow and the spacing steps.
 
 ---
 
-## #209/#210 — the four cell-renderer types (ONE-SIDED BY ENVIRONMENT, re-verified)
+## Keyboard shortcuts (`hotkeys.rs`, `record_index.rs`, `record_views.rs`) — measured on both sides
 
-`cell-type-census-reference-2026-12-04.txt` is the census re-run today against the live
-reference (`rust/parity/cell-renderers/probe-ref-fieldtypes.py`, read-only):
+`hotkey-capture-{reference,port}.json` (the repo's `rust/tools/hotkey-capture.mjs`, 11 steps each):
 
-| type | fields | non-system fields |
-|---|---|---|
-| NUMERIC | 4 | **0** |
-| POSITION | 7 | **0** |
-| TS_VECTOR | 7 | **0** |
-| RATING | 0 | **0** |
+| step | reference | port | verdict |
+|---|---|---|---|
+| initial | `selected 0, focus -1` | `selected 0, focus -1` | MATCH |
+| `j` | `selected 0, focus 0` | `selected 0, focus 0` | MATCH |
+| `x` | `selected 1` | `selected 1` | MATCH |
+| `shift+x` | `selected 1` | `selected 1` | MATCH |
+| `ctrl+a` | `selected 0, focus 0` | `selected 0, focus 0` | MATCH |
+| `escape` | `selected 0, focus -1` | `selected 0, focus -1` | MATCH |
+| `arrow-down` / `arrow-up` / `k` | `focus 0` | `focus 0` | MATCH |
+| `x` again | `selected 1` | `selected 1` | MATCH |
 
-The census is byte-identical to the one tracked in `rust/parity/cell-renderers/ref-fieldtype-census.txt`
-(2026-12-03). Every NUMERIC/POSITION/TS_VECTOR field is `isSystem=True` (agent-chat token
-counters, `attachment.position`, `*.searchVector`, …) and system fields never reach a record
-table cell; RATING does not exist as a field at all. **The reference therefore renders no cell
-for any of the four types**, so a two-sided DOM capture is impossible without writing to the
-reference, which this lane is forbidden to do.
+The port's `HotkeySpec::parse` grammar (`+` = modifier AND, `,` = alternate) matches upstream's
+combo grammar, and the bindings are `x`, `shift+x`, `ctrl+a/meta+a`, `Escape`, `ArrowUp/k`,
+`ArrowDown/j` and `ctrl+Enter/meta+Enter` in the grid (`record_index.rs:3401-3407`) plus
+`x`, `shift+x`, `ctrl+a/meta+a`, `Escape` on the board (`record_views.rs:1036-1039`).
 
-The port side is captured today: `cell-renderer-port-dump-2026-12-04.txt` is the SSR dump of
-the four cells (`dump_cell_renderer -- --include-ignored --nocapture`): RATING renders the
-5-star `role="slider"` (aria-valuenow 3 / 5 / 0 for the three fixtures), and NUMERIC /
-POSITION / TS_VECTOR render the empty `<div class="record-table-cell-inner"><span> </span>`.
-This matches the tracked `rust/parity/cell-renderers/port-ssr-dump.txt` byte for byte.
+Two measured differences remain (both in this lane's files, both needing a design decision):
 
-**Ceiling (unchanged and re-proven):** the four rows stay ONE-SIDED. The port's own contract
-for them is pinned by the existing front-app tests
-(`a_rating_cell_renders_the_star_slider_and_a_numeric_cell_renders_empty`,
-`position_and_ts_vector_cells_render_empty`) and by the upstream contract recorded in
-`rust/parity/cell-renderers/ref-contract.md`.
+1. **The selection banner.** After `x` the reference shows `→ 1 selected`; the port shows
+   `1 selected` **plus a `Clear selection` control**
+   (`rust/crates/front-app/src/record_index.rs:4583` the banner, `:4597` the clear control).
+2. **Where the focus sits.** After `x` the reference keeps `document.activeElement` on `BODY`
+   (its row focus is a visual ring, not DOM focus); the port moves DOM focus onto the row
+   (`rust/crates/front-app/src/record_index.rs:2262`, the row's `tabindex="0"`). Removing it
+   would break the port's own ArrowUp/ArrowDown row navigation, which is why the reference's
+   roving-focus model is needed before the port can match.
 
 ---
 
@@ -189,13 +334,13 @@ Measured today with `capture-216-focus-and-side-panel.mjs`
 
 The reference roves focus into the list; the port keeps it in the search box.
 
-**Fix site (NOT edited — the brief scopes #216 to report):**
-`rust/crates/front-app/src/record_index.rs:1792` (`add_column_picker`) and
-`rust/crates/front-app/src/record_index.rs:1771` (`add_column_option`) — the option buttons
-carry no `tabindex` and the popover has no `ArrowDown` / `ArrowUp` handler that moves the active
-option. The port's own popover primitive traps `Tab`
-(`rust/crates/front-ui/src/components/popover.rs:442` `focus_first`, and the `trap_focus` helper
-in `rust/crates/front-ui/src/components/overlay_support.rs:149`) but has no roving list.
+**Fix sites (NOT edited — the brief scopes #216 to report):**
+- `rust/crates/front-app/src/record_index.rs:1792` (`add_column_picker`) and
+  `:1771` (`add_column_option`) — the option buttons carry no `tabindex` and the popover has no
+  `ArrowDown` / `ArrowUp` handler that moves the active option.
+- The port's own popover primitive traps `Tab` but has no roving list:
+  `rust/crates/front-ui/src/components/popover.rs:442` (`focus_first`) and
+  `rust/crates/front-ui/src/components/overlay_support.rs:149` (`trap_focus`).
 
 ### #216(d) — the side-panel open mode
 
@@ -225,10 +370,10 @@ port={"/objects/people/:id":5}"); this lane re-measured it against today's tip.
 ## Open rows (not closed by this lane)
 
 1. **The reference's Filter dropdown does not restore focus on Escape** (focus lands on `body`);
-   the port restores it to the trigger. The port's behaviour is the shared primitive's
+   the port restores it to the trigger. That is the shared primitive's behaviour
    (`rust/crates/front-ui/src/components/popover.rs:558` `restore_focus`), it matches the
-   reference's own **Sort** popup (which restores focus), and changing it would move a shared
-   primitive that other overlays already have parity evidence for. Left as is.
+   reference's own **Sort** popup, and changing it would move a shared primitive that other
+   overlays already have parity evidence for.
 2. **The Filter popover's ARIA role.** The reference's dropdown is `role="listbox"` (its content
    is a field list); the port's panel is `role="dialog"` because the port's panel is a
    search + rule builder form, and `role="listbox"` over a form would be wrong. The port's
@@ -240,8 +385,16 @@ port={"/objects/people/:id":5}"); this lane re-measured it against today's tip.
 4. **The reference's table header cell** could not be measured (its classes are hashed and no
    `[role="columnheader"]` / `th` element exists), so the header-cell transition is measured on
    the port only.
-5. **The four cell-renderer types** stay ONE-SIDED (above).
-6. **#216(c)/(d)** stay open (above).
+5. **The four cell types' live DOM** cannot be captured on either side: both workspaces have
+   zero non-system fields of those types (above). The port's renderers are pinned and their
+   output dumped; the reference's contract comes from its own source.
+6. **The selection banner and the row focus model** after `x` (above).
+7. **The empty states** (`record_empty_state.rs`): the reference's grid is never empty in this
+   workspace (it holds one row), so the reference's empty states are not reachable live; the
+   tracked pairs in `rust/parity/ui/empty-state-{reference,nudge}-*.json` (2026-12-01) remain the
+   only reference evidence, and this lane did not re-capture them.
+8. **The settings screens** (`front-app/src/settings.rs`, `dashboard_settings.rs`,
+   `validation_rules.rs`) are report-only for this lane and were not measured.
 
 ## Gate
 
@@ -251,8 +404,9 @@ Run in this worktree, in the lane's own target dirs (`/tmp/nudge-target-ui-parit
 - `cargo fmt --all --check` → 0
 - `cargo clippy -j 2 -p nudge-front-app --all-targets -- -D warnings` (host) → 0
 - `cargo clippy -j 2 -p nudge-front-app --target wasm32-unknown-unknown --all-targets -- -D warnings` → 0
-- `cargo test -j 2 -p nudge-front-app -- --test-threads=1` → 493 passed, 0 failed, 1 ignored
-- `sh rust/parity/ui-parity-2026-12-04/flip-filter-cta.sh` → 4 legs RED 101, 4 restores GREEN 0
+- `cargo test -j 2 -p nudge-front-app -- --test-threads=1` → see the verdict commit
+- `sh rust/parity/ui-parity-2026-12-04/flip-filter-cta.sh` → 5 legs RED 101, 5 restores GREEN 0
+- `sh rust/parity/ui-parity-2026-12-04/flip-cell-types.sh` → 4 legs RED 101, 4 restores GREEN 0
 
 The canonical harness (`rust/tools/test-workspace.sh`) was NOT run: port 3040 is the
-coordinator's gate mutex.
+coordinator's gate mutex, and a batch AD gate was running during this lane.
