@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "side": "ref",
+    "theme": "light",
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T08:16:07.179Z",
+    "tool": "appbeh2-command-menu-capture.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "steps": [
+    {
+      "rep": 0,
+      "blocked": true,
+      "waitDiag": {
+        "path": "/objects/people",
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64",
+          "testid": "side-panel-focus",
+          "aria": "Search"
+        },
+        "overlays": [],
+        "bodyText": "M My Workspace Home Settings Opened People Workspace Probes People All People · 1 Filter Sort Options Name Emails Created by Company Phones Creation date Job Title Linkedin B Bob Diaz - 5 days ago Add New Calculate Unique of Emails 0 Empty of Phones 100% Earliest of Creation date 5 days ago M Worksp"
+      },
+      "trigger": {
+        "ok": true,
+        "how": "meta+k:focus-signal",
+        "before": {
+          "found": false,
+          "focusInput": false,
+          "focusTag": "BODY",
+          "focusCls": ""
+        },
+        "tried": [
+          {
+            "mods": 4,
+            "found": false,
+            "focusInput": true
+          }
+        ],
+        "probe": {
+          "found": false,
+          "focusInput": true,
+          "focusTag": "INPUT",
+          "focusCls": "_input_9s89k_1 _sm_9s89k_64"
+        }
+      },
+      "urlBeforeTrigger": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people"
+    },
+    {
+      "rep": 1,
+      "blocked": true,
+      "waitDiag": {
+        "path": "/objects/people",
+        "focus": {
+          "tag": "INPUT",
+          "cls": "_input_9s89k_1 _sm_9s89k_64",
+          "testid": "side-panel-focus",
+          "aria": "Search"
+        },
+        "overlays": [],
+        "bodyText": "M My Workspace Home Settings Opened People Workspace Probes People All People · 1 Filter Sort Options Name Emails Created by Company Phones Creation date Job Title Linkedin B Bob Diaz - 5 days ago Add New Calculate Unique of Emails 0 Empty of Phones 100% Earliest of Creation date 5 days ago M Worksp"
+      },
+      "trigger": {
+        "ok": true,
+        "how": "meta+k:focus-signal",
+        "before": {
+          "found": false,
+          "focusInput": false,
+          "focusTag": "BODY",
+          "focusCls": ""
+        },
+        "tried": [
+          {
+            "mods": 4,
+            "found": false,
+            "focusInput": true
+          }
+        ],
+        "probe": {
+          "found": false,
+          "focusInput": true,
+          "focusTag": "INPUT",
+          "focusCls": "_input_9s89k_1 _sm_9s89k_64"
+        }
+      },
+      "urlBeforeTrigger": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+      "landedRoute": "/objects/people"
+    }
+  ]
+}

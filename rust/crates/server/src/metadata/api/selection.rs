@@ -7821,6 +7821,84 @@ const ENUM_VALUE_DEPRECATIONS: &[(&str, &str, &str)] = &[(
     "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.",
 )];
 
+const FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
+    ("Agent", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("AgentChatChannel", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("AppConnection", "visibility", "Use scope instead."),
+    ("Application", "defaultRoleId", "Use requestedRoleId instead"),
+    ("ApplicationConnectedAccountDTO", "isOwnedByCurrentUser", "Ownership no longer gates connection actions, every application admin manages a workspace-shared connection"),
+    ("ApplicationConnectedAccountDTO", "visibility", "Use scope instead."),
+    ("ConnectedAccountPublicDTO", "visibility", "Use scope instead."),
+    ("Field", "isUIReadOnly", "Use isUIEditable"),
+    ("FrontComponent", "applicationTokenPair", "Use generateFrontComponentApplicationTokenPair"),
+    ("Index", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("MarketplaceAppDetail", "manifest", "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead"),
+    ("MarketplaceAppDetail", "screenshots", "Use galleryImages instead"),
+    ("NavigationMenuItem", "folderId", "Use parentId instead."),
+    ("Object", "isUIReadOnly", "Use isUIEditable"),
+    ("ObjectPermission", "restrictedFields", "Use unreadableFields and uneditableFields"),
+    ("ObjectRecordsPermissions", "restrictedFields", "Use unreadableFields and uneditableFields"),
+    ("PageLayoutTab", "isOverridden", "isOverridden is deprecated"),
+    ("PageLayoutWidget", "gridPosition", "Use `position` instead."),
+    ("PageLayoutWidget", "isOverridden", "isOverridden is deprecated"),
+    ("Skill", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("TimelineActivityType", "action", "Use emit.on"),
+    ("TimelineActivityType", "objectUniversalIdentifier", "Use emit.objectUniversalIdentifier"),
+    ("View", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("View", "openRecordIn", "Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend."),
+    ("ViewField", "isOverridden", "isOverridden is deprecated"),
+    ("ViewFieldGroup", "isOverridden", "isOverridden is deprecated"),
+    ("Workspace", "isInternalMessagesImportEnabled", "Use isInternalImportEnabled"),
+    ("Workspace", "metadataVersion", "No longer used for metadata cache invalidation, will be removed"),
+];
+
+const ROOT_FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
+    ("Mutation", "enqueueJob", "Use enqueueJobs instead."),
+    ("Mutation", "installMarketplaceApp", "Use installApplication instead"),
+    ("Mutation", "triggerInstallApplicationJob", "Use triggerInstallApplication instead"),
+    ("Mutation", "triggerUninstallApplicationJob", "Use triggerUninstallApplication instead"),
+    ("Mutation", "uploadAppTarball", "Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage."),
+    ("Mutation", "uploadApplicationFile", "Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage."),
+    ("Mutation", "uploadFilesFieldFileByUniversalIdentifier", "Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage."),
+    ("Mutation", "uploadNewWorkspaceLogo", "Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage."),
+    ("Mutation", "uploadWorkspaceLogo", "Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage."),
+    ("Mutation", "uploadWorkspaceMemberProfilePicture", "Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage."),
+    ("Query", "listPlans", "Use billingPlans instead."),
+];
+
+const ARGUMENT_DEPRECATIONS: &[(&str, &str, &str, &str)] = &[(
+    "Mutation",
+    "uploadAppTarball",
+    "universalIdentifier",
+    "Ignored: the application universalIdentifier is read from the tarball manifest.",
+)];
+
+const INPUT_FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
+    (
+        "CreateNavigationMenuItemInput",
+        "folderId",
+        "Use parentId instead.",
+    ),
+    ("EnqueueJobsInput", "payloads", "Use jobs instead."),
+    (
+        "ListAppConnectionsInput",
+        "visibility",
+        "Use scope instead.",
+    ),
+    ("RunAgentInput", "messages", "Use input instead."),
+    ("RunAgentInput", "prompt", "Use input instead."),
+    (
+        "UpdateNavigationMenuItemInput",
+        "folderId",
+        "Use parentId instead.",
+    ),
+    (
+        "UpdateViewFieldGroupInputUpdates",
+        "deletedAt",
+        "Ignored: view field groups are no longer soft-deleted. Use destroyViewFieldGroup instead.",
+    ),
+];
+
 const ENUM_VALUES: &[(&str, &[&str])] = &[
     (
         "PageLayoutType",
@@ -11889,6 +11967,36 @@ fn enum_value_deprecation(enum_name: &str, value: &str) -> Option<&'static str> 
         .map(|(_, _, reason)| *reason)
 }
 
+fn field_deprecation(type_name: &str, field_name: &str) -> Option<&'static str> {
+    FIELD_DEPRECATIONS
+        .iter()
+        .find(|(name, field, _)| *name == type_name && *field == field_name)
+        .map(|(_, _, reason)| *reason)
+}
+
+fn root_field_deprecation(type_name: &str, field_name: &str) -> Option<&'static str> {
+    ROOT_FIELD_DEPRECATIONS
+        .iter()
+        .find(|(name, field, _)| *name == type_name && *field == field_name)
+        .map(|(_, _, reason)| *reason)
+}
+
+fn argument_deprecation(type_name: &str, field_name: &str, arg_name: &str) -> Option<&'static str> {
+    ARGUMENT_DEPRECATIONS
+        .iter()
+        .find(|(name, field, arg, _)| {
+            *name == type_name && *field == field_name && *arg == arg_name
+        })
+        .map(|(_, _, _, reason)| *reason)
+}
+
+fn input_field_deprecation(type_name: &str, field_name: &str) -> Option<&'static str> {
+    INPUT_FIELD_DEPRECATIONS
+        .iter()
+        .find(|(name, field, _)| *name == type_name && *field == field_name)
+        .map(|(_, _, reason)| *reason)
+}
+
 fn enum_values_view(enum_name: &str, include_deprecated: bool) -> Vec<&'static str> {
     enum_values_of(enum_name)
         .iter()
@@ -12792,6 +12900,8 @@ pub fn introspection_type_answer(name: Option<&Value>, selections: &[FieldSelect
             "kind" => json!(kind),
             "name" => json!(type_name),
             "enumValues" if kind == "ENUM" => enum_values_answer(type_name, selection),
+            "fields" if kind == "OBJECT" => type_fields_answer(type_name, selection),
+            "inputFields" if kind == "INPUT_OBJECT" => input_fields_answer(type_name, selection),
             _ => Value::Null,
         };
 
@@ -12806,17 +12916,161 @@ fn resolve_introspected_type(name: &str) -> Option<(&'static str, &'static str)>
         return Some(("ENUM", *candidate));
     }
 
-    SCALAR_TYPES
+    if let Some(candidate) = SCALAR_TYPES.iter().find(|candidate| **candidate == name) {
+        return Some(("SCALAR", *candidate));
+    }
+
+    if let Some((candidate, _)) = super::operation_kind::ROOT_TYPE_NAMES
         .iter()
-        .find(|candidate| **candidate == name)
-        .map(|candidate| ("SCALAR", *candidate))
+        .find(|(candidate, _)| *candidate == name)
+    {
+        return Some(("OBJECT", *candidate));
+    }
+
+    if let Some((candidate, _)) = UNION_REGISTRY
+        .iter()
+        .find(|(candidate, _)| *candidate == name)
+    {
+        return Some(("UNION", *candidate));
+    }
+
+    if let Some((candidate, _, _)) = TYPE_REGISTRY
+        .iter()
+        .find(|(candidate, _, _)| *candidate == name)
+    {
+        return Some(("OBJECT", *candidate));
+    }
+
+    INPUT_TYPES
+        .iter()
+        .find(|(candidate, _)| *candidate == name)
+        .map(|(candidate, _)| ("INPUT_OBJECT", *candidate))
+}
+
+fn include_deprecated(selection: &FieldSelection) -> bool {
+    selection
+        .argument("includeDeprecated")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
+fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
+    let roots = crate::metadata::api::operation_kind::roots_of_type_name(type_name);
+    let entries: Vec<(&'static str, Option<&'static str>)> = if let Some(names) = roots {
+        names
+            .into_iter()
+            .map(|name| (name, root_field_deprecation(type_name, name)))
+            .collect()
+    } else if let Some((fields, children)) = registry(type_name) {
+        let mut names: Vec<&'static str> = fields.to_vec();
+        for (child, _) in children {
+            if !names.contains(child) {
+                names.push(child);
+            }
+        }
+        names
+            .into_iter()
+            .map(|name| (name, field_deprecation(type_name, name)))
+            .collect()
+    } else {
+        return Value::Null;
+    };
+    let keep = include_deprecated(selection);
+
+    Value::Array(
+        entries
+            .into_iter()
+            .filter(|(_, reason)| keep || reason.is_none())
+            .map(|(name, reason)| {
+                member_answer(name, reason, Some(type_name), &selection.selection)
+            })
+            .collect(),
+    )
+}
+
+fn input_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
+    let Some(fields) = input_fields(type_name) else {
+        return Value::Null;
+    };
+    let keep = include_deprecated(selection);
+
+    Value::Array(
+        fields
+            .iter()
+            .filter(|(name, _, _, _)| keep || input_field_deprecation(type_name, name).is_none())
+            .map(|(name, _, _, _)| {
+                member_answer(
+                    name,
+                    input_field_deprecation(type_name, name),
+                    None,
+                    &selection.selection,
+                )
+            })
+            .collect(),
+    )
+}
+
+fn member_answer(
+    name: &str,
+    reason: Option<&'static str>,
+    root_type: Option<&str>,
+    selections: &[FieldSelection],
+) -> Value {
+    let mut output = Map::new();
+
+    for selection in selections {
+        let field_value = match selection.name.as_str() {
+            "name" => json!(name),
+            "isDeprecated" => json!(reason.is_some()),
+            "deprecationReason" => reason.map(|reason| json!(reason)).unwrap_or(Value::Null),
+            "args" => {
+                let Some(type_name) = root_type else {
+                    output.insert(
+                        selection.response_key().to_string(),
+                        Value::Array(Vec::new()),
+                    );
+                    continue;
+                };
+                field_arguments_answer(type_name, name, selection)
+            }
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), field_value);
+    }
+
+    Value::Object(output)
+}
+
+fn field_arguments_answer(root_name: &str, field_name: &str, selection: &FieldSelection) -> Value {
+    let Some(args) = ARG_SPECS
+        .iter()
+        .find(|(name, _)| *name == field_name)
+        .map(|(_, specs)| *specs)
+    else {
+        return Value::Array(Vec::new());
+    };
+    let keep = include_deprecated(selection);
+
+    Value::Array(
+        args.iter()
+            .filter(|(arg, _, _, _)| {
+                keep || argument_deprecation(root_name, field_name, arg).is_none()
+            })
+            .map(|(arg, _, _, _)| {
+                member_answer(
+                    arg,
+                    argument_deprecation(root_name, field_name, arg),
+                    None,
+                    &selection.selection,
+                )
+            })
+            .collect(),
+    )
 }
 
 fn enum_values_answer(enum_name: &str, selection: &FieldSelection) -> Value {
-    let include_deprecated = selection
-        .argument("includeDeprecated")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
+    let include_deprecated = include_deprecated(selection);
     let Some((_, values)) = ENUM_VALUES.iter().find(|(name, _)| *name == enum_name) else {
         return Value::Null;
     };
@@ -16095,6 +16349,350 @@ mod tests {
                     {"name": "CANVAS", "isDeprecated": true, "deprecationReason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."},
                 ]
             })
+        );
+    }
+
+    fn deprecated_members(answer: &Value, list: &str) -> Vec<String> {
+        answer[list]
+            .as_array()
+            .unwrap_or(&Vec::new())
+            .iter()
+            .filter(|entry| entry["isDeprecated"] == json!(true))
+            .map(|entry| {
+                format!(
+                    "{}={}",
+                    entry["name"].as_str().unwrap_or_default(),
+                    entry["deprecationReason"].as_str().unwrap_or_default()
+                )
+            })
+            .collect()
+    }
+
+    fn member_entry(answer: &Value, list: &str, name: &str) -> Value {
+        answer[list]
+            .as_array()
+            .expect("the introspected list must be an array")
+            .iter()
+            .find(|entry| entry["name"] == json!(name))
+            .cloned()
+            .unwrap_or(Value::Null)
+    }
+
+    #[test]
+    fn a_signed_type_answer_publishes_object_field_deprecation_on_the_wire() {
+        let (plain, _) = selected_operation(
+            "query T { __type(name: \"View\") { kind name fields { name isDeprecated deprecationReason } } }",
+        );
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"View\") { fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+        assert!(signed_type_answer(
+            "query T { __type(name: \"View\") { fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }"
+        )
+        .is_empty());
+
+        let plain_answer = introspection_type_answer(plain.argument("name"), &plain.selection);
+        assert_eq!(plain_answer["kind"], json!("OBJECT"));
+        assert_eq!(
+            member_entry(&plain_answer, "fields", "isCustom"),
+            Value::Null,
+            "a deprecated field must stay out of the default field list"
+        );
+        assert_eq!(
+            member_entry(&plain_answer, "fields", "key"),
+            json!({"name": "key", "isDeprecated": false, "deprecationReason": null})
+        );
+
+        let asked_answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(
+            member_entry(&asked_answer, "fields", "isCustom"),
+            json!({
+                "name": "isCustom",
+                "isDeprecated": true,
+                "deprecationReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+            })
+        );
+        assert_eq!(
+            deprecated_members(&asked_answer, "fields"),
+            vec![
+                format!(
+                    "isCustom={}",
+                    field_deprecation("View", "isCustom").unwrap_or_default()
+                ),
+                format!(
+                    "openRecordIn={}",
+                    field_deprecation("View", "openRecordIn").unwrap_or_default()
+                ),
+            ]
+        );
+        let plain_count = plain_answer["fields"].as_array().map_or(0, Vec::len);
+        let asked_count = asked_answer["fields"].as_array().map_or(0, Vec::len);
+        assert_eq!(
+            asked_count - plain_count,
+            FIELD_DEPRECATIONS
+                .iter()
+                .filter(|(name, _, _)| *name == "View")
+                .count()
+        );
+        assert!(
+            deprecated_members(&plain_answer, "fields").is_empty(),
+            "the default list must not carry a deprecation pair"
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_publishes_root_field_and_argument_deprecation() {
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"Mutation\") { kind name fields(includeDeprecated: true) { name isDeprecated deprecationReason args(includeDeprecated: true) { name isDeprecated deprecationReason } } } }",
+        );
+        assert!(signed_type_answer(
+            "query T { __type(name: \"Mutation\") { fields(includeDeprecated: true) { name args(includeDeprecated: true) { name isDeprecated deprecationReason } } } }"
+        )
+        .is_empty());
+
+        let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(answer["kind"], json!("OBJECT"));
+        let upload = member_entry(&answer, "fields", "uploadAppTarball");
+        assert_eq!(upload["isDeprecated"], json!(true));
+        assert_eq!(
+            upload["deprecationReason"],
+            json!(root_field_deprecation("Mutation", "uploadAppTarball").unwrap_or_default())
+        );
+        assert_eq!(
+            deprecated_members(&upload, "args"),
+            vec![format!(
+                "universalIdentifier={}",
+                argument_deprecation("Mutation", "uploadAppTarball", "universalIdentifier")
+                    .unwrap_or_default()
+            )]
+        );
+        assert_eq!(
+            member_entry(&answer, "fields", "createOneObject")["isDeprecated"],
+            json!(false)
+        );
+        let (plain, _) =
+            selected_operation("query T { __type(name: \"Mutation\") { fields { name } } }");
+        let plain_answer = introspection_type_answer(plain.argument("name"), &plain.selection);
+        assert_eq!(
+            member_entry(&plain_answer, "fields", "uploadAppTarball"),
+            Value::Null,
+            "a deprecated root must stay out of the default root list"
+        );
+        let plain_len = plain_answer["fields"].as_array().map_or(0, Vec::len);
+        let asked_len = answer["fields"].as_array().map_or(0, Vec::len);
+        let flagged = answer["fields"].as_array().map_or(0, |entries| {
+            entries
+                .iter()
+                .filter(|entry| entry["isDeprecated"] == json!(true))
+                .count()
+        });
+        assert_eq!(plain_len + flagged, asked_len);
+        assert_eq!(
+            flagged,
+            ROOT_FIELD_DEPRECATIONS
+                .iter()
+                .filter(|(name, _, _)| *name == "Mutation")
+                .count()
+        );
+        assert_eq!(
+            crate::metadata::api::operation_kind::roots_of_type_name("Mutation")
+                .map_or(0, |r| r.len()),
+            asked_len
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_publishes_input_field_deprecation() {
+        let (plain, _) = selected_operation(
+            "query T { __type(name: \"RunAgentInput\") { kind name inputFields { name isDeprecated deprecationReason } } }",
+        );
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"RunAgentInput\") { inputFields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+        assert_eq!(
+            introspection_type_answer(plain.argument("name"), &plain.selection)["kind"],
+            json!("INPUT_OBJECT")
+        );
+        assert_eq!(
+            member_entry(
+                &introspection_type_answer(plain.argument("name"), &plain.selection),
+                "inputFields",
+                "prompt"
+            ),
+            Value::Null,
+            "a deprecated input field must stay out of the default input list"
+        );
+
+        let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(
+            deprecated_members(&answer, "inputFields"),
+            vec![
+                format!(
+                    "messages={}",
+                    input_field_deprecation("RunAgentInput", "messages").unwrap_or_default()
+                ),
+                format!(
+                    "prompt={}",
+                    input_field_deprecation("RunAgentInput", "prompt").unwrap_or_default()
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_names_the_kind_of_every_introspected_type() {
+        for (type_name, kind) in [
+            ("WorkflowActionType", "ENUM"),
+            ("UUID", "SCALAR"),
+            ("Query", "OBJECT"),
+            ("View", "OBJECT"),
+            ("CommandMenuItemPayload", "UNION"),
+            ("RunAgentInput", "INPUT_OBJECT"),
+        ] {
+            let (asked, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{type_name}\") {{ kind }} }}"
+            ));
+            assert_eq!(
+                introspection_type_answer(asked.argument("name"), &asked.selection)["kind"],
+                json!(kind),
+                "an introspected type must report the kind its registry tables it under"
+            );
+        }
+    }
+
+    #[test]
+    fn every_deprecation_entry_names_a_member_the_port_declares() {
+        let mut dangling = Vec::new();
+
+        for entry in FIELD_DEPRECATIONS {
+            let (type_name, field) = (entry.0, entry.1);
+            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+                dangling.push(format!("FIELD_DEPRECATIONS {type_name}.{field}"));
+            }
+        }
+        for entry in INPUT_FIELD_DEPRECATIONS {
+            let (type_name, field) = (entry.0, entry.1);
+            if !input_fields(type_name)
+                .is_some_and(|fields| fields.iter().any(|(name, _, _, _)| *name == field))
+            {
+                dangling.push(format!("INPUT_FIELD_DEPRECATIONS {type_name}.{field}"));
+            }
+        }
+        for entry in ROOT_FIELD_DEPRECATIONS {
+            let (type_name, field) = (entry.0, entry.1);
+            if !crate::metadata::api::operation_kind::roots_of_type_name(type_name)
+                .is_some_and(|roots| roots.contains(&field))
+            {
+                dangling.push(format!("ROOT_FIELD_DEPRECATIONS {type_name}.{field}"));
+            }
+        }
+        for entry in ARGUMENT_DEPRECATIONS {
+            let (type_name, field, arg) = (entry.0, entry.1, entry.2);
+            let arg_declared = ARG_SPECS
+                .iter()
+                .find(|(root, _)| *root == field)
+                .is_some_and(|(_, specs)| specs.iter().any(|(name, _, _, _)| *name == arg));
+            let root_declared = crate::metadata::api::operation_kind::roots_of_type_name(type_name)
+                .is_some_and(|roots| roots.contains(&field));
+            if !arg_declared || !root_declared {
+                dangling.push(format!("ARGUMENT_DEPRECATIONS {type_name}.{field}.{arg}"));
+            }
+        }
+
+        assert_eq!(
+            dangling,
+            Vec::<String>::new(),
+            "a deprecation entry that names no declared member validates nothing"
+        );
+    }
+
+    #[test]
+    fn the_deprecation_registries_carry_the_reference_capture_verbatim() {
+        let capture: Value = serde_json::from_str(include_str!(
+            "../../../../../parity/deprecation/reference-live-2026-12-03.json"
+        ))
+        .expect("the tracked reference capture must parse");
+        let meta = &capture["planes"]["/metadata"]["deprecations"];
+        let mut mismatched = Vec::new();
+        let mut paired = 0usize;
+
+        for row in meta["objectFields"].as_array().expect("objectFields") {
+            let (Some(type_name), Some(field)) = (row["type"].as_str(), row["field"].as_str())
+            else {
+                continue;
+            };
+            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+                continue;
+            }
+            paired += 1;
+            if field_deprecation(type_name, field) != row["reason"].as_str() {
+                mismatched.push(format!("{type_name}.{field}"));
+            }
+        }
+        for row in meta["rootFields"].as_array().expect("rootFields") {
+            let (Some(type_name), Some(field)) = (row["type"].as_str(), row["field"].as_str())
+            else {
+                continue;
+            };
+            if !crate::metadata::api::operation_kind::roots_of_type_name(type_name)
+                .is_some_and(|roots| roots.contains(&field))
+            {
+                continue;
+            }
+            paired += 1;
+            if root_field_deprecation(type_name, field) != row["reason"].as_str() {
+                mismatched.push(format!("{type_name}.{field}"));
+            }
+        }
+        for row in meta["arguments"].as_array().expect("arguments") {
+            let (Some(type_name), Some(field), Some(arg)) = (
+                row["type"].as_str(),
+                row["field"].as_str(),
+                row["arg"].as_str(),
+            ) else {
+                continue;
+            };
+            let declared = ARG_SPECS
+                .iter()
+                .find(|(root, _)| *root == field)
+                .is_some_and(|(_, specs)| specs.iter().any(|(name, _, _, _)| *name == arg));
+            if !declared {
+                continue;
+            }
+            paired += 1;
+            if argument_deprecation(type_name, field, arg) != row["reason"].as_str() {
+                mismatched.push(format!("{type_name}.{field}/arg:{arg}"));
+            }
+        }
+        for row in meta["inputFields"].as_array().expect("inputFields") {
+            let (Some(type_name), Some(field)) = (row["type"].as_str(), row["inputField"].as_str())
+            else {
+                continue;
+            };
+            if !input_fields(type_name)
+                .is_some_and(|fields| fields.iter().any(|(name, _, _, _)| *name == field))
+            {
+                continue;
+            }
+            paired += 1;
+            if input_field_deprecation(type_name, field) != row["reason"].as_str() {
+                mismatched.push(format!("{type_name}.{field}"));
+            }
+        }
+
+        assert_eq!(
+            mismatched,
+            Vec::<String>::new(),
+            "every reference-deprecated member the port declares must carry the reference reason verbatim"
+        );
+        assert_eq!(paired, 47);
+        assert_eq!(
+            FIELD_DEPRECATIONS.len()
+                + ROOT_FIELD_DEPRECATIONS.len()
+                + ARGUMENT_DEPRECATIONS.len()
+                + INPUT_FIELD_DEPRECATIONS.len(),
+            paired,
+            "the registries must carry no member the reference does not deprecate"
         );
     }
 

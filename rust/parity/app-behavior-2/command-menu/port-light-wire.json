@@ -2,16 +2,16 @@
   "meta": {
     "side": "port",
     "theme": "light",
-    "origin": "http://127.0.0.1:3081",
+    "origin": "http://127.0.0.1:3041",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 5,
-    "at": "2026-12-03T08:41:13.795Z",
-    "tool": "capture-app-behavior-2.mjs",
-    "sha": "8e3c7de9",
+    "reps": 2,
+    "at": "2026-12-03T08:46:25.042Z",
+    "tool": "appbeh2-command-menu-capture.mjs",
+    "sha": null,
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "command-menu",
@@ -21,33 +21,33 @@
       "phases": [
         {
           "label": "open:start",
-          "from": 1796287120615,
-          "to": 1796287120616
+          "from": 1796287580790,
+          "to": 1796287580791
         },
         {
           "label": "open:recorded",
-          "from": 1796287120616,
-          "to": 1796287121323
+          "from": 1796287580791,
+          "to": 1796287581434
         },
         {
           "label": "open:window",
-          "from": 1796287120616,
-          "to": 1796287121323
+          "from": 1796287580791,
+          "to": 1796287581434
         },
         {
-          "label": "open:start",
-          "from": 1796287121322,
-          "to": 1796287121323
+          "label": "close:start",
+          "from": 1796287581433,
+          "to": 1796287581434
         },
         {
           "label": "close:recorded",
-          "from": 1796287121323,
-          "to": 1796287121636
+          "from": 1796287581434,
+          "to": 1796287581748
         },
         {
           "label": "close:window",
-          "from": 1796287121324,
-          "to": 1796287121636
+          "from": 1796287581434,
+          "to": 1796287581748
         }
       ],
       "entries": [
@@ -57,12 +57,8 @@
           "status": 200,
           "ops": [],
           "reqBytes": 0,
-          "reqSnippet": null,
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111018
+          "wall": 1796287576507
         },
         {
           "method": "POST",
@@ -72,12 +68,8 @@
             "PublicWorkspaceData"
           ],
           "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111022
+          "wall": 1796287576507
         },
         {
           "method": "POST",
@@ -87,12 +79,8 @@
             "GetPublicWorkspaceDataByDomain"
           ],
           "reqBytes": 238,
-          "reqSnippet": "{\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"GetPublicWorkspaceDataByDomain\"}",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111030
+          "wall": 1796287576508
         },
         {
           "method": "GET",
@@ -100,27 +88,8 @@
           "status": 200,
           "ops": [],
           "reqBytes": 0,
-          "reqSnippet": null,
-          "respLen": 1936,
-          "respTopKeys": [
-            "appVersion",
-            "billing",
-            "aiModels",
-            "aiEvaluationModels",
-            "aiModelTiers",
-            "authProviders",
-            "signInPrefilled",
-            "isMultiWorkspaceEnabled",
-            "isEmailVerificationRequired",
-            "defaultSubdomain",
-            "frontDomain",
-            "serverUrl"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3081\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111057
+          "wall": 1796287576657
         },
         {
           "method": "POST",
@@ -128,16 +97,8 @@
           "status": 200,
           "ops": [],
           "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
           "phase": null,
-          "wall": 1796287111065
+          "wall": 1796287576657
         },
         {
           "method": "POST",
@@ -147,16 +108,8 @@
             "PublicWorkspaceData"
           ],
           "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 99,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"logo\":\"\"}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111065
+          "wall": 1796287576658
         },
         {
           "method": "POST",
@@ -164,16 +117,8 @@
           "status": 200,
           "ops": [],
           "reqBytes": 580,
-          "reqSnippet": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relatio",
-          "respLen": 582791,
-          "respTopKeys": [
-            "objects"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f03e248d-98d5-490e-9252-e775aff3c402\",\"nameSingular\":\"calendarEvent\",\"namePlural\":\"calendarEvents\",\"labelSingular\":\"Calendar event\",\"labelPlural\":\"Calendar events\",\"labelIdentifierFieldMetadataId\":\"9bdac07d-8274-4379-9957-aef245914b22\",\"duplicateCriteria\":null,\"icon\":\"IconCalendar\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"02fdcbb8-c0e9-428f-a433-f213f5921203\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Calendar event record position\",\"icon\":\"IconHierarchy2\",\"type\":\"POSITION\",\"defaultValue\":0,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111065
+          "wall": 1796287576658
         },
         {
           "method": "POST",
@@ -181,16 +126,8 @@
           "status": 200,
           "ops": [],
           "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_INVITE_TEAM_PENDING\":true,\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
           "phase": null,
-          "wall": 1796287111084
+          "wall": 1796287576658
         },
         {
           "method": "POST",
@@ -200,16 +137,8 @@
             "PublicWorkspaceData"
           ],
           "reqBytes": 211,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 118,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"displayName\":\"My Workspace\"}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111085
+          "wall": 1796287576658
         },
         {
           "method": "POST",
@@ -219,16 +148,8 @@
             "FindAllViews"
           ],
           "reqBytes": 1340,
-          "reqSnippet": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId",
-          "respLen": 81090,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"085e0df5-46ca-56ba-8678-41748986f781\",\"name\":\"All Calendar Channel Event Associations\",\"key\":\"INDEX\",\"objectMetadataId\":\"03aaf93e-1747-448f-9732-bf3d3bb30da7\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111535
+          "wall": 1796287577110
         },
         {
           "method": "POST",
@@ -238,16 +159,8 @@
             "FindFieldsWidgetViews"
           ],
           "reqBytes": 1339,
-          "reqSnippet": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldM",
-          "respLen": 126949,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"035a9d11-2c4a-5154-9609-485f34476ea7\",\"name\":\"Message Record Page Fields\",\"key\":null,\"objectMetadataId\":\"8ce19e44-0032-441b-8951-52df13ebfce6\",\"position\":0,\"type\":\"FIELDS_WIDGET\",\"icon\":\"IconListDetails\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"un",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111578
+          "wall": 1796287577155
         },
         {
           "method": "POST",
@@ -257,33 +170,19 @@
             "FindTableWidgetViews"
           ],
           "reqBytes": 1384,
-          "reqSnippet": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMe",
-          "respLen": 2194,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"8126f6d3-2296-563d-8f21-89b4de50831c\",\"name\":\"List Members Table\",\"key\":null,\"objectMetadataId\":\"960879eb-66d8-4369-a5a4-6df34c57e0b0\",\"position\":1,\"type\":\"TABLE_WIDGET\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"universalIdentifi",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111605
+          "wall": 1796287577162
         },
         {
           "method": "POST",
           "path": "/metadata",
           "status": 200,
-          "ops": [],
-          "reqBytes": 428,
-          "reqSnippet": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEff",
-          "respLen": 78106,
-          "respTopKeys": [
-            "commandMenuItems"
+          "ops": [
+            "FindManyCommandMenuItems"
           ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[{\"node\":{\"id\":\"eb6147aa-056b-567c-8329-0ba6f910e913\",\"label\":\"Navigate to next {objectLabelSingular}\",\"shortLabel\":null,\"icon\":\"IconChevronDown\",\"isPinned\":true,\"availabilityType\":\"RECORD_SELECTION\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"engineComponentKey\":\"NAVIGATE_TO_NEXT_RECORD\",\"hotKeys\":[],\"payload\":null,\"position\":1,\"isActive\":true,\"frontComponentId\":null,\"workflowVersionId\":null,\"coreWorkflowVersionId\":null,\"navigationTargetObjectMetadataId\":null,\"pageLayoutId\":null,\"conditionalAvailabilityExpression\":\"pageType == \\\"RECORD_PAGE\\\" and not isInSidePanel and objectMetadataItem.nameSingular != \\\"messageCampaign\\\" and o",
-          "recordMode": null,
+          "reqBytes": 703,
           "phase": null,
-          "wall": 1796287111623
+          "wall": 1796287577175
         },
         {
           "method": "POST",
@@ -293,16 +192,8 @@
             "FindManyPeople"
           ],
           "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111630
+          "wall": 1796287577182
         },
         {
           "method": "POST",
@@ -312,16 +203,8 @@
             "AggregatePeople"
           ],
           "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111631
+          "wall": 1796287577183
         },
         {
           "method": "POST",
@@ -331,12 +214,8 @@
             "OnEventSubscription"
           ],
           "reqBytes": 746,
-          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n   ",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111689
+          "wall": 1796287577242
         },
         {
           "method": "POST",
@@ -346,16 +225,8 @@
             "AddQueryToEventStream"
           ],
           "reqBytes": 485,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796287111688-0.5276025117437699\",\"queryId\":\"person-nudge-1796287111688-0.5276025117437699\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
-          "respLen": 39,
-          "respTopKeys": [
-            "addQueryToEventStream"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111701
+          "wall": 1796287577250
         },
         {
           "method": "POST",
@@ -365,16 +236,8 @@
             "FindManyPeople"
           ],
           "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111711
+          "wall": 1796287577260
         },
         {
           "method": "POST",
@@ -384,16 +247,8 @@
             "AggregatePeople"
           ],
           "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287111711
+          "wall": 1796287577260
         },
         {
           "method": "GET",
@@ -401,7 +256,6 @@
           "status": 200,
           "ops": [],
           "reqBytes": 0,
-          "reqSnippet": null,
           "respLen": 1936,
           "respTopKeys": [
             "appVersion",
@@ -418,10 +272,8 @@
             "serverUrl"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3081\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287113641
+          "wall": 1796287579587
         },
         {
           "method": "POST",
@@ -429,16 +281,13 @@
           "status": 200,
           "ops": [],
           "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
+          "respLen": 8761,
           "respTopKeys": [
             "currentUser"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
           "phase": null,
-          "wall": 1796287113643
+          "wall": 1796287579587
         },
         {
           "method": "POST",
@@ -448,16 +297,13 @@
             "PublicWorkspaceData"
           ],
           "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
           "respLen": 99,
           "respTopKeys": [
             "getPublicWorkspaceDataByDomain"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"logo\":\"\"}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287113643
+          "wall": 1796287579587
         },
         {
           "method": "POST",
@@ -465,16 +311,13 @@
           "status": 200,
           "ops": [],
           "reqBytes": 580,
-          "reqSnippet": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relatio",
-          "respLen": 582791,
+          "respLen": 579617,
           "respTopKeys": [
             "objects"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f03e248d-98d5-490e-9252-e775aff3c402\",\"nameSingular\":\"calendarEvent\",\"namePlural\":\"calendarEvents\",\"labelSingular\":\"Calendar event\",\"labelPlural\":\"Calendar events\",\"labelIdentifierFieldMetadataId\":\"9bdac07d-8274-4379-9957-aef245914b22\",\"duplicateCriteria\":null,\"icon\":\"IconCalendar\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"02fdcbb8-c0e9-428f-a433-f213f5921203\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Calendar event record position\",\"icon\":\"IconHierarchy2\",\"type\":\"POSITION\",\"defaultValue\":0,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287113643
+          "wall": 1796287579587
         },
         {
           "method": "POST",
@@ -482,16 +325,13 @@
           "status": 200,
           "ops": [],
           "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
+          "respLen": 8761,
           "respTopKeys": [
             "currentUser"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
           "phase": null,
-          "wall": 1796287113645
+          "wall": 1796287579588
         },
         {
           "method": "POST",
@@ -501,16 +341,13 @@
             "PublicWorkspaceData"
           ],
           "reqBytes": 211,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 118,
+          "respLen": 114,
           "respTopKeys": [
             "getPublicWorkspaceDataByDomain"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"displayName\":\"My Workspace\"}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287113645
+          "wall": 1796287579588
         },
         {
           "method": "POST",
@@ -520,16 +357,13 @@
             "FindAllViews"
           ],
           "reqBytes": 1340,
-          "reqSnippet": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId",
-          "respLen": 81090,
+          "respLen": 67001,
           "respTopKeys": [
             "getViews"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"085e0df5-46ca-56ba-8678-41748986f781\",\"name\":\"All Calendar Channel Event Associations\",\"key\":\"INDEX\",\"objectMetadataId\":\"03aaf93e-1747-448f-9732-bf3d3bb30da7\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114067
+          "wall": 1796287580018
         },
         {
           "method": "POST",
@@ -539,16 +373,13 @@
             "FindFieldsWidgetViews"
           ],
           "reqBytes": 1339,
-          "reqSnippet": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldM",
-          "respLen": 126949,
+          "respLen": 24,
           "respTopKeys": [
             "getViews"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"035a9d11-2c4a-5154-9609-485f34476ea7\",\"name\":\"Message Record Page Fields\",\"key\":null,\"objectMetadataId\":\"8ce19e44-0032-441b-8951-52df13ebfce6\",\"position\":0,\"type\":\"FIELDS_WIDGET\",\"icon\":\"IconListDetails\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"un",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114088
+          "wall": 1796287580042
         },
         {
           "method": "POST",
@@ -558,33 +389,29 @@
             "FindTableWidgetViews"
           ],
           "reqBytes": 1384,
-          "reqSnippet": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMe",
-          "respLen": 2194,
+          "respLen": 24,
           "respTopKeys": [
             "getViews"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"8126f6d3-2296-563d-8f21-89b4de50831c\",\"name\":\"List Members Table\",\"key\":null,\"objectMetadataId\":\"960879eb-66d8-4369-a5a4-6df34c57e0b0\",\"position\":1,\"type\":\"TABLE_WIDGET\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"universalIdentifi",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114114
+          "wall": 1796287580049
         },
         {
           "method": "POST",
           "path": "/metadata",
           "status": 200,
-          "ops": [],
-          "reqBytes": 428,
-          "reqSnippet": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEff",
-          "respLen": 78106,
+          "ops": [
+            "FindManyCommandMenuItems"
+          ],
+          "reqBytes": 703,
+          "respLen": 32,
           "respTopKeys": [
             "commandMenuItems"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[{\"node\":{\"id\":\"eb6147aa-056b-567c-8329-0ba6f910e913\",\"label\":\"Navigate to next {objectLabelSingular}\",\"shortLabel\":null,\"icon\":\"IconChevronDown\",\"isPinned\":true,\"availabilityType\":\"RECORD_SELECTION\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"engineComponentKey\":\"NAVIGATE_TO_NEXT_RECORD\",\"hotKeys\":[],\"payload\":null,\"position\":1,\"isActive\":true,\"frontComponentId\":null,\"workflowVersionId\":null,\"coreWorkflowVersionId\":null,\"navigationTargetObjectMetadataId\":null,\"pageLayoutId\":null,\"conditionalAvailabilityExpression\":\"pageType == \\\"RECORD_PAGE\\\" and not isInSidePanel and objectMetadataItem.nameSingular != \\\"messageCampaign\\\" and o",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114127
+          "wall": 1796287580060
         },
         {
           "method": "POST",
@@ -594,16 +421,13 @@
             "FindManyPeople"
           ],
           "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
+          "respLen": 1100,
           "respTopKeys": [
             "people"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114131
+          "wall": 1796287580065
         },
         {
           "method": "POST",
@@ -613,16 +437,13 @@
             "AggregatePeople"
           ],
           "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
           "respLen": 36,
           "respTopKeys": [
             "people"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114131
+          "wall": 1796287580065
         },
         {
           "method": "POST",
@@ -632,12 +453,8 @@
             "OnEventSubscription"
           ],
           "reqBytes": 746,
-          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n   ",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114164
+          "wall": 1796287580096
         },
         {
           "method": "POST",
@@ -647,16 +464,13 @@
             "AddQueryToEventStream"
           ],
           "reqBytes": 485,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796287114163-0.7598198893250738\",\"queryId\":\"person-nudge-1796287114163-0.7598198893250738\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
           "respLen": 39,
           "respTopKeys": [
             "addQueryToEventStream"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114173
+          "wall": 1796287580106
         },
         {
           "method": "POST",
@@ -666,16 +480,13 @@
             "FindManyPeople"
           ],
           "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
+          "respLen": 1100,
           "respTopKeys": [
             "people"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114182
+          "wall": 1796287580114
         },
         {
           "method": "POST",
@@ -685,618 +496,13 @@
             "AggregatePeople"
           ],
           "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
           "respLen": 36,
           "respTopKeys": [
             "people"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287114182
-        },
-        {
-          "method": "GET",
-          "path": "/client-config",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 0,
-          "reqSnippet": null,
-          "respLen": 1936,
-          "respTopKeys": [
-            "appVersion",
-            "billing",
-            "aiModels",
-            "aiEvaluationModels",
-            "aiModelTiers",
-            "authProviders",
-            "signInPrefilled",
-            "isMultiWorkspaceEnabled",
-            "isEmailVerificationRequired",
-            "defaultSubdomain",
-            "frontDomain",
-            "serverUrl"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3081\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116312
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287116314
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 99,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"logo\":\"\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116314
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 580,
-          "reqSnippet": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relatio",
-          "respLen": 582791,
-          "respTopKeys": [
-            "objects"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f03e248d-98d5-490e-9252-e775aff3c402\",\"nameSingular\":\"calendarEvent\",\"namePlural\":\"calendarEvents\",\"labelSingular\":\"Calendar event\",\"labelPlural\":\"Calendar events\",\"labelIdentifierFieldMetadataId\":\"9bdac07d-8274-4379-9957-aef245914b22\",\"duplicateCriteria\":null,\"icon\":\"IconCalendar\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"02fdcbb8-c0e9-428f-a433-f213f5921203\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Calendar event record position\",\"icon\":\"IconHierarchy2\",\"type\":\"POSITION\",\"defaultValue\":0,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116314
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287116316
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 211,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 118,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"displayName\":\"My Workspace\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116316
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindAllViews"
-          ],
-          "reqBytes": 1340,
-          "reqSnippet": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId",
-          "respLen": 81090,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"085e0df5-46ca-56ba-8678-41748986f781\",\"name\":\"All Calendar Channel Event Associations\",\"key\":\"INDEX\",\"objectMetadataId\":\"03aaf93e-1747-448f-9732-bf3d3bb30da7\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116741
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindFieldsWidgetViews"
-          ],
-          "reqBytes": 1339,
-          "reqSnippet": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldM",
-          "respLen": 126949,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"035a9d11-2c4a-5154-9609-485f34476ea7\",\"name\":\"Message Record Page Fields\",\"key\":null,\"objectMetadataId\":\"8ce19e44-0032-441b-8951-52df13ebfce6\",\"position\":0,\"type\":\"FIELDS_WIDGET\",\"icon\":\"IconListDetails\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"un",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116763
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindTableWidgetViews"
-          ],
-          "reqBytes": 1384,
-          "reqSnippet": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMe",
-          "respLen": 2194,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"8126f6d3-2296-563d-8f21-89b4de50831c\",\"name\":\"List Members Table\",\"key\":null,\"objectMetadataId\":\"960879eb-66d8-4369-a5a4-6df34c57e0b0\",\"position\":1,\"type\":\"TABLE_WIDGET\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"universalIdentifi",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116787
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 428,
-          "reqSnippet": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEff",
-          "respLen": 78106,
-          "respTopKeys": [
-            "commandMenuItems"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[{\"node\":{\"id\":\"eb6147aa-056b-567c-8329-0ba6f910e913\",\"label\":\"Navigate to next {objectLabelSingular}\",\"shortLabel\":null,\"icon\":\"IconChevronDown\",\"isPinned\":true,\"availabilityType\":\"RECORD_SELECTION\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"engineComponentKey\":\"NAVIGATE_TO_NEXT_RECORD\",\"hotKeys\":[],\"payload\":null,\"position\":1,\"isActive\":true,\"frontComponentId\":null,\"workflowVersionId\":null,\"coreWorkflowVersionId\":null,\"navigationTargetObjectMetadataId\":null,\"pageLayoutId\":null,\"conditionalAvailabilityExpression\":\"pageType == \\\"RECORD_PAGE\\\" and not isInSidePanel and objectMetadataItem.nameSingular != \\\"messageCampaign\\\" and o",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116800
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116811
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116811
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "OnEventSubscription"
-          ],
-          "reqBytes": 746,
-          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n   ",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116834
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "AddQueryToEventStream"
-          ],
-          "reqBytes": 485,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796287116833-0.5262369888930434\",\"queryId\":\"person-nudge-1796287116833-0.5262369888930434\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
-          "respLen": 39,
-          "respTopKeys": [
-            "addQueryToEventStream"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116843
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116852
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287116853
-        },
-        {
-          "method": "GET",
-          "path": "/client-config",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 0,
-          "reqSnippet": null,
-          "respLen": 1936,
-          "respTopKeys": [
-            "appVersion",
-            "billing",
-            "aiModels",
-            "aiEvaluationModels",
-            "aiModelTiers",
-            "authProviders",
-            "signInPrefilled",
-            "isMultiWorkspaceEnabled",
-            "isEmailVerificationRequired",
-            "defaultSubdomain",
-            "frontDomain",
-            "serverUrl"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3081\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287118583
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287118585
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 99,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"logo\":\"\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287118585
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 580,
-          "reqSnippet": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relatio",
-          "respLen": 582791,
-          "respTopKeys": [
-            "objects"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f03e248d-98d5-490e-9252-e775aff3c402\",\"nameSingular\":\"calendarEvent\",\"namePlural\":\"calendarEvents\",\"labelSingular\":\"Calendar event\",\"labelPlural\":\"Calendar events\",\"labelIdentifierFieldMetadataId\":\"9bdac07d-8274-4379-9957-aef245914b22\",\"duplicateCriteria\":null,\"icon\":\"IconCalendar\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"02fdcbb8-c0e9-428f-a433-f213f5921203\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Calendar event record position\",\"icon\":\"IconHierarchy2\",\"type\":\"POSITION\",\"defaultValue\":0,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287118585
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287118587
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 211,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 118,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"displayName\":\"My Workspace\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287118587
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindAllViews"
-          ],
-          "reqBytes": 1340,
-          "reqSnippet": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId",
-          "respLen": 81090,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"085e0df5-46ca-56ba-8678-41748986f781\",\"name\":\"All Calendar Channel Event Associations\",\"key\":\"INDEX\",\"objectMetadataId\":\"03aaf93e-1747-448f-9732-bf3d3bb30da7\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119013
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindFieldsWidgetViews"
-          ],
-          "reqBytes": 1339,
-          "reqSnippet": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldM",
-          "respLen": 126949,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"035a9d11-2c4a-5154-9609-485f34476ea7\",\"name\":\"Message Record Page Fields\",\"key\":null,\"objectMetadataId\":\"8ce19e44-0032-441b-8951-52df13ebfce6\",\"position\":0,\"type\":\"FIELDS_WIDGET\",\"icon\":\"IconListDetails\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"un",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119032
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindTableWidgetViews"
-          ],
-          "reqBytes": 1384,
-          "reqSnippet": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMe",
-          "respLen": 2194,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"8126f6d3-2296-563d-8f21-89b4de50831c\",\"name\":\"List Members Table\",\"key\":null,\"objectMetadataId\":\"960879eb-66d8-4369-a5a4-6df34c57e0b0\",\"position\":1,\"type\":\"TABLE_WIDGET\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"universalIdentifi",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119056
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 428,
-          "reqSnippet": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEff",
-          "respLen": 78106,
-          "respTopKeys": [
-            "commandMenuItems"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[{\"node\":{\"id\":\"eb6147aa-056b-567c-8329-0ba6f910e913\",\"label\":\"Navigate to next {objectLabelSingular}\",\"shortLabel\":null,\"icon\":\"IconChevronDown\",\"isPinned\":true,\"availabilityType\":\"RECORD_SELECTION\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"engineComponentKey\":\"NAVIGATE_TO_NEXT_RECORD\",\"hotKeys\":[],\"payload\":null,\"position\":1,\"isActive\":true,\"frontComponentId\":null,\"workflowVersionId\":null,\"coreWorkflowVersionId\":null,\"navigationTargetObjectMetadataId\":null,\"pageLayoutId\":null,\"conditionalAvailabilityExpression\":\"pageType == \\\"RECORD_PAGE\\\" and not isInSidePanel and objectMetadataItem.nameSingular != \\\"messageCampaign\\\" and o",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119068
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119076
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119077
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "OnEventSubscription"
-          ],
-          "reqBytes": 745,
-          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n   ",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119110
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "AddQueryToEventStream"
-          ],
-          "reqBytes": 483,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796287119109-0.863594816310616\",\"queryId\":\"person-nudge-1796287119109-0.863594816310616\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"c",
-          "respLen": 39,
-          "respTopKeys": [
-            "addQueryToEventStream"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119119
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119127
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287119127
+          "wall": 1796287580114
         },
         {
           "method": "POST",
@@ -1306,16 +512,13 @@
             "Search"
           ],
           "reqBytes": 587,
-          "reqSnippet": "{\"query\":\"query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars, filter: $filter) { edges { node { recordId objectNameSingular objectLabelSingular label imageUrl tsRankCD tsRank } cursor } pageInfo { endCursor hasNextPag",
-          "respLen": 590,
+          "respLen": 1495,
           "respTopKeys": [
             "search"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"search\":{\"edges\":[{\"node\":{\"recordId\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"objectNameSingular\":\"person\",\"objectLabelSingular\":\"Person\",\"label\":\"Bob Diaz\",\"imageUrl\":\"\",\"tsRankCD\":0.0,\"tsRank\":0.0},\"cursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\"}],\"pageInfo\":{\"endCursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\",\"hasNextPage\":false}}}}",
-          "recordMode": null,
           "phase": "open:recorded",
-          "wall": 1796287120923
+          "wall": 1796287581106
         }
       ]
     },
@@ -1324,33 +527,33 @@
       "phases": [
         {
           "label": "open:start",
-          "from": 1796287124234,
-          "to": 1796287124235
+          "from": 1796287583667,
+          "to": 1796287583668
         },
         {
           "label": "open:recorded",
-          "from": 1796287124235,
-          "to": 1796287124726
+          "from": 1796287583668,
+          "to": 1796287584158
         },
         {
           "label": "open:window",
-          "from": 1796287124236,
-          "to": 1796287124726
+          "from": 1796287583668,
+          "to": 1796287584158
         },
         {
-          "label": "open:start",
-          "from": 1796287124725,
-          "to": 1796287124726
+          "label": "close:start",
+          "from": 1796287584158,
+          "to": 1796287584159
         },
         {
           "label": "close:recorded",
-          "from": 1796287124726,
-          "to": 1796287125042
+          "from": 1796287584159,
+          "to": 1796287584468
         },
         {
           "label": "close:window",
-          "from": 1796287124726,
-          "to": 1796287125042
+          "from": 1796287584159,
+          "to": 1796287584468
         }
       ],
       "entries": [
@@ -1360,7 +563,6 @@
           "status": 200,
           "ops": [],
           "reqBytes": 0,
-          "reqSnippet": null,
           "respLen": 1936,
           "respTopKeys": [
             "appVersion",
@@ -1377,10 +579,8 @@
             "serverUrl"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3081\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122194
+          "wall": 1796287582462
         },
         {
           "method": "POST",
@@ -1388,16 +588,13 @@
           "status": 200,
           "ops": [],
           "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
+          "respLen": 8761,
           "respTopKeys": [
             "currentUser"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
           "phase": null,
-          "wall": 1796287122196
+          "wall": 1796287582463
         },
         {
           "method": "POST",
@@ -1407,16 +604,13 @@
             "PublicWorkspaceData"
           ],
           "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
           "respLen": 99,
           "respTopKeys": [
             "getPublicWorkspaceDataByDomain"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"logo\":\"\"}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122196
+          "wall": 1796287582463
         },
         {
           "method": "POST",
@@ -1424,16 +618,13 @@
           "status": 200,
           "ops": [],
           "reqBytes": 580,
-          "reqSnippet": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relatio",
-          "respLen": 582791,
+          "respLen": 579617,
           "respTopKeys": [
             "objects"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f03e248d-98d5-490e-9252-e775aff3c402\",\"nameSingular\":\"calendarEvent\",\"namePlural\":\"calendarEvents\",\"labelSingular\":\"Calendar event\",\"labelPlural\":\"Calendar events\",\"labelIdentifierFieldMetadataId\":\"9bdac07d-8274-4379-9957-aef245914b22\",\"duplicateCriteria\":null,\"icon\":\"IconCalendar\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"02fdcbb8-c0e9-428f-a433-f213f5921203\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Calendar event record position\",\"icon\":\"IconHierarchy2\",\"type\":\"POSITION\",\"defaultValue\":0,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122196
+          "wall": 1796287582464
         },
         {
           "method": "POST",
@@ -1441,16 +632,13 @@
           "status": 200,
           "ops": [],
           "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
+          "respLen": 8761,
           "respTopKeys": [
             "currentUser"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_INVITE_TEAM_PENDING\":true,\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
           "phase": null,
-          "wall": 1796287122197
+          "wall": 1796287582465
         },
         {
           "method": "POST",
@@ -1460,16 +648,13 @@
             "PublicWorkspaceData"
           ],
           "reqBytes": 211,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 118,
+          "respLen": 114,
           "respTopKeys": [
             "getPublicWorkspaceDataByDomain"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"displayName\":\"My Workspace\"}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122197
+          "wall": 1796287582465
         },
         {
           "method": "POST",
@@ -1479,16 +664,13 @@
             "FindAllViews"
           ],
           "reqBytes": 1340,
-          "reqSnippet": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId",
-          "respLen": 81090,
+          "respLen": 67001,
           "respTopKeys": [
             "getViews"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"085e0df5-46ca-56ba-8678-41748986f781\",\"name\":\"All Calendar Channel Event Associations\",\"key\":\"INDEX\",\"objectMetadataId\":\"03aaf93e-1747-448f-9732-bf3d3bb30da7\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122625
+          "wall": 1796287582885
         },
         {
           "method": "POST",
@@ -1498,16 +680,13 @@
             "FindFieldsWidgetViews"
           ],
           "reqBytes": 1339,
-          "reqSnippet": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldM",
-          "respLen": 126949,
+          "respLen": 24,
           "respTopKeys": [
             "getViews"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"035a9d11-2c4a-5154-9609-485f34476ea7\",\"name\":\"Message Record Page Fields\",\"key\":null,\"objectMetadataId\":\"8ce19e44-0032-441b-8951-52df13ebfce6\",\"position\":0,\"type\":\"FIELDS_WIDGET\",\"icon\":\"IconListDetails\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"un",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122648
+          "wall": 1796287582910
         },
         {
           "method": "POST",
@@ -1517,33 +696,29 @@
             "FindTableWidgetViews"
           ],
           "reqBytes": 1384,
-          "reqSnippet": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMe",
-          "respLen": 2194,
+          "respLen": 24,
           "respTopKeys": [
             "getViews"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"8126f6d3-2296-563d-8f21-89b4de50831c\",\"name\":\"List Members Table\",\"key\":null,\"objectMetadataId\":\"960879eb-66d8-4369-a5a4-6df34c57e0b0\",\"position\":1,\"type\":\"TABLE_WIDGET\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"universalIdentifi",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122672
+          "wall": 1796287582918
         },
         {
           "method": "POST",
           "path": "/metadata",
           "status": 200,
-          "ops": [],
-          "reqBytes": 428,
-          "reqSnippet": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEff",
-          "respLen": 78106,
+          "ops": [
+            "FindManyCommandMenuItems"
+          ],
+          "reqBytes": 703,
+          "respLen": 32,
           "respTopKeys": [
             "commandMenuItems"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[{\"node\":{\"id\":\"eb6147aa-056b-567c-8329-0ba6f910e913\",\"label\":\"Navigate to next {objectLabelSingular}\",\"shortLabel\":null,\"icon\":\"IconChevronDown\",\"isPinned\":true,\"availabilityType\":\"RECORD_SELECTION\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"engineComponentKey\":\"NAVIGATE_TO_NEXT_RECORD\",\"hotKeys\":[],\"payload\":null,\"position\":1,\"isActive\":true,\"frontComponentId\":null,\"workflowVersionId\":null,\"coreWorkflowVersionId\":null,\"navigationTargetObjectMetadataId\":null,\"pageLayoutId\":null,\"conditionalAvailabilityExpression\":\"pageType == \\\"RECORD_PAGE\\\" and not isInSidePanel and objectMetadataItem.nameSingular != \\\"messageCampaign\\\" and o",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122682
+          "wall": 1796287582928
         },
         {
           "method": "POST",
@@ -1553,16 +728,13 @@
             "FindManyPeople"
           ],
           "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
+          "respLen": 1100,
           "respTopKeys": [
             "people"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122688
+          "wall": 1796287582933
         },
         {
           "method": "POST",
@@ -1572,16 +744,13 @@
             "AggregatePeople"
           ],
           "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
           "respLen": 36,
           "respTopKeys": [
             "people"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122688
+          "wall": 1796287582933
         },
         {
           "method": "POST",
@@ -1591,12 +760,8 @@
             "OnEventSubscription"
           ],
           "reqBytes": 746,
-          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n   ",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122723
+          "wall": 1796287582952
         },
         {
           "method": "POST",
@@ -1606,16 +771,13 @@
             "AddQueryToEventStream"
           ],
           "reqBytes": 485,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796287122722-0.7826933120939233\",\"queryId\":\"person-nudge-1796287122722-0.7826933120939233\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
           "respLen": 39,
           "respTopKeys": [
             "addQueryToEventStream"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122734
+          "wall": 1796287582961
         },
         {
           "method": "POST",
@@ -1625,16 +787,13 @@
             "FindManyPeople"
           ],
           "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
+          "respLen": 1100,
           "respTopKeys": [
             "people"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122744
+          "wall": 1796287582970
         },
         {
           "method": "POST",
@@ -1644,16 +803,13 @@
             "AggregatePeople"
           ],
           "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
           "respLen": 36,
           "respTopKeys": [
             "people"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
           "phase": null,
-          "wall": 1796287122744
+          "wall": 1796287582970
         },
         {
           "method": "POST",
@@ -1663,1087 +819,13 @@
             "Search"
           ],
           "reqBytes": 587,
-          "reqSnippet": "{\"query\":\"query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars, filter: $filter) { edges { node { recordId objectNameSingular objectLabelSingular label imageUrl tsRankCD tsRank } cursor } pageInfo { endCursor hasNextPag",
-          "respLen": 590,
+          "respLen": 1495,
           "respTopKeys": [
             "search"
           ],
           "errorCodes": [],
-          "respSnippet": "{\"data\":{\"search\":{\"edges\":[{\"node\":{\"recordId\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"objectNameSingular\":\"person\",\"objectLabelSingular\":\"Person\",\"label\":\"Bob Diaz\",\"imageUrl\":\"\",\"tsRankCD\":0.0,\"tsRank\":0.0},\"cursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\"}],\"pageInfo\":{\"endCursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\",\"hasNextPage\":false}}}}",
-          "recordMode": null,
           "phase": "open:recorded",
-          "wall": 1796287124542
-        }
-      ]
-    },
-    {
-      "rep": 2,
-      "phases": [
-        {
-          "label": "open:start",
-          "from": 1796287127565,
-          "to": 1796287127566
-        },
-        {
-          "label": "open:recorded",
-          "from": 1796287127566,
-          "to": 1796287128058
-        },
-        {
-          "label": "open:window",
-          "from": 1796287127567,
-          "to": 1796287128058
-        },
-        {
-          "label": "open:start",
-          "from": 1796287128057,
-          "to": 1796287128058
-        },
-        {
-          "label": "close:recorded",
-          "from": 1796287128058,
-          "to": 1796287128379
-        },
-        {
-          "label": "close:window",
-          "from": 1796287128058,
-          "to": 1796287128379
-        }
-      ],
-      "entries": [
-        {
-          "method": "GET",
-          "path": "/client-config",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 0,
-          "reqSnippet": null,
-          "respLen": 1936,
-          "respTopKeys": [
-            "appVersion",
-            "billing",
-            "aiModels",
-            "aiEvaluationModels",
-            "aiModelTiers",
-            "authProviders",
-            "signInPrefilled",
-            "isMultiWorkspaceEnabled",
-            "isEmailVerificationRequired",
-            "defaultSubdomain",
-            "frontDomain",
-            "serverUrl"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3081\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287125530
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_INVITE_TEAM_PENDING\":true,\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287125532
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 99,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"logo\":\"\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287125532
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 580,
-          "reqSnippet": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relatio",
-          "respLen": 582791,
-          "respTopKeys": [
-            "objects"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f03e248d-98d5-490e-9252-e775aff3c402\",\"nameSingular\":\"calendarEvent\",\"namePlural\":\"calendarEvents\",\"labelSingular\":\"Calendar event\",\"labelPlural\":\"Calendar events\",\"labelIdentifierFieldMetadataId\":\"9bdac07d-8274-4379-9957-aef245914b22\",\"duplicateCriteria\":null,\"icon\":\"IconCalendar\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"02fdcbb8-c0e9-428f-a433-f213f5921203\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Calendar event record position\",\"icon\":\"IconHierarchy2\",\"type\":\"POSITION\",\"defaultValue\":0,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287125532
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_INVITE_TEAM_PENDING\":true,\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287125534
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 211,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 118,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"displayName\":\"My Workspace\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287125534
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindAllViews"
-          ],
-          "reqBytes": 1340,
-          "reqSnippet": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId",
-          "respLen": 81090,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"085e0df5-46ca-56ba-8678-41748986f781\",\"name\":\"All Calendar Channel Event Associations\",\"key\":\"INDEX\",\"objectMetadataId\":\"03aaf93e-1747-448f-9732-bf3d3bb30da7\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287125969
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindFieldsWidgetViews"
-          ],
-          "reqBytes": 1339,
-          "reqSnippet": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldM",
-          "respLen": 126949,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"035a9d11-2c4a-5154-9609-485f34476ea7\",\"name\":\"Message Record Page Fields\",\"key\":null,\"objectMetadataId\":\"8ce19e44-0032-441b-8951-52df13ebfce6\",\"position\":0,\"type\":\"FIELDS_WIDGET\",\"icon\":\"IconListDetails\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"un",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287125988
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindTableWidgetViews"
-          ],
-          "reqBytes": 1384,
-          "reqSnippet": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMe",
-          "respLen": 2194,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"8126f6d3-2296-563d-8f21-89b4de50831c\",\"name\":\"List Members Table\",\"key\":null,\"objectMetadataId\":\"960879eb-66d8-4369-a5a4-6df34c57e0b0\",\"position\":1,\"type\":\"TABLE_WIDGET\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"universalIdentifi",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287126011
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 428,
-          "reqSnippet": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEff",
-          "respLen": 78106,
-          "respTopKeys": [
-            "commandMenuItems"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[{\"node\":{\"id\":\"eb6147aa-056b-567c-8329-0ba6f910e913\",\"label\":\"Navigate to next {objectLabelSingular}\",\"shortLabel\":null,\"icon\":\"IconChevronDown\",\"isPinned\":true,\"availabilityType\":\"RECORD_SELECTION\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"engineComponentKey\":\"NAVIGATE_TO_NEXT_RECORD\",\"hotKeys\":[],\"payload\":null,\"position\":1,\"isActive\":true,\"frontComponentId\":null,\"workflowVersionId\":null,\"coreWorkflowVersionId\":null,\"navigationTargetObjectMetadataId\":null,\"pageLayoutId\":null,\"conditionalAvailabilityExpression\":\"pageType == \\\"RECORD_PAGE\\\" and not isInSidePanel and objectMetadataItem.nameSingular != \\\"messageCampaign\\\" and o",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287126021
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287126026
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287126026
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "OnEventSubscription"
-          ],
-          "reqBytes": 745,
-          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n   ",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287126059
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "AddQueryToEventStream"
-          ],
-          "reqBytes": 483,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796287126058-0.610686770847522\",\"queryId\":\"person-nudge-1796287126058-0.610686770847522\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,\"c",
-          "respLen": 39,
-          "respTopKeys": [
-            "addQueryToEventStream"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287126067
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287126076
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287126076
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "Search"
-          ],
-          "reqBytes": 587,
-          "reqSnippet": "{\"query\":\"query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars, filter: $filter) { edges { node { recordId objectNameSingular objectLabelSingular label imageUrl tsRankCD tsRank } cursor } pageInfo { endCursor hasNextPag",
-          "respLen": 590,
-          "respTopKeys": [
-            "search"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"search\":{\"edges\":[{\"node\":{\"recordId\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"objectNameSingular\":\"person\",\"objectLabelSingular\":\"Person\",\"label\":\"Bob Diaz\",\"imageUrl\":\"\",\"tsRankCD\":0.0,\"tsRank\":0.0},\"cursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\"}],\"pageInfo\":{\"endCursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\",\"hasNextPage\":false}}}}",
-          "recordMode": null,
-          "phase": "open:recorded",
-          "wall": 1796287127874
-        }
-      ]
-    },
-    {
-      "rep": 3,
-      "phases": [
-        {
-          "label": "open:start",
-          "from": 1796287130889,
-          "to": 1796287130890
-        },
-        {
-          "label": "open:recorded",
-          "from": 1796287130890,
-          "to": 1796287131384
-        },
-        {
-          "label": "open:window",
-          "from": 1796287130891,
-          "to": 1796287131384
-        },
-        {
-          "label": "open:start",
-          "from": 1796287131383,
-          "to": 1796287131384
-        },
-        {
-          "label": "close:recorded",
-          "from": 1796287131384,
-          "to": 1796287131699
-        },
-        {
-          "label": "close:window",
-          "from": 1796287131385,
-          "to": 1796287131699
-        }
-      ],
-      "entries": [
-        {
-          "method": "GET",
-          "path": "/client-config",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 0,
-          "reqSnippet": null,
-          "respLen": 1936,
-          "respTopKeys": [
-            "appVersion",
-            "billing",
-            "aiModels",
-            "aiEvaluationModels",
-            "aiModelTiers",
-            "authProviders",
-            "signInPrefilled",
-            "isMultiWorkspaceEnabled",
-            "isEmailVerificationRequired",
-            "defaultSubdomain",
-            "frontDomain",
-            "serverUrl"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3081\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287128866
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287128868
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 99,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"logo\":\"\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287128868
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 580,
-          "reqSnippet": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relatio",
-          "respLen": 582791,
-          "respTopKeys": [
-            "objects"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f03e248d-98d5-490e-9252-e775aff3c402\",\"nameSingular\":\"calendarEvent\",\"namePlural\":\"calendarEvents\",\"labelSingular\":\"Calendar event\",\"labelPlural\":\"Calendar events\",\"labelIdentifierFieldMetadataId\":\"9bdac07d-8274-4379-9957-aef245914b22\",\"duplicateCriteria\":null,\"icon\":\"IconCalendar\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"02fdcbb8-c0e9-428f-a433-f213f5921203\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Calendar event record position\",\"icon\":\"IconHierarchy2\",\"type\":\"POSITION\",\"defaultValue\":0,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287128868
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287128870
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 211,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 118,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"displayName\":\"My Workspace\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287128870
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindAllViews"
-          ],
-          "reqBytes": 1340,
-          "reqSnippet": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId",
-          "respLen": 81090,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"085e0df5-46ca-56ba-8678-41748986f781\",\"name\":\"All Calendar Channel Event Associations\",\"key\":\"INDEX\",\"objectMetadataId\":\"03aaf93e-1747-448f-9732-bf3d3bb30da7\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129296
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindFieldsWidgetViews"
-          ],
-          "reqBytes": 1339,
-          "reqSnippet": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldM",
-          "respLen": 126949,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"035a9d11-2c4a-5154-9609-485f34476ea7\",\"name\":\"Message Record Page Fields\",\"key\":null,\"objectMetadataId\":\"8ce19e44-0032-441b-8951-52df13ebfce6\",\"position\":0,\"type\":\"FIELDS_WIDGET\",\"icon\":\"IconListDetails\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"un",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129317
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindTableWidgetViews"
-          ],
-          "reqBytes": 1384,
-          "reqSnippet": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMe",
-          "respLen": 2194,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"8126f6d3-2296-563d-8f21-89b4de50831c\",\"name\":\"List Members Table\",\"key\":null,\"objectMetadataId\":\"960879eb-66d8-4369-a5a4-6df34c57e0b0\",\"position\":1,\"type\":\"TABLE_WIDGET\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"universalIdentifi",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129340
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 428,
-          "reqSnippet": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEff",
-          "respLen": 78106,
-          "respTopKeys": [
-            "commandMenuItems"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[{\"node\":{\"id\":\"eb6147aa-056b-567c-8329-0ba6f910e913\",\"label\":\"Navigate to next {objectLabelSingular}\",\"shortLabel\":null,\"icon\":\"IconChevronDown\",\"isPinned\":true,\"availabilityType\":\"RECORD_SELECTION\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"engineComponentKey\":\"NAVIGATE_TO_NEXT_RECORD\",\"hotKeys\":[],\"payload\":null,\"position\":1,\"isActive\":true,\"frontComponentId\":null,\"workflowVersionId\":null,\"coreWorkflowVersionId\":null,\"navigationTargetObjectMetadataId\":null,\"pageLayoutId\":null,\"conditionalAvailabilityExpression\":\"pageType == \\\"RECORD_PAGE\\\" and not isInSidePanel and objectMetadataItem.nameSingular != \\\"messageCampaign\\\" and o",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129351
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129358
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129358
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "OnEventSubscription"
-          ],
-          "reqBytes": 747,
-          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n   ",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129385
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "AddQueryToEventStream"
-          ],
-          "reqBytes": 487,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796287129384-0.10949182405405367\",\"queryId\":\"person-nudge-1796287129384-0.10949182405405367\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":20",
-          "respLen": 39,
-          "respTopKeys": [
-            "addQueryToEventStream"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129394
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129403
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287129403
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "Search"
-          ],
-          "reqBytes": 587,
-          "reqSnippet": "{\"query\":\"query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars, filter: $filter) { edges { node { recordId objectNameSingular objectLabelSingular label imageUrl tsRankCD tsRank } cursor } pageInfo { endCursor hasNextPag",
-          "respLen": 590,
-          "respTopKeys": [
-            "search"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"search\":{\"edges\":[{\"node\":{\"recordId\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"objectNameSingular\":\"person\",\"objectLabelSingular\":\"Person\",\"label\":\"Bob Diaz\",\"imageUrl\":\"\",\"tsRankCD\":0.0,\"tsRank\":0.0},\"cursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\"}],\"pageInfo\":{\"endCursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\",\"hasNextPage\":false}}}}",
-          "recordMode": null,
-          "phase": "open:recorded",
-          "wall": 1796287131197
-        }
-      ]
-    },
-    {
-      "rep": 4,
-      "phases": [
-        {
-          "label": "open:start",
-          "from": 1796287134200,
-          "to": 1796287134201
-        },
-        {
-          "label": "open:recorded",
-          "from": 1796287134201,
-          "to": 1796287134692
-        },
-        {
-          "label": "open:window",
-          "from": 1796287134201,
-          "to": 1796287134692
-        },
-        {
-          "label": "open:start",
-          "from": 1796287134691,
-          "to": 1796287134692
-        },
-        {
-          "label": "close:recorded",
-          "from": 1796287134692,
-          "to": 1796287135010
-        },
-        {
-          "label": "close:window",
-          "from": 1796287134692,
-          "to": 1796287135010
-        }
-      ],
-      "entries": [
-        {
-          "method": "GET",
-          "path": "/client-config",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 0,
-          "reqSnippet": null,
-          "respLen": 1936,
-          "respTopKeys": [
-            "appVersion",
-            "billing",
-            "aiModels",
-            "aiEvaluationModels",
-            "aiModelTiers",
-            "authProviders",
-            "signInPrefilled",
-            "isMultiWorkspaceEnabled",
-            "isEmailVerificationRequired",
-            "defaultSubdomain",
-            "frontDomain",
-            "serverUrl"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"appVersion\":\"v2.61.0\",\"billing\":{\"isBillingEnabled\":false,\"trialPeriods\":[{\"duration\":30,\"isCreditCardRequired\":true},{\"duration\":7,\"isCreditCardRequired\":false}]},\"aiModels\":[],\"aiEvaluationModels\":[],\"aiModelTiers\":[],\"authProviders\":{\"google\":false,\"magicLink\":false,\"password\":true,\"microsoft\":false,\"sso\":[]},\"signInPrefilled\":false,\"isMultiWorkspaceEnabled\":false,\"isEmailVerificationRequired\":false,\"defaultSubdomain\":\"app\",\"frontDomain\":\"127.0.0.1\",\"serverUrl\":\"http://127.0.0.1:3081\",\"publicFunctionDomain\":null,\"support\":{\"supportDriver\":\"NONE\"},\"sentry\":{\"release\":\"v2.61.0\",\"tracesSampleRate\":0.1},\"captcha\":{},\"api\":{\"mutationMaximumAffectedRecords\":100},\"onboarding\":null,\"isAttachmen",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132183
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_INVITE_TEAM_PENDING\":true,\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287132185
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 204,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id logo } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 99,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"logo\":\"\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132185
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 580,
-          "reqSnippet": "{\"query\":\"query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relatio",
-          "respLen": 582791,
-          "respTopKeys": [
-            "objects"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"objects\":{\"edges\":[{\"node\":{\"id\":\"f03e248d-98d5-490e-9252-e775aff3c402\",\"nameSingular\":\"calendarEvent\",\"namePlural\":\"calendarEvents\",\"labelSingular\":\"Calendar event\",\"labelPlural\":\"Calendar events\",\"labelIdentifierFieldMetadataId\":\"9bdac07d-8274-4379-9957-aef245914b22\",\"duplicateCriteria\":null,\"icon\":\"IconCalendar\",\"color\":\"\",\"isActive\":true,\"isSystem\":true,\"isRemote\":false,\"isSearchable\":false,\"isUIEditable\":true,\"isUICreatable\":true,\"fieldsList\":[{\"id\":\"02fdcbb8-c0e9-428f-a433-f213f5921203\",\"name\":\"position\",\"label\":\"Position\",\"description\":\"Calendar event record position\",\"icon\":\"IconHierarchy2\",\"type\":\"POSITION\",\"defaultValue\":0,\"options\":null,\"settings\":null,\"isActive\":true,\"i",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132185
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 594,
-          "reqSnippet": "{\"query\":\"query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { id permissionFlags objectRecordsPermissions { objectMetadataId canCreat",
-          "respLen": 8640,
-          "respTopKeys": [
-            "currentUser"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"currentUser\":{\"id\":\"51bc30aa-337f-4f75-a58d-b79879d50150\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\",\"isEmailVerified\":false,\"locale\":\"en\",\"userVars\":{\"ONBOARDING_CONNECT_ACCOUNT_PENDING\":true,\"ONBOARDING_INVITE_TEAM_PENDING\":true},\"workspaceMember\":{\"id\":\"6c35baf3-924a-401f-a5e6-b95ce7c697e5\",\"name\":{\"firstName\":\"\",\"lastName\":\"\"},\"userEmail\":\"probe@local.test\",\"colorScheme\":\"System\",\"uiScale\":\"Default\",\"openRecordIn\":\"SIDE_PANEL\",\"avatarUrl\":\"\",\"locale\":\"en\",\"calendarStartDay\":7,\"timeZone\":\"system\",\"dateFormat\":\"SYSTEM\",\"timeFormat\":\"SYSTEM\",\"numberFormat\":\"SYSTEM\",\"roles\":[{\"id\":\"06cb4a33-5c77-4326-a3f6-b26a1eb0c04e\",\"label\":\"Admin\"}],\"userId\":\"51bc30aa-337f-4f75-a58",
-          "recordMode": "SIDE_PANEL",
-          "phase": null,
-          "wall": 1796287132187
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "PublicWorkspaceData"
-          ],
-          "reqBytes": 211,
-          "reqSnippet": "{\"query\":\"query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }\",\"variables\":{\"origin\":\"http://127.0.0.1:3081\"},\"operationName\":\"PublicWorkspaceData\"}",
-          "respLen": 118,
-          "respTopKeys": [
-            "getPublicWorkspaceDataByDomain"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getPublicWorkspaceDataByDomain\":{\"id\":\"74c40ba5-2023-4fa7-af13-10d237bcdbac\",\"displayName\":\"My Workspace\"}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132187
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindAllViews"
-          ],
-          "reqBytes": 1340,
-          "reqSnippet": "{\"query\":\"query FindAllViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMetadataId",
-          "respLen": 81090,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"085e0df5-46ca-56ba-8678-41748986f781\",\"name\":\"All Calendar Channel Event Associations\",\"key\":\"INDEX\",\"objectMetadataId\":\"03aaf93e-1747-448f-9732-bf3d3bb30da7\",\"position\":0,\"type\":\"TABLE\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132610
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindFieldsWidgetViews"
-          ],
-          "reqBytes": 1339,
-          "reqSnippet": "{\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldM",
-          "respLen": 126949,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"035a9d11-2c4a-5154-9609-485f34476ea7\",\"name\":\"Message Record Page Fields\",\"key\":null,\"objectMetadataId\":\"8ce19e44-0032-441b-8951-52df13ebfce6\",\"position\":0,\"type\":\"FIELDS_WIDGET\",\"icon\":\"IconListDetails\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"un",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132629
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "FindTableWidgetViews"
-          ],
-          "reqBytes": 1384,
-          "reqSnippet": "{\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) { getViews(viewTypes: $viewTypes) { id name key objectMetadataId position type icon visibility createdByUserWorkspaceId mainGroupByFieldMetadataId shouldHideEmptyGroups isCompact kanbanAggregateOperation kanbanAggregateOperationFieldMetadataId shouldDisplayGroupsAsTabs kanbanColumnWidth groupLoadLimit anyFieldFilterValue calendarFieldMe",
-          "respLen": 2194,
-          "respTopKeys": [
-            "getViews"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"getViews\":[{\"id\":\"8126f6d3-2296-563d-8f21-89b4de50831c\",\"name\":\"List Members Table\",\"key\":null,\"objectMetadataId\":\"960879eb-66d8-4369-a5a4-6df34c57e0b0\",\"position\":1,\"type\":\"TABLE_WIDGET\",\"icon\":\"IconTable\",\"visibility\":\"WORKSPACE\",\"createdByUserWorkspaceId\":null,\"mainGroupByFieldMetadataId\":null,\"shouldHideEmptyGroups\":false,\"isCompact\":false,\"kanbanAggregateOperation\":null,\"kanbanAggregateOperationFieldMetadataId\":null,\"shouldDisplayGroupsAsTabs\":false,\"kanbanColumnWidth\":null,\"groupLoadLimit\":8,\"anyFieldFilterValue\":null,\"calendarFieldMetadataId\":null,\"calendarEndFieldMetadataId\":null,\"calendarLayout\":null,\"applicationId\":\"32fbc596-388a-4605-a75b-e5018f290ea7\",\"universalIdentifi",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132651
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [],
-          "reqBytes": 428,
-          "reqSnippet": "{\"query\":\"query { commandMenuItems(paging: { first: 500 }, filter: {}) { edges { node { id label shortLabel icon isPinned availabilityType availabilityObjectMetadataId availabilityCoreObjectName engineComponentKey hotKeys payload position isActive frontComponentId workflowVersionId coreWorkflowVersionId navigationTargetObjectMetadataId pageLayoutId conditionalAvailabilityExpression isSystemSideEff",
-          "respLen": 78106,
-          "respTopKeys": [
-            "commandMenuItems"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"commandMenuItems\":{\"edges\":[{\"node\":{\"id\":\"eb6147aa-056b-567c-8329-0ba6f910e913\",\"label\":\"Navigate to next {objectLabelSingular}\",\"shortLabel\":null,\"icon\":\"IconChevronDown\",\"isPinned\":true,\"availabilityType\":\"RECORD_SELECTION\",\"availabilityObjectMetadataId\":null,\"availabilityCoreObjectName\":null,\"engineComponentKey\":\"NAVIGATE_TO_NEXT_RECORD\",\"hotKeys\":[],\"payload\":null,\"position\":1,\"isActive\":true,\"frontComponentId\":null,\"workflowVersionId\":null,\"coreWorkflowVersionId\":null,\"navigationTargetObjectMetadataId\":null,\"pageLayoutId\":null,\"conditionalAvailabilityExpression\":\"pageType == \\\"RECORD_PAGE\\\" and not isInSidePanel and objectMetadataItem.nameSingular != \\\"messageCampaign\\\" and o",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132661
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132669
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132669
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "OnEventSubscription"
-          ],
-          "reqBytes": 746,
-          "reqSnippet": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties { updatedFields before after diff }\\n      }\\n      queryIds\\n   ",
-          "respLen": null,
-          "respSnippet": null,
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132696
-        },
-        {
-          "method": "POST",
-          "path": "/metadata",
-          "status": 200,
-          "ops": [
-            "AddQueryToEventStream"
-          ],
-          "reqBytes": 485,
-          "reqSnippet": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796287132695-0.8369380797693206\",\"queryId\":\"person-nudge-1796287132695-0.8369380797693206\",\"operationSignature\":{\"objectNameSingular\":\"person\",\"variables\":{\"filter\":null,\"orderBy\":[{\"position\":\"AscNullsFirst\"}],\"limit\":200,",
-          "respLen": 39,
-          "respTopKeys": [
-            "addQueryToEventStream"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"addQueryToEventStream\":true}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132705
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "FindManyPeople"
-          ],
-          "reqBytes": 1365,
-          "reqSnippet": "{\"query\":\"query FindManyPeople($filter: PersonFilterInput, $orderBy: [PersonOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) { people(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor offset: $offset) { edges { node { phones { primaryPhoneNumber primaryPhoneCountryCode primaryPhoneCallingCode additionalPhones } searchVector deletedAt avatarFile linkedinLink { primary",
-          "respLen": 1106,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"phones\":{\"primaryPhoneNumber\":\"\",\"primaryPhoneCountryCode\":\"\",\"primaryPhoneCallingCode\":\"\",\"additionalPhones\":[]},\"searchVector\":\"'bob':1 'diaz':2\",\"deletedAt\":null,\"avatarFile\":null,\"linkedinLink\":{\"primaryLinkLabel\":\"\",\"primaryLinkUrl\":\"\",\"secondaryLinks\":[]},\"createdBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":null,\"name\":\"System\",\"context\":null},\"name\":{\"firstName\":\"Bob\",\"lastName\":\"Diaz\"},\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"position\":0,\"avatarUrl\":\"\",\"createdAt\":\"2026-11-28T16:44:12.635Z\",\"updatedAt\":\"2026-11-28T16:44:12.635Z\",\"emails\":{\"primaryEmail\":\"\",\"additionalEmails\":[]},\"jobTitle\":\"\",\"updatedBy\":{\"source\":\"MANUAL\",\"workspaceMemberId\":n",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132714
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "AggregatePeople"
-          ],
-          "reqBytes": 164,
-          "reqSnippet": "{\"query\":\"query AggregatePeople($filter: PersonFilterInput) { people(filter: $filter) { totalCount } }\",\"variables\":{\"filter\":{}},\"operationName\":\"AggregatePeople\"}",
-          "respLen": 36,
-          "respTopKeys": [
-            "people"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"people\":{\"totalCount\":1}}}",
-          "recordMode": null,
-          "phase": null,
-          "wall": 1796287132714
-        },
-        {
-          "method": "POST",
-          "path": "/graphql",
-          "status": 200,
-          "ops": [
-            "Search"
-          ],
-          "reqBytes": 587,
-          "reqSnippet": "{\"query\":\"query Search($searchInput: String!, $limit: Int!, $includedObjectNameSingulars: [String!], $filter: ObjectRecordFilterInput) { search(searchInput: $searchInput, limit: $limit, includedObjectNameSingulars: $includedObjectNameSingulars, filter: $filter) { edges { node { recordId objectNameSingular objectLabelSingular label imageUrl tsRankCD tsRank } cursor } pageInfo { endCursor hasNextPag",
-          "respLen": 590,
-          "respTopKeys": [
-            "search"
-          ],
-          "errorCodes": [],
-          "respSnippet": "{\"data\":{\"search\":{\"edges\":[{\"node\":{\"recordId\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\",\"objectNameSingular\":\"person\",\"objectLabelSingular\":\"Person\",\"label\":\"Bob Diaz\",\"imageUrl\":\"\",\"tsRankCD\":0.0,\"tsRank\":0.0},\"cursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\"}],\"pageInfo\":{\"endCursor\":\"eyJsYXN0UmFua3MiOnsidHNSYW5rQ0QiOjAuMCwidHNSYW5rIjowLjB9LCJsYXN0UmVjb3JkSWRzUGVyT2JqZWN0Ijp7InBlcnNvbiI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9fQ\",\"hasNextPage\":false}}}}",
-          "recordMode": null,
-          "phase": "open:recorded",
-          "wall": 1796287134509
+          "wall": 1796287583975
         }
       ]
     }
