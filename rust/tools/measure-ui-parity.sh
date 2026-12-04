@@ -247,25 +247,31 @@ from urllib.parse import urlparse  # noqa: E402
 invalid_surfaces = 0
 for name in names:
     paths = {}
+    declared = {}
     row_counts = {}
     for surface in ("reference", "nudge"):
         cap = os.path.join(out, "%s-%s.json" % (name, surface))
         url = ""
         sel = {}
         ready = ""
+        route = ""
         if os.path.exists(cap):
             try:
                 data = json.load(open(cap))
                 url = (data.get("document") or {}).get("url") or ""
                 sel = data.get("selectors") or {}
                 ready = str(data.get("ready") or "")
+                route = str(data.get("declaredRoute") or "")
             except Exception:
                 url = "unreadable"
         paths[surface] = urlparse(url).path or "-"
+        declared[surface] = urlparse(route).path if route else ""
         first = sel.get("rowFirst") if isinstance(sel, dict) else None
         if isinstance(first, dict) and first.get("found"):
             row_counts[surface] = first.get("matchCount")
         print("UI_URL %s %s=%s" % (name, surface, url or "-"))
+        if declared[surface]:
+            print("UI_ROUTE %s %s=%s" % (name, surface, declared[surface]))
         if sel or ready:
             found = sum(1 for v in sel.values() if isinstance(v, dict) and v.get("found"))
             print("UI_SURFACE %s %s selectors=%d/%d ready=%s"
@@ -290,9 +296,20 @@ for name in names:
     # signin / password / toast all captured /welcome on BOTH surfaces in the first full run: the flow
     # never got past the welcome screen, so their differenceCount describes a sign-in page, not the
     # scenario target. Same path on both sides is not enough to make a row about the intended surface.
-    if paths["nudge"] == "/welcome" and not name.startswith("welcome"):
-        print("UI_NOT_SIGNED_IN %s landed=/welcome: the signed-in flow did not take, so this row is a "
-              "sign-in-page diff (check the creds files and the sign-in scenario legs)" % name)
+    # Drift is measured against the route the scenario itself declared, so a scenario that lives on
+    # /welcome by design is no longer stamped as a failed sign-in.
+    want = declared["nudge"] or declared["reference"]
+    for surface in ("reference", "nudge"):
+        landed = paths[surface]
+        if not want or landed in ("-", want):
+            continue
+        print("UI_ROUTE_DRIFT %s %s declared=%s landed=%s: this capture is of a page the scenario "
+              "never asked for, so its count is not evidence about the intended surface"
+              % (name, surface, want, landed))
+        if landed == "/welcome":
+            print("UI_NOT_SIGNED_IN %s %s landed=/welcome: the signed-in flow did not take, so this "
+                  "row is a sign-in-page diff (check the creds files and the sign-in scenario legs)"
+                  % (name, surface))
 print("UI_INVALID_SURFACES=%d" % invalid_surfaces)
 print("UI_SCREENSHOT_FILES=%d" % len([f for f in os.listdir(out) if f.endswith('.png')]))
 print("UI_ARTIFACT_DIR=%s" % out)

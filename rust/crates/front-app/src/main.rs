@@ -307,6 +307,20 @@ mod tests {
     }
 
     #[test]
+    fn the_toast_layer_carries_the_reference_stack_and_icon_layout() {
+        let shared = include_str!("../assets/style.css");
+        assert!(shared.contains(
+            ".t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: 10002;"
+        ));
+        assert!(
+            !shared.contains(".t-toast-viewport { --toaster-offset: 40px; position: fixed; z-index: var(--t-last-layer-z-index);"),
+            "the toaster went back to the last-layer stack the reference never uses"
+        );
+        assert!(shared.contains(".t-toast-icon { display: flex; width: 16px; height: 16px; flex: 0 0 16px; align-items: center; }"));
+        assert!(shared.contains("--toaster-offset: -40px"));
+    }
+
+    #[test]
     fn drawer_tab_strip_carries_the_reference_switcher_tokens() {
         let drawer_tabs = include_str!("../assets/drawer-tabs.css");
         let markup = include_str!("layout.rs");

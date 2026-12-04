@@ -145,6 +145,17 @@ const scenarios = {
       await tab.wait('Boolean(document.querySelector("input[type=password]"))', 12000);
       await tab.clickText('Forgot your password');
       await tab.wait('Boolean(document.querySelector("[class*=toast], [role=status]"))', 12000);
+      // The countdown width is the animation itself: captured while running, each surface is sampled
+      // at its own instant, so the geometry legs measured elapsed time rather than layout. Both
+      // surfaces report the same 6000ms linear timing, so pinning the clock at one progress makes the
+      // width legs comparable instead of random.
+      await tab.evaluate(`(() => {
+        document.getAnimations().forEach((animation) => {
+          animation.currentTime = 1500;
+          animation.pause();
+        });
+        return document.getAnimations().length;
+      })();`);
     },
     settleMs: 250,
     ignoreSelectors: [...ATTR_IGNORES, 'selectors.*.svg.markup.innerHTML', 'selectors.*.animationName', 'selectors.*.animationDuration'],
@@ -303,6 +314,7 @@ async function runScenario(name, scenario, options) {
       }
       const capture = await captureSurface(session.tab, selectors, { settleMs: options.settleMs ?? 900 });
       capture.ready = ready;
+      capture.declaredRoute = scenario.route ?? null;
       surfaces[surface] = capture;
       await saveCapture(capture, `${name}-${surface}`, options.directory);
     }
