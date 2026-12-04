@@ -26,7 +26,7 @@ Root names, planes, argument lists and nested selections come from the read-only
 ## Root status measured on `df47c2d7` (supersedes the "STUB (`handlers.rs:13xx`)" notes in rows 2-7)
 
 The `handlers.rs` entries at `:1384`, `:1395`, `:1397`, `:1398`, `:1399` are members of
-`pub const PUBLIC_AUTH_ROOT_FIELDS` (`metadata/api/handlers.rs:1382`), i.e. the roots that skip the
+`pub const PUBLIC_AUTH_ROOT_FIELDS` (`metadata/api/handlers.rs:1381`), i.e. the roots that skip the
 credential check — **not** the stub table. The stub table is `pub const STUB_ROOTS` in
 `metadata/api/service.rs:12361`. Measured membership of the six roots still to land:
 
@@ -94,3 +94,37 @@ Five of the seven roots are `STUB_ROOTS` entries and a sixth has no dispatch men
 root is real converts "reachable over the wrong transport" into "capability missing", which is a
 regression the differ scores against us. The 35 `route-extra` `/auth` rows therefore stay open and are
 blocked on `metadata/api/**`, which this lane does not own.
+
+## Additional measurements from the #243 re-capture (lane tip `adb551fd`)
+
+* **`GET /auth/me` has no reference counterpart.** The reference answers `404`
+  (`{error, message, statusCode}`, 70 bytes) for the token present, the token tampered with, and the
+  token absent. All three port `/auth/me` rows are therefore `rest/route-extra` — there is no REST
+  contract to match, only the metadata-plane roots that already carry the same payload. The port's
+  `signIn` → `getAuthTokensFromLoginToken` pair answers on both sides (loginToken 467 vs 471 chars,
+  accessToken 590 vs 668 chars), so the migration path is proven end to end.
+* **The sign-in failure envelope differs by value, not by shape.** Both sides answer `200`,
+  `data: null`, extensions keys `["code","subCode","userFriendlyMessage"]`. The port answers
+  `code: UNAUTHENTICATED` / `subCode: UNAUTHENTICATED`; the reference answers
+  `code: FORBIDDEN` / `subCode: FORBIDDEN_EXCEPTION`. One writer in `metadata/api/**`, so this is a
+  meta-converge row, recorded here because the auth capture is where it surfaced.
+* **The REST `login-token`/`tokens` pair is healthy.** `POST /auth/login-token` with a founder whose
+  password is the harness default returns `200` with a loginToken (484-byte body), and the empty-body
+  probes answer `422` rather than `404`, so both routes are still registered. The 401 chain in the
+  re-run is the harness selecting an admin this lane's database does not have the password for, not a
+  transport gap — which is why no registration was dropped here.
+* **Three harness expectations are stale against the reference** and none of them is this lane's file:
+  `metadata-api.inc.sh:11`/`:16` post `objects(...) { … totalCount }`, which both sides reject with
+  `GRAPHQL_VALIDATION_FAILED` (177 bytes each) so the checks never reach auth or the object list;
+  `rest.inc.sh:44` expects `401` for an unauthenticated guarded REST read where both sides answer
+  `403 FORBIDDEN_EXCEPTION` (92 bytes each); `graphql.inc.sh:57` greps a `CORE_WORKSPACE_MIX` subCode
+  that `FEATURE-PARITY.md:1453` lists as a **port-only** extension key the ledger wants removed. The
+  tooling was left untouched.
+
+## Anchor re-verification on the merged tip
+
+Re-measured after merging `origin/main` `1a06c960` into this lane: `pub const STUB_ROOTS` is still
+`metadata/api/service.rs:12361` and still contains all six roots above (one hit each); `dispatch_public`
+begins at `handlers.rs:1413` with the nine real arms at `:1419`-`:1435` and the
+`anonymous_stub_answer` fallthrough at `:1436`; `async fn check_user_exists` is still `handlers.rs:1926`
+with its arm at `:1424`. Only `PUBLIC_AUTH_ROOT_FIELDS` moved, from `:1382` to `:1381`.
