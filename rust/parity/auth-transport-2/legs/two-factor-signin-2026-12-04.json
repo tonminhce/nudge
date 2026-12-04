@@ -1,0 +1,86 @@
+{
+  "capturedAt": "2026-12-04T13:14:56Z",
+  "server": "http://127.0.0.1:3047",
+  "database": "nudge_ui_parity",
+  "roots": [
+    "signIn",
+    "getAuthTokensFromLoginToken"
+  ],
+  "note": "two-factor.inc.sh legs 46/62/81/85/107/115/136/152/154 moved off REST /auth/login-token and /auth/tokens; loginToken is consumed once so this replay is an independent capture, not a log of the harness run.",
+  "legs": [
+    {
+      "leg": "fixture rest /auth/sign-up (stays REST: STUB root)",
+      "http": 201,
+      "response": {
+        "user": {
+          "id": "eb1d2f56-57e1-4ac6-b631-f0f205a05618"
+        },
+        "workspace": {
+          "id": "8cfea212-9f51-4bdc-b678-8053554ce00e"
+        },
+        "workspaceId": "8cfea212-9f51-4bdc-b678-8053554ce00e",
+        "accessToken": "<jwt:590ch>",
+        "refreshToken": "<jwt:614ch>"
+      }
+    },
+    {
+      "leg": "fixture rest /auth/otp/verify enrolls the method (STUB root on metadata)",
+      "http": 200,
+      "response": {
+        "success": true,
+        "backupCodes": "<redacted:11 codes>",
+        "twoFactorAuthenticationMethodId": "869d57c3-2f2a-4dc8-bfdb-460679894ded"
+      }
+    },
+    {
+      "leg": "moved: /auth/login-token -> signIn",
+      "request": {
+        "query": "mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { availableWorkspaces { availableWorkspacesForSignIn { id displayName loginToken } } } }",
+        "variables": {
+          "email": "tfa-cap-1796390094@nudge.test",
+          "password": "<fixture-password>"
+        }
+      },
+      "http": 200,
+      "response": {
+        "data": {
+          "signIn": {
+            "availableWorkspaces": {
+              "availableWorkspacesForSignIn": [
+                {
+                  "id": "8cfea212-9f51-4bdc-b678-8053554ce00e",
+                  "displayName": "TFA CAP",
+                  "loginToken": "<jwt:467ch>"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "leg": "moved: /auth/tokens -> getAuthTokensFromLoginToken (2FA enrolled)",
+      "request": {
+        "query": "mutation($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }",
+        "variables": {
+          "loginToken": "<jwt:467ch>",
+          "origin": "http://127.0.0.1:3047"
+        }
+      },
+      "http": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Two factor authentication verification required",
+            "extensions": {
+              "subCode": "TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED",
+              "userFriendlyMessage": "Two-factor authentication verification is required.",
+              "code": "INTERNAL_SERVER_ERROR"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
