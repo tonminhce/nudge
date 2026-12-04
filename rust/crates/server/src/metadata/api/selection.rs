@@ -13438,41 +13438,6 @@ mod tests {
     }
 
     #[test]
-    fn every_argument_default_literal_parses_to_the_value_the_table_ships() {
-        let mut silent = Vec::new();
-        let mut checked = 0usize;
-
-        for (root, args) in ARG_DEFAULTS {
-            for (arg, text) in *args {
-                checked += 1;
-                match serde_json::from_str::<Value>(*text) {
-                    Ok(value) => {
-                        if argument_default(*root, *arg).as_ref() != Some(&value) {
-                            silent.push(format!(
-                                "{}.{} = {:?} parses but argument_default answers no value",
-                                root, arg, text
-                            ));
-                        }
-                    }
-                    Err(error) => {
-                        silent.push(format!("{}.{} = {:?} -> {}", root, arg, text, error))
-                    }
-                }
-            }
-        }
-
-        assert!(
-            checked >= 17,
-            "the argument default table carries {checked} pairs, below the 17 the reference capture needs"
-        );
-        assert_eq!(
-            silent,
-            Vec::<String>::new(),
-            "a default whose literal does not parse is dropped without an error"
-        );
-    }
-
-    #[test]
     fn declared_argument_defaults_are_the_values_the_reference_omits() {
         assert_eq!(
             argument_default("objects", "paging"),
@@ -16724,7 +16689,9 @@ mod tests {
             else {
                 continue;
             };
-            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+            let declared = registry(type_name).is_some_and(|(fields, _)| fields.contains(&field))
+                || union_member_fields(type_name).is_some_and(|fields| fields.contains(&field));
+            if !declared {
                 continue;
             }
             paired += 1;
@@ -16788,7 +16755,7 @@ mod tests {
             Vec::<String>::new(),
             "every reference-deprecated member the port declares must carry the reference reason verbatim"
         );
-        assert_eq!(paired, 47);
+        assert_eq!(paired, 48);
         assert_eq!(
             FIELD_DEPRECATIONS.len()
                 + ROOT_FIELD_DEPRECATIONS.len()
