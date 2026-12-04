@@ -17316,4 +17316,250 @@ mod tests {
             vec!["Fragment cannot be spread here as objects of type \"CommandMenuItemPayload\" can never be of type \"CommandMenuItem\"."]
         );
     }
+
+    fn front_metadata_inventory() -> Value {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../parity/front-queries-26-2026-12-04/frontend-metadata-queries.json");
+        let raw = std::fs::read_to_string(&path).expect("frontend metadata query inventory");
+        serde_json::from_str(&raw).expect("frontend metadata query inventory json")
+    }
+
+    fn squashed(text: &str) -> String {
+        text.chars().filter(|c| !c.is_whitespace()).collect()
+    }
+
+    fn selection_patterns() -> [&'static str; 6] {
+        [
+            "Cannot query field",
+            "Unknown argument",
+            "is required, but it was not provided",
+            "must have a selection of subfields",
+            "Unknown type name",
+            "Unknown fragment name",
+        ]
+    }
+
+    fn selection_errors(query: &str) -> Vec<String> {
+        let patterns = selection_patterns();
+        messages(query, json!({}))
+            .into_iter()
+            .filter(|message| patterns.iter().any(|pattern| message.contains(pattern)))
+            .collect()
+    }
+
+    fn front_root_span(query: &str) -> (usize, usize) {
+        let open = query.find('{').expect("an operation selection set");
+        let body = &query[open + 1..];
+        let lead = body.len() - body.trim_start().len();
+        let tail = &body[lead..];
+        let length = tail
+            .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .unwrap_or(tail.len());
+        (open + 1 + lead, open + 1 + lead + length)
+    }
+
+    fn bogus_field_probe(query: &str) -> Option<String> {
+        let (_, end) = front_root_span(query);
+        let mut depth = 0i32;
+        for (index, ch) in query[end..].char_indices() {
+            match ch {
+                '(' => depth += 1,
+                ')' => depth -= 1,
+                '{' if depth == 0 => {
+                    let insert = end + index + 1;
+                    return Some(format!(
+                        "{} zzzFrontendInventoryProbe {}",
+                        &query[..insert],
+                        &query[insert..]
+                    ));
+                }
+                _ => {}
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn every_metadata_query_the_frontend_emits_meets_the_selection_validator() {
+        let inventory = front_metadata_inventory();
+        let rows = inventory["rows"]
+            .as_array()
+            .expect("inventory rows")
+            .iter()
+            .filter(|row| row["endpoint"] == json!("Metadata"))
+            .collect::<Vec<&Value>>();
+        let roots = rows
+            .iter()
+            .map(|row| row["root"].as_str().expect("row root"))
+            .collect::<std::collections::BTreeSet<&str>>();
+        let expected_roots = [
+            "activateWorkspace",
+            "commandMenuItems",
+            "completeBookCallOnboardingStep",
+            "createManyViewFields",
+            "createOneAgent",
+            "createValidationRule",
+            "createView",
+            "createViewField",
+            "createViewFilter",
+            "createViewFilterGroup",
+            "createViewSort",
+            "currentUser",
+            "currentUserSessions",
+            "deleteValidationRule",
+            "destroyView",
+            "destroyViewFilter",
+            "destroyViewSort",
+            "findApplicationRegistrationByClientId",
+            "findManyAgents",
+            "findOneAgent",
+            "frontComponents",
+            "getAuthTokensFromLoginToken",
+            "getPageLayout",
+            "getPageLayouts",
+            "getPublicWorkspaceDataByDomain",
+            "getRoles",
+            "getViewFields",
+            "getViews",
+            "gettingStartedProgress",
+            "listPlans",
+            "navigationMenuItems",
+            "objects",
+            "sendInvitations",
+            "signIn",
+            "skipSyncEmailOnboardingStep",
+            "updateGettingStarted",
+            "updatePageLayoutWithTabsAndWidgets",
+            "updateValidationRule",
+            "updateView",
+            "updateViewField",
+            "updateWorkspaceMemberSettings",
+            "validationRules",
+        ]
+        .into_iter()
+        .collect::<std::collections::BTreeSet<&str>>();
+
+        assert_eq!(
+            roots, expected_roots,
+            "the frontend's metadata-plane root inventory changed"
+        );
+        assert_eq!(rows.len(), 50, "metadata-plane query constant count");
+
+        let mut outside_the_validator = Vec::<String>::new();
+        let mut subfield_unverified = Vec::<String>::new();
+        for row in rows.iter() {
+            let file = row["file"].as_str().expect("row file");
+            let name = row["const"].as_str().expect("row const");
+            let query = row["query"].as_str().expect("row query");
+            let root = row["root"].as_str().expect("row root");
+            let key = format!("{file}::{name}");
+            let source = std::fs::read_to_string(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../{file}")),
+            )
+            .unwrap_or_else(|error| panic!("reading {file}: {error}"));
+
+            let pieces = row["pieces"]
+                .as_array()
+                .expect("row pieces")
+                .iter()
+                .map(|piece| piece.as_str().expect("piece text"))
+                .collect::<Vec<&str>>();
+            let squashed_source = squashed(&source);
+            let mut cursor = 0usize;
+            for (index, piece) in pieces.iter().enumerate() {
+                let text = squashed(piece);
+                let offset = squashed_source[cursor..].find(&text).unwrap_or_else(|| {
+                    panic!("{key} no longer sends the inventoried piece: {piece}")
+                });
+                if index > 0 {
+                    let gap = &squashed_source[cursor..cursor + offset];
+                    assert!(
+                        gap.chars().all(|c| matches!(c, '"' | ',' | '(')),
+                        "{key} pieces are not adjacent source literals: {gap:?}"
+                    );
+                }
+                cursor += offset + text.len();
+            }
+            assert_eq!(
+                squashed(&pieces.concat()),
+                squashed(query),
+                "{key} inventory text is not the join of the pieces read from {file}"
+            );
+
+            match bogus_field_probe(query) {
+                Some(nested) => {
+                    let flagged = selection_errors(&nested)
+                        .into_iter()
+                        .filter(|message| message.contains("zzzFrontendInventoryProbe"))
+                        .collect::<Vec<String>>();
+                    if flagged.is_empty() {
+                        subfield_unverified.push(format!("{file}::{name}"));
+                    } else {
+                        assert_eq!(
+                            flagged.len(),
+                            1,
+                            "{key} the invented subfield must be reported once"
+                        );
+                    }
+                }
+                None => subfield_unverified.push(format!("{file}::{name}")),
+            }
+
+            if !is_validated_root(root) {
+                outside_the_validator.push(root.to_string());
+                continue;
+            }
+
+            let patterns = selection_patterns();
+            let other = messages(query, json!({}))
+                .into_iter()
+                .filter(|message| !patterns.iter().any(|pattern| message.contains(pattern)))
+                .collect::<Vec<String>>();
+
+            assert_eq!(selection_errors(query), Vec::<String>::new(), "{key} selection layer");
+            assert!(
+                other.iter().all(|message| {
+                    message.contains("of required type")
+                        || message.starts_with("Variable \"")
+                        || message.starts_with("Expected value")
+                }),
+                "{key} unexpected validator output: {other:?}"
+            );
+        }
+
+        assert_eq!(
+            outside_the_validator
+                .into_iter()
+                .collect::<std::collections::BTreeSet<String>>()
+                .into_iter()
+                .collect::<Vec<String>>(),
+            vec!["getRoles".to_string()],
+            "metadata roots the router never sends through validate"
+        );
+        assert_eq!(
+            subfield_unverified
+                .into_iter()
+                .collect::<std::collections::BTreeSet<String>>()
+                .into_iter()
+                .collect::<Vec<String>>(),
+            vec![
+                "crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT".to_string(),
+                "crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION".to_string(),
+                "crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION".to_string(),
+                "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION".to_string(),
+                "crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION".to_string(),
+                "crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION".to_string(),
+                "crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION".to_string(),
+                "crates/front-app/src/settings.rs::ROLES_QUERY".to_string(),
+                "crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION"
+                    .to_string(),
+                "crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION"
+                    .to_string(),
+                "crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION"
+                    .to_string(),
+                "crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY".to_string(),
+            ],
+            "inventoried reads whose invented subfield the validator leaves unreported"
+        );
+    }
 }
