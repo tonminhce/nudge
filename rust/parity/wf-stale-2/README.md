@@ -46,6 +46,25 @@ Reference path root, abbreviated `REF` below:
 * `fail_workflow_run` (`repository.rs:324`) does not bump `updatedAt`; only
   `persist_workflow_run_progress` (`:782`) does, which is what the stuck predicates read.
 
+## Defects the lane's own leg tests caught
+
+The first `workflow::recovery` run was 5 passed / 9 failed, and every failure was in code this
+lane had just written, not in the pin:
+
+* Both exists-probes decoded `SELECT 1` into `Option<i64>`. Postgres types that literal as
+  INT4, so sqlx refused the row (`repository.rs:407-431`, `:506-530` now decode `Option<i32>`).
+* `stuck_workflow_run_ids` numbered its keyset placeholder and `LIMIT` as `$4`/`$5` while only
+  three binds preceded them, so Postgres tried to cast bigint to uuid (`repository.rs:474-504`).
+* `make_interval` has no `days => bigint` or `days => double precision` overload — `days` is
+  `int` only, while `secs` is `double precision`. Measured directly:
+  `select make_interval(days => 3::int)` returns `3 days`, `days => 3::bigint` and
+  `days => 3::double precision` both raise `42883`. The two retention sites and the test helper
+  now cast to `::int` and bind `i32`, and the `secs` sites bind `f64`
+  (`repository.rs:608`, `:653`, `recovery.rs:1122-1149`), matching the sibling idiom at
+  `workflow/core_list.rs:1054`.
+* `a_run_with_a_live_queue_job_is_left_for_its_job` inserted one run id twice and hit
+  `workflowRun_pkey`; the duplicate fixture write is gone (`recovery.rs` db_tests).
+
 ## Still open
 
 * Two-sided behavioural capture against the live reference (`:3001`) is owed for every row:
@@ -66,12 +85,23 @@ Reference path root, abbreviated `REF` below:
 
 ## How the flip evidence is produced
 
-`rust/tools/wfstale-flips.sh` creates one throwaway database on the existing postgres at
-port 5444 and uses a private redis on `WFSTALE_REDIS_PORT` (default 3047). It refuses to start
-below 8,000,000 KiB of free space, refuses to flip anything unless the unflipped
-`workflow::recovery` baseline exits 0, applies one literal single-occurrence replacement per
-flip, runs the named legs, restores the file from the bytes it read, and re-runs the same legs.
-Markers: `BASELINE_RC`, `FLIP_RED_RC[flip::test]`, `ARM_RESTORED=<flip>`,
-`FLIP_GREEN_RC[flip::test]`, `NON_VACUITY_ALARM=<flip>` when a flip stayed green,
-`FLIP_RED_COMPILE_ERRORS=<flip>` so an ENOSPC-style event cannot read as a verdict,
-`FINAL_RC`, `CLEAN_AFTER`.
+`rust/tools/wfstale-flips.sh` is the prelude: it checks for `cargo python3 redis-cli createdb
+dropdb df`, runs `rust/tools/wfstale-flips.py check`, then refuses to go further below
+8,000,000 KiB of free space, creates one throwaway database on the existing postgres at port
+5444, and brings up a private redis on `WFSTALE_REDIS_PORT` (default 3047). The `.py` driver
+holds the flip table and runs the legs: 20 flips, each a literal single-occurrence replacement
+across `recovery.rs` / `repository.rs`, mapped to 30 test legs. It exits before any build when
+an anchor does not match exactly once, refuses to flip anything unless the unflipped
+`workflow::recovery` baseline exits 0, restores each file from the bytes it read, and re-runs the
+same legs from the restored state.
+
+Markers, one set per flip: `ANCHOR_CHECK=ok flips=20 legs=30`, `DISK_AVAIL_KIB`, `DB_READY`,
+`REDIS_READY`, `BASELINE_RC` / `BASELINE_COMPILE_ERRORS` / `BASELINE_RESULT` / `BASELINE_FAILED`,
+`FLIP_APPLIED`, `FLIP_RED_RC[flip]` with `FLIP_RED_RC_DISK_KIB`, `_COMPILE_ERRORS`, `_RESULT`,
+`_FAILED`, `_SELECTED` variants, `ARM_RESTORED=<flip> yes`, `FLIP_GREEN_RC[flip]` and its
+variants, `FINAL_RC` and its variants, `CLEAN_AFTER[<file>]`, `DROP_LANE_DB`.
+Alarms, any of which invalidates the run: `ANCHOR_ALARM` / `ANCHOR_GUARD_TRIPPED`,
+`DISK_GUARD_TRIPPED` (also `=mid_run after=<flip>`), `BASELINE_NOT_GREEN`,
+`NON_VACUITY_ALARM=<flip>` when a flip stayed green, `GREEN_ALARM=<flip>` when the restored tree
+went red, `COMPILE_ALARM=<flip>` when a leg failed to build rather than failing an assertion,
+`RESTORE_ALARM=<flip>`.
