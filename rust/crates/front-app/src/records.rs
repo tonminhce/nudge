@@ -1026,11 +1026,7 @@ pub fn record_row_drop(
     })
 }
 
-pub fn reorder_records(
-    records: &[Value],
-    source: usize,
-    destination: usize,
-) -> Option<Vec<Value>> {
+pub fn reorder_records(records: &[Value], source: usize, destination: usize) -> Option<Vec<Value>> {
     let mut next = records.to_vec();
     if source >= next.len() {
         return None;
