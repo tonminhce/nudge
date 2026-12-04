@@ -52,6 +52,14 @@ Reference path root, abbreviated `REF` below:
   Kept as-is deliberately — in the port the same call decides whether recovery runs at all, and a
   cache outage should not stop a stuck run from being finalised. Worth a second look if the
   flag map ever becomes load-bearing for correctness rather than for repeat warnings.
+* `partition_of_page` (`recovery.rs:602-615`) applies the modulus to `global_index + local_index`,
+  where `global_index` grows by `WORKFLOW_SWEEP_WORKSPACE_PAGE_SIZE` after each page
+  (`recovery.rs:681`), so the port partitions the same positional set the reference filters with
+  `index % NUMBER_OF_PARTITIONS === partition` over its one unpaginated list
+  (`cron.job.ts:60-71`). Because the selection is positional rather than id-derived, a workspace
+  provisioned or deactivated mid-walk shifts the indices of every later page in both implementations
+  — the reference has the same property, so it is not a divergence, but it is why the partition
+  counter is per-job cache state and not derived from the id.
 * A refused enqueue terminalises the run: `handle_staled_runs_for_workspace` calls
   `fail_workflow_run` when `queue.enqueue` errors (`recovery.rs:357-376`). The reference has no
   such branch — the claim already stamped `ENQUEUED`/`enqueuedAt`, so a rejected
