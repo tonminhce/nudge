@@ -1,0 +1,47 @@
+=== FLIP swap_key_order
+MUTANT_APPLIED=swap_key_order
+LEG=red-order RC=101
+RESULTS=1
+MARK test file::tests::core_pictures_enforce_the_upstream_mime_allowlist ... ok
+MARK test file::tests::content_disposition_matches_the_upstream_inline_allowlist ... ok
+MARK test file::tests::byte_ranges_cover_full_open_suffix_and_invalid_forms ... ok
+MARK test file::tests::relative_paths_reject_traversal_and_platform_prefixes ... ok
+MARK test file::tests::core_picture_ids_require_the_upstream_absolute_path_shape ... ok
+MARK test file::tests::local_resolution_rejects_symlink_escapes ... ok
+MARK test file::tests::the_export_link_refusal_is_the_reference_raw_writer_body ... FAILED
+MARK test file::tests::the_export_credential_is_required_before_the_link_token ... ok
+MARK test file::tests::a_rejected_export_credential_is_the_reference_forbidden_resource ... ok
+MARK test file::tests::an_unparsable_export_identifier_never_answers_the_record_lookup_body ... ok
+ERR error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORED_IDENTICAL=swap_key_order
+=== FLIP error_name_changed
+MUTANT_APPLIED=error_name_changed
+LEG=red-name RC=101
+RESULTS=1
+MARK test file::tests::byte_ranges_cover_full_open_suffix_and_invalid_forms ... ok
+MARK test file::tests::content_disposition_matches_the_upstream_inline_allowlist ... ok
+MARK test file::tests::relative_paths_reject_traversal_and_platform_prefixes ... ok
+MARK test file::tests::core_pictures_enforce_the_upstream_mime_allowlist ... ok
+MARK test file::tests::local_resolution_rejects_symlink_escapes ... ok
+MARK test file::tests::core_picture_ids_require_the_upstream_absolute_path_shape ... ok
+MARK test file::tests::the_export_link_refusal_is_the_reference_raw_writer_body ... FAILED
+MARK test file::tests::the_export_credential_is_required_before_the_link_token ... ok
+MARK test file::tests::a_rejected_export_credential_is_the_reference_forbidden_resource ... ok
+MARK test file::tests::an_unparsable_export_identifier_never_answers_the_record_lookup_body ... ok
+ERR error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORED_IDENTICAL=error_name_changed
+=== FINAL GREEN
+LEG=green RC=0
+RESULTS=1
+MARK test file::tests::core_pictures_enforce_the_upstream_mime_allowlist ... ok
+MARK test file::tests::byte_ranges_cover_full_open_suffix_and_invalid_forms ... ok
+MARK test file::tests::content_disposition_matches_the_upstream_inline_allowlist ... ok
+MARK test file::tests::relative_paths_reject_traversal_and_platform_prefixes ... ok
+MARK test file::tests::core_picture_ids_require_the_upstream_absolute_path_shape ... ok
+MARK test file::tests::local_resolution_rejects_symlink_escapes ... ok
+MARK test file::tests::the_export_link_refusal_is_the_reference_raw_writer_body ... ok
+MARK test file::tests::an_unparsable_export_identifier_never_answers_the_record_lookup_body ... ok
+MARK test file::tests::the_export_credential_is_required_before_the_link_token ... ok
+MARK test file::tests::a_rejected_export_credential_is_the_reference_forbidden_resource ... ok
+RESTORED_IDENTICAL=final
+FLIP_DONE=2026-12-04T08:19:23Z

@@ -14,6 +14,7 @@ PORT_ORIGIN, PORT_TOKEN_FILE, PORT_SELECTION_RS, PORT_API_DIR, OUT_DIR, RUN_DATE
 """
 
 import glob
+import io
 import json
 import os
 import re
@@ -111,6 +112,14 @@ def post_ct(url, token, host, query, variables=None):
         return 0, {"_transport": str(exc)[:200]}, None
 
 
+# One body window for both halves of a dispatch comparison. The reference half used to cut at 200 and
+# the port half at 240, so a byte-identical error body between those lengths (the record dispatcher's
+# 228-byte refusal behind #251's `/rest/dashboards/{}/duplicate`) reported refPartial=true and
+# portPartial=false. A truncated error head never clears, so no port-side change could close the row: the
+# leg was measuring its own window.
+PROBE_HEAD_WINDOW = 240
+
+
 def get(url, host, headers=None):
     all_headers = dict(headers or {})
     if host:
@@ -118,9 +127,9 @@ def get(url, host, headers=None):
     req = urllib.request.Request(url, headers=all_headers, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
-            return resp.status, resp.read()[:200].decode("utf-8", "replace")
+            return resp.status, resp.read()[:PROBE_HEAD_WINDOW].decode("utf-8", "replace")
     except urllib.error.HTTPError as err:
-        return err.code, err.read()[:200].decode("utf-8", "replace")
+        return err.code, err.read()[:PROBE_HEAD_WINDOW].decode("utf-8", "replace")
     except Exception as exc:
         return 0, str(exc)[:200]
 
@@ -135,9 +144,9 @@ def http_probe(method, url, host, headers=None):
     req = urllib.request.Request(url, data=body, headers=all_headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
-            return resp.status, resp.read()[:240].decode("utf-8", "replace")
+            return resp.status, resp.read()[:PROBE_HEAD_WINDOW].decode("utf-8", "replace")
     except urllib.error.HTTPError as err:
-        return err.code, err.read()[:240].decode("utf-8", "replace")
+        return err.code, err.read()[:PROBE_HEAD_WINDOW].decode("utf-8", "replace")
     except Exception as exc:
         return 0, str(exc)[:200]
 
@@ -3753,6 +3762,56 @@ DISPATCH_SELFTEST_CLEARS = (
     ("the published control pair, both heads truncated at the probe limit", 200,
      DISPATCH_SELFTEST_CONTROL_REF, 200, DISPATCH_SELFTEST_CONTROL_PORT),
 )
+# Both halves of `/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate` answer this exact
+# record-dispatcher refusal (#251's surviving row), captured in
+# rust/parity/rest-dispatch-2/route-missing-2026-12-04/dashboards-duplicate-legs.json. It sits between the
+# windows the two capture helpers used to use, so the row could never reach a closed root on the reference
+# side no matter what the port answered.
+DISPATCH_SELFTEST_DASH_BODY = (
+    b'{"statusCode":400,"error":"BadRequestException","messages":["Query path '
+    b"'/rest/dashboards/11111111-1111-1111-1111-111111111111/duplicate' invalid. Valid examples: "
+    b'/rest/companies/id or /rest/companies or /rest/batch/companies"]}'
+)
+DISPATCH_SELFTEST_LONG_BODY = (
+    b'{"statusCode":400,"error":"BadRequestException","messages":["' + b"x" * 200 + b'"]}'
+)
+
+
+class _StubbedResponse:
+    """The 2xx shape `get()`/`http_probe()` consume: a status, a readable body, and a context manager."""
+
+    def __init__(self, status, body):
+        self.status = status
+        self._body = body
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def capture_window_legs(body):
+    """Send the same bytes through both capture helpers and both branches they slice, keyed by
+    (side, branch), so the window pin tests the helpers rather than the literals in their source."""
+    heads = {}
+    original = urllib.request.urlopen
+    try:
+        for branch in ("2xx", "http-error"):
+            def fake(req, timeout=None, branch=branch):
+                if branch == "http-error":
+                    raise urllib.error.HTTPError("http://127.0.0.1/probe", 400, "Bad Request",
+                                                 {}, io.BytesIO(body))
+                return _StubbedResponse(400, body)
+            urllib.request.urlopen = fake
+            heads[("ref", branch)] = get("http://127.0.0.1/probe", None, None)[1]
+            heads[("port", branch)] = http_probe("GET", "http://127.0.0.1/probe", None, None)[1]
+    finally:
+        urllib.request.urlopen = original
+    return heads
 
 
 def dispatch_clear_selftest():
@@ -3790,6 +3849,25 @@ def dispatch_clear_selftest():
         if dispatch_clear_outcome(clears, control) != expect:
             failures.append("the clear/gate truth table released clears=%s control=%s as %s instead of %s"
                             % (clears, control, dispatch_clear_outcome(clears, control), expect))
+    for label, body, expect_clear in (
+            ("the measured 228-byte dispatcher body", DISPATCH_SELFTEST_DASH_BODY, True),
+            ("an error body past the capture window", DISPATCH_SELFTEST_LONG_BODY, False)):
+        heads = capture_window_legs(body)
+        for branch in ("2xx", "http-error"):
+            ref_head, port_head = heads[("ref", branch)], heads[("port", branch)]
+            if len(ref_head) != len(port_head):
+                failures.append("%s on the %s branch: the reference head is %d bytes while the port head "
+                                "is %d, so the dispatch leg compares two windows and a body between them "
+                                "can never close on both sides"
+                                % (label, branch, len(ref_head), len(port_head)))
+            clears, axis, detail = dispatch_clear_verdict(400, ref_head, 400, port_head)
+            if clears != expect_clear:
+                failures.append("%s (%d bytes) through a %d-byte window: verdict=%s axis=%r "
+                                "refPartial=%s portPartial=%s, so the leg %s for the bytes the ledger "
+                                "actually probes"
+                                % (label, len(body), PROBE_HEAD_WINDOW, clears, axis,
+                                   detail["refPartial"], detail["portPartial"],
+                                   "must clear" if expect_clear else "must stay open"))
     source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                "api-surface-diff.py"), encoding="utf-8").read()
     ledger_body = source.split("def render_ledger")[1].split("\ndef ", 1)[0]
@@ -5055,13 +5133,21 @@ def run_error_battery(rows, add, ref_meta_url, ref_core_url, port_meta_url, port
     login_token = None
     try:
         creds = json.load(open(os.environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json")))
-        req = urllib.request.Request(
-            PORT_ORIGIN + "/auth/login-token",
-            data=json.dumps({"email": creds["email"], "password": creds["password"],
-                             "workspaceId": port_token_workspace()}).encode(),
-            headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=45) as resp:
-            login_token = json.loads(resp.read()).get("loginToken")
+        _, sign_in = post(
+            PORT_ORIGIN + "/metadata",
+            None,
+            None,
+            "mutation signIn { signIn(email: %s, password: %s) { availableWorkspaces "
+            "{ availableWorkspacesForSignIn { id loginToken } } } }"
+            % (json.dumps(creds["email"]), json.dumps(creds["password"])),
+        )
+        entries = (
+            (((sign_in.get("data") or {}).get("signIn") or {}).get("availableWorkspaces") or {}).get(
+                "availableWorkspacesForSignIn"
+            )
+            or []
+        )
+        login_token = entries[0].get("loginToken") if entries else None
     except Exception:
         login_token = None
 
@@ -5393,7 +5479,7 @@ def envelope_shape(head):
     The clearing rule compares what an answer IS rather than what it says: a success envelope and a REST
     error envelope have different key sets even under one status, and the record dispatcher's
     `'<segment>' is not a valid UUID` refusal keeps the error shape the metadata plane also uses. The
-    probes read 200/240 bytes and a seeded list response runs to ~1.9 KB on both sides, so a truncated
+    probes read PROBE_HEAD_WINDOW bytes on both sides and a seeded list response runs to ~1.9 KB, so a truncated
     head is normal for a 2xx pair: the leading keys are still real evidence, and the scan reports
     partiality instead of inventing a key set or discarding the comparison."""
     text = (head or "").strip()
@@ -5444,7 +5530,7 @@ def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body):
     implements the route. Two 2xx codes may differ because the row payload is a data comparison this leg
     does not make, an error pair must agree exactly, and a head that ends before the root object closes
     only proves its leading keys. A truncated 2xx head is the normal case (a seeded list runs to ~1.9 KB
-    against a 200/240-byte window) so it clears on its visible keys with the partiality recorded; a
+    against the shared PROBE_HEAD_WINDOW) so it clears on its visible keys with the partiality recorded; a
     truncated error head does not clear, because small bodies are expected to close and a key past the
     window changes what the refusal is."""
     ref_kind, ref_keys, ref_closed = envelope_shape(ref_body)

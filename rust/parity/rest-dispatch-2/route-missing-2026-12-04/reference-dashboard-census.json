@@ -1,0 +1,20 @@
+{
+ "bodyLength": 134,
+ "capturedAtUtc": "2026-12-04T07:47:58Z",
+ "contentType": "application/json; charset=utf-8",
+ "data": {
+  "dashboards": []
+ },
+ "method": "GET",
+ "pageInfo": {
+  "endCursor": null,
+  "hasNextPage": false,
+  "hasPreviousPage": false,
+  "startCursor": null
+ },
+ "path": "/rest/dashboards",
+ "sourceRule": "dashboard-duplication.service.ts:66-79 findOne then throw DASHBOARD_NOT_FOUND before any insert",
+ "status": 200,
+ "totalCount": 0,
+ "why": "the before-capture issued ONE POST /rest/dashboards/<nil-variant id>/duplicate against the reference; it answered 404 DASHBOARD_NOT_FOUND. This read proves the reference workspace holds no dashboard rows at all, so the request could not have created or modified a row."
+}

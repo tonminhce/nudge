@@ -1,0 +1,48 @@
+{
+ "signUp": {
+  "args": [
+   "email: String!",
+   "password: String!",
+   "captchaToken: String",
+   "locale: String",
+   "verifyEmailRedirectPath: String",
+   "affiliatePartnerName: String"
+  ],
+  "returns": "AvailableWorkspacesAndAccessTokens!"
+ },
+ "verifyEmailAndGetLoginToken": {
+  "args": [
+   "emailVerificationToken: String!",
+   "email: String!",
+   "captchaToken: String",
+   "origin: String!"
+  ],
+  "returns": "VerifyEmailAndGetLoginToken!"
+ },
+ "resendEmailVerificationToken": {
+  "args": [
+   "email: String!",
+   "affiliatePartnerName: String",
+   "origin: String!"
+  ],
+  "returns": "ResendEmailVerificationToken!"
+ },
+ "emailPasswordResetLink": {
+  "args": [
+   "email: String!",
+   "workspaceId: UUID",
+   "captchaToken: String"
+  ],
+  "returns": "EmailPasswordResetLink!"
+ },
+ "validatePasswordResetToken": "ABSENT_FROM_MUTATION",
+ "updatePasswordViaResetToken": {
+  "args": [
+   "passwordResetToken: String!",
+   "newPassword: String!"
+  ],
+  "returns": "InvalidatePassword!"
+ },
+ "checkUserExists": "ABSENT_FROM_MUTATION",
+ "findWorkspaceFromInviteHash": "ABSENT_FROM_MUTATION"
+}

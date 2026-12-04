@@ -1,0 +1,23 @@
+=== FLIP ref_back_to_200
+MUTANT_APPLIED=ref_back_to_200
+LEG=red-asymmetric RC=1 FIDELITY_RC=0
+FAILED_LINES=6
+MARK FAIL dispatch-clear-selftest: the measured 228-byte dispatcher body on the 2xx branch: the reference head is 200 bytes while the port head is 228, so the dispatch leg compares two windows and a body between them can never close on both sides
+MARK FAIL dispatch-clear-selftest: the measured 228-byte dispatcher body (228 bytes) through a 240-byte window: verdict=False axis='error head truncated before the root closed ref=json[error,messages,statusCode] port=json[error,messages,statusCode]' refPartial=True portPartial=False, so the leg must clear for the bytes the ledger actually probes
+MARK FAIL dispatch-clear-selftest: the measured 228-byte dispatcher body on the http-error branch: the reference head is 200 bytes while the port head is 228, so the dispatch leg compares two windows and a body between them can never close on both sides
+MARK FAIL dispatch-clear-selftest: the measured 228-byte dispatcher body (228 bytes) through a 240-byte window: verdict=False axis='error head truncated before the root closed ref=json[error,messages,statusCode] port=json[error,messages,statusCode]' refPartial=True portPartial=False, so the leg must clear for the bytes the ledger actually probes
+RESTORED_IDENTICAL=ref_back_to_200
+=== FLIP window_200
+MUTANT_APPLIED=window_200
+LEG=red-both-200 RC=1 FIDELITY_RC=0
+FAILED_LINES=2
+MARK FAIL dispatch-clear-selftest: the measured 228-byte dispatcher body (228 bytes) through a 200-byte window: verdict=False axis='error head truncated before the root closed ref=json[error,messages,statusCode] port=json[error,messages,statusCode]' refPartial=True portPartial=True, so the leg must clear for the bytes the ledger actually probes
+MARK FAIL dispatch-clear-selftest: the measured 228-byte dispatcher body (228 bytes) through a 200-byte window: verdict=False axis='error head truncated before the root closed ref=json[error,messages,statusCode] port=json[error,messages,statusCode]' refPartial=True portPartial=True, so the leg must clear for the bytes the ledger actually probes
+RESTORED_IDENTICAL=window_200
+=== FINAL GREEN
+LEG=green RC=0 FIDELITY_RC=0
+FAILED_LINES=0
+RESTORED_IDENTICAL=final
+ rust/tools/api-surface-diff.py | 90 +++++++++++++++++++++++++++++++++++++++---
+ 1 file changed, 84 insertions(+), 6 deletions(-)
+FLIP_DONE=2026-12-04T08:11:49Z
