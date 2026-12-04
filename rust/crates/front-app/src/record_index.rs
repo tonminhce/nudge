@@ -505,6 +505,7 @@ struct RecordTableState {
     can_merge: Memo<bool>,
     selected_records: RwSignal<Vec<Value>>,
     label_field_id: RwSignal<Option<String>>,
+    focused_row: RwSignal<Option<usize>>,
 }
 
 fn avatar_shape(shape: CellAvatarShape) -> AvatarShape {
@@ -2425,7 +2426,13 @@ fn record_table_row(
             data-testid=row_test_id
             data-selectable-id=row_selectable_id
             data-active="false"
-            data-focused="false"
+            data-focused=move || {
+                if state.focused_row.get() == Some(index) {
+                    "true"
+                } else {
+                    "false"
+                }
+            }
             data-record-id=row_dataset_id
             data-row-index=index
             data-dnd-dragging=move || {
@@ -3393,11 +3400,13 @@ pub fn RecordIndexPage() -> impl IntoView {
             object_allows_merge(&can_merge_object_access.permissions.get(), &object)
         })
     });
+    let focused_row = RwSignal::new(None::<usize>);
     let table_state = RecordTableState {
         columns,
         can_merge,
         selected_records,
         label_field_id,
+        focused_row,
     };
     let can_merge_selected_access = access.clone();
     let can_merge_selected = Memo::new(move |_| {
@@ -3582,7 +3591,6 @@ pub fn RecordIndexPage() -> impl IntoView {
     let grid_row_up = StoredValue::new_local(HotkeySpec::parse("ArrowUp, k"));
     let grid_row_down = StoredValue::new_local(HotkeySpec::parse("ArrowDown, j"));
     let create_submit = StoredValue::new_local(HotkeySpec::parse("ctrl+Enter, meta+Enter"));
-    let focused_row = RwSignal::new(None::<usize>);
     let grid_hotkeys = StoredValue::new_local(Closure::<dyn FnMut(&web_sys::KeyboardEvent)>::new(
         move |event: &web_sys::KeyboardEvent| {
             if has_open_overlay() || is_editable_event_target(event) {
@@ -6015,6 +6023,7 @@ mod tests {
                 can_merge: Memo::new(|_| false),
                 selected_records: RwSignal::new(Vec::<Value>::new()),
                 label_field_id: RwSignal::new(Some(String::from("name"))),
+                focused_row: RwSignal::new(None),
             };
             let on_activate = UnsyncCallback::new(|_: String| {});
             let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
@@ -6101,6 +6110,7 @@ mod tests {
                 can_merge: Memo::new(|_| false),
                 selected_records: RwSignal::new(Vec::<Value>::new()),
                 label_field_id: RwSignal::new(Some(String::from("name"))),
+                focused_row: RwSignal::new(None),
             };
             let on_activate = UnsyncCallback::new(|_: String| {});
             let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
@@ -6133,6 +6143,34 @@ mod tests {
             assert_eq!(row.matches("data-selectable-id=\"record-1\"").count(), 1);
             assert_eq!(row.matches("data-active=\"false\"").count(), 1);
             assert_eq!(row.matches("data-focused=\"false\"").count(), 1);
+            state.focused_row.set(Some(1));
+            let first_focused = record_table_row(
+                0,
+                serde_json::json!({"id": "record-1", "name": "Ada"}),
+                String::from("people"),
+                state,
+                row_drag_fixture(),
+                on_activate,
+                on_toggle,
+                false,
+            )
+            .into_view()
+            .to_html();
+            let second_focused = record_table_row(
+                1,
+                serde_json::json!({"id": "record-2", "name": "Ada"}),
+                String::from("people"),
+                state,
+                row_drag_fixture(),
+                on_activate,
+                on_toggle,
+                false,
+            )
+            .into_view()
+            .to_html();
+            assert_eq!(first_focused.matches("data-focused=\"false\"").count(), 1);
+            assert_eq!(second_focused.matches("data-focused=\"true\"").count(), 1);
+            state.focused_row.set(None);
             assert_eq!(
                 row.matches("data-testid=\"editable-cell-display-mode\"")
                     .count(),
@@ -6176,6 +6214,7 @@ mod tests {
                 can_merge,
                 selected_records,
                 label_field_id: RwSignal::new(Some(String::from("name"))),
+                focused_row: RwSignal::new(None),
             };
             Memo::new(move |_| {
                 let drag = column_drag_fixture(columns);
@@ -6230,6 +6269,7 @@ mod tests {
                 can_merge,
                 selected_records: RwSignal::new(Vec::<Value>::new()),
                 label_field_id: RwSignal::new(None),
+                focused_row: RwSignal::new(None),
             };
             Memo::new(move |_| {
                 let drag = column_drag_fixture(columns);
@@ -6432,6 +6472,49 @@ mod tests {
         assert!(
             css.contains("body.record-column-dragging {\n  cursor: grabbing;"),
             "dragging cursor rule missing"
+        );
+    }
+
+    #[test]
+    fn the_focused_row_rule_family_uses_the_reference_state_hooks() {
+        let css = include_str!("../assets/record-table.css");
+        let rule = |selector: &str| -> String {
+            css.split(selector)
+                .nth(1)
+                .and_then(|rest| rest.split('}').next())
+                .unwrap_or_default()
+                .to_string()
+        };
+        let cells =
+            rule(r#".record-table-row[data-focused="true"] div.table-cell:not(:first-of-type),"#);
+        assert!(
+            cells.contains(r#".record-table-row[data-active="true"] div.table-cell"#),
+            "the active hook shares the rule the way the reference declares it: {cells}"
+        );
+        assert!(
+            cells.contains("background-color: var(--t-accent-quaternary)")
+                && cells.contains("border-color: var(--t-border-color-medium)"),
+            "{cells}"
+        );
+        let edge = rule(r#".record-table-row[data-focused="true"] div.table-cell:nth-of-type(2),"#);
+        assert!(
+            edge.contains("box-shadow: inset 1px 0 0 var(--t-border-color-medium)"),
+            "{edge}"
+        );
+        let tail = rule(r#".record-table-row[data-focused="true"] div.table-cell:last-of-type,"#);
+        for measured in [
+            "border-radius: 0 var(--t-border-radius-sm) var(--t-border-radius-sm) 0",
+            "border-right: 1px solid var(--t-border-color-medium)",
+        ] {
+            assert!(
+                tail.contains(measured),
+                "tail rule missing {measured}: {tail}"
+            );
+        }
+        let dark = include_str!("../assets/tokens-dark.css");
+        assert!(
+            dark.contains("--t-accent-quaternary: color(display-p3 0.081 0.089 0.144);"),
+            "the reference cell of a keyboard-focused row measured exactly this value"
         );
     }
 
@@ -7687,6 +7770,7 @@ mod tests {
                 can_merge: Memo::new(|_| false),
                 selected_records: RwSignal::new(Vec::new()),
                 label_field_id: RwSignal::new(None),
+                focused_row: RwSignal::new(None),
             };
             let column_drag_state = ColumnDragState {
                 head: NodeRef::new(),
@@ -8309,6 +8393,7 @@ mod tests {
                 can_merge: Memo::new(|_| true),
                 selected_records: RwSignal::new(Vec::<Value>::new()),
                 label_field_id: RwSignal::new(Some(String::from("name"))),
+                focused_row: RwSignal::new(None),
             };
             Memo::new(move |_| {
                 view! {

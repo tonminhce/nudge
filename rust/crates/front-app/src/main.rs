@@ -254,6 +254,17 @@ mod tests {
     }
 
     #[test]
+    fn the_keyboard_row_step_drives_the_row_focus_hook() {
+        let markup = include_str!("record_index.rs");
+        assert!(markup.contains("focused_row: RwSignal<Option<usize>>"));
+        assert!(markup.contains("label_field_id,\n        focused_row,"));
+        assert!(markup.contains("focused_row.set(Some(next))"));
+        assert!(markup.contains("state.focused_row.get() == Some(index)"));
+        assert!(markup.contains("data-selectable-id=row_selectable_id"));
+        assert!(markup.contains("data-testid=row_test_id"));
+    }
+
+    #[test]
     fn welcome_plane_rules_match_the_reference_structure() {
         let shared = include_str!("../assets/style.css");
         let markup = include_str!("auth.rs");

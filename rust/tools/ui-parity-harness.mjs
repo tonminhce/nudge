@@ -13,6 +13,7 @@ const STYLE_KEYS = [
 ];
 
 function browserExtractor(selectors) {
+  const NON_RENDERING_TAGS = new Set(['STYLE', 'LINK', 'SCRIPT', 'META', 'TITLE']);
   const styleOf = (node) => {
     const computed = getComputedStyle(node);
     return Object.fromEntries(STYLE_KEYS.map((key) => [key, computed[key]]));
@@ -60,11 +61,13 @@ function browserExtractor(selectors) {
           .map((attribute) => [attribute.name, attribute.value])),
         rect: rectOf(node),
         style: styleOf(node),
-        children: [...node.children].map((child) => ({
-          tag: child.tagName,
-          text: child.textContent?.replace(/\s+/g, ' ').trim().slice(0, 160) ?? '',
-          rect: rectOf(child),
-        })),
+        children: [...node.children]
+          .filter((child) => !NON_RENDERING_TAGS.has(child.tagName))
+          .map((child) => ({
+            tag: child.tagName,
+            text: child.textContent?.replace(/\s+/g, ' ').trim().slice(0, 160) ?? '',
+            rect: rectOf(child),
+          })),
         svg: svg ? {
           markup: {
             attributes: Object.fromEntries([...svg.attributes]
