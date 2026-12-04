@@ -44,6 +44,10 @@ list, per-target idle/hover/focus/active style snapshots with per-state diffs, a
 
 `project-dom.py <dump.json> <out.json> [depth]` reduces a raw dump to the `[data-page-surface="main"]`
 subtree plus every `aria-*`/`data-testid`/animated node; the tracked artifacts are projections.
+A raw dump is a **flat** list of node records `{i, depth, parent, tag, cls, attrs, text, rect, vis,
+style}` rooted at `body` (depth 0–25 measured), not a nested tree — the projection rebuilds the
+nesting from `parent`. Nothing in this leg emits a separate per-pass "lens" file; the viewport and
+node counts live in `summary-<theme>-<label>.json` (`width`, `height`, `routes[]`).
 
 ## 1. Read-only posture (proof, and what it cost)
 
@@ -98,6 +102,17 @@ Measured conclusions from this table:
   The visible tab list measured is `MCP, Models, Skills, Tools, Usage` (+ a `+5 More` overflow).
 * `/settings/ai/models` (path addressing) is the reference 404 — body text contains
   "Off the beaten path", 1137 nodes. Settings tabs are hash-addressed only (§3.4).
+* Node `rect` extents (recomputed from the raw dumps, `nodes[].rect`) are the same on **every route in
+  both themes except the AI-settings panels**: `max(x+width) = 1840` (= viewport 1440 + the 400px
+  side-panel shell, §3.6) and `max(y+height) = 900`. Exceptions: `#models` reaches y 1009.3,
+  `#tools` reaches y 13131.5 (its 9453-node table), and `/settings/ai` / `#mcp` / `#overview` reach
+  **16,777,708 × 16,777,799** — two Monaco internals (`div.lines-content.monaco-editor-background`
+  16,777,216×16,777,216 at 492,583 and `div.view-rulers[role=presentation][aria-hidden=true]`
+  16,777,216×0). That is 2^24 px, Monaco's virtual canvas, not a layout defect; it does mean any
+  bounding-box-based diff of those routes must exclude `role=presentation` and `monaco-*` nodes.
+  The reference's AI settings embedding Monaco is already recorded upstream
+  (`rust/parity/settings/leaf/reference-settings-ai.json`, 26 `Monaco` mentions), so this section only
+  adds the measured rect.
 
 ## 3. DOM + computed style of the surfaces the reference actually has
 
@@ -181,15 +196,17 @@ equivalents.
 ### 3.4 Settings → AI: tab bar and the five panels
 
 Deep-link addressing (measured): the visible tab items are anchors with
-`href=/settings/ai#mcp`, `#models`, `#skills`, `#tools`, `#usage`. None carries `role=tab` and none
-carries `aria-selected` (all read `null`); the **active** one carries `aria-current="page"`
-(`a[href="/settings/ai#mcp"]`), the other four carry nothing. The reference renders the tab list
-**twice**: an off-screen measurement instance (`button` elements at `y = -9951`, no `href`, no
-`aria-current`, and it is the only instance that also renders `+5 More`) and the visible instance
-(`a` at `y = 48`).
+`href=/settings/ai#mcp`, `#models`, `#skills`, `#tools`, `#usage`. None carries `role=tab` (every one
+reads `role: "link"`) and none carries `aria-selected` (all read `null`); the **active** one carries
+`aria-current="page"` (`a[href="/settings/ai#mcp"]`), the other four carry nothing. The reference
+renders the tab list **twice**: an off-screen measurement instance (`button` elements at `y = -9951`,
+no `href`, no `aria-current`, and it is the only instance that also renders `+5 More`) and the visible
+instance (`a` at `y = 48`). `tabs-<theme>.json` holds two records (`via: initial` and `label: mcp`) and
+they are **identical** — 868 nodes / 602 in `main` in both, same five `#` anchors — so re-clicking the
+already-active MCP tab changes nothing measurable.
 
-Active/inactive computed style (selector `[data-page-surface="main"] a[href$="#<tab>"]`, from
-`artifacts/{light,dark}-bar/tabs-{theme}.json`):
+Active/inactive computed style (the five entries whose `href` contains `#` in
+`artifacts/{light,dark}-bar/tabs-{theme}.json` → `tabRecords[].tabs[]`; identical in both records):
 
 | tab | rect (visible instance) | colour light / dark | weight | element border-bottom | `::after` (light / dark) |
 | --- | --- | --- | --- | --- | --- |
@@ -205,14 +222,30 @@ not an element-level border; `boxShadow` is `none` on every tab. Tab bar row hei
 `font-weight: 500` for active and inactive alike, and the whole row is centred inside the 1220px main
 area (span 642…1019, centre 830 = main centre).
 
-Hover behaviour of the tab strip itself was measured in the index pass
+Hover behaviour of the tab strip was measured in the index pass
 (`artifacts/{light,dark}-core/_settings_ai-states-{theme}.json`, targets `MCP`, `Models`, `Skills`,
-`Tools`, `Usage`, `+5 More`): every one of the six reports **zero** change across hover, focus and
-active, with `transition: none` and `background-color: rgba(0,0,0,0)` in both themes. The only visual
-difference between the active and inactive tab is the colour (0.2 / 0.922 vs 0.4 / 0.702) plus the
-`::after` bar. For the port side of that point: `assets/settings-leaf.css` declares no
-`.settings-tab:hover` or `:focus` rule (measured 0 occurrences of each), so the declarations agree —
-the rendered pair still needs the port capture.
+`Tools`, `Usage`, `+5 More`) — and **those six targets are the off-screen instance, not the visible
+anchors**: every idle record has `rect [x, −9951, w, 40]` and
+`class="_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"` with `data-variant=ghost`,
+`data-color=neutral`, `data-size=sm`, and only MCP carries `data-active="true"` (Models and `+5 More`
+have no `data-active`). Their styles match the visible instance — active p3 0.2 / inactive 0.4,
+`font-weight: 500`, `background-color: rgba(0, 0, 0, 0)`, `box-shadow: none`, widths 65.75 / 81.67 /
+88.13 px (their text widths), height 40 — and each declares `transition: background 0.1s ease`. All six
+report `changed: {}` across hover, focus and active in both themes.
+
+That is the limit of the measurement: **no hover state was captured for the visible
+`a[href$="#<tab>"]` anchors.** The bar pass hover-walked the eight controls nearest the strip
+(`artifacts/{light,dark}-bar/tab-hover-{theme}.json` → `{idx, idle, hover, delta}`) and they are two
+unlabeled scroller buttons (`background 0.1s ease`, bg `rgba(0,0,0,0)` → p3 0 0 0/0.039 light /
+1 1 1/0.059 dark), `Home` and `Settings` (`background, color, gap / 0.15s, 0.15s, 0.3s`), and four
+settings-sidebar links `Profile` / `Experience` / `General` / `Data model` (`transition: all 0s`,
+bg → 0.039 and colour 0.4 → 0.2 light / 0.702 → 0.922 dark, `iconColor` following). `Settings`, which
+is the current page, shows **zero** delta because it already sits at the primary colour.
+The only visual difference between the active and inactive visible tab is therefore the colour
+(0.2 / 0.922 vs 0.4 / 0.702) plus the `::after` bar, as measured in the settled state. For the port
+side of that point: `assets/settings-leaf.css` declares no `.settings-tab:hover` or `:focus` rule
+(measured 0 occurrences of each), so the declarations agree — the rendered pair still needs the port
+capture.
 
 Panel content per tab (measured text head + tag census; the counts are the same in both themes):
 
@@ -249,10 +282,40 @@ present in any artifact.
 Measured 153 nodes / 139 visible, dark and light alike. Body text: `Agents`, `Create`, then
 **"Something went wrong / We could not load your Agents. Please try again later."** The wire census
 shows `FindManyAgents` did fire and `CreateOneAgent` was aborted ×2 (§1), so this error panel is a
-guard-coupled observation, not a clean reference behaviour. Screenshots:
+guard-coupled observation, not a clean reference behaviour. The wire record carries only
+`{url, kind, operationName, roots}` and no status or body (`netlog` is empty on every pass), so the
+cause is **undetermined** from this evidence: it could be the aborted create, an error inside the
+`FindManyAgents` response, or a genuine no-provider state. Screenshots:
 `artifacts/{light,dark}-core/_agents-{theme}.png`. What is usable as evidence is the error-state DOM
 itself (its node structure and styles are in `artifacts/*-core/_agents-*-main.json`); the populated
 agent list stays BLOCKED.
+
+### 3.6 The side-panel shell (present on all eight routes, both themes)
+
+Every settled dump contains **exactly one** `<aside class="s1kdkk32">` at depth 7, and it is the
+reason `max(x+width)` reads 1840 on a 1440 viewport (§2). Measured:
+
+| property | value (light) | value (dark) |
+| --- | --- | --- |
+| attributes | `{}` — no `role`, no `aria-modal`, no `data-state`, no `inert` | same |
+| rect | 1440, 0, **400 × 900** | same |
+| `width` / `height` | `400px` / `900px` | same |
+| `display` | `flex` | same |
+| `transform` / `opacity` | `none` / `1` | same |
+| `backgroundColor` | `color(display-p3 1 1 1)` | `color(display-p3 0.09 0.09 0.09)` |
+| `boxShadow` | `none` | same |
+| single child | `div.s1d81ouv`, rect 1441, 0, 399 × 900, `backgroundColor: rgba(0, 0, 0, 0)` | same |
+
+So the closed panel is **not** hidden by `transform`, `opacity`, `visibility` or an `inert`/`aria`
+state — it is a laid-out, fully-painted 400px column parked immediately right of the viewport, and its
+child is empty on every route captured here (no text, no further descendants in the dump). The port's
+`--t-side-panel-default-width: 400px` (`assets/tokens-light.css:1043`,
+`assets/tokens-dark.css:1039`) matches the measured width, but
+`front-app/src/side_panel.rs:639` renders its shell as
+`<aside class="record-side-panel" role="dialog" aria-modal="true" data-state=open|closed inert>` —
+a different hiding mechanism and a different accessibility surface. Which of the two the reference
+actually exposes when a panel is *open* is not observable from this workspace (§4 blockers: opening a
+thread panel requires a chat run).
 
 ## 4. Run-queueing pair (queued / running / finished) — BLOCKED, with the reachable proxies
 
@@ -360,7 +423,7 @@ Light theme values, dark in brackets where they differ:
 | `button[aria-label="Search"]`, `button[aria-label="Collapse sidebar"]` | colour p3 0.4 [0.702], bg transparent, radius 12px [8px], rect 32×32 [24×28] | bg p3 0 0 0/0.039 [1 1 1/0.059] | 0.039 [0.059] + ring | 0.078 + ring | `background 0.1s ease` |
 | `button[aria-label="Home"]` (nav rail, current page) | colour p3 0.2 [0.922], bg p3 0 0 0/0.039 [1 1 1/0.059], radius 8px, rect 28×24.5 | already primary — colour unchanged, bg 0.071 [0.09] | same + ring | same + ring | `background, color, gap` / `0.15s, 0.15s, 0.3s` / ease |
 | `button[aria-label="Settings"]` (nav rail) | colour p3 0.6 [0.506], bg transparent, radius 8px | **colour p3 0.6 → 0.2 [0.506 → 0.922]** and `iconColor` follows, bg → 0.02 [0.059] | same + ring | same + ring | `background, color, gap` / `0.15s, 0.15s, 0.3s` |
-| tab buttons `MCP` / `Models` / `Skills` / `Tools` / `Usage` / `+5 More` (`/settings/ai`, index pass) | active colour p3 0.2 [0.922], inactive 0.4 [0.702], fw 500, bg transparent, `transition: none` | **no delta** | **no delta** | **no delta** | none declared |
+| tab buttons `MCP` / `Models` / `Skills` / `Tools` / `Usage` / `+5 More` (`/settings/ai`, index pass — the **off-screen** instance at `y = −9951`, `button[data-variant=ghost][data-size=sm]`, §3.4) | active colour p3 0.2 [0.922] + `data-active="true"`, inactive 0.4 [0.702], fw 500, bg transparent, shadow none | **no delta** | **no delta** | **no delta** | `background 0.1s ease` (declared, never observed firing) |
 | `[data-status="error"]` (provider banner), `[data-page-surface="main"] h2` | §3.1 values | **no delta in any state** | none | none | banner `transition: height, min-height / 0.15s / ease`; h2 `all 0s` |
 
 
@@ -373,10 +436,19 @@ Four measured rules the port-side comparison has to answer:
 2. Focus is expressed as an outline (`2px solid p3 0.276 0.384 0.837`), not a box-shadow;
    `boxShadow` stayed `none` throughout.
 3. Disabled controls (`Fast`, `Send message`) produce **zero** measurable state delta in either theme.
-4. Across every sampled control on all six routes only **two** `transition` declarations appear
-   (`summary-<theme>-core.json → routes[].transitions`): `background 0.1s ease` on the
-   composer/header/chip/ghost controls, and `background, color, gap / 0.15s, 0.15s, 0.3s / ease,
-   ease, ease` on the nav-rail items. Nothing animates `transform` or `opacity` on hover.
+4. Across every sampled control in the four index passes only **two** `transition` shapes appear
+   (`summary-<theme>-<label>.json → routes[].transitions`, and no third shape occurs on any route):
+   `background / 0.1s / ease` on the composer/header/chip/tab controls, and
+   `background, color, gap / 0.15s, 0.15s, 0.3s / ease, ease, ease` on the nav-rail items. Nothing
+   animates `transform` or `opacity` on hover. A third shape, `all / 0s / ease`, was measured only in
+   the bar pass's sidebar links (`tab-hover-<theme>.json`) — `0s` duration, so no animation there
+   either.
+5. Hover/focus/active never move a box. Each named record stores a `rect: [x, y, w, h]` per state.
+   Comparing every non-idle `rect` against its own `idle` rect across all six selector passes
+   (`artifacts/{light,dark}-named/*-named-{theme}.json`: `/chat` 51 comparisons ×2 themes, thread 12 ×2,
+   `#mcp` 12 ×2) gives **150 comparisons, 0 changed**. So a port-side comparison may assert geometry
+   equality across states and confine the state contract to `background-color`, `color`, `outline-*` —
+   no `transform`/`box-shadow` delta is expected anywhere.
 
 ## 6. Port-side anchors this evidence points at (not changed in this leg)
 
@@ -394,6 +466,8 @@ against a measured reference number, and none is claimed fixed.
 | 7 | `front-app/src/pages/chat.rs:462-492` (`ChatThreadView`) | §3.2: 136 nodes, `Untitled` at colour p3 0.506 13px/600, single command-menu button, empty 1219×852 content container, no composer | shape agrees; awaiting the port capture to record the pair |
 | 8 | `front-app/src/app.rs:320-327` (`/settings/*rest`, `/agents`, `/agent/:id`, `/chat/*rest`, `/inbox/*rest`) | §2: reference `/inbox` redirects to `/chat`; `/agents` renders a list surface whose populated state was not observable | routes exist; the `/inbox` redirect target and the agents error/list pair need measuring |
 | 9 | wire: `front-app/src/pages/chat.rs` and `front-core` call sites | §1: reference `/chat` issues `GetAiChatUsage`, `GetAgentChatOpenThreadsSummary`, `OnEventSubscription`, `FindManyProbes`, `AggregateProbes` (12 ops); `/agents` adds `FindManyAgents` | op-by-op comparison is a port-side task |
+| 10 | `front-app/src/side_panel.rs:639` and `:985` (`<aside class="record-side-panel" role="dialog" aria-modal="true" data-state=… inert>`) | §3.6: the reference's shell is `<aside>` with **no attributes**, 400×900 at x=1440, `transform: none`, `opacity: 1`, background = the surface colour (`p3 1 1 1` / `p3 0.09 0.09 0.09`), one empty 399×900 child, present on all 8 routes × 2 themes | closes the panel by `data-state`/`inert`/dialog semantics instead of by layout position; `--t-side-panel-default-width: 400px` already agrees with the measured width |
+| 11 | `front-app/src/settings.rs:3105` (`<button class="settings-tab settings-tab-more" type="button">{overflow}</button>`, fed by `AI_TAB_OVERFLOW = "+5 More"` at `:2813`) and the tab anchors at `:3086-3101` | §3.4: the reference's **visible** instance is 5 `a[href="/settings/ai#<tab>"][role=link]` with no overflow item; `+5 More` exists only in the off-screen measuring instance (`button[data-variant=ghost][data-size=sm]` at `y = −9951`), which the port has no equivalent of (0 hits for `9951`/`10000px` in `src/` and `assets/`) | renders `+5 More` unconditionally as a visible button in the one tab instance, so both the item set and the instance count differ from the measured reference |
 
 ## 7. Caveats on the numbers above
 
@@ -406,15 +480,26 @@ against a measured reference number, and none is claimed fixed.
   | light `core` (before the Escape patch) | 1/12, skip 11 | 7/7 | 1/12, skip 11 | 8/9, skip 1 | 12/12 |
   | light `core2` (patched) | 1/12, skip 11 | 5/7 (4 exact + 1 loose) | — | 6/9, skip 3 | 9/12, skip 3 |
   | dark `core` (patched collector) | 3/12 (1 exact + 2 loose), skip 9 | 5/7 | 3/12, skip 9 | 6/9 | 10/12 |
+  | dark `core2` (patched) | 1/12, skip 11 | 4/5, skip 1 | — | 6/9, skip 3 | 3/12, skip 9 |
+
+  `CAPTURE_light_core2_RC=0` and `CAPTURE_dark_core2_RC=0` (`/tmp/cs2-ref-*-core2.log`), tallies from
+  `artifacts/{light,dark}-core2/summary-*-core2.json`. `/chat` is **stable at 1 sampled / 11 skipped in
+  every patched run of both themes**, so the failure there is structural, not a transient. The
+  run-to-run spread is largest on `/settings/ai` (12/12 → 9/12 → 10/12 → 3/12) because the target pool
+  depends on which panel and how many tool rows have hydrated by sampling time.
 
   Adding `Escape` + pointer-away after every `active` press did **not** repair `/chat` (11 skipped
   before and after). The unresolved records there are the five unlabeled composer/ghost buttons whose
   `tag + class + label` signature is identical (`button / _button_1tycy_1 _button_1qwl0_1 / ""`), i.e.
   the matcher has no unique shape to lock onto, plus the three prompt chips and the editor. A pool
   shift is also real but secondary: in the dark pass two targets resolved at `liveIndex` 41/42 against
-  collected indices 16/17. Run-to-run the numbers move (agents 8 → 6 sampled after the patch), so this
-  pass is reported only as the source of the `transitions` census (§5 rule 4) and of the routes where
-  it resolves cleanly.
+  collected indices 16/17. So this pass is reported only as the source of the `transitions` census
+  (§5 rule 4) and of the routes where it resolves cleanly.
+* A *resolved* index-pass record is not necessarily a *visible* control. On `/settings/ai` the six tab
+  targets matched the reference's off-screen measuring instance (`rect [x, −9951, w, 40]`, `button`
+  elements) rather than the visible anchors, because both instances carry the same labels and the
+  collector takes the first match (§3.4). Treat `sampled = n` as "the matcher locked onto something",
+  and read each record's `rect` to know which instance it measured.
 * The selector pass presses real controls, so client-side view state shifts during a pass (e.g.
   `button[aria-label="Collapse sidebar"]` toggles the nav rail, so the light pass measured the rail
   controls at 32×32 while the dark pass measured them at 24×28). Per-state `url` and `nav` fields are
@@ -434,14 +519,18 @@ against a measured reference number, and none is claimed fixed.
 
 ## 8. Tracked artifacts
 
-268+ files, ~18 MB under `artifacts/`, one directory per theme × pass label
-(`core`, `hash`, `bar`, `named`, `dark-kf`):
+317 files, 19,568 KB under `artifacts/`, one directory per theme × pass label. Measured per dir:
+`core` 44 files (2,976 light / 3,220 dark KB), `core2` 13 (540 / 528), `hash` 31 (2,920 / 3,036),
+`bar` 5 (872 / 1,000), `named` 54 (1,872 / 2,012), `kf` 23 (dark only, 592). The click-driven tab
+walk (`label=tabs`) is deliberately not staged — see the note at the end of this section.
 
 * `<slug>-<theme>-main.json` — the §3 projection written by `project-dom.py` (depth 8; the two
   `#tools` dumps are projected at depth 4 because depth 8 yields 9.8 MB).
 * `<slug>-<theme>.png` — settled page; `<slug>-load<ms>-<theme>.png` — the §3.3 window (only the
   `/chat` and thread routes are tracked); `<slug>-typing-<theme>.png`;
-  `<slug>-<name>-hover-<theme>.png` — the §5 clip crops.
+  `<slug>-<name>-hover-<theme>.png` — the §5 clip crops. Every tracked screenshot, on this branch and
+  in `rust/parity/chat/port/{light,dark}/`, measures **2880 × 1800** in its PNG header (1440 × 900 CSS
+  at DPR 2), so the two halves are pixel-comparable without rescaling.
 * `<slug>-states-<theme>.json` (index pass), `<slug>-named-<theme>.json` (selector pass),
   `<slug>-targets-<theme>.json`, `<slug>-wire-<theme>.json`, `<slug>-typing-<theme>.json`,
   `summary-<theme>-<label>.json`.
@@ -449,6 +538,8 @@ against a measured reference number, and none is claimed fixed.
   carry §3.4, including the `after` pseudo-element block.
 * `artifacts/dark-kf/*-keyframes-dark.json` carry §4.1 (`keyframeRulesTotal`, `animatingNow`,
   `wantedRules`).
+* `artifacts/{light,dark}-core2/` carries only `summary`, `*-states`, `*-targets`, `*-wire` per route
+  (the §7 tally input); its projections and screenshots duplicate the `core` run.
 
 The earlier click-driven tab walk pass (`label=tabs`) is **not** tracked: all six of its
 screenshots are byte-identical (297,702 B) and its six projections are the same MCP panel, i.e. the
