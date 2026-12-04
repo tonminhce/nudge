@@ -384,6 +384,7 @@ fn engagement_throttle_limits(
     }
 }
 
+#[derive(Debug)]
 enum Throttle {
     Admitted,
     Limited,
@@ -3616,33 +3617,29 @@ mod db_tests {
         let key = requester_throttle_key(&addr);
 
         for _ in 0..UNSUBSCRIBE_RATE_LIMIT {
+            let admitted = throttle(
+                &state,
+                &key,
+                UNSUBSCRIBE_RATE_LIMIT,
+                UNSUBSCRIBE_RATE_WINDOW_MS,
+            )
+            .await;
             assert!(
-                matches!(
-                    throttle(
-                        &state,
-                        &key,
-                        UNSUBSCRIBE_RATE_LIMIT,
-                        UNSUBSCRIBE_RATE_WINDOW_MS
-                    )
-                    .await,
-                    Throttle::Admitted
-                ),
-                "the bucket admits {UNSUBSCRIBE_RATE_LIMIT} requests per window"
+                matches!(admitted, Throttle::Admitted),
+                "the bucket admits {UNSUBSCRIBE_RATE_LIMIT} requests per window, got {admitted:?}"
             );
         }
 
+        let after_burst = throttle(
+            &state,
+            &key,
+            UNSUBSCRIBE_RATE_LIMIT,
+            UNSUBSCRIBE_RATE_WINDOW_MS,
+        )
+        .await;
         assert!(
-            matches!(
-                throttle(
-                    &state,
-                    &key,
-                    UNSUBSCRIBE_RATE_LIMIT,
-                    UNSUBSCRIBE_RATE_WINDOW_MS
-                )
-                .await,
-                Throttle::Limited
-            ),
-            "the request after the burst is refused"
+            matches!(after_burst, Throttle::Limited),
+            "the request after the burst is refused, got {after_burst:?}"
         );
 
         let response = unsubscribe_route(
