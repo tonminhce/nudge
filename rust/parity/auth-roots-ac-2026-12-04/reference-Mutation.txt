@@ -1,0 +1,154 @@
+# plane=Mutation introspection_http=200 fields=309
+SIGNATURE signUp(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String, affiliatePartnerName: String): AvailableWorkspacesAndAccessTokens!
+NOARGS signUp http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Field \"signUp\" argument \"email\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG signUp http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Unknown argument \"zzParityProbe\" on field \"Mutation.signUp\"."
+BADARG signUp http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+UNAUTH signUp SKIP public root, value-invalid args only
+UNAUTHTYPEBAD signUp http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="String cannot represent a non string value: 12345"
+ROOT signUp argTypes=String
+SIGNATURE emailPasswordResetLink(email: String!, workspaceId: UUID, captchaToken: String): EmailPasswordResetLink!
+NOARGS emailPasswordResetLink http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"emailPasswordResetLink\" argument \"email\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG emailPasswordResetLink http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.emailPasswordResetLink\"."
+BADARG emailPasswordResetLink http=200 code=BAD_USER_INPUT subCode=- data=null errorCount=1 message="email must be an email"
+UNAUTH emailPasswordResetLink SKIP public root, value-invalid args only
+UNAUTHTYPEBAD emailPasswordResetLink http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+ROOT emailPasswordResetLink argTypes=String,UUID
+SIGNATURE verifyEmailAndGetLoginToken(emailVerificationToken: String!, email: String!, captchaToken: String, origin: String!): VerifyEmailAndGetLoginToken!
+NOARGS verifyEmailAndGetLoginToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Field \"verifyEmailAndGetLoginToken\" argument \"emailVerificationToken\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG verifyEmailAndGetLoginToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=4 message="Unknown argument \"zzParityProbe\" on field \"Mutation.verifyEmailAndGetLoginToken\"."
+BADARG verifyEmailAndGetLoginToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+UNAUTH verifyEmailAndGetLoginToken SKIP public root, value-invalid args only
+UNAUTHTYPEBAD verifyEmailAndGetLoginToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="String cannot represent a non string value: 12345"
+ROOT verifyEmailAndGetLoginToken argTypes=String
+SIGNATURE resendEmailVerificationToken(email: String!, affiliatePartnerName: String, origin: String!): ResendEmailVerificationToken!
+NOARGS resendEmailVerificationToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Field \"resendEmailVerificationToken\" argument \"email\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG resendEmailVerificationToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Unknown argument \"zzParityProbe\" on field \"Mutation.resendEmailVerificationToken\"."
+BADARG resendEmailVerificationToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+UNAUTH resendEmailVerificationToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+ROOT resendEmailVerificationToken argTypes=String
+SIGNATURE updatePasswordViaResetToken(passwordResetToken: String!, newPassword: String!): InvalidatePassword!
+NOARGS updatePasswordViaResetToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Field \"updatePasswordViaResetToken\" argument \"passwordResetToken\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG updatePasswordViaResetToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Unknown argument \"zzParityProbe\" on field \"Mutation.updatePasswordViaResetToken\"."
+BADARG updatePasswordViaResetToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+UNAUTH updatePasswordViaResetToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+ROOT updatePasswordViaResetToken argTypes=String
+SIGNATURE sendInvitations(emails: [String!]!, roleId: UUID): SendInvitations!
+NOARGS sendInvitations http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, but it was not provided."
+UNKNOWNARG sendInvitations http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.sendInvitations\"."
+BADARG sendInvitations http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"invitations\" on field \"Mutation.sendInvitations\"."
+UNAUTH sendInvitations http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"invitations\" on field \"Mutation.sendInvitations\"."
+ROOT sendInvitations argTypes=String,UUID
+SIGNATURE signUpInWorkspace(email: String!, password: String!, workspaceId: UUID, workspaceInviteHash: String, workspacePersonalInviteToken: String, captchaToken: String, locale: String, verifyEmailRedirectPath: String): SignUp!
+NOARGS signUpInWorkspace http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Field \"signUpInWorkspace\" argument \"email\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG signUpInWorkspace http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Unknown argument \"zzParityProbe\" on field \"Mutation.signUpInWorkspace\"."
+BADARG signUpInWorkspace http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"invitationHash\" on field \"Mutation.signUpInWorkspace\"."
+UNAUTH signUpInWorkspace http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"invitationHash\" on field \"Mutation.signUpInWorkspace\"."
+ROOT signUpInWorkspace argTypes=String,UUID
+SIGNATURE deleteWorkspaceInvitation(appTokenId: String!): String!
+NOARGS deleteWorkspaceInvitation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields."
+UNKNOWNARG deleteWorkspaceInvitation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields."
+BADARG deleteWorkspaceInvitation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=4 message="Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields."
+UNAUTH deleteWorkspaceInvitation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=4 message="Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields."
+ROOT deleteWorkspaceInvitation argTypes=String
+SIGNATURE resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
+NOARGS resendWorkspaceInvitation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"resendWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG resendWorkspaceInvitation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.resendWorkspaceInvitation\"."
+BADARG resendWorkspaceInvitation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"invitationId\" on field \"Mutation.resendWorkspaceInvitation\"."
+UNAUTH resendWorkspaceInvitation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"invitationId\" on field \"Mutation.resendWorkspaceInvitation\"."
+ROOT resendWorkspaceInvitation argTypes=String
+SIGNATURE createApiKey(input: CreateApiKeyInput!): ApiKey!
+NOARGS createApiKey http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"createApiKey\" argument \"input\" of type \"CreateApiKeyInput!\" is required, but it was not provided."
+UNKNOWNARG createApiKey http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.createApiKey\"."
+BADARG createApiKey SKIP could-insert
+UNAUTH createApiKey http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"name\" on field \"Mutation.createApiKey\"."
+ROOT createApiKey argTypes=CreateApiKeyInput
+SIGNATURE revokeApiKey(input: RevokeApiKeyInput!): ApiKey
+NOARGS revokeApiKey http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"revokeApiKey\" argument \"input\" of type \"RevokeApiKeyInput!\" is required, but it was not provided."
+UNKNOWNARG revokeApiKey http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.revokeApiKey\"."
+BADARG revokeApiKey http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"apiKeyId\" on field \"Mutation.revokeApiKey\"."
+UNAUTH revokeApiKey http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"apiKeyId\" on field \"Mutation.revokeApiKey\"."
+ROOT revokeApiKey argTypes=RevokeApiKeyInput
+SIGNATURE generateApiKeyToken(apiKeyId: UUID!, expiresAt: String!): ApiKeyToken!
+NOARGS generateApiKeyToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, but it was not provided."
+UNKNOWNARG generateApiKeyToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Unknown argument \"zzParityProbe\" on field \"Mutation.generateApiKeyToken\"."
+BADARG generateApiKeyToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+UNAUTH generateApiKeyToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="String cannot represent a non string value: 12345"
+ROOT generateApiKeyToken argTypes=String,UUID
+SIGNATURE renewToken(appToken: String!): AuthTokens!
+NOARGS renewToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"renewToken\" argument \"appToken\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG renewToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.renewToken\"."
+BADARG renewToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"token\" on field \"Mutation.renewToken\". Did you mean \"appToken\"?"
+UNAUTH renewToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"token\" on field \"Mutation.renewToken\"."
+ROOT renewToken argTypes=String
+SIGNATURE generateTwoFactorAuthenticationBackupCodes(otp: String): TwoFactorAuthenticationBackupCodes!
+NOARGS generateTwoFactorAuthenticationBackupCodes SKIP no required arguments
+UNKNOWNARG generateTwoFactorAuthenticationBackupCodes http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Unknown argument \"zzParityProbe\" on field \"Mutation.generateTwoFactorAuthenticationBackupCodes\"."
+BADARG generateTwoFactorAuthenticationBackupCodes http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="Unknown argument \"methodId\" on field \"Mutation.generateTwoFactorAuthenticationBackupCodes\"."
+UNAUTH generateTwoFactorAuthenticationBackupCodes http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="Unknown argument \"methodId\" on field \"Mutation.generateTwoFactorAuthenticationBackupCodes\"."
+ROOT generateTwoFactorAuthenticationBackupCodes argTypes=String
+SIGNATURE deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: UUID!): DeleteTwoFactorAuthenticationMethod!
+NOARGS deleteTwoFactorAuthenticationMethod http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"deleteTwoFactorAuthenticationMethod\" argument \"twoFactorAuthenticationMethodId\" of type \"UUID!\" is required, but it was not provided."
+UNKNOWNARG deleteTwoFactorAuthenticationMethod http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.deleteTwoFactorAuthenticationMethod\"."
+BADARG deleteTwoFactorAuthenticationMethod http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"methodId\" on field \"Mutation.deleteTwoFactorAuthenticationMethod\"."
+UNAUTH deleteTwoFactorAuthenticationMethod http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"methodId\" on field \"Mutation.deleteTwoFactorAuthenticationMethod\"."
+ROOT deleteTwoFactorAuthenticationMethod argTypes=UUID
+SIGNATURE initiateOTPProvisioning(loginToken: String!, origin: String!): InitiateTwoFactorAuthenticationProvisioning!
+NOARGS initiateOTPProvisioning http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Field \"initiateOTPProvisioning\" argument \"loginToken\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG initiateOTPProvisioning http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Unknown argument \"zzParityProbe\" on field \"Mutation.initiateOTPProvisioning\"."
+BADARG initiateOTPProvisioning http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"method\" on field \"Mutation.initiateOTPProvisioning\"."
+UNAUTH initiateOTPProvisioning http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"method\" on field \"Mutation.initiateOTPProvisioning\"."
+ROOT initiateOTPProvisioning argTypes=String
+SIGNATURE initiateOTPProvisioningForAuthenticatedUser(): InitiateTwoFactorAuthenticationProvisioning!
+NOARGS initiateOTPProvisioningForAuthenticatedUser SKIP no declared arguments
+UNKNOWNARG initiateOTPProvisioningForAuthenticatedUser http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Unknown argument \"zzParityProbe\" on field \"Mutation.initiateOTPProvisioningForAuthenticatedUser\"."
+BADARG initiateOTPProvisioningForAuthenticatedUser http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="Unknown argument \"method\" on field \"Mutation.initiateOTPProvisioningForAuthenticatedUser\"."
+UNAUTH initiateOTPProvisioningForAuthenticatedUser http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="Unknown argument \"method\" on field \"Mutation.initiateOTPProvisioningForAuthenticatedUser\"."
+ROOT initiateOTPProvisioningForAuthenticatedUser argTypes=-
+SIGNATURE generateTwoFactorAuthenticationRecoveryCode(userId: UUID!, otp: String): TwoFactorAuthenticationRecoveryCode!
+NOARGS generateTwoFactorAuthenticationRecoveryCode http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"generateTwoFactorAuthenticationRecoveryCode\" argument \"userId\" of type \"UUID!\" is required, but it was not provided."
+UNKNOWNARG generateTwoFactorAuthenticationRecoveryCode http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.generateTwoFactorAuthenticationRecoveryCode\"."
+BADARG generateTwoFactorAuthenticationRecoveryCode http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"methodId\" on field \"Mutation.generateTwoFactorAuthenticationRecoveryCode\"."
+UNAUTH generateTwoFactorAuthenticationRecoveryCode http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"methodId\" on field \"Mutation.generateTwoFactorAuthenticationRecoveryCode\"."
+ROOT generateTwoFactorAuthenticationRecoveryCode argTypes=String,UUID
+SIGNATURE getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode: String!, loginToken: String!, captchaToken: String, origin: String!): TwoFactorAuthenticationRecoveryCodeRedemption!
+NOARGS getAuthTokensFromTwoFactorAuthenticationRecoveryCode http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Field \"getAuthTokensFromTwoFactorAuthenticationRecoveryCode\" argument \"recoveryCode\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG getAuthTokensFromTwoFactorAuthenticationRecoveryCode http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=4 message="Unknown argument \"zzParityProbe\" on field \"Mutation.getAuthTokensFromTwoFactorAuthenticationRecoveryCode\"."
+BADARG getAuthTokensFromTwoFactorAuthenticationRecoveryCode http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=4 message="Unknown argument \"twoFactorAuthenticationRecoveryToken\" on field \"Mutation.getAuthTokensFromTwoFactorAuthenticationRecoveryCode\"."
+UNAUTH getAuthTokensFromTwoFactorAuthenticationRecoveryCode http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=4 message="Unknown argument \"twoFactorAuthenticationRecoveryToken\" on field \"Mutation.getAuthTokensFromTwoFactorAuthenticationRecoveryCode\"."
+ROOT getAuthTokensFromTwoFactorAuthenticationRecoveryCode argTypes=String
+SIGNATURE getAuthTokensFromOTP(otp: String!, loginToken: String!, captchaToken: String, origin: String!): AuthTokens!
+NOARGS getAuthTokensFromOTP http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Field \"getAuthTokensFromOTP\" argument \"otp\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG getAuthTokensFromOTP http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=4 message="Unknown argument \"zzParityProbe\" on field \"Mutation.getAuthTokensFromOTP\"."
+BADARG getAuthTokensFromOTP http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Field \"getAuthTokensFromOTP\" argument \"loginToken\" of type \"String!\" is required, but it was not provided."
+UNAUTH getAuthTokensFromOTP http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Field \"getAuthTokensFromOTP\" argument \"loginToken\" of type \"String!\" is required, but it was not provided."
+ROOT getAuthTokensFromOTP argTypes=String
+SIGNATURE verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: String!): VerifyTwoFactorAuthenticationMethod!
+NOARGS verifyTwoFactorAuthenticationMethodForAuthenticatedUser http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"verifyTwoFactorAuthenticationMethodForAuthenticatedUser\" argument \"otp\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG verifyTwoFactorAuthenticationMethodForAuthenticatedUser http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.verifyTwoFactorAuthenticationMethodForAuthenticatedUser\"."
+BADARG verifyTwoFactorAuthenticationMethodForAuthenticatedUser http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"twoFactorAuthenticationMethodId\" on field \"Mutation.verifyTwoFactorAuthenticationMethodForAuthenticatedUser\"."
+UNAUTH verifyTwoFactorAuthenticationMethodForAuthenticatedUser http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=3 message="Unknown argument \"twoFactorAuthenticationMethodId\" on field \"Mutation.verifyTwoFactorAuthenticationMethodForAuthenticatedUser\"."
+ROOT verifyTwoFactorAuthenticationMethodForAuthenticatedUser argTypes=String
+SIGNATURE getAuthTokensFromSSOExchangeToken(ssoExchangeToken: String!): AuthTokens!
+NOARGS getAuthTokensFromSSOExchangeToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"getAuthTokensFromSSOExchangeToken\" argument \"ssoExchangeToken\" of type \"String!\" is required, but it was not provided."
+UNKNOWNARG getAuthTokensFromSSOExchangeToken http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.getAuthTokensFromSSOExchangeToken\"."
+BADARG getAuthTokensFromSSOExchangeToken http=200 code=BAD_USER_INPUT subCode=- data=null errorCount=1 message="ssoExchangeToken should not be empty"
+UNAUTH getAuthTokensFromSSOExchangeToken http=200 code=BAD_USER_INPUT subCode=- data=null errorCount=1 message="ssoExchangeToken should not be empty"
+ROOT getAuthTokensFromSSOExchangeToken argTypes=String
+SIGNATURE impersonate(userId: UUID!, workspaceId: UUID!): Impersonate!
+NOARGS impersonate http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Field \"impersonate\" argument \"userId\" of type \"UUID!\" is required, but it was not provided."
+UNKNOWNARG impersonate http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=3 message="Unknown argument \"zzParityProbe\" on field \"Mutation.impersonate\"."
+BADARG impersonate http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, but it was not provided."
+UNAUTH impersonate http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=1 message="Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, but it was not provided."
+ROOT impersonate argTypes=UUID
+SIGNATURE stopImpersonation(): StopImpersonation!
+NOARGS stopImpersonation SKIP no declared arguments
+UNKNOWNARG stopImpersonation http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Unknown argument \"zzParityProbe\" on field \"Mutation.stopImpersonation\"."
+BADARG stopImpersonation http=200 code=FORBIDDEN subCode=FORBIDDEN_EXCEPTION data=null errorCount=1 message="Not currently impersonating"
+UNAUTH stopImpersonation http=200 code=UNAUTHENTICATED subCode=UNAUTHENTICATED data=null errorCount=1 message="Missing authentication token"
+ROOT stopImpersonation argTypes=-
+SIGNATURE activateWorkspace(data: ActivateWorkspaceInput!): Workspace!
+NOARGS activateWorkspace http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=1 message="Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided."
+UNKNOWNARG activateWorkspace http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- errorCount=2 message="Unknown argument \"zzParityProbe\" on field \"Mutation.activateWorkspace\"."
+BADARG activateWorkspace http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"subdomain\" on field \"Mutation.activateWorkspace\"."
+UNAUTH activateWorkspace http=200 code=GRAPHQL_VALIDATION_FAILED subCode=- data=null errorCount=2 message="Unknown argument \"subdomain\" on field \"Mutation.activateWorkspace\"."
+ROOT activateWorkspace argTypes=ActivateWorkspaceInput

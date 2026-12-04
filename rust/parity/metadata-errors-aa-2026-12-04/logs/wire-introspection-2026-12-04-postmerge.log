@@ -1,0 +1,15 @@
+START=2026-12-04T09:13:53Z
+TIP=5a8292fe
+BIN_MTIME=2026-12-04T16:13:53Z SRC_MTIME=2026-12-04T16:12:38Z
+DIST_MISSING=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/front-app/dist
+SERVER_PID=89226 NODE_PORT=3050
+SERVER_READY=1
+workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590 -> /tmp/aab-introspection-port.json
+MINT_PORT_RC=0
+wrote /tmp/aab-introspection-ref.json token_len 668 workspaces 1
+MINT_REF_RC=0
+REF_HEALTH=http=200
+PROBE_PORT_RC=0
+PROBE_REF_RC=0
+SERVER_STOPPED=1
+INTROSPECTION_LEG_DONE=2026-12-04T09:13:56Z

@@ -1,4 +1,5 @@
 pub mod ai_front_components;
+pub mod ai_generate_text;
 pub mod application_registration_claim;
 pub mod front_components;
 pub mod open_api;
@@ -63,6 +64,10 @@ pub fn routes() -> Router<AppState> {
         .route(
             "/rest/ai-front-components/drafts/{draft_id}/preview-error",
             any(ai_front_components::preview_error_route),
+        )
+        .route(
+            "/rest/ai/generate-text",
+            any(ai_generate_text::generate_text_route),
         )
         .route(
             "/application-registration-claim/github/callback",

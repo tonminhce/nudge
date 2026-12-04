@@ -1,0 +1,134 @@
+[
+ {
+  "i": 10,
+  "tag": "a",
+  "cls": "chat-icon-button",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1340,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 11,
+  "tag": "button",
+  "cls": "chat-icon-button",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1372,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 12,
+  "tag": "button",
+  "cls": "chat-icon-button chat-icon-button--inline",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1404,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 13,
+  "tag": "button",
+  "cls": "chat-prompt-button",
+  "label": "Create a workflow",
+  "w": 149,
+  "h": 32,
+  "x": 609,
+  "y": 439,
+  "inMain": true
+ },
+ {
+  "i": 14,
+  "tag": "button",
+  "cls": "chat-prompt-button",
+  "label": "Create a record",
+  "w": 132,
+  "h": 32,
+  "x": 766,
+  "y": 439,
+  "inMain": true
+ },
+ {
+  "i": 15,
+  "tag": "button",
+  "cls": "chat-prompt-button",
+  "label": "See what I can do",
+  "w": 146,
+  "h": 32,
+  "x": 906,
+  "y": 439,
+  "inMain": true
+ },
+ {
+  "i": 16,
+  "tag": "div",
+  "cls": "tiptap ProseMirror",
+  "label": "",
+  "w": 718,
+  "h": 24,
+  "x": 472,
+  "y": 552,
+  "inMain": true
+ },
+ {
+  "i": 18,
+  "tag": "button",
+  "cls": "chat-icon-button chat-icon-button--ghost",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 472,
+  "y": 590,
+  "inMain": true
+ },
+ {
+  "i": 19,
+  "tag": "button",
+  "cls": "chat-icon-button chat-icon-button--ghost",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 498,
+  "y": 590,
+  "inMain": true
+ },
+ {
+  "i": 20,
+  "tag": "button",
+  "cls": "chat-icon-button chat-icon-button--ghost",
+  "label": "x",
+  "w": 24,
+  "h": 24,
+  "x": 524,
+  "y": 590,
+  "inMain": true
+ },
+ {
+  "i": 21,
+  "tag": "button",
+  "cls": "chat-icon-button chat-icon-button--tier",
+  "label": "",
+  "w": 42,
+  "h": 24,
+  "x": 1116,
+  "y": 590,
+  "inMain": true
+ },
+ {
+  "i": 22,
+  "tag": "button",
+  "cls": "chat-icon-button chat-icon-button--send",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1166,
+  "y": 590,
+  "inMain": true
+ }
+]

@@ -1,0 +1,14 @@
+connect=http://127.0.0.1:3000/metadata path=/metadata
+__type(Query) http=200 fields=0
+    errors=[{"message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".", "extensions": {"code": "GRAPHQL_VALIDATION_FAIL
+__type(Query, includeDeprecated) http=200 fields=0 deprecated=0
+__type(Mutation) http=200 fields=0
+    errors=[{"message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".", "extensions": {"code": "GRAPHQL_VALIDATION_FAIL
+__type(Mutation, includeDeprecated) http=200 fields=0 deprecated=0
+currentWorkspace     http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "name" on type "Workspace".
+recordPermissions    http=200 declared=absent data[recordPermissions=list] code=- message=-
+search               http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "search" on type "Query".
+abortFileUpload      http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "abortFileUpload" on type "Mutation".
+completeFileUpload   http=200 declared=absent data[completeFileUpload=dict] code=- message=-
+createFileUpload     http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Field "createFileUpload" argument "fileFolder" of type "FileFolder!" is required, but it was not provided.
+search-typename      http=200 declared=absent data[-] code=GRAPHQL_VALIDATION_FAILED message=Cannot query field "search" on type "Query".

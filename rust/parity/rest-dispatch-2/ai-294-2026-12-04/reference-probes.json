@@ -1,0 +1,322 @@
+{
+ "target": "http://127.0.0.1:3001",
+ "hostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "legs": [
+  {
+   "label": "GET /rest/ai",
+   "method": "GET",
+   "path": "/rest/ai",
+   "auth": true,
+   "contentTypeSent": null,
+   "result": {
+    "status": 400,
+    "bodyLen": 100,
+    "head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"object 'ai' not found. eg: companies\"]}",
+    "keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-length",
+     "content-type",
+     "date",
+     "etag",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "declaredLength": "100"
+   }
+  },
+  {
+   "label": "GET /rest/ai/generate-text",
+   "method": "GET",
+   "path": "/rest/ai/generate-text",
+   "auth": true,
+   "contentTypeSent": null,
+   "result": {
+    "status": 400,
+    "bodyLen": 99,
+    "head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}",
+    "keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-length",
+     "content-type",
+     "date",
+     "etag",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "declaredLength": "99"
+   }
+  },
+  {
+   "label": "POST /rest/ai/generate-text {}",
+   "method": "POST",
+   "path": "/rest/ai/generate-text",
+   "auth": true,
+   "contentTypeSent": null,
+   "result": {
+    "status": 403,
+    "bodyLen": 131,
+    "head": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"Entity performing the request does not have permission\"],\"code\":\"PERMISSION_DENIED\"}",
+    "keys": [
+     "statusCode",
+     "error",
+     "messages",
+     "code"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-length",
+     "content-type",
+     "date",
+     "etag",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "declaredLength": "131"
+   }
+  },
+  {
+   "label": "POST /rest/ai/generate-text {\"garbage\":1}",
+   "method": "POST",
+   "path": "/rest/ai/generate-text",
+   "auth": true,
+   "contentTypeSent": null,
+   "result": {
+    "status": 403,
+    "bodyLen": 131,
+    "head": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"Entity performing the request does not have permission\"],\"code\":\"PERMISSION_DENIED\"}",
+    "keys": [
+     "statusCode",
+     "error",
+     "messages",
+     "code"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-length",
+     "content-type",
+     "date",
+     "etag",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "declaredLength": "131"
+   }
+  },
+  {
+   "label": "POST /rest/ai/generate-text []",
+   "method": "POST",
+   "path": "/rest/ai/generate-text",
+   "auth": true,
+   "contentTypeSent": null,
+   "result": {
+    "status": 403,
+    "bodyLen": 131,
+    "head": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"Entity performing the request does not have permission\"],\"code\":\"PERMISSION_DENIED\"}",
+    "keys": [
+     "statusCode",
+     "error",
+     "messages",
+     "code"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-length",
+     "content-type",
+     "date",
+     "etag",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "declaredLength": "131"
+   }
+  },
+  {
+   "label": "POST /rest/ai/generate-text {\"garbage\":1} +ct",
+   "method": "POST",
+   "path": "/rest/ai/generate-text",
+   "auth": true,
+   "contentTypeSent": "application/json",
+   "result": {
+    "status": 403,
+    "bodyLen": 131,
+    "head": "{\"statusCode\":403,\"error\":\"Error\",\"messages\":[\"Entity performing the request does not have permission\"],\"code\":\"PERMISSION_DENIED\"}",
+    "keys": [
+     "statusCode",
+     "error",
+     "messages",
+     "code"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-length",
+     "content-type",
+     "date",
+     "etag",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "declaredLength": "131"
+   }
+  },
+  {
+   "label": "POST /rest/ai/generate-text no-auth",
+   "method": "POST",
+   "path": "/rest/ai/generate-text",
+   "auth": false,
+   "contentTypeSent": null,
+   "result": {
+    "status": 403,
+    "bodyLen": 92,
+    "head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "keys": [
+     "statusCode",
+     "messages",
+     "error"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-type",
+     "date",
+     "transfer-encoding",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json",
+    "declaredLength": null
+   }
+  },
+  {
+   "label": "GET /rest/ai/generate-text no-auth",
+   "method": "GET",
+   "path": "/rest/ai/generate-text",
+   "auth": false,
+   "contentTypeSent": null,
+   "result": {
+    "status": 403,
+    "bodyLen": 92,
+    "head": "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+    "keys": [
+     "statusCode",
+     "messages",
+     "error"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-type",
+     "date",
+     "transfer-encoding",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json",
+    "declaredLength": null
+   }
+  },
+  {
+   "label": "PUT /rest/ai/generate-text {}",
+   "method": "PUT",
+   "path": "/rest/ai/generate-text",
+   "auth": true,
+   "contentTypeSent": null,
+   "result": {
+    "status": 400,
+    "bodyLen": 99,
+    "head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}",
+    "keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-length",
+     "content-type",
+     "date",
+     "etag",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "declaredLength": "99"
+   }
+  },
+  {
+   "label": "DELETE /rest/ai/generate-text",
+   "method": "DELETE",
+   "path": "/rest/ai/generate-text",
+   "auth": true,
+   "contentTypeSent": null,
+   "result": {
+    "status": 400,
+    "bodyLen": 99,
+    "head": "{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}",
+    "keys": [
+     "statusCode",
+     "error",
+     "messages"
+    ],
+    "names": [
+     "access-control-allow-credentials",
+     "access-control-allow-origin",
+     "access-control-expose-headers",
+     "connection",
+     "content-length",
+     "content-type",
+     "date",
+     "etag",
+     "vary",
+     "x-powered-by"
+    ],
+    "contentType": "application/json; charset=utf-8",
+    "declaredLength": "99"
+   }
+  }
+ ],
+ "window": 240,
+ "tokenFile": "/tmp/rd2/ref-token-294.json",
+ "writesIssued": "GET plus POST/PUT/DELETE whose payloads are invalid by construction (empty object, an unrecognized key, a JSON array) - no AI input DTO field is present, so nothing reaches a generation handler",
+ "readProbe": true
+}

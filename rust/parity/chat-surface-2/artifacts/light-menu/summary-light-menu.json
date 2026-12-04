@@ -1,0 +1,108 @@
+{
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "theme": "light",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 238,
+    "second": 238
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+   "landedPath": "/chat",
+   "title": "Twenty",
+   "nodeCount": 239,
+   "visibleCount": 215,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 292,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 780,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 1679,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2834,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 120,
+     "surface": true,
+     "skeleton": 6,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4649,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 238,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 1,
+     "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "namedStates": [
+    {
+     "name": "header-command-menu",
+     "sel": "[data-testid=\"page-header-side-panel-button\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    }
+   ]
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "rootTheme": null,
+  "bodyBg": "color(display-p3 0.945 0.945 0.945)",
+  "stored": "[object Object]",
+  "storedNudge": null
+ }
+}

@@ -3,6 +3,45 @@
 Audit date: 2026-12-02 (final revision of the 2026-12-01/02 wave). `origin/main` = `e09a9a5a`, closing gate GREEN: fmt 0, clippy 0, harness 1554/0, front-app 323/0. The credential probe now scores **80 / 80** on both bases and the `User` field probe **40 / 40**.
 rows are listed at the end with the lane that owns each one.
 
+## Re-stated 2026-12-04 after the batch AN publish
+
+`origin/main` = `89a2ea82`; batches AA through AN are published (fourteen batches, every one with
+`GATE_DONE` and `HARNESS_RC=0`: 3436, 3439, 3439, 3440, 3440, 3440, 3447, 3450, 3455, 3472, 3478
+passed / 0 failed in the harness leg, each with its verdict and logs under
+`rust/parity/batch-<x>/gate-2026-12-04-round1/`). **The objective is NOT achieved.** The measured
+ledger is now **50 rows / 45 groups / 0 measurement gaps** (it was 69 / 53 / 6 after batch AA):
+
+| family | rows | owner | note |
+| --- | --- | --- | --- |
+| route-extra | 35 | auth-transport (routes) + meta-converge (roots) | the port's REST /auth routes the reference does not have; the reference declares NO REST auth route at all (404), its 401 lives only in GraphQL `extensions`, and only 8 of the port's 35 auth GraphQL roots were real - the rest were `STUB_ROOTS`. Closing them needs the roots real first, which needs a visibility grant on the private auth functions (in flight) and then the frontend moved and the registrations dropped |
+| error-contentType | 6 | meta-converge | the reference has TWO raw writers (bare for a rejected credential, charset for a validation error); the seam now marks the credential rejection bare (3 rows closed) - the 5 remaining core-plane validation rows and `missing-token:metadata` need the core writer measured |
+| op-extra | 6 | meta-converge (5) + core-introspection (1) | port-only roots; `abortFileUpload` is a deliberate KEEP decided by census (ref core 418 roots / 0 upload names vs port 410 / 3, flip rc 101) |
+| framing | 2 | rest-dispatch (1) + meta-converge (1) | `POST /rest/ai/generate-text` reference 403 vs port 400 (the guard must precede the body validation); `POST /metadata` reference 400 vs port 200 |
+| introspection | 1 | meta-converge | the metadata plane rejects `__schema`/`__type`; the core plane serves them |
+
+Closed in this cycle with two-sided evidence: the `type-missing` family (32 rows - the reference's
+32 core filter types are now declared through one `CORE_FILTER_SHAPES` table), `error-hasLocations`
+(6 rows), the credential-rejection content types (3 rows), the last `route-missing` row, both
+`route-extra` invite-hash rows, and #202 (the record-index Filter CTA is now the reference's floating
+popover, with the DOM + pixel pair under `rust/parity/ui-parity-2026-12-04/`). #209/#210 closed as
+parity after the lane corrected the premise (the reference has no NUMERIC/POSITION/TS_VECTOR cell and
+its RATING cell is the 5-star slider the port already renders).
+
+Instrument changes that made the ledger truthful: the core-plane TYPE-NAME leg (the reference's
+undeclared types are now rows), the deterministic expired-token probe (the aged token is retained as
+fuel, so the expiry case is measured on every run instead of alternating), the coverage leg now
+counting an unpublished type as a miss instead of skipping it (metadata dtoTypes 357/409 = 87.3%,
+dtoFields 3802/4562 = 83.3%; core 534/534 and 15226/15226), and the parity token tools signing in
+over the GraphQL roots instead of the REST /auth routes.
+
+Frontend tier, still the least measured part of the objective: the ui-parity lane owns the empty
+states, the sort UI, the keyboard shortcuts (including the reference's `shift+/` Keyboard-shortcuts
+dialog, which the port does not have), the ArrowDown visual row focus, the side panel as a ROUTE,
+#221 (the record-row drag - the port's helpers were cut from main because nothing called them), the
+animation/interaction states, and the four cell types; the chat-surface lane owns the #201 pair (its
+reference half is published, its port half and the run-queueing behaviour pair are in flight); the
+mcp-tool lane owns #159, the last unexecuted workflow action type (MCP_TOOL execution semantics).
+
 ## Re-stated 2026-12-04 after the batch AA-AI publishes
 
 `origin/main` = `4f812476`; batches AA, AB, AC, AD, AE, AF, AG and AH are published, batch AI (the
