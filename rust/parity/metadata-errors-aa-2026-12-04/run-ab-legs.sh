@@ -36,6 +36,15 @@ say "LOCATIONS_FLIP_RC=$?"
 GROUP=root-fields sh "$PDIR/flip-pins.sh" >> "$LOG" 2>&1
 say "ROOT_FLIP_RC=$?"
 
+GROUP=check-user sh "$PDIR/flip-pins.sh" >> "$LOG" 2>&1
+say "CHECK_USER_FLIP_RC=$?"
+
+GROUP=type-ref sh "$PDIR/flip-pins.sh" >> "$LOG" 2>&1
+say "TYPE_REF_FLIP_RC=$?"
+
+GROUP=content-type sh "$PDIR/flip-pins.sh" >> "$LOG" 2>&1
+say "CONTENT_TYPE_FLIP_RC=$?"
+
 export NUDGE_TEST_DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5444/nudge_aa310_flip'
 export TEST_REDIS_URL='redis://127.0.0.1:6391/14'
 export TEST_METADATA_REDIS_URL='redis://127.0.0.1:6380/15'
@@ -61,7 +70,13 @@ say "--- copied from /tmp/mc-locations-flip.log ---"
 cat /tmp/mc-locations-flip.log >> "$LOG" 2>&1
 say "--- copied from /tmp/mc-root-fields-flip.log ---"
 cat /tmp/mc-root-fields-flip.log >> "$LOG" 2>&1
+say "--- copied from /tmp/mc-check-user-flip.log ---"
+cat /tmp/mc-check-user-flip.log >> "$LOG" 2>&1
+say "--- copied from /tmp/mc-type-ref-flip.log ---"
+cat /tmp/mc-type-ref-flip.log >> "$LOG" 2>&1
+say "--- copied from /tmp/mc-content-type-flip.log ---"
+cat /tmp/mc-content-type-flip.log >> "$LOG" 2>&1
 
 df -k /Users/tonminh-mac | tail -1 | awk '{print "POSTCHECK_FREE_KIB="$4}'
 say "LEGS_DONE=$(date -u +%FT%TZ)"
-grep -E '^(FMT_RC|CLIPPY_RC|BUILD_RC|ERROR_LEG_RC|COMPARE_RC|LOCATIONS_FLIP_RC|ROOT_FLIP_RC|MODULE_RC|MODULE_FAILED|FMT_RECHECK_RC)=' "$LOG"
+grep -E '^(FMT_RC|CLIPPY_RC|BUILD_RC|ERROR_LEG_RC|COMPARE_RC|LOCATIONS_FLIP_RC|ROOT_FLIP_RC|CHECK_USER_FLIP_RC|TYPE_REF_FLIP_RC|CONTENT_TYPE_FLIP_RC|MODULE_RC|MODULE_FAILED|FMT_RECHECK_RC)=' "$LOG"

@@ -1930,7 +1930,8 @@ async fn check_user_exists(
 ) -> Result<Value, GraphQlError> {
     let Some(email) = check_user_email_argument(
         &public_argument_text(selection, variables, "email").unwrap_or_default(),
-    )? else {
+    )?
+    else {
         return Ok(absent_user_answer());
     };
     let user: Option<(Uuid, bool)> = sqlx::query_as(

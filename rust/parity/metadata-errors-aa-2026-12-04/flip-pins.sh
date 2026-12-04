@@ -12,8 +12,14 @@ MUT=$PDIR/flip_mutate.py
 SEL=$WT/rust/crates/server/src/metadata/api/selection.rs
 GQL=$WT/rust/crates/server/src/metadata/api/graphql.rs
 HDL=$WT/rust/crates/server/src/metadata/api/handlers.rs
+API=$WT/rust/crates/server/src/metadata/api.rs
+CHS=$WT/rust/crates/server/src/routes/json_charset.rs
 GROUP=${GROUP:-locations}
 case "$GROUP" in
+  content-type)
+    TEST=the_bare_content_type
+    FILES="$API $CHS"
+    ;;
   root-fields)
     TEST=the_metadata_plane_keeps_the_roots
     FILES="$SEL $GQL"

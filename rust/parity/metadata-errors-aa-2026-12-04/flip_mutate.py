@@ -3,9 +3,9 @@
 
 Each mutant removes one mechanism that a pin on this block depends on: the eight that make a
 `/metadata` validation error carry the reference's `locations` entry, the four that keep the
-reference's root fields declared, the seven that build an introspected `type` reference, and the
-two that make `checkUserExists` answer `exists:false` instead of erroring. A mutant that no pin
-notices means that mechanism is unproven. `anchors` counts the matches for every anchor without
+reference's root fields declared, the seven that build an introspected `type` reference, the two
+that make `checkUserExists` answer `exists:false` instead of erroring, and the two that carry a
+rejected metadata credential past the charset rewrite. A mutant that no pin notices means that mechanism is unproven. `anchors` counts the matches for every anchor without
 writing anything.
 
 Prints `ANCHOR_HITS=<n>` and exits 3 when an anchor is not unique, so a renamed or duplicated
@@ -17,6 +17,8 @@ import sys
 SEL = "crates/server/src/metadata/api/selection.rs"
 GQL = "crates/server/src/metadata/api/graphql.rs"
 HDL = "crates/server/src/metadata/api/handlers.rs"
+API = "crates/server/src/metadata/api.rs"
+CHS = "crates/server/src/routes/json_charset.rs"
 
 TYPE_ARM = (
     '            "type" => declared_type\n'
@@ -206,6 +208,20 @@ MUTANTS = {
         MALFORMED_OK,
         "an empty email must be refused rather than answered as absent",
     ),
+    "rejection-marker-removed": (
+        API,
+        "    mark_bare_content_type(graphql_json_response(StatusCode::OK, headers, payload))\n",
+        "    graphql_json_response(StatusCode::OK, headers, payload)\n",
+        "must carry the marker that keeps it bare",
+    ),
+    "charset-layer-ignores-marker": (
+        CHS,
+        "    if keeps_bare_content_type(&path, response.status())\n"
+        "        || response.extensions().get::<BareContentType>().is_some()\n"
+        "    {\n",
+        "    if keeps_bare_content_type(&path, response.status()) {\n",
+        "must not be rewritten here",
+    ),
 }
 
 
@@ -238,6 +254,10 @@ GROUPS = {
     "check-user": (
         "check-user-empty-allowed",
         "check-user-malformed-refused",
+    ),
+    "content-type": (
+        "charset-layer-ignores-marker",
+        "rejection-marker-removed",
     ),
 }
 
