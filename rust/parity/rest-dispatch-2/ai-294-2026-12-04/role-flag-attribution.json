@@ -1,0 +1,61 @@
+{
+ "measuredAt": "2026-12-04T10:56:32Z",
+ "purpose": "flag-level attribution of framing:POST /rest/ai/generate-text (reference 403/131 vs port 400/99)",
+ "decidingRule": "AI is in TOOL_PERMISSION_FLAGS, so the grant is role.canAccessAllTools (explicit rows OR'd in); port rust/crates/server/src/permissions/settings.rs:25-32, reference engine/permissions/internal/role/utils/has-role-wide-access-to-permission-flag.util.ts",
+ "reference": {
+  "deployment": "http://127.0.0.1:3001, Host ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001, workspace 146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+  "probe": "read-only GraphQL query only (getRoles, getRole) - no mutation, no REST write",
+  "roles": [
+   {
+    "label": "Admin",
+    "universalIdentifier": "20202020-02c2-43f2-b94d-cab1f2b532eb",
+    "isEditable": true,
+    "canAccessAllTools": false,
+    "applicationId": "a9a498ba-1890-4c8f-9899-fcbd305fe99d"
+   },
+   {
+    "label": "Member",
+    "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e",
+    "isEditable": true,
+    "canAccessAllTools": false,
+    "applicationId": "a9a498ba-1890-4c8f-9899-fcbd305fe99d"
+   }
+  ],
+  "adminRole": {
+   "label": "Admin",
+   "canAccessAllTools": false,
+   "canUpdateAllSettings": true,
+   "permissionFlags": []
+  },
+  "explicitFlagRows": 0,
+  "conclusion": "Admin carries canAccessAllTools=false AND no explicit AI row, so the reference's guard refusal is correct for its own data"
+ },
+ "port": {
+  "database": "nudge_ui_parity @127.0.0.1:5444, workspace 225e7928-607e-438c-b6c2-950a7b675206",
+  "probe": "psql read-only SELECT on core.role and core.\"rolePermissionFlag\"",
+  "roles": [
+   {
+    "label": "Admin",
+    "canAccessAllTools": true,
+    "canUpdateAllSettings": true,
+    "isEditable": true,
+    "universalIdentifier": "20202020-02c2-43f2-b94d-cab1f2b532eb"
+   },
+   {
+    "label": "Member",
+    "canAccessAllTools": false,
+    "canUpdateAllSettings": false,
+    "isEditable": true,
+    "universalIdentifier": "20202020-a8a6-47ae-be79-e3601fa46a8e"
+   }
+  ],
+  "explicitFlagRows": 0,
+  "seedSource": "rust/crates/server/src/standard_application/definitions.rs:50-54 (canAccessAllTools=true on the standard Admin row); rust/tools/seed-parity-fixture.py contains no assignment of this column",
+  "conclusion": "Admin carries canAccessAllTools=true, so AI is granted and the mount delegates to the dispatcher, which answers 400/99"
+ },
+ "pinnedSourceAgreement": {
+  "referenceBuilder": "twenty-v2.61.0 packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/utils/role-metadata/create-standard-flat-role-metadata.util.ts:19 sets canAccessAllTools: true for the Admin label (member builder: role.service.ts:510 also true)",
+  "observed": "the deployment's rows carry the standard universalIdentifiers but the pre-standard flag values, and both sides report isEditable=true",
+  "reading": "the divergence is in the reference deployment's role DATA, not in either implementation: both codebases grant AI to Admin"
+ }
+}

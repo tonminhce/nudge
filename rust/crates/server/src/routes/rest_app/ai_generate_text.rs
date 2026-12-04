@@ -122,6 +122,49 @@ mod tests {
         );
     }
 
+    #[tokio::test]
+    async fn the_mounted_path_denies_a_credential_whose_roles_lack_the_ai_flag() {
+        use axum::body::Body;
+        use tower::ServiceExt;
+        use uuid::Uuid;
+
+        use crate::auth::jwt_service::TokenType;
+
+        let state = crate::app_billing::test_support::redis_only_state("redis://127.0.0.1:6399");
+        let app = crate::routes::rest_app::routes().with_state(state);
+        let request = Request::builder()
+            .method(Method::POST)
+            .uri(GENERATE_TEXT_PATH)
+            .extension(AuthContext {
+                token_type: TokenType::Access,
+                user_id: Some(Uuid::new_v4()),
+                workspace_id: Some(Uuid::new_v4()),
+                user_workspace_id: Some(Uuid::new_v4()),
+                workspace_member_id: Some(Uuid::new_v4()),
+                api_key_id: None,
+                api_key_name: None,
+                agent_id: None,
+                auth_provider: None,
+                application: None,
+                is_impersonating: false,
+            })
+            .body(Body::from("{}"))
+            .expect("request builds");
+        let response = app.oneshot(request).await.expect("served");
+        assert_eq!(
+            response.status(),
+            StatusCode::FORBIDDEN,
+            "the registration in routes/rest_app/mod.rs must answer POST {GENERATE_TEXT_PATH} for \
+             a credentialed request whose roles carry no AI flag; an unregistered path reaches the \
+             record dispatcher, which answers 400"
+        );
+        assert_eq!(
+            body_of(response).await,
+            MEASURED_REFERENCE_HEAD,
+            "the 131-byte denial must come from the mount, before any dispatcher handling"
+        );
+    }
+
     #[test]
     fn the_ai_mount_only_takes_the_shape_the_reference_declares() {
         assert!(takes_over(&Method::POST, GENERATE_TEXT_PATH));

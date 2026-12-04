@@ -46,43 +46,72 @@ shape whose `permissionFlags` is the array of granted flag names. The seeded rol
 `nudge_ui_parity` carry only `UPLOAD_FILE`, and no leg here needs the AI flag — the measured leg is
 the refusal.
 
-## Port half — NOT MEASURED
+## Port half — MEASURED (round 2, 2026-12-04)
 
-The capture scripts and the comparison are in `/tmp/rd2` (`ai294-port.py`,
-`capture-ai294-green.sh`, `ai294-compare.py`). The port half could not be produced: the lane's build
-target `/tmp/nudge-target-rest-dispatch-2` was deleted mid-turn (at 10:15 it was 7.8 GB with a
-current binary; at 10:18 `rust/target` was a broken symlink and every cargo invocation failed with
-`Not a directory (os error 20)`). Nothing in this lane deleted it.
+The first port capture in this round was invalid and is not tracked: `ai294-port.py` takes its target
+from the `PORT_ORIGIN` environment variable (default `http://127.0.0.1:3082`) and ignores
+`sys.argv`, so passing the port as an argument sent every leg to a free port and each leg recorded
+`status=0`. The script was re-invoked with `PORT_ORIGIN=http://127.0.0.1:3068`.
 
-One port capture ran at 10:12 against whatever binary the symlink still resolved to and showed
-`POST /rest/ai/generate-text {}` answered **400/99 B** — the dispatcher, not the mount. That build
-was f7's mount-removed binary and the read raced the restore, so the capture is **discarded as
-non-decisive** and is not tracked here.
+The tracked capture (`port-probes-294-green.json`) ran against this lane's own binary
+(`cargo build -j 2 -p nudge-server`, `BUILD_RC=0`, mtime 17:40:27) served on port 3068 after a bind
+test showed it free, `/healthz` 200, with a token minted against that instance
+(`authProvider=password`, `type=ACCESS`). The leg-by-leg comparison against the reference capture is
+`comparison.json`: **6 of 10 legs agree on status, body bytes, content type and key order**, and the
+four divergences are exactly the credentialed `POST` variants.
+
+| legs | reference | port | agreement |
+| --- | --- | --- | --- |
+| `POST /rest/ai/generate-text` with `{}`, `{"garbage":1}`, `[]`, and the typed variant | 403 / 131 B | 400 / 99 B (94 B for `[]`) | status, bytes, key order differ — content type agrees |
+| `POST` / `GET` without a credential | 403 / 92 B, bare `application/json` | **403 / 92 B, bare `application/json`** | all four axes |
+| `GET /rest/ai` | 400 / 100 B | 400 / 100 B | all four axes |
+| `GET /rest/ai/generate-text`, `PUT`, `DELETE` | 400 / 99 B | 400 / 99 B | all four axes |
+
+The `no-auth` pair is the point: the port already reproduces the reference's credential-less frame
+byte for byte, so the unauthenticated arm is at parity and the row's divergence is confined to what
+the two accepted credentials are granted.
 
 ## Pins and flips
 
-Battery `/tmp/rd2/ai294-suite.log` (green at 09:25Z: `GREEN_PINS_RC=0`, `GREEN_LIVE_RC=0`; build
-`BUILD_RC=0`; final green 10:05Z `FINAL_PINS_RC=0`, `FINAL_LIVE_RC=0`, restored sources
-`SRC_RESTORED_IDENTICAL=1`, `MNT_RESTORED_IDENTICAL=1`).
+Battery `/tmp/rd2/ai294-round2.log`. Green before and after with the sources byte-identical:
+`GREEN_MODULE=RC=0` (5 passed, 0 `^error` lines), `GREEN_LIVE=RC=0` (1 passed), `GREEN_AFTER=RC=0`
+(5 passed), `SRC_FINAL=identical`, `MNT_FINAL=identical`, `fmt=0`.
 
-| flip | mutation | rc | failing test |
-| --- | --- | --- | --- |
-| f1-drop-path | `method == Method::POST && path == GENERATE_TEXT_PATH` → `method == Method::POST` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares` |
-| f2-drop-method | same conjunction → `path == GENERATE_TEXT_PATH` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares` |
-| f4-wrong-key | `permissionFlags` → `recordsPermissions` | 101 | `the_gate_reads_the_granted_flag_list_the_guard_declares` |
-| f5-nest-frame | `application_error` → `nest_error` | 101 | `the_denied_leg_is_what_the_mount_emits_and_not_a_rewritten_nest_error` |
-| f6-message-drift | `does not have permission"` → `does not have the permission"` | 101 | `the_ai_denial_is_the_reference_frame_key_for_key_and_byte_for_byte` |
-| f3-any-flag | `.any(\|flag\| flag.as_str() == Some(AI_PERMISSION_FLAG))` → `!flags.is_empty()` | **not measured** — the `perl` pattern was missing one closing paren, `APPLIED=0`, and an unapplied mutant with rc 0 is not a leg | target `the_gate_reads_the_granted_flag_list_the_guard_declares` |
-| f7-mount-removed | registration deleted from `routes/rest_app/mod.rs`, live pin only | **0 — NOT DECISIVE** | see below |
-| f8/f9/f12 | flag literal, denial status, guard polarity | **not run** | the battery invocation was invalid (`cargo test` rejects multiple positional filters — every leg returned rc 1 from argument parsing, not from a test) and then the target directory was lost |
+| flip | mutation | rc | failing test(s) | source |
+| --- | --- | --- | --- | --- |
+| f1-drop-path | `method == Method::POST && path == GENERATE_TEXT_PATH` → `method == Method::POST` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares` | round 1 |
+| f2-drop-method | same conjunction → `path == GENERATE_TEXT_PATH` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares` | round 1 |
+| f3-any-string | `flag.as_str() == Some(AI_PERMISSION_FLAG)` → `flag.is_string()` | 101 | `the_gate_reads_the_granted_flag_list_the_guard_declares` | round 2 |
+| f4-wrong-key | `permissionFlags` → `recordsPermissions` | 101 | `the_gate_reads_the_granted_flag_list_the_guard_declares` | round 1 |
+| f5-nest-frame | `application_error` → `nest_error` | 101 | `the_denied_leg_is_what_the_mount_emits_and_not_a_rewritten_nest_error` | round 1 |
+| f6-message-drift | `does not have permission"` → `does not have the permission"` | 101 | `the_ai_denial_is_the_reference_frame_key_for_key_and_byte_for_byte` | round 1 |
+| f8-flag-literal | `const AI_PERMISSION_FLAG: &str = "AI"` → `"Ai"` | 101 | `the_gate_reads_the_granted_flag_list_the_guard_declares` | round 2 |
+| f9-denial-status | denial `StatusCode::FORBIDDEN` → `UNAUTHORIZED` | 101 | `the_denied_leg_is_what_the_mount_emits_and_not_a_rewritten_nest_error`, `the_mounted_path_denies_a_credential_whose_roles_lack_the_ai_flag` | round 2 |
+| f12-guard-polarity | `if !ai_flag_granted(…)` → `if ai_flag_granted(…)` | 101 | `the_mounted_path_denies_a_credential_whose_roles_lack_the_ai_flag` | round 2 |
+| f13-mount-unregistered | the `/rest/ai/generate-text` `.route(…)` deleted from `routes/rest_app/mod.rs` | 101 | `the_mounted_path_denies_a_credential_whose_roles_lack_the_ai_flag` | round 2 |
+| f14-never-takes-over | `takes_over` body → `false` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares`, `the_mounted_path_denies_a_credential_whose_roles_lack_the_ai_flag` | round 2 |
 
-`f7-mount-removed` returned **0**, which is a real finding about the live pin: the no-auth
-credential refusal is produced by `AuthContext::from_request_parts` before any handler runs, so
-`the_ai_mount_leaves_the_unauthenticated_frame_of_the_reference_alone` proves the credential frame
-survives the new mount — it does **not** prove the mount is registered. A pin that would be decisive
-for the registration was written (inject an `AuthContext` extension so the extractor skips JWT
-verification, then assert 403 + the 131-byte frame) but could not be compiled after the target was
-lost, so it was **reverted rather than committed unverified**.
+Every leg names the test that failed, which is what proves the mutant was applied as well as compiled:
+a leg whose text was not edited cannot fail a test that passes unedited. The round-2 legs additionally
+print `APPLIED=1` and a per-leg `^error` count, and the round-1 legs ran from
+`/tmp/rd2/ai294-suite.log` under the same single-filter invocation.
+
+### Why f13 replaced the earlier f7
+
+`f7-mount-removed` (round 1, live pin only) returned **0**, which is a real finding about the live
+pin: the no-auth credential refusal is produced by `AuthContext::from_request_parts` before any
+handler runs, so `the_ai_mount_leaves_the_unauthenticated_frame_of_the_reference_alone` proves the
+credential frame survives the new mount — it does **not** prove the mount is registered.
+`the_mounted_path_denies_a_credential_whose_roles_lack_the_ai_flag` closes that hole: it injects an
+`AuthContext` extension so the extractor skips JWT verification, POSTs `{}`, and asserts 403 with the
+131-byte frame, so removing the registration (`f13`) makes the request reach the record dispatcher and
+the pin fails. It is also the pin that f12 and f14 flip.
+
+A first version of that pin used `super::routes()`, which does not resolve (inside
+`ai_generate_text::tests`, `super` is `ai_generate_text`, not `rest_app`); it made the whole crate
+fail to compile and every filtered leg in that round read rc 101, including the legs that were
+supposed to be green — that round's numbers are void and are not reproduced above. The pin now uses
+`crate::routes::rest_app::routes()`.
 
 ## Still open
 

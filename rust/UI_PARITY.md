@@ -11410,6 +11410,16 @@ before the handler runs (`AuthContext` is an extractor argument, and the no-auth
 `BadRequestException: 'generate-text' is not a valid entity name` — the same 99-byte shape measured
 for the reference's own `GET /rest/ai/generate-text`.
 
+The reference's two 403 arms are distinguishable by their own bytes, and the measured leg is the
+permission arm: an absent credential answers 403 with a 92-byte body whose keys are
+`statusCode,messages,error` and whose message is `Missing authentication token`
+(`rust/parity/rest-dispatch-2/ai-294-2026-12-04/reference-probes.json`, legs `POST … no-auth` and
+`GET … no-auth`), while the leg the differ measured answers 403 with 131 bytes, keys
+`statusCode,error,messages,code` and `code=PERMISSION_DENIED`. Had the framing probe arrived without
+an accepted token, the reference would have produced the 92-byte frame. It produced the 131-byte one,
+so authentication succeeded and the refusal came from the `requiredPermissionFlags:[AI]` check - the
+order of the two guards is not what the row is measuring.
+
 **Measured cause chain.**
 
 | link | evidence |
@@ -11418,26 +11428,61 @@ for the reference's own `GET /rest/ai/generate-text`.
 | the port probe identity is the parity Admin | `rust/tools/mint-port-token.py:54,86-88` signs in the `nudge-parity-creds` user in workspace `225e7928-607e-438c-b6c2-950a7b675206` (the `WS` the measure script pins at `measure-batch-ledger.sh:22`) |
 | `AI` is a tool-bucket flag | `"AI"` is the first entry of `TOOL_PERMISSION_FLAGS`, `rust/crates/server/src/permissions/model.rs:44` |
 | tool-bucket flags are granted by the wide-access boolean | `has_permission_flag` = explicit row `|| role.can_access_all_tools`, `rust/crates/server/src/permissions/settings.rs:25-32`; per-role set built at `permissions/loader.rs:393,418`; consumed by `current_user_workspace_permissions_for_auth` at `settings.rs:184-196` |
-| the port's Admin has that boolean ON | `psql nudge_ui_parity`: `Admin canAccessAllTools=true canUpdateAllSettings=true`, `Member ...=false` (workspace `225e7928-…`, 2 rows) |
-| the reference's Admin has it OFF | `POST /metadata` `query { currentUser { workspaceMembers { roles { label canAccessAllTools } } } }` → `Admin canAccessAllTools:false` on all three members (measured 2026-12-04, reference read-only, a query not a mutation) |
+| the port's Admin has that boolean ON | `psql nudge_ui_parity`: `Admin canAccessAllTools=true canUpdateAllSettings=true`, `Member ...=false` (workspace `225e7928-…`, 2 rows) - and the column is set by the test-support promotion at `rust/crates/server/src/metadata/api/test_support.rs:51-58` (`UPDATE core.role SET "canUpdateAllSettings" = true, "canAccessAllTools" = true`), NOT by the port's product default |
+| the port's product default is OFF | the workspace-activation insert `rust/crates/server/src/auth/service.rs:169-182` writes no `canAccessAllTools` column, and the DDL default is `false` (`rust/crates/server/src/migrations/core/20260101000100_core_baseline.sql:1578`) |
+| the promotion, not the default, is the whole difference | `select label, "canAccessAllTools", count(*) from core.role group by 1,2` → `Admin false` **59 rows**, `Admin true` **6 rows**; the six are the parity workspace plus five `Aggregate Parity` workspaces created 2026-12-03 09:37-09:47 |
+| the reference's deployed Admin has it OFF | read-only GraphQL on `:3001` (`getRoles { label universalIdentifier isEditable canAccessAllTools }`, then `getRole(id:) { … permissionFlags { flag } }`) → `Admin canAccessAllTools=false canUpdateAllSettings=true isEditable=true permissionFlags=[]`, `Member canAccessAllTools=false`, workspace `146e25fe-b7ca-4e0d-8e59-2c51e63d27e2` |
+| the reference's 2.61.0 SOURCE default is ON | `packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/utils/role-metadata/create-standard-flat-role-metadata.util.ts:19` (`canAccessAllTools: true`, and `isEditable: false` at `:17`); `role.service.ts:510` grants the same to Member - so the deployed row, which reports `isEditable=true`, is not that builder's output. Our own tooling does not write it: `rust/tools/seed-reference.py` (58 lines) never mentions a role |
 | the rules themselves agree | upstream `has-role-wide-access-to-permission-flag.util.ts` is `TOOL_PERMISSION_FLAGS.includes(flag) ? canAccessAllTools : canUpdateAllSettings`, and `is-permission-flag-granted-to-flat-role.util.ts` ORs it with the explicit rows - the port's `settings.rs:25-32` is that same expression |
 
 So the port's AI gate is behaving as both stacks' code says it should: the credential carries a role
 with `canAccessAllTools=true`, therefore `permissionFlags` includes `AI`, therefore the mount delegates
-and the dispatcher answers 400/99. The reference denies because its Admin role carries
-`canAccessAllTools=false` - a seed difference, not a route difference.
+and the dispatcher answers 400/99. The reference denies because its deployed Admin row carries
+`canAccessAllTools=false`. Neither implementation is diverging here - both default that column to
+`false` at the DDL level, and the port's parity workspace is `true` only because a test-support helper
+promotes it.
 
-**What would close the row, and who owns it.** Either the parity fixture's Admin role matches the
-reference deployment (`canAccessAllTools=false`, `rust/tools/seed-parity-fixture.py` - shared by every
-lane, so the coordinator's call, and it moves other flag-gated legs), or the ledger annotates this case
-as probe-identity-dependent. What will NOT close it honestly is a route-level override inside
-`ai_generate_text.rs` that ignores the port's own `permissionFlags` payload: that would make this one
-leg agree while every other AI-flag surface keeps the engine's answer, and it would be a route
-contradicting the permissions engine rather than parity.
+**What would close the row, and who owns it.** One column, on the probe identity:
 
-**Still unmeasured here** (environment, not scope): the port half of the two-sided capture for the
-credentialed POST. This lane's build target `/tmp/nudge-target-rest-dispatch-2` was deleted mid-turn
-10:15-10:18Z and `df -k /` has since hovered at 7.2-9.6 GiB against the 8,000,000 KiB floor, so a cold
-`cargo build -p nudge-server -j 2` was not started and no flip was run against a mount-less or
-flag-widened binary. The flip table for the denial legs is in
-`rust/parity/rest-dispatch-2/ai-294-2026-12-04/README.md`.
+```sql
+UPDATE core.role SET "canAccessAllTools" = false
+ WHERE "workspaceId" = '225e7928-607e-438c-b6c2-950a7b675206' AND label = 'Admin';
+```
+
+`canUpdateAllSettings` stays `true` (the reference's deployed row reports `true`), Member is already
+`false`, and `core."rolePermissionFlag"` holds 0 rows on both sides, so that single boolean is the
+entire difference between the two probe identities. The owner is the coordinator: `rust/tools/**` and
+`metadata/api/**` are outside this lane's files. **The trap to know about**: the promotion at
+`metadata/api/test_support.rs:51-58` re-applies the pair on every `fixture()` call, and the five
+`Aggregate Parity` workspaces dated 2026-12-03 are the fingerprint of it having run against this
+database - so a fixture-side `UPDATE` is only durable if the promoting helper is scoped to
+`canUpdateAllSettings`, or the measure script re-asserts the value immediately before the probes.
+What will NOT close it honestly is a route-level override inside `ai_generate_text.rs` that ignores
+the port's own `permissionFlags` payload: that would make this one leg agree while every other
+AI-flag surface keeps the engine's answer, and it would be a route contradicting the permissions
+engine rather than parity.
+
+**Instrument change the coordinator owns (the `guard-order` label).** `framing_cause` sees only the
+`diffs` strings, and the status divergence contributes just `status ref=%s port=%s`
+(`rust/tools/api-surface-diff.py:193`), so the regex at `:5982` (`status ref=403 port=(400|403)`)
+cannot tell the reference's two 403 arms apart and labels both `guard-order`. Pass the reference
+`bodyHead` from `_framing_shape` into the classifier and split on it: a body carrying
+`"code":"PERMISSION_DENIED"` / `does not have permission` means the credential was accepted and the
+two probes are different principals → label **`caller-permission-delta`**; a body equal to the
+credential-less frame (`Missing authentication token`, 92 B, bare `application/json`) while the port
+answers 400 is the genuine ordering case → keep **`guard-order`**. The selftest leg at
+`rust/tools/api-surface-diff.py:2648` pins `guard-order` for a refusal divergence, so its fixture
+needs the new marker.
+
+**Port half measured (2026-12-04, `feature/rest-dispatch-2`).** A lane-built binary
+(`rust/target/debug/nudge-server`, `BUILD_RC=0`, mtime 17:40:27) served on this lane's assigned port
+3068 (bind-tested free, `/healthz` 200) and probed with a token minted against that instance
+(`authProvider=password`, `type=ACCESS`):
+`rust/parity/rest-dispatch-2/ai-294-2026-12-04/port-probes-294-green.json`, compared leg-by-leg
+against the tracked reference capture in
+`rust/parity/rest-dispatch-2/ai-294-2026-12-04/comparison.json`. **6 of 10 legs agree byte-for-byte
+including header names, content type, declared length and key order**, and the four that do not are
+exactly the credentialed `POST` variants. The two `no-auth` legs - `403`, 92 B, bare
+`application/json`, keys `statusCode,messages,error` - match the reference on all four axes, which is
+the independent confirmation that the unauthenticated arm is already at parity and the divergence sits
+in the caller's flags, not in guard order.
