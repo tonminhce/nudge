@@ -1,0 +1,268 @@
+{
+ "port|bad is operand": {
+  "edges": 0,
+  "ok": true
+ },
+ "port|composite bogus sub": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Sub field \"bogusOp\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap."
+ },
+ "port|composite scalar": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Sub field \"0\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap."
+ },
+ "port|composite text contains": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Invalid filter value for field markdown. Expected non-empty array"
+ },
+ "port|date bogus operator": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Operator \"bogusOp\" is not supported"
+ },
+ "port|emails bogus sub": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Sub field \"bogusOp\" not found for composite type: EMAILS. Available sub fields: primaryEmail, additionalEmails."
+ },
+ "port|empty filter": {
+  "edges": 1,
+  "ok": true
+ },
+ "port|scalar on text": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Filter for field \"jobTitle\" must have exactly one operator"
+ },
+ "port|scalar on uuid": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Filter for field \"id\" must have exactly one operator"
+ },
+ "port|text bogus operator": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Operator \"bogusOp\" is not supported"
+ },
+ "port|text contains": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Invalid filter value for field jobTitle. Expected non-empty array"
+ },
+ "port|ts_vector bogus operator": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Operator \"bogusOp\" is not supported"
+ },
+ "port|two operators": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Filter for field \"jobTitle\" must have exactly one operator"
+ },
+ "port|unknown field": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Field metadata not found for field: nopeNotAField"
+ },
+ "port|uuid bogus operator": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Operator \"bogusOp\" is not supported"
+ },
+ "reference|bad is operand": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Invalid filter value for \"is\" operator. Expected \"NULL\" or \"NOT_NULL\""
+ },
+ "reference|composite bogus sub": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Sub field \"bogusOp\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap."
+ },
+ "reference|composite scalar": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Sub field \"0\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap."
+ },
+ "reference|composite text contains": {
+  "allowed": [
+   "eq",
+   "neq",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "in",
+   "is",
+   "like",
+   "ilike",
+   "startsWith",
+   "endsWith"
+  ],
+  "code": "BAD_USER_INPUT",
+  "fieldPath": "bodyV2.markdown",
+  "fieldType": "TEXT",
+  "message": "Operator \"contains\" is not valid for field \"bodyV2.markdown\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith"
+ },
+ "reference|date bogus operator": {
+  "allowed": [
+   "eq",
+   "neq",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "in",
+   "is",
+   "gtField",
+   "gteField",
+   "ltField",
+   "lteField"
+  ],
+  "code": "BAD_USER_INPUT",
+  "fieldPath": "createdAt",
+  "fieldType": "DATE_TIME",
+  "message": "Operator \"bogusOp\" is not valid for field \"createdAt\" of type DATE_TIME - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, gtField, gteField, ltField, lteField"
+ },
+ "reference|emails bogus sub": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Sub field \"bogusOp\" not found for composite type: EMAILS. Available sub fields: primaryEmail, additionalEmails."
+ },
+ "reference|empty filter": {
+  "edges": 1,
+  "ok": true
+ },
+ "reference|scalar on text": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Filter value for field \"jobTitle\" must be an object"
+ },
+ "reference|scalar on uuid": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Filter value for field \"id\" must be an object"
+ },
+ "reference|text bogus operator": {
+  "allowed": [
+   "eq",
+   "neq",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "in",
+   "is",
+   "like",
+   "ilike",
+   "startsWith",
+   "endsWith"
+  ],
+  "code": "BAD_USER_INPUT",
+  "fieldPath": "jobTitle",
+  "fieldType": "TEXT",
+  "message": "Operator \"bogusOp\" is not valid for field \"jobTitle\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith"
+ },
+ "reference|text contains": {
+  "allowed": [
+   "eq",
+   "neq",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "in",
+   "is",
+   "like",
+   "ilike",
+   "startsWith",
+   "endsWith"
+  ],
+  "code": "BAD_USER_INPUT",
+  "fieldPath": "jobTitle",
+  "fieldType": "TEXT",
+  "message": "Operator \"contains\" is not valid for field \"jobTitle\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith"
+ },
+ "reference|ts_vector bogus operator": {
+  "allowed": [
+   "eq",
+   "neq",
+   "is"
+  ],
+  "code": "BAD_USER_INPUT",
+  "fieldPath": "searchVector",
+  "fieldType": "TS_VECTOR",
+  "message": "Operator \"bogusOp\" is not valid for field \"searchVector\" of type TS_VECTOR - Allowed operators: eq, neq, is"
+ },
+ "reference|two operators": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Filter for field \"jobTitle\" must have exactly one operator"
+ },
+ "reference|unknown field": {
+  "allowed": null,
+  "code": "BAD_USER_INPUT",
+  "fieldPath": null,
+  "fieldType": null,
+  "message": "Object person doesn't have any \"nopeNotAField\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }."
+ },
+ "reference|uuid bogus operator": {
+  "allowed": [
+   "eq",
+   "neq",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "in",
+   "is"
+  ],
+  "code": "BAD_USER_INPUT",
+  "fieldPath": "id",
+  "fieldType": "UUID",
+  "message": "Operator \"bogusOp\" is not valid for field \"id\" of type UUID - Allowed operators: eq, neq, gt, gte, lt, lte, in, is"
+ }
+}

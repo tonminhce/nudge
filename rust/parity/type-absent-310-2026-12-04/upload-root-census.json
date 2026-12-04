@@ -1,0 +1,202 @@
+[
+ {
+  "side": "ref",
+  "plane": "/graphql",
+  "root": "Mutation",
+  "present": true,
+  "total": 418,
+  "upload": []
+ },
+ {
+  "side": "ref",
+  "plane": "/metadata",
+  "root": "Mutation",
+  "present": true,
+  "total": 309,
+  "upload": [
+   {
+    "name": "createFileUpload",
+    "type": "NON_NULLFileUploadTarget",
+    "dep": false
+   },
+   {
+    "name": "completeFileUpload",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": false
+   },
+   {
+    "name": "uploadWorkspaceLogo",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": true
+   },
+   {
+    "name": "uploadWorkspaceMemberProfilePicture",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": true
+   },
+   {
+    "name": "completeWorkspaceLogoUpload",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": false
+   },
+   {
+    "name": "completeWorkspaceMemberProfilePictureUpload",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": false
+   },
+   {
+    "name": "completeAppTarballUpload",
+    "type": "NON_NULLApplicationRegistration",
+    "dep": false
+   },
+   {
+    "name": "uploadAppTarball",
+    "type": "NON_NULLApplicationRegistration",
+    "dep": true
+   },
+   {
+    "name": "uploadFilesFieldFileByUniversalIdentifier",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": true
+   },
+   {
+    "name": "uploadNewWorkspaceLogo",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": true
+   },
+   {
+    "name": "createNewWorkspaceLogoUpload",
+    "type": "NON_NULLFileUploadTarget",
+    "dep": false
+   },
+   {
+    "name": "completeNewWorkspaceLogoUpload",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": false
+   },
+   {
+    "name": "uploadApplicationFile",
+    "type": "NON_NULLFile",
+    "dep": true
+   },
+   {
+    "name": "createApplicationFileUploads",
+    "type": "NON_NULLCreateApplicationFileUploadsResult",
+    "dep": false
+   },
+   {
+    "name": "completeApplicationFileUploads",
+    "type": "NON_NULLCompleteApplicationFileUploadsResult",
+    "dep": false
+   }
+  ]
+ },
+ {
+  "side": "port",
+  "plane": "/graphql",
+  "root": "Mutation",
+  "present": true,
+  "total": 410,
+  "upload": [
+   {
+    "name": "createFileUpload",
+    "type": "NON_NULLFileUploadTarget",
+    "dep": false
+   },
+   {
+    "name": "completeFileUpload",
+    "type": "NON_NULLFileWithSignedUrl",
+    "dep": false
+   },
+   {
+    "name": "abortFileUpload",
+    "type": "NON_NULLBoolean",
+    "dep": false
+   }
+  ]
+ },
+ {
+  "side": "port",
+  "plane": "/metadata",
+  "root": "Mutation",
+  "present": true,
+  "total": 309,
+  "upload": [
+   {
+    "name": "completeAppTarballUpload",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "completeApplicationFileUploads",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "completeFileUpload",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "completeNewWorkspaceLogoUpload",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "completeWorkspaceLogoUpload",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "completeWorkspaceMemberProfilePictureUpload",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "createApplicationFileUploads",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "createFileUpload",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "createNewWorkspaceLogoUpload",
+    "type": "",
+    "dep": false
+   },
+   {
+    "name": "uploadAppTarball",
+    "type": "",
+    "dep": true
+   },
+   {
+    "name": "uploadApplicationFile",
+    "type": "",
+    "dep": true
+   },
+   {
+    "name": "uploadFilesFieldFileByUniversalIdentifier",
+    "type": "",
+    "dep": true
+   },
+   {
+    "name": "uploadNewWorkspaceLogo",
+    "type": "",
+    "dep": true
+   },
+   {
+    "name": "uploadWorkspaceLogo",
+    "type": "",
+    "dep": true
+   },
+   {
+    "name": "uploadWorkspaceMemberProfilePicture",
+    "type": "",
+    "dep": true
+   }
+  ]
+ }
+]

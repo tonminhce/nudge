@@ -1,0 +1,8 @@
+core /graphql: total=418 upload-shaped=[]
+   createFileUpload     absent
+   completeFileUpload   absent
+   abortFileUpload      absent
+metadata /metadata: total=299 upload-shaped=['createFileUpload', 'completeFileUpload', 'completeWorkspaceLogoUpload', 'completeWorkspaceMemberProfilePictureUpload', 'completeAppTarballUpload', 'createNewWorkspaceLogoUpload', 'completeNewWorkspaceLogoUpload', 'resetAiChatAssistantProfile', 'createApplicationFileUploads', 'completeApplicationFileUploads']
+   createFileUpload     PRESENT
+   completeFileUpload   PRESENT
+   abortFileUpload      absent

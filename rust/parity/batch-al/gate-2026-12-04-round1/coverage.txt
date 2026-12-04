@@ -1,0 +1,8 @@
+measured_at=2026-12-04T10:17:58Z
+port_sha=1dab0dcb
+instrument=sh rust/tools/measure-batch-ledger.sh
+log=/tmp/measure-ledger-101716.log
+rows=57 groups=46 measurement_gaps=0
+coverage metadata: ops 477/477=100.0% | args 569/569=100.0% | argOrder 92/92=100.0% | dtoFields 3802/4562=83.3% | dtoTypes 357/409=87.3%
+coverage core: ops 534/534=100.0% | args 1296/1296=100.0% | argOrder 268/268=100.0% | dtoFields 15226/15226=100.0% | dtoTypes 534/534=100.0%
+note=the metadata dtoTypes/dtoFields percentages were previously reported as 100%/100% because compute_coverage skipped a reference type whose fields the port does not publish; the skip now counts the type and its fields as misses (differ commit 1dab0dcb, selftest rc 0)

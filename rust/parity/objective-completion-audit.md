@@ -3,6 +3,62 @@
 Audit date: 2026-12-02 (final revision of the 2026-12-01/02 wave). `origin/main` = `e09a9a5a`, closing gate GREEN: fmt 0, clippy 0, harness 1554/0, front-app 323/0. The credential probe now scores **80 / 80** on both bases and the `User` field probe **40 / 40**.
 rows are listed at the end with the lane that owns each one.
 
+## Re-stated 2026-12-04 after the batch AA-AI publishes
+
+`origin/main` = `4f812476`; batches AA, AB, AC, AD, AE, AF, AG and AH are published, batch AI (the
+ui-parity Filter CTA popover) is in its gate. **The objective is NOT achieved.** What changed in this
+cycle, measured:
+
+- The ledger is now TRUTHFUL. The differ gained a core-plane TYPE-NAME leg, so the reference's core
+  types are compared against the port's published schema instead of being invisible: **89 rows / 49
+  groups / 0 measurement gaps** (route-extra 35, type-missing 32, error-contentType 8,
+  error-hasLocations 6, op-extra 6, framing 1, introspection 1). Before this cycle the same tree read
+  61 rows / 47 groups / 2 gaps; the growth is the blind spot becoming visible (34 reference types the
+  port never declared became measured rows), NOT a regression. The two `deprecation-unmeasurable`
+  markers are gone because the type rows now file them.
+- The #219 expired-token probe is deterministic: the aged reference token is RETAINED in the chronicle
+  as the probe's fuel instead of being spent, so the expiry case is measured on every run instead of
+  alternating between measured and unproven (the ledger used to read 61/47/2 on one run and 62/49/4 on
+  the next). `error-envelope` is 0 and the eight `error-contentType` rows are stable, including the
+  newly visible `expired-token:metadata/contentType`.
+- The parity token tools no longer call the REST auth routes: `mint-port-token.py`,
+  `nudge-token.py`, `seed-parity-fixture.py` and the differ's error battery sign in with the `signIn`
+  mutation and exchange with `getAuthTokensFromLoginToken` on `/metadata` (verified live: a 590-char
+  token, `/auth/me` answering 200 with it, the differ selftest rc 0). Three route-extra rows that were
+  blocked on the instrument itself are unblocked.
+- #202 is CLOSED two-sided (lane `ui-parity`, tip `84795eee`): the record-index Filter CTA is the
+  reference's floating popover (322px at bottom-end +8px, the glass surface, the 2px close icon, the
+  search-field focus entry, and the reference's NO fade on open), with 5 pins and 4 flips (rc 101 each,
+  restore rc 0) and DOM+pixel pairs under `rust/parity/ui-parity-2026-12-04/`.
+- #209/#210's premise was CORRECTED by the ui-parity census: the reference renders NO RATING cell at
+  all (0), and NUMERIC/POSITION/TS_VECTOR are one-sided `isSystem` metadata rows - so the port does
+  not need a RATING renderer to match, and the row that matters is whether the port renders those
+  `isSystem` cells the way the reference does.
+- The missing-credential contract is PLANE-SCOPED (lane `auth-transport`): the reference answers 403
+  FORBIDDEN_EXCEPTION on guarded REST and 404 on `/auth/**` (it has no such routes), and 401 lives only
+  in the GraphQL `extensions` envelope, so `AuthError::missing_credential(path)` renames only `/auth/**`
+  to 401. `auth-e2e.sh` went 332/50 -> 379/4 with no expectation edited.
+- The core plane's #310 half landed (lane `core-introspection`, tip `332b690d`): RichTextFilterInput
+  and StringFilter are declared, closing 2 of the 34 type-missing rows and 2 of the 3 framing rows, and
+  the #290 operator contract is measured two-sided (the reference's allowed operators per field type,
+  the writers at `query/filter/model.rs:188/:191`).
+- The batch AH gate was RED at the clippy leg on three lints the lane's own clippy did not deny (it ran
+  without `-D warnings`): two `op_ref` and one `result_large_err` in the lane's new code. They were
+  fixed mechanically (values compared directly, the form-body refusal response boxed) and the gate
+  re-ran green (3450 passed / 0 failed).
+
+Requirement-by-requirement deltas since the 2026-12-03 statement: req 1 (animation) stays PARTIAL -
+the ui-parity lane now owns the remaining transitions for the views it owns; req 3 (backend) stays
+PARTIAL with the numbers above and the live owners: `type-missing` 32 -> lane `core-introspection`,
+`route-extra` 35 -> lane `auth-transport` (blocked on the stub metadata roots lane `meta-converge`
+owns), `error-contentType` 8 + `error-hasLocations` 6 + `op-extra` 6 + `introspection` 1 -> lane
+`meta-converge`; req 4 (frontend) stays PARTIAL with #202 closed and the empty-state, sort-UI,
+keyboard-shortcut and animation legs with lane `ui-parity`; req 6 (behaviours) stays PARTIAL with the
+side-panel-as-a-route divergence recorded by `ui-parity` and the drag row (#221) still open; reqs 2, 7
+and 8 stay CLOSED. The canonical gate for this cycle: batch AH green on `d751cff0` (fmt 0, clippy 0,
+three wasm32 clippy legs 0, `HARNESS_RC=0` with 3450 passed / 0 failed) - evidence under
+`rust/parity/batch-ah/gate-2026-12-04-round1/`.
+
 ## Re-stated 2026-12-03 after the batch L merges
 
 The rows below still carry batch-K shas; this section is the current measurement, and the

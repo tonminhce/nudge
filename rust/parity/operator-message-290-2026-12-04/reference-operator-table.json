@@ -1,0 +1,107 @@
+{
+ "BOOL": {
+  "allowed": null,
+  "field": null,
+  "raw": "Object person doesn't have any \"isOnline\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+  "type": null
+ },
+ "CURRENCY": {
+  "allowed": null,
+  "field": null,
+  "raw": "Object opportunity doesn't have any \"amountCurrency\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+  "type": null
+ },
+ "DATE_TIME": {
+  "allowed": [
+   "eq",
+   "neq",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "in",
+   "is",
+   "gtField",
+   "gteField",
+   "ltField",
+   "lteField"
+  ],
+  "field": "createdAt",
+  "raw": "Operator \"bogusOp\" is not valid for field \"createdAt\" of type DATE_TIME - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, gtField, gteField, ltField, lteField",
+  "type": "DATE_TIME"
+ },
+ "EMAILS": {
+  "allowed": null,
+  "field": null,
+  "raw": "Sub field \"bogusOp\" not found for composite type: EMAILS. Available sub fields: primaryEmail, additionalEmails.",
+  "type": null
+ },
+ "LINKS": {
+  "allowed": null,
+  "field": null,
+  "raw": "Object person doesn't have any \"link\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+  "type": null
+ },
+ "NUMBER/INT": {
+  "allowed": null,
+  "field": null,
+  "raw": "Sub field \"bogusOp\" not found for composite type: CURRENCY. Available sub fields: amountMicros, currencyCode.",
+  "type": null
+ },
+ "RAW_JSON": {
+  "allowed": [
+   "eq",
+   "neq",
+   "is"
+  ],
+  "field": "searchVector",
+  "raw": "Operator \"bogusOp\" is not valid for field \"searchVector\" of type TS_VECTOR - Allowed operators: eq, neq, is",
+  "type": "TS_VECTOR"
+ },
+ "RICH_TEXT": {
+  "allowed": null,
+  "field": null,
+  "raw": "Sub field \"bogusOp\" not found for composite type: RICH_TEXT. Available sub fields: blocknote, markdown, tiptap.",
+  "type": null
+ },
+ "TEXT": {
+  "allowed": [
+   "eq",
+   "neq",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "in",
+   "is",
+   "like",
+   "ilike",
+   "startsWith",
+   "endsWith"
+  ],
+  "field": "jobTitle",
+  "raw": "Operator \"bogusOp\" is not valid for field \"jobTitle\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith",
+  "type": "TEXT"
+ },
+ "UUID": {
+  "allowed": [
+   "eq",
+   "neq",
+   "gt",
+   "gte",
+   "lt",
+   "lte",
+   "in",
+   "is"
+  ],
+  "field": "id",
+  "raw": "Operator \"bogusOp\" is not valid for field \"id\" of type UUID - Allowed operators: eq, neq, gt, gte, lt, lte, in, is",
+  "type": "UUID"
+ },
+ "WORKSPACE": {
+  "allowed": null,
+  "field": null,
+  "raw": "Object person doesn't have any \"workspaceId\" field. Filter keys must be field names or and/or/not, with operators nested under a field: { <fieldName>: { <operator>: <value> } }.",
+  "type": null
+ }
+}

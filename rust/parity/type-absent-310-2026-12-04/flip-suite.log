@@ -1,0 +1,126 @@
+START=2026-12-04T08:26:27Z
+START_AVAIL_KIB=5505592
+SAVED graphql 473975
+SAVED schema 121527
+FLIP F1 file=rust/crates/server/src/query/entry/graphql.rs line=4798
+APPLIED graphql line=4798 -> "name": "StringFilterZ", production_side_hits_now=0
+F1_PRE_AVAIL_KIB=5505248
+F1_RC=101
+F1_RESULT=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.04s
+F1_COMPILE_ERRORS=0
+F1_FAILED=1
+F1_ENOSPC=0
+F1_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+F1_FAILDETAIL=thread 'query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family' (42819525) panicked at crates/server/src/query/entry/graphql.rs:7929:13:|assertion `left == right` failed: StringFilter published the wrong kind: null|  left: None| right: Some("INPUT_OBJECT")|
+F1_POST_AVAIL_KIB=3548140
+RESTORE_EXACT graphql True
+RESTORE_EXACT schema True
+FLIP F2 file=rust/crates/server/src/query/entry/graphql.rs line=4788
+APPLIED graphql line=4788 -> input_value_entry("startsWithZ", scalar_type("String")), production_side_hits_now=0
+F2_WAITED_FOR_HEADROOM_SECS=30
+F2_PRE_AVAIL_KIB=6178132
+F2_RC=101
+F2_RESULT=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.02s
+F2_COMPILE_ERRORS=0
+F2_FAILED=1
+F2_ENOSPC=0
+F2_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+F2_FAILDETAIL=thread 'query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family' (42831833) panicked at crates/server/src/query/entry/graphql.rs:7963:9:|assertion `left == right` failed|  left: ["eq", "gt", "gte", "in", "lt", "lte", "neq", "startsWithZ", "endsWith", "like", "ilike", "regex", "iregex", "is"]| 
+F2_POST_AVAIL_KIB=8727032
+RESTORE_EXACT graphql True
+RESTORE_EXACT schema True
+FLIP F3 file=rust/crates/server/src/query/entry/graphql.rs line=4804
+APPLIED graphql line=4804 -> (String::from("blocknoteZ"), String::from("StringFilter")), production_side_hits_now=0
+F3_PRE_AVAIL_KIB=8722224
+F3_RC=101
+F3_RESULT=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.03s
+F3_COMPILE_ERRORS=0
+F3_FAILED=1
+F3_ENOSPC=0
+F3_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+F3_FAILDETAIL=thread 'query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family' (42840393) panicked at crates/server/src/query/entry/graphql.rs:8008:9:|assertion `left == right` failed|  left: ["blocknoteZ", "markdown", "tiptap"]| right: ["blocknote", "markdown", "tiptap"]|
+F3_POST_AVAIL_KIB=6031740
+RESTORE_EXACT graphql True
+RESTORE_EXACT schema True
+FLIP F4 file=rust/crates/server/src/query/entry/graphql.rs line=4802
+APPLIED graphql line=4802 -> String::from("RichTextFilterInputZ"), production_side_hits_now=0
+F4_PRE_AVAIL_KIB=6025336
+F4_RC=101
+F4_RESULT=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.04s
+F4_COMPILE_ERRORS=0
+F4_FAILED=1
+F4_ENOSPC=0
+F4_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+F4_FAILDETAIL=thread 'query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family' (42846395) panicked at crates/server/src/query/entry/graphql.rs:7929:13:|assertion `left == right` failed: RichTextFilterInput published the wrong kind: null|  left: None| right: Some("INPUT_OBJECT")|
+F4_POST_AVAIL_KIB=4597160
+RESTORE_EXACT graphql True
+RESTORE_EXACT schema True
+FLIP F5 file=rust/crates/server/src/query/entry/graphql.rs line=4813
+APPLIED graphql line=4813 -> entry["type"] = named_type("StringFilter"); production_side_hits_now=0
+F5_WAITED_FOR_HEADROOM_SECS=60
+F5_PRE_AVAIL_KIB=5544148
+F5_RC=101
+F5_RESULT=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.03s
+F5_COMPILE_ERRORS=0
+F5_FAILED=1
+F5_ENOSPC=0
+F5_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+F5_FAILDETAIL=thread 'query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family' (42853845) panicked at crates/server/src/query/entry/graphql.rs:8013:13:|assertion `left == right` failed|  left: String("OBJECT")| right: "INPUT_OBJECT"|
+F5_POST_AVAIL_KIB=6818812
+RESTORE_EXACT graphql True
+RESTORE_EXACT schema True
+FLIP F6 file=rust/crates/server/src/query/entry/schema.rs line=262
+APPLIED schema line=262 -> sdl.push_str("input StringFilterZ {\n  eq: String\n  gt: String\n  gte: String\n  in: [Str production_side_hits_now=0
+F6_PRE_AVAIL_KIB=6813480
+F6_RC=101
+F6_RESULT=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.02s
+F6_COMPILE_ERRORS=0
+F6_FAILED=1
+F6_ENOSPC=0
+F6_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+F6_FAILDETAIL=thread 'query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family' (42862336) panicked at crates/server/src/query/entry/graphql.rs:8025:9:|schema {|  query: Query|  mutation: Mutation|
+F6_POST_AVAIL_KIB=5322144
+RESTORE_EXACT graphql True
+RESTORE_EXACT schema True
+FLIP F7 file=rust/crates/server/src/query/entry/schema.rs line=1167
+APPLIED schema line=1167 -> if field_name == "blocknote" && false { production_side_hits_now=0
+F7_PRE_AVAIL_KIB=5319812
+F7_RC=101
+F7_RESULT=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.02s
+F7_COMPILE_ERRORS=0
+F7_FAILED=1
+F7_ENOSPC=0
+F7_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+F7_FAILDETAIL=thread 'query::entry::graphql::tests::the_core_plane_declares_the_rich_text_filter_family' (42873547) panicked at crates/server/src/query/entry/graphql.rs:7952:9:|assertion `left == right` failed|  left: Bool(false)| right: Bool(true)|
+F7_POST_AVAIL_KIB=4921988
+RESTORE_EXACT graphql True
+RESTORE_EXACT schema True
+FLIP F8 file=rust/crates/server/src/query/entry/graphql.rs line=5272
+APPLIED graphql line=5272 -> "fileIdZ", production_side_hits_now=10
+F8_WAITED_FOR_HEADROOM_SECS=15
+F8_PRE_AVAIL_KIB=5304868
+F8_RC=101
+F8_RESULT=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.02s
+F8_COMPILE_ERRORS=0
+F8_FAILED=1
+F8_ENOSPC=0
+F8_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+F8_FAILDETAIL=thread 'query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends' (42881225) panicked at crates/server/src/query/entry/graphql.rs:7904:9:|assertion `left == right` failed: abortFileUpload gained or lost an argument the shipped caller never sends|  left: ["fileIdZ"]| right: ["fileId
+F8_POST_AVAIL_KIB=1991684
+RESTORE_EXACT graphql True
+RESTORE_EXACT schema True
+GREEN_WAITED_FOR_HEADROOM_SECS=15
+GREEN_PRE_AVAIL_KIB=6796692
+GREEN_RC=0
+GREEN_RESULT=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2604 filtered out; finished in 0.02s
+GREEN_COMPILE_ERRORS=0
+GREEN_FAILED=0
+GREEN_ENOSPC=0
+GREEN_FAILPIN=query::entry::graphql::tests::the_abort_file_upload_core_root_keeps_the_shape_its_caller_sends
+GREEN_FAILDETAIL=
+GREEN_POST_AVAIL_KIB=80311436
+DISK avail=80311436 KiB
+RC_LEGS=9
+RESTORES=16
+END=2026-12-04T08:42:01Z
+FLIPS_DONE=1

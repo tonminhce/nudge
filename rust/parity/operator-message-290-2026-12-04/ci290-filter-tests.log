@@ -1,0 +1,59 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-introspection/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.18s
+     Running unittests src/lib.rs (/tmp/nudge-target-core-introspection/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 51 tests
+test query::filter::arg_processor::tests::field_reference_operator_names_map_to_sql_comparisons ... ok
+test query::filter::arg_processor::tests::escape_identifier_doubles_inner_quotes ... ok
+test query::filter::arg_processor::tests::array_and_multi_select_groups_use_membership_operators ... ok
+test query::filter::arg_processor::tests::enum_group_adds_contains_any_and_is_empty_array ... ok
+test query::filter::arg_processor::tests::date_groups_share_numeric_plus_field_references ... ok
+test query::filter::arg_processor::tests::is_operator_allowed_for_field_type_agrees_with_the_allowlist ... ok
+test query::filter::arg_processor::tests::boolean_group_allowlist_is_eq_and_is_only ... ok
+test query::filter::arg_processor::tests::raw_json_rich_text_and_composite_groups_match_upstream ... ok
+test query::filter::arg_processor::tests::numeric_group_allowlist_carries_field_references ... ok
+test query::filter::arg_processor::tests::escape_literal_quotes_and_flags_backslashes ... ok
+test query::filter::arg_processor::tests::relation_join_column_name_is_the_field_name_with_id_suffix ... ok
+test query::filter::arg_processor::tests::field_reference_values_parse_same_record_and_relation_paths ... ok
+test query::filter::arg_processor::tests::string_group_allowlist_excludes_regex_and_includes_like_family ... ok
+test query::filter::arg_processor::tests::remove_sql_ddl_injection_strips_non_word_characters ... ok
+test query::filter::arg_processor::tests::uuid_group_allowlist_has_no_like_or_field_references ... ok
+test query::filter::arg_processor::tests::ts_vector_expression_guard_blocks_injection ... ok
+test query::filter::model::tests::capitalize_prefixes_composite_sub_field_column_names ... ok
+test query::filter::model::tests::relation_filter_deeper_than_the_cap_is_rejected ... ok
+test query::filter::model::tests::to_many_relation_filters_compile_to_an_exists_token ... ok
+test query::filter::model::tests::restricted_columns_compile_through_the_mask_and_carry_its_parameters ... ok
+test query::filter::model::tests::scalar_and_group_params_are_collected_in_walk_order ... ok
+test query::filter::model::tests::mask_reaches_the_null_widening_branch_of_a_restricted_key ... ok
+test query::filter::null_equiv::tests::composite_sub_fields_widen_only_text_and_array_sub_fields ... ok
+test query::filter::null_equiv::tests::array_type_widens_null_empty_array_and_the_null_literal ... ok
+test query::filter::null_equiv::tests::multi_select_shares_the_array_rule ... ok
+test query::filter::null_equiv::tests::composite_default_shapes_are_exposed_for_the_write_side ... ok
+test query::filter::null_equiv::tests::null_equivalent_predicates_follow_the_shared_helpers ... ok
+test query::filter::null_equiv::tests::scalar_composite_and_unknown_keys_never_widen ... ok
+test query::filter::null_equiv::tests::text_type_widens_null_empty_and_the_null_literal ... ok
+test query::filter::model::tests::the_keyset_and_search_operators_stay_reachable_past_the_type_gate ... ok
+test query::filter::snapshot::tests::empty_filters_match_only_live_records_unless_deleted_filtering_is_ignored ... ok
+test query::filter::snapshot::tests::explicit_deleted_at_filters_still_apply_to_soft_deletes ... ok
+test query::filter::model::tests::filter_tree_walk_emits_the_captured_where_expressions ... ok
+test query::filter::sql::tests::direct_table_reference_drops_the_object_prefix ... ok
+test query::filter::sql::tests::date_time_operators_use_the_half_open_interval ... ok
+test query::filter::model::tests::a_rejected_filter_leg_answers_the_reference_message_for_its_field_type ... ok
+test query::filter::sql::tests::format_search_terms_builds_prefix_tsquery ... ok
+test query::filter::model::tests::filter_tree_walk_reports_the_captured_errors ... ok
+test query::filter::model::tests::params_map_folds_ordered_params_for_the_named_rewrite ... ok
+test query::filter::snapshot::tests::text_comparisons_honor_null_equivalents_and_wildcards ... ok
+test query::filter::sql::tests::hostile_key_and_object_stay_quoted_and_sanitized ... ok
+test query::filter::snapshot::tests::unsupported_relation_and_malformed_filters_fail_closed ... ok
+test query::filter::snapshot::tests::scalar_composite_and_nested_logical_filters_match_snapshots ... ok
+test query::filter::sql::tests::is_empty_array_operators_match_the_array_null_equivalent ... ok
+test query::filter::sql::tests::like_style_operators_coerce_values_with_js_string_semantics ... ok
+test query::filter::sql::tests::every_operator_emits_the_captured_sql_fragment ... ok
+test query::filter::sql::tests::js_string_matches_the_number_to_string_output ... ok
+test query::filter::sql::tests::null_equivalence_widening_cases ... ok
+test query::filter::sql::tests::search_operator_binds_both_tsquery_and_like_parameters ... ok
+test query::filter::sql::tests::spread_operators_emit_named_spread_parameters ... ok
+test query::filter::sql::tests::strict_operators_never_widen ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 2561 filtered out; finished in 0.01s
+

@@ -1,0 +1,82 @@
+Rows quoted from rust/parity/backend/api-surface-diff-2026-12-04-e7ec2eb7-seeded.json (the batch AB acceptance artifact, seeded on e7ec2eb7).
+
+{
+ "count": 3,
+ "dataDerived": false,
+ "distinctPortCount": 1,
+ "distinctReferenceCount": 2,
+ "example": "framing:GET /graphql",
+ "examples": [
+  "framing:GET /graphql",
+  "framing:POST /graphql",
+  "framing:POST /metadata"
+ ],
+ "family": "framing",
+ "kind": "framing",
+ "known": "the two sides send different header names for the same request",
+ "note": null,
+ "port": "http 200 ct=application/json; charset=utf-8 len=103/103 te=- names=acc",
+ "portFileLine": "rust/crates/server/src/routes/mod.rs:45",
+ "reference": "http 200 ct=application/json; charset=utf-8 len=89/89 te=- names=acces (2 distinct)",
+ "surface": "rest-framing"
+}
+
+{
+ "count": 2,
+ "dataDerived": false,
+ "distinctPortCount": 2,
+ "distinctReferenceCount": 2,
+ "example": "type-absent:RichText",
+ "examples": [
+  "type-absent:RichText",
+  "type-absent:RichTextFilterInput"
+ ],
+ "family": "deprecation-unmeasurable",
+ "kind": "deprecation-unmeasurable",
+ "known": null,
+ "note": "measurement gap: unmeasurable, the reference's type RichText is absent from the port's `core` surface and unfilled by any other leg",
+ "port": "no row in this run names RichText, so neither the deprecation pair nor (2 distinct)",
+ "portFileLine": "rust/crates/server/src/query/entry/schema.rs:1170",
+ "reference": "reference core `/graphql` deprecates RichText.blocknote, members of a  (2 distinct)",
+ "surface": "core/deprecation"
+}
+
+{
+ "count": 2,
+ "dataDerived": false,
+ "distinctPortCount": 2,
+ "distinctReferenceCount": 2,
+ "example": "type-absent:IndexFilter",
+ "examples": [
+  "type-absent:IndexFilter",
+  "type-absent:RichTextBody"
+ ],
+ "family": "deprecation-unmeasurable",
+ "kind": "deprecation-unmeasurable",
+ "known": null,
+ "note": "measurement gap: unmeasurable, the reference's type IndexFilter is absent from the port's `metadata` surface and unfilled by any other leg",
+ "port": "no row in this run names IndexFilter, so neither the deprecation pair  (2 distinct)",
+ "portFileLine": "rust/crates/server/src/metadata/api/selection.rs:35",
+ "reference": "reference `/metadata` deprecates IndexFilter.isCustom, members of a ty (2 distinct)",
+ "surface": "metadata/deprecation"
+}
+
+{
+ "count": 1,
+ "dataDerived": false,
+ "distinctPortCount": 1,
+ "distinctReferenceCount": 1,
+ "example": "extra-op:abortFileUpload",
+ "examples": [
+  "extra-op:abortFileUpload"
+ ],
+ "family": "root-op-extra",
+ "kind": "op-extra",
+ "known": null,
+ "note": null,
+ "port": "port serves Boolean!",
+ "portFileLine": "rust/crates/server/src/query/entry/graphql.rs:3683",
+ "reference": "no reference counterpart",
+ "surface": "core/Mutation"
+}
+

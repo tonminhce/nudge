@@ -1,0 +1,8 @@
+d751cff0 Score the core-plane type names so the reference's undeclared types stop reading as parity
+0998f9cb Land the core-plane type declarations and the operator contract, with the clippy fixes the gate caught
+4ba08bf7 Merge commit '332b690d'
+332b690d Capture the core-plane filter error contract against the reference, ten divergences recorded open
+afe644b6 Record the eight flip verdicts and the post-change core-plane census for #310
+4e0baf75 Merge origin/main 43ef3131 into feature/core-introspection for batch AC folding
+507af659 Record the two-sided framing capture behind the core refusal legs
+cc5ca006 Answer refused core requests with the reference frame and declare the core RichText filter family

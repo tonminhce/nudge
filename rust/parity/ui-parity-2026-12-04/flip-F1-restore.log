@@ -1,0 +1,14 @@
+    Blocking waiting for file lock on package cache
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 36.20s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 5 tests
+test record_index::tests::the_filter_cta_capture_matches_the_reference ... ok
+test record_index::tests::the_filter_cta_css_carries_the_reference_geometry ... ok
+test record_index::tests::the_filter_cta_css_does_not_fade_the_panel ... ok
+test record_index::tests::the_filter_panel_autofocuses_the_search_field ... ok
+test record_index::tests::the_filter_panel_renders_the_reference_header ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 497 filtered out; finished in 0.01s
+

@@ -1198,7 +1198,7 @@ def line_for(entry=None, token=None, kind=None, surface=None):
     if kind in ("op-missing",) and surface and surface.startswith("metadata"):
         return ANCHORS["unknown_root"]
     if kind in ("op-missing", "op-extra", "arg-missing", "arg-extra", "arg-type",
-                "arg-required", "arg-default", "arg-order") and surface and surface.startswith("core"):
+                "arg-required", "arg-default", "arg-order", "type-missing") and surface and surface.startswith("core"):
         return ANCHORS["core_sdl"]
     if kind in ("dto-field-missing", "dto-field-extra") and surface and surface.startswith("core"):
         return ANCHORS["core_sdl"]
@@ -3191,24 +3191,31 @@ def fidelity_selftest():
     _live = _aged_jwt(_probe_now + 3600)
     _stale = _aged_jwt(_probe_now - REF_TOKEN_KEEP_SECONDS - 5)
     _spent, _kept = take_expired_ref_token([{"token": _aged}, {"token": _live}], _probe_now)
-    if _spent != _aged or len(_kept) != 1 or _kept[0].get("token") != _live:
-        failures.append("take_expired_ref_token does not spend exactly the aged reference token and keep "
-                        "the live one, so the #219 probe either replays a token forever or throws away "
-                        "the entry the next run needs")
+    if _spent != _aged or len(_kept) != 2 or _kept[0].get("token") != _aged or _kept[1].get("token") != _live:
+        failures.append("take_expired_ref_token does not pick exactly the aged reference token and keep "
+                        "both entries, so the #219 probe either spends a token whose exp is still in the "
+                        "future or throws away the aged entry the next run needs")
     _again, _kept_again = take_expired_ref_token(_kept, _probe_now)
-    if _again or len(_kept_again) != 1:
-        failures.append("take_expired_ref_token spends a token whose exp is still in the future, so a "
-                        "fresh reference token would answer the expiry probe and read as parity")
+    if _again != _aged or len(_kept_again) != 2:
+        failures.append("take_expired_ref_token cannot reuse the aged reference token, so the expiry case "
+                        "flips between measured and unproven from run to run and the ledger oscillates")
     if ref_token_exp("a.b.c") or ref_token_exp(None) or ref_token_exp(_aged) != _probe_now - 10:
         failures.append("ref_token_exp does not report 0 for an unusable token and the real exp for a "
                         "readable one, so the chronicle could keep an entry no run can age")
     _stored = keep_ref_token(_kept, _live, _probe_now)
-    if len(_stored) != 2 or _stored[-1].get("exp") != _probe_now + 3600 or not _stored[-1].get("storedAt"):
-        failures.append("keep_ref_token does not append the live reference token with its exp, so the "
-                        "deferred expiry probe can never become decidable in a later run")
-    if keep_ref_token([{"token": _stale}], None, _probe_now):
-        failures.append("keep_ref_token holds a reference token past the aging window, so the chronicle "
-                        "grows across runs and an entry nobody can spend stays on disk")
+    if (len(_stored) != 3 or _stored[0].get("token") != _aged or _stored[1].get("token") != _live
+            or _stored[-1].get("exp") != _probe_now + 3600 or not _stored[-1].get("storedAt")):
+        failures.append("keep_ref_token does not hold the aged entry AND the live entry AND append the "
+                        "live reference token with its exp, so the deferred expiry probe either loses its "
+                        "fuel or can never become decidable in a later run")
+    _stale_kept = keep_ref_token([{"token": _stale}], None, _probe_now)
+    if len(_stale_kept) != 1 or _stale_kept[0].get("token") != _stale:
+        failures.append("keep_ref_token drops the aged reference token, so once the only expired entry "
+                        "exists it disappears and the #219 expiry case can never be proved again")
+    _many = [{"token": _aged_jwt(_probe_now - 10 - i)} for i in range(REF_TOKEN_EXPIRED_KEEP + 2)]
+    if len(keep_ref_token(_many, None, _probe_now)) != REF_TOKEN_EXPIRED_KEEP:
+        failures.append("keep_ref_token does not bound the aged entries it holds, so the chronicle grows "
+                        "without limit across runs")
     if keep_ref_token(_kept, "a.b.c", _probe_now) != _kept:
         failures.append("keep_ref_token stores a token with no readable exp, so a later run cannot tell "
                         "it from a genuinely aged reference token")
@@ -4441,6 +4448,20 @@ def main():
                     note="declaration order differs from index %d; both legs are live "
                          "introspection order" % index)
 
+    log("  rows so far %d; diffing core type names ..." % len(rows))
+    # ---- 3b. type surface: core plane ---------------------------------------
+    ref_core_types = ref_core.get("types") or {}
+    port_core_types = port_core.get("types") or {}
+    for tname in sorted(set(ref_core_types) - set(port_core_types)):
+        tmeta = ref_core_types[tname] or {}
+        add("core/types", "missing-type:%s" % tname,
+            "reference declares %s %s" % (tmeta.get("kind", "type"), tname),
+            "not served",
+            line_for(None, tname, "type-missing", "core"),
+            "type-missing",
+            note="measured from the reference's core type names against the port's published core "
+                 "schema: the port declares no type with this name, so no member of it can be served")
+
     log("  rows so far %d; diffing core DTO field sets ..." % len(rows))
     # ---- 4. DTO field sets on the core plane --------------------------------
     core_types = [
@@ -4825,9 +4846,14 @@ def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=
                 pt = port_types_by_name.get(port_type_name or "")
                 if pt:
                     port_fields = pt["fields"]
-            if not port_fields:
-                continue
             total["dtoTypes"] += 1
+            if not port_fields:
+                # The port publishes no fields for this type: that is a MISS, not a comparison to
+                # skip. Counting it as a hit reported 100% dtoTypes coverage for a surface the port
+                # does not serve.
+                total["dtoFields"] += len(ref_type["fields"])
+                mismatched["dtoFields"] += len(ref_type["fields"])
+                continue
             hit["dtoTypes"] += 1
             for fname, fmeta in ref_type["fields"].items():
                 total["dtoFields"] += 1
@@ -4926,6 +4952,7 @@ EXPIRED_PROOF = {}
 REF_TOKEN_CHRONICLE = os.environ.get("NUDGE_REF_TOKEN_CHRONICLE",
                                      "/tmp/nudge-ref-token-chronicle.json")
 REF_TOKEN_KEEP_SECONDS = 24 * 3600
+REF_TOKEN_EXPIRED_KEEP = 3
 
 
 def ref_token_exp(token):
@@ -4952,7 +4979,6 @@ def take_expired_ref_token(entries, now=None):
         exp = ref_token_exp(token)
         if exp and exp < now and spent is None:
             spent = token
-            continue
         kept.append(entry)
     return spent, kept
 
@@ -4960,10 +4986,17 @@ def take_expired_ref_token(entries, now=None):
 def keep_ref_token(entries, token, now=None):
     now = int(time.time()) if now is None else now
     kept = []
+    expired_seen = 0
     for entry in entries:
         entry_token = entry.get("token") if isinstance(entry, dict) else entry
         exp = ref_token_exp(entry_token)
-        if exp and exp > now - REF_TOKEN_KEEP_SECONDS:
+        if not exp:
+            continue
+        if exp <= now:
+            if expired_seen < REF_TOKEN_EXPIRED_KEEP:
+                kept.append(entry)
+                expired_seen += 1
+        elif exp > now - REF_TOKEN_KEEP_SECONDS:
             kept.append(entry)
     if token:
         exp = ref_token_exp(token)
