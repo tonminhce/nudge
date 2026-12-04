@@ -72,15 +72,36 @@ for SPEC in "nudge-front-core|front-core|--lib" "nudge-front-ui|front-ui|--lib" 
 done
 
 FREE=$(/bin/df -k /System/Volumes/Data | /usr/bin/tail -1 | /usr/bin/awk '{print $4}')
-STAMP "harness precheck free_kib=$FREE"
+DB_UP=$(/usr/bin/docker ps --format '{{.Names}}' 2>/dev/null | /usr/bin/grep -c '^infra-db-1$')
+STAMP "harness precheck free_kib=$FREE db_up=$DB_UP"
 [ "$FREE" -ge 6000000 ] || FAIL "harness SKIPPED on disk guard (environment event, not a code verdict)"
+[ "$DB_UP" -eq 1 ] || FAIL "harness SKIPPED: infra-db-1 is not running (environment event, not a code verdict)"
+
+# A database that disappears mid-run fails the connection-dependent tests while every rc still reads
+# like a code verdict, so the watcher records the moment the container leaves.
+(
+  while :; do
+    sleep 15
+    if ! /usr/bin/docker ps --format '{{.Names}}' 2>/dev/null | /usr/bin/grep -q '^infra-db-1$'; then
+      printf 'DB_DIED_MID_RUN=%s\n' "$(/bin/date -u +%FT%TZ)" >> "$GLOG"
+      break
+    fi
+  done
+) &
+DBWATCH=$!
 
 STAMP "harness leg start (canonical test-workspace.sh)"
 bash "$REPO/rust/tools/test-workspace.sh" > "$HLOG" 2>&1
 HRC=$?
+/usr/bin/kill "$DBWATCH" 2>/dev/null
+DB_END=$(/usr/bin/docker ps --format '{{.Names}}' 2>/dev/null | /usr/bin/grep -c '^infra-db-1$')
+LOST=$(/usr/bin/grep -cE 'connection closed|ConnectionRefused|PoolTimedOut|getaddrinfo|db error' "$HLOG")
 TALLY=$(/usr/bin/grep -E '^test result:' "$HLOG" | /usr/bin/awk '{p+=$4; f+=$6} END {print "passed="p" failed="f}')
 echo "HARNESS_RC=$HRC" >> "$GLOG"
-STAMP "harness leg rc=$HRC $TALLY"
+echo "HARNESS_RESULT_LINES=$(/usr/bin/grep -cE '^test result:' "$HLOG")" >> "$GLOG"
+echo "HARNESS_DB_UP_AT_END=$DB_END" >> "$GLOG"
+echo "HARNESS_DB_LOSS_LINES=$LOST" >> "$GLOG"
+STAMP "harness leg rc=$HRC $TALLY db_up_at_end=$DB_END db_loss_lines=$LOST"
 [ "$HRC" -eq 0 ] || FAIL "gate RED: harness, nothing to record as green"
 
 : > "/tmp/gate-${BATCH}-legs-green"

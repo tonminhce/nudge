@@ -57,4 +57,13 @@
   `bash rust/tools/test-workspace.sh`.
 - Clippy runs with `-D warnings`. Never weaken, delete, or `#[ignore]` a failing test to make a gate
   pass; fix the product code or the fixture.
+- **The docker stack is part of the gate.** `infra-db-1`, `infra-redis-1` and `twenty-ref` stay running
+  for the whole batch: `twenty_ref` (the read-only reference database) and `nudge_workspace_test` both
+  live on `infra-db-1`. Never `docker stop`, `docker compose stop`, or `docker compose down` on them —
+  the reference then answers `getaddrinfo ENOTFOUND infra-db-1` and the harness loses its database
+  mid-run.
+- A red harness leg is only a code verdict when the stamps say the environment held: `db_up=1` at the
+  precheck, no `DB_DIED_MID_RUN` line, `HARNESS_DB_UP_AT_END=1`, and a `0` in
+  `HARNESS_DB_LOSS_LINES`. Any of those wrong is an environment event — restart the container, keep the
+  logs as `/tmp/gate-<X>-runN-*.log`, and re-run. Never publish on a red leg with a dead stamp.
 - Push only after the gate's `GATE_DONE` marker exists. Never force-push.
