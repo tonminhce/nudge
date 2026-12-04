@@ -1186,9 +1186,10 @@ mod tests {
             .filter(|node| node.attribute("class") == Some("chat-queued-item"))
             .count();
         assert_eq!(rows, 3, "a collapsed list shows three rows: {collapsed}");
+        assert_eq!(CHAT_QUEUED_REMOVE_LABEL, "Remove queued message");
         let removes = nodes
             .iter()
-            .filter(|node| node.attribute("aria-label") == Some(CHAT_QUEUED_REMOVE_LABEL))
+            .filter(|node| node.attribute("aria-label") == Some("Remove queued message"))
             .count();
         assert_eq!(removes, 3);
         assert!(collapsed.contains("1 more"));
