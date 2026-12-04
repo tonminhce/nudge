@@ -11951,3 +11951,48 @@ Probe note for the next reader: `__Field` has `isDeprecated`, not `deprecated`. 
 selection fails validation and every leg of the probe reads `TYPE_NULL` on both sides - that false negative is what made
 an earlier pass of this investigation report the four deprecation types as undeclared.
  9e2be93c
+
+### #216(c) — the add-column popover now roves the focus into its option list (CLOSED, UI parity lane, 2026-12-04)
+
+Measured earlier on both sides (`216-focus-side-panel-{reference,port}.json`): the reference's
+add-column popover moves the focus from the search field into the option list on `ArrowDown`
+(landing on a list item with `tabindex="0"`, with the rest of the list at `tabindex="-1"` — a
+roving tabindex, tally `tabindex=0`: 1, `tabindex=-1`: 16); the port kept the focus in the search
+input and its list carried no `tabindex` at all.
+
+The port's add-column popover now does the same: `record_index.rs` gives the option buttons a
+roving `tabindex` (`0` for the focused option, `-1` for the rest), the search field hands the
+focus to the first (or the last) option on `ArrowDown` / `ArrowUp`, and the options move the
+focus between themselves with the arrow keys. Pin
+`the_add_column_popup_moves_the_focus_into_its_option_list`, flip-proven by
+`rust/parity/ui-parity-2026-12-04/flip-216-focus-and-route.sh` (U1 the arrow-key handoff
+removed, U2 the roving tabindex flattened — each `rc 101`, each restore `rc 0` and
+byte-identical).
+
+### #216(d) — the side panel is addressed by the record route (CLOSED per the coordinator's decision)
+
+The coordinator's decision for this row is **route addressing, with the overlay query form
+removed**; `side_panel.rs` is back to the route form — the panel's target comes from the route's
+`id` / `plural` (`params.get().get("id")`), the routed mode class is the one the reference shows,
+and the record index's row activation navigates to the record route again. The `?panel=` overlay
+form added in the previous pass is gone.
+
+Pin `the_side_panel_is_addressed_by_the_record_route`, flip-proven by
+`flip-216-focus-and-route.sh` (U3 the overlay query parser brought back — `rc 101`, restore
+`rc 0`).
+
+**Measured caveat, kept on the record:** the reference's own deep link is
+`/objects/people?panel=%2Fobject%2Fperson%2F<uuid>` — the list route survives and the record
+route rides in a `panel` query parameter (`216-focus-side-panel-reference.json`). The port now
+uses the route form per the decision above, so opening a record from the index replaces the list
+route with the record route. The port's deep link is `/objects/people/<uuid>` (the port's route
+convention) and the reference's is `/object/person/<uuid>` (the singular form).
+
+**Still open on this row:** the reference's command-menu / side-panel trigger resolves from a
+record page at `[1404, 11.5, 24x24]` (both themes) while the port's equivalent trigger is
+mounted only inside the chat view (`front-app/src/pages/chat.rs:77-95`, used at `:423` and
+`:485` — the chat-surface lane's file), so the port's record view has no top-right trigger at
+that position. The port's record view does carry its own command-menu control in the title row
+(`record_index.rs`, `aria-label="Command Menu"`), so the surface exists but not at the reference's
+position; the chat surface's side panel is an overlay on the chat route with no route change,
+while the record surface's panel is addressed by the record route — the two surfaces differ.
