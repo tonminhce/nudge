@@ -19,7 +19,8 @@ Tools (all in this directory):
 | `capture-201-drawer-icons.mjs` | the three drawer button controls in both drawer states: button rect, the two-span wrapper chain, svg class, rect, `stroke`, path count, plus a page-wide hidden-svg census |
 | `flip-201-drawer-icons.sh` | the six flip legs for the drawer-icon pin |
 | `probe-201-toggle.mjs` | the port's drawer toggle: `aside` class/width, the toggle's rect, and `elementFromPoint` at its centre, walked through collapse/expand |
-| `probe-201-rail.mjs` | the same walk on either side (`CAPTURE_TARGET`/`CAPTURE_ORIGIN`), plus the collapsed-rail token, the rail's own rect, and the visible left-edge controls census — only the reference half is tracked here |
+| `probe-201-rail.mjs` | the same walk on either side (`CAPTURE_TARGET`/`CAPTURE_ORIGIN`), plus the collapsed-rail token, the rail's own rect, and the visible left-edge controls census — only the reference half is tracked here. Its `closest('aside,nav')` anchor does not find the reference's drawer (a hashed `div`), so its `rail` rect is the toggle's header band, not the drawer |
+| `probe-201-rail-width.mjs` + `-reference.json` / `.txt` | the ancestor-chain walk that does resolve it: the Home row's chain gives the drawer width per state (220 → **48**), the toggle's chain shows the control leaving the drawer when collapsed, and each row carries `cssWidth`/`display`/`gridTemplateColumns` |
 | `probe-cell-types.py` | the metadata census of the four cell types, on either side |
 | `diff-tokens.mjs` | the token diff between the two motion captures |
 | `flip-filter-cta.sh` | the five flip legs for the CTA pins |
@@ -732,12 +733,24 @@ fixture record id `bc41a498-…`, 1440×900) — so every stage above has two si
     `[21, 16.5, 24×24]` has its centre covered by `span.t-avatar-fallback`, so
     `elementFromPoint` returns the avatar, `hitLabel` is `null`, and the second click never restores
     the rail (`aside` stays `w: 48`); (c) the reference's toggle sits at `[61, 11.5, 24×24]` in the
-    header row, the port's inside the rail. The reference's **rail width** is still unmeasured: the
-    probe's `closest('aside,nav')` finds no drawer element there (its drawer is a hashed `div`), so no
-    width claim is made — only the 48px token value `--t-navigation-drawer-collapsed-width`
-    (`tokens-light.css:1048`, `tokens-dark.css:1044`) is known on the port side. The probe also has an
-    Enter leg (`afterKey`), but it dispatches `Input.dispatchKeyEvent` to whatever holds focus rather
-    than to the toggle, so it is not evidence about keyboard activation either way.
+    header row, the port's inside the rail.
+    `probe-201-rail-width.mjs` (`probe-201-rail-width-reference.json` + `.txt`) now settles the width
+    question: walking the **Home row's** ancestor chain instead of the toggle's gives
+    `…div=48 div=48` collapsed against `…div=220 div=220` expanded, so the reference's collapsed rail
+    is **48 px — the same value the port already ships** (`--t-navigation-drawer-collapsed-width`,
+    `tokens-light.css:1048`, `tokens-dark.css:1044`). The remaining two deltas are structural, not
+    dimensional: the toggle's ancestor chain in the collapsed state is
+    `button@61,11.5 → div@61,11.5=95.11 → div@49,0=1391`, i.e. the reference **moves the control out of
+    the drawer into the page area** (which is why it is never covered), and `Search` becomes the first
+    nav row at `[8, 60, 32×32]` rather than a header button — which is exactly the button
+    `drawer-tabs.css:292` hides. The earlier probe's `closest('aside,nav')` was the wrong anchor: the
+    reference's drawer is a hashed `div`, so it resolved the toggle's own header band (`w: 95.11`) and
+    reported `shell: null`; no width claim was made from it, and none should be read into it now.
+    No port-side capture of that ancestor chain exists yet — `/tmp/nudge-target-ui-parity-native`, the
+    build dir the flips and captures ran from, was reclaimed mid-lane, so the re-capture needs a fresh
+    host build in `/tmp/nudge-target-ui-parity`. The rail probe also has an Enter leg (`afterKey`), but
+    it dispatches `Input.dispatchKeyEvent` to whatever holds focus rather than to the toggle, so it is
+    not evidence about keyboard activation either way.
 15. **#201-t / #201-u** — both stay open with the port half now measured: the laid-out svg census is
     `4/26` on the reference in every state vs `3/28` expanded and `1/17` collapsed on the port, and
     the drawer svgs carry `stroke="currentColor"` on the reference (computing to
