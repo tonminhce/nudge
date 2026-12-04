@@ -1,0 +1,87 @@
+FLIP_START=2026-12-04T15:54:16Z
+GROUP=size-wall TEST_FILTER=the_metadata_body_limit MUTANTS=oversize-code-is-validation oversize-frame-declares-methods oversize-frame-status-is-ok oversize-read-answers-an-empty-success wall-lower-than-the-reference wall-read-stops-one-byte-early 
+TIP=c3c90a53 WORKTREE_DIRTY=1
+ANCHOR array-word-is-object hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR boolean-word-is-object hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR bracketed-name-not-a-list hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR bracketed-name-suffix-kept hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR empty-form-variables-exempt hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR form-media-arm-narrowed hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR graphql-media-arm-dropped hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR json-media-arm-parsed-as-form hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR media-case-and-parameters-unnormalized hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR media-refusal-carries-a-body hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR media-refusal-status-400 hits=1 reverse_hits=15 file=crates/server/src/metadata/api.rs
+ANCHOR method-declaration-flag-ignored hits=1 reverse_hits=18 file=crates/server/src/metadata/api.rs
+ANCHOR missing-query-key-parsed hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR null-document-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR null-parameter-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR number-word-is-string hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR oversize-code-is-validation hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR oversize-frame-declares-methods hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR oversize-frame-status-is-ok hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR oversize-read-answers-an-empty-success hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR parameter-order-flipped hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR parser-refusal-loses-original-error hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR parser-refusal-message-swapped hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR percent-decoding-dropped hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR plus-sign-not-a-space hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR query-less-gate-removed hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR query-less-refusal-status-400 hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR repeated-form-name-not-a-list hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR unexpected-parameter-declares-methods hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR unknown-form-name-accepted hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR unknown-json-key-accepted hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR wall-lower-than-the-reference hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR wall-read-stops-one-byte-early hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=163
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2672 filtered out; finished in 0.03s
+BASE_COMPILE_ERRORS=0
+APPLY oversize-code-is-validation crates/server/src/metadata/api.rs
+FLIP_oversize-code-is-validation_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the size refusal names the code the reference prints"
+FLIP_oversize-code-is-validation_FAILED_NAMES=metadata::api::tests::the_metadata_body_limit_answers_the_entity_too_large_frame_above_it 
+FLIP_oversize-code-is-validation_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_oversize-code-is-validation_EXPECT_HITS=1
+FLIP_oversize-code-is-validation_PANIC=thread 'metadata::api::tests::the_metadata_body_limit_answers_the_entity_too_large_frame_above_it' (45054571) panicked at crates/server/src/metadata/api.rs:2752:9: assertion `left == right` failed: the size refusal names the code the reference prints 
+FLIP_oversize-code-is-validation_RESTORE_MATCH=1
+APPLY oversize-frame-declares-methods crates/server/src/metadata/api.rs
+FLIP_oversize-frame-declares-methods_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the size wall belongs to the reader, so it declares no verbs"
+FLIP_oversize-frame-declares-methods_FAILED_NAMES=metadata::api::tests::the_metadata_body_limit_answers_the_entity_too_large_frame_above_it 
+FLIP_oversize-frame-declares-methods_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_oversize-frame-declares-methods_EXPECT_HITS=1
+FLIP_oversize-frame-declares-methods_PANIC=thread 'metadata::api::tests::the_metadata_body_limit_answers_the_entity_too_large_frame_above_it' (45057793) panicked at crates/server/src/metadata/api.rs:2742:9: the size wall belongs to the reader, so it declares no verbs 
+FLIP_oversize-frame-declares-methods_RESTORE_MATCH=1
+APPLY oversize-frame-status-is-ok crates/server/src/metadata/api.rs
+FLIP_oversize-frame-status-is-ok_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=2 LEG_HIT_LINES=1 WANT="the reader answers the size refusal, not the handler"
+FLIP_oversize-frame-status-is-ok_FAILED_NAMES=metadata::api::tests::the_metadata_body_limit_answers_the_entity_too_large_frame_above_it metadata::api::tests::the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further 
+FLIP_oversize-frame-status-is-ok_PANIC_LINES=17 PANICING_TESTS=2
+FLIP_oversize-frame-status-is-ok_EXPECT_HITS=1
+FLIP_oversize-frame-status-is-ok_PANIC=thread 'metadata::api::tests::the_metadata_body_limit_answers_the_entity_too_large_frame_above_it' (45060244) panicked at crates/server/src/metadata/api.rs:2737:9: assertion `left == right` failed: the wall answers a size refusal, not the validation-shaped success 
+FLIP_oversize-frame-status-is-ok_RESTORE_MATCH=1
+APPLY oversize-read-answers-an-empty-success crates/server/src/metadata/api.rs
+FLIP_oversize-read-answers-an-empty-success_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="one byte past the wall is refused"
+FLIP_oversize-read-answers-an-empty-success_FAILED_NAMES=metadata::api::tests::the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further 
+FLIP_oversize-read-answers-an-empty-success_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_oversize-read-answers-an-empty-success_EXPECT_HITS=1
+FLIP_oversize-read-answers-an-empty-success_PANIC=thread 'metadata::api::tests::the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further' (45086476) panicked at crates/server/src/metadata/api.rs:2726:18: one byte past the wall is refused: b"" 
+FLIP_oversize-read-answers-an-empty-success_RESTORE_MATCH=1
+APPLY wall-lower-than-the-reference crates/server/src/metadata/api.rs
+FLIP_wall-lower-than-the-reference_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the reference accepts a body of exactly this length and refuses one byte more"
+FLIP_wall-lower-than-the-reference_FAILED_NAMES=metadata::api::tests::the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further 
+FLIP_wall-lower-than-the-reference_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_wall-lower-than-the-reference_EXPECT_HITS=1
+FLIP_wall-lower-than-the-reference_PANIC=thread 'metadata::api::tests::the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further' (45093421) panicked at crates/server/src/metadata/api.rs:2707:9: assertion `left == right` failed: the reference accepts a body of exactly this length and refuses one byte more 
+FLIP_wall-lower-than-the-reference_RESTORE_MATCH=1
+APPLY wall-read-stops-one-byte-early crates/server/src/metadata/api.rs
+FLIP_wall-read-stops-one-byte-early_RC=143 COMPILE_ERRORS=0 FAILED_LEGS=0 LEG_HIT_LINES=0 WANT="a body of exactly the wall is read"
+FLIP_wall-read-stops-one-byte-early_FAILED_NAMES=
+FLIP_wall-read-stops-one-byte-early_PANIC_LINES=0 PANICING_TESTS=0
+FLIP_wall-read-stops-one-byte-early_EXPECT_HITS=0
+FLIP_wall-read-stops-one-byte-early_PANIC=
+FLIP_wall-read-stops-one-byte-early_RESTORE_MATCH=1
+RESTORED_PATCH_LINES=163 BASELINE_PATCH_LINES=163
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2672 filtered out; finished in 0.01s
+FLIP_DONE=2026-12-04T16:05:23Z

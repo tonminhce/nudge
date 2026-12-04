@@ -25,7 +25,7 @@ PARSER_HEAD = (
     '        json!({\n            "errors": [{\n'
 )
 
-MUTANTS = {
+FRAMING_MUTANTS = {
     "media-case-and-parameters-unnormalized": (
         API,
         "        .split(';')\n"
@@ -238,7 +238,78 @@ MUTANTS = {
     ),
 }
 
-GROUPS = {"parse-framing": tuple(sorted(MUTANTS))}
+SIZE_MUTANTS = {
+    "wall-lower-than-the-reference": (
+        API,
+        "const MAX_BODY_BYTES: usize = 25_000_000;",
+        "const MAX_BODY_BYTES: usize = 1024 * 1024;",
+        "the reference accepts a body of exactly this length and refuses one byte more",
+    ),
+    "wall-read-stops-one-byte-early": (
+        API,
+        "    axum::body::to_bytes(body, MAX_BODY_BYTES)\n"
+        "        .await\n"
+        "        .map_err(|_| Box::new(body_too_large_refusal(headers)))",
+        "    axum::body::to_bytes(body, MAX_BODY_BYTES - 1)\n"
+        "        .await\n"
+        "        .map_err(|_| Box::new(body_too_large_refusal(headers)))",
+        "a body of exactly the wall is read",
+    ),
+    "oversize-read-answers-an-empty-success": (
+        API,
+        "    axum::body::to_bytes(body, MAX_BODY_BYTES)\n"
+        "        .await\n"
+        "        .map_err(|_| Box::new(body_too_large_refusal(headers)))",
+        "    Ok(axum::body::to_bytes(body, MAX_BODY_BYTES)\n"
+        "        .await\n"
+        "        .unwrap_or_default())",
+        "one byte past the wall is refused",
+    ),
+    "oversize-frame-status-is-ok": (
+        API,
+        "fn body_too_large_refusal(headers: &HeaderMap) -> Response {\n    graphql_json_response(\n        StatusCode::PAYLOAD_TOO_LARGE,",
+        "fn body_too_large_refusal(headers: &HeaderMap) -> Response {\n    graphql_json_response(\n        StatusCode::OK,",
+        "the reader answers the size refusal, not the handler",
+    ),
+    "oversize-code-is-validation": (
+        API,
+        '            "Request body too large",\n            "REQUEST_ENTITY_TOO_LARGE",',
+        '            "Request body too large",\n            "GRAPHQL_VALIDATION_FAILED",',
+        "the size refusal names the code the reference prints",
+    ),
+    "oversize-frame-declares-methods": (
+        API,
+        "fn body_too_large_refusal(headers: &HeaderMap) -> Response {\n"
+        "    graphql_json_response(\n"
+        "        StatusCode::PAYLOAD_TOO_LARGE,\n"
+        "        headers,\n"
+        '        json!({"errors": [GraphQlError::new(\n'
+        '            "Request body too large",\n'
+        '            "REQUEST_ENTITY_TOO_LARGE",\n'
+        "        )\n"
+        "        .to_json()]}),\n"
+        "    )\n"
+        "}",
+        "fn body_too_large_refusal(headers: &HeaderMap) -> Response {\n"
+        "    declare_supported_methods(graphql_json_response(\n"
+        "        StatusCode::PAYLOAD_TOO_LARGE,\n"
+        "        headers,\n"
+        '        json!({"errors": [GraphQlError::new(\n'
+        '            "Request body too large",\n'
+        '            "REQUEST_ENTITY_TOO_LARGE",\n'
+        "        )\n"
+        "        .to_json()]}),\n"
+        "    ))\n"
+        "}",
+        "the size wall belongs to the reader, so it declares no verbs",
+    ),
+}
+
+MUTANTS = {**FRAMING_MUTANTS, **SIZE_MUTANTS}
+GROUPS = {
+    "parse-framing": tuple(sorted(FRAMING_MUTANTS)),
+    "size-wall": tuple(sorted(SIZE_MUTANTS)),
+}
 
 
 def main():

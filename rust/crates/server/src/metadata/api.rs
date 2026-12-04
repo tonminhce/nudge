@@ -71,7 +71,7 @@ pub const GRAPHQL_RESPONSE_CONTENT_TYPE: &str = "application/graphql-response+js
 pub const JSON_CONTENT_TYPE: &str = "application/json";
 pub const METADATA_ALLOW_METHODS: &str = "GET, POST";
 
-const MAX_BODY_BYTES: usize = 1024 * 1024;
+const MAX_BODY_BYTES: usize = 25_000_000;
 const GRAPHQL_MEDIA_TYPE: &str = "application/graphql";
 const FORM_MEDIA_TYPE: &str = "application/x-www-form-urlencoded";
 const REQUEST_PARAMETERS: [&str; 4] = ["query", "operationName", "variables", "extensions"];
@@ -157,10 +157,6 @@ enum RequestPayload {
     Refusal(Response),
 }
 
-/// The reference settles a metadata payload in two layers. Its body parser rejects a payload that is
-/// not a parameter object before the handler runs, and the handler rejects the shapes it can parse.
-/// Only the handler's refusals carry the verb allowance, and the ledger's framing row turns on which
-/// layer answered.
 fn request_media_type(headers: &HeaderMap) -> String {
     headers
         .get(CONTENT_TYPE)
@@ -222,8 +218,27 @@ fn unsupported_media_refusal() -> Response {
         .into_response()
 }
 
-/// `variables` and `extensions` only accept an absent value, a null, or an object, so a form value
-/// reaches the reference's type check as the string it is even when it is empty.
+fn body_too_large_refusal(headers: &HeaderMap) -> Response {
+    graphql_json_response(
+        StatusCode::PAYLOAD_TOO_LARGE,
+        headers,
+        json!({"errors": [GraphQlError::new(
+            "Request body too large",
+            "REQUEST_ENTITY_TOO_LARGE",
+        )
+        .to_json()]}),
+    )
+}
+
+async fn read_metadata_body(
+    body: axum::body::Body,
+    headers: &HeaderMap,
+) -> Result<axum::body::Bytes, Box<Response>> {
+    axum::body::to_bytes(body, MAX_BODY_BYTES)
+        .await
+        .map_err(|_| Box::new(body_too_large_refusal(headers)))
+}
+
 fn parameter_type_refusal(body: &GraphqlRequestBody) -> Option<(&'static str, &'static str)> {
     for (name, value) in [
         ("variables", body.variables.as_ref()),
@@ -237,8 +252,6 @@ fn parameter_type_refusal(body: &GraphqlRequestBody) -> Option<(&'static str, &'
     None
 }
 
-/// The type word the reference prints, spelled the way its validator spells it: an array is `array`,
-/// not the `object` that JavaScript's `typeof` answers, and `null` is an absent value.
 fn unaccepted_type_word(value: &Value) -> Option<&'static str> {
     match value {
         Value::Null | Value::Object(_) => None,
@@ -361,8 +374,6 @@ fn request_payload(media_type: &str, bytes: &[u8], headers: &HeaderMap) -> Reque
     }
 }
 
-/// A payload the parser accepted still has to reach the handler's own refusals, and the reference
-/// settles the absent document before it checks the type of `variables`.
 fn framing_gate(body: &GraphqlRequestBody, headers: &HeaderMap) -> Option<Response> {
     if body.query.is_none() {
         return Some(query_less_refusal(headers));
@@ -382,17 +393,9 @@ fn framing_gate(body: &GraphqlRequestBody, headers: &HeaderMap) -> Option<Respon
 async fn graphql_endpoint(State(state): State<AppState>, request: Request) -> Response {
     let (parts, body) = request.into_parts();
     let media_type = request_media_type(&parts.headers);
-    let bytes = match axum::body::to_bytes(body, MAX_BODY_BYTES).await {
+    let bytes = match read_metadata_body(body, &parts.headers).await {
         Ok(bytes) => bytes,
-        Err(_) => {
-            return graphql_json_response(
-                StatusCode::OK,
-                &parts.headers,
-                error_payload(&[GraphQlError::validation(
-                    "Request body was too large or could not be read.",
-                )]),
-            )
-        }
+        Err(response) => return *response,
     };
     let body = match request_payload(&media_type, &bytes, &parts.headers) {
         RequestPayload::Parsed(body) => body,
@@ -2697,6 +2700,70 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[tokio::test]
+    async fn the_metadata_body_limit_reads_up_to_the_reference_wall_and_no_further() {
+        assert_eq!(
+            MAX_BODY_BYTES, 25_000_000,
+            "the reference accepts a body of exactly this length and refuses one byte more"
+        );
+
+        let at_wall = vec![b'x'; MAX_BODY_BYTES];
+        let over_wall = vec![b'x'; MAX_BODY_BYTES + 1];
+
+        let accepted = read_metadata_body(axum::body::Body::from(at_wall), &HeaderMap::new()).await;
+        let refused =
+            read_metadata_body(axum::body::Body::from(over_wall), &HeaderMap::new()).await;
+
+        assert_eq!(
+            accepted.expect("a body of exactly the wall is read").len(),
+            MAX_BODY_BYTES,
+            "the wall is inclusive, so the whole document reaches the parser"
+        );
+        assert_eq!(
+            refused
+                .expect_err("one byte past the wall is refused")
+                .status(),
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "the reader answers the size refusal, not the handler"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_metadata_body_limit_answers_the_entity_too_large_frame_above_it() {
+        let response = body_too_large_refusal(&HeaderMap::new());
+
+        assert_eq!(
+            response.status(),
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "the wall answers a size refusal, not the validation-shaped success"
+        );
+        assert!(
+            response.headers().get(ALLOW).is_none(),
+            "the size wall belongs to the reader, so it declares no verbs"
+        );
+        assert_eq!(response.headers()[CONTENT_TYPE], JSON_CONTENT_TYPE);
+        let body = axum::body::to_bytes(response.into_body(), 4_096)
+            .await
+            .expect("readable body");
+        let frame: Value = serde_json::from_slice(&body).expect("json body");
+
+        assert_eq!(
+            frame,
+            json!({"errors": [{
+                "message": "Request body too large",
+                "extensions": {"code": "REQUEST_ENTITY_TOO_LARGE"}
+            }]}),
+            "the size refusal names the code the reference prints"
+        );
+        assert_eq!(
+            serde_json::to_string(&frame)
+                .expect("serialisable frame")
+                .len(),
+            98,
+            "the reference answers this frame at 98 bytes"
+        );
     }
 
     #[test]
