@@ -1,0 +1,71 @@
+# Hard rules for this repository
+
+## One Postgres, always
+
+**There is exactly one Postgres server for all Nudge work: the Docker container `infra-db-1`
+(postgres:16) on `127.0.0.1:5432`, superuser `postgres`/`postgres`.**
+
+- The base maintenance URL is `postgres://postgres:postgres@127.0.0.1:5432/postgres`. It comes from
+  `rust/tools/pg-shared.sh` — source that file, never retype the URL.
+- **Never** `initdb`, never `pg_ctl start`, never spawn a cluster under `/tmp/nudge-pg-*`, and never
+  use the Homebrew server on `127.0.0.1:5444` (`/opt/homebrew/var/postgresql@17`). That host is not
+  part of this project's test infrastructure.
+- **Never create a database name that is generated at runtime.** No `..._$PID`, no `..._$(date)`, no
+  per-lane names (`ops_shape_lane`, `e2e_u7`, `nudge_gate_u3`, ...). A new name per run is how 100+
+  databases accumulated. A database is only ever *reused*, and reuse means: drop it with `(force)`,
+  create it again, seed it.
+
+### The only writable database names
+
+| name | owner | how to get it |
+| --- | --- | --- |
+| `nudge_workspace_test` | the canonical harness (`rust/tools/test-workspace.sh`) | `nudge_pg_recreate nudge_workspace_test` |
+| `nudge_ui_parity` | the ledger instrument (`rust/tools/measure-batch-ledger.sh`, `rust/tools/seed-parity-fixture.py`) | `nudge_pg_recreate nudge_ui_parity`, then re-seed |
+
+- `twenty_ref` belongs to the running reference (`twenty-ref` container). **Read-only: never drop,
+  alter, or seed it.** `nudge_pg_recreate` refuses it and any name outside the table above.
+- Lanes do not create databases. A lane that needs a live port server points at `nudge_ui_parity` on
+  its own assigned port. A lane may not run the canonical harness — port `3040` is the gate mutex and
+  `nudge_workspace_test` is the gate's database.
+
+## Worktrees and lanes
+
+- One lane = one worktree under `.worktrees/` + one branch, with exclusive file ownership.
+- Fold with `git merge <lane-tip>` (always pass the ref), then verify with
+  `git merge-tree --write-tree origin/main <tip>` before committing.
+- After a lane's work is folded into `main`, **remove its worktree, delete its branch, and delete its
+  build cache** in the same batch:
+  1. `git worktree remove <path>` then `git branch -d <name>` (only after `git merge-base
+     --is-ancestor <lane-tip> HEAD` proves the fold).
+  2. Delete the lane's build cache: `rm -rf /tmp/nudge-target-<lane>` and any
+     `.worktrees/<lane>/**/target`.
+  3. Probe first: a target dir is safe to delete only when `lsof +D <dir> | wc -l` is 0 **and**
+     `find <dir> -type f -mmin -180` is empty. An idle-looking lane can restart a build; deleting a
+     live target forces a full cold rebuild.
+- A lane builds into its own `CARGO_TARGET_DIR=/tmp/nudge-target-<lane>` and removes it when its own
+  work lands. Never point a lane at the canonical `rust/target`: the gate compiles from it, and a
+  lane building there while a gate runs corrupts the gate's fingerprint.
+- `rust/target` belongs to the gate. Never `cargo clean`, never delete `rust/target/debug/incremental`
+  while any `cargo` process from this workspace is alive (`pgrep -fl 'gate-batch|test-workspace|cargo'`).
+- Scratch dirs a session made for itself (`/tmp/*probe*/target`, one-off fixtures) get removed in the
+  same turn the measurement is captured, not left for the next batch.
+
+## Gates
+
+- One canonical gate per batch: `bash rust/tools/gate-batch.sh <LETTER>` — `cargo fmt --all --check`,
+  `cargo clippy -j 2 --workspace --all-targets -- -D warnings`, three wasm32 clippy legs,
+  `bash rust/tools/test-workspace.sh`.
+- Clippy runs with `-D warnings`. Never weaken, delete, or `#[ignore]` a failing test to make a gate
+  pass; fix the product code or the fixture.
+- **The docker stack is part of the gate.** `infra-db-1`, `infra-redis-1` and `twenty-ref` stay running
+  for the whole batch: `twenty_ref` (the read-only reference database) and `nudge_workspace_test` both
+  live on `infra-db-1`. Never `docker stop`, `docker compose stop`, or `docker compose down` on them —
+  the reference then answers `getaddrinfo ENOTFOUND infra-db-1` and the harness loses its database
+  mid-run.
+- A red harness leg is only a code verdict when the stamps say the environment held: `db_state=reachable`
+  at the precheck, no `DB_TRANSITION=down@` line, `HARNESS_DB_STATE=reachable` at the end, and a `0` in
+  `HARNESS_DB_LOSS_LINES`. Any of those wrong is an environment event — `docker start infra-db-1
+  infra-redis-1`, keep the logs as `/tmp/gate-<X>-runN-*.log`, and re-run. Never publish on a red leg
+  with a dead stamp. `rust/tools/pg-shared.sh` decides this state by probing the port, not by trusting
+  `docker ps`, so a daemon hiccup cannot fake a failure either.
+- Push only after the gate's `GATE_DONE` marker exists. Never force-push.

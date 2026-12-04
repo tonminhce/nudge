@@ -71,11 +71,21 @@ mod tests {
                     .into_response(),
             )
         };
+        let stamped = || async {
+            (
+                StatusCode::OK,
+                [(CONTENT_TYPE, CHARSET_JSON)],
+                Json(json!({ "ok": true })),
+            )
+                .into_response()
+        };
         Router::new()
             .route("/healthz", get(payload))
             .route("/graphql", get(payload))
             .route("/graphql/nope", get(payload))
+            .route("/graphql/stamped", get(stamped))
             .route("/metadata", get(payload))
+            .route("/metadata/stamped", get(stamped))
             .route("/metadata/rejection", get(marked))
             .route("/rest", get(payload))
             .route("/rest/", get(payload))
@@ -106,6 +116,17 @@ mod tests {
     async fn the_graphql_plane_and_the_rest_authorisation_refusal_keep_a_bare_content_type() {
         for path in ["/graphql", "/graphql/nope", "/rest/people"] {
             assert_eq!(content_type(path).await, BARE_JSON, "leg {path}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_graphql_plane_keeps_a_stamped_charset_and_never_the_bare_content_type() {
+        for path in ["/graphql/stamped", "/metadata/stamped"] {
+            assert_eq!(
+                content_type(path).await,
+                CHARSET_JSON,
+                "leg {path}: the reference answers ten of the fifteen measured core error legs with the utf-8 charset, so a writer that stamps it must keep it and only a writer that marks bare may read bare"
+            );
         }
     }
 

@@ -76,8 +76,9 @@ pub const VERIFY_EMAIL_REST_PATH: &str = "/auth/verify-email";
 pub const RESEND_VERIFICATION_REST_PATH: &str = "/auth/resend-email-verification-token";
 pub const VALIDATE_RESET_REST_PATH: &str = "/auth/validate-password-reset-token";
 pub const UPDATE_PASSWORD_REST_PATH: &str = "/auth/update-password-via-reset-token";
+pub const WORKSPACE_FROM_INVITE_OPERATION: &str = "GetWorkspaceFromInviteHash";
 pub const WORKSPACE_FROM_INVITE_QUERY: &str = r#"
-query findWorkspaceFromInviteHash($inviteHash: String!) {
+query GetWorkspaceFromInviteHash($inviteHash: String!) {
   findWorkspaceFromInviteHash(inviteHash: $inviteHash) {
     id
     displayName
@@ -450,7 +451,32 @@ enum ResetStage {
     Rejected,
 }
 
-fn toast_view(toast: RwSignal<Option<(String, ToastTone)>>) -> impl IntoView {
+pub const PENDING_TOAST_STORAGE_KEY: &str = "nudge.onboardingToast";
+
+fn toast_payload(message: &str, tone: ToastTone) -> String {
+    json!({ "message": message, "tone": tone.as_str() }).to_string()
+}
+
+pub(crate) fn stash_toast(message: &str, tone: ToastTone) {
+    write_storage(PENDING_TOAST_STORAGE_KEY, &toast_payload(message, tone));
+}
+
+pub(crate) fn pending_toast(raw: Option<String>) -> Option<(String, ToastTone)> {
+    let value: Value = serde_json::from_str(&raw?).ok()?;
+    let message = value.get("message")?.as_str()?.to_string();
+    if message.is_empty() {
+        return None;
+    }
+    let tone = match value.get("tone").and_then(Value::as_str) {
+        Some("success") => ToastTone::Success,
+        Some("warning") => ToastTone::Warning,
+        Some("info") => ToastTone::Info,
+        _ => ToastTone::Error,
+    };
+    Some((message, tone))
+}
+
+pub(crate) fn toast_view(toast: RwSignal<Option<(String, ToastTone)>>) -> impl IntoView {
     view! {
         <Show when=move || toast.get().is_some()>
             <ToastViewport>
@@ -875,7 +901,7 @@ pub fn InvitePage() -> impl IntoView {
         let navigate = navigate.clone();
         spawn_scoped(async move {
             let result = execute_metadata(
-                "FindWorkspaceFromInviteHash",
+                WORKSPACE_FROM_INVITE_OPERATION,
                 WORKSPACE_FROM_INVITE_QUERY,
                 json!({ "inviteHash": hash }),
             )
@@ -887,10 +913,12 @@ pub fn InvitePage() -> impl IntoView {
                         String::from(MISSING_WORKSPACE_TOAST),
                         ToastTone::Error,
                     )));
+                    stash_toast(MISSING_WORKSPACE_TOAST, ToastTone::Error);
                     navigate(INVALID_LINK_TARGET, Default::default());
                 }
                 Err(message) => {
-                    toast.set(Some((message, ToastTone::Error)));
+                    toast.set(Some((message.clone(), ToastTone::Error)));
+                    stash_toast(&message, ToastTone::Error);
                     navigate(INVALID_LINK_TARGET, Default::default());
                 }
             }
@@ -1176,5 +1204,56 @@ mod tests {
         let product = &source[..source.find("#[cfg(test)]").expect("test module boundary")];
         assert!(product.contains("findWorkspaceFromInviteHash(inviteHash: $inviteHash)"));
         assert!(!product.contains("WORKSPACE_FROM_INVITE_REST_PATH"));
+    }
+
+    #[test]
+    fn every_metadata_label_names_an_operation_its_document_declares() {
+        let source = include_str!("onboarding.rs");
+        let product = &source[..source.find("#[cfg(test)]").expect("test module boundary")];
+        let declared = WORKSPACE_FROM_INVITE_QUERY
+            .trim_start()
+            .strip_prefix("query ")
+            .and_then(|rest| rest.split('(').next())
+            .unwrap_or_default();
+        assert_eq!(declared, WORKSPACE_FROM_INVITE_OPERATION);
+        assert_eq!(WORKSPACE_FROM_INVITE_OPERATION, REFERENCE_INVITE_DOCUMENT);
+        assert!(!product.contains("FindWorkspaceFromInviteHash\""));
+        assert!(product.contains("mutation GetAuthTokensFromLoginToken("));
+        assert!(product.contains("mutation SignIn("));
+    }
+
+    #[test]
+    fn a_stashed_toast_survives_the_redirect_to_the_auth_page() {
+        assert_eq!(PENDING_TOAST_STORAGE_KEY, "nudge.onboardingToast");
+        assert_eq!(
+            toast_payload(MISSING_WORKSPACE_TOAST, ToastTone::Error),
+            "{\"message\":\"Workspace does not exist.\",\"tone\":\"error\"}"
+        );
+        assert_eq!(
+            pending_toast(Some(toast_payload("Bad link", ToastTone::Warning))),
+            Some((String::from("Bad link"), ToastTone::Warning))
+        );
+        assert_eq!(pending_toast(None), None);
+        assert_eq!(pending_toast(Some(String::from("not json"))), None);
+        assert_eq!(
+            pending_toast(Some(String::from("{\"message\":\"\",\"tone\":\"error\"}"))),
+            None,
+            "an empty message must not mount a toast on the auth page"
+        );
+        assert_eq!(
+            pending_toast(Some(String::from("{\"message\":\"x\"}"))),
+            Some((String::from("x"), ToastTone::Error))
+        );
+        let source = include_str!("onboarding.rs");
+        let product = &source[..source.find("#[cfg(test)]").expect("test module boundary")];
+        assert_eq!(
+            product.matches("stash_toast").count(),
+            3,
+            "one writer plus the workspace-not-found and error arms"
+        );
+        let auth = include_str!("../auth.rs");
+        let auth_product = &auth[..auth.find("#[cfg(test)]").expect("test module boundary")];
+        assert!(auth_product.contains("pending_toast(read_storage("));
+        assert!(auth_product.contains("toast_view(pending)"));
     }
 }

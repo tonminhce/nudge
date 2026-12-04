@@ -17,7 +17,7 @@ import urllib.error
 import urllib.request
 
 CREDS = os.environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json")
-PG_PORT = os.environ.get("NUDGE_PG_PORT", "5444")
+PG_PORT = os.environ.get("NUDGE_PG_PORT", "5432")
 PG_BIN = "/opt/homebrew/opt/postgresql@17/bin"
 DATABASE = os.environ.get("NUDGE_PARITY_DB", "nudge_ui_parity")
 

@@ -531,14 +531,21 @@ fn validation_errors_with_variables(
 
 fn credential_rejection(headers: &HeaderMap, error: &AuthError) -> Response {
     let mut payload = error_payload(&[GraphQlError::from_auth_error(error)]);
+    let credential_less = error.is_missing_authentication_token();
 
-    if error.is_missing_authentication_token() {
+    if credential_less {
         if let Some(object) = payload.as_object_mut() {
             object.insert("data".to_string(), Value::Null);
         }
     }
 
-    mark_bare_content_type(graphql_json_response(StatusCode::OK, headers, payload))
+    let response = graphql_json_response(StatusCode::OK, headers, payload);
+
+    if credential_less {
+        response
+    } else {
+        mark_bare_content_type(response)
+    }
 }
 
 async fn record_export_subscription_response(
@@ -1264,8 +1271,8 @@ mod tests {
         let headers = HeaderMap::new();
 
         for error in [
-            AuthError::missing_authentication_token(),
             AuthError::unauthenticated("Token invalid."),
+            AuthError::unauthenticated("Token has expired."),
             AuthError::invalid_jwt_token_type("Token invalid."),
         ] {
             let response = credential_rejection(&headers, &error);
@@ -1288,6 +1295,31 @@ mod tests {
                 "the charset layer rewrites every bare /metadata answer, so a credential rejection must carry the marker that keeps it bare"
             );
         }
+    }
+
+    #[test]
+    fn a_credential_less_rejection_keeps_the_bare_content_type_unmarked() {
+        let headers = HeaderMap::new();
+        let response = credential_rejection(&headers, &AuthError::missing_authentication_token());
+
+        assert_eq!(
+            response.status(),
+            StatusCode::OK,
+            "the reference answers a credential-less metadata call with a 200 errors envelope"
+        );
+        assert_eq!(
+            response.headers()[CONTENT_TYPE],
+            JSON_CONTENT_TYPE,
+            "the metadata error writer emits the bare subtype for every answer on this plane"
+        );
+        assert!(
+            response
+                .extensions()
+                .get::<BareContentType>()
+                .is_none(),
+            "the reference keeps application/json; charset=utf-8 when no credential was presented, \
+             so this answer must reach the charset layer unmarked"
+        );
     }
 
     #[test]

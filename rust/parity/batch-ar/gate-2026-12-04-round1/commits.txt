@@ -1,0 +1,2 @@
+c024c961 Merge the ui-parity frontend rows and keep the framing analysis section
+8d28f5f9 Open the keyboard-shortcuts dialog and route the side panel through ?panel=

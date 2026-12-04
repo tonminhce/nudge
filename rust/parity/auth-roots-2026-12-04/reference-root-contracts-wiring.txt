@@ -1,0 +1,19 @@
+/metadata Query validatePasswordResetToken(passwordResetToken: String!) -> ValidatePasswordResetToken!
+/metadata Query findWorkspaceInvitations() -> [WorkspaceInvitation!]!
+/metadata Query: ABSENT emailPasswordResetLink updatePasswordViaResetToken resendEmailVerificationToken verifyEmailAndGetLoginToken verifyEmailAndGetWorkspaceAgnosticToken signUp sendInvitations deleteWorkspaceInvitation resendWorkspaceInvitation activateWorkspace impersonate stopImpersonation
+/metadata Mutation emailPasswordResetLink(email: String!, workspaceId: UUID, captchaToken: String) -> EmailPasswordResetLink!
+/metadata Mutation updatePasswordViaResetToken(passwordResetToken: String!, newPassword: String!) -> InvalidatePassword!
+/metadata Mutation resendEmailVerificationToken(email: String!, affiliatePartnerName: String, origin: String!) -> ResendEmailVerificationToken!
+/metadata Mutation verifyEmailAndGetLoginToken(emailVerificationToken: String!, email: String!, captchaToken: String, origin: String!) -> VerifyEmailAndGetLoginToken!
+/metadata Mutation verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken: String!, email: String!, captchaToken: String) -> AvailableWorkspacesAndAccessTokens!
+/metadata Mutation signUp(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String, affiliatePartnerName: String) -> AvailableWorkspacesAndAccessTokens!
+/metadata Mutation sendInvitations(emails: [String!]!, roleId: UUID) -> SendInvitations!
+/metadata Mutation deleteWorkspaceInvitation(appTokenId: String!) -> String!
+/metadata Mutation resendWorkspaceInvitation(appTokenId: String!) -> SendInvitations!
+/metadata Mutation activateWorkspace(data: ActivateWorkspaceInput!) -> Workspace!
+/metadata Mutation impersonate(userId: UUID!, workspaceId: UUID!) -> Impersonate!
+/metadata Mutation stopImpersonation() -> StopImpersonation!
+/metadata Mutation: ABSENT validatePasswordResetToken findWorkspaceInvitations
+
+# captured 2026-12-04 by capture-reference-root-contracts-extra.py (read-only __type on the live reference, both planes, includeDeprecated: true)
+# the '?' in an earlier run was a nesting bug in the renderer: the intermediate ofType levels requested no kind/name

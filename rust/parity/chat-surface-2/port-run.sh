@@ -10,7 +10,9 @@
 set -e
 
 WORKTREE=$(cd "$(dirname "$0")/../../.." && pwd)
-NUDGE_PORT=${NUDGE_PORT:-3041}
+# 3080 is this lane's assigned parity instance; the canonical harness owns 3040 and is never
+# started from here.
+NUDGE_PORT=${NUDGE_PORT:-3080}
 BIN=${NUDGE_BIN:-/Users/tonminh-mac/Documents/GitHub/nudge/rust/target/debug/nudge-server}
 DIST=${NUDGE_FRONTEND_DIST:-$WORKTREE/rust/crates/front-app/dist}
 DIR="$WORKTREE/rust/parity/chat-surface-2"
@@ -81,7 +83,7 @@ run() {
   out="/tmp/cs2-port-$theme-$label"
   echo "---- $theme/$label"
   set +e
-  node "$DIR/capture-ai-ref.mjs" side=port origin="$ORIGIN" theme="$theme" label="$label" out="$out" "$@"
+  node "$DIR/capture-ai-ref.mjs" side=port origin="$ORIGIN" theme="$theme" label="$label" out="$out" docOps="${DOC_OPS:-}" "$@"
   rc=$?
   set -e
   echo "CAPTURE_${theme}_${label}_RC=$rc"
@@ -102,6 +104,7 @@ for theme in $THEME_FILTER; do
       bar) run "$theme" bar routes=- tabs=mcp ;;
       kf) run "$theme" kf keyframes=1 maxTargets=0 type=0 routes="/chat,$UUID" ;;
       typing) run "$theme" typing type=1 maxTargets=0 routes="/chat,$UUID" ;;
+      rules) run "$theme" rules rules=1 maxTargets=0 type=0 routes="/chat" ;;
     esac
   done
 done

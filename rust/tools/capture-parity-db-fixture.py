@@ -6,7 +6,7 @@ object carries core.searchFieldMetadata rows, and what its record table's
 searchVector column actually generates. Every statement is a SELECT.
 
 usage: python3 tools/capture-parity-db-fixture.py [database] [out.json]
-env:   NUDGE_PARITY_PG_PORT (5444), NUDGE_PARITY_PG_BIN (/opt/homebrew/opt/postgresql@17/bin)
+env:   NUDGE_PARITY_PG_PORT (5432), NUDGE_PARITY_PG_BIN (/opt/homebrew/opt/postgresql@17/bin)
 """
 import json
 import os
@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 PG_BIN = os.environ.get("NUDGE_PARITY_PG_BIN", "/opt/homebrew/opt/postgresql@17/bin")
-PG_PORT = os.environ.get("NUDGE_PARITY_PG_PORT", "5444")
+PG_PORT = os.environ.get("NUDGE_PARITY_PG_PORT", "5432")
 
 STATEMENTS = {
     "workspaces": """

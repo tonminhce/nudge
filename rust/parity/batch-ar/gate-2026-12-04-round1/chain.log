@@ -1,0 +1,18 @@
+[2026-12-04T11:49:03Z] start batch=AR tip=c024c961 origin_main=e0e61d74
+FMT_RC=0
+[2026-12-04T11:49:08Z] fmt leg rc=0 (0 output lines)
+CLIPPY_RC=0
+[2026-12-04T11:49:22Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+[2026-12-04T11:49:23Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+[2026-12-04T11:49:28Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+[2026-12-04T11:49:51Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T11:49:51Z] harness precheck free_kib=75727920
+[2026-12-04T11:49:51Z] harness leg start (canonical test-workspace.sh)
+HARNESS_RC=0
+[2026-12-04T11:55:59Z] harness leg rc=0 passed=3501 failed=0
+[2026-12-04T11:55:59Z] batch AR legs GREEN, marker /tmp/gate-AR-legs-green written
+[2026-12-04T11:55:59Z] the caller writes /tmp/gate-AR-done only after the verdict commit and a PUSH_RC=0
+GATE_DONE

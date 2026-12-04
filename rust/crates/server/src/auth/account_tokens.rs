@@ -247,7 +247,7 @@ pub(crate) struct EmailVerificationTokenRow {
 }
 
 #[derive(Debug, sqlx::FromRow)]
-struct AppTokenRow {
+pub(crate) struct AppTokenRow {
     pub id: Uuid,
     #[sqlx(rename = "workspaceId")]
     pub workspace_id: Option<Uuid>,
@@ -523,10 +523,10 @@ async fn join_workspace_if_invited(
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct VerifyEmailInput {
-    email_verification_token: String,
-    email: String,
+    pub(crate) email_verification_token: String,
+    pub(crate) email: String,
     #[serde(default)]
-    workspace_id: Option<Uuid>,
+    pub(crate) workspace_id: Option<Uuid>,
 }
 
 pub(crate) async fn verify_email_login_token(
@@ -588,7 +588,7 @@ pub(crate) async fn verify_email_login_token(
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ResendEmailVerificationTokenInput {
-    email: String,
+    pub(crate) email: String,
 }
 
 async fn issue_verification_email(
@@ -730,9 +730,9 @@ pub(crate) async fn resend_email_verification_token(
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EmailPasswordResetLinkInput {
-    email: String,
+    pub(crate) email: String,
     #[serde(default)]
-    workspace_id: Option<Uuid>,
+    pub(crate) workspace_id: Option<Uuid>,
 }
 
 struct PasswordResetTarget {
@@ -915,7 +915,7 @@ pub(crate) async fn email_password_reset_link(
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ValidatePasswordResetTokenInput {
-    password_reset_token: String,
+    pub(crate) password_reset_token: String,
 }
 
 async fn find_live_password_reset_token(
@@ -967,8 +967,8 @@ pub(crate) async fn validate_password_reset_token(
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UpdatePasswordViaResetTokenInput {
-    password_reset_token: String,
-    new_password: String,
+    pub(crate) password_reset_token: String,
+    pub(crate) new_password: String,
 }
 
 pub(crate) async fn update_password_via_reset_token(
@@ -1092,22 +1092,22 @@ async fn update_password(state: &AppState, user_id: Uuid, new_password: &str) ->
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct SendInvitationsInput {
-    emails: Vec<String>,
+    pub(crate) emails: Vec<String>,
     #[serde(default)]
-    role_id: Option<Uuid>,
+    pub(crate) role_id: Option<Uuid>,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AppTokenIdInput {
-    app_token_id: Uuid,
+    pub(crate) app_token_id: Uuid,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct AcceptInvitationInput {
-    invitation_token: String,
-    email: String,
+    pub(crate) invitation_token: String,
+    pub(crate) email: String,
 }
 
 async fn assert_role_assignable_to_users(
@@ -1224,14 +1224,14 @@ async fn throttle_invitation_sending(
 }
 
 pub(crate) struct InvitationOutcome {
-    row: AppTokenRow,
+    pub(crate) row: AppTokenRow,
 }
 
 pub(crate) struct InvitationSender {
-    name: String,
-    first_name: String,
-    email: String,
-    locale: String,
+    pub(crate) name: String,
+    pub(crate) first_name: String,
+    pub(crate) email: String,
+    pub(crate) locale: String,
 }
 
 async fn load_invitation_sender(

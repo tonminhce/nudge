@@ -13550,11 +13550,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         return_type: "ApplicationTokenPair!",
     },
     StubRoot {
-        name: "renewToken",
-        kind: StubRootKind::Mutation,
-        return_type: "AuthTokens!",
-    },
-    StubRoot {
         name: "reopenAgentChatThreadInChannel",
         kind: StubRootKind::Mutation,
         return_type: "Boolean!",

@@ -49,6 +49,36 @@ markers read `FMT_RC=0`, `CLIPPY_RC=0`, `BUILD_RC=0`, `ERROR_LEG_RC=0`, `COMPARE
 `MODULE_COMPILE_ERRORS=0` over `test result: ok. 362 passed; 0 failed; 2247 filtered out`,
 `BUILD_FOR_INTROSPECTION_RC=0`, `INTROSPECTION_LEG_RC=0`, `FMT_RECHECK_RC=0`.
 
+The plane-rule run is tracked as `logs/chain-content-type-2026-12-04.log` (tip `714d71bf`,
+`START=2026-12-04T11:25:39Z`, `END=2026-12-04T11:38:02Z`) with its two group logs
+`logs/flip-content-type-2026-12-04-planerule.log` and
+`logs/flip-auth-renew-2026-12-04-wantfix.log`. Its markers read `FMT_RC=0`,
+`ANCHOR_CENSUS_RC=0` with `ANCHOR_LINES=29` and `ANCHOR_NONUNIQUE=0`, `CHS_PIN_RC=0` and
+`CT_PIN_RC=0` both over `test result: ok. 4 passed; 0 failed`, `BUILD_RC=0`,
+`MODULE_RC=0` with `MODULE_PASSED=367`, `MODULE_FAILED=0`, `MODULE_RESULT_LINES=1`, and
+`CLIPPY_RC=0` with `CLIPPY_ERRORS=0`. Both group logs carry four `FLIP_<name>_EXPECT_HITS=1` rows, so
+every one of the eight mutants broke the leg whose constraint its message names.
+`CT_LEG_RC=1` and `ROOT_LEG_RC=1` in that chain are an environment event, not a verdict: the
+two-sided capture legs refused with `BIN_STALE=1` because a flip restore re-stamps its file's mtime
+after the build, and the retry's first `cargo build` died on a missing
+`debug/build/serde_core-*/out/private.rs` (`BUILD_RC=101`, 88 GiB free on the volume, the binary from
+the previous build intact). The captures live in `plane-content-types-2026-12-04.txt` and
+`rust/parity/auth-roots-2026-12-04/` from the re-run instead, over `BUILD_RC=0`, `CT_LEG_RC=0`,
+`ROOT_LEG_RC=0`, `SERVER_READY=1`, `PROBE_PORT_RC=0`, `PROBE_REF_RC=0`, `TOKENS_REMOVED=1`.
+
+That re-run's own tally line reads `CT_CASES=8 CT_MATCH=8`, and the 8 is a harness defect rather than
+a missing leg: it keyed each row on the text before the first `:`, so `good:metadata` and `good:core`
+collapsed onto one key. Re-tallying the same artifact with the key taken before the first `": "` and
+the content type read up to ` bodyLen=` (a `\S+` capture truncates `application/json; charset=utf-8`
+at the space) gives the real counts:
+
+    CT_CASES=10 CT_MATCH=10 CT_MISMATCH=
+    CT_FULL_ENVELOPE_MATCH=10/10 CT_FULL_MISMATCH=
+    CT_UNPAILED=none
+
+so all ten legs agree with the reference on status, content type, body length and error code/message,
+and no leg is scored on one side only.
+
 `compare-legs.py` reads the two `/metadata` files and prints one `MATCH_<field>` tally per scored
 field plus an `ENVELOPE_DRIFT` counter for any `http`, `code` or `message` movement. Measured on
 the tip of this block, with `TIP=` and `BUILD_RC=` in `logs/chain-2026-12-04-postmerge.log`:
@@ -62,9 +92,22 @@ the tip of this block, with `TIP=` and `BUILD_RC=` in `logs/chain-2026-12-04-pos
     MATCH_MESSAGE=13/13
     ENVELOPE_DRIFT=0
 
-That block is the pre-seam reading. Re-run after the extension seam landed, the same probe reports
-`CASES=13 MATCH_HTTP=13/13 MATCH_CONTENTTYPE=13/13 MATCH_HASLOCATIONS=13/13 MATCH_LOCATIONS=13/13
-MATCH_CODE=13/13 MATCH_MESSAGE=13/13 ENVELOPE_DRIFT=0` — only the two content-type rows moved.
+That block is the pre-seam reading. Re-run after the extension seam landed, and again after the
+credential-presentation split, the same probe reports
+
+    CASES=14
+    MATCH_HTTP=14/14
+    MATCH_CONTENTTYPE=14/14
+    MATCH_HASLOCATIONS=14/14
+    MATCH_LOCATIONS=14/14
+    MATCH_CODE=14/14
+    MATCH_MESSAGE=14/14
+    ENVELOPE_DRIFT=0
+
+The case count moved 13 → 14 because the split made the credential-less leg a scored case of its own
+(`no-credential:metadata`, charset on both sides) rather than leaving it conflated with the rejected
+ones, and the two `MATCH_CONTENTTYPE` misses became 14/14. `logs/chain-2026-12-04-renewtoken.log` holds
+the build and leg markers for the tree this reading was taken on.
 
 The two `MATCH_CONTENTTYPE` misses were `malformed-bearer:metadata` and
 `wrong-token-type:metadata`. The reference answers the metadata-plane auth rejection bare and the
@@ -116,8 +159,10 @@ pre-existing `field_start_offset` and `source_position` helpers.
   document asks for one `ofType` level deeper than the wrapper chain it scores, because a field the
   document does not select is absent from the answer rather than null.
 
-`flip-pins.sh` runs four groups now: `locations` (8), `root-fields` (4), `check-user` (2, over
-`handlers.rs`) and `type-ref` (7, over `selection.rs`). The group chooses its own file set and test
+`flip-pins.sh` runs six groups now: `locations` (8), `root-fields` (4), `check-user` (2, over
+`handlers.rs`), `type-ref` (7, over `selection.rs`), `content-type` (4, over `metadata/api.rs` and
+`routes/json_charset.rs`) and `auth-renew` (4, over `handlers.rs`, `operation_kind.rs` and
+`service.rs`). The group chooses its own file set and test
 filter, so `FILES`/`TEST_FILTER`/`MUTANTS` are stamped at the head of each log.
 `logs/flip-check-user-2026-12-04.log` reads `BASE_RC=0` and, for both mutants,
 `FLIP_<name>_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1` with `RESTORE_MATCH=1`, then
@@ -125,8 +170,8 @@ filter, so `FILES`/`TEST_FILTER`/`MUTANTS` are stamped at the head of each log.
 `logs/flip-type-ref-2026-12-04.log` reads the same shape for all seven mutants over
 `BASELINE_PATCH_LINES=213` and ends `FLIP_GREEN_RC=0`. Each mutant's panic body is kept under
 `/tmp/mc-<group>-snap/panic/<name>.txt` and `FLIP_<name>_EXPECT_HITS=1` records that the panic
-named the leg the flip was supposed to break. `python3 flip_mutate.py anchors` reads `hits=1` for
-all 21 mutants on the tree this block commits.
+named the leg the flip was supposed to break. `python3 flip_mutate.py anchors` reads `hits=1` for all
+29 mutants on the tree this block commits.
 
 `flip-pins.sh` removes one mechanism at a time from a snapshot copy and records, per mutant, the
 test exit code, the compile-error count, the failing-leg count, the panic body (kept in
@@ -144,56 +189,135 @@ Two harness corrections landed with the re-run on the formatted tree:
 - `cargo fmt` re-wraps the anonymous-subscription `vec!` this block adds, which silently zeroed the
   `subscription-locations` anchor. `flip_mutate.py anchors` prints `hits`/`reverse_hits` per mutant
   and exits 3 on any anchor that is not unique, and that mutant's anchor now matches the formatted
-  layout. All twelve anchors read `hits=1` on the tree this block commits.
+  layout. `python3 flip_mutate.py anchors` reads `hits=1` for all 29 mutants on the tree this block
+  commits (`ANCHOR_CENSUS_RC=0`, `ANCHOR_NONUNIQUE=0`, `ANCHOR_LINES=29`).
 
 ## The rejected-credential content type, landed on this branch
 
-The reference splits the metadata plane by WRITER (`reference-raw-headers.txt:9-19`): a
-presented-and-rejected bearer is answered bare, a document that fails validation is answered with
-the charset, both at HTTP 200. Of the eight `error-contentType` rows the ledger carries on this
-baseline, three are the rejected-credential class and five are core-plane:
+The reference splits the metadata plane by CREDENTIAL PRESENTATION
+(`reference-raw-headers.txt:9-19`): a credential that is presented and rejected is answered bare,
+while a call that presents no credential and a document that fails validation are both answered with
+the charset, all at HTTP 200. The seam that implements that split is published on `origin/main`, and
+three of the original eight `error-contentType` rows closed with it (`malformed-bearer:metadata`,
+`wrong-token-type:metadata`, `expired-token:metadata`), as did the six `error-hasLocations` rows. Six
+rows remain on the published baseline, and they are two different behaviours, not one:
 
-| case | surface | reference content-type | state on this branch |
+| case | surface | reference content-type (measured) | port before this block |
 | --- | --- | --- | --- |
-| `malformed-bearer:metadata` | `metadata/error` | `application/json` | bare — `port-metadata-errors.txt` |
-| `wrong-token-type:metadata` | `metadata/error` | `application/json` | bare — `port-metadata-errors.txt` |
-| `expired-token:metadata` | `metadata/error` | `application/json` | same writer path, see below |
-| every metadata validation case | `metadata/error` | `application/json; charset=utf-8` | charset, untouched — the marker is on the rejection path only |
-| 5 × `:core/contentType` | `core/error` | `application/json` | charset, decided on the core plane — open item 1 |
+| 5 × `:core/contentType` | `core/error` | `application/json` — on every core leg, success included | `application/json; charset=utf-8` |
+| `missing-token:metadata` | `metadata/error` | `application/json; charset=utf-8` | `application/json` |
+
+`plane-content-types-2026-12-04.txt` is the two-sided capture: the same ten documents against this
+worktree's own build on a private port and against the read-only reference, each leg recording status,
+`Content-Type`, body length and the error code, and `CT_MATCH` counting the legs whose content type
+agrees.
 
 `JSON_CONTENT_TYPE` is already the bare subtype (`metadata/api.rs:71`, set by
-`graphql_json_response` at `metadata/api.rs:992`), so the only thing needed was for that value to
+`graphql_json_response` at `metadata/api.rs:999`), so the only thing needed was for that value to
 survive the app-level `json_content_charset` rewrite. The seam is a wire-invisible axum response
 extension:
 
 - `routes/json_charset.rs:12` declares `BareContentType` and `:14` `mark_bare_content_type` inserts
   it into the response extensions; the middleware skips the rewrite when the marker is present
   (`routes/json_charset.rs:32`, next to the existing `keeps_bare_content_type` exemption).
-- `metadata/api.rs:541` wraps the body of `credential_rejection` (`:532`) in that marker, so every
-  bearer the metadata plane rejects keeps the writer's bare header — including the expired case,
-  which reaches the same single return path from `auth/jwt_service.rs:178` through
-  `AuthContext::from_request_parts` (`metadata/api.rs:268-271`, `:399-402`).
-- Pins: `metadata/api.rs:1263` `every_credential_rejection_marks_the_bare_content_type` asserts
-  status 200, the bare header from the writer, and the marker for the missing-token, invalid and
-  wrong-type variants; `routes/json_charset.rs:113`
-  `a_marked_writer_leg_keeps_the_bare_content_type` asserts the middleware honours the marker, and
-  `:106`/`:122` keep the `/graphql*`, `/rest/*` and `/metadata`-validation exemptions as they were.
-- Flip evidence: `logs/flip-content-type-2026-12-04.log`, group `content-type`, two mutants —
-  `rejection-marker-removed` and `charset-layer-ignores-marker` — each `RC=101` with
-  `COMPILE_ERRORS=0`, `FAILED_LEGS=1`, the panic naming its own leg and `RESTORE_MATCH=1`.
+- `metadata/api.rs:532` `credential_rejection` reads `credential_less = error.is_missing_authentication_token()`
+  at `:534` and marks only the other leg: `:544-548` returns the response untouched when no credential
+  was presented and `mark_bare_content_type(response)` at `:547` when one was. The `data: null` insert at
+  `:536-540` is the credential-less leg's existing body shape and is unchanged.
+- The expired case rides the marked leg: it reaches the same single return path from
+  `auth/jwt_service.rs:178` through `AuthContext::from_request_parts` (`metadata/api.rs:268-271`,
+  `:399-402`), and `JSON_CONTENT_TYPE` (`metadata/api.rs:71`) is already the bare subtype, set by
+  `graphql_json_response` (`:999`) through `negotiated_content_type` (`:1015`).
+- Pins: `metadata/api.rs:1270` `every_credential_rejection_marks_the_bare_content_type` asserts status
+  200, the bare header from the writer, and the marker for the invalid-token, expired-token and
+  wrong-type fixtures; `metadata/api.rs:1301`
+  `a_credential_less_rejection_keeps_the_bare_content_type_unmarked` asserts
+  `extensions().get::<BareContentType>().is_none()` for the missing-token variant, which is what keeps
+  the charset leg from silently passing on the same code path. On the middleware side
+  `routes/json_charset.rs:134` `a_marked_writer_leg_keeps_the_bare_content_type` asserts the marker is
+  honoured, and `routes/json_charset.rs:123`
+  `the_graphql_plane_keeps_a_stamped_charset_and_never_the_bare_content_type` asserts that a writer which
+  stamped the charset keeps it on BOTH planes (`/graphql/stamped`, `/metadata/stamped`).
+  `:116`/`:143` keep the `/rest/*` exemption and the other charset legs as they were.
+- Flip evidence: `logs/flip-content-type-2026-12-04-revert.log`, group `content-type`, four mutants —
+  `charset-layer-ignores-marker`, `core-plane-bare-downgrade-added`, `rejection-marker-removed` and
+  `rejection-marks-the-credential-less-leg` — over `BASE_RC=0` and `BASELINE_PATCH_LINES=77`, each
+  `RC=101` with `COMPILE_ERRORS=0`, `FAILED_LEGS=1`, `LEG_HIT_LINES=1`, the panic naming its own leg and
+  `RESTORE_MATCH=1`, then `RESTORED_PATCH_LINES=77` and `FLIP_GREEN_RC=0`. The second mutant is the
+  inverse of the one this block shipped with: it ADDS a core-plane charset→bare downgrade inside the
+  exemption, and the pin goes red on `/graphql/stamped` alone — which is what keeps a future reader from
+  re-introducing the rule that this file used to describe as the fix.
+- `logs/flip-content-type-2026-12-04-planerule.log` is the SUPERSEDED run of the rule that was reverted
+  below (same group, mutant `core-plane-bare-downgrade-removed`, `BASELINE_PATCH_LINES=161`). It stays
+  in the directory because it is the record of a flip that passed against a rule that measured worse.
 
-The core-plane rows are untouched by this: `/graphql` is exempt from the middleware, so their
-header comes from `query/entry/graphql.rs:94` and no edit in this lane's files can move them.
+The core rows are not one behaviour, and both readings in this file before this line were wrong. The
+first said the fix was a core-writer change because `/graphql` was exempt from the middleware; that was
+right about the exemption (it only stops the bare→charset *upgrade*, while
+`query/entry/graphql.rs:97` `SERIALISED_JSON`, applied at `:465`, `:477`, `:516`, `:532`, `:553`,
+`:571`, `:633`, `:776`, stamps the charset itself) and wrong about the contract. The second said the
+reference answers the core plane bare on EVERY leg — including a successful
+`{ people(first:1){…} }` — and that is what the reverted plane rule encoded.
+
+Measured against the live reference with the differ's own core-plane documents
+(`capture-reference-core-content-type-split.py` → `reference-core-content-type-split.txt`), the core
+plane is SPLIT 10 charset / 5 bare, and the bare half is not the validation half:
+
+| reference answers bare | reference answers `application/json; charset=utf-8` |
+| --- | --- |
+| `missing-required-argument` (`BAD_USER_INPUT` `Missing required argument: "id" (UUID)`) | `unknown-field`, `unknown-argument`, `wrong-argument-type`, `undeclared-variable`, `null-in-non-null-variable`, `literal-in-variable-position`, `selection-under-scalar` (all `GRAPHQL_VALIDATION_FAILED`) |
+| `page-layout-create-bad-payload` (`Missing required argument: "data" (object)`) | `anonymous-subscription-introspection` (`Schema is not configured to execute subscription operation`) |
+| `page-layout-destroy-bad-payload` (`Missing required argument: "id" (UUID)`) | `chart-data-missing-input`, `chart-data-non-numeric-aggregate` (`GRAPHQL_VALIDATION_FAILED`) |
+| `typename-alongside-root-field` (`This query cannot be executed as a single request…`) | |
+| `unknown-field-under-connection-node` (an error entry with no `extensions.code`) | |
+
+So the discriminator is the writer inside the core entry, not the plane and not the error class: the
+five bare legs are the argument-coercion and single-request guards (`query/entry/graphql.rs:311`,
+`:368`, `:6074`, `:6093`) plus the connection-node shape, and the ten charset legs are the ones the
+reference's own writer stamps. A blanket downgrade in `routes/json_charset.rs` therefore cannot be
+correct in either direction — it closed the five and opened the ten, and it also stripped the charset
+from successful `/graphql` payloads, which is why the same run added `framing:GET /graphql` and
+`framing:POST /graphql`. The rule is gone; the pin at `routes/json_charset.rs:123` is what keeps it
+from coming back.
+
+## Ledger measurement of this seam
+
+Two things about the instrument had to be settled before any number here meant anything.
+
+1. `rust/tools/differ-fidelity-run.sh:13` defaults `NUDGE_BIN` to the MAIN repo's
+   `rust/target/debug/nudge-server`, while `measure-batch-ledger.sh` guards (and prints `BIN_FRESH=1`
+   for) its OWN worktree binary. A lane that runs the canonical measure script therefore scores
+   main's build and still reports a fresh binary. `measure-lane-ledger.sh` in this directory exports
+   `NUDGE_BIN` to the worktree build and a sha-labelled `RUN_LABEL` before delegating; use it for any
+   lane-side number.
+2. The first lane run of this block used that unguarded path, so its 49-row reading was main's, not the
+   branch's. It is kept as `/tmp/mislabel-lanebin-measure-of-main-bin.json` for the record and agrees
+   with the published ledger exactly (`error-contentType 6`, `framing 1`, `op-extra 6`,
+   `introspection 1`, `route-extra 35`, 49 rows) — which is what proved the instrument was reading the
+   wrong binary rather than the branch being wrong.
+
+Measured on the branch WITH the plane rule (`planerule/api-surface-diff-ddb66989-planerule.json`,
+`planerule/measure-log.txt` stamps `BIN_FRESH=1 SEED_RC=0 MEASURE_RC=0`): **55 rows**,
+`error-contentType 10`, `framing 3`, `op-extra 6`, `introspection 1`, `route-extra 35`. The row SET
+moved, not just the count: all six of main's contentType rows closed and ten new ones appeared, plus
+`framing:GET /graphql` and `framing:POST /graphql`. That is the measurement that reversed the decision
+above.
 
 ## Items this block leaves open
 
-1. `error-contentType` `:core/contentType` (5 rows): `query/entry/graphql.rs:94` `SERIALISED_JSON`
-   against `:95` `TRANSPORT_JSON`; `/graphql` is exempt from the middleware, so that value reaches
-   the wire unchanged and the fix is on the core plane. `core-error-leg.sh` holds the two-sided
-   capture. Note that the ledger prints `metadata/api.rs:991` for all of these because
-   `error_field_anchor()` cites one anchor per kind; the rows' own `surface` fields separate them
-   (`metadata/error/error-contentType` vs `core/error/error-contentType` in
-   `rust/parity/backend/api-surface-diff-2026-12-04-e6fe9923-auth-transport.json`).
+1. `error-contentType` `:core/contentType` (5 rows) stays OPEN and is NOT answerable from the files this
+   lane owns. `capture-reference-core-content-type-split.py` → `reference-core-content-type-split.txt` is
+   the measurement the coordinator asked for: the reference's core plane answers bare for the five
+   legs in the table above and with the utf-8 charset for the other ten, so the port has to make the
+   same split inside `query/entry/graphql.rs` — that file's `SERIALISED_JSON` writer (`:97`, applied at
+   `:465`, `:477`, `:516`, `:532`, `:553`, `:571`, `:633`, `:776`) is what the five bare legs disagree
+   with, and `routes/json_charset.rs` cannot see the difference because every one of those fifteen
+   answers leaves the core entry with the same headers. `plane-content-types-2026-12-04.txt` keeps the
+   legs as captured while the reverted plane rule was in the build (its port half therefore reads bare
+   on `/graphql` for legs the reference answers with the charset). The ledger prints
+   `metadata/api.rs:991`-ish for all of these because `error_field_anchor()` cites one anchor per kind;
+   the rows' own `surface` fields separate them (`metadata/error/error-contentType` vs
+   `core/error/error-contentType`).
 2. `introspection` (1 row): `const SCHEMA_FIELD` now sits at `selection.rs:12697` (it was `:12651`
    in the AA artifact; `api-surface-diff.py` re-derives the anchor at measure time, so the row
    self-heals). The row is emitted unconditionally: `tools/api-surface-diff.py:3982` is a statement

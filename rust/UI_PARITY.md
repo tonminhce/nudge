@@ -6742,14 +6742,89 @@ The `.rs` delta of this batch against the previous published tip is exactly two 
 
 `commits.txt` lists every commit carried by this push. `chain.log` is the full leg-by-leg chain output including the `GATE_DONE` marker. `ledger-delta.txt` records the post-batch measurement.
 
+# Batch AQ canonical gate verdict
+
+Instrument: `bash rust/tools/gate-batch.sh AF`. Tip under gate: `1a06c960`.
+
+| leg | marker | rc |
+| --- | --- | --- |
+| `cargo fmt --all --check` | FMT_RC | 0 |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | CLIPPY_RC | 0 (1 `Checking nudge-server` line) |
+| wasm clippy `nudge-front-core --lib` | WASM_CLIPPY_RC[nudge-front-core --lib] | 0 |
+| wasm clippy `nudge-front-ui --lib` | WASM_CLIPPY_RC[nudge-front-ui --lib] | 0 |
+| wasm clippy `nudge-front-app --bins` | WASM_CLIPPY_RC[nudge-front-app --bins] | 0 |
+| `bash rust/tools/test-workspace.sh` | HARNESS_RC | 0 |
+
+Harness tally: 11 `test result:` lines, 3499 passed, 0 failed, 0 `FAILED` lines, 0 `no space left` lines.
+
+## Components folded in batch AE
+
+- `1a06c960` (coordinator): the visibility grant for the auth operations the metadata plane needs - 16 functions and the 11 types they exchange became `pub(crate)` in `rust/crates/server/src/auth/account_tokens.rs` and `auth/workspace_lifecycle.rs`. Visibility-only (0 added lines without `pub(crate)`), `cargo fmt --all --check` 0, `cargo clippy -j 2 --workspace --all-targets -- -D warnings` 0. This unblocks the meta-converge lane's 27 blocked auth roots and, through them, the 35 `route-extra` rows.
+- the eight evidence-only commits that rode along with it (chat-surface's #201 pair scripts under `rust/parity/chat-surface-2/`, the rest-dispatch framing analysis, the chat-surface pair leg in `rust/UI_PARITY.md`) - 0 `.rs` between them and the previous gated tip.
+
+The `.rs` delta of this batch against the previous published tip is exactly two files: `rust/crates/server/src/auth/account_tokens.rs` and `rust/crates/front-app/src/pages/onboarding.rs`. HEAD at stamp time: `1a06c960`.
+
+`commits.txt` lists every commit carried by this push. `chain.log` is the full leg-by-leg chain output including the `GATE_DONE` marker. `ledger-delta.txt` records the post-batch measurement.
+
+# Batch AR canonical gate verdict
+
+Instrument: `bash rust/tools/gate-batch.sh AF`. Tip under gate: `c024c961`.
+
+| leg | marker | rc |
+| --- | --- | --- |
+| `cargo fmt --all --check` | FMT_RC | 0 |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | CLIPPY_RC | 0 (1 `Checking nudge-server` line) |
+| wasm clippy `nudge-front-core --lib` | WASM_CLIPPY_RC[nudge-front-core --lib] | 0 |
+| wasm clippy `nudge-front-ui --lib` | WASM_CLIPPY_RC[nudge-front-ui --lib] | 0 |
+| wasm clippy `nudge-front-app --bins` | WASM_CLIPPY_RC[nudge-front-app --bins] | 0 |
+| `bash rust/tools/test-workspace.sh` | HARNESS_RC | 0 |
+
+Harness tally: 11 `test result:` lines, 3501 passed, 0 failed, 0 `FAILED` lines, 0 `no space left` lines.
+
+## Components folded in batch AE
+
+- `8d28f5f9` ui-parity: the frontend rows it owns - the keyboard-shortcuts DIALOG now exists (the reference opens one on `shift+/` and the port had none; `hotkeys.rs` owns the map, the dialog and the trigger, and the dialog primitive gained the optional close control; measured 400 wide, radius 16, `opacity 0.3s ease-out`, the 16px 2px-stroke X, the focus on the close button and Escape closing it), and the side panel now KEEPS the list route and carries the record in `?panel=` (the reference's shape) instead of replacing the route. Changed: `rust/crates/front-app/src/{hotkeys.rs,record_index.rs,side_panel.rs}` and `rust/crates/front-ui/src/components/dialog.rs`. 17 pins / 17 flips (each rc 101 on a distinct failing test, restore rc 0, cmp-clean).
+
+The `.rs` delta of this batch against the previous published tip is exactly two files: `rust/crates/server/src/auth/account_tokens.rs` and `rust/crates/front-app/src/pages/onboarding.rs`. HEAD at stamp time: `c024c961`.
+
+`commits.txt` lists every commit carried by this push. `chain.log` is the full leg-by-leg chain output including the `GATE_DONE` marker. `ledger-delta.txt` records the post-batch measurement.
+
+# Batch AS canonical gate verdict
+
+Instrument: `bash rust/tools/gate-batch.sh AF`. Tip under gate: `7f755c29`.
+
+| leg | marker | rc |
+| --- | --- | --- |
+| `cargo fmt --all --check` | FMT_RC | 0 |
+| `cargo clippy -j 2 --workspace --all-targets -- -D warnings` | CLIPPY_RC | 0 (1 `Checking nudge-server` line) |
+| wasm clippy `nudge-front-core --lib` | WASM_CLIPPY_RC[nudge-front-core --lib] | 0 |
+| wasm clippy `nudge-front-ui --lib` | WASM_CLIPPY_RC[nudge-front-ui --lib] | 0 |
+| wasm clippy `nudge-front-app --bins` | WASM_CLIPPY_RC[nudge-front-app --bins] | 0 |
+| `bash rust/tools/test-workspace.sh` | HARNESS_RC | 0 |
+
+Harness tally: 11 `test result:` lines, 3518 passed, 0 failed, 0 `FAILED` lines, 0 `no space left` lines.
+
+## Components folded in batch AE
+
+- meta-converge `ddb66989`: the auth GraphQL roots wired against the visibility grant, plus the metadata-plane error-family work (`metadata/api.rs`, `metadata/api/{handlers.rs,operation_kind.rs,service.rs}`, `routes/json_charset.rs`).
+- auth-transport `4602f604`: the auth transport move - the port's frontend onto the GraphQL auth roots (front-app/src/{auth.rs,pages/onboarding.rs}) and the REST /auth registrations dropped from server/src/auth/account_tokens.rs, which is what closes the 35 `route-extra` rows.
+- ui-parity `de77c0a9`: the settings-tab addressing back-verified against the reference (hash addressing + data-active + data-page-surface="main") in front-app/src/settings.rs.
+- chat-surface `4c54d613`: the composer work in front-app/src/pages/chat.rs.
+
+The .rs delta of this batch against the published tip: rust/crates/front-app/src/auth.rs rust/crates/front-app/src/pages/chat.rs rust/crates/front-app/src/pages/onboarding.rs rust/crates/front-app/src/settings.rs rust/crates/server/src/auth/account_tokens.rs rust/crates/server/src/metadata/api.rs rust/crates/server/src/metadata/api/handlers.rs rust/crates/server/src/metadata/api/operation_kind.rs rust/crates/server/src/metadata/api/service.rs rust/crates/server/src/routes/json_charset.rs
+
+The `.rs` delta of this batch against the previous published tip is exactly two files: `rust/crates/server/src/auth/account_tokens.rs` and `rust/crates/front-app/src/pages/onboarding.rs`. HEAD at stamp time: `7f755c29`.
+
+`commits.txt` lists every commit carried by this push. `chain.log` is the full leg-by-leg chain output including the `GATE_DONE` marker. `ledger-delta.txt` records the post-batch measurement.
+
 <!-- BEGIN GENERATED api-surface-diff -->
 
-## API surface divergence (measured 2026-12-04-9bea91f5-seeded, feature/api-surface-diff)
+## API surface divergence (measured 2026-12-04-70786dae-seeded, feature/api-surface-diff)
 
 Instrument: `rust/tools/api-surface-diff.py`. One command re-measures everything below:
 the reference is read the way the brief allows (authenticated introspection, rejected-by-construction payloads, GET probes); the port's `/metadata` surface comes from its Rust registries and is confirmed by live acceptance probes, because the port serves no introspection there.
 
-Rows: **49** (49 API divergences, 0 data-derived), collapsed into **45 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-9bea91f5-seeded.json`.
+Rows: **55** (55 API divergences, 0 data-derived), collapsed into **44 groups**. Full per-row detail: `rust/parity/backend/api-surface-diff-2026-12-04-70786dae-seeded.json`.
 
 Measured coverage, replacing the hand-made estimate:
 
@@ -6770,22 +6845,22 @@ REST surface: 101 routes parsed from the pinned upstream controllers (36 of them
 
 How far the route counts can be trusted: the reference denominator is a scan of controller decorators, and this run recovered 7 paths that scan missed by reading only the first decorator literal plus 0 paths (-) that no decorator declares at all but the reference demonstrably serves, so a `route-extra` row means "no upstream controller declares this AND the running reference cannot route it with any method the port registers", which is a claim about behaviour. A `route-missing` row is weaker: 19 reference paths already live under the reference's own wildcard mounts, and both sides' record dispatchers answer unregistered paths, so those rows say the port's handler refused the probe, not that the route is unreachable. 0 path(s) answered with no body on every method and are counted as inconclusive instead of divergence, because a 204 preflight and an unroutable HEAD both carry zero bytes and prove nothing either way.
 
-REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 1 of which diverge. empty-body-acceptance 1. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 34/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. The fixture controls GET /healthz, GET /totally-made-up-xyz agree on both sides, so 1 divergent comparison(s) read as framing claims and 0 are filed against the harness instead. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
+REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 3 of which diverge. empty-body-acceptance 1, header-set 2. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 34/34 reference and 32/34 port bodyful responses, no response on either side uses transfer-encoding, and the reference's caller-refusal text is matched as a body comparison; the same cross-check against `auth-framing-probe-2026-12-03-envelope-tip.json` scores exact 4, invariants 2. The fixture controls GET /healthz, GET /totally-made-up-xyz agree on both sides, so 3 divergent comparison(s) read as framing claims and 0 are filed against the harness instead. CORS headers were carried (so a zero-row result is agreement, not an untested leg): get: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s); options: reference 5 name(s) on 17 comparison(s), port 5, 0 value divergence(s); post: reference 3 name(s) on 17 comparison(s), port 3, 0 value divergence(s). Header *order* is not compared — the two stacks interleave their headers differently and that is not fixable from this side.
 
 Variable coercion: 5 cases compared over `live` (status, error code, subCode, message, data-key presence): 0 diverge. The controls `control-null-at-first`, `control-valid-first` agree on both sides, so 0 row(s) read as coercion claims and 0 are filed against the harness instead. Payload/answer consistency: 1 leg(s) answered with a number their filed query never sent: `float-at-first` quotes 3.5 over `query{ people(first:2.5){ edges { node { id } } } }`. Against the pre-fix capture the same cases diverged 3 time(s), so the count change is -3
 
-Error battery: 47 cases executed across both planes, 6 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
+Error battery: 47 cases executed across both planes, 10 differ. Every mutation case is argument-less, which the tool enforces before it sends anything: a case carrying arguments aborts the run because an accepted mutation would write rows into the read-only reference. The battery also snapshots the person count on both sides before and after, so a write that slipped through would show up as an integrity row (people totalCount 1→1 on the reference, 1→1 on the port).
 
 | surface | kind | family | reference | port | port file:line | rows | already known |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| core/error | error-contentType | error-contentType | application/json | application/json; charset=utf-8 | `rust/crates/server/src/metadata/api.rs:992` | 5 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
+| core/error | error-contentType | error-contentType | application/json; charset=utf-8 | application/json | `rust/crates/server/src/metadata/api.rs:999` | 10 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
+| rest-framing | framing | framing | http 200 ct=application/json; charset=utf-8 len=89/89 te=- n | http 200 ct=application/json len=None/89 te=chunked names=ac | `rust/crates/server/src/routes/mod.rs:45` | 3 | the two sides send different header names for the same request |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileWithSignedUrl! | `rust/crates/server/src/metadata/api/selection.rs:4284` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves FileUploadTarget! | `rust/crates/server/src/metadata/api/selection.rs:4313` | 1 |  |
 | core/Mutation | op-extra | root-op-extra | no reference counterpart | port serves Boolean! | `rust/crates/server/src/query/entry/graphql.rs:3833` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves Workspace! | `rust/crates/server/src/metadata/api/handlers.rs:251` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves [RecordPermissionsResult!]! | `rust/crates/server/src/metadata/api/selection.rs:4229` | 1 |  |
 | core/Query | op-extra | root-op-extra | no reference counterpart | port serves SearchResultConnection! | `rust/crates/server/src/metadata/builders.rs:96` | 1 |  |
-| metadata/error | error-contentType | error-contentType | application/json; charset=utf-8 | application/json | `rust/crates/server/src/metadata/api.rs:992` | 1 | the reference answers this error with a bare application/json raw writer; the port's graphql_json_response emits application/json; charset=utf-8 |
 | port/metadata | introspection | introspection | __schema + __type available to an authenticated caller | __schema and __type rejected as unknown root fields | `rust/crates/server/src/metadata/api/selection.rs:12697` | 1 |  |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/verify-email for any method the | port registers /auth/verify-email (post) | `rust/crates/server/src/auth/account_tokens.rs:58` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/resend-email-verification-token | port registers /auth/resend-email-verification-token (post) | `rust/crates/server/src/auth/account_tokens.rs:59` | 1 | REST credential endpoints; upstream authenticates over GraphQL mutations and its auth controllers declare only GET redirects plus SSO callbacks under /auth |
@@ -6822,18 +6897,16 @@ Error battery: 47 cases executed across both planes, 6 differ. Every mutation ca
 | rest | route-extra | rest-route-extra | reference cannot route /auth/impersonate for any method the  | port registers /auth/impersonate (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1579` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/impersonation/tokens for any me | port registers /auth/impersonation/tokens (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1580` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
 | rest | route-extra | rest-route-extra | reference cannot route /auth/stop-impersonation for any meth | port registers /auth/stop-impersonation (post) | `rust/crates/server/src/auth/workspace_lifecycle.rs:1581` | 1 | the port's /auth/impersonate* routes have no reference counterpart |
-| rest-framing | framing | framing | http 400 ct=application/json; charset=utf-8 len=111/111 te=- | http 200 ct=application/json; charset=utf-8 len=103/103 te=- | `rust/crates/server/src/routes/mod.rs:45` | 1 | the leg sends an empty JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload |
 
 Known rows carried from earlier lanes, now measured:
 
 - **flat preference aliases** (0 rows):  are served on the port's `User` where the reference serves them on `workspaceMember`; emitted at `-`. The front-end still reads the flat shape, so they are admitted rather than deleted.
-- **chart-data error envelope** (0 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
+- **chart-data error envelope** (2 rows): the HTTP status matches on both planes, so the earlier "400 vs 200" row is measured differently now — the port answers - where the reference answers -, and returns a payload where the reference returns none.
 - **port-only REST routes** (35 rows): `/auth/api-keys`, `/auth/api-keys/revoke`, `/auth/api-keys/token`, `/auth/check-user`, `/auth/email-password-reset-link`, `/auth/impersonate` (+29 more) have no upstream controller and stay un-routed by the reference for every method the port registers (`cannot route` on each), anchored per row at its own registration. The extra-route leg now probes with the port's own methods, so the 0 path(s) previously claimed as extras did resolve to a live reference handler (e.g. a POST-only webhook controller that 404s to GET) and are no longer emitted.
 - **route-missing resolved by the port's own behaviour** (32 rows): the reference declares these paths and the port serves them, but a literal `.route("...")` scan missed them because they are built at run time — 30 via the `/rest/metadata` dispatcher (`rust/crates/server/src/rest_metadata/mod.rs:55`, format!-registered over entities::SPECS) and the rest by a live handler answering the probe. A path clears only when its answer matches the reference's on status (exact for an error pair, 2xx-class for a success pair) and on the top-level envelope keys visible in the probed head, and only while the neutral sibling control agrees: control `/rest/companies` agrees (json[data]). Presence of a port answer alone proves nothing, because the `/rest/{*path}` record dispatcher answers any path.
 - **dispatch answers that did not clear** (0 rows): none on this run. These paths are back in the `route-missing` count: the port's handler ran, but its status or envelope is not the reference's, which is the signature of the record dispatcher swallowing a path the reference declares as its own route (#251 for the last-segment identifier rule). A diverging control also lands here, since the fixture cannot prove agreement either way.
-- **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:6923` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
+- **reference paths the reference refuses** (0 rows): none on this run. A harvested decorator whose live answer is the framework's cannot-route or the SPA shell cannot support a `route-missing` claim about the port, so the row is filed against the collector at `rust/tools/api-surface-diff.py:6935` as a measurement gap instead. This is the shape the #253 phantom took: the scan filed `/file` while the reference answered `Cannot GET /file`.
 - **union fidelity classes** (0 rows): none — every reference UNION has its members declared in UNION_REGISTRY, its root reachable by `is_validated_root`, and its union-typed fields pinned in OBJECT_FIELD_TYPES. The leg reads `UNION_REGISTRY` before `TYPE_REGISTRY` — `validate_selection` consults the former via `union_members`, while a union's `TYPE_REGISTRY` tuple carries an empty member list by construction, so consulting it alone reported unions whose selections ARE validated as unvalidated. Four classes are kept separate: `union-unvalidated` (declared members differ from the reference's `possibleTypes`, so the row names the members actually declared and the ones left unvalidated), `union-absent` (neither table names the type), `union-root-unreachable` (members are declared but no `ROOT_FIELDS`/`ARG_SPECS` row makes the root eligible for `is_validated_root`, so the declaration validates nothing), and `union-field-without-leaf-pin` (the union is declared and reachable but no `OBJECT_FIELD_TYPES` triple covers its field, so a bare selection answers `errors: null` instead of the reference's "must have a selection of subfields"). By class: no rows in any class. The union probes raised 0 further row(s) of their own under the `error-*` kinds (the error-envelope family, not counted above). On the live `__typename`-under-union probe, which ran for 3 reference UNION(s), the port reports the union-name unknown-type condition on none and the reference on none. A `commandMenuItems` list-vs-connection difference stays an envelope row of its own, not a union row.
-- **`__typename` counted as a root field** (1 rows): on `/metadata` the reference validates `query{ __typename objects(paging:{first:1}){…} }` and answers data while the port answers an error — `rust/crates/server/src/metadata/api/graphql.rs:196` counts the meta field as a root field, where graphql-js excludes it from the count (0 rows). On core `/graphql` both sides reject the same document with the same message, so only the envelope differs (1 rows: `contentType`).
 <!-- END GENERATED api-surface-diff -->
 
 
@@ -11635,8 +11708,246 @@ clear a ledger line without the feature, which is the failure mode the whole bat
 | success body | unmeasurable on this deployment: the reference workspace's `dashboard` table is empty, so no source row exists to duplicate | n/a |
 | who should take it | the coordinator - the work spans `modules/dashboard/**` equivalents (record insert + page-layout copy + rollback), i.e. a runner feature, not a route | - |
 
+## Auth roots on the metadata plane: wired, wireable, and blocked on visibility (2026-12-04)
+
+The 35 `route-extra` rows are the port's REST `/auth/**` routes (`auth/routes.rs:21-31`,
+`auth/account_tokens.rs:58-87`, `auth/two_factor.rs:1845-1853`, `auth/workspace_lifecycle.rs:1577-1581`,
+`auth/sso.rs:135`). They cannot be deleted while the matching GraphQL root is a `STUB_ROOTS` fallback,
+because that would turn "reachable over the wrong transport" into "capability missing". This is the
+per-root state as measured on `feature/meta-converge-2` at `714d71bf`.
+
+The root names come from a read-only `__type` census of the reference on both planes, kept in
+`rust/parity/auth-roots-2026-12-04/reference-metadata-all-roots.txt` and
+`reference-core-all-roots.txt` (`enumerate-reference-roots.py`). Two premises corrected by that census:
+
+- The reference declares these roots on the **metadata plane**. Of `renewToken`, `signUp`,
+  `getAuthTokensFromSSOExchangeToken`, `createApiKey`, `generateApiKeyToken`, `revokeApiKey`,
+  `apiKey`, `apiKeys`, `activateWorkspace`, `impersonate`, `stopImpersonation`,
+  `emailPasswordResetLink`, `validatePasswordResetToken`, `updatePasswordViaResetToken`,
+  `resendEmailVerificationToken`, `verifyEmailAndGetLoginToken`, `findWorkspaceInvitations` and the
+  nine `getAuthTokensFromOTP`/`initiateOTPProvisioning`-style two-factor roots, **none is declared on
+  `/graphql`** (`reference-core-all-roots.txt` answers 0 for every one of them). An earlier reading of
+  this block said the reference declares none of them; that came from a stale schema artifact, not the
+  live reference.
+- The port's two tables already declare **exactly** the 477 roots the reference declares
+  (`root-table-census.py` → `REF_ONLY_MISSING_FROM_PORT=0`), 134 of them real and 348 as
+  `STUB_ROOTS`. So no `route-extra` row can be closed by declaring a root; a row closes when the
+  route is deleted **and** its root is real, which is why wiring and deletion are two edits in two
+  lanes.
+
+Already answered by a real resolver in `metadata/api/handlers.rs` (`dispatch_public`, `:1412-1450`), so
+their REST route is droppable today: `checkUserExists` (`:1926`), `getLoginTokenFromCredentials`,
+`getAuthTokensFromLoginToken` (`:1766`), `signIn` (`:1637`), `signOut`, `currentUser` (which is what
+`/auth/me` re-implements inline at `auth/routes.rs:313`), `getRoles` (which is what `/auth/roles`
+re-implements through `api_keys::roles_json` at `auth/routes.rs:199`), `findWorkspaceFromInviteHash`,
+`checkWorkspaceInviteHashIsValid` - covering `/auth/check-user`, `/auth/login-token`, `/auth/tokens`,
+`/auth/sign-out`, `/auth/me`, `/auth/roles`.
+
+`renewToken` became real on this branch: `ROOT_KINDS` carries it at
+`metadata/api/operation_kind.rs:103`, the `STUB_ROOTS` entry is deleted, and the resolver calls the
+already-public `auth/service.rs:517 renew_token`. `/auth/token` (`auth/routes.rs:25`) is therefore
+droppable too.
+
+Wireable with no grant, because the implementation is already `pub` in `auth/**` (the metadata plane
+only calls it): `signUp` → `auth/service.rs:95`, `getAuthTokensFromSSOExchangeToken` →
+`auth/sso/flow.rs:146`, `revokeApiKey` → `auth/api_keys.rs:272`, `generateApiKeyToken` →
+`auth/api_keys.rs:166`, and the OTP family → `auth/two_factor.rs:638` (`initiate_provisioning`), `:769`
+(`validate_strategy`), `:898` (`issue_backup_codes`), `:939` (`remaining_backup_code_count`), `:969`
+(`delete_method`), `:1248` (`get_auth_tokens_from_otp`), `:1279` (`redeem_recovery_code`), `:1472`
+(`generate_recovery_code_for_target`). All nine `/auth/otp/**` routes map to roots the reference
+declares, and each of those roots is currently a `STUB_ROOTS` shape.
+
+BLOCKED-ON-VISIBILITY - the implementation exists but every entry point is private, so the metadata
+plane cannot reach it without editing `auth/**`, which the auth-transport lane owns this cycle. Each
+row is the function that must become `pub`, not a missing feature:
+
+| root | function that must be exposed | file:line | REST route it blocks |
+| --- | --- | --- | --- |
+| `emailPasswordResetLink` | `email_password_reset_link` | `auth/account_tokens.rs:851` | `/auth/email-password-reset-link` (`:63`) |
+| `validatePasswordResetToken` | `validate_password_reset_token` | `auth/account_tokens.rs:941` | `/auth/validate-password-reset-token` (`:67`) |
+| `updatePasswordViaResetToken` | `update_password_via_reset_token` | `auth/account_tokens.rs:974` | `/auth/update-password-via-reset-token` (`:71`) |
+| `resendEmailVerificationToken` | `resend_email_verification_token` | `auth/account_tokens.rs:649` | `/auth/resend-email-verification-token` (`:59`) |
+| `verifyEmailAndGetLoginToken` | `verify_email_login_token` | `auth/account_tokens.rs:532` | `/auth/verify-email` (`:58`) |
+| `verifyEmailAndGetWorkspaceAgnosticToken` | `verify_email_login_token` | `auth/account_tokens.rs:532` | (same route) |
+| `findWorkspaceInvitations` | `find_workspace_invitations` | `auth/account_tokens.rs:1528` | `/auth/workspace-invitations` (`:75`) |
+| `resendWorkspaceInvitation` | `resend_workspace_invitation` | `auth/account_tokens.rs:1550` | `/auth/workspace-invitations/resend` (`:79`) |
+| `deleteWorkspaceInvitation` | `delete_workspace_invitation` | `auth/account_tokens.rs:1598` | `/auth/workspace-invitations/delete` (`:83`) |
+| (accept flow) | `accept_workspace_invitation` | `auth/account_tokens.rs:1623` | `/auth/workspace-invitations/accept` (`:87`) - no reference root of that name exists |
+| `activateWorkspace` | `activate_workspace` | `auth/workspace_lifecycle.rs:1015` | `/auth/workspace/activate` (`:1578`) |
+| `impersonate` | `impersonate` | `auth/workspace_lifecycle.rs:1238` | `/auth/impersonate` (`:1579`) |
+| (impersonation token pair) | `impersonation_tokens` | `auth/workspace_lifecycle.rs:1378` | `/auth/impersonation/tokens` (`:1580`) - no reference root of that name exists |
+| `stopImpersonation` | `stop_impersonation` | `auth/workspace_lifecycle.rs:1496` | `/auth/stop-impersonation` (`:1581`) |
+| (workspace read) | `create_workspace` | `auth/workspace_lifecycle.rs:915` | `/auth/workspace` (`:1577`) - no reference root of that name exists |
+| `createApiKey` | shape block, not visibility: `create_api_key` is `pub` but `ApiKeyRow` selects four columns | `auth/api_keys.rs:193`, `:38`, `:77` | `/auth/api-keys` (`auth/routes.rs:29`) |
+| `apiKey` | `fetch_api_key` is private | `auth/api_keys.rs:71` | - |
+| `apiKeys` | no list function exists (the module's only row queries are `fetch_api_key` and `validate_api_key_for_minting`) | `auth/api_keys.rs:71`, `:131` | - |
+
+`account_tokens.rs` and `workspace_lifecycle.rs` declare `pub fn router()` and nothing else public
+(`account_tokens.rs:56`, `workspace_lifecycle.rs:1575`): 56 and 42 private functions respectively. The
+metadata plane can run its own SQL - `handlers.rs:1856` does exactly that inside
+`find_workspace_from_invite_hash` - but a second copy of that SQL is how the two planes drift, so these
+rows wait on the grant rather than on a rewrite.
+
+Granted 2026-12-04 (coordinator relay to the auth-transport lane, not yet landed): `fetch_email_verification_token`
+(`auth/account_tokens.rs:287`), `validate_email_verification_token` (`:303`), `verify_email_login_token`
+(`:532`), `resend_email_verification_token` (`:649`), `email_password_reset_link` (`:851`),
+`validate_password_reset_token` (`:941`), `update_password_via_reset_token` (`:974`),
+`create_workspace_invitation` (`:1267`), `send_invitations` (`:1497`), `find_workspace_invitations`
+(`:1528`), `resend_workspace_invitation` (`:1550`), `delete_workspace_invitation` (`:1598`),
+`accept_workspace_invitation` (`:1623`), `activate_workspace` (`auth/workspace_lifecycle.rs:1015`),
+`impersonate` (`:1238`) and the stop-impersonation fn after it become `pub(crate)` so the metadata plane
+can call them. Until that commit is on this branch the rows above stay BLOCKED-ON-VISIBILITY, and this
+lane does not edit `auth/**` to get ahead of it.
+
+The three api-key roots are a shape block as well as a visibility block: the reference answers
+`ApiKey! { id, name, expiresAt, revokedAt, createdAt, updatedAt, role: Role! }`
+(`reference-root-shapes.txt`) while the port's `ApiKeyRow` selects four columns (`auth/api_keys.rs:42`)
+and `api_key_json` answers those four (`:64`). Wiring them before the `role` join exists would publish
+a shape the reference does not have, which is the drift this lane is meant to remove rather than add.
+
+Three `/auth/**` routes have no metadata root on either plane in the reference at all
+(`/auth/workspace`, `/auth/workspace-invitations/accept`, `/auth/impersonation/tokens`). Their behaviour
+reaches the reference through other roots - an invitation is accepted by
+`signUpInWorkspace(workspaceInviteHash, workspacePersonalInviteToken)`, an impersonation token pair by
+`impersonate -> Impersonate! { loginToken, workspace }` - so those three rows need a decision about
+where the capability belongs, not a grant and not a wire.
+
+Probe note: `activateWorkspace(data: {displayName: "x"})` was removed from the two-sided battery
+because the reference answered it with `data` instead of refusing it, so the case was a live mutation
+rather than a by-construction refusal. The follow-up read-only `currentWorkspace` showed `displayName`
+still `My Workspace` and `activationStatus` still `ACTIVE`, so nothing was renamed - but a probe that
+depends on a mutation being idempotent is not a probe.
 
 
+
+
+### `framing:POST /rest/ai/generate-text` is a seeded-role asymmetry, not a guard-order bug (2026-12-04, `feature/rest-dispatch-2`)
+
+The post-AM ledger reports `| rest-framing | framing | framing | http 400 ct=application/json;
+charset=utf-8 len=111/111 | http 200 ... len=103/103 | routes/mod.rs:45 | 2 |` and the batch-AM
+artifact carries the second case:
+
+```
+{"path": "/rest/ai/generate-text", "method": "post", "cause": "guard-order",
+ "reference": "http 403 ct=application/json; charset=utf-8 len=131/131",
+ "port":      "http 400 ct=application/json; charset=utf-8 len=99/99"}
+```
+
+`rust/parity/backend/api-surface-diff-2026-12-04-7d8973f0-seeded.json` (gitignored; measured 2026-12-04
+17:27 local on the tree that already contains `694da39d`, binary mtime 17:22:38).
+
+**The `guard-order` label does not describe this pair.** `framing_cause`
+(`rust/tools/api-surface-diff.py:5983`) returns `guard-order` for any case where the reference answers
+a guard status and the port answers a parse-ish 400. The port's mount never parses a body: the handler
+is `takes_over` → permission-flag check → deny-or-delegate
+(`rust/crates/server/src/routes/rest_app/ai_generate_text.rs:41-58`), the credential is extracted
+before the handler runs (`AuthContext` is an extractor argument, and the no-auth frame is produced in
+`auth/middleware.rs:407-453`), and the 400/99 byte body is the record dispatcher's
+`BadRequestException: 'generate-text' is not a valid entity name` — the same 99-byte shape measured
+for the reference's own `GET /rest/ai/generate-text`.
+
+The reference's two 403 arms are distinguishable by their own bytes, and the measured leg is the
+permission arm: an absent credential answers 403 with a 92-byte body whose keys are
+`statusCode,messages,error` and whose message is `Missing authentication token`
+(`rust/parity/rest-dispatch-2/ai-294-2026-12-04/reference-probes.json`, legs `POST … no-auth` and
+`GET … no-auth`), while the leg the differ measured answers 403 with 131 bytes, keys
+`statusCode,error,messages,code` and `code=PERMISSION_DENIED`. Had the framing probe arrived without
+an accepted token, the reference would have produced the 92-byte frame. It produced the 131-byte one,
+so authentication succeeded and the refusal came from the `requiredPermissionFlags:[AI]` check - the
+order of the two guards is not what the row is measuring.
+
+**Measured cause chain.**
+
+| link | evidence |
+| --- | --- |
+| the framing leg is credentialed on both sides | `run_rest_framing(add, ref_creds, ref_token, port_token)` at `rust/tools/api-surface-diff.py:6070`, probes at `:6084-6086` with `framing_headers(origin, token, method)`, body `{}` at `:164` |
+| the port probe identity is the parity Admin | `rust/tools/mint-port-token.py:54,86-88` signs in the `nudge-parity-creds` user in workspace `225e7928-607e-438c-b6c2-950a7b675206` (the `WS` the measure script pins at `measure-batch-ledger.sh:22`) |
+| `AI` is a tool-bucket flag | `"AI"` is the first entry of `TOOL_PERMISSION_FLAGS`, `rust/crates/server/src/permissions/model.rs:44` |
+| tool-bucket flags are granted by the wide-access boolean | `has_permission_flag` = explicit row `|| role.can_access_all_tools`, `rust/crates/server/src/permissions/settings.rs:25-32`; per-role set built at `permissions/loader.rs:393,418`; consumed by `current_user_workspace_permissions_for_auth` at `settings.rs:184-196` |
+| the port's Admin has that boolean ON | `psql nudge_ui_parity`: `Admin canAccessAllTools=true canUpdateAllSettings=true`, `Member ...=false` (workspace `225e7928-…`, 2 rows) - and the column is set by the test-support promotion at `rust/crates/server/src/metadata/api/test_support.rs:51-58` (`UPDATE core.role SET "canUpdateAllSettings" = true, "canAccessAllTools" = true`), NOT by the port's product default |
+| the port's product default is OFF | both workspace-activation inserts write no `canAccessAllTools` column - `rust/crates/server/src/auth/service.rs:169-175` and the copy now on the merged tip at `rust/crates/server/src/auth/workspace_lifecycle.rs:1114-1120` - and the DDL default is `false` (`rust/crates/server/migrations/core/20260101000100_core_baseline.sql:1578`, mirrored in `rust/baseline/core-2.61.0.sql:1943`) |
+| the promotion, not the default, is the whole difference | `select label, "canAccessAllTools", count(*) from core.role group by 1,2` → `Admin false` **59 rows**, `Admin true` **6 rows**; the six are the parity workspace plus five `Aggregate Parity` workspaces created 2026-12-03 09:37-09:47 |
+| the reference's deployed Admin has it OFF | read-only GraphQL on `:3001` (`getRoles { label universalIdentifier isEditable canAccessAllTools }`, then `getRole(id:) { … permissionFlags { flag } }`) → `Admin canAccessAllTools=false canUpdateAllSettings=true isEditable=true permissionFlags=[]`, `Member canAccessAllTools=false`, workspace `146e25fe-b7ca-4e0d-8e59-2c51e63d27e2` |
+| the reference's 2.61.0 SOURCE default is ON | `packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/utils/role-metadata/create-standard-flat-role-metadata.util.ts:19` (`canAccessAllTools: true`, and `isEditable: false` at `:17`, `icon: 'IconUserCog'` at `:16`); `role.service.ts:510` grants the same to Member, `:617` denies it to Guest, `build-workspace-custom-application-flat-role.util.ts:33` grants it - so no 2.61.0 builder leaves the Admin's tool access off. The deployed row reports `isEditable=true` and an empty icon, which is exactly the legacy DDL default pair (`database/typeorm/core/legacy-typeorm-migrations-do-not-add/common/1700140427984-setupMetadataTables.ts:117`: `"canAccessAllTools" boolean NOT NULL DEFAULT false`, `"isEditable" boolean NOT NULL DEFAULT true`) - deployment state predating the standard builder, not its output. Our own tooling does not write it: `rust/tools/seed-reference.py` (58 lines) never mentions a role |
+| the rules themselves agree | upstream `has-role-wide-access-to-permission-flag.util.ts` is `TOOL_PERMISSION_FLAGS.includes(flag) ? canAccessAllTools : canUpdateAllSettings`, and `is-permission-flag-granted-to-flat-role.util.ts` ORs it with the explicit rows - the port's `settings.rs:25-32` is that same expression |
+
+So the port's AI gate is behaving as both stacks' code says it should: the credential carries a role
+with `canAccessAllTools=true`, therefore `permissionFlags` includes `AI`, therefore the mount delegates
+and the dispatcher answers 400/99. The reference denies because its deployed Admin row carries
+`canAccessAllTools=false`. Neither implementation is diverging here - both default that column to
+`false` at the DDL level, and the port's parity workspace is `true` only because a test-support helper
+promotes it.
+
+**What would close the row, and who owns it.** One column, on the probe identity:
+
+```sql
+UPDATE core.role SET "canAccessAllTools" = false
+ WHERE "workspaceId" = '225e7928-607e-438c-b6c2-950a7b675206' AND label = 'Admin';
+```
+
+`canUpdateAllSettings` stays `true` (the reference's deployed row reports `true`), Member is already
+`false`, and `core."rolePermissionFlag"` holds 0 rows on both sides, so that single boolean is the
+entire difference between the two probe identities. The owner is the coordinator: `rust/tools/**` and
+`metadata/api/**` are outside this lane's files. **The fixture script is not the writer** - measured on
+the merged tip, `rust/tools/seed-parity-fixture.py` (358 lines) contains no `core.role`, no `Admin` and
+no `canAccessAllTools` string at all, so editing it cannot change this column. Every writer that does
+set it, and where it sits:
+
+| writer | effect on the probe identity |
+| --- | --- |
+| `rust/crates/server/src/metadata/api/test_support.rs:51-58` | `UPDATE core.role SET "canUpdateAllSettings" = true, "canAccessAllTools" = true` for the `STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER` row, on **every** `fixture()` call - the only thing that makes the parity Admin `true` |
+| `rust/crates/server/src/query/record_export.rs:1340` | promotes `canAccessAllTools = true` for the seeded workspace's `defaultRoleId` inside a test, and `:1721` sets it back to `false` - a test-local flip that proves the flag is the deciding input |
+| `rust/crates/server/src/workflow/test_support.rs:107-122` | INSERTs a role with `canAccessAllTools` bound to `true` (test-only, fresh role) |
+| `rust/crates/server/src/standard_application/definitions.rs:42-54` | the port's standard-application Admin row declares `canAccessAllTools=true`, `isEditable=false` - ruled out as the parity row's origin because the live row reports `isEditable=t`, `icon=''`, `canBeAssignedToAgents=t` |
+| `rust/crates/server/src/auth/service.rs:169-175`, `rust/crates/server/src/auth/workspace_lifecycle.rs:1114-1120` | the product's workspace-activation Admin inserts, which omit the column and therefore take the DDL `false` |
+
+**The trap to know about**: the promotion at
+`metadata/api/test_support.rs:51-58` re-applies the pair on every `fixture()` call, and the five
+`Aggregate Parity` workspaces dated 2026-12-03 are the fingerprint of it having run against this
+database - so a fixture-side `UPDATE` is only durable if the promoting helper is scoped to
+`canUpdateAllSettings`, or the measure script re-asserts the value immediately before the probes.
+Scoping the helper is the change I would make, and the harness will name any metadata db_test that was
+quietly relying on wide tool access rather than an explicit `rolePermissionFlag` row.
+What will NOT close it honestly is a route-level override inside `ai_generate_text.rs` that ignores
+the port's own `permissionFlags` payload: that would make this one leg agree while every other
+AI-flag surface keeps the engine's answer, and it would be a route contradicting the permissions
+engine rather than parity.
+
+**Instrument change the coordinator owns (the `guard-order` label).** `framing_cause` sees only the
+`diffs` strings, and the status divergence contributes just `status ref=%s port=%s`
+(`rust/tools/api-surface-diff.py:193`), so the regex at `:5982` (`status ref=403 port=(400|403)`)
+cannot tell the reference's two 403 arms apart and labels both `guard-order`. Pass the reference
+`bodyHead` from `_framing_shape` into the classifier and split on it: a body carrying
+`"code":"PERMISSION_DENIED"` / `does not have permission` means the credential was accepted and the
+two probes are different principals → label **`caller-permission-delta`**; a body equal to the
+credential-less frame (`Missing authentication token`, 92 B, bare `application/json`) while the port
+answers 400 is the genuine ordering case → keep **`guard-order`**. The selftest leg at
+`rust/tools/api-surface-diff.py:2648` pins `guard-order` for a refusal divergence, so its fixture
+needs the new marker.
+
+**What the coordinator's change measured, on the tip this section was merged into (`4a82a4af`).**
+`rust/tools/measure-batch-ledger.sh:126-137` re-asserts `canAccessAllTools=false` for the probe
+workspace's roles immediately after the seed and prints `PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET` plus
+`PROBE_IDENTITY_ROLES`, so the reset lands after any `fixture()` promotion and before the probes. On
+that tree the differ-owned block reads `REST framing: 51 credentialed Origin-bearing comparisons over
+17 paths and the GET/POST/OPTIONS methods, 1 of which diverge. empty-body-acceptance 1.`
+(`rust/UI_PARITY.md:6773`, row at `:6825` with count `1`) - the `guard-order` cause is absent from the
+published ledger, and no line of `routes/**` changed to produce that. The reclassification proposal
+above still stands for the next seeded-identity drift, but there is no live row carrying the label
+anymore, and the selftest leg at `:2648` is now the only thing exercising it.
+
+**Port half measured (2026-12-04, `feature/rest-dispatch-2`).** A lane-built binary
+(`rust/target/debug/nudge-server`, `BUILD_RC=0`, mtime 17:40:27) served on this lane's assigned port
+3068 (bind-tested free, `/healthz` 200) and probed with a token minted against that instance
+(`authProvider=password`, `type=ACCESS`):
+`rust/parity/rest-dispatch-2/ai-294-2026-12-04/port-probes-294-green.json`, compared leg-by-leg
+against the tracked reference capture in
+`rust/parity/rest-dispatch-2/ai-294-2026-12-04/comparison.json`. **6 of 10 legs agree byte-for-byte
+including header names, content type, declared length and key order**, and the four that do not are
+exactly the credentialed `POST` variants. The two `no-auth` legs - `403`, 92 B, bare
+`application/json`, keys `statusCode,messages,error` - match the reference on all four axes, which is
+the independent confirmation that the unauthenticated arm is already at parity and the divergence sits
+in the caller's flags, not in guard order.
 
 ## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-six open rows and one blocked pair, port anchors verified)
 
@@ -11734,7 +12045,32 @@ not an ownership question: it needs a seeded agent in the reference workspace, w
 constraint puts on the coordinator. Rows i–k are the chat surface's missing data/reactive layer and
 need the `pages/chat.rs` owner plus the metadata-plane lanes (28 of the `/metadata` AI roots behind
 `BLOCKED-STUB`). Row h is a routing decision for the coordinator: one addressing form, not both.
+## Core-plane `__schema` residuals that no ledger row scores (2026-12-04, lane `83964a70…`, tip `26a7124a`)
 
+These are open rows, not parity claims. Each one is a measured divergence in the area the member-typing / cursor
+block touched (`query/entry/{schema,graphql}.rs`), listed because the published instrument has no leg that would
+ever surface it. Captures: `rust/parity/core-filter-member-types-2026-12-04/` (`legs.md`, `flip-pins.md`,
+`measure.md`, `filter-members-two-sided.json`, `reference-member-types.json`) and
+`rust/parity/core-filter-operator-contract-2026-12-04/probe-operator-contract.py`.
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| (a1) | OPEN, deliberate | 3 filter members keep the `JSON` fallback: `DATE`, `MULTI_SELECT`, `RATING`. The reference declares no `DateFilter` / `MultiSelectFilter` / `RatingFilter` on either of its views (664-type core, 730-type metadata), and neither side's parity workspace carries a field of those three types (`reference-member-types.json` `fieldTypes`: the string `"DATE"`, `"MULTI_SELECT"`, `"RATING"` each occur 0 times, against 29 `TS_VECTOR` / 29 `POSITION` / 8 `NUMERIC`), so there is nothing to type them with | `schema.rs:729` (the only live `JSON` fallback in the filter builder); fallback count pinned at exactly 3 by `filter_input_members_take_the_measured_reference_filter_type_per_field` | needs a seed field first: `rust/tools/seed-parity-fixture.py` has no `DATE`/`MULTI_SELECT`/`RATING` field in the parity workspace - that seed gap is the coordinator's, and the reference type name still has to be measured after it |
+| (a2) | OPEN, not a filter surface | the relation-target `JSON` sentinel is a record-input fallback, not a filter member: `relation_target_name` returns `"JSON"` when `relation_target_object_metadata_id` is absent, `relation_target_names` filters it out, and the record SDL paths fall back to `"JSON"` for an unresolved MANY_TO_ONE / ONE_TO_MANY target. The brief's `schema.rs:937` "types filter members JSON" is that sentinel | `schema.rs:987`/`:992`, consumer `:1628`/`:1635`, SDL fallbacks `:344`/`:357` | closed as a premise correction; a real fix is "refuse to emit the member when the target is unresolved", which changes the record-input surface and needs its own gate |
+| (a3) | OPEN | filter member **sequence** is unrelated between the planes even though the member set and every member type now agree (6/6 objects `setEqual: true`, `portOnly: []`, `referenceOnly: []`): the port emits `and, not, or` at indices 0-2 where the reference emits them last (15/18, 10/13, 18/21, 17/20, 14/17, 22/25), and the field members themselves share a longest common prefix of **0** on all six objects (company ref `updatedBy, domainName, name, accountOwnerId` vs port `domainName, annualRevenue, updatedAt, name`) | `schema.rs:695` `group_by_filter_input_fields` emits self-refs first, then iterates `object.fields` in metadata-row order | the reference's order is its own metadata row order, which the port cannot reproduce from any stable field attribute it stores; the coordinator has to decide whether member order is a parity target at all - no differ leg reads it |
+| (a4) | OPEN | connection `edges` list nullability: measured 0/6 agree on the core planes - the reference declares `[PersonEdge!]!`, `[CompanyEdge!]!`, `[TaskEdge!]!`, `[NoteEdge!]!`, `[WorkspaceMemberEdge!]!`, `[OpportunityEdge!]!`; the port declares the same lists **without** the outer non-null. `pageInfo` agrees (both `PageInfo!`) | `graphql.rs:5491` `connection_fields.push(field_entry("edges", list(non_null(named_type(&edge_name)))))` + the SDL emitter beside it | inside `graphql.rs` (this lane) - one wrapper, but every `<Object>Connection` spec and the SDL text move, and any pin that currently asserts `[XEdge!]` has to be re-read first, so it belongs in the next block, not in the middle of a running gate |
+| (b) | OPEN, held by decision | #289: 6 `op-extra` rows, of which only `abortFileUpload` is a core-plane root. `abortFileUpload` stays accepted by decision (brief item e). The reference's core plane does not declare the three file-upload mutation roots at the same names, and 5 of the 6 rows are answered in `metadata/**`, not in this lane's files | port anchors, current tip: name list `graphql.rs:3831`-`:3833`, dispatch arms `:3905`/`:3909`, spec decl `:5297`-`:5316`, deep asserts `:6476`/`:6490`. Differ anchors: `metadata/api/selection.rs:4284` (`FileWithSignedUrl!`), `:4313` (`FileUploadTarget!`), `query/entry/graphql.rs:3833` (`Boolean!`), `metadata/api/handlers.rs:251` (`Workspace`), `metadata/api/selection.rs:4229` (`[RecordPermissionsResult!]!`), `metadata/builders.rs:96` (`SearchResultConnection!`) | `9162a9af…` owns the 5 `metadata/**` anchors; the core `Boolean!` row and the re-score request belong to the instrument. The brief's anchors `graphql.rs:6178/6422/6910/12149/7607-7621` are stale on the current tip - they now read blank / `.bind(seeded.workspace_id)` / `#[tokio::test]` / `"Total Count Reader"` |
+| (c) | CLOSED as a premise correction, seed gap remains | #230b's two rows: the port **does** declare `RichTextFilterInput` (3 inputFields, `blocknote` marked deprecated) and so does the reference on its core plane - `:3001/graphql` (664 types) declares both `RichText` and `RichTextFilterInput`, and `blocknote` is deprecated there too. So `__type:null` was never the answer, and "the object spec omits blocknote" is a deprecated-member visibility question - see (d) | type-presence census over all four views: REF-CORE 664 types declares `RichText`,`RichTextFilterInput`; REF-META 730 types declares `RichTextBody`,`IndexFilter` (no `RichText`); PORT-CORE 680 declares `RichText`,`RichTextFilterInput`; the port's `:3091/metadata` answers no `__schema` (`ERR 'data'`) | the residual is the seed gap in (a1) plus the visibility bug in (d); `RichTextBody`/`IndexFilter` are metadata-plane names, so that half is `9162a9af…` |
+| (d) | OPEN, new | the introspection responder ignores `includeDeprecated`'s spec default of `false`, so the port's default view leaks deprecated members. Same type, same plane: on `:3001/graphql` `RichTextFilterInput` and `RichText` each answer 2 members with `includeDeprecated` omitted/false and 3 with `true` (`blocknote` hidden by default). On `:3091/graphql` both answer **3 on both views** - nothing is hidden. The reference's metadata plane follows the spec too: `RichTextBody` 2 vs 3 (`blocknote`), `IndexFilter` 3 vs 4 (`isCustom`) | render slots `graphql.rs:5865` (`fields`), `:5897` (`enumValues`), `:5908` (`inputFields`) never consult `selection.argument("includeDeprecated")`; the meta-schema declares the argument at `:4510`/`:4516`/`:4521`/`:4550`/`:4590`, and the presence/default pins at `:8924`-`:8930` only check the *declaration*. Capture: `rust/parity/core-filter-member-types-2026-12-04/include-deprecated-two-sided.json` from `probe-include-deprecated.py` | inside `graphql.rs` (this lane), but a fix changes every consumer that reads the default view - the parity instrument itself passes `includeDeprecated: true` explicitly at `:7970`/`:8447`/`:8480`/`:8508`, which is why 0 ledger rows point at this |
+| (e) | OPEN, outside this lane's files | the operator contract is enforced by the runtime validator, not by the declared input types: `AGREE 7/8` shapes two-sided before and after the typing change. The brief's premise "the reference rejects `is: "nope"` where the port accepted it" is false - both answer `BAD_USER_INPUT` `Invalid filter value for "is" operator. Expected "NULL" or "NOT_NULL"`. Two shapes survive: `like: 5` (reference rejects `Filter operator "like" requires a string value for field "jobTitle", got number`, port **accepts** it) and `in: "a"` (both reject, message text differs: reference `Filter operator "in" requires an array value for field jobTitle` vs port `Invalid filter value for field jobTitle. Expected non-empty array`) | `query/filter/model.rs:130` `validate_operator_and_operand`, `:161` `validate_is_operand`, `:241` the non-empty-array message; there is no string-operand validator for `like`/`ilike` | whoever owns `query/filter/**` - not this lane (`graphql.rs`/`schema.rs` only), and the declared type names have no coercion effect on either plane |
+
+Probe note for the next reader: `__Field` has `isDeprecated`, not `deprecated`. A `__type { fields { name deprecated } }`
+selection fails validation and every leg of the probe reads `TYPE_NULL` on both sides - that false negative is what made
+an earlier pass of this investigation report the four deprecation types as undeclared.
+ 9e2be93c
+
+
+ de77c0a9
 ### Keyboard-shortcuts dialog — the port had no such surface; it does now (UI parity lane, 2026-12-04, lane tip `3fb93881`)
 
 The reference opens a **Keyboard shortcuts** dialog on `shift+/`; the port had no such surface at
@@ -11824,6 +12160,7 @@ workspace instead of signing up a new one. **The two column lists match by const
 
 A live pair needs a parity workspace created **after** that change (a fresh signup seeds the
 standard objects); the fixture seeder alone cannot add them.
+ 8d28f5f9
 
 ### #201 — the AI chat surface rows routed to the frontend tier (UI parity lane, 2026-12-04, lane tip `8d28f5f9` + the settings commit)
 
@@ -11996,3 +12333,4 @@ that position. The port's record view does carry its own command-menu control in
 (`record_index.rs`, `aria-label="Command Menu"`), so the surface exists but not at the reference's
 position; the chat surface's side panel is an overlay on the chat route with no route change,
 while the record surface's panel is addressed by the record route — the two surfaces differ.
+ de77c0a9

@@ -28,6 +28,7 @@ UNION_CASES = (
 CASES = [
     ("malformed-bearer", "query{ objects(paging:{first:1}){ edges{ node{ id } } } }", "raw"),
     ("wrong-token-type", "query{ objects(paging:{first:1}){ edges{ node{ id } } } }", "login"),
+    ("no-credential", "query{ objects(paging:{first:1}){ edges{ node{ id } } } }", "none"),
     ("unknown-argument", "query{ objects(paging: { bogusZzz: 1 }){ edges{ node{ id } } } }", "good"),
     ("wrong-argument-type", 'query{ objects(paging: { first: "one" }){ edges{ node{ id } } } }', "good"),
     ("anonymous-subscription-introspection", "subscription { __schema { queryType { name } } }", "good"),
@@ -90,6 +91,8 @@ def main():
                 print("%-46s SKIPPED no login token" % name)
                 continue
             auth = "Bearer " + login
+        elif kind == "none":
+            auth = None
         else:
             auth = "Bearer " + creds["token"]
         status, headers, body = call(query, auth)

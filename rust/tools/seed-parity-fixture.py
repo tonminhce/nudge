@@ -3,7 +3,7 @@
 
 Usage: python3 rust/tools/seed-parity-fixture.py <database> [workspace-id]
 
-Creates the database on the local parity Postgres (127.0.0.1:5444) when it is
+Creates the database on the local parity Postgres (127.0.0.1:5432) when it is
 missing, signs the parity user up when the workspace does not exist yet, inserts
 the reference record (Bob Diaz, id bc41a498-9c3b-44b7-a7b4-29d3b31af2ed, created
 2026-11-28T16:44:12.635Z) into the per-workspace schema and writes the token
@@ -25,7 +25,7 @@ import sys
 import urllib.error
 import urllib.request
 
-PG_PORT = 5444
+PG_PORT = int(os.environ.get("NUDGE_TEST_DATABASE_PORT", "5432"))
 PG_BIN = "/opt/homebrew/opt/postgresql@17/bin"
 CREDS = os.environ.get("NUDGE_PARITY_CREDS", "/tmp/nudge-parity-creds.json")
 TOKEN_OUT = os.environ.get("NUDGE_TOKEN_OUT", "/tmp/nudge-token-mine.json")
@@ -274,7 +274,7 @@ def main():
     origin = (os.environ.get("NUDGE_PORT_ORIGIN") or creds["origin"]).rstrip("/")
 
     if psql("postgres", "select 1") is None:
-        print("parity postgres on 5444 is unreachable - start it with LC_ALL=C")
+        print("parity postgres on 5432 is unreachable - start it with LC_ALL=C")
         return 1
 
     if psql(database, "select 1") is None:

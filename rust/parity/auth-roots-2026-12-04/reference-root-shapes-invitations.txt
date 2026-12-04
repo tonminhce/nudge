@@ -1,0 +1,35 @@
+TYPE WorkspaceInvitation kind=OBJECT
+  field id: UUID!
+  field email: String!
+  field roleId: UUID
+  field expiresAt: DateTime!
+TYPE SendInvitations kind=OBJECT
+  field success: Boolean!
+  field errors: [String!]!
+  field result: [WorkspaceInvitation!]!
+TYPE EmailPasswordResetLink kind=OBJECT
+  field success: Boolean!
+TYPE ResendEmailVerificationToken kind=OBJECT
+  field success: Boolean!
+TYPE VerifyEmailAndGetLoginToken kind=OBJECT
+  field loginToken: AuthToken!
+  field workspaceUrls: WorkspaceUrls!
+TYPE ValidatePasswordResetToken kind=OBJECT
+  field id: UUID!
+  field email: String!
+  field hasPassword: Boolean!
+TYPE InvalidatePassword kind=OBJECT
+  field success: Boolean!
+TYPE WorkspaceUrlsAndId kind=OBJECT
+  field workspaceUrls: WorkspaceUrls!
+  field id: UUID!
+TYPE AuthToken kind=OBJECT
+  field token: String!
+  field expiresAt: DateTime!
+TYPE Impersonate kind=OBJECT
+  field loginToken: AuthToken!
+  field workspace: WorkspaceUrlsAndId!
+TYPE StopImpersonation kind=OBJECT
+  field canRestoreImpersonatorSession: Boolean!
+TYPE ActivateWorkspaceInput kind=INPUT_OBJECT
+  input displayName: String

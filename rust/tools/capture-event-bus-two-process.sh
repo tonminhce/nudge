@@ -5,7 +5,7 @@ set -uo pipefail
 
 cd "$(dirname "$0")/.."
 
-base_database_url="${BASE_DATABASE_URL:-postgres://postgres:postgres@127.0.0.1:5444/postgres}"
+base_database_url="${BASE_DATABASE_URL:-postgres://postgres:postgres@127.0.0.1:5432/postgres}"
 database_name="${DATABASE_NAME:-nudge_bus_two_proc_$$}"
 redis_url="${REDIS_URL:-redis://127.0.0.1:6397/7}"
 port_a="${PORT_A:-3061}"

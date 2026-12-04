@@ -23,7 +23,7 @@ import urllib.error
 import urllib.request
 
 PG_BIN = "/opt/homebrew/opt/postgresql@17/bin"
-PG_PORT = 5444
+PG_PORT = 5432
 PG_USER = "postgres"
 PG_PASSWORD = "postgres"
 

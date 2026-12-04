@@ -15,7 +15,7 @@ import os
 import subprocess
 
 PG_HOST = "127.0.0.1"
-PG_PORT = os.environ.get("NUDGE_PG_PORT", "5444")
+PG_PORT = os.environ.get("NUDGE_PG_PORT", "5432")
 PG_USER = "postgres"
 PG_BIN = "/opt/homebrew/opt/postgresql@17/bin"
 
