@@ -1377,12 +1377,18 @@ pub const CHECK_WORKSPACE_INVITE_HASH_IS_VALID_FIELD: &str = "checkWorkspaceInvi
 pub const FIND_WORKSPACE_FROM_INVITE_HASH_FIELD: &str = "findWorkspaceFromInviteHash";
 pub const SIGN_OUT_FIELD: &str = "signOut";
 pub const RENEW_TOKEN_FIELD: &str = "renewToken";
+pub const SIGN_UP_FIELD: &str = "signUp";
+pub const EMAIL_PASSWORD_RESET_LINK_FIELD: &str = "emailPasswordResetLink";
+pub const VALIDATE_PASSWORD_RESET_TOKEN_FIELD: &str = "validatePasswordResetToken";
+pub const UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD: &str = "updatePasswordViaResetToken";
+pub const RESEND_EMAIL_VERIFICATION_TOKEN_FIELD: &str = "resendEmailVerificationToken";
+pub const VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD: &str = "verifyEmailAndGetLoginToken";
 const MIN_INVITE_HASH_LENGTH: usize = 10;
 
 pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     CHECK_USER_EXISTS_FIELD,
     CHECK_WORKSPACE_INVITE_HASH_IS_VALID_FIELD,
-    "emailPasswordResetLink",
+    EMAIL_PASSWORD_RESET_LINK_FIELD,
     FIND_WORKSPACE_FROM_INVITE_HASH_FIELD,
     GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD,
     "getAuthTokensFromOTP",
@@ -1391,13 +1397,14 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     "getAuthorizationUrlForSSO",
     GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD,
     RENEW_TOKEN_FIELD,
+    RESEND_EMAIL_VERIFICATION_TOKEN_FIELD,
     SIGN_IN_FIELD,
     SIGN_OUT_FIELD,
-    "signUp",
+    SIGN_UP_FIELD,
     "signUpInWorkspace",
-    "updatePasswordViaResetToken",
-    "validatePasswordResetToken",
-    "verifyEmailAndGetLoginToken",
+    UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD,
+    VALIDATE_PASSWORD_RESET_TOKEN_FIELD,
+    VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD,
     "verifyEmailAndGetWorkspaceAgnosticToken",
 ];
 
@@ -1435,6 +1442,22 @@ pub async fn dispatch_public(
         }
         SIGN_OUT_FIELD => sign_out(state, selection, variables).await,
         RENEW_TOKEN_FIELD => renew_token(state, selection, variables).await,
+        SIGN_UP_FIELD => sign_up(state, selection, variables).await,
+        EMAIL_PASSWORD_RESET_LINK_FIELD => {
+            email_password_reset_link(state, selection, variables).await
+        }
+        VALIDATE_PASSWORD_RESET_TOKEN_FIELD => {
+            validate_password_reset_token(state, selection, variables).await
+        }
+        UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD => {
+            update_password_via_reset_token(state, selection, variables).await
+        }
+        RESEND_EMAIL_VERIFICATION_TOKEN_FIELD => {
+            resend_email_verification_token(state, selection, variables).await
+        }
+        VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD => {
+            verify_email_and_get_login_token(state, selection, variables).await
+        }
         name => match anonymous_stub_answer(name) {
             Some(node) => Ok(node),
             None => Err(GraphQlError::validation(format!(
@@ -1576,6 +1599,8 @@ fn auth_friendly_message(code: &str) -> &'static str {
         "OAUTH_ACCESS_DENIED" => "OAuth access was denied.",
         "SSO_AUTH_FAILED" => "Single sign-on authentication failed.",
         "USE_SSO_AUTH" => "Please use single sign-on to authenticate.",
+        "INVALID_TOKEN" => "There is an issue with your token. Please try again.",
+        "EMAIL_VERIFICATION_NOT_REQUIRED" => "Email verification not required.",
         "SIGNUP_DISABLED" => "Sign up is disabled.",
         "GOOGLE_API_AUTH_DISABLED" => "Google API authentication is disabled.",
         "MICROSOFT_API_AUTH_DISABLED" => "Microsoft API authentication is disabled.",
@@ -1597,6 +1622,18 @@ fn auth_graphql_error(error: &AuthError) -> GraphQlError {
         return GraphQlError::forbidden(error.messages.first().cloned().unwrap_or_default())
             .with_sub_code("EMAIL_NOT_VERIFIED")
             .with_user_friendly_message(auth_friendly_message("EMAIL_NOT_VERIFIED"));
+    }
+
+    if error.code == "INVALID_TOKEN" {
+        return GraphQlError::forbidden(error.messages.first().cloned().unwrap_or_default())
+            .with_sub_code(error.code)
+            .with_user_friendly_message(auth_friendly_message(error.code));
+    }
+
+    if error.code == "EMAIL_VERIFICATION_NOT_REQUIRED" {
+        return GraphQlError::user_input(error.messages.first().cloned().unwrap_or_default())
+            .with_sub_code(error.code)
+            .with_user_friendly_message(auth_friendly_message(error.code));
     }
 
     let mut mapped = GraphQlError::from_auth_error(error);
@@ -1824,6 +1861,202 @@ async fn renew_token(
     }))
 }
 
+fn public_argument_json<'a>(
+    selection: &'a FieldSelection,
+    variables: &'a Value,
+    name: &str,
+) -> Option<&'a Value> {
+    variables
+        .get(name)
+        .or_else(|| selection.argument(name))
+        .filter(|value| !value.is_null())
+}
+
+fn checked_argument_text(
+    selection: &FieldSelection,
+    variables: &Value,
+    name: &str,
+) -> Result<String, GraphQlError> {
+    let value = public_argument_text(selection, variables, name).unwrap_or_default();
+
+    if value.trim().is_empty() {
+        return Err(
+            argument_should_not_be_empty(name).with_user_friendly_message("An error occurred.")
+        );
+    }
+
+    if name == "email" && crate::auth::service::normalize_email(&value).is_err() {
+        return Err(GraphQlError::user_input("email must be an email")
+            .with_user_friendly_message("An error occurred."));
+    }
+
+    Ok(value)
+}
+
+fn auth_input<T>(value: Value) -> Result<T, GraphQlError>
+where
+    T: serde::de::DeserializeOwned,
+{
+    serde_json::from_value(value).map_err(|error| GraphQlError::user_input(error.to_string()))
+}
+
+async fn email_password_reset_link(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let email = checked_argument_text(selection, variables, "email")?;
+    let mut arguments = json!({ "email": email });
+
+    if let Some(workspace_id) = public_argument_json(selection, variables, "workspaceId") {
+        arguments["workspaceId"] = workspace_id.clone();
+    }
+
+    let input: crate::auth::account_tokens::EmailPasswordResetLinkInput = auth_input(arguments)?;
+    let node = crate::auth::account_tokens::email_password_reset_link(
+        axum::extract::State(state.clone()),
+        axum::Json(input),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?
+    .0;
+
+    Ok(node)
+}
+
+async fn validate_password_reset_token(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let token = checked_argument_text(selection, variables, "passwordResetToken")?;
+    let input: crate::auth::account_tokens::ValidatePasswordResetTokenInput =
+        auth_input(json!({ "passwordResetToken": token }))?;
+    let node = crate::auth::account_tokens::validate_password_reset_token(
+        axum::extract::State(state.clone()),
+        axum::Json(input),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?
+    .0;
+
+    Ok(node)
+}
+
+async fn update_password_via_reset_token(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let token = checked_argument_text(selection, variables, "passwordResetToken")?;
+    let new_password = checked_argument_text(selection, variables, "newPassword")?;
+    let input: crate::auth::account_tokens::UpdatePasswordViaResetTokenInput = auth_input(json!({
+        "passwordResetToken": token,
+        "newPassword": new_password,
+    }))?;
+    let node = crate::auth::account_tokens::update_password_via_reset_token(
+        axum::extract::State(state.clone()),
+        axum::Json(input),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?
+    .0;
+
+    Ok(node)
+}
+
+async fn resend_email_verification_token(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let email = checked_argument_text(selection, variables, "email")?;
+    checked_argument_text(selection, variables, "origin")?;
+    let input: crate::auth::account_tokens::ResendEmailVerificationTokenInput =
+        auth_input(json!({ "email": email }))?;
+    let node = crate::auth::account_tokens::resend_email_verification_token(
+        axum::extract::State(state.clone()),
+        axum::Json(input),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?
+    .0;
+
+    Ok(node)
+}
+
+async fn verify_email_and_get_login_token(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let email = checked_argument_text(selection, variables, "email")?;
+    let email_verification_token =
+        checked_argument_text(selection, variables, "emailVerificationToken")?;
+    checked_argument_text(selection, variables, "origin")?;
+    let input: crate::auth::account_tokens::VerifyEmailInput = auth_input(json!({
+        "email": email,
+        "emailVerificationToken": email_verification_token,
+    }))?;
+    let node = crate::auth::account_tokens::verify_email_login_token(
+        axum::extract::State(state.clone()),
+        axum::Json(input),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?
+    .0;
+
+    Ok(node)
+}
+
+async fn sign_up(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let email = checked_argument_text(selection, variables, "email")?;
+    let password = checked_argument_text(selection, variables, "password")?;
+    let locale = public_argument_text(selection, variables, "locale");
+
+    let signed_up = crate::auth::service::sign_up(
+        state,
+        crate::auth::service::SignUpInput {
+            email: email.clone(),
+            password,
+            locale,
+            workspace_display_name: None,
+            subdomain: None,
+        },
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    let login_token = crate::auth::tokens::issue_login_token(
+        state,
+        &email,
+        signed_up.workspace_id,
+        crate::auth::tokens::AuthProvider::Password,
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "tokens": token_pair_node(
+            signed_up.tokens.access_token,
+            signed_up.tokens.refresh_token,
+            state.config.access_token_expires_in_secs,
+            state.config.refresh_token_expires_in_secs,
+        ),
+        "availableWorkspaces": {
+            "availableWorkspacesForSignIn": [],
+            "availableWorkspacesForSignUp": [{
+                "id": signed_up.workspace_id,
+                "loginToken": login_token,
+            }],
+        },
+    }))
+}
+
 fn invite_hash_argument(
     selection: &FieldSelection,
     variables: &Value,
@@ -1940,9 +2173,13 @@ fn absent_user_answer() -> Value {
     })
 }
 
+fn argument_should_not_be_empty(name: &str) -> GraphQlError {
+    GraphQlError::user_input(format!("{name} should not be empty"))
+}
+
 fn check_user_email_argument(email: &str) -> Result<Option<String>, GraphQlError> {
     if email.trim().is_empty() {
-        return Err(GraphQlError::user_input("email should not be empty"));
+        return Err(argument_should_not_be_empty("email"));
     }
 
     Ok(crate::auth::service::normalize_email(email).ok())
@@ -6814,6 +7051,359 @@ mod tests {
             super::absent_user_answer()["isEmailVerified"],
             json!(false),
             "the reference answers all three CheckUserExist fields for an unknown address"
+        );
+    }
+    #[tokio::test]
+    async fn the_auth_root_email_password_reset_link_answers_the_reference_success_constant() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the password-reset test state");
+
+        let malformed = selected_root(
+            r#"mutation { emailPasswordResetLink(email: "not-an-email") { success } }"#,
+        );
+        let payload = dispatch_public(&state, &malformed.field, &json!({})).await;
+        assert!(
+            payload.data.is_none(),
+            "a malformed address must be refused by the reset root rather than answered with the \
+             declared stub node: {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("a malformed email is refused before the link is queued");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "email must be an email"),
+            "the reference refuses a malformed address with the class-validator email rule"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the reference carries the generic descriptor on a class-validator rejection"
+        );
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "a class-validator rejection carries no subCode on the reference: {:?}",
+            error.extensions
+        );
+
+        // The reset throttle is keyed by address at three sends per fifteen minutes
+        // (`auth/account_tokens.rs:859`), so a fixed probe address makes this leg depend on how
+        // many times the suite has run rather than on the code under test.
+        let probe_email = format!("parity-reset-{}@example.com", uuid::Uuid::new_v4());
+        let unknown = selected_root(&format!(
+            "mutation {{ emailPasswordResetLink(email: \"{probe_email}\") {{ success }} }}"
+        ));
+        let payload = dispatch_public(&state, &unknown.field, &json!({})).await;
+        assert!(
+            payload.errors.is_empty(),
+            "the reference does not reveal whether an address exists: {:?}",
+            payload.errors
+        );
+        assert_eq!(
+            payload.data.expect("the reset link root answers data")["emailPasswordResetLink"],
+            json!({ "success": true }),
+            "an unknown address still gets the EmailPasswordResetLink.success constant, which is \
+             what stops the /auth/password-reset REST route from being the only way to ask"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_validate_password_reset_token_refuses_a_dead_token() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the token-validation test state");
+
+        let dead = selected_root(
+            r#"query { validatePasswordResetToken(passwordResetToken: "dead-parity-token") { id email hasPassword } }"#,
+        );
+        let payload = dispatch_public(&state, &dead.field, &json!({})).await;
+        assert!(
+            payload.data.is_none(),
+            "a dead token must reach the auth lookup rather than answer the declared stub object: \
+             {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("a dead password reset token is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("FORBIDDEN", "Token is invalid"),
+            "the reference refuses an unknown token with FORBIDDEN Token is invalid, the same \
+             string the auth handler raises"
+        );
+        assert_eq!(
+            (
+                error.extensions["subCode"].as_str(),
+                error.extensions["userFriendlyMessage"].as_str(),
+            ),
+            (
+                Some("FORBIDDEN_EXCEPTION"),
+                Some("You do not have permission to perform this action.")
+            ),
+            "the reference stamps the dead-token refusal with the FORBIDDEN_EXCEPTION subCode and \
+             the generic permission descriptor (reference-auth-envelope.txt, LEG \
+             validatePasswordResetToken-dead)"
+        );
+
+        let empty =
+            selected_root(r#"query { validatePasswordResetToken(passwordResetToken: "") { id } }"#);
+        let payload = dispatch_public(&state, &empty.field, &json!({})).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an empty token is refused before the lookup");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "passwordResetToken should not be empty"),
+            "the reference validates the DTO, so an empty token is not a lookup miss"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_update_password_via_reset_token_refuses_a_dead_token() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the password-update test state");
+
+        let dead = selected_root(
+            r#"mutation { updatePasswordViaResetToken(passwordResetToken: "dead-parity-token", newPassword: "ParityPassword1") { success } }"#,
+        );
+        let payload = dispatch_public(&state, &dead.field, &json!({})).await;
+        assert!(
+            payload.data.is_none(),
+            "the password write must not answer the InvalidatePassword stub node for a token the \
+             store has never heard of: {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("a dead password reset token cannot carry a password write");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("FORBIDDEN", "Token is invalid"),
+            "the reference refuses the write with the same FORBIDDEN Token is invalid as the \
+             validation root"
+        );
+        assert_eq!(
+            (
+                error.extensions["subCode"].as_str(),
+                error.extensions["userFriendlyMessage"].as_str(),
+            ),
+            (
+                Some("FORBIDDEN_EXCEPTION"),
+                Some("You do not have permission to perform this action.")
+            ),
+            "the write root carries the same FORBIDDEN_EXCEPTION envelope as the query root \
+             (reference-auth-envelope.txt, LEG updatePasswordViaResetToken-dead)"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_resend_email_verification_token_refuses_before_the_mailer() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the verification-resend test state");
+
+        let originless = selected_root(
+            r#"mutation { resendEmailVerificationToken(email: "verify-probe@example.com", origin: "") { success } }"#,
+        );
+        let payload = dispatch_public(&state, &originless.field, &json!({})).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an empty origin is refused by the DTO the reference validates");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "origin should not be empty"),
+            "origin is a required String! on the reference root, so an empty value is a \
+             validation refusal rather than a redirect to nowhere"
+        );
+
+        let unknown = selected_root(
+            r#"mutation { resendEmailVerificationToken(email: "verify-probe@example.com", origin: "http://127.0.0.1:3023") { success } }"#,
+        );
+        let payload = dispatch_public(&state, &unknown.field, &json!({})).await;
+        assert!(
+            payload.data.is_none(),
+            "the resend root must reach the verification gate rather than answer \
+             ResendEmailVerificationToken's stub node: {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("a resend with verification switched off is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "BAD_USER_INPUT",
+                "Email verification token cannot be sent because email verification is not required"
+            ),
+            "the reference answers this exact BAD_USER_INPUT string when verification is off, \
+             which is the state the port runs in"
+        );
+        assert_eq!(
+            (
+                error.extensions["subCode"].as_str(),
+                error.extensions["userFriendlyMessage"].as_str(),
+            ),
+            (
+                Some("EMAIL_VERIFICATION_NOT_REQUIRED"),
+                Some("Email verification not required.")
+            ),
+            "the refusal carries its own subCode and descriptor rather than the catalogue's \
+             fallback (reference-auth-envelope.txt, LEG resendEmailVerificationToken-unknown)"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_verify_email_and_get_login_token_refuses_a_dead_verification_token() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the email-verification test state");
+
+        let dead = selected_root(
+            r#"mutation { verifyEmailAndGetLoginToken(emailVerificationToken: "dead-parity-token", email: "verify-probe@example.com", origin: "http://127.0.0.1:3023") { loginToken { token expiresAt } workspaceUrls { subdomainUrl } } }"#,
+        );
+        let payload = dispatch_public(&state, &dead.field, &json!({})).await;
+        assert!(
+            payload.data.is_none(),
+            "a dead verification token must not answer the VerifyEmailAndGetLoginToken stub node: \
+             {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("a dead email verification token is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("FORBIDDEN", "Invalid email verification token"),
+            "the reference refuses an unknown verification token with FORBIDDEN, and the port's \
+             INVALID_TOKEN code maps onto that envelope rather than INTERNAL_SERVER_ERROR"
+        );
+        assert_eq!(
+            (
+                error.extensions["subCode"].as_str(),
+                error.extensions["userFriendlyMessage"].as_str(),
+            ),
+            (
+                Some("INVALID_TOKEN"),
+                Some("There is an issue with your token. Please try again.")
+            ),
+            "the reference stamps INVALID_TOKEN with its own descriptor, which the port's \
+             catalogue fallback of \"An error occurred.\" would not reproduce \
+             (reference-auth-envelope.txt, LEG verifyEmailAndGetLoginToken-dead)"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_sign_up_reaches_the_auth_service_instead_of_the_stub_node() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the sign-up test state");
+
+        let malformed = selected_root(
+            r#"mutation { signUp(email: "not-an-email", password: "ParityPassword1") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#,
+        );
+        let payload = dispatch_public(&state, &malformed.field, &json!({})).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a malformed address is refused before any workspace is created");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "email must be an email"),
+            "the reference validates the signUp email through the same DTO rule as the reset root"
+        );
+
+        let weak = selected_root(
+            r#"mutation { signUp(email: "signup-probe-unknown@example.com", password: "123") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#,
+        );
+        let payload = dispatch_public(&state, &weak.field, &json!({})).await;
+        assert!(
+            payload.data.is_none(),
+            "a short password must be refused by the auth service rather than answered with the \
+             AvailableWorkspacesAndAccessTokens stub node: {:?}",
+            payload.data
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("a short password is refused before any row is written");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "BAD_USER_INPUT",
+                "Password must be between 8 and 50 characters"
+            ),
+            "this leg only fails this way once signUp dispatches into \
+             crate::auth::service::sign_up, which is what lets the frontend leave /auth/signup. It \
+             pins the PORT's rule, not a measured parity: the reference answers this same document \
+             with FORBIDDEN / SIGNUP_DISABLED 'New workspace setup is disabled' because its \
+             workspace is already provisioned (reference-auth-envelope.txt, LEG \
+             signUp-short-password), and the port has that gate only in the SSO path \
+             (auth/sso/flow.rs:451)"
         );
     }
 }

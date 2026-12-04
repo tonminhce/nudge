@@ -5,8 +5,9 @@ Each mutant removes one mechanism that a pin on this block depends on: the eight
 `/metadata` validation error carry the reference's `locations` entry, the four that keep the
 reference's root fields declared, the seven that build an introspected `type` reference, the two
 that make `checkUserExists` answer `exists:false` instead of erroring, the four that shape the two
-planes' JSON content types, and the four that make `renewToken` rotate a real token pair. A mutant
-that no pin notices means that mechanism is unproven. `anchors` counts the matches for every anchor
+planes' JSON content types, the four that make `renewToken` rotate a real token pair, and the six
+that route a public auth root into its `auth::` handler instead of the stub node. A mutant that no
+pin notices means that mechanism is unproven. `anchors` counts the matches for every anchor
 without writing anything.
 
 Prints `ANCHOR_HITS=<n>` and exits 3 when an anchor is not unique, so a renamed or duplicated
@@ -32,7 +33,7 @@ RENEW_PAIR = (
     "    }))\n"
     "}\n"
     "\n"
-    "fn invite_hash_argument("
+    "fn public_argument_json<'a>(\n"
 )
 
 TYPE_ARM = (
@@ -63,7 +64,7 @@ ARG_TYPE = (
 MALFORMED_OK = "    Ok(crate::auth::service::normalize_email(email).ok())\n"
 EMPTY_GUARD = (
     '    if email.trim().is_empty() {\n'
-    '        return Err(GraphQlError::user_input("email should not be empty"));\n'
+    '        return Err(argument_should_not_be_empty("email"));\n'
     "    }\n"
     "\n" + MALFORMED_OK
 )
@@ -273,8 +274,8 @@ MUTANTS = {
     "renew-arm-removed": (
         HDL,
         "        RENEW_TOKEN_FIELD => renew_token(state, selection, variables).await,\n"
-        "        name => match anonymous_stub_answer(name) {",
-        "        name => match anonymous_stub_answer(name) {",
+        "        SIGN_UP_FIELD => sign_up(state, selection, variables).await,\n",
+        "        SIGN_UP_FIELD => sign_up(state, selection, variables).await,\n",
         "Cannot query field",
     ),
     "renew-argument-renamed": (
@@ -298,6 +299,76 @@ MUTANTS = {
         RENEW_PAIR,
         RENEW_PAIR.replace("issued.refresh_token,", "app_token,"),
         "rotates the refresh token instead of echoing",
+    ),
+    "sign-up-arm-removed": (
+        HDL,
+        "        SIGN_UP_FIELD => sign_up(state, selection, variables).await,\n"
+        "        EMAIL_PASSWORD_RESET_LINK_FIELD => {",
+        "        EMAIL_PASSWORD_RESET_LINK_FIELD => {",
+        "the reference validates the signUp email through the same DTO rule",
+    ),
+    "email-password-reset-link-arm-removed": (
+        HDL,
+        "        EMAIL_PASSWORD_RESET_LINK_FIELD => {\n"
+        "            email_password_reset_link(state, selection, variables).await\n"
+        "        }\n"
+        "        VALIDATE_PASSWORD_RESET_TOKEN_FIELD => {",
+        "        VALIDATE_PASSWORD_RESET_TOKEN_FIELD => {",
+        "the reference refuses a malformed address with the class-validator email rule",
+    ),
+    "validate-password-reset-token-arm-removed": (
+        HDL,
+        "        VALIDATE_PASSWORD_RESET_TOKEN_FIELD => {\n"
+        "            validate_password_reset_token(state, selection, variables).await\n"
+        "        }\n"
+        "        UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD => {",
+        "        UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD => {",
+        "the reference refuses an unknown token with FORBIDDEN Token is invalid",
+    ),
+    "update-password-via-reset-token-arm-removed": (
+        HDL,
+        "        UPDATE_PASSWORD_VIA_RESET_TOKEN_FIELD => {\n"
+        "            update_password_via_reset_token(state, selection, variables).await\n"
+        "        }\n"
+        "        RESEND_EMAIL_VERIFICATION_TOKEN_FIELD => {",
+        "        RESEND_EMAIL_VERIFICATION_TOKEN_FIELD => {",
+        "the reference refuses the write with the same FORBIDDEN Token is invalid",
+    ),
+    "resend-email-verification-token-arm-removed": (
+        HDL,
+        "        RESEND_EMAIL_VERIFICATION_TOKEN_FIELD => {\n"
+        "            resend_email_verification_token(state, selection, variables).await\n"
+        "        }\n"
+        "        VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD => {",
+        "        VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD => {",
+        "so an empty value is a validation refusal",
+    ),
+    "verify-email-and-get-login-token-arm-removed": (
+        HDL,
+        "        VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD => {\n"
+        "            verify_email_and_get_login_token(state, selection, variables).await\n"
+        "        }\n"
+        "        name => match anonymous_stub_answer(name) {",
+        "        name => match anonymous_stub_answer(name) {",
+        "maps onto that envelope rather than INTERNAL_SERVER_ERROR",
+    ),
+    "invalid-token-friendly-message-removed": (
+        HDL,
+        "        return GraphQlError::forbidden(error.messages.first().cloned().unwrap_or_default())\n"
+        "            .with_sub_code(error.code)\n"
+        "            .with_user_friendly_message(auth_friendly_message(error.code));\n",
+        "        return GraphQlError::forbidden(error.messages.first().cloned().unwrap_or_default())\n"
+        "            .with_sub_code(error.code);\n",
+        "the reference stamps INVALID_TOKEN with its own descriptor",
+    ),
+    "verification-not-required-friendly-message-removed": (
+        HDL,
+        "        return GraphQlError::user_input(error.messages.first().cloned().unwrap_or_default())\n"
+        "            .with_sub_code(error.code)\n"
+        "            .with_user_friendly_message(auth_friendly_message(error.code));\n",
+        "        return GraphQlError::user_input(error.messages.first().cloned().unwrap_or_default())\n"
+        "            .with_sub_code(error.code);\n",
+        "the refusal carries its own subCode and descriptor",
     ),
 }
 
@@ -343,6 +414,16 @@ GROUPS = {
         "renew-argument-renamed",
         "renew-error-mapped-to-internal",
         "renew-token-echoed-not-rotated",
+    ),
+    "auth-roots": (
+        "sign-up-arm-removed",
+        "email-password-reset-link-arm-removed",
+        "validate-password-reset-token-arm-removed",
+        "update-password-via-reset-token-arm-removed",
+        "resend-email-verification-token-arm-removed",
+        "verify-email-and-get-login-token-arm-removed",
+        "invalid-token-friendly-message-removed",
+        "verification-not-required-friendly-message-removed",
     ),
 }
 
