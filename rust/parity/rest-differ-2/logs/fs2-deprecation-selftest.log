@@ -1,0 +1,1 @@
+deprecation-selftest: parity and one-side-only members emit nothing while a changed flag, a changed reason, a root field, an argument and an input field each fire with their own kind; a plane with no port deprecation column fires from the reference alone and adds a `measurement gap` marker row; the deprecation kinds stay out of the enum kinds

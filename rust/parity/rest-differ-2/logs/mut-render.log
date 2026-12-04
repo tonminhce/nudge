@@ -1,0 +1,21 @@
+BEFORE_HASH=c0fef39eee6d01aa
+MUTANT_APPLIED_OK
+=== r1-arity RC=1
+r1-arity NAMED_FAILS=0
+FAIL fidelity: render_ledger raised TypeError for the absent block artifact shape, so the batch measure would lose its ledger at write time: not enough arguments for format string (got 1)
+FAIL fidelity: render_ledger raised TypeError for the agreeing controls artifact shape, so the batch measure would lose its ledger at write time: not enough arguments for format string (got 1)
+FAIL fidelity: render_ledger raised TypeError for the diverging control and a payload mismatch artifact shape, so the batch measure would lose its ledger at write time: not enough arguments for format string (got 1)
+FAIL fidelity: render_ledger raised TypeError for the framing leg never run artifact shape, so the batch measure would lose its ledger at write time: not enough arguments for format string (got 1)
+r1-arity RESTORED=c0fef39eee6d01aa
+MUTANT_APPLIED_OK
+=== r2-absent-branch RC=1
+r2-absent-branch NAMED_FAILS=0
+FAIL fidelity: the absent block artifact shape renders without the clause(s) ['carries no graphqlCoercion block'], so the ledger states something other than what the block records
+r2-absent-branch RESTORED=c0fef39eee6d01aa
+MUTANT_APPLIED_OK
+=== r3-diverged-clause RC=1
+r3-diverged-clause NAMED_FAILS=0
+r3-diverged-clause RESTORED=c0fef39eee6d01aa
+AFTER_HASH=c0fef39eee6d01aa
+RESTORED_IDENTICAL=1
+GREEN_RC=0

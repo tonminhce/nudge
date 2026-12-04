@@ -1,0 +1,14 @@
+[2m2026-12-03T10:45:02.564997Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m schema "public" already exists, skipping
+[2m2026-12-03T10:45:02.566032Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m extension "uuid-ossp" already exists, skipping
+[2m2026-12-03T10:45:02.566048Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m extension "unaccent" already exists, skipping
+[2m2026-12-03T10:45:02.566057Z[0m [32m INFO[0m [2msqlx::postgres::notice[0m[2m:[0m extension "citext" already exists, skipping
+[2m2026-12-03T10:45:02.733642Z[0m [32m INFO[0m [2mnudge_server::email::service[0m[2m:[0m email driver configured [3mdriver[0m[2m=[0m"LOGGER" [3mfrom_address[0m[2m=[0mnoreply@yourdomain.com [3msmtp_host[0m[2m=[0m"-"
+[2m2026-12-03T10:45:02.734173Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m email delivery worker installed
+[2m2026-12-03T10:45:02.735010Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m the durable email handler is registered
+[2m2026-12-03T10:45:02.738529Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m webhook dispatcher installed
+[2m2026-12-03T10:45:02.739007Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m the durable webhook batch handlers are registered
+[2m2026-12-03T10:45:02.739513Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m workflow trigger dispatcher installed
+[2m2026-12-03T10:45:02.739541Z[0m [32m INFO[0m [2mnudge_server[0m[2m:[0m nudge worker consuming [3mqueues[0m[2m=[0m["webhook-queue", "email-queue"]
+[2m2026-12-03T10:45:05.528037Z[0m [32m INFO[0m [2mnudge_server[0m[2m:[0m shutdown signal received
+[2m2026-12-03T10:45:05.536133Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m the durable queue worker drained
+[2m2026-12-03T10:45:05.784549Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m the email delivery worker drained

@@ -1,0 +1,244 @@
+PRE_MERGE_HEAD=babc01ee
+=== anchors on the dirty differ (post-edit line numbers)
+2364:    served, why = port_specific_handler(c["http"], c["body"])
+3558:        if dispatch_clear_outcome(clears, control) != expect:
+3560:                            % (clears, control, dispatch_clear_outcome(clears, control), e
+3595:        if "if served or static_dispatch:" not in leg_body:
+3598:        if "served, why = port_specific_handler(port_status, port_body)" not in leg_body:
+3603:        if '"controlUsable": dispatch_control["clears"]}' not in leg_body:
+3606:        if ('dispatch_gaps.append(record)' in leg_body and '"missing-route:%s"' in leg_bod
+3607:                and leg_body.index('dispatch_gaps.append(record)') > leg_body.index('"miss
+4993:def port_specific_handler(status, body):
+5062:DISPATCH_CLEAR_CONTROL = "/rest/companies"
+5112:def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body):
+5154:def dispatch_clear_control(ref_origin, ref_host, ref_headers, port_headers):
+5166:def dispatch_clear_outcome(clears, control_clears):
+5283:        served, why = port_specific_handler(port_status, port_body)
+5286:        if served or static_dispatch:
+5289:            record = {"path": path, "declared": entry.get("declared", path),
+5294:                      "controlUsable": dispatch_control["clears"]}
+5295:            if dispatch_clear_outcome(clears, dispatch_control["clears"]) == "covered":
+5312:        add("rest", "missing-route:%s" % path,
+=== merge origin/main
+Updating babc01ee..0b55f5e4
+Fast-forward
+ rust/FEATURE-PARITY.md                             |    20 +
+ rust/UI_PARITY.md                                  |    13 +
+ rust/parity/app-behavior-2/_INDEX.txt              |    16 +-
+ rust/parity/app-behavior-2/_compare.json           |  1403 +-
+ .../_raw/appbeh2-port-dark-capture.json            | 24953 ++++++++++++
+ .../_raw/appbeh2-port-light-capture.json           | 24932 ++++++++++++
+ .../_raw/appbeh2-ref-dark-capture.json             | 13356 +++++++
+ .../_raw/appbeh2-ref-light-capture.json            | 13363 +++++++
+ .../appbeh2-ref-dark-capture.json                  |   100 +
+ .../appbeh2-ref-light-capture.json                 |   100 +
+ .../ref-dark-dom-summary.json                      |    75 +
+ .../blocked-first-attempt/ref-dark-timing.json     |    20 +
+ .../_raw/blocked-first-attempt/ref-dark-wire.json  |    18 +
+ .../ref-light-dom-summary.json                     |    75 +
+ .../blocked-first-attempt/ref-light-timing.json    |    20 +
+ .../_raw/blocked-first-attempt/ref-light-wire.json |    18 +
+ .../recap-tool-crashed-run/port-dark-capture.json  | 39327 +++++++++++++++++++
+ .../recap-tool-crashed-run/port-light-capture.json | 39303 ++++++++++++++++++
+ .../recap-tool-crashed-run/ref-dark-capture.json   |    66 +
+ .../recap-tool-crashed-run/ref-light-capture.json  |    66 +
+ .../port-dark--command-menu--closed-full.png       |   Bin 0 -> 109841 bytes
+ .../port-dark--command-menu--closing-boxes.csv     |   201 +
+ .../port-dark--command-menu--closing-full.png      |   Bin 0 -> 184083 bytes
+ .../port-dark--command-menu--closing-style.csv     |   201 +
+ .../port-dark--command-menu--closing.png           |   Bin 0 -> 126214 bytes
+ .../port-dark--command-menu--opened-boxes.csv      |   224 +
+ .../port-dark--command-menu--opened-full.png       |   Bin 0 -> 250388 bytes
+ .../port-dark--command-menu--opened-style.csv      |   224 +
+ .../port-dark--command-menu--opened.png            |   Bin 0 -> 141013 bytes
+ .../_recap-tool-port-run/port-dark-dom-closed.json |    23 +
+ .../port-dark-dom-closing.json                     | 16088 ++++++++
+ .../port-dark-dom-opened-boxes.csv                 |   224 +
+ .../port-dark-dom-opened-style.csv                 |   224 +
+ .../_recap-tool-port-run/port-dark-dom-opened.json | 17979 +++++++++
+ .../port-dark-dom-summary.json                     |   603 +
+ .../port-dark-frames-opened.json                   |  2093 +
+ .../_recap-tool-port-run/port-dark-timing.json     |   115 +
+ .../_recap-tool-port-run/port-dark-wire.json       |  1604 +
+ .../port-light--command-menu--closed-full.png      |   Bin 0 -> 108662 bytes
+ .../port-light--command-menu--closing-boxes.csv    |   201 +
+ .../port-light--command-menu--closing-full.png     |   Bin 0 -> 133521 bytes
+ .../port-light--command-menu--closing-style.csv    |   201 +
+ .../port-light--command-menu--closing.png          |   Bin 0 -> 114886 bytes
+ .../port-light--command-menu--opened-boxes.csv     |   224 +
+ .../port-light--command-menu--opened-full.png      |   Bin 0 -> 247127 bytes
+ .../port-light--command-menu--opened-style.csv     |   224 +
+ .../port-light--command-menu--opened.png           |   Bin 0 -> 138940 bytes
+ .../port-light-dom-closed.json                     |    23 +
+ .../port-light-dom-closing.json                    | 16088 ++++++++
+ .../port-light-dom-opened-boxes.csv                |   224 +
+ .../port-light-dom-opened-style.csv                |   224 +
+ .../port-light-dom-opened.json                     | 17979 +++++++++
+ .../port-light-dom-summary.json                    |   603 +
+ .../port-light-frames-opened.json                  |  2051 +
+ .../_recap-tool-port-run/port-light-timing.json    |   116 +
+ .../_recap-tool-port-run/port-light-wire.json      |  1604 +
+ .../app-behavior-2/command-menu/_run-notes.txt     |   115 +
+ .../command-menu/command-menu-dark-compare.json    |   110 +-
+ .../command-menu/command-menu-dark-summary.txt     |    97 +-
+ .../command-menu/command-menu-light-compare.json   |   110 +-
+ .../command-menu/command-menu-light-summary.txt    |    97 +-
+ .../port-dark--command-menu--closed-full.png       |   Bin 121736 -> 109841 bytes
+ .../port-dark--command-menu--closing-boxes.csv     |   549 +-
+ .../port-dark--command-menu--closing-full.png      |   Bin 176068 -> 198931 bytes
+ .../port-dark--command-menu--closing-style.csv     |   549 +-
+ .../port-dark--command-menu--closing.png           |   Bin 168630 -> 139894 bytes
+ .../port-dark--command-menu--opened-boxes.csv      |   545 +-
+ .../port-dark--command-menu--opened-full.png       |   Bin 292156 -> 248574 bytes
+ .../port-dark--command-menu--opened-style.csv      |   545 +-
+ .../port-dark--command-menu--opened.png            |   Bin 167241 -> 140959 bytes
+ .../command-menu/port-dark-dom-closed.json         |    10 +-
+ .../command-menu/port-dark-dom-closing.json        | 13698 +------
+ .../command-menu/port-dark-dom-opened-boxes.csv    |   581 +-
+ .../command-menu/port-dark-dom-opened-style.csv    |   581 +-
+ .../command-menu/port-dark-dom-opened.json         | 12742 +-----
+ .../command-menu/port-dark-dom-summary.json        |  1026 +-
+ .../command-menu/port-dark-timing.json             |   238 +-
+ .../command-menu/port-dark-wire.json               |  2188 +-
+ .../port-light--command-menu--closed-full.png      |   Bin 120895 -> 111535 bytes
+ .../port-light--command-menu--closing-boxes.csv    |   549 +-
+ .../port-light--command-menu--closing-full.png     |   Bin 175096 -> 181138 bytes
+ .../port-light--command-menu--closing-style.csv    |   549 +-
+ .../port-light--command-menu--closing.png          |   Bin 167188 -> 134589 bytes
+ .../port-light--command-menu--opened-boxes.csv     |   545 +-
+ .../port-light--command-menu--opened-full.png      |   Bin 289646 -> 247127 bytes
+ .../port-light--command-menu--opened-style.csv     |   545 +-
+ .../port-light--command-menu--opened.png           |   Bin 164769 -> 138956 bytes
+ .../command-menu/port-light-dom-closed.json        |    10 +-
+ .../command-menu/port-light-dom-closing.json       | 13696 +------
+ .../command-menu/port-light-dom-opened-boxes.csv   |   581 +-
+ .../command-menu/port-light-dom-opened-style.csv   |   581 +-
+ .../command-menu/port-light-dom-opened.json        | 12740 +-----
+ .../command-menu/port-light-dom-summary.json       |  1026 +-
+ .../command-menu/port-light-timing.json            |   242 +-
+ .../command-menu/port-light-wire.json              |  2188 +-
+ .../ref-dark--command-menu--closed-full.png        |   Bin 90077 -> 91461 bytes
+ .../ref-dark--command-menu--closing-boxes.csv      |   701 +-
+ .../ref-dark--command-menu--closing-full.png       |   Bin 98978 -> 126295 bytes
+ .../ref-dark--command-menu--closing-style.csv      |   701 +-
+ .../ref-dark--command-menu--closing.png            |   Bin 130991 -> 62305 bytes
+ .../ref-dark--command-menu--opened-boxes.csv       |   692 +-
+ .../ref-dark--command-menu--opened-full.png        |   Bin 121810 -> 128141 bytes
+ .../ref-dark--command-menu--opened-style.csv       |   692 +-
+ .../ref-dark--command-menu--opened.png             |   Bin 121837 -> 49344 bytes
+ .../command-menu/ref-dark-dom-closed.json          |    62 +-
+ .../command-menu/ref-dark-dom-closing.json         | 28086 ++-----------
+ .../command-menu/ref-dark-dom-opened-boxes.csv     |   692 +-
+ .../command-menu/ref-dark-dom-opened-style.csv     |   692 +-
+ .../command-menu/ref-dark-dom-opened.json          | 38937 +-----------------
+ .../command-menu/ref-dark-dom-summary.json         |  1774 +-
+ .../command-menu/ref-dark-timing.json              |   259 +-
+ .../app-behavior-2/command-menu/ref-dark-wire.json |  2855 +-
+ .../ref-light--command-menu--closed-full.png       |   Bin 88768 -> 91461 bytes
+ .../ref-light--command-menu--closing-boxes.csv     |   701 +-
+ .../ref-light--command-menu--closing-full.png      |   Bin 97095 -> 125850 bytes
+ .../ref-light--command-menu--closing-style.csv     |   701 +-
+ .../ref-light--command-menu--closing.png           |   Bin 129246 -> 61267 bytes
+ .../ref-light--command-menu--opened-boxes.csv      |   692 +-
+ .../ref-light--command-menu--opened-full.png       |   Bin 119938 -> 129740 bytes
+ .../ref-light--command-menu--opened-style.csv      |   692 +-
+ .../ref-light--command-menu--opened.png            |   Bin 119937 -> 49343 bytes
+ .../command-menu/ref-light-dom-closed.json         |    56 +-
+ .../command-menu/ref-light-dom-closing.json        | 28112 ++-----------
+ .../command-menu/ref-light-dom-opened-boxes.csv    |   692 +-
+ .../command-menu/ref-light-dom-opened-style.csv    |   692 +-
+ .../command-menu/ref-light-dom-opened.json         | 38059 +-----------------
+ .../command-menu/ref-light-dom-summary.json        |  1740 +-
+ .../command-menu/ref-light-timing.json             |   249 +-
+ .../command-menu/ref-light-wire.json               |  2887 +-
+ .../parity/app-behavior-2/command-menu/summary.txt |   194 +-
+ .../batch-x/gate-2026-12-04/gate-X-clippy.log      |     5 +
+ rust/parity/batch-x/gate-2026-12-04/gate-X-fmt.log |     0
+ .../gate-X-wasm-nudge-front-app.log                |     4 +
+ .../gate-X-wasm-nudge-front-core.log               |     2 +
+ .../gate-2026-12-04/gate-X-wasm-nudge-front-ui.log |     2 +
+ rust/parity/batch-x/gate-2026-12-04/gate-chain.log |    18 +
+ rust/parity/batch-x/gate-2026-12-04/gate-test.log  |  3462 ++
+ rust/parity/batch-x/gate-2026-12-04/rc-markers.txt |     6 +
+ rust/tools/appbeh2-command-menu-capture.mjs        |   844 +
+ 139 files changed, 256084 insertions(+), 203711 deletions(-)
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/appbeh2-port-dark-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/appbeh2-port-light-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/appbeh2-ref-dark-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/appbeh2-ref-light-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/appbeh2-ref-dark-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/appbeh2-ref-light-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-dark-dom-summary.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-dark-timing.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-dark-wire.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-light-dom-summary.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-light-timing.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-light-wire.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/recap-tool-crashed-run/port-dark-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/recap-tool-crashed-run/port-light-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/recap-tool-crashed-run/ref-dark-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_raw/recap-tool-crashed-run/ref-light-capture.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closed-full.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closing-boxes.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closing-full.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closing-style.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closing.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--opened-boxes.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--opened-full.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--opened-style.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--opened.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-closed.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-closing.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-opened-boxes.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-opened-style.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-opened.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-summary.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-frames-opened.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-timing.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-wire.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closed-full.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closing-boxes.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closing-full.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closing-style.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closing.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--opened-boxes.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--opened-full.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--opened-style.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--opened.png
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-closed.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-closing.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-opened-boxes.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-opened-style.csv
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-opened.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-summary.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-frames-opened.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-timing.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-wire.json
+ create mode 100644 rust/parity/app-behavior-2/command-menu/_run-notes.txt
+ create mode 100644 rust/parity/batch-x/gate-2026-12-04/gate-X-clippy.log
+ create mode 100644 rust/parity/batch-x/gate-2026-12-04/gate-X-fmt.log
+ create mode 100644 rust/parity/batch-x/gate-2026-12-04/gate-X-wasm-nudge-front-app.log
+ create mode 100644 rust/parity/batch-x/gate-2026-12-04/gate-X-wasm-nudge-front-core.log
+ create mode 100644 rust/parity/batch-x/gate-2026-12-04/gate-X-wasm-nudge-front-ui.log
+ create mode 100644 rust/parity/batch-x/gate-2026-12-04/gate-chain.log
+ create mode 100644 rust/parity/batch-x/gate-2026-12-04/gate-test.log
+ create mode 100644 rust/parity/batch-x/gate-2026-12-04/rc-markers.txt
+ create mode 100644 rust/tools/appbeh2-command-menu-capture.mjs
+MERGE_RC=0
+POST_MERGE_HEAD=0b55f5e4
+DIRTY_AFTER_MERGE= M rust/tools/api-surface-diff.py 
+DIFFER_STILL_DIRTY=1
+MERGED_DIFFER_BLOB=3481c5502188
+ADD_RC=0
+STAGED=rust/tools/api-surface-diff.py 
+[feature/rest-dispatch eb7de569] Pin the differ's route-clearing call site and stop harvesting handler-less controller bases
+ 1 file changed, 132 insertions(+), 1 deletion(-)
+COMMIT_RC=0
+NEW_HEAD=eb7de569
+WORKTREE_CLEAN=0
+To https://github.com/tonminhce/nudge.git
+   02475407..eb7de569  feature/rest-dispatch -> feature/rest-dispatch
+branch 'feature/rest-dispatch' set up to track 'origin/feature/rest-dispatch'.
+PUSH_RC=0
+ORIGIN_FEATURE_AFTER=eb7de5692f64
+LOCAL_HEAD_AFTER=eb7de569

@@ -1,0 +1,28 @@
+=== the two added lines containing add( ===
++                base_paths.add(norm)
++                    root_handler_bases.add(norm)
+=== any new row-emitting add("...") call? ===
+grep: empty (sub)expression
+(none above means no new row)
+route-selftest_RC=0
+route-selftest_FAILS=0
+dispatch-clear-selftest_RC=0
+dispatch-clear-selftest_FAILS=0
+  dispatch-clear-selftest dispatch-clear-selftest: 7 unmatched pairs stay rows (the measured #287 swallow, a same-status envelope delta, an error-code delta, an html-vs-json pair, a top-level key delta and a truncated error head), 5 pairs clear (a 200 payload difference, a nested payload difference, two same-shaped 400 refusals and the published /rest/companies control heads), the truth table releases nothing without the control, and the anchor resolves to rust/crates/server/src/routes/mod.rs:45
+differ-fidelity-selftest_RC=0
+differ-fidelity-selftest_FAILS=0
+  differ-fidelity-selftest differ-fidelity-selftest: dispatcher family resolves 30 /rest/metadata routes from rust/crates/server/src/rest_metadata/mod.rs:54 while a literal scan sees 0 of them (the format! fixture yields only its catch-all); POST-probing resolves /webhooks/cloudflare (reference 500 handler) and keeps /auth/sign-up as a real POST cannot-route; live-union metadata membership surfaces a root the source table omits and drops a root it over-declares; the UNION leg reads UNION_REGISTRY before TYPE_REGISTRY and keeps its reachability classes separate; the reference scan recovers 7 alias path(s) and 17 wildcard mount(s) it used to drop; the framing leg sees etag, 405-vs-404, CORS-policy, length and refusal-text divergences and stays silent when both sides only reflect their own origin; the core leg reads 7 hand-dispatched core root(s) from the const and flags 2 of them as served without schema; the union leg sees 3 union(s) against 473 ROOT_FIELDS/ARG_SPECS root names and 137 OBJECT_FIELD_TYPES triples, with the battery guard refusing a run that loses any of the 9 pinned union cases
+batch-route-selftest_RC=0
+batch-route-selftest_FAILS=0
+  batch-route-selftest batch-route-selftest: a status delta or a differing http 400 body on either order emits exactly one row while the plain-object control agrees, agreement in either direction, a 200-vs-200 body difference and any diverging control emit none, and the anchor resolves to rust/crates/server/src/query/entry/rest.rs:1656
+enum-selftest_RC=0
+enum-selftest_FAILS=0
+  enum-selftest enum-selftest: a port with no registry entry yields reference-only rows (omits/declares, supplies no reason); with the registry read from source, agreement emits nothing while declared-live / different-reason / omitted each fire; core is two-sided; live values emit nothing; deprecation kinds kept out of rowsEmitted
+deprecation-selftest_RC=0
+deprecation-selftest_FAILS=0
+  deprecation-selftest deprecation-selftest: parity and one-side-only members emit nothing while a changed flag, a changed reason, a root field, an argument and an input field each fire with their own kind; a plane with no port deprecation column fires from the reference alone and adds a `measurement gap` marker row; the deprecation kinds stay out of the enum kinds
+determinism-check_RC=1
+  determinism                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  determinism TypeError: not enough arguments for format string (got 1)
+DIFFER_VS_HEAD=61	0	rust/tools/api-surface-diff.py=
+FINAL_DONE=2026-12-04T00:18:04Z=

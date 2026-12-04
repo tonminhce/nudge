@@ -1,0 +1,2 @@
+FAIL fidelity: a bodyless 404 HEAD was classified as a served port handler
+differ-fidelity-selftest: 1 check(s) failed

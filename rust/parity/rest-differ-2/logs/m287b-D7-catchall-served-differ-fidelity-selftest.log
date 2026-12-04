@@ -1,0 +1,3 @@
+FAIL fidelity: rest-ai-todo (record catch-all) wrongly classified as served
+FAIL fidelity: rest-fake-catchall (record catch-all) wrongly classified as served
+differ-fidelity-selftest: 2 check(s) failed

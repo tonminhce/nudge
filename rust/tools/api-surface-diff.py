@@ -1419,6 +1419,24 @@ def deprecation_divergence(ref_info, port_info, port_has_column):
     return True, deprecation_text("reference", ref_info), port_text
 
 
+def union_member_field_index(port_meta):
+    """Member name -> the fields it declares, for every union in the port's `UNION_REGISTRY`.
+
+    `__type(name: "<member>")` answers an OBJECT whose field list comes from the member's own tuple in
+    `UNION_REGISTRY`, not from a `TYPE_REGISTRY` row, so a deprecated field of a union variant is a pair
+    the port declares. Without this index the member looks type-absent and the pair lands in the marker
+    list even though the responder publishes it, which is how the registry and the generator disagreed
+    on `ObjectMetadataCommandMenuItemPayload.objectMetadataItemId` (`rust/parity/deprecation/
+    LANE-230-2026-12-04.md` section 7). One rule lives here so the generator and the selftest cannot
+    drift apart again.
+    """
+    index = {}
+    for members in (port_meta.get("unionRegistry") or {}).values():
+        for member, fields in members:
+            index.setdefault(member, set()).update(fields)
+    return index
+
+
 def deprecation_contract_rows(add, plane, ref, port, port_root_names, port_root_args,
                               port_arg_depr, port_has_column, line_of, prior_rows=()):
     """Score the `@deprecated` contract over object fields, root fields, arguments and input fields.
@@ -3534,6 +3552,7 @@ def deprecation_selftest():
         ops = port_meta["ops"]
         closed = dict(field=0, rootField=0, argument=0, inputField=0)
         unclosed = []
+        member_fields = union_member_field_index(port_meta)
         for cls, key, member_key in (("field", "objectFields", "field"),
                                      ("rootField", "rootFields", "field"),
                                      ("argument", "arguments", "arg"),
@@ -3542,7 +3561,9 @@ def deprecation_selftest():
                 owner, member = row.get("type"), row.get(member_key)
                 if cls == "field":
                     got = (port_meta["fieldDeprecation"].get(owner) or {}).get(member)
-                    declared = member in ((port_meta["typeRegistry"].get(owner) or {}).get("fields") or {})
+                    declared = member in (
+                        (port_meta["typeRegistry"].get(owner) or {}).get("fields") or {}) or (
+                        member in member_fields.get(owner, set()))
                 elif cls == "rootField":
                     got = (port_meta["rootFieldDeprecation"].get(owner) or {}).get(member)
                     declared = member in ops
@@ -3557,15 +3578,14 @@ def deprecation_selftest():
                     closed[cls] += 1
                 else:
                     unclosed.append("%s/%s.%s" % (cls, owner, member))
-        if closed != {"field": 28, "rootField": 11, "argument": 1, "inputField": 7}:
-            failures.append("the registries close %r, wanted 28/11/1/7" % closed)
-        if len(unclosed) != 3:
-            failures.append("registries left %d reference pair(s) undeclared, wanted 3: %r"
+        if closed != {"field": 29, "rootField": 11, "argument": 1, "inputField": 7}:
+            failures.append("the registries close %r, wanted 29/11/1/7" % closed)
+        if len(unclosed) != 2:
+            failures.append("registries left %d reference pair(s) undeclared, wanted 2: %r"
                             % (len(unclosed), sorted(unclosed)))
         if sorted(unclosed) != sorted([
-                "field/ObjectMetadataCommandMenuItemPayload.objectMetadataItemId",
                 "field/RichTextBody.blocknote", "inputField/IndexFilter.isCustom"]):
-            failures.append("the undeclared pairs are %r, wanted the three type-absent markers"
+            failures.append("the undeclared pairs are %r, wanted the two type-absent markers"
                             % sorted(unclosed))
         if sum(closed.values()) + len(unclosed) != sum(
                 len(meta.get(k) or []) for k in
@@ -3582,10 +3602,11 @@ def deprecation_selftest():
         "changed reason, a root field, an argument and an input field each fire with their own kind; all "
         "four classes close when the port declares the reference pair, and breaking one class moves only "
         "that class's row; a plane with no port deprecation column fires from the reference alone and "
-        "adds a `measurement gap` marker row; the port's four deprecation registries carry 28 field, 11 "
-        "root-field, 1 argument and 7 input-field pairs of the tracked reference capture verbatim, leaving "
-        "the 3 pairs whose enclosing type the port does not declare; the deprecation kinds stay out of "
-        "the enum kinds")
+        "adds a `measurement gap` marker row; the port's four deprecation registries carry 29 field, 11 "
+        "root-field, 1 argument and 7 input-field pairs of the tracked reference capture verbatim, "
+        "including the union member whose field list comes from UNION_REGISTRY rather than "
+        "TYPE_REGISTRY, leaving the 2 pairs whose enclosing type the port does not declare; the "
+        "deprecation kinds stay out of the enum kinds")
     return 0
 
 
@@ -4333,6 +4354,15 @@ def main():
             "inputFields": dict.fromkeys(port_meta["inputTypes"].get(name) or ()),
             "fieldDeprecation": (port_meta["fieldDeprecation"] or {}).get(name) or {},
             "inputFieldDeprecation": (port_meta["inputFieldDeprecation"] or {}).get(name) or {},
+        }
+    for member, fields in sorted(union_member_field_index(port_meta).items()):
+        if member in port_meta["typeRegistry"]:
+            continue
+        port_meta_types[member] = {
+            "fields": dict.fromkeys(sorted(fields)),
+            "inputFields": {},
+            "fieldDeprecation": (port_meta["fieldDeprecation"] or {}).get(member) or {},
+            "inputFieldDeprecation": {},
         }
     for root_type in ROOT_TYPE_NAMES:
         port_meta_types[root_type] = {

@@ -7836,6 +7836,7 @@ const FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
     ("MarketplaceAppDetail", "screenshots", "Use galleryImages instead"),
     ("NavigationMenuItem", "folderId", "Use parentId instead."),
     ("Object", "isUIReadOnly", "Use isUIEditable"),
+    ("ObjectMetadataCommandMenuItemPayload", "objectMetadataItemId", "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release."),
     ("ObjectPermission", "restrictedFields", "Use unreadableFields and uneditableFields"),
     ("ObjectRecordsPermissions", "restrictedFields", "Use unreadableFields and uneditableFields"),
     ("PageLayoutTab", "isOverridden", "isOverridden is deprecated"),
@@ -11541,6 +11542,13 @@ fn union_members(type_name: &str) -> Option<&'static [UnionMember]> {
         .map(|(_, members)| *members)
 }
 
+fn union_member_fields(type_name: &str) -> Option<&'static [&'static str]> {
+    UNION_REGISTRY
+        .iter()
+        .find_map(|(_, members)| members.iter().find(|(member, _)| *member == type_name))
+        .map(|(_, fields)| *fields)
+}
+
 /// Name the `WidgetConfiguration` member a stored `configurationType` resolves
 /// to, the same way the reference's `resolveType` reads the discriminator. The
 /// candidate is checked against the union registry so a configuration type the
@@ -12941,6 +12949,14 @@ fn resolve_introspected_type(name: &str) -> Option<(&'static str, &'static str)>
         return Some(("OBJECT", *candidate));
     }
 
+    if let Some((member, _)) = UNION_REGISTRY
+        .iter()
+        .flat_map(|(_, members)| members.iter())
+        .find(|(member, _)| *member == name)
+    {
+        return Some(("OBJECT", *member));
+    }
+
     INPUT_TYPES
         .iter()
         .find(|(candidate, _)| *candidate == name)
@@ -12970,6 +12986,12 @@ fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
         }
         names
             .into_iter()
+            .map(|name| (name, field_deprecation(type_name, name)))
+            .collect()
+    } else if let Some(fields) = union_member_fields(type_name) {
+        fields
+            .iter()
+            .copied()
             .map(|name| (name, field_deprecation(type_name, name)))
             .collect()
     } else {
@@ -13453,6 +13475,100 @@ mod tests {
         );
         assert_eq!(argument_default("getRole", "id"), None);
         assert_eq!(argument_default("objects", "nope"), None);
+    }
+
+    #[test]
+    fn every_argument_default_parses_and_agrees_with_its_declared_type() {
+        let mut offenders: Vec<String> = Vec::new();
+        let mut seen_roots: Vec<&str> = Vec::new();
+        let mut checked = 0usize;
+
+        for (root, args) in ARG_DEFAULTS {
+            if seen_roots.contains(root) {
+                offenders.push(format!("{root} appears twice in the ARG_DEFAULTS table"));
+            }
+            seen_roots.push(root);
+
+            let Some((_, specs)) = ARG_SPECS.iter().find(|(name, _)| *name == *root) else {
+                offenders.push(format!("{root} declares defaults but no argument specs"));
+                continue;
+            };
+
+            let mut seen_args: Vec<&str> = Vec::new();
+
+            for (arg, text) in *args {
+                checked += 1;
+
+                if seen_args.contains(arg) {
+                    offenders.push(format!(
+                        "{root}.{arg} appears twice in its ARG_DEFAULTS row"
+                    ));
+                }
+                seen_args.push(arg);
+
+                let Some(spec) = specs.iter().find(|(name, ..)| *name == *arg) else {
+                    offenders.push(format!("{root}.{arg} has a default but no argument spec"));
+                    continue;
+                };
+
+                let value = match serde_json::from_str::<Value>(text) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        offenders.push(format!(
+                            "{root}.{arg} default {text:?} is not valid JSON: {error}"
+                        ));
+                        continue;
+                    }
+                };
+
+                if argument_default(root, arg).as_ref() != Some(&value) {
+                    offenders.push(format!(
+                        "{root}.{arg} default {text:?} parses but the lookup answers no value"
+                    ));
+                }
+
+                let declared = if spec.3.starts_with("I:") {
+                    "object"
+                } else if spec.3.starts_with("E:") {
+                    "string"
+                } else if is_list_type(spec.1) {
+                    "array"
+                } else {
+                    match bare_type(spec.1) {
+                        "Boolean" => "bool",
+                        "Int" | "Float" => "number",
+                        "String" | "ID" | "UUID" | "DateTime" | "Timestamp" => "string",
+                        _ => "any",
+                    }
+                };
+
+                let actual = match &value {
+                    Value::Object(_) => "object",
+                    Value::Array(_) => "array",
+                    Value::Bool(_) => "bool",
+                    Value::Number(_) => "number",
+                    Value::String(_) => "string",
+                    Value::Null => "null",
+                };
+
+                if declared != "any" && declared != actual {
+                    offenders.push(format!(
+                        "{root}.{arg} default {text:?} is {actual} but the spec declares {}",
+                        spec.1
+                    ));
+                }
+            }
+        }
+
+        assert!(
+            checked > 0,
+            "the ARG_DEFAULTS table carries no argument entries at all"
+        );
+        assert_eq!(
+            offenders,
+            Vec::<String>::new(),
+            "an ARG_DEFAULTS entry the lookup drops without an error"
+        );
     }
 
     #[test]
@@ -16540,6 +16656,49 @@ mod tests {
     }
 
     #[test]
+    fn a_union_member_publishes_its_deprecated_field_on_the_type_answer() {
+        let (plain, _) = selected_operation(
+            "query T { __type(name: \"ObjectMetadataCommandMenuItemPayload\") { kind name fields { name isDeprecated deprecationReason } } }",
+        );
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"ObjectMetadataCommandMenuItemPayload\") { fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+        let plain_answer = introspection_type_answer(plain.argument("name"), &plain.selection);
+        assert_eq!(plain_answer["kind"], json!("OBJECT"));
+        assert_eq!(
+            plain_answer["name"],
+            json!("ObjectMetadataCommandMenuItemPayload")
+        );
+        assert_eq!(
+            member_entry(&plain_answer, "fields", "objectMetadataItemId"),
+            Value::Null,
+            "a deprecated field must stay out of the default field list"
+        );
+
+        let asked_answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(
+            member_entry(&asked_answer, "fields", "objectMetadataItemId"),
+            json!({
+                "name": "objectMetadataItemId",
+                "isDeprecated": true,
+                "deprecationReason": "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release."
+            })
+        );
+        assert_eq!(
+            deprecated_members(&asked_answer, "fields"),
+            vec![format!(
+                "objectMetadataItemId={}",
+                field_deprecation(
+                    "ObjectMetadataCommandMenuItemPayload",
+                    "objectMetadataItemId"
+                )
+                .unwrap_or_default()
+            )],
+            "the member's only deprecated field must come from the registry the reference dictates"
+        );
+    }
+
+    #[test]
     fn a_signed_type_answer_names_the_kind_of_every_introspected_type() {
         for (type_name, kind) in [
             ("WorkflowActionType", "ENUM"),
@@ -16547,6 +16706,7 @@ mod tests {
             ("Query", "OBJECT"),
             ("View", "OBJECT"),
             ("CommandMenuItemPayload", "UNION"),
+            ("ObjectMetadataCommandMenuItemPayload", "OBJECT"),
             ("RunAgentInput", "INPUT_OBJECT"),
         ] {
             let (asked, _) = selected_operation(&format!(
@@ -16566,7 +16726,9 @@ mod tests {
 
         for entry in FIELD_DEPRECATIONS {
             let (type_name, field) = (entry.0, entry.1);
-            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+            let declared = registry(type_name).is_some_and(|(fields, _)| fields.contains(&field))
+                || union_member_fields(type_name).is_some_and(|fields| fields.contains(&field));
+            if !declared {
                 dangling.push(format!("FIELD_DEPRECATIONS {type_name}.{field}"));
             }
         }
@@ -16621,7 +16783,9 @@ mod tests {
             else {
                 continue;
             };
-            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+            let declared = registry(type_name).is_some_and(|(fields, _)| fields.contains(&field))
+                || union_member_fields(type_name).is_some_and(|fields| fields.contains(&field));
+            if !declared {
                 continue;
             }
             paired += 1;
@@ -16685,7 +16849,7 @@ mod tests {
             Vec::<String>::new(),
             "every reference-deprecated member the port declares must carry the reference reason verbatim"
         );
-        assert_eq!(paired, 47);
+        assert_eq!(paired, 48);
         assert_eq!(
             FIELD_DEPRECATIONS.len()
                 + ROOT_FIELD_DEPRECATIONS.len()

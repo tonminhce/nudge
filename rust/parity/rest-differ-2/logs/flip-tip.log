@@ -1,0 +1,25 @@
+HEAD=eb7de569 DIRTY=0
+TIP_BLOB=b06c12cd2787
+PRE_HASH=c0fef39eee6d01aa
+MUTANT_APPLIED_OK SYNTAX_OK (release condition accepts any handler answer)
+f287 APPLY_RC=0
+=== f287 flag=--dispatch-clear-selftest FLIP_RC=1
+f287 NAMED_FAILS=1
+FAIL dispatch-clear-selftest: the REST leg releases a path from the route-missing count on something other than a covered verdict, so a bare handler answer clears the row again
+f287 RESTORED_HASH=c0fef39eee6d01aa
+MUTANT_APPLIED_OK SYNTAX_OK (no verb decorator registers its own base)
+f253 APPLY_RC=0
+=== f253 flag=--route-selftest FLIP_RC=1
+f253 NAMED_FAILS=2
+FAIL every-harvested-base-registers-the-base-itself: got ['/auth/google', '/auth/google-apis', '/auth/microsoft', '/auth/microsoft-apis', '/client-config', '/emailing/unsubscribe', '/healthz', '/mcp', '/rest/ap
+FAIL no-handler-less-controller-base-is-harvested: got ['/auth/google', '/auth/google-apis', '/auth/microsoft', '/auth/microsoft-apis', '/client-config', '/emailing/unsubscribe', '/healthz', '/mcp', '/rest/apiK
+f253 RESTORED_HASH=c0fef39eee6d01aa
+POST_HASH=c0fef39eee6d01aa
+RESTORED_IDENTICAL=1
+WORKTREE_CLEAN_AFTER=0
+GREEN_TIP --route-selftest RC=0
+GREEN_TIP --dispatch-clear-selftest RC=0
+GREEN_TIP --differ-fidelity-selftest RC=0
+GREEN_TIP --batch-route-selftest RC=0
+GREEN_TIP --enum-selftest RC=0
+GREEN_TIP --deprecation-selftest RC=0

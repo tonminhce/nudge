@@ -6978,3 +6978,70 @@ focus timing and #216(d) side-panel mode remain open rows: the `ref-*` halves of
 taken while `:3001` answered, and as of 2026-12-04T00:21Z `curl http://127.0.0.1:3001/healthz`
 returns rc=7 with no body file written and the Docker socket not replying, so neither those rows
 nor the batch X ledger re-measure can be re-derived until the reference is back up.
+
+## #271 (full write-up) — the two-sided DOM leg, the retired blocked-capture note and the reference write audit (measured 2026-12-03, lane `feature/relative-tz`, base `7e378b07`)
+
+The condensed numbers from this leg are already carried in the `#271` bullet and in `## #271 — the label path now reproduces the reference band table` above; this is the write-up that stayed on `feature/relative-tz` when only `rust/parity/relative-tz/**` was folded. Read it with two corrections: the band groups (a)-(d) it cites were the pre-rewrite census and are closed by `3e3a545a` (census `labelDivergent 0`, `fieldDivergent 0` over 259 label rows and 74 field rows x 4 zones), and the `#271b` ceiling it describes is closed by `## #285`.
+
+At the branch base `7e378b07` the open row ended with "Still unmeasured, and needed before either
+path can be called closed: a live cell-text pair from both sides within a day of local midnight, and
+a DOM pair (the lane's `rust/parity/relative-tz/browser-capture-blocked.md` records why its CDP
+capture produced no pixels)". Both halves of that sentence are stale here: the pair below is the
+measurement, and `browser-capture-blocked.md` no longer exists in the tree.
+
+**The pair.** Eight captures of the People record-index `Creation date` cell, four viewer zones on
+each side, one shared instant `createdAt = 2026-11-28T16:44:12.635Z` held as exactly one row on each
+side (`grid-row-identity.json`: reference `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, port
+`8136c07b-d9fe-4972-ba5e-a44ae47ae287`, `totalCount = 1` each):
+
+| zone override | port | reference | agree |
+| --- | --- | --- | --- |
+| UTC | `5 days ago` | `5 days ago` | yes |
+| Asia/Tokyo | `4 days ago` | `4 days ago` | yes |
+| Asia/Ho_Chi_Minh (resolves as Asia/Saigon) | `5 days ago` | `5 days ago` | yes |
+| America/Los_Angeles | `5 days ago` | `5 days ago` | yes |
+
+`PORT_{UTC,Asia_Tokyo,Asia_Ho_Chi_Minh,America_Los_Angeles}_RC=0` in `/tmp/reltz/port-*.log`,
+`REF_{same four}_RC=0` in `/tmp/reltz/ref-*.log`; the two legs are ~2 minutes apart (elapsed
+`4d19h25m` port, `4d19h26-27m` reference). Asia/Tokyo is the case the row asks for: the target sits
+at 01:44 local, so a plain elapsed bucket gives `5 days ago` while both sides shorten to
+`4 days ago` on the viewer zone's calendar day
+(`formatDateISOStringToRelativeDate.ts:23-45`, `Temporal.Now.zonedDateTimeISO(timeZone)`; on the
+port, the wall-clock pre-bucket `relative_distance_in_zone` `date_format.rs:253-270` reached through
+`format_date_time_at` `:213`). That is census group (b) seen from the side where the pre-bucket is
+**correct** — the field-display path — and it is why group (b) must be removed from the label path
+only.
+
+**What the pair does not touch.** It is the field-display path. The two label call sites
+(`core_index.rs:1438`, `:1634`) still have no DOM twin, and that is a data ceiling rather than a
+tool one: `coreWorkflows.totalCount = 0` on the port **and** on the reference, and the reference
+answers `findManyAgents` with `FORBIDDEN / PERMISSION_DENIED` for this credential
+(`grid-row-identity.json`). Making one would mean writing a workflow or agent row into the shared
+reference database, which its read-only rule forbids. Groups (a)-(d) were what the pre-rewrite census said they
+are (closed by `3e3a545a`); nothing in the DOM leg rescues or contradicts `reference-band-table.json`.
+
+**The retired note.** `browser-capture-blocked.md` no longer exists — `git mv` in `a152e6ff`
+replaced it with `dom-leg.md`. Its host-block claim was wrong: the Chrome-for-Testing build
+`158.0.8127.107` that had been exported as `CHROME_BIN` never completes an `http(s)` navigation
+(`--dump-dom` of the reference returns a 155-byte document, `0` socket/stream jobs in the netlog),
+while `158.0.8127.88` returns 106406 bytes and finished all eight legs. Not memory, proxy, or
+firewall.
+
+**Reference writes for this leg: none beyond sign-in sessions.** The zone came only from CDP
+`Emulation.setTimezoneOverride` on the capture tab, so no preference mutation was issued and there
+was no value to restore. `reference-write-audit.json` (SELECT-only psql in the container) shows my
+`workspaceMember.timeZone` still `'system'` with `updatedAt 2026-12-02T10:16.240Z` (~25 h before the
+capture window), the captured person row's `updatedAt` equal to its `createdAt` with `deletedAt`
+null, `core."user"` unwritten, and the only new rows being 13 `core.userSession` entries that
+`signIn` itself creates. The read-back is a database read because the persisted zone is not
+reachable over the API — `POST /metadata` rejects `timeZone` on `User`, `POST /graphql` has no
+`currentUser`, `__type(name:"User")` returns an empty `fieldList` — which is also the ceiling #271b
+runs into.
+
+**Line map, branch vs main.** This section cites the probe
+commit `cb9e30f0`; `rust/parity/relative-tz/README.md` carries the post-rewrite line numbers. On `main` `e682bb29` the same surface reads `relative_distance` `:249` (two args,
+unthreaded), `relative_distance_in_zone` `:253`, its call inside `format_date_time_at` `:213`,
+`format_distance` `:281`, `format_date` `:225`, `set_user_timezone` `:184`, `core_index.rs:1438` and
+`:1634`. `record_fields.rs:316`/`:349` are identical on both sides. `the_relative_label_takes_no_viewer_timezone`
+(`date_format.rs:533`) is untouched by this lane and no assertion of main's was deleted, weakened or
+re-pointed to get any leg green.
