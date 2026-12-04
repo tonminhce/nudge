@@ -1,0 +1,184 @@
+{
+ "readOnly": true,
+ "sides": {
+  "PORT-CORE": {
+   "declares": [
+    "RichText",
+    "RichTextFilterInput"
+   ],
+   "types": 680,
+   "views": {
+    "RichText": {
+     "default": {
+      "count": 3,
+      "deprecated": [
+       "blocknote"
+      ],
+      "names": [
+       "blocknote",
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "explicit": {
+      "count": 3,
+      "deprecated": [
+       "blocknote"
+      ],
+      "names": [
+       "blocknote",
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "hidden_in_default": []
+    },
+    "RichTextFilterInput": {
+     "default": {
+      "count": 3,
+      "deprecated": [
+       "blocknote"
+      ],
+      "names": [
+       "blocknote",
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "explicit": {
+      "count": 3,
+      "deprecated": [
+       "blocknote"
+      ],
+      "names": [
+       "blocknote",
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "hidden_in_default": []
+    }
+   }
+  },
+  "PORT-META": {
+   "error": "'data'"
+  },
+  "REFERENCE-CORE": {
+   "declares": [
+    "RichText",
+    "RichTextFilterInput"
+   ],
+   "types": 664,
+   "views": {
+    "RichText": {
+     "default": {
+      "count": 2,
+      "deprecated": [],
+      "names": [
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "explicit": {
+      "count": 3,
+      "deprecated": [
+       "blocknote"
+      ],
+      "names": [
+       "blocknote",
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "hidden_in_default": [
+      "blocknote"
+     ]
+    },
+    "RichTextFilterInput": {
+     "default": {
+      "count": 2,
+      "deprecated": [],
+      "names": [
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "explicit": {
+      "count": 3,
+      "deprecated": [
+       "blocknote"
+      ],
+      "names": [
+       "blocknote",
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "hidden_in_default": [
+      "blocknote"
+     ]
+    }
+   }
+  },
+  "REFERENCE-META": {
+   "declares": [
+    "RichTextBody",
+    "IndexFilter"
+   ],
+   "types": 730,
+   "views": {
+    "IndexFilter": {
+     "default": {
+      "count": 3,
+      "deprecated": [],
+      "names": [
+       "and",
+       "or",
+       "id"
+      ]
+     },
+     "explicit": {
+      "count": 4,
+      "deprecated": [
+       "isCustom"
+      ],
+      "names": [
+       "and",
+       "or",
+       "id",
+       "isCustom"
+      ]
+     },
+     "hidden_in_default": [
+      "isCustom"
+     ]
+    },
+    "RichTextBody": {
+     "default": {
+      "count": 2,
+      "deprecated": [],
+      "names": [
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "explicit": {
+      "count": 3,
+      "deprecated": [
+       "blocknote"
+      ],
+      "names": [
+       "blocknote",
+       "markdown",
+       "tiptap"
+      ]
+     },
+     "hidden_in_default": [
+      "blocknote"
+     ]
+    }
+   }
+  }
+ }
+}
+

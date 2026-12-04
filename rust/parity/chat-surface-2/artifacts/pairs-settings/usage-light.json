@@ -1,0 +1,3489 @@
+{
+ "by_kind": {
+  "attribute": 9,
+  "geometry": 38,
+  "node-count": 1,
+  "style": 167,
+  "tag": 156,
+  "text": 10
+ },
+ "delta_count": 381,
+ "deltas": [
+  {
+   "detail": "the page subtree differs in element count",
+   "kind": "node-count",
+   "port": 438,
+   "reference": 194
+  },
+  {
+   "detail": "main",
+   "index": 0,
+   "kind": "tag",
+   "port": "main",
+   "reference": "div"
+  },
+  {
+   "detail": "main/div",
+   "index": 1,
+   "kind": "style",
+   "port_value": "grid",
+   "property": "display",
+   "reference": "div",
+   "reference_value": "flex"
+  },
+  {
+   "detail": "main/div",
+   "index": 1,
+   "kind": "style",
+   "port_value": "1204px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "1220px"
+  },
+  {
+   "detail": "main/div",
+   "index": 1,
+   "kind": "style",
+   "port_value": "1764.5px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "900px"
+  },
+  {
+   "detail": "main/div",
+   "index": 1,
+   "kind": "style",
+   "port_value": "100%",
+   "property": "minHeight",
+   "reference": "div",
+   "reference_value": "auto"
+  },
+  {
+   "detail": "main/div",
+   "index": 1,
+   "kind": "geometry",
+   "port_value": [
+    221,
+    0,
+    1204,
+    1764.5
+   ],
+   "reference": "div",
+   "reference_value": [
+    220,
+    0,
+    1220,
+    900
+   ]
+  },
+  {
+   "detail": "main/div/nav",
+   "index": 2,
+   "kind": "tag",
+   "port": "nav",
+   "reference": "div"
+  },
+  {
+   "detail": "main/div/nav/div",
+   "index": 3,
+   "kind": "style",
+   "port_value": "grid",
+   "property": "display",
+   "reference": "div",
+   "reference_value": "block"
+  },
+  {
+   "detail": "main/div/nav/div",
+   "index": 3,
+   "kind": "style",
+   "port_value": "2px",
+   "property": "gap",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "main/div/nav/div",
+   "index": 3,
+   "kind": "style",
+   "port_value": "195px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "1219px"
+  },
+  {
+   "detail": "main/div/nav/div",
+   "index": 3,
+   "kind": "style",
+   "port_value": "86px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "48px"
+  },
+  {
+   "detail": "main/div/nav/div",
+   "index": 3,
+   "kind": "geometry",
+   "port_value": [
+    233,
+    16,
+    195,
+    86
+   ],
+   "reference": "div",
+   "reference_value": [
+    221,
+    0,
+    1219,
+    48
+   ]
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "text",
+   "port_value": "User",
+   "reference": "div",
+   "reference_value": null
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "8.125px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "600",
+   "property": "fontWeight",
+   "reference": "div",
+   "reference_value": "400"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "color",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "rgba(0, 0, 0, 0)",
+   "property": "backgroundColor",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.988 0.988 0.988)"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "10px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "12px"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "borderTopColor",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "block",
+   "property": "display",
+   "reference": "div",
+   "reference_value": "grid"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "normal",
+   "property": "gap",
+   "reference": "div",
+   "reference_value": "normal 8px"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "195px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "1219px"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "10px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "48px"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "style",
+   "port_value": "auto",
+   "property": "minHeight",
+   "reference": "div",
+   "reference_value": "48px"
+  },
+  {
+   "detail": "div/nav/div/div",
+   "index": 4,
+   "kind": "geometry",
+   "port_value": [
+    233,
+    20,
+    195,
+    10
+   ],
+   "reference": "div",
+   "reference_value": [
+    221,
+    0,
+    1219,
+    48
+   ]
+  },
+  {
+   "detail": "nav/div/div/a",
+   "index": 5,
+   "kind": "tag",
+   "port": "a",
+   "reference": "div"
+  },
+  {
+   "detail": "div/div/a/svg",
+   "index": 6,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "nav"
+  },
+  {
+   "detail": "div/a/svg/path",
+   "index": 7,
+   "kind": "tag",
+   "port": "path",
+   "reference": "ol"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 8,
+   "kind": "tag",
+   "port": "path",
+   "reference": "li"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 9,
+   "kind": "tag",
+   "port": "path",
+   "reference": "a"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 10,
+   "kind": "tag",
+   "port": "span",
+   "reference": "li"
+  },
+  {
+   "detail": "path/path/span/a",
+   "index": 11,
+   "kind": "tag",
+   "port": "a",
+   "reference": "span"
+  },
+  {
+   "detail": "path/span/a/svg",
+   "index": 12,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "span"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 13,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 14,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 15,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 16,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 17,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "path/path/span/div",
+   "index": 18,
+   "kind": "style",
+   "port_value": "grid",
+   "property": "display",
+   "reference": "div",
+   "reference_value": "block"
+  },
+  {
+   "detail": "path/path/span/div",
+   "index": 18,
+   "kind": "style",
+   "port_value": "2px",
+   "property": "gap",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "path/path/span/div",
+   "index": 18,
+   "kind": "style",
+   "port_value": "195px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "1219px"
+  },
+  {
+   "detail": "path/path/span/div",
+   "index": 18,
+   "kind": "style",
+   "port_value": "290px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "path/path/span/div",
+   "index": 18,
+   "kind": "geometry",
+   "port_value": [
+    233,
+    122,
+    195,
+    290
+   ],
+   "reference": "div",
+   "reference_value": [
+    221,
+    48,
+    1219,
+    0
+   ]
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "text",
+   "port_value": "Workspace",
+   "reference": "div",
+   "reference_value": null
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "style",
+   "port_value": "8.125px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "style",
+   "port_value": "600",
+   "property": "fontWeight",
+   "reference": "div",
+   "reference_value": "400"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "color",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "style",
+   "port_value": "10px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "borderTopColor",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "style",
+   "port_value": "195px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "1219px"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "style",
+   "port_value": "10px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "style",
+   "port_value": "auto",
+   "property": "minHeight",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 19,
+   "kind": "geometry",
+   "port_value": [
+    233,
+    126,
+    195,
+    10
+   ],
+   "reference": "div",
+   "reference_value": [
+    221,
+    48,
+    1219,
+    0
+   ]
+  },
+  {
+   "detail": "span/div/div/a",
+   "index": 20,
+   "kind": "tag",
+   "port": "a",
+   "reference": "div"
+  },
+  {
+   "detail": "div/div/a/svg",
+   "index": 21,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "div"
+  },
+  {
+   "detail": "div/a/svg/path",
+   "index": 22,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 23,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "svg/path/path/span",
+   "index": 24,
+   "kind": "tag",
+   "port": "span",
+   "reference": "button"
+  },
+  {
+   "detail": "path/path/span/a",
+   "index": 25,
+   "kind": "tag",
+   "port": "a",
+   "reference": "span"
+  },
+  {
+   "detail": "path/span/a/svg",
+   "index": 26,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "span"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 27,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 28,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 29,
+   "kind": "tag",
+   "port": "path",
+   "reference": "svg"
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 30,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 30,
+   "kind": "geometry",
+   "port_value": [
+    247.33,
+    192.67,
+    7.33,
+    3
+   ],
+   "reference": "path",
+   "reference_value": [
+    243,
+    -9936.33,
+    11.33,
+    10.67
+   ]
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 31,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 32,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "path/path/span/a",
+   "index": 33,
+   "kind": "tag",
+   "port": "a",
+   "reference": "button"
+  },
+  {
+   "detail": "path/span/a/svg",
+   "index": 34,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "span"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 35,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 36,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 37,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 38,
+   "kind": "tag",
+   "port": "span",
+   "reference": "svg"
+  },
+  {
+   "detail": "path/path/span/a",
+   "index": 39,
+   "kind": "tag",
+   "port": "a",
+   "reference": "path"
+  },
+  {
+   "detail": "path/span/a/svg",
+   "index": 40,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "path"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 41,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 41,
+   "kind": "geometry",
+   "port_value": [
+    246.33,
+    254,
+    5.33,
+    5.33
+   ],
+   "reference": "path",
+   "reference_value": [
+    312.75,
+    -9932.33,
+    1.33,
+    0
+   ]
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 42,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 42,
+   "kind": "geometry",
+   "port_value": [
+    245,
+    262,
+    8,
+    4
+   ],
+   "reference": "path",
+   "reference_value": [
+    312.75,
+    -9929.67,
+    1.33,
+    0
+   ]
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 43,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 43,
+   "kind": "geometry",
+   "port_value": [
+    253.67,
+    254.09,
+    2.01,
+    5.17
+   ],
+   "reference": "path",
+   "reference_value": [
+    317.42,
+    -9937,
+    0,
+    1.33
+   ]
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 44,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 44,
+   "kind": "geometry",
+   "port_value": [
+    255,
+    262.1,
+    2,
+    3.9
+   ],
+   "reference": "path",
+   "reference_value": [
+    320.08,
+    -9937,
+    0,
+    1.33
+   ]
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 45,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "detail": "path/path/span/a",
+   "index": 46,
+   "kind": "tag",
+   "port": "a",
+   "reference": "path"
+  },
+  {
+   "detail": "path/span/a/svg",
+   "index": 47,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "path"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 48,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 48,
+   "kind": "geometry",
+   "port_value": [
+    245,
+    291.33,
+    2.67,
+    5.33
+   ],
+   "reference": "path",
+   "reference_value": [
+    317.42,
+    -9926.33,
+    0,
+    1.33
+   ]
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 49,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 50,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 51,
+   "kind": "tag",
+   "port": "span",
+   "reference": "button"
+  },
+  {
+   "detail": "path/path/span/a",
+   "index": 52,
+   "kind": "tag",
+   "port": "a",
+   "reference": "span"
+  },
+  {
+   "detail": "path/span/a/svg",
+   "index": 53,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "span"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 54,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 55,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 56,
+   "kind": "tag",
+   "port": "path",
+   "reference": "svg"
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 57,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 57,
+   "kind": "geometry",
+   "port_value": [
+    252.33,
+    324.67,
+    4,
+    0
+   ],
+   "reference": "path",
+   "reference_value": [
+    398.42,
+    -9927.14,
+    12,
+    0.8
+   ]
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 58,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 58,
+   "kind": "geometry",
+   "port_value": [
+    254.33,
+    322.67,
+    0,
+    4
+   ],
+   "reference": "path",
+   "reference_value": [
+    398.42,
+    -9935.8,
+    12,
+    0.8
+   ]
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 59,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "detail": "path/path/span/a",
+   "index": 60,
+   "kind": "tag",
+   "port": "a",
+   "reference": "path"
+  },
+  {
+   "detail": "path/span/a/svg",
+   "index": 61,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "path"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 62,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 63,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "svg/path/span/a",
+   "index": 64,
+   "kind": "tag",
+   "port": "a",
+   "reference": "button"
+  },
+  {
+   "detail": "path/span/a/svg",
+   "index": 65,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "span"
+  },
+  {
+   "detail": "span/a/svg/path",
+   "index": 66,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "text",
+   "port_value": "Communication",
+   "reference": "span",
+   "reference_value": null
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "span",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "paddingTop",
+   "reference": "span",
+   "reference_value": "4px"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "paddingLeft",
+   "reference": "span",
+   "reference_value": "8px"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "borderRadius",
+   "reference": "span",
+   "reference_value": "16px"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "block",
+   "property": "display",
+   "reference": "span",
+   "reference_value": "flex"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "normal",
+   "property": "gap",
+   "reference": "span",
+   "reference_value": "4px"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "83.125px",
+   "property": "width",
+   "reference": "span",
+   "reference_value": "69.4531px"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "14px",
+   "property": "height",
+   "reference": "span",
+   "reference_value": "24px"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "style",
+   "port_value": "auto",
+   "property": "minHeight",
+   "reference": "span",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "a/svg/path/span",
+   "index": 67,
+   "kind": "geometry",
+   "port_value": [
+    269,
+    389,
+    83.13,
+    14
+   ],
+   "reference": "span",
+   "reference_value": [
+    460.92,
+    -9943,
+    69.45,
+    24
+   ]
+  },
+  {
+   "detail": "svg/path/span/div",
+   "index": 68,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 69,
+   "kind": "tag",
+   "port": "div",
+   "reference": "svg"
+  },
+  {
+   "detail": "span/div/div/a",
+   "index": 70,
+   "kind": "tag",
+   "port": "a",
+   "reference": "path"
+  },
+  {
+   "detail": "div/div/a/svg",
+   "index": 71,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "span"
+  },
+  {
+   "detail": "div/a/svg/path",
+   "index": 72,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 73,
+   "kind": "tag",
+   "port": "path",
+   "reference": "button"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 74,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "path/path/path/path",
+   "index": 75,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "text",
+   "port_value": "Community",
+   "reference": "span",
+   "reference_value": null
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "11.05px",
+   "property": "fontSize",
+   "reference": "span",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "color(display-p3 0.4 0.4 0.4)",
+   "property": "color",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "paddingTop",
+   "reference": "span",
+   "reference_value": "4px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "paddingLeft",
+   "reference": "span",
+   "reference_value": "8px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "color(display-p3 0.4 0.4 0.4)",
+   "property": "borderTopColor",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "borderRadius",
+   "reference": "span",
+   "reference_value": "16px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "block",
+   "property": "display",
+   "reference": "span",
+   "reference_value": "flex"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "normal",
+   "property": "gap",
+   "reference": "span",
+   "reference_value": "4px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "60.8438px",
+   "property": "width",
+   "reference": "span",
+   "reference_value": "75.7031px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "14px",
+   "property": "height",
+   "reference": "span",
+   "reference_value": "24px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "style",
+   "port_value": "auto",
+   "property": "minHeight",
+   "reference": "span",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 76,
+   "kind": "geometry",
+   "port_value": [
+    269,
+    461,
+    60.84,
+    14
+   ],
+   "reference": "span",
+   "reference_value": [
+    534.38,
+    -9943,
+    75.7,
+    24
+   ]
+  },
+  {
+   "detail": "path/path/span/a",
+   "index": 77,
+   "kind": "tag",
+   "port": "a",
+   "reference": "span"
+  },
+  {
+   "detail": "path/span/a/button",
+   "index": 78,
+   "kind": "tag",
+   "port": "button",
+   "reference": "svg"
+  },
+  {
+   "detail": "span/a/button/section",
+   "index": 79,
+   "kind": "tag",
+   "port": "section",
+   "reference": "path"
+  },
+  {
+   "detail": "a/button/section/header",
+   "index": 80,
+   "kind": "tag",
+   "port": "header",
+   "reference": "path"
+  },
+  {
+   "detail": "button/section/header/nav",
+   "index": 81,
+   "kind": "tag",
+   "port": "nav",
+   "reference": "path"
+  },
+  {
+   "detail": "section/header/nav/a",
+   "index": 82,
+   "kind": "tag",
+   "port": "a",
+   "reference": "path"
+  },
+  {
+   "detail": "header/nav/a/span",
+   "index": 83,
+   "kind": "text",
+   "port_value": "/",
+   "reference": "span",
+   "reference_value": "Usage"
+  },
+  {
+   "detail": "header/nav/a/span",
+   "index": 83,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "color",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "header/nav/a/span",
+   "index": 83,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "borderTopColor",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "header/nav/a/span",
+   "index": 83,
+   "kind": "style",
+   "port_value": "4.8125px",
+   "property": "width",
+   "reference": "span",
+   "reference_value": "39.7031px"
+  },
+  {
+   "detail": "header/nav/a/span",
+   "index": 83,
+   "kind": "geometry",
+   "port_value": [
+    527.42,
+    15.5,
+    4.81,
+    16
+   ],
+   "reference": "span",
+   "reference_value": [
+    562.38,
+    -9939,
+    39.7,
+    16
+   ]
+  },
+  {
+   "detail": "nav/a/span/span",
+   "index": 84,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "a/span/span/h1",
+   "index": 85,
+   "kind": "tag",
+   "port": "h1",
+   "reference": "div"
+  },
+  {
+   "detail": "span/span/h1/nav",
+   "index": 86,
+   "kind": "tag",
+   "port": "nav",
+   "reference": "button"
+  },
+  {
+   "detail": "span/h1/nav/a",
+   "index": 87,
+   "kind": "tag",
+   "port": "a",
+   "reference": "span"
+  },
+  {
+   "detail": "h1/nav/a/span",
+   "index": 88,
+   "kind": "text",
+   "port_value": "MCP",
+   "reference": "span",
+   "reference_value": null
+  },
+  {
+   "detail": "h1/nav/a/span",
+   "index": 88,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "color",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "h1/nav/a/span",
+   "index": 88,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "borderTopColor",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "h1/nav/a/span",
+   "index": 88,
+   "kind": "style",
+   "port_value": "29.75px",
+   "property": "width",
+   "reference": "span",
+   "reference_value": "88.125px"
+  },
+  {
+   "detail": "h1/nav/a/span",
+   "index": 88,
+   "kind": "style",
+   "port_value": "16px",
+   "property": "height",
+   "reference": "span",
+   "reference_value": "24px"
+  },
+  {
+   "detail": "h1/nav/a/span",
+   "index": 88,
+   "kind": "geometry",
+   "port_value": [
+    774.39,
+    58.5,
+    29.75,
+    16
+   ],
+   "reference": "span",
+   "reference_value": [
+    614.08,
+    -9943,
+    88.13,
+    24
+   ]
+  },
+  {
+   "detail": "nav/a/span/a",
+   "index": 89,
+   "kind": "tag",
+   "port": "a",
+   "reference": "span"
+  },
+  {
+   "detail": "a/span/a/span",
+   "index": 90,
+   "kind": "text",
+   "port_value": "Models",
+   "reference": "span",
+   "reference_value": "+5 More"
+  },
+  {
+   "detail": "a/span/a/span",
+   "index": 90,
+   "kind": "style",
+   "port_value": "45.6719px",
+   "property": "width",
+   "reference": "span",
+   "reference_value": "52.125px"
+  },
+  {
+   "detail": "a/span/a/span",
+   "index": 90,
+   "kind": "geometry",
+   "port_value": [
+    820.14,
+    58.5,
+    45.67,
+    16
+   ],
+   "reference": "span",
+   "reference_value": [
+    622.08,
+    -9939,
+    52.13,
+    16
+   ]
+  },
+  {
+   "detail": "span/a/span/a",
+   "index": 91,
+   "kind": "tag",
+   "port": "a",
+   "reference": "span"
+  },
+  {
+   "detail": "a/span/a/span",
+   "index": 92,
+   "kind": "tag",
+   "port": "span",
+   "reference": "svg"
+  },
+  {
+   "detail": "span/a/span/a",
+   "index": 93,
+   "kind": "tag",
+   "port": "a",
+   "reference": "path"
+  },
+  {
+   "detail": "a/span/a/span",
+   "index": 94,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "span/a/span/a",
+   "index": 95,
+   "kind": "tag",
+   "port": "a",
+   "reference": "div"
+  },
+  {
+   "detail": "a/span/a/span",
+   "index": 96,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "span/a/span/button",
+   "index": 97,
+   "kind": "tag",
+   "port": "button",
+   "reference": "div"
+  },
+  {
+   "attribute": "data-trigger-disabled",
+   "detail": "a/span/button/div",
+   "index": 98,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": ""
+  },
+  {
+   "detail": "a/span/button/div",
+   "index": 98,
+   "kind": "style",
+   "port_value": "24px",
+   "property": "paddingTop",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "a/span/button/div",
+   "index": 98,
+   "kind": "style",
+   "port_value": "32px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "a/span/button/div",
+   "index": 98,
+   "kind": "style",
+   "port_value": "32px",
+   "property": "gap",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "a/span/button/div",
+   "index": 98,
+   "kind": "style",
+   "port_value": "760px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "65.75px"
+  },
+  {
+   "detail": "a/span/button/div",
+   "index": 98,
+   "kind": "style",
+   "port_value": "1676.5px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "40px"
+  },
+  {
+   "detail": "a/span/button/div",
+   "index": 98,
+   "kind": "geometry",
+   "port_value": [
+    553,
+    88,
+    760,
+    1676.5
+   ],
+   "reference": "div",
+   "reference_value": [
+    641.95,
+    48,
+    65.75,
+    40
+   ]
+  },
+  {
+   "detail": "span/button/div/div",
+   "index": 99,
+   "kind": "tag",
+   "port": "div",
+   "reference": "a"
+  },
+  {
+   "detail": "button/div/div/div",
+   "index": 100,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "div/div/div/img",
+   "index": 101,
+   "kind": "tag",
+   "port": "img",
+   "reference": "span"
+  },
+  {
+   "detail": "div/div/img/img",
+   "index": 102,
+   "kind": "tag",
+   "port": "img",
+   "reference": "span"
+  },
+  {
+   "detail": "div/img/img/div",
+   "index": 103,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "img/img/div/section",
+   "index": 104,
+   "kind": "tag",
+   "port": "section",
+   "reference": "svg"
+  },
+  {
+   "detail": "img/div/section/div",
+   "index": 105,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "div/section/div/h2",
+   "index": 106,
+   "kind": "tag",
+   "port": "h2",
+   "reference": "span"
+  },
+  {
+   "detail": "section/div/h2/p",
+   "index": 107,
+   "kind": "tag",
+   "port": "p",
+   "reference": "div"
+  },
+  {
+   "detail": "div/h2/p/div",
+   "index": 108,
+   "kind": "tag",
+   "port": "div",
+   "reference": "a"
+  },
+  {
+   "detail": "h2/p/div/div",
+   "index": 109,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "p/div/div/div",
+   "index": 110,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "div/div/div/div",
+   "index": 111,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "div/div/div/img",
+   "index": 112,
+   "kind": "tag",
+   "port": "img",
+   "reference": "span"
+  },
+  {
+   "detail": "div/div/img/div",
+   "index": 113,
+   "kind": "tag",
+   "port": "div",
+   "reference": "svg"
+  },
+  {
+   "detail": "div/img/div/div",
+   "index": 114,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "img/div/div/div",
+   "index": 115,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "div/div/div/span",
+   "index": 116,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 117,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "div/span/div/a",
+   "index": 118,
+   "kind": "tag",
+   "port": "a",
+   "reference": "path"
+  },
+  {
+   "detail": "span/div/a/svg",
+   "index": 119,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "path"
+  },
+  {
+   "detail": "div/a/svg/path",
+   "index": 120,
+   "kind": "style",
+   "port_value": "11.96px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "div/a/svg/path",
+   "index": 120,
+   "kind": "geometry",
+   "port_value": [
+    858.54,
+    377,
+    8.17,
+    8.17
+   ],
+   "reference": "path",
+   "reference_value": [
+    732.37,
+    66.67,
+    1.33,
+    0
+   ]
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 121,
+   "kind": "style",
+   "port_value": "11.96px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "a/svg/path/path",
+   "index": 121,
+   "kind": "geometry",
+   "port_value": [
+    862.62,
+    375.83,
+    5.25,
+    5.25
+   ],
+   "reference": "path",
+   "reference_value": [
+    732.37,
+    69.33,
+    1.33,
+    0
+   ]
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 122,
+   "kind": "style",
+   "port_value": "11.96px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 122,
+   "kind": "geometry",
+   "port_value": [
+    864.95,
+    375.83,
+    2.92,
+    2.92
+   ],
+   "reference": "path",
+   "reference_value": [
+    729.04,
+    72.67,
+    0,
+    1.33
+   ]
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 123,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "path/path/div/div",
+   "index": 124,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "attribute": "data-trigger-disabled",
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": ""
+  },
+  {
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "style",
+   "port_value": "color(display-p3 0.988 0.988 0.988)",
+   "property": "backgroundColor",
+   "reference": "div",
+   "reference_value": "rgba(0, 0, 0, 0)"
+  },
+  {
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "paddingTop",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "style",
+   "port_value": "16px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "style",
+   "port_value": "16px",
+   "property": "gap",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "style",
+   "port_value": "340px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "68.5px"
+  },
+  {
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "style",
+   "port_value": "86px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "40px"
+  },
+  {
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "minHeight",
+   "reference": "div",
+   "reference_value": "auto"
+  },
+  {
+   "detail": "path/div/div/div",
+   "index": 125,
+   "kind": "geometry",
+   "port_value": [
+    940,
+    356.5,
+    340,
+    86
+   ],
+   "reference": "div",
+   "reference_value": [
+    797.38,
+    48,
+    68.5,
+    40
+   ]
+  },
+  {
+   "detail": "div/div/div/div",
+   "index": 126,
+   "kind": "tag",
+   "port": "div",
+   "reference": "a"
+  },
+  {
+   "detail": "div/div/div/img",
+   "index": 127,
+   "kind": "tag",
+   "port": "img",
+   "reference": "span"
+  },
+  {
+   "detail": "div/div/img/div",
+   "index": 128,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "div/img/div/div",
+   "index": 129,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "img/div/div/div",
+   "index": 130,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "div/div/div/span",
+   "index": 131,
+   "kind": "tag",
+   "port": "span",
+   "reference": "svg"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 132,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "div/span/div/span",
+   "index": 133,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "detail": "span/div/span/svg",
+   "index": 134,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "path"
+  },
+  {
+   "detail": "div/span/svg/path",
+   "index": 135,
+   "kind": "style",
+   "port_value": "11.96px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "div/span/svg/path",
+   "index": 135,
+   "kind": "style",
+   "port_value": "color(display-p3 0.702 0.702 0.702)",
+   "property": "color",
+   "reference": "path",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "div/span/svg/path",
+   "index": 135,
+   "kind": "style",
+   "port_value": "color(display-p3 0.702 0.702 0.702)",
+   "property": "borderTopColor",
+   "reference": "path",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "div/span/svg/path",
+   "index": 135,
+   "kind": "geometry",
+   "port_value": [
+    1209.49,
+    377,
+    8.17,
+    8.17
+   ],
+   "reference": "path",
+   "reference_value": [
+    813.38,
+    64,
+    0,
+    8.67
+   ]
+  },
+  {
+   "detail": "span/svg/path/path",
+   "index": 136,
+   "kind": "style",
+   "port_value": "11.96px",
+   "property": "fontSize",
+   "reference": "path",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "span/svg/path/path",
+   "index": 136,
+   "kind": "style",
+   "port_value": "color(display-p3 0.702 0.702 0.702)",
+   "property": "color",
+   "reference": "path",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/svg/path/path",
+   "index": 136,
+   "kind": "style",
+   "port_value": "color(display-p3 0.702 0.702 0.702)",
+   "property": "borderTopColor",
+   "reference": "path",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/svg/path/path",
+   "index": 136,
+   "kind": "geometry",
+   "port_value": [
+    1213.57,
+    375.83,
+    5.25,
+    5.25
+   ],
+   "reference": "path",
+   "reference_value": [
+    819.38,
+    64,
+    0,
+    8.67
+   ]
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 137,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "attribute": "data-trigger-disabled",
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": ""
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "text",
+   "port_value": "Open Claude with the Twenty connector name and MCP URL prefilled.",
+   "reference": "div",
+   "reference_value": null
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "style",
+   "port_value": "11.96px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "style",
+   "port_value": "color(display-p3 0.4 0.4 0.4)",
+   "property": "color",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "style",
+   "port_value": "color(display-p3 0.4 0.4 0.4)",
+   "property": "borderTopColor",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "style",
+   "port_value": "block",
+   "property": "display",
+   "reference": "div",
+   "reference_value": "flex"
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "style",
+   "port_value": "264px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "69.4531px"
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "style",
+   "port_value": "30px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "40px"
+  },
+  {
+   "detail": "path/path/path/div",
+   "index": 138,
+   "kind": "geometry",
+   "port_value": [
+    1004,
+    400.5,
+    264,
+    30
+   ],
+   "reference": "div",
+   "reference_value": [
+    869.88,
+    48,
+    69.45,
+    40
+   ]
+  },
+  {
+   "detail": "path/path/div/section",
+   "index": 139,
+   "kind": "tag",
+   "port": "section",
+   "reference": "a"
+  },
+  {
+   "detail": "path/div/section/div",
+   "index": 140,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "div/section/div/h2",
+   "index": 141,
+   "kind": "tag",
+   "port": "h2",
+   "reference": "span"
+  },
+  {
+   "detail": "section/div/h2/p",
+   "index": 142,
+   "kind": "tag",
+   "port": "p",
+   "reference": "span"
+  },
+  {
+   "detail": "div/h2/p/div",
+   "index": 143,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "h2/p/div/div",
+   "index": 144,
+   "kind": "tag",
+   "port": "div",
+   "reference": "svg"
+  },
+  {
+   "detail": "p/div/div/div",
+   "index": 145,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "div/div/div/svg",
+   "index": 146,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "span"
+  },
+  {
+   "detail": "div/div/svg/path",
+   "index": 147,
+   "kind": "tag",
+   "port": "path",
+   "reference": "div"
+  },
+  {
+   "detail": "div/svg/path/path",
+   "index": 148,
+   "kind": "tag",
+   "port": "path",
+   "reference": "a"
+  },
+  {
+   "detail": "svg/path/path/path",
+   "index": 149,
+   "kind": "tag",
+   "port": "path",
+   "reference": "span"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 150,
+   "kind": "text",
+   "port_value": "MCP client configuration",
+   "reference": "span",
+   "reference_value": null
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 150,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "color",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 150,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "borderTopColor",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 150,
+   "kind": "style",
+   "port_value": "153.641px",
+   "property": "width",
+   "reference": "span",
+   "reference_value": "75.7031px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 150,
+   "kind": "style",
+   "port_value": "16px",
+   "property": "height",
+   "reference": "span",
+   "reference_value": "24px"
+  },
+  {
+   "detail": "path/path/path/span",
+   "index": 150,
+   "kind": "geometry",
+   "port_value": [
+    618,
+    556,
+    153.64,
+    16
+   ],
+   "reference": "span",
+   "reference_value": [
+    943.33,
+    56,
+    75.7,
+    24
+   ]
+  },
+  {
+   "detail": "path/path/span/div",
+   "index": 151,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "path/span/div/div",
+   "index": 152,
+   "kind": "tag",
+   "port": "div",
+   "reference": "span"
+  },
+  {
+   "detail": "span/div/div/button",
+   "index": 153,
+   "kind": "tag",
+   "port": "button",
+   "reference": "svg"
+  },
+  {
+   "detail": "div/div/button/svg",
+   "index": 154,
+   "kind": "tag",
+   "port": "svg",
+   "reference": "path"
+  },
+  {
+   "detail": "div/button/svg/path",
+   "index": 155,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "color",
+   "reference": "path",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "div/button/svg/path",
+   "index": 155,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "borderTopColor",
+   "reference": "path",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "div/button/svg/path",
+   "index": 155,
+   "kind": "geometry",
+   "port_value": [
+    1253.08,
+    561.08,
+    8.17,
+    8.17
+   ],
+   "reference": "path",
+   "reference_value": [
+    961.33,
+    65.33,
+    4,
+    8
+   ]
+  },
+  {
+   "detail": "button/svg/path/path",
+   "index": 156,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "color",
+   "reference": "path",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "button/svg/path/path",
+   "index": 156,
+   "kind": "style",
+   "port_value": "color(display-p3 0.6 0.6 0.6)",
+   "property": "borderTopColor",
+   "reference": "path",
+   "reference_value": "color(display-p3 0.2 0.2 0.2)"
+  },
+  {
+   "detail": "button/svg/path/path",
+   "index": 156,
+   "kind": "geometry",
+   "port_value": [
+    1250.75,
+    558.75,
+    7.88,
+    8.01
+   ],
+   "reference": "path",
+   "reference_value": [
+    957.33,
+    62.67,
+    4,
+    10.67
+   ]
+  },
+  {
+   "detail": "svg/path/path/div",
+   "index": 157,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "path/path/div/textarea",
+   "index": 158,
+   "kind": "tag",
+   "port": "textarea",
+   "reference": "span"
+  },
+  {
+   "detail": "path/div/textarea/div",
+   "index": 159,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "path/div/textarea/div",
+   "index": 159,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "lineHeight",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "path/div/textarea/div",
+   "index": 159,
+   "kind": "style",
+   "port_value": "block",
+   "property": "display",
+   "reference": "div",
+   "reference_value": "flex"
+  },
+  {
+   "detail": "path/div/textarea/div",
+   "index": 159,
+   "kind": "style",
+   "port_value": "662px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "1219px"
+  },
+  {
+   "detail": "path/div/textarea/div",
+   "index": 159,
+   "kind": "style",
+   "port_value": "180px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "812px"
+  },
+  {
+   "detail": "path/div/textarea/div",
+   "index": 159,
+   "kind": "geometry",
+   "port_value": [
+    602,
+    600,
+    662,
+    180
+   ],
+   "reference": "div",
+   "reference_value": [
+    221,
+    88,
+    1219,
+    812
+   ]
+  },
+  {
+   "detail": "div/textarea/div/div",
+   "index": 160,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "div/textarea/div/div",
+   "index": 160,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "lineHeight",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "div/textarea/div/div",
+   "index": 160,
+   "kind": "style",
+   "port_value": "662px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "1219px"
+  },
+  {
+   "detail": "div/textarea/div/div",
+   "index": 160,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "812px"
+  },
+  {
+   "detail": "div/textarea/div/div",
+   "index": 160,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "minHeight",
+   "reference": "div",
+   "reference_value": "auto"
+  },
+  {
+   "detail": "div/textarea/div/div",
+   "index": 160,
+   "kind": "geometry",
+   "port_value": [
+    602,
+    600,
+    662,
+    18
+   ],
+   "reference": "div",
+   "reference_value": [
+    221,
+    88,
+    1219,
+    812
+   ]
+  },
+  {
+   "detail": "textarea/div/div/span",
+   "index": 161,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "attribute": "data-align",
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": "left"
+  },
+  {
+   "attribute": "data-color",
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": "primary"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "lineHeight",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "style",
+   "port_value": "14.4px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "style",
+   "port_value": "662px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "696px"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "152px"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "minHeight",
+   "reference": "div",
+   "reference_value": "auto"
+  },
+  {
+   "detail": "div/div/span/div",
+   "index": 162,
+   "kind": "geometry",
+   "port_value": [
+    602,
+    618,
+    662,
+    18
+   ],
+   "reference": "div",
+   "reference_value": [
+    482.5,
+    112,
+    696,
+    152
+   ]
+  },
+  {
+   "detail": "div/span/div/span",
+   "index": 163,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "span/div/span/span",
+   "index": 164,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "div/span/span/span",
+   "index": 165,
+   "kind": "tag",
+   "port": "span",
+   "reference": "img"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "lineHeight",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "color",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "style",
+   "port_value": "28.8px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "borderTopColor",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "style",
+   "port_value": "block",
+   "property": "display",
+   "reference": "div",
+   "reference_value": "flex"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "style",
+   "port_value": "662px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "694px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "150px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 166,
+   "kind": "geometry",
+   "port_value": [
+    602,
+    636,
+    662,
+    18
+   ],
+   "reference": "div",
+   "reference_value": [
+    483.5,
+    113,
+    694,
+    150
+   ]
+  },
+  {
+   "detail": "span/span/div/span",
+   "index": 167,
+   "kind": "tag",
+   "port": "span",
+   "reference": "button"
+  },
+  {
+   "detail": "span/div/span/span",
+   "index": 168,
+   "kind": "tag",
+   "port": "span",
+   "reference": "svg"
+  },
+  {
+   "detail": "div/span/span/span",
+   "index": 169,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "attribute": "data-align",
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": "left"
+  },
+  {
+   "attribute": "data-color",
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": "primary"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "lineHeight",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "style",
+   "port_value": "43.2px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "style",
+   "port_value": "662px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "696px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "141.422px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "minHeight",
+   "reference": "div",
+   "reference_value": "auto"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 170,
+   "kind": "geometry",
+   "port_value": [
+    602,
+    654,
+    662,
+    18
+   ],
+   "reference": "div",
+   "reference_value": [
+    482.5,
+    296,
+    696,
+    141.42
+   ]
+  },
+  {
+   "detail": "span/span/div/span",
+   "index": 171,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "span/div/span/span",
+   "index": 172,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "div/span/span/span",
+   "index": 173,
+   "kind": "tag",
+   "port": "span",
+   "reference": "h2"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 174,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "text",
+   "port_value": "/mcp",
+   "reference": "span",
+   "reference_value": "Organization"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "fontSize",
+   "reference": "span",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "400",
+   "property": "fontWeight",
+   "reference": "span",
+   "reference_value": "500"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "lineHeight",
+   "reference": "span",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "rgb(111, 211, 146)",
+   "property": "color",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.6 0.6 0.6)"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "rgba(0, 0, 0, 0)",
+   "property": "backgroundColor",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.988 0.988 0.988)"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "paddingTop",
+   "reference": "span",
+   "reference_value": "4px"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "paddingLeft",
+   "reference": "span",
+   "reference_value": "8px"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "borderTopWidth",
+   "reference": "span",
+   "reference_value": "1px"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "rgb(111, 211, 146)",
+   "property": "borderTopColor",
+   "reference": "span",
+   "reference_value": "color(display-p3 0.945 0.945 0.945)"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "borderRadius",
+   "reference": "span",
+   "reference_value": "999px"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "inline",
+   "property": "display",
+   "reference": "span",
+   "reference_value": "flex"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "normal",
+   "property": "gap",
+   "reference": "span",
+   "reference_value": "4px"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "auto",
+   "property": "width",
+   "reference": "span",
+   "reference_value": "113.312px"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "auto",
+   "property": "height",
+   "reference": "span",
+   "reference_value": "26px"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "minHeight",
+   "reference": "span",
+   "reference_value": "auto"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 175,
+   "kind": "geometry",
+   "port_value": [
+    846.8,
+    655,
+    28.81,
+    16
+   ],
+   "reference": "span",
+   "reference_value": [
+    1065.19,
+    296,
+    113.31,
+    26
+   ]
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 176,
+   "kind": "tag",
+   "port": "span",
+   "reference": "svg"
+  },
+  {
+   "detail": "span/span/span/span",
+   "index": 177,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 178,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "span/span/div/span",
+   "index": 179,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "detail": "span/div/span/span",
+   "index": 180,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "div/span/span/span",
+   "index": 181,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "attribute": "data-border-style",
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": "solid"
+  },
+  {
+   "attribute": "data-variant",
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "attribute",
+   "port_value": null,
+   "reference": "div",
+   "reference_value": "default"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "lineHeight",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "color",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "57.6px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "borderTopWidth",
+   "reference": "div",
+   "reference_value": "1px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "borderTopColor",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.922 0.922 0.922)"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "borderRadius",
+   "reference": "div",
+   "reference_value": "16px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "662px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "696px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "71.9219px"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 182,
+   "kind": "geometry",
+   "port_value": [
+    602,
+    690,
+    662,
+    18
+   ],
+   "reference": "div",
+   "reference_value": [
+    482.5,
+    365.5,
+    696,
+    71.92
+   ]
+  },
+  {
+   "detail": "span/span/div/span",
+   "index": 183,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "span/div/span/span",
+   "index": 184,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "div/span/span/span",
+   "index": 185,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "span/span/span/div",
+   "index": 186,
+   "kind": "tag",
+   "port": "div",
+   "reference": "svg"
+  },
+  {
+   "detail": "span/span/div/span",
+   "index": 187,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 188,
+   "kind": "tag",
+   "port": "div",
+   "reference": "path"
+  },
+  {
+   "detail": "div/span/div/span",
+   "index": 189,
+   "kind": "tag",
+   "port": "span",
+   "reference": "path"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "style",
+   "port_value": "12px",
+   "property": "fontSize",
+   "reference": "div",
+   "reference_value": "13px"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "lineHeight",
+   "reference": "div",
+   "reference_value": "normal"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "color",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "style",
+   "port_value": "14.4px",
+   "property": "paddingLeft",
+   "reference": "div",
+   "reference_value": "0px"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "borderTopColor",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "style",
+   "port_value": "662px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "618px"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "style",
+   "port_value": "18px",
+   "property": "height",
+   "reference": "div",
+   "reference_value": "37.9219px"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "style",
+   "port_value": "0px",
+   "property": "minHeight",
+   "reference": "div",
+   "reference_value": "auto"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 190,
+   "kind": "geometry",
+   "port_value": [
+    602,
+    744,
+    662,
+    18
+   ],
+   "reference": "div",
+   "reference_value": [
+    543.5,
+    382.5,
+    618,
+    37.92
+   ]
+  },
+  {
+   "detail": "div/span/div/span",
+   "index": 191,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 192,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "color",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 192,
+   "kind": "style",
+   "port_value": "color(display-p3 0.2 0.2 0.2)",
+   "property": "borderTopColor",
+   "reference": "div",
+   "reference_value": "color(display-p3 0.4 0.4 0.4)"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 192,
+   "kind": "style",
+   "port_value": "662px",
+   "property": "width",
+   "reference": "div",
+   "reference_value": "618px"
+  },
+  {
+   "detail": "span/div/span/div",
+   "index": 192,
+   "kind": "geometry",
+   "port_value": [
+    602,
+    762,
+    662,
+    18
+   ],
+   "reference": "div",
+   "reference_value": [
+    543.5,
+    402.5,
+    618,
+    17.92
+   ]
+  },
+  {
+   "detail": "div/span/div/span",
+   "index": 193,
+   "kind": "tag",
+   "port": "span",
+   "reference": "div"
+  }
+ ],
+ "port_nodes": 438,
+ "reference_nodes": 194,
+ "rootScope": {
+  "port": {
+   "cls": [
+    "workspace-main"
+   ],
+   "marker": false,
+   "rect": [
+    220,
+    0,
+    1220,
+    900
+   ],
+   "tag": "main"
+  },
+  "reference": {
+   "cls": [
+    "s1fsgade"
+   ],
+   "marker": true,
+   "rect": [
+    220,
+    0,
+    1220,
+    900
+   ],
+   "tag": "div"
+  }
+ }
+}

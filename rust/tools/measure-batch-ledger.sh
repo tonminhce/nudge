@@ -123,6 +123,19 @@ if [ -n "$PSQL" ]; then
     "select type, count(*) from core.\"fieldMetadata\" where name=\$\$targetProbe\$\$ group by type;" | tr '\n' ';')"
 fi
 
+# The probe identity must be the reference's identity: the live reference's Admin role carries
+# canAccessAllTools=false (read-only measurement on :3001) and the port's product default is false
+# too (the DDL default and auth/service.rs both say false). A parity workspace whose Admin was
+# promoted by a test fixture keeps canAccessAllTools=true, which hands the tool-bucket flag to the
+# probe and makes the port answer 400 where the reference answers 403. Re-assert the product default
+# for the probe's own workspace so the measurement compares like with like.
+if [ -n "$PSQL" ]; then
+  PROBE_ROLE_RESET=$("$PSQL" -h 127.0.0.1 -p 5444 -U postgres -d "$DB" -tAc "update core.role set \"canAccessAllTools\" = false where \"workspaceId\" = '$WS' and label = 'Admin';" 2>&1)
+  say "PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET=$PROBE_ROLE_RESET"
+  PROBE_ROLE_STATE=$("$PSQL" -h 127.0.0.1 -p 5444 -U postgres -d "$DB" -tAc "select label || ':' || \"canAccessAllTools\" from core.role where \"workspaceId\" = '$WS' order by label;" | tr '\n' ';')
+  say "PROBE_IDENTITY_ROLES=$PROBE_ROLE_STATE"
+fi
+
 kill "$SEED_PID" 2>/dev/null || true
 wait "$SEED_PID" 2>/dev/null || true
 SEED_STOPPED_RC=$?

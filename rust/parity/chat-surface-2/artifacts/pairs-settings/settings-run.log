@@ -1,0 +1,26 @@
+SETTINGS_PAIR_mcp_light_RC=0 delta=1249 nodes=603/438 byKind={"attribute": 50, "geometry": 115, "node-count": 1, "style": 719, "tag": 323, "text": 41}
+SETTINGS_PIX_mcp_light_RC=0
+SETTINGS_PAIR_mcp_dark_RC=0 delta=1249 nodes=603/438 byKind={"attribute": 50, "geometry": 115, "node-count": 1, "style": 719, "tag": 323, "text": 41}
+SETTINGS_PIX_mcp_dark_RC=0
+SETTINGS_PAIR_models_light_RC=0 delta=913 nodes=350/438 byKind={"attribute": 22, "geometry": 88, "node-count": 1, "style": 504, "tag": 262, "text": 36}
+SETTINGS_PIX_models_light_RC=0
+SETTINGS_PAIR_models_dark_RC=0 delta=914 nodes=350/438 byKind={"attribute": 22, "geometry": 88, "node-count": 1, "style": 505, "tag": 262, "text": 36}
+SETTINGS_PIX_models_dark_RC=0
+SETTINGS_PAIR_overview_light_RC=0 delta=1249 nodes=603/438 byKind={"attribute": 50, "geometry": 115, "node-count": 1, "style": 719, "tag": 323, "text": 41}
+SETTINGS_PIX_overview_light_RC=0
+SETTINGS_PAIR_overview_dark_RC=0 delta=1249 nodes=603/438 byKind={"attribute": 50, "geometry": 115, "node-count": 1, "style": 719, "tag": 323, "text": 41}
+SETTINGS_PIX_overview_dark_RC=0
+SETTINGS_PAIR_skills_light_RC=0 delta=449 nodes=210/438 byKind={"attribute": 13, "geometry": 43, "node-count": 1, "style": 208, "tag": 167, "text": 17}
+SETTINGS_PIX_skills_light_RC=0
+SETTINGS_PAIR_skills_dark_RC=0 delta=449 nodes=210/438 byKind={"attribute": 13, "geometry": 43, "node-count": 1, "style": 208, "tag": 167, "text": 17}
+SETTINGS_PIX_skills_dark_RC=0
+SETTINGS_PAIR_tools_light_RC=0 delta=1126 nodes=9193/438 byKind={"attribute": 63, "geometry": 117, "node-count": 1, "style": 586, "tag": 321, "text": 38}
+SETTINGS_PIX_tools_light_RC=0
+SETTINGS_PAIR_tools_dark_RC=0 delta=1126 nodes=9193/438 byKind={"attribute": 63, "geometry": 117, "node-count": 1, "style": 586, "tag": 321, "text": 38}
+SETTINGS_PIX_tools_dark_RC=0
+SETTINGS_PAIR_usage_light_RC=0 delta=381 nodes=194/438 byKind={"attribute": 9, "geometry": 38, "node-count": 1, "style": 167, "tag": 156, "text": 10}
+SETTINGS_PIX_usage_light_RC=0
+SETTINGS_PAIR_usage_dark_RC=0 delta=381 nodes=194/438 byKind={"attribute": 9, "geometry": 38, "node-count": 1, "style": 167, "tag": 156, "text": 10}
+SETTINGS_PIX_usage_dark_RC=0
+SETTINGS_PAIR_LEGS=12
+SETTINGS_PAIRS_DONE

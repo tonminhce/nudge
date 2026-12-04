@@ -1,0 +1,1 @@
+{"delta_count": 1249, "by_kind": {"attribute": 50, "geometry": 115, "node-count": 1, "style": 719, "tag": 323, "text": 41}}
