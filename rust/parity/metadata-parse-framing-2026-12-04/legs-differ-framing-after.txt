@@ -1,0 +1,12 @@
+FRAMING ref  POST /metadata http=400 bytes=111
+   headers={"X-Powered-By": "Express", "vary": "Origin", "access-control-allow-origin": "http://127.0.0.1:3001", "access-control-allow-credentials": "true", "Access-Control-Expose-Headers": "WWW-Authenticate", "Content-Type": "application/json; charset=utf-8", "content-length": "111", "Date": "Fri, 04 Dec 2026 14:34:32 GMT", "Connection": "close"}
+   body={"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+FRAMING port POST /metadata http=400 bytes=111
+   headers={"content-type": "application/json; charset=utf-8", "content-length": "111", "access-control-allow-origin": "http://127.0.0.1:3095", "access-control-allow-credentials": "true", "access-control-expose-headers": "WWW-Authenticate", "vary": "Origin", "x-powered-by": "Express", "connection": "close", "date": "Fri, 04 Dec 2026 14:34:32 GMT"}
+   body={"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+FRAMING ref  POST /graphql http=400 bytes=111
+   headers={"X-Powered-By": "Express", "vary": "Origin", "access-control-allow-origin": "http://127.0.0.1:3001", "access-control-allow-credentials": "true", "Access-Control-Expose-Headers": "WWW-Authenticate", "Content-Type": "application/json; charset=utf-8", "content-length": "111", "Date": "Fri, 04 Dec 2026 14:34:32 GMT", "Connection": "close"}
+   body={"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+FRAMING port POST /graphql http=400 bytes=111
+   headers={"content-type": "application/json; charset=utf-8", "content-length": "111", "access-control-allow-origin": "http://127.0.0.1:3095", "access-control-allow-credentials": "true", "access-control-expose-headers": "WWW-Authenticate", "vary": "Origin", "x-powered-by": "Express", "connection": "close", "date": "Fri, 04 Dec 2026 14:34:32 GMT"}
+   body={"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}

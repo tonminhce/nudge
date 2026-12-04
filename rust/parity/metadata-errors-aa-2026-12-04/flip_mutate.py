@@ -392,12 +392,12 @@ MUTANTS = {
         "resend_workspace_invitation_root(ctx).await,\n"
         "        name if super::service::stub_root(name).is_some() => stub_root(ctx).await,",
         "        name if super::service::stub_root(name).is_some() => stub_root(ctx).await,",
-        "a dead app token must be refused by the invitation lookup rather than answered with the",
+        "the reference refuses a dead appTokenId with this exact pair",
     ),
     "invitation-uuid-cast-friendly-removed": (
         HDL,
         '        ))\n        .with_user_friendly_message("An error occurred."));',
-        '        ));',
+        '        )));',
         "the cast refusal has no descriptor of its own",
     ),
 }
