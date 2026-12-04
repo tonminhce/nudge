@@ -8,13 +8,14 @@ reference produces instead of the envelope shape.
 """
 
 import json
+import os
 import subprocess
 import urllib.error
 import urllib.request
 
 REF = "http://127.0.0.1:3001/metadata"
 PORT = "http://127.0.0.1:3097/metadata"
-SIGNED_HOST = "290cc51b-9d59-4e3e-8778-183aefd29b53.localhost"
+SIGNED_HOST = json.load(open(os.environ.get("MC_REF_TOKEN_FILE", "/tmp/mc-av-ref-token.json")))["origin"].split("://", 1)[1].split(":3001")[0]
 
 QUERY = {"query": "query { __typename }"}
 BAD_JSON = b'{"query": "query { __typename }", "x": }'

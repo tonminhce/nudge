@@ -19,9 +19,24 @@ import urllib.request
 
 REF = "http://127.0.0.1:3001/metadata"
 PORT = "http://127.0.0.1:3097/metadata"
-REF_HOST = "290cc51b-9d59-4e3e-8778-183aefd29b53.localhost"
-REF_TOKEN_FILE = "/tmp/mc-ae-ref-token.json"
+REF_TOKEN_FILE = "/tmp/mc-av-ref-token.json"
 PORT_TOKEN_FILE = "/tmp/mc-port-3097-token.json"
+
+
+def reference_host(path):
+    """The workspace host the reference routes on, read from the same file as the token.
+
+    Hardcoding a workspace id is what made this census stale: the reference was re-seeded onto a new
+    workspace, so every leg answered the old tenant (or a redirect) while the script still printed
+    `status=200` and the diff looked like a port regression. The token and its tenant are issued
+    together, so one file decides both.
+    """
+    with open(path) as handle:
+        origin = json.load(handle)["origin"]
+    return origin.split("://", 1)[1].split(":3001")[0]
+
+
+REF_HOST = reference_host(REF_TOKEN_FILE)
 
 SINGLE = "query A { __typename }"
 TWO_ANONYMOUS = "query { __typename } query { __typename }"

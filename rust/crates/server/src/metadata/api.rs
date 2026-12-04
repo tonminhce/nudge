@@ -2375,7 +2375,11 @@ mod tests {
     async fn a_request_without_a_query_declares_the_supported_methods() {
         let response = query_less_refusal(&HeaderMap::new());
 
-        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(
+            response.status(),
+            StatusCode::OK,
+            "leg a query-less frame: the reference answers 200 with the allow set, not a transport error"
+        );
         assert_eq!(
             response.headers()[ALLOW],
             METADATA_ALLOW_METHODS,
@@ -2503,11 +2507,31 @@ mod tests {
             }
         };
 
-        assert_eq!(parsed("\"B\"").as_deref(), Some("B"));
-        assert_eq!(parsed("7").as_deref(), Some("7"));
-        assert_eq!(parsed("true").as_deref(), Some("true"));
-        assert_eq!(parsed("{\"a\":1}").as_deref(), Some("{\"a\":1}"));
-        assert_eq!(parsed("[\"A\"]").as_deref(), Some("[\"A\"]"));
+        assert_eq!(
+            parsed("\"B\"").as_deref(),
+            Some("B"),
+            "leg a string operation name: the reference carries the name it was given"
+        );
+        assert_eq!(
+            parsed("7").as_deref(),
+            Some("7"),
+            "leg a number operation name: the reference stringifies the word, it does not drop it"
+        );
+        assert_eq!(
+            parsed("true").as_deref(),
+            Some("true"),
+            "leg a boolean operation name: the reference stringifies the word, it does not drop it"
+        );
+        assert_eq!(
+            parsed("{\"a\":1}").as_deref(),
+            Some("{\"a\":1}"),
+            "leg an object operation name: the reference stringifies the word, it does not drop it"
+        );
+        assert_eq!(
+            parsed("[\"A\"]").as_deref(),
+            Some("[\"A\"]"),
+            "leg an array operation name: the reference stringifies the word, it does not drop it"
+        );
         assert_eq!(
             parsed("null"),
             None,
@@ -2632,6 +2656,25 @@ mod tests {
                     json!({"errors": [{
                         "message": "Batching is not supported.",
                         "extensions": {"code": "BAD_REQUEST"}
+                    }]}),
+                ),
+            ),
+            (
+                "json body that does not parse",
+                JSON_CONTENT_TYPE,
+                b"".as_slice(),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    false,
+                    json!({"errors": [{
+                        "message": POST_BODY_INVALID_JSON,
+                        "extensions": {
+                            "code": "BAD_REQUEST",
+                            "originalError": {
+                                "name": "SyntaxError",
+                                "message": "Unexpected end of JSON input, \"\" is not valid JSON",
+                            },
+                        },
                     }]}),
                 ),
             ),

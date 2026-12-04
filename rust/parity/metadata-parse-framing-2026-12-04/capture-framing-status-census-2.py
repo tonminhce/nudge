@@ -9,12 +9,13 @@ the transport variants a differ might use. Prints status, Content-Type, length a
 """
 
 import json
+import os
 import urllib.error
 import urllib.request
 
 REF = "http://127.0.0.1:3001/metadata"
 PORT = "http://127.0.0.1:3097/metadata"
-SIGNED_HOST = "290cc51b-9d59-4e3e-8778-183aefd29b53.localhost"
+SIGNED_HOST = json.load(open(os.environ.get("MC_REF_TOKEN_FILE", "/tmp/mc-av-ref-token.json")))["origin"].split("://", 1)[1].split(":3001")[0]
 
 CASES = [
     ("invalid-document-syntax", b'{"query": "query {"}', "application/json", "POST"),

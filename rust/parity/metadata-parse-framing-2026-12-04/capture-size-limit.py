@@ -8,12 +8,13 @@ rather than a refusal, and the refusal shape past the limit is captured verbatim
 """
 
 import json
+import os
 import urllib.error
 import urllib.parse
 import urllib.request
 
 REF = "http://127.0.0.1:3001"
-REF_TOKEN = json.load(open("/tmp/mc-ae-ref-token.json"))
+REF_TOKEN = json.load(open(os.environ.get("MC_REF_TOKEN_FILE", "/tmp/mc-av-ref-token.json")))
 REF_HOST = urllib.parse.urlsplit(REF_TOKEN["origin"]).netloc
 
 SIZES_MB = (2, 4, 5, 8, 10, 16)

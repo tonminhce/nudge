@@ -18,7 +18,7 @@ import urllib.request
 
 REF = "http://127.0.0.1:3001"
 PORT = os.environ.get("MC_PORT_ORIGIN", "http://127.0.0.1:3097")
-REF_TOKEN = json.load(open(os.environ.get("MC_REF_TOKEN_FILE", "/tmp/mc-ae-ref-token.json")))
+REF_TOKEN = json.load(open(os.environ.get("MC_REF_TOKEN_FILE", "/tmp/mc-av-ref-token.json")))
 REF_HOST = urllib.parse.urlsplit(REF_TOKEN["origin"]).netloc
 
 BODIES = {"empty_json_object": b"{}", "empty_body": b""}

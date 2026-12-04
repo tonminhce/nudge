@@ -104,7 +104,9 @@ FRAMING_MUTANTS = {
         API,
         '        Value::Array(_) => Some("array"),',
         '        Value::Array(_) => Some("object"),',
-        "leg body with an array variables value",
+        # the pin is one #[test] looping a table, so it aborts on the FIRST mismatched leg: the bracketed
+        # row precedes the array row in the table and asserts the same word.
+        "leg form document with a bracketed variables value",
     ),
     "boolean-word-is-object": (
         API,
@@ -116,7 +118,8 @@ FRAMING_MUTANTS = {
         API,
         '        Value::Number(_) => Some("number"),',
         '        Value::Number(_) => Some("string"),',
-        "leg body with a number variables value",
+        # same table-abort as array-word-is-object: the document-word row comes first and asserts "number".
+        "leg document parameter that is not a string",
     ),
     "empty-form-variables-exempt": (
         API,
@@ -135,24 +138,6 @@ FRAMING_MUTANTS = {
         "        }",
         "",
         "leg form body that is not a parameter pair",
-    ),
-    "query-less-gate-removed": (
-        API,
-        "    if body.query.is_none() {\n"
-        "        return Some(query_less_refusal(headers));\n"
-        "    }",
-        "",
-        "leg document parameter that is null",
-    ),
-    "query-less-refusal-status-400": (
-        API,
-        "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
-        "    declare_supported_methods(graphql_json_response(\n"
-        "        StatusCode::OK,",
-        "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
-        "    declare_supported_methods(graphql_json_response(\n"
-        "        StatusCode::BAD_REQUEST,",
-        "leg document parameter that is null",
     ),
     "null-document-refused": (
         API,
@@ -186,7 +171,9 @@ FRAMING_MUTANTS = {
         "        response\n"
         "    }",
         "    response",
-        "leg document parameter that is not a string",
+        # the first leg whose frame is built through the declaring helper is the array/batching refusal;
+        # the rows before it answer through query_less_refusal, which declares on its own line.
+        "leg json array body",
     ),
     "unknown-json-key-accepted": (
         API,
@@ -215,13 +202,15 @@ FRAMING_MUTANTS = {
         '                        "message": "Unexpected end of JSON input, \\"\\" is not valid JSON",',
         '                        "name": "TypeError",\n'
         '                        "message": "Unexpected end of JSON input, \\"\\" is not valid JSON",',
-        "leg json object with no document parameter",
+        "leg json body that does not parse",
     ),
     "parser-refusal-message-swapped": (
         API,
         PARSER_HEAD + '                "message": POST_BODY_INVALID_JSON,',
         PARSER_HEAD + '                "message": "Must provide query string.",',
-        "leg json object with no document parameter",
+        # the only witness of this frame is the empty-body leg; before it was added both parser mutants
+        # sat on the query-less leg, which asserts a different frame, and the flip read RC=0.
+        "leg json body that does not parse",
     ),
     "media-refusal-status-400": (
         API,
@@ -243,7 +232,8 @@ FRAMING_MUTANTS = {
         "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
         "    declare_supported_methods(graphql_json_response(\n"
         "        StatusCode::BAD_REQUEST,",
-        "leg json object with no document parameter answers 200 like the reference",
+        # the status of this refusal has a second, name-free witness: the direct pin in api.rs.
+        "leg a query-less frame",
     ),
     "query-less-gate-removed": (
         API,
@@ -251,13 +241,16 @@ FRAMING_MUTANTS = {
         "        return Some(query_less_refusal(headers));\n"
         "    }\n",
         "",
-        "leg json object with no document key is refused by the gate, not the document layer",
+        # Measured, not predicted: with the gate gone the null-document row is the first leg that
+        # aborts the table (api.rs:2926, "leg document parameter that is null: no frame answered"),
+        # because a body whose `query` is absent now parses instead of answering the query-less frame.
+        "leg document parameter that is null",
     ),
     "non-string-operation-name-dropped": (
         API,
         "        Some(other) => Some(other.to_string()),",
         "        Some(other) => other.as_str().map(str::to_string),",
-        "leg a non-string operation name reaches the document layer as a name",
+        "leg a number operation name",
     ),
     "resolution-status-is-ok": (
         API,
@@ -265,14 +258,17 @@ FRAMING_MUTANTS = {
         "        StatusCode::BAD_REQUEST",
         "    if error.code == OPERATION_RESOLUTION_FAILURE {\n"
         "        StatusCode::OK",
-        "leg resolution failures leave the status at 400",
+        # the assert interpolates the leg name in front of this text, and the word is HTTP status.
+        "resolution failures leave the HTTP status at 400",
     ),
     "multiple-operations-take-the-first": (
         "crates/server/src/metadata/api/graphql.rs",
         "        None if document.operations.len() == 1 => document.operations.iter().collect(),\n"
         "        None => return Err(GraphQlError::operation_resolution()),",
         "        None => document.operations.iter().collect(),",
-        "leg two anonymous operations are never executed",
+        # the owning pin is an_unresolvable_operation_is_refused_with_the_reference_status_and_frame,
+        # a different #[test] from the payload-framing pin, and its first table row is this one.
+        "leg two anonymous operations",
     ),
 }
 
