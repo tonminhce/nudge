@@ -100,6 +100,7 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
     ("onEventSubscription", OperationKind::Subscription),
     ("pieChartData", OperationKind::Query),
     ("removeQueryFromEventStream", OperationKind::Mutation),
+    ("renewToken", OperationKind::Mutation),
     ("resetCommandMenuItem", OperationKind::Mutation),
     ("signIn", OperationKind::Mutation),
     ("trackAnalytics", OperationKind::Mutation),

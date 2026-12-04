@@ -1,0 +1,9 @@
+metadata missing-token: status=200 content_type='application/json; charset=utf-8' bodyLen=209 UNAUTHENTICATED/Missing authentication token
+metadata malformed-bearer: status=200 content_type='application/json' bodyLen=209 UNAUTHENTICATED/Token invalid.
+metadata good: status=200 content_type='application/json; charset=utf-8' bodyLen=87 data=set
+core good: status=200 content_type='application/json' bodyLen=86 data=set
+core validation-unknown-field: status=200 content_type='application/json' bodyLen=102 data=set
+core validation-missing-arg: status=200 content_type='application/json' bodyLen=211 BAD_USER_INPUT/Missing required argument: "id" (UUID)
+core typename-alongside: status=200 content_type='application/json' bodyLen=155 BAD_USER_INPUT/This query cannot be executed as a singl
+core bad-payload-create: status=200 content_type='application/json' bodyLen=214 BAD_USER_INPUT/Missing required argument: "data" (objec
+core missing-token: status=200 content_type='application/json' bodyLen=218 UNAUTHENTICATED/Authentication required

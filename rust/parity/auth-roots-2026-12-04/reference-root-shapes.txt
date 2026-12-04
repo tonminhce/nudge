@@ -1,0 +1,121 @@
+TYPE AuthTokens kind=OBJECT
+  field tokens: AuthTokenPair!
+TYPE AvailableWorkspacesAndAccessTokens kind=OBJECT
+  field tokens: AuthTokenPair!
+  field availableWorkspaces: AvailableWorkspaces!
+TYPE ApiKey kind=OBJECT
+  field id: UUID!
+  field name: String!
+  field expiresAt: DateTime!
+  field revokedAt: DateTime
+  field createdAt: DateTime!
+  field updatedAt: DateTime!
+  field role: Role!
+TYPE ApiKeyToken kind=OBJECT
+  field token: String!
+TYPE SignUp kind=OBJECT
+  field loginToken: AuthToken!
+  field workspace: WorkspaceUrlsAndId!
+TYPE TwoFactorAuthenticationRecoveryCodeRedemption kind=OBJECT
+  field tokens: AuthTokenPair
+  field provisioningUri: String
+  field isTwoFactorAuthenticationReset: Boolean!
+TYPE Impersonate kind=OBJECT
+  field loginToken: AuthToken!
+  field workspace: WorkspaceUrlsAndId!
+TYPE StopImpersonation kind=OBJECT
+  field canRestoreImpersonatorSession: Boolean!
+TYPE EmailPasswordResetLink kind=OBJECT
+  field success: Boolean!
+TYPE InvalidatePassword kind=OBJECT
+  field success: Boolean!
+TYPE ResendEmailVerificationToken kind=OBJECT
+  field success: Boolean!
+TYPE VerifyEmailAndGetLoginToken kind=OBJECT
+  field loginToken: AuthToken!
+  field workspaceUrls: WorkspaceUrls!
+TYPE ValidatePasswordResetToken kind=OBJECT
+  field id: UUID!
+  field email: String!
+  field hasPassword: Boolean!
+TYPE CreateApiKeyInput kind=INPUT_OBJECT
+  input name: String!
+  input expiresAt: String!
+  input revokedAt: String
+  input roleId: UUID!
+TYPE RevokeApiKeyInput kind=INPUT_OBJECT
+  input id: UUID!
+TYPE GetApiKeyInput kind=INPUT_OBJECT
+  input id: UUID!
+TYPE ActivateWorkspaceInput kind=INPUT_OBJECT
+  input displayName: String
+TYPE AuthTokenPair kind=OBJECT
+  field accessOrWorkspaceAgnosticToken: AuthToken!
+  field refreshToken: AuthToken!
+TYPE AuthToken kind=OBJECT
+  field token: String!
+  field expiresAt: DateTime!
+TYPE Workspace kind=OBJECT
+  field id: UUID!
+  field displayName: String
+  field logo: String
+  field logoFileId: UUID
+  field inviteHash: String
+  field deletedAt: DateTime
+  field createdAt: DateTime!
+  field updatedAt: DateTime!
+  field allowImpersonation: Boolean!
+  field isPublicInviteLinkEnabled: Boolean!
+  field isCampaignClickTrackingEnabled: Boolean!
+  field isCampaignOpenTrackingEnabled: Boolean!
+  field workspaceDiscoverability: WorkspaceDiscoverability!
+  field trashRetentionDays: Float!
+  field eventLogRetentionDays: Float!
+  field workspaceMembersCount: Float
+  field activationStatus: WorkspaceActivationStatus!
+  field views: [View!]
+  field viewFields: [ViewField!]
+  field viewFilters: [ViewFilter!]
+  field viewFilterGroups: [ViewFilterGroup!]
+  field viewGroups: [ViewGroup!]
+  field viewSorts: [ViewSort!]
+  field metadataVersion: Float!
+  field databaseSchema: String
+  field subdomain: String!
+  field customDomain: String
+  field isGoogleAuthEnabled: Boolean!
+  field isGoogleAuthBypassEnabled: Boolean!
+  field isTwoFactorAuthenticationEnforced: Boolean!
+  field isPasswordAuthEnabled: Boolean!
+  field isPasswordAuthBypassEnabled: Boolean!
+  field isMicrosoftAuthEnabled: Boolean!
+  field isMicrosoftAuthBypassEnabled: Boolean!
+  field isCustomDomainEnabled: Boolean!
+  field isInternalMessagesImportEnabled: Boolean!
+  field allowedEmbeddingOrigins: [String!]
+  field iframeMediaPermissions: [IframeMediaPermission!]
+  field editableProfileFields: [String!]
+  field defaultRole: Role
+  field aiChatModelTier: AiModelTier!
+  field aiAgentModelTier: AiModelTier!
+  field isAutoModelSelectionEnabled: Boolean!
+  field aiModelIdByTier: JSON!
+  field aiEvaluationModelId: String
+  field aiChatDirectMessageAssistantMode: AiChatAssistantMode!
+  field aiChatInboxAssistantMode: AiChatAssistantMode!
+  field aiChatAssistantProfile: AiChatAssistantProfile!
+  field aiAdditionalInstructions: String
+  field workspaceCustomApplication: Application
+  field featureFlags: [FeatureFlag!]
+  field isInternalImportEnabled: Boolean!
+  field aiDataPolicy: AiDataPolicy
+  field billingSubscriptions: [BillingSubscription!]!
+  field installedApplications: [Application!]!
+  field currentBillingSubscription: BillingSubscription
+  field isTrialAvailable: Boolean!
+  field billingCustomer: BillingCustomer
+  field billingEntitlements: [BillingEntitlement!]!
+  field hasValidSignedEnterpriseKey: Boolean!
+  field hasValidEnterpriseValidityToken: Boolean!
+  field workspaceUrls: WorkspaceUrls!
+  field workspaceCustomApplicationId: String!

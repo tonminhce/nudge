@@ -1,0 +1,477 @@
+Query accessGroupPropagationProgress() -> AccessGroupPropagationProgress!  [not-authish]
+Query agentChatChannelRoles() -> [AgentChatChannelRole!]!  [not-authish]
+Query agentChatChannelSummaries() -> [AgentChatChannelSummary!]!  [not-authish]
+Query agentChatChannelThreadIds(channelId: UUID!, status: AgentChatChannelThreadStatus, assignment: AgentChatChannelAssignmentFilter, filter: AgentChatChannelThreadFilter, first: Int, after: String) -> AgentChatChannelThreadIds!  [not-authish]
+Query agentChatChannels() -> [AgentChatChannel!]!  [not-authish]
+Query agentChatOpenThreadsSummary() -> AgentChatOpenThreadsSummary!  [not-authish]
+Query agentRunInsights(agentId: UUID!, timeZone: String!) -> AgentRunInsights!  [not-authish]
+Query agentRunSummaries() -> [AgentRunSummary!]!  [not-authish]
+Query agentRuns(agentId: UUID!, limit: Int! = 100) -> [AgentRun!]!  [not-authish]
+Query aiChatUsage() -> AiChatUsage  [not-authish]
+Query aiChatUserCreditsUsage() -> AiChatUserCreditsUsage  [not-authish]
+Query apiKey(input: GetApiKeyInput!) -> ApiKey
+Query apiKeys() -> [ApiKey!]!
+Query appConnection(id: ID!) -> AppConnection!  [not-authish]
+Query appConnections(filter: ListAppConnectionsInput) -> [AppConnection!]!  [not-authish]
+Query appKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE) -> AppKeyValue  [not-authish]
+Query appMessageChannels(filter: ListAppMessageChannelsInput) -> [MessageChannel!]!  [not-authish]
+Query appMessageFolders(filter: ListAppMessageFoldersInput) -> [MessageFolder!]!  [not-authish]
+Query applicationConnectedAccounts(applicationId: UUID!) -> [ApplicationConnectedAccountDTO!]!  [not-authish]
+Query applicationConnectionProviders(applicationId: UUID!) -> [ApplicationConnectionProvider!]!  [not-authish]
+Query applicationCoreGraphqlSchema(applicationUniversalIdentifier: String!) -> String!  [not-authish]
+Query applicationRegistrationTarballUrl(id: String!) -> String  [not-authish]
+Query applicationSdkClientChecksums(applicationId: UUID!) -> SdkClientChecksums  [not-authish]
+Query barChartData(input: BarChartDataInput!) -> BarChartData!  [not-authish]
+Query billingPartnerCode() -> BillingPartnerCode!  [not-authish]
+Query billingPlans() -> [BillingPlan!]!  [not-authish]
+Query billingPortalSession(returnUrlPath: String, forPaymentMethodUpdate: Boolean) -> BillingSession!
+Query calendarChannels() -> [PublicCalendarChannel!]!  [not-authish]
+Query callRecordingIdForCalendarEvent(calendarEventId: UUID!) -> UUID  [not-authish]
+Query chatMessages(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String) -> [AgentMessage!]!  [not-authish]
+Query chatStreamCatchupChunks(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String) -> ChatStreamCatchupChunks!  [not-authish]
+Query chatThread(id: UUID!) -> AgentChatThread!  [not-authish]
+Query checkUserExists(email: String!, captchaToken: String) -> CheckUserExist!  [not-authish]
+Query checkWorkspaceInviteHashIsValid(inviteHash: String!) -> WorkspaceInviteHashValid!
+Query checkWorkspaceSubdomainAvailability(subdomain: String!) -> SubdomainAvailabilityDTO!
+Query commandMenuItem(id: UUID!) -> CommandMenuItem  [not-authish]
+Query commandMenuItems() -> [CommandMenuItem!]!  [not-authish]
+Query currentUser() -> User!  [not-authish]
+Query currentUserApplicationAuthorizations() -> [ApplicationAuthorization!]!
+Query currentUserSessions() -> [UserSession!]!
+Query currentWorkspace() -> Workspace!
+Query enterpriseCheckoutSession(billingInterval: String) -> String
+Query enterprisePortalSession(returnUrlPath: String) -> String
+Query enterpriseSubscriptionStatus() -> EnterpriseSubscriptionStatusDTO  [not-authish]
+Query eventLogs(input: EventLogQueryInput!) -> EventLogQueryResult!  [not-authish]
+Query exportApplication(universalIdentifier: UUID!, shouldIncludeDependencies: Boolean = false, shouldIncludeSourceFiles: Boolean = false, shouldIncludeSourceDependencies: Boolean = false, shouldIncludeLogicFunctionSources: Boolean = false, shouldIncludePublicAssets: Boolean = false) -> ApplicationExport!  [not-authish]
+Query field(id: UUID!) -> Field!  [not-authish]
+Query fields(paging: CursorPaging! = {first: 10}, filter: FieldFilter! = {}) -> FieldConnection!  [not-authish]
+Query findApplicationRegistrationByClientId(clientId: String!) -> PublicApplicationRegistration  [not-authish]
+Query findApplicationRegistrationByUniversalIdentifier(universalIdentifier: String!) -> ApplicationRegistration  [not-authish]
+Query findApplicationRegistrationMonitoring(id: String!, periodStart: DateTime, periodEnd: DateTime) -> ApplicationMonitoring!  [not-authish]
+Query findApplicationRegistrationStats(id: String!, periodStart: DateTime, periodEnd: DateTime) -> ApplicationRegistrationStats!  [not-authish]
+Query findApplicationRegistrationVariables(applicationRegistrationId: String!) -> [ApplicationRegistrationVariable!]!  [not-authish]
+Query findClaimableApplicationRegistration(sourcePackage: String, universalIdentifier: String) -> ClaimableApplicationRegistration  [not-authish]
+Query findInstallApplicationJobStatus(universalIdentifier: String!, jobId: String) -> JobStatus  [not-authish]
+Query findManyAgents() -> [Agent!]!  [not-authish]
+Query findManyApplicationRegistrations() -> [ApplicationRegistration!]!  [not-authish]
+Query findManyApplications() -> [Application!]!  [not-authish]
+Query findManyLogicFunctions() -> [LogicFunction!]!  [not-authish]
+Query findManyMarketplaceApps(universalIdentifiers: [String!]) -> [MarketplaceApp!]!  [not-authish]
+Query findManyPublicDomains() -> [PublicDomain!]!  [not-authish]
+Query findMarketplaceAppDetail(universalIdentifier: String!) -> MarketplaceAppDetail!  [not-authish]
+Query findOneAgent(input: AgentIdInput!) -> Agent!  [not-authish]
+Query findOneApplication(id: UUID, universalIdentifier: UUID) -> Application!  [not-authish]
+Query findOneApplicationRegistration(id: String!) -> ApplicationRegistration!  [not-authish]
+Query findOneLogicFunction(input: LogicFunctionIdInput!) -> LogicFunction!  [not-authish]
+Query findUninstallApplicationJobStatus(universalIdentifier: String!, jobId: String) -> JobStatus  [not-authish]
+Query findUpgradeApplicationJobStatus(universalIdentifier: String!, jobId: String) -> JobStatus  [not-authish]
+Query findWorkspaceAiStats() -> WorkspaceAiStats!
+Query findWorkspaceFromInviteHash(inviteHash: String!) -> WorkspaceFromInviteHash!
+Query findWorkspaceInvitations() -> [WorkspaceInvitation!]!
+Query frontComponent(id: UUID!) -> FrontComponent  [not-authish]
+Query frontComponents() -> [FrontComponent!]!  [not-authish]
+Query getAddressDetails(placeId: String!, token: String!) -> PlaceDetailsResult!  [not-authish]
+Query getAiSystemPromptPreview() -> AiSystemPromptPreview!  [not-authish]
+Query getApiKeyRoles() -> [Role!]!
+Query getApprovedAccessDomains() -> [ApprovedAccessDomain!]!  [not-authish]
+Query getAutoCompleteAddress(address: String!, token: String!, country: String, isFieldCity: Boolean) -> [AutocompleteResult!]!  [not-authish]
+Query getAvailablePackages(input: LogicFunctionIdInput!) -> JSON!  [not-authish]
+Query getConnectedImapSmtpCaldavAccount(id: UUID!) -> ConnectedImapSmtpCaldavAccount!  [not-authish]
+Query getEmailingDomains() -> [EmailingDomain!]!
+Query getInviteSuggestions() -> [InviteSuggestion!]!
+Query getJobs(jobIds: [String!]!) -> [JobStatus!]!  [not-authish]
+Query getLogicFunctionSourceCode(input: LogicFunctionIdInput!) -> String  [not-authish]
+Query getPageLayout(id: String!) -> PageLayout  [not-authish]
+Query getPageLayoutTab(id: String!) -> PageLayoutTab!  [not-authish]
+Query getPageLayoutTabs(pageLayoutId: String!) -> [PageLayoutTab!]!  [not-authish]
+Query getPageLayoutWidget(id: String!) -> PageLayoutWidget!  [not-authish]
+Query getPageLayoutWidgets(pageLayoutTabId: String!) -> [PageLayoutWidget!]!  [not-authish]
+Query getPageLayouts(objectMetadataId: String, pageLayoutType: PageLayoutType) -> [PageLayout!]!  [not-authish]
+Query getPermissionFlags() -> [PermissionFlag!]!  [not-authish]
+Query getPublicWorkspaceDataByDomain(origin: String) -> PublicWorkspaceData!
+Query getPublicWorkspaceDataById(id: UUID!) -> PublicWorkspaceDataSummary!
+Query getResourceCreditUsage() -> [BillingResourceCreditUsage!]!  [not-authish]
+Query getRole(id: UUID!) -> Role!  [not-authish]
+Query getRoles() -> [Role!]!  [not-authish]
+Query getSSOIdentityProviders() -> [FindAvailableSSOIDP!]!
+Query getToolIndex() -> [ToolIndexEntry!]!  [not-authish]
+Query getToolInputSchema(toolName: String!) -> JSON  [not-authish]
+Query getUsageAnalytics(input: UsageAnalyticsInput) -> UsageAnalytics!  [not-authish]
+Query getView(id: String!) -> View  [not-authish]
+Query getViewField(id: String!) -> ViewField  [not-authish]
+Query getViewFieldGroup(id: String!) -> ViewFieldGroup  [not-authish]
+Query getViewFieldGroups(viewId: String!) -> [ViewFieldGroup!]!  [not-authish]
+Query getViewFields(viewId: String!) -> [ViewField!]!  [not-authish]
+Query getViewFilter(id: String!) -> ViewFilter  [not-authish]
+Query getViewFilterGroup(id: String!) -> ViewFilterGroup  [not-authish]
+Query getViewFilterGroups(viewId: String) -> [ViewFilterGroup!]!  [not-authish]
+Query getViewFilters(viewId: String) -> [ViewFilter!]!  [not-authish]
+Query getViewGroup(id: String!) -> ViewGroup  [not-authish]
+Query getViewGroups(viewId: String) -> [ViewGroup!]!  [not-authish]
+Query getViewSort(id: String!) -> ViewSort  [not-authish]
+Query getViewSorts(viewId: String) -> [ViewSort!]!  [not-authish]
+Query getViews(objectMetadataId: String, viewTypes: [ViewType!]) -> [View!]!  [not-authish]
+Query getWorkspaceCreationDefaults() -> WorkspaceCreationDefaultsDTO!
+Query gettingStartedProgress() -> GettingStartedProgress!  [not-authish]
+Query gettingStartedWorkflowPreviews() -> [GettingStartedWorkflowPreview!]!  [not-authish]
+Query githubClaimAuthorizationUrl(applicationRegistrationId: String!) -> String!
+Query isApplicationStopped(applicationUniversalIdentifier: String!) -> Boolean!  [not-authish]
+Query lineChartData(input: LineChartDataInput!) -> LineChartData!  [not-authish]
+Query listPlans() -> [BillingPlan!]!  [not-authish]
+Query mcpServer(id: UUID!) -> McpServer  [not-authish]
+Query mcpServers() -> [McpServer!]!  [not-authish]
+Query messageSuppressions(input: FindMessageSuppressionsInput!) -> MessageSuppressionList!  [not-authish]
+Query metadataTranslations(input: MetadataTranslationsInput!) -> [MetadataTranslation!]!  [not-authish]
+Query minimalMetadata() -> MinimalMetadata!  [not-authish]
+Query mostlyEmptyFieldMetadataIds(objectMetadataId: UUID!) -> [UUID!]!  [not-authish]
+Query myApplicationPreferences() -> [ApplicationPreferences!]!  [not-authish]
+Query myCalendarChannels(connectedAccountId: UUID) -> [CalendarChannel!]!  [not-authish]
+Query myConnectedAccounts() -> [ConnectedAccountPublicDTO!]!  [not-authish]
+Query myMessageChannels(connectedAccountId: UUID) -> [MessageChannel!]!  [not-authish]
+Query myMessageFolders(messageChannelId: UUID) -> [MessageFolder!]!  [not-authish]
+Query myUserApplicationVariables() -> [WorkspaceMemberApplicationVariables!]!  [not-authish]
+Query navigationMenuItem(id: UUID!) -> NavigationMenuItem  [not-authish]
+Query navigationMenuItems() -> [NavigationMenuItem!]!  [not-authish]
+Query object(id: UUID!) -> Object!  [not-authish]
+Query objectRecordCounts() -> [ObjectRecordCount!]!  [not-authish]
+Query objects(paging: CursorPaging! = {first: 10}, filter: ObjectFilter! = {}) -> ObjectConnection!  [not-authish]
+Query pieChartData(input: PieChartDataInput!) -> PieChartData!  [not-authish]
+Query previewMessageCampaignAudience(input: PreviewMessageCampaignAudienceInput!) -> CampaignAudiencePreviewDTO!  [not-authish]
+Query previewMessageCampaignSend(input: PreviewMessageCampaignSendInput!) -> PreviewMessageCampaignSendOutputDTO!  [not-authish]
+Query publicMarketplaceAppDetail(universalIdentifier: String!) -> MarketplaceAppDetail!  [not-authish]
+Query publicMarketplaceApps() -> [MarketplaceApp!]!  [not-authish]
+Query recordPermissions(targets: [RecordTargetInput!]!) -> [RecordPermissionsResult!]!  [not-authish]
+Query recordSharing(target: RecordTargetInput!) -> RecordSharingDTO!  [not-authish]
+Query relatedRecordPaths() -> [RelatedRecordPath!]!  [not-authish]
+Query skill(id: UUID!) -> Skill  [not-authish]
+Query skills() -> [Skill!]!  [not-authish]
+Query timelineActivityTypes() -> [TimelineActivityType!]!  [not-authish]
+Query twoFactorAuthenticationBackupCodeStatus() -> TwoFactorAuthenticationBackupCodeStatus!
+Query twoFactorAuthenticationRecoveryStatus(userId: UUID!) -> TwoFactorAuthenticationRecoveryStatus!
+Query unsubscribeTopics() -> [UnsubscribeTopic!]!  [not-authish]
+Query usageLimits() -> [UsageLimit!]!  [not-authish]
+Query usageQuotaDefinitions() -> UsageQuotaDefinitions!  [not-authish]
+Query usageQuotaScopeConsumption(input: UsageQuotaScopeInput!) -> UsageQuotaScopeConsumption  [not-authish]
+Query usageQuotasWithConsumption() -> [UsageQuotaWithConsumption!]!  [not-authish]
+Query validatePasswordResetToken(passwordResetToken: String!) -> ValidatePasswordResetToken!
+Query validationRules(objectMetadataId: UUID!) -> [ValidationRule!]!  [not-authish]
+Query validationRulesReadingField(fieldMetadataId: UUID!) -> [ValidationRule!]!  [not-authish]
+Query webhook(id: UUID!) -> Webhook  [not-authish]
+Query webhooks() -> [Webhook!]!  [not-authish]
+Query workspaceApplicationAuthorizations(applicationId: UUID) -> [ApplicationAuthorization!]!
+Query workspaceApplicationConnectedMemberCounts() -> [ApplicationConnectedMemberCount!]!
+Mutation activateSkill(id: UUID!) -> Skill!  [not-authish]
+Mutation activateWorkspace(data: ActivateWorkspaceInput!) -> Workspace!
+Mutation addAgentChatMessageReaction(messageId: UUID!, emoji: String!) -> [AgentMessageReactionSummary!]!  [not-authish]
+Mutation addQueryToEventStream(input: AddQuerySubscriptionInput!) -> Boolean!  [not-authish]
+Mutation approveApplicationIframeMediaPermissions(applicationId: UUID!, approvedIframeMediaPermissions: [IframeMediaPermissionInput!]!) -> Application!  [not-authish]
+Mutation archiveInboxThread(input: ArchiveInboxThreadInput!) -> Boolean!  [not-authish]
+Mutation assignAgentChatThread(threadId: UUID!, assigneeWorkspaceMemberId: UUID) -> Boolean!
+Mutation assignRoleToAgent(agentId: UUID!, roleId: UUID!) -> Boolean!
+Mutation assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!) -> Boolean!
+Mutation attachRecordToInboxThread(input: InboxThreadRecordInput!) -> Boolean!  [not-authish]
+Mutation authorizeApp(clientId: String!, codeChallenge: String, redirectUrl: String!, state: String, scope: String, issuer: String, resource: String) -> AuthorizeApp!
+Mutation cancelMessageCampaign(input: CancelMessageCampaignInput!) -> CancelMessageCampaignOutputDTO!  [not-authish]
+Mutation cancelSwitchBillingInterval() -> BillingUpdate!  [not-authish]
+Mutation cancelSwitchBillingPlan() -> BillingUpdate!  [not-authish]
+Mutation cancelSwitchResourceCreditPrice() -> BillingUpdate!  [not-authish]
+Mutation checkCustomDomainValidRecords() -> DomainValidRecords  [not-authish]
+Mutation checkPublicDomainValidRecords(domain: String!) -> DomainValidRecords  [not-authish]
+Mutation checkoutSession(recurringInterval: SubscriptionInterval!, plan: BillingPlanKey!, requirePaymentMethod: Boolean! = true, successUrlPath: String) -> BillingSession!
+Mutation claimApplicationRegistrationOwnership(applicationRegistrationId: String!) -> ApplicationRegistration!  [not-authish]
+Mutation completeAppTarballUpload(fileId: UUID!) -> ApplicationRegistration!  [not-authish]
+Mutation completeApplicationFileUploads(applicationUniversalIdentifier: String!, fileIds: [UUID!]!) -> CompleteApplicationFileUploadsResult!  [not-authish]
+Mutation completeBookCallOnboardingStep(hasBookedCall: Boolean! = false, isAutoSkipped: Boolean! = false) -> OnboardingStepSuccess!  [not-authish]
+Mutation completeFileUpload(fileId: String!) -> FileWithSignedUrl!  [not-authish]
+Mutation completeNewWorkspaceLogoUpload(workspaceId: String!, fileId: String!) -> FileWithSignedUrl!
+Mutation completeWorkspaceLogoUpload(fileId: String!) -> FileWithSignedUrl!
+Mutation completeWorkspaceMemberProfilePictureUpload(fileId: String!) -> FileWithSignedUrl!
+Mutation connectApplicationWithApiKey(input: ConnectApplicationWithApiKeyInput!) -> UUID!
+Mutation createAgentChatChannel(input: CreateAgentChatChannelInput!) -> AgentChatChannel!  [not-authish]
+Mutation createApiKey(input: CreateApiKeyInput!) -> ApiKey!
+Mutation createAppMessageChannel(input: CreateAppMessageChannelInput!) -> MessageChannel!  [not-authish]
+Mutation createApplicationFileUploads(applicationUniversalIdentifier: String!, files: [ApplicationFileUploadRequestInput!]!) -> CreateApplicationFileUploadsResult!  [not-authish]
+Mutation createApplicationRegistration(input: CreateApplicationRegistrationInput!) -> CreateApplicationRegistration!  [not-authish]
+Mutation createApprovedAccessDomain(input: CreateApprovedAccessDomainInput!) -> ApprovedAccessDomain!  [not-authish]
+Mutation createBillingPaymentMethodSetupIntent() -> BillingPaymentIntent!  [not-authish]
+Mutation createCalendarEvent(input: CreateCalendarEventInput!) -> CreateCalendarEventOutput!  [not-authish]
+Mutation createChatThread(channelId: UUID) -> AgentChatThread!  [not-authish]
+Mutation createCommandMenuItem(input: CreateCommandMenuItemInput!) -> CommandMenuItem!  [not-authish]
+Mutation createDevelopmentApplication(universalIdentifier: String!, name: String!) -> DevelopmentApplication!  [not-authish]
+Mutation createEmailGroupChannel(input: CreateEmailGroupChannelInput!) -> CreateEmailGroupChannelOutput!
+Mutation createEmailingDomain(input: CreateEmailingDomainInput!) -> EmailingDomain!
+Mutation createFileUpload(filename: String!, size: Float!, fileFolder: FileFolder!, fieldMetadataId: String, fieldMetadataUniversalIdentifier: String) -> FileUploadTarget!  [not-authish]
+Mutation createFrontComponent(input: CreateFrontComponentInput!) -> FrontComponent!  [not-authish]
+Mutation createManyNavigationMenuItems(inputs: [CreateNavigationMenuItemInput!]!) -> [NavigationMenuItem!]!  [not-authish]
+Mutation createManyViewFieldGroups(inputs: [CreateViewFieldGroupInput!]!) -> [ViewFieldGroup!]!  [not-authish]
+Mutation createManyViewFields(inputs: [CreateViewFieldInput!]!) -> [ViewField!]!  [not-authish]
+Mutation createManyViewGroups(inputs: [CreateViewGroupInput!]!) -> [ViewGroup!]!  [not-authish]
+Mutation createMcpServer(input: CreateMcpServerInput!) -> McpServer!  [not-authish]
+Mutation createMessageSuppression(input: CreateMessageSuppressionInput!) -> MessageSuppression!  [not-authish]
+Mutation createNavigationMenuItem(input: CreateNavigationMenuItemInput!) -> NavigationMenuItem!  [not-authish]
+Mutation createNewWorkspaceLogoUpload(workspaceId: String!, filename: String!, size: Float!) -> FileUploadTarget!
+Mutation createOIDCIdentityProvider(input: SetupOIDCSsoInput!) -> SetupSso!  [not-authish]
+Mutation createObjectEvent(event: String!, recordId: UUID!, objectMetadataId: UUID!, properties: JSON) -> Analytics!  [not-authish]
+Mutation createOneAgent(input: CreateAgentInput!) -> Agent!  [not-authish]
+Mutation createOneField(input: CreateOneFieldMetadataInput!) -> Field!  [not-authish]
+Mutation createOneIndex(input: CreateOneIndexInput!) -> Index!  [not-authish]
+Mutation createOneLogicFunction(input: CreateLogicFunctionFromSourceInput!) -> LogicFunction!  [not-authish]
+Mutation createOneObject(input: CreateOneObjectInput!) -> Object!  [not-authish]
+Mutation createOneRole(createRoleInput: CreateRoleInput!) -> Role!  [not-authish]
+Mutation createPageLayout(input: CreatePageLayoutInput!) -> PageLayout!  [not-authish]
+Mutation createPageLayoutTab(input: CreatePageLayoutTabInput!) -> PageLayoutTab!  [not-authish]
+Mutation createPageLayoutWidget(input: CreatePageLayoutWidgetInput!) -> PageLayoutWidget!  [not-authish]
+Mutation createPublicDomain(domain: String!, applicationId: String!) -> PublicDomain!  [not-authish]
+Mutation createRelatedRecordPath(input: CreateRelatedRecordPathInput!) -> RelatedRecordPath!  [not-authish]
+Mutation createSAMLIdentityProvider(input: SetupSAMLSsoInput!) -> SetupSso!  [not-authish]
+Mutation createSkill(input: CreateSkillInput!) -> Skill!  [not-authish]
+Mutation createSubscriptionPaymentIntent(recurringInterval: SubscriptionInterval!, plan: BillingPlanKey!, requirePaymentMethod: Boolean! = true, successUrlPath: String, idempotencyKey: String!) -> BillingPaymentIntent!  [not-authish]
+Mutation createUnsubscribeTopic(input: CreateUnsubscribeTopicInput!) -> UnsubscribeTopic!  [not-authish]
+Mutation createUsageLimit(input: CreateUsageLimitInput!) -> UsageLimit!  [not-authish]
+Mutation createValidationRule(input: CreateValidationRuleInput!) -> ValidationRule!  [not-authish]
+Mutation createView(input: CreateViewInput!) -> View!  [not-authish]
+Mutation createViewField(input: CreateViewFieldInput!) -> ViewField!  [not-authish]
+Mutation createViewFieldGroup(input: CreateViewFieldGroupInput!) -> ViewFieldGroup!  [not-authish]
+Mutation createViewFilter(input: CreateViewFilterInput!) -> ViewFilter!  [not-authish]
+Mutation createViewFilterGroup(input: CreateViewFilterGroupInput!) -> ViewFilterGroup!  [not-authish]
+Mutation createViewGroup(input: CreateViewGroupInput!) -> ViewGroup!  [not-authish]
+Mutation createViewSort(input: CreateViewSortInput!) -> ViewSort!  [not-authish]
+Mutation createWebhook(input: CreateWebhookInput!) -> Webhook!  [not-authish]
+Mutation deactivateSkill(id: UUID!) -> Skill!  [not-authish]
+Mutation deleteAgentChatChannel(channelId: UUID!, destinationChannelId: UUID) -> Boolean!  [not-authish]
+Mutation deleteAppKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE) -> Boolean!  [not-authish]
+Mutation deleteAppMessageChannel(id: UUID!) -> MessageChannel!  [not-authish]
+Mutation deleteApplicationRegistration(id: String!) -> Boolean!  [not-authish]
+Mutation deleteApprovedAccessDomain(input: DeleteApprovedAccessDomainInput!) -> Boolean!  [not-authish]
+Mutation deleteCommandMenuItem(id: UUID!) -> CommandMenuItem!  [not-authish]
+Mutation deleteConnectedAccount(id: UUID!) -> ConnectedAccountPublicDTO!  [not-authish]
+Mutation deleteCurrentWorkspace() -> Workspace!
+Mutation deleteEmailGroupChannel(id: UUID!) -> MessageChannel!
+Mutation deleteEmailingDomain(id: String!) -> Boolean!
+Mutation deleteFrontComponent(id: UUID!) -> FrontComponent!  [not-authish]
+Mutation deleteManyNavigationMenuItems(ids: [UUID!]!) -> [NavigationMenuItem!]!  [not-authish]
+Mutation deleteMcpServer(id: UUID!) -> McpServer!  [not-authish]
+Mutation deleteMessageSuppression(id: UUID!) -> Boolean!  [not-authish]
+Mutation deleteNavigationMenuItem(id: UUID!) -> NavigationMenuItem!  [not-authish]
+Mutation deleteOneAgent(input: AgentIdInput!) -> Agent!  [not-authish]
+Mutation deleteOneField(input: DeleteOneFieldInput!) -> Field!  [not-authish]
+Mutation deleteOneIndex(input: DeleteOneIndexInput!) -> Index!  [not-authish]
+Mutation deleteOneLogicFunction(input: LogicFunctionIdInput!) -> LogicFunction!  [not-authish]
+Mutation deleteOneObject(input: DeleteOneObjectInput!) -> Object!  [not-authish]
+Mutation deleteOneRole(roleId: UUID!) -> String!  [not-authish]
+Mutation deletePublicDomain(domain: String!) -> Boolean!  [not-authish]
+Mutation deleteQueuedChatMessage(messageId: UUID!) -> Boolean!  [not-authish]
+Mutation deleteRelatedRecordPath(id: UUID!) -> RelatedRecordPath!  [not-authish]
+Mutation deleteSSOIdentityProvider(input: DeleteSsoInput!) -> DeleteSso!
+Mutation deleteSkill(id: UUID!) -> Skill!  [not-authish]
+Mutation deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMethodId: UUID!) -> DeleteTwoFactorAuthenticationMethod!
+Mutation deleteUnsubscribeTopic(id: String!) -> Boolean!  [not-authish]
+Mutation deleteUsageLimit(usageLimitId: UUID!) -> Boolean!  [not-authish]
+Mutation deleteUser() -> User!  [not-authish]
+Mutation deleteUserFromWorkspace(workspaceMemberIdToDelete: String!) -> UserWorkspace!
+Mutation deleteValidationRule(id: UUID!) -> ValidationRule!  [not-authish]
+Mutation deleteView(id: String!) -> Boolean!  [not-authish]
+Mutation deleteViewField(input: DeleteViewFieldInput!) -> ViewField!  [not-authish]
+Mutation deleteViewFieldGroup(input: DeleteViewFieldGroupInput!) -> ViewFieldGroup!  [not-authish]
+Mutation deleteViewFilter(input: DeleteViewFilterInput!) -> ViewFilter!  [not-authish]
+Mutation deleteViewFilterGroup(id: String!) -> Boolean!  [not-authish]
+Mutation deleteViewGroup(input: DeleteViewGroupInput!) -> ViewGroup!  [not-authish]
+Mutation deleteViewSort(input: DeleteViewSortInput!) -> Boolean!  [not-authish]
+Mutation deleteWebhook(id: UUID!) -> Webhook!  [not-authish]
+Mutation deleteWorkspaceInvitation(appTokenId: String!) -> String!
+Mutation destroyPageLayout(id: String!) -> Boolean!  [not-authish]
+Mutation destroyPageLayoutTab(id: String!) -> Boolean!  [not-authish]
+Mutation destroyPageLayoutWidget(id: String!) -> Boolean!  [not-authish]
+Mutation destroyView(id: String!) -> Boolean!  [not-authish]
+Mutation destroyViewField(input: DestroyViewFieldInput!) -> ViewField!  [not-authish]
+Mutation destroyViewFieldGroup(input: DestroyViewFieldGroupInput!) -> ViewFieldGroup!  [not-authish]
+Mutation destroyViewFilter(input: DestroyViewFilterInput!) -> ViewFilter!  [not-authish]
+Mutation destroyViewFilterGroup(id: String!) -> Boolean!  [not-authish]
+Mutation destroyViewGroup(input: DestroyViewGroupInput!) -> ViewGroup!  [not-authish]
+Mutation destroyViewSort(input: DestroyViewSortInput!) -> Boolean!  [not-authish]
+Mutation detachRecordFromInboxThread(input: InboxThreadRecordInput!) -> Boolean!  [not-authish]
+Mutation disconnectConnectedAccount(id: UUID!) -> ConnectedAccountPublicDTO!  [not-authish]
+Mutation duplicateDashboard(id: UUID!) -> DuplicatedDashboard!  [not-authish]
+Mutation duplicateMessageList(id: UUID!) -> DuplicatedMessageList!  [not-authish]
+Mutation editSSOIdentityProvider(input: EditSsoInput!) -> EditSso!
+Mutation emailPasswordResetLink(email: String!, workspaceId: UUID, captchaToken: String) -> EmailPasswordResetLink!
+Mutation endSubscriptionTrialPeriod() -> BillingEndTrialPeriod!  [not-authish]
+Mutation enqueueJob(input: EnqueueJobInput!) -> EnqueueJobResult!  [not-authish]
+Mutation enqueueJobs(input: EnqueueJobsInput!) -> EnqueueJobsResult!  [not-authish]
+Mutation enrichWorkspaceCompany() -> WorkspaceCompanyEnrichmentResult!
+Mutation executeOneLogicFunction(input: ExecuteOneLogicFunctionInput!) -> LogicFunctionExecutionResult!  [not-authish]
+Mutation generate(input: GenerateInput!) -> GenerateResult!  [not-authish]
+Mutation generateApiKeyToken(apiKeyId: UUID!, expiresAt: String!) -> ApiKeyToken!
+Mutation generateFrontComponentApplicationTokenPair(applicationId: UUID!) -> ApplicationTokenPair!
+Mutation generatePlaygroundToken() -> AuthToken!
+Mutation generateTransientToken() -> TransientToken!
+Mutation generateTwoFactorAuthenticationBackupCodes(otp: String) -> TwoFactorAuthenticationBackupCodes!
+Mutation generateTwoFactorAuthenticationRecoveryCode(userId: UUID!, otp: String) -> TwoFactorAuthenticationRecoveryCode!
+Mutation getAuthTokensFromLoginToken(loginToken: String!, origin: String!) -> AuthTokens!
+Mutation getAuthTokensFromOTP(otp: String!, loginToken: String!, captchaToken: String, origin: String!) -> AuthTokens!
+Mutation getAuthTokensFromSSOExchangeToken(ssoExchangeToken: String!) -> AuthTokens!
+Mutation getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode: String!, loginToken: String!, captchaToken: String, origin: String!) -> TwoFactorAuthenticationRecoveryCodeRedemption!
+Mutation getAuthorizationUrlForSSO(input: GetAuthorizationUrlForSSOInput!) -> GetAuthorizationUrlForSSO!
+Mutation getLoginTokenFromCredentials(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String, origin: String!) -> LoginToken!
+Mutation goBackToPreviousOnboardingStep() -> OnboardingStepNavigation!  [not-authish]
+Mutation grantApplicationCapabilities(input: GrantApplicationCapabilitiesInput!) -> ApplicationCapabilityGrant!  [not-authish]
+Mutation impersonate(userId: UUID!, workspaceId: UUID!) -> Impersonate!
+Mutation ingestAppMessages(input: IngestAppMessagesInput!) -> IngestAppMessagesOutput!  [not-authish]
+Mutation initiateOTPProvisioning(loginToken: String!, origin: String!) -> InitiateTwoFactorAuthenticationProvisioning!
+Mutation initiateOTPProvisioningForAuthenticatedUser() -> InitiateTwoFactorAuthenticationProvisioning!
+Mutation installApplication(universalIdentifier: String!, version: String) -> Application!  [not-authish]
+Mutation installMarketplaceApp(universalIdentifier: String!, version: String) -> Boolean!  [not-authish]
+Mutation markAgentChatThreadAsDoneInChannel(threadId: UUID!) -> Boolean!  [not-authish]
+Mutation markAppChannelThreadAsRead(input: MarkAppChannelThreadAsReadInput!) -> Boolean!  [not-authish]
+Mutation moveAgentChatThreadToChannel(threadId: UUID!, channelId: UUID) -> Boolean!  [not-authish]
+Mutation openDirectMessage(workspaceMemberId: UUID!) -> UUID!  [not-authish]
+Mutation prepareGettingStartedWorkflow(stepActionKey: GettingStartedStepActionKey!) -> GettingStartedWorkflow!  [not-authish]
+Mutation refreshEnterpriseValidityToken() -> Boolean!
+Mutation releaseEnterpriseServerBinding() -> EnterpriseLicenseInfoDTO!  [not-authish]
+Mutation removeAgentChatMessageReaction(messageId: UUID!, emoji: String!) -> [AgentMessageReactionSummary!]!  [not-authish]
+Mutation removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!) -> Boolean!  [not-authish]
+Mutation removeRecordShare(target: RecordTargetInput!, principal: RecordSharePrincipalInput!) -> RecordSharingDTO!  [not-authish]
+Mutation removeRoleFromAgent(agentId: UUID!) -> Boolean!  [not-authish]
+Mutation renewApplicationToken(applicationRefreshToken: String!) -> ApplicationTokenPair!
+Mutation renewToken(appToken: String!) -> AuthTokens!
+Mutation reopenAgentChatThreadInChannel(threadId: UUID!) -> Boolean!  [not-authish]
+Mutation reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!) -> Boolean!
+Mutation resendEmailVerificationToken(email: String!, affiliatePartnerName: String, origin: String!) -> ResendEmailVerificationToken!
+Mutation resendWorkspaceInvitation(appTokenId: String!) -> SendInvitations!
+Mutation resetAiChatAssistantProfile() -> AiChatAssistantProfile!  [not-authish]
+Mutation resetCommandMenuItem(id: UUID!) -> CommandMenuItem!  [not-authish]
+Mutation resetPageLayoutTabToDefault(id: String!) -> PageLayoutTab!  [not-authish]
+Mutation resetPageLayoutToDefault(id: String!) -> PageLayout!  [not-authish]
+Mutation resetPageLayoutWidgetToDefault(id: String!) -> PageLayoutWidget!  [not-authish]
+Mutation resetTimelineActivityType(id: UUID!) -> TimelineActivityType!  [not-authish]
+Mutation retryChatMessage(threadId: UUID!, modelId: String) -> SendChatMessageResult!  [not-authish]
+Mutation revokeAllOtherUserSessions() -> Int!
+Mutation revokeApiKey(input: RevokeApiKeyInput!) -> ApiKey
+Mutation revokeApplicationAuthorization(applicationAuthorizationId: UUID!) -> Boolean!
+Mutation revokeTwoFactorAuthenticationRecoveryCode(userId: UUID!) -> Boolean!
+Mutation revokeUserSession(userSessionId: UUID!) -> Boolean!
+Mutation revokeWorkspaceApplicationAuthorization(applicationAuthorizationId: UUID!) -> Boolean!
+Mutation rotateApplicationRegistrationClientSecret(id: String!) -> RotateClientSecret!  [not-authish]
+Mutation runAgent(input: RunAgentInput!) -> RunAgentResult!  [not-authish]
+Mutation runApplicationHealthCheck(applicationId: UUID!) -> ApplicationHealthCheckResult  [not-authish]
+Mutation runMyApplicationHealthCheck(applicationId: UUID!) -> ApplicationHealthCheckResult  [not-authish]
+Mutation saveImapSmtpCaldavAccount(handle: String!, connectionParameters: EmailAccountConnectionParameters!, id: UUID) -> ImapSmtpCaldavConnectionSuccess!  [not-authish]
+Mutation sendAppChannelMessage(input: SendAppChannelMessageInput!) -> SendAppChannelMessageOutput!  [not-authish]
+Mutation sendChatMessage(threadId: UUID!, text: String!, messageId: UUID!, browsingContext: JSON, modelId: String, fileAttachments: [FileAttachmentInput!], mentionedWorkspaceMemberIds: [UUID!], channelId: UUID, shouldAssistantReply: Boolean, isAssistantParticipant: Boolean, isAssistantMentioned: Boolean, recipientWorkspaceMemberIds: [UUID!]) -> SendChatMessageResult!  [not-authish]
+Mutation sendEmail(input: SendEmailInput!) -> SendEmailOutput!
+Mutation sendInboxMessage(input: SendInboxMessageInput!) -> SendInboxMessageResult!  [not-authish]
+Mutation sendInvitations(emails: [String!]!, roleId: UUID) -> SendInvitations!
+Mutation sendMessageCampaign(input: SendMessageCampaignInput!) -> SendMessageCampaignOutputDTO!  [not-authish]
+Mutation sendMessageCampaignTest(input: SendMessageCampaignTestInput!) -> SendEmailViaDomainOutput!  [not-authish]
+Mutation setAppKeyValue(input: SetAppKeyValueInput!) -> AppKeyValue!  [not-authish]
+Mutation setBillingPartnerCode(partnerCode: String!) -> BillingPartnerCode!  [not-authish]
+Mutation setEnterpriseKey(enterpriseKey: String!) -> EnterpriseLicenseInfoDTO!  [not-authish]
+Mutation setRecordPrivate(target: RecordTargetInput!, isPrivate: Boolean!) -> RecordSharingDTO!  [not-authish]
+Mutation setRecordShare(target: RecordTargetInput!, principal: RecordSharePrincipalInput!, accessLevel: RecordShareAccessLevel!) -> RecordSharingDTO!  [not-authish]
+Mutation setResourceCreditSubscriptionPrice(priceId: String!) -> BillingUpdate!  [not-authish]
+Mutation signIn(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String) -> AvailableWorkspacesAndAccessTokens!
+Mutation signOut(refreshToken: String) -> Boolean!
+Mutation signUp(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String, affiliatePartnerName: String) -> AvailableWorkspacesAndAccessTokens!
+Mutation signUpInNewWorkspace(input: SignUpInNewWorkspaceInput) -> SignUp!
+Mutation signUpInWorkspace(email: String!, password: String!, workspaceId: UUID, workspaceInviteHash: String, workspacePersonalInviteToken: String, captchaToken: String, locale: String, verifyEmailRedirectPath: String) -> SignUp!
+Mutation skipSyncEmailOnboardingStep(isAutoSkipped: Boolean! = false) -> OnboardingStepSuccess!
+Mutation snoozeAgentChatThreadInChannel(threadId: UUID!, snoozedUntil: DateTime!) -> Boolean!  [not-authish]
+Mutation startChannelSync(connectedAccountId: UUID!) -> ChannelSyncSuccess!  [not-authish]
+Mutation startWorkspaceSetupChat(companyContext: JSON, personContext: JSON) -> StartWorkspaceSetupChatResult!
+Mutation stopAgentChatStream(threadId: UUID!) -> Boolean!  [not-authish]
+Mutation stopGenerate(input: StopGenerateInput!) -> Boolean!  [not-authish]
+Mutation stopImpersonation() -> StopImpersonation!
+Mutation switchBillingPlan(plan: BillingPlanKey) -> BillingUpdate!  [not-authish]
+Mutation switchSubscriptionInterval() -> BillingUpdate!  [not-authish]
+Mutation syncAppMessageFolders(input: SyncAppMessageFoldersInput!) -> [MessageFolder!]!  [not-authish]
+Mutation syncApplication(manifest: JSON!, dryRun: Boolean, inferDeletionFromMissingEntities: Boolean) -> WorkspaceMigration!  [not-authish]
+Mutation syncMarketplaceCatalog() -> Boolean!  [not-authish]
+Mutation syncMcpServerTools(id: UUID!) -> McpServer!  [not-authish]
+Mutation trackAnalytics(type: AnalyticsType!, name: String, event: String, properties: JSON) -> Analytics!  [not-authish]
+Mutation transferApplicationRegistrationOwnership(applicationRegistrationId: String!, targetWorkspaceSubdomain: String!) -> ApplicationRegistration!  [not-authish]
+Mutation triggerAddPeopleToMessageListJob(input: TriggerAddPeopleToMessageListJobInput!) -> TriggerAddPeopleToMessageListJobResult!  [not-authish]
+Mutation triggerInstallApplication(input: TriggerInstallApplicationInput!) -> TriggerInstallApplicationResult!  [not-authish]
+Mutation triggerInstallApplicationJob(input: TriggerInstallApplicationJobInput!) -> TriggerInstallApplicationJobResult!  [not-authish]
+Mutation triggerUninstallApplication(input: TriggerUninstallApplicationInput!) -> TriggerUninstallApplicationResult!  [not-authish]
+Mutation triggerUninstallApplicationJob(input: TriggerUninstallApplicationJobInput!) -> TriggerUninstallApplicationJobResult!  [not-authish]
+Mutation triggerUpgradeApplication(input: TriggerUpgradeApplicationInput!) -> TriggerUpgradeApplicationResult!  [not-authish]
+Mutation uninstallApplication(universalIdentifier: String!) -> Boolean!  [not-authish]
+Mutation updateAgentChatChannel(channelId: UUID!, input: UpdateAgentChatChannelInput!) -> AgentChatChannel!  [not-authish]
+Mutation updateAgentChatThreadInboxState(threadIds: [UUID!]!, action: AgentChatInboxAction!, snoozedUntil: DateTime) -> [AgentChatThreadParticipant!]!  [not-authish]
+Mutation updateApiKey(input: UpdateApiKeyInput!) -> ApiKey
+Mutation updateAppMessageChannel(input: UpdateAppMessageChannelInput!) -> MessageChannel!  [not-authish]
+Mutation updateApplication(id: UUID!, input: UpdateApplicationInput!) -> Application!  [not-authish]
+Mutation updateApplicationRegistration(input: UpdateApplicationRegistrationInput!) -> ApplicationRegistration!  [not-authish]
+Mutation updateApplicationRegistrationVariable(input: UpdateApplicationRegistrationVariableInput!) -> ApplicationRegistrationVariable!  [not-authish]
+Mutation updateCalendarChannel(input: UpdateCalendarChannelInput!) -> CalendarChannel!  [not-authish]
+Mutation updateCommandMenuItem(input: UpdateCommandMenuItemInput!) -> CommandMenuItem!  [not-authish]
+Mutation updateEmailGroupChannel(input: UpdateEmailGroupChannelInput!) -> MessageChannel!
+Mutation updateFocusedTab(input: UpdateFocusedTabInput!) -> Boolean!  [not-authish]
+Mutation updateFrontComponent(input: UpdateFrontComponentInput!) -> FrontComponent!  [not-authish]
+Mutation updateGettingStarted(input: UpdateGettingStartedInput!) -> GettingStartedProgress!  [not-authish]
+Mutation updateInboxNotificationSettings(input: UpdateInboxNotificationSettingsInput!) -> UserWorkspace!  [not-authish]
+Mutation updateLabPublicFeatureFlag(input: UpdateLabPublicFeatureFlagInput!) -> FeatureFlag!  [not-authish]
+Mutation updateManyNavigationMenuItems(inputs: [UpdateOneNavigationMenuItemInput!]!) -> [NavigationMenuItem!]!  [not-authish]
+Mutation updateManyObjects(inputs: [UpdateOneObjectInput!]!) -> [Object!]!  [not-authish]
+Mutation updateManyViewGroups(inputs: [UpdateViewGroupInput!]!) -> [ViewGroup!]!  [not-authish]
+Mutation updateMcpServer(input: UpdateMcpServerInput!) -> McpServer!  [not-authish]
+Mutation updateMessageChannel(input: UpdateMessageChannelInput!) -> MessageChannel!  [not-authish]
+Mutation updateMessageFolder(input: UpdateMessageFolderInput!) -> MessageFolder!  [not-authish]
+Mutation updateMessageFolders(input: UpdateMessageFoldersInput!) -> [MessageFolder!]!  [not-authish]
+Mutation updateMyUserApplicationVariable(applicationUniversalIdentifier: String!, key: String!, value: String!) -> Boolean!  [not-authish]
+Mutation updateNavigationMenuItem(input: UpdateOneNavigationMenuItemInput!) -> NavigationMenuItem!  [not-authish]
+Mutation updateOneAgent(input: UpdateAgentInput!) -> Agent!  [not-authish]
+Mutation updateOneApplicationVariable(key: String!, value: String!, applicationId: UUID) -> Boolean!  [not-authish]
+Mutation updateOneField(input: UpdateOneFieldMetadataInput!) -> Field!  [not-authish]
+Mutation updateOneLogicFunction(input: UpdateLogicFunctionFromSourceInput!) -> Boolean!  [not-authish]
+Mutation updateOneObject(input: UpdateOneObjectInput!) -> Object!  [not-authish]
+Mutation updateOneRole(updateRoleInput: UpdateRoleInput!) -> Role!  [not-authish]
+Mutation updatePageLayout(id: String!, input: UpdatePageLayoutInput!) -> PageLayout!  [not-authish]
+Mutation updatePageLayoutTab(id: String!, input: UpdatePageLayoutTabInput!) -> PageLayoutTab!  [not-authish]
+Mutation updatePageLayoutWidget(id: String!, input: UpdatePageLayoutWidgetInput!) -> PageLayoutWidget!  [not-authish]
+Mutation updatePageLayoutWithTabsAndWidgets(id: String!, input: UpdatePageLayoutWithTabsInput!) -> PageLayout!  [not-authish]
+Mutation updatePasswordViaResetToken(passwordResetToken: String!, newPassword: String!) -> InvalidatePassword!
+Mutation updateSkill(input: UpdateSkillInput!) -> Skill!  [not-authish]
+Mutation updateTimelineActivityType(input: UpdateTimelineActivityTypeInput!) -> TimelineActivityType!  [not-authish]
+Mutation updateUnsubscribeTopic(input: UpdateUnsubscribeTopicInput!) -> UnsubscribeTopic!  [not-authish]
+Mutation updateUsageLimit(input: UpdateUsageLimitInput!) -> UsageLimit!  [not-authish]
+Mutation updateUserCreditsFallback(userCreditsFallback: UserCreditsFallback!) -> BillingCustomer!  [not-authish]
+Mutation updateUserEmail(newEmail: String!, verifyEmailRedirectPath: String) -> Boolean!
+Mutation updateValidationRule(input: UpdateValidationRuleInput!) -> ValidationRule!  [not-authish]
+Mutation updateView(id: String!, input: UpdateViewInput!) -> View!  [not-authish]
+Mutation updateViewField(input: UpdateViewFieldInput!) -> ViewField!  [not-authish]
+Mutation updateViewFieldGroup(input: UpdateViewFieldGroupInput!) -> ViewFieldGroup!  [not-authish]
+Mutation updateViewFilter(input: UpdateViewFilterInput!) -> ViewFilter!  [not-authish]
+Mutation updateViewFilterGroup(id: String!, input: UpdateViewFilterGroupInput!) -> ViewFilterGroup!  [not-authish]
+Mutation updateViewGroup(input: UpdateViewGroupInput!) -> ViewGroup!  [not-authish]
+Mutation updateViewSort(input: UpdateViewSortInput!) -> ViewSort!  [not-authish]
+Mutation updateWebhook(input: UpdateWebhookInput!) -> Webhook!  [not-authish]
+Mutation updateWorkspace(data: UpdateWorkspaceInput!) -> Workspace!
+Mutation updateWorkspaceAllowedEmbeddingOrigins(data: UpdateWorkspaceAllowedEmbeddingOriginsInput!) -> Workspace!
+Mutation updateWorkspaceIframeMediaPermissions(data: UpdateWorkspaceIframeMediaPermissionsInput!) -> Workspace!
+Mutation updateWorkspaceMemberRole(workspaceMemberId: UUID!, roleId: UUID!) -> WorkspaceMember!
+Mutation updateWorkspaceMemberSettings(input: UpdateWorkspaceMemberSettingsInput!) -> Boolean!
+Mutation uploadAppTarball(file: Upload!) -> ApplicationRegistration!  [not-authish]
+Mutation uploadApplicationFile(file: Upload!, applicationUniversalIdentifier: String!, fileFolder: FileFolder!, filePath: String!) -> File!  [not-authish]
+Mutation uploadFilesFieldFileByUniversalIdentifier(file: Upload!, fieldMetadataUniversalIdentifier: String!) -> FileWithSignedUrl!  [not-authish]
+Mutation uploadNewWorkspaceLogo(workspaceId: String!, file: Upload!) -> FileWithSignedUrl!
+Mutation uploadWorkspaceLogo(file: Upload!) -> FileWithSignedUrl!
+Mutation uploadWorkspaceMemberProfilePicture(file: Upload!) -> FileWithSignedUrl!
+Mutation upsertFieldPermissions(upsertFieldPermissionsInput: UpsertFieldPermissionsInput!) -> [FieldPermission!]!  [not-authish]
+Mutation upsertFieldsWidget(input: UpsertFieldsWidgetInput!) -> View!  [not-authish]
+Mutation upsertObjectPermissions(upsertObjectPermissionsInput: UpsertObjectPermissionsInput!) -> [ObjectPermission!]!  [not-authish]
+Mutation upsertPermissionFlags(upsertPermissionFlagsInput: UpsertPermissionFlagsInput!) -> [RolePermissionFlag!]!  [not-authish]
+Mutation upsertRowLevelPermissionRules(input: UpsertRowLevelPermissionRulesInput!) -> UpsertRowLevelPermissionRulesResult!  [not-authish]
+Mutation upsertViewWidget(input: UpsertViewWidgetInput!) -> View!  [not-authish]
+Mutation upsertWebPushSubscription(input: UpsertWebPushSubscriptionInput!) -> Boolean!  [not-authish]
+Mutation validateApprovedAccessDomain(input: ValidateApprovedAccessDomainInput!) -> ApprovedAccessDomain!  [not-authish]
+Mutation verifyEmailAndGetLoginToken(emailVerificationToken: String!, email: String!, captchaToken: String, origin: String!) -> VerifyEmailAndGetLoginToken!
+Mutation verifyEmailAndGetWorkspaceAgnosticToken(emailVerificationToken: String!, email: String!, captchaToken: String) -> AvailableWorkspacesAndAccessTokens!
+Mutation verifyEmailingDomain(id: String!) -> EmailingDomain!
+Mutation verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: String!) -> VerifyTwoFactorAuthenticationMethod!
+Subscription eventLogsLive(table: EventLogTable!, fieldFilters: [EventLogFieldFilterInput!]) -> [EventLogRecord!]  [not-authish]
+Subscription exportRecords(input: CreateRecordExportInput!) -> RecordExport!  [not-authish]
+Subscription logicFunctionLogs(input: LogicFunctionLogsInput!) -> LogicFunctionLogs!  [not-authish]
+Subscription onAgentChatEvent(threadId: UUID, agentUniversalIdentifier: UUID, threadKey: String, runId: UUID) -> AgentChatEvent!  [not-authish]
+Subscription onEventSubscription(eventStreamId: String!) -> EventSubscription  [not-authish]
