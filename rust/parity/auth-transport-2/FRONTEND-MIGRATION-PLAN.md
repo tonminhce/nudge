@@ -254,7 +254,7 @@ catalog; and workspace creation is already reachable from the port's own metadat
 REST pair would remove a surface, not move it.
 
 **Live two-sided capture** — lane boot on `:3067` against seeded `nudge_ui_parity`, token minted over
-`signIn`, reference on `:3001`; artifact `/tmp/rw-keep.txt`:
+`signIn`, reference on `:3001`; artifact `parity/auth-transport-2/roles-workspace-keep-2026-12-04.txt` (tracked, same capture):
 
 | probe | port | reference |
 | --- | --- | --- |
@@ -318,4 +318,4 @@ of `STUB_ROOTS` (`service.rs:13708`, `return_type` on the mutation side). The re
 the reference's own order), rewrites the `auth.rs:573`/`:604`-style pin for `/auth/sign-up`, and the
 `UI_PARITY.md:6994` row closes. Introspection cannot settle any of this at runtime — both planes answer
 `GraphQL introspection has been disabled` (measured on `:3001` and on the lane boot `:3067`,
-`/tmp/intro-debug.sh`), so the DTO comparison above is source-based on purpose.
+`parity/auth-transport-2/introspection-disabled-2026-12-04.txt` (tracked)), so the DTO comparison above is source-based on purpose.
