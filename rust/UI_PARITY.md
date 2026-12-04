@@ -13005,3 +13005,37 @@ intact.
   `no encryption key matches the envelope key id`. Measured on this lane by swapping in
   `git show HEAD:rust/crates/server/src/query/entry/graphql.rs` and replaying only those two legs,
   which read the same failure at the parent commit, so they are not a cost of this change.
+
+## Per-case framing pair for the five contentType rows (2026-12-04, same lane, follow-up)
+
+`every_core_writer_case_carries_the_framing_that_writer_owns` at
+`rust/crates/server/src/query/entry/graphql.rs:12868` replays the five ledger documents plus two
+framework controls through the response layers the mount actually applies: the core router is nested
+under `/graphql` the way `rust/crates/server/src/routes/mod.rs:62` nests it, then
+`json_content_charset`, `json_entity_tag` and `json_body_framing` in the `:91`-`:93` order. Each case
+asserts four things, none of them the status code (both writers answer 200): the subtype, the presence
+or absence of `content-length`, the absence of an entity tag, and whether the body keeps an exact size.
+Measured columns in `rust/parity/core-transport-shape-2026-12-05/pin-framing-pair.md`, raw probe lines
+in `pin-framing-pair-probe.log`.
+
+- Five bare cases: no `content-length`, no tag, `size_hint().exact()` = `None`. Giving up the size is
+  what makes the transport chunk the leg, and the wire columns of the same five legs in
+  `final-writer-battery.json` read `transfer-encoding: chunked`, `content-length` absent.
+- Two framework controls: `content-length: 167` and `31`, each equal to the byte count of the body the
+  leg reads back, and an exact size hint. The reference agrees on both numbers in the same artifact.
+- No case carries a tag on either writer, because `/graphql` is listed in `UNTAGGED_PREFIXES`
+  (`rust/crates/server/src/routes/json_etag.rs:19`). The reference's core plane matches that rather than
+  the "charset implies a tag" reading: over 48 legs it carries a tag on exactly one, the 400
+  body-parse refusal `bad-json-body`, and 0 of its 22 bare legs carry a `content-length` while 26 of 26
+  charset legs do.
+- Five flips, all rc 101 with 0 compile errors and byte-exact restore across the three files
+  (`flip-pins.md` round 2). `G4` is the one that isolates the framing half: the subtype stays bare and
+  only the streaming wrap is removed, and the `content-length` assert still fails.
+- Composing the layers over the bare sub-router with `uri("/")` is wrong and this pin caught it: all
+  three layers key on `request.uri().path()`, so a leg mounted at `/` came back charset with
+  `content-length: 32` **and** a `W/"20-…"` tag, which reads exactly like a writer bug. The nest has to
+  carry the mount path for the framing contract to be measurable in-process.
+- The capture also keeps the counter-evidence against an execution-phase rule: `control-meta-field-answer`
+  is served as `{"data":{"__typename":"Query"}}`, so execution ran, and the reference still answers it
+  with the charset writer and a declared length. The rule that fits all 48 legs is the payload the
+  client receives, not the phase the answer came from.

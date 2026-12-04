@@ -49,3 +49,27 @@ summary line, so the logged `F*_FAILED` values are one higher than the test coun
 F5 = 2, F6 = 3).
 
 Reproduction: `/tmp/ct-flips.sh`, log `/tmp/ct-flips.log`, per-flip output `/tmp/ct-flip-F[1-6].txt`.
+
+## Round 2: the framing pair
+
+Same idiom, run against `every_core_writer_case_carries_the_framing_that_writer_owns` after the
+fold request asked for a per-case assertion of the length/tag pairing. The restore is byte-exact over
+three files this time — `query/entry/graphql.rs` plus the two `routes/**` files the pair is composed
+from, touched only for the probe: `SHA_START=g=a85b4d868e21 f=c243931ebd8b e=f28a62357d86` equals
+`SHA_END`. G1–G3 filtered the four writer pins, G2–G5 the new pin alone. The `^error\[` recount is 0
+for every row, so each red is an assertion.
+
+| flip | break | rc | failing tests | assertion that fired |
+| --- | --- | --- | --- | --- |
+| G1 | `data_response` stamps `SERIALISED_JSON` instead of `writer_for(Some(key), false, &[])` | 101 | 3 | `case unknown-field-under-connection-node was answered by "application/json; charset=utf-8"` |
+| G2 | `json_body_framing` applied to every leg rather than only the bare ones | 101 | 1 | `the framework writer of case control-root-level-refusal gave up its size, so the transport chunks it` |
+| G3 | the executed-root arm of `writer_for` disabled | 101 | 4 | `an executed core root is answered by the engine writer`, then the case assert |
+| G4 | the framing layer stops streaming: `streamed_without_length(payload)` → `payload` | 101 | 1 | `the engine writer of case unknown-field-under-connection-node declared a length: ("application/json", Some("32"), None, Some(32), …)` |
+| G5 | `/graphql` removed from `UNTAGGED_PREFIXES` at `routes/json_etag.rs:19` | 101 | 1 | `case control-root-level-refusal carried an entity tag: (…, Some("W/\"a7-…\""), …)` |
+
+G4 is the row that answers the ask directly: the subtype stays bare, only the body keeps its size, and
+the `content-length` assert still goes red. G5 does the same job for the tag. Neither can be satisfied
+by the status code, which is 200 on both writers.
+
+Reproduction: `/tmp/ct-flips2.sh`, `/tmp/ct-flips3.sh`, logs `/tmp/ct-flips2.log`,
+`/tmp/ct-flips3.log`, per-flip output `/tmp/ct-flip2-G[1-3].txt`, `/tmp/ct-flip3-G[45].txt`.

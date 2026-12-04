@@ -12804,6 +12804,149 @@ mod tests {
         test_support::drop_workspace(&seeded).await;
     }
 
+    async fn core_framing_leg(
+        state: &AppState,
+        auth: &AuthContext,
+        document: &str,
+    ) -> (String, Option<String>, Option<String>, Option<u64>, String) {
+        use axum::http::header::CONTENT_LENGTH;
+        use axum::http::header::ETAG;
+        use axum::middleware;
+        use http_body::Body as _;
+        use tower::ServiceExt as _;
+
+        let app = Router::new()
+            .nest("/graphql", router())
+            .layer(middleware::from_fn(
+                crate::routes::json_charset::json_content_charset,
+            ))
+            .layer(middleware::from_fn(
+                crate::routes::json_etag::json_entity_tag,
+            ))
+            .layer(middleware::from_fn(
+                crate::routes::json_framing::json_body_framing,
+            ))
+            .with_state(state.clone());
+        let mut request = Request::builder()
+            .method(Method::POST)
+            .uri("/graphql")
+            .header(CONTENT_TYPE, "application/json")
+            .body(Body::from(json!({ "query": document }).to_string()))
+            .expect("building the core framing request");
+        request.extensions_mut().insert(auth.clone());
+
+        let response = app
+            .oneshot(request)
+            .await
+            .expect("serving the core framing request");
+        let writer = stamped_writer(&response);
+        let length = response
+            .headers()
+            .get(CONTENT_LENGTH)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
+        let tag = response
+            .headers()
+            .get(ETAG)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
+        let declared = response.body().size_hint().exact();
+        let bytes = axum::body::to_bytes(response.into_body(), 512_000)
+            .await
+            .expect("reading the core framing response");
+
+        (
+            writer,
+            length,
+            tag,
+            declared,
+            String::from_utf8_lossy(&bytes).into_owned(),
+        )
+    }
+
+    #[tokio::test]
+    async fn every_core_writer_case_carries_the_framing_that_writer_owns() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded core framing workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        let cases = [
+            (
+                "unknown-field-under-connection-node",
+                "query{ people(first:1){ edges { node { id bogusZzz } } } }",
+                TRANSPORT_JSON,
+            ),
+            (
+                "missing-required-argument",
+                "mutation{ destroyPerson { id } }",
+                TRANSPORT_JSON,
+            ),
+            (
+                "typename-alongside-root-field",
+                "query{ __typename people(first:1){ edges{ node{ id } } } }",
+                TRANSPORT_JSON,
+            ),
+            (
+                "page-layout-create-bad-payload",
+                "mutation{ createPerson { id } }",
+                TRANSPORT_JSON,
+            ),
+            (
+                "page-layout-destroy-bad-payload",
+                "mutation{ destroyPerson { id } }",
+                TRANSPORT_JSON,
+            ),
+            (
+                "control-root-level-refusal",
+                "query{ bogusRootZzz { id } }",
+                SERIALISED_JSON,
+            ),
+            (
+                "control-meta-field-answer",
+                "query{ __typename }",
+                SERIALISED_JSON,
+            ),
+        ];
+
+        for (case, document, writer) in cases {
+            let leg = core_framing_leg(&seeded.state, &auth, document).await;
+            assert_eq!(leg.0, writer, "case {case} was answered by {:?}", leg.0);
+            assert_eq!(leg.2, None, "case {case} carried an entity tag: {leg:?}");
+            if writer == TRANSPORT_JSON {
+                assert_eq!(
+                    leg.1, None,
+                    "the engine writer of case {case} declared a length: {leg:?}"
+                );
+                assert_eq!(
+                    leg.3, None,
+                    "the engine writer of case {case} kept an exact size, so the transport declares it"
+                );
+            } else {
+                let length_text = leg.4.len().to_string();
+                assert!(
+                    leg.1.as_ref().is_none_or(|value| value == &length_text),
+                    "the framework writer of case {case} declared {leg:?} for {} bytes",
+                    leg.4.len()
+                );
+                assert_eq!(
+                    leg.3,
+                    Some(leg.4.len() as u64),
+                    "the framework writer of case {case} gave up its size, so the transport chunks it"
+                );
+            }
+        }
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
     async fn live_graphql_body(
         state: &AppState,
         auth: &AuthContext,
