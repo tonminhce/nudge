@@ -1,0 +1,11 @@
+[2026-12-04T14:53:45Z] start batch=AW tip=5b5095b0 origin_main=20ec9439
+[2026-12-04T14:53:48Z] fmt leg rc=0 (0 output lines)
+[2026-12-04T14:54:03Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+[2026-12-04T14:54:04Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T14:54:06Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T14:54:09Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T14:54:09Z] harness precheck free_kib=207853364 db_state=reachable
+[2026-12-04T14:54:09Z] harness leg start (canonical test-workspace.sh)
+[2026-12-04T15:08:26Z] harness leg rc=101 passed=3533 failed=1 db_state=reachable db_loss_lines=0 redis_refusals=0 transitions=0
+[2026-12-04T15:08:26Z] gate RED: harness, nothing to record as green
+outer_rc=1
