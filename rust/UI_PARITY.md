@@ -11275,3 +11275,87 @@ same file; sessions run model `efficient`, each in its own worktree, none of the
 Nothing above is a parity claim: each family closes when its owner's re-measure shows the row gone with a
 two-sided capture under `rust/parity/`, and the batch AA gate runs once, after every fold.
 
+# The `/rest/ai` REST contract, and the dashboard-duplication capability (2026-12-04, branch `feature/rest-dispatch-2`, base `7d2bcd69`)
+
+Authored outside the `GENERATED api-surface-diff` markers on purpose: the first block is a premise
+correction about what the differ can see, the second is a capability gap the differ cannot see at all.
+Neither is a parity claim for the other lanes' files.
+
+## The briefed `route-missing` row for `/rest/ai` does not exist on the published tree
+
+Measured on `7d2bcd69` inside the markers (`:6601`/`:6697`, measure label
+`2026-12-04-4d95c361-seeded`, header `Rows: **89** … **49 groups**`): `route-missing` table rows = **0**,
+and no line between the markers names `/rest/ai`. The sentence quoted from the ledger - *"the AI
+generate-text surface is a tracked todo cluster"* - is the tuple `("/rest/ai/", …)` in
+`REST_TODO_GROUPS` (`rust/tools/api-surface-diff.py:6616-6617`), which `rest_group_note` (`:6634`) returns
+as a `known=` annotation at `:5697`, `:5720` and `:5756`. It labels rows, it does not create one.
+
+Two instrument facts decide what can be closed here:
+
+- the route-missing leg probes **GET only** (`:5702-5703`), and on `GET /rest/ai/generate-text` the
+  reference itself falls through to the record dispatcher - so the leg compares two dispatcher answers,
+  never the AI route.
+- `dispatch_clear_verdict` (`:5551`) is what makes a dispatcher refusal *look* like parity, and the
+  docstring at `:5555-5557` names this exact path as the case the #287 rule was written against.
+
+So the AI surface had no row to close; it had an unscored POST. The port was still wrong there, and the
+only honest deliverable is the measured contract plus a mount that reproduces it.
+
+## What the reference's AI controller answers, measured read-only
+
+Capture `rust/parity/rest-dispatch-2/ai-294-2026-12-04/reference-probes.json` (GET plus POST/PUT/DELETE
+whose bodies are invalid by construction; `writesIssued` states that no AI input field is present, so no
+generation handler is reached). The credential is minted with the ledger's own tool and decodes to
+`type=ACCESS` with `userId` / `userWorkspaceId` / `workspaceMemberId`, i.e. a **user session**, so the
+403 below comes from the permission-flag check and not from principal classification.
+
+| request (reference `:3001`, workspace `Host:`) | status | body |
+| --- | --- | --- |
+| `POST /rest/ai/generate-text` with `{`, `{"garbage":1}`, `[]`, and the same with `Content-Type: application/json` | 403 | 131 B `{"statusCode":403,"error":"Error","messages":["Entity performing the request does not have permission"],"code":"PERMISSION_DENIED"}`, `application/json; charset=utf-8` |
+| `POST` / `GET` without a credential | 403 | 92 B `{"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}`, bare `application/json`, chunked |
+| `GET` / `PUT` / `DELETE /rest/ai/generate-text` | 400 | 99 B dispatcher refusal `"'generate-text' is not a valid UUID"` |
+| `GET /rest/ai` | 400 | 100 B dispatcher refusal `"object 'ai' not found. eg: companies"` |
+
+The denial is decided upstream at `engine/metadata-modules/ai/ai-generate-text/controllers/ai-generate-text.controller.ts:42-59`
+(`@Controller(`${ApiPath.Rest}/ai`)` + `AccessPolicyGuard({authPrincipals: {userSession: {standard,
+impersonated, playground, workspaceAgnostic: false}, apiKey: true, oauthClient: true, application: true},
+requiredPermissionFlags: [PermissionFlagType.AI]})`), then `engine/guards/access-policy/access-policy.service.ts:72-78`
+throws `buildPermissionFlagDeniedException()` - `PermissionsException` with
+`PermissionsExceptionCode.PERMISSION_DENIED` whose message literal is `engine/permissions/permissions.exception.ts:195`.
+`@Post('generate-text')` is the only handler on the controller (`:76`), so the surface is POST-only and the
+GET/PUT/DELETE legs above are the dispatcher, not the AI route.
+
+## What landed on the port
+
+`rust/crates/server/src/routes/rest_app/ai_generate_text.rs` (new, in this lane's owned directory) registers
+`POST /rest/ai/generate-text` and answers the 131-byte frame when the caller's resolved permission flags do
+not include `AI`, reading the same `permissionFlags` list the port already exposes to `metadata/**`
+(`permissions/settings.rs:264-284`, the idiom mirrored from `metadata/api/validation_rules.rs:230-234`).
+Mount: `rust/crates/server/src/routes/rest_app/mod.rs:68-71`. Everything that is not that exact
+method-and-path pair is handed to `rest_plane`, so the dispatcher legs (99 B / 100 B) stay the dispatcher's
+answer instead of becoming a manufactured agreement.
+
+## What stays open, and why
+
+| leg | state | reason |
+| --- | --- | --- |
+| AI flag granted → the generation itself | OPEN, not this lane | the port has no AI REST runtime; `ai/**` is the ai lane's area. With the flag granted this mount falls through to the dispatcher, which is what happens today on every path. The reference would instead reach `ai-generate-text.controller.ts:87-91` and answer 503 `API_KEY_NOT_CONFIGURED` through `engine/metadata-modules/ai/filters/ai-api-exception.filter.ts` - a body no read-only probe can produce, because it needs a role carrying the AI flag and the ledger credential is the only mintable one |
+| `Deprecation` header (`@Header` at `:77`, value from `ai-generate-text-deprecation-header-value.constant.ts`) | UNMEASURABLE | the guard denies before the handler, and the captured header names on every denied leg contain no `deprecation`; it can only be observed on a response the read-only rule forbids producing |
+| `apiKey` / `oauthClient` / `application` principals (`apiKey: true, oauthClient: true, application: true` at `:53-55`) | OPEN | principal classification throws `AuthPrincipalRefusedException` (`access-policy.service.ts:50`) for a `workspaceAgnostic` session - a frame this lane has not measured, and minting those principals needs a write to the reference, which the standing rule now forbids |
+| differ coverage of this POST | OPEN, deliberate | a blanket POST probe over the reference-declared route set is not admissible: an empty-body `POST /rest/companies` **created a row** on a port instance and is the same shape the reference accepts on record routes (see `rust/parity/rest-dispatch-2/framing-281-2026-12-04/README.md`, "Incident"). Only a per-path, rejected-by-construction leg is safe, and that is a separate instrument task |
+
+## CAPABILITY residual: duplicating a dashboard does not exist in the port
+
+This is the row DECISION 1 asked to keep as a capability gap rather than close with a stub route. The port
+has **no dashboard duplication**: registering `POST /rest/dashboards/{id}/duplicate` to only refuse would
+clear a ledger line without the feature, which is the failure mode the whole batch is trying to stop.
+
+| axis | reference | port |
+| --- | --- | --- |
+| route | `modules/dashboard/controllers/dashboard.controller.ts:16` (`@Controller(`${ApiPath.Rest}/dashboards`)`) + `:32` (`@Post(':id/duplicate')`) | no REST mount; the path falls to the record dispatcher, which answers 400 `Cannot POST /rest/dashboards/{…}/duplicate` (`query/entry/rest.rs`) |
+| capability | `modules/dashboard/services/dashboard-duplication.service.ts:53` `duplicateDashboard()` - reads only `id,title,pageLayoutId,position` (`:28-33`), refuses when the source has no layout (`:81-89`), requires record-create permission on `dashboard` (`:95-106`), copies the page layout (`:109-114`), inserts the copy titled `appendCopySuffix(title)` at the same `position` (`:187-196`), and **destroys the orphaned layout if the insert fails** (`:164-175`) | nothing implements any of those steps |
+| return | `modules/dashboard/dtos/duplicated-dashboard.dto.ts`: `id`, `title`, `pageLayoutId`, `position`, `createdAt`, `updatedAt` | only a declaration exists: `StubRoot { name: "duplicateDashboard", kind: Mutation, return_type: "DuplicatedDashboard!" }` at `rust/crates/server/src/metadata/api/service.rs:13347-13351`, plus selection references at `metadata/api/selection.rs:4360/:4954/:6473` - a schema stub, no resolver |
+| why no ledger row scores it | the differ probes the templated path with the null UUID and GET only, so both sides answer the dispatcher's 228-byte refusal and the pair clears on shape | the same absence reads as agreement, which is exactly why it is recorded here instead |
+| success body | unmeasurable on this deployment: the reference workspace's `dashboard` table is empty, so no source row exists to duplicate | n/a |
+| who should take it | the coordinator - the work spans `modules/dashboard/**` equivalents (record insert + page-layout copy + rollback), i.e. a runner feature, not a route | - |
+

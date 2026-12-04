@@ -6618,7 +6618,9 @@ REST_TODO_GROUPS = (
     ("/app/charge", "billing is a tracked todo cluster"),
     ("/app/credits", "billing is a tracked todo cluster"),
     ("/mcp", "the MCP server surface is a tracked todo cluster"),
-    ("/rest/ai/", "the AI generate-text surface is a tracked todo cluster"),
+    ("/rest/ai/", "POST /rest/ai/generate-text answers the reference's permission denial from "
+                  "routes/rest_app/ai_generate_text.rs; the generation handler is a tracked todo "
+                  "cluster owned by the ai lane"),
     ("/rest/generate-text", "the AI generate-text surface is a tracked todo cluster"),
     ("/webhooks/google", "connected-account sync webhooks are a tracked todo cluster"),
     ("/webhooks/microsoft", "connected-account sync webhooks are a tracked todo cluster"),
