@@ -20,27 +20,49 @@ separates them.
 
 ## Port, same documents (from `port-metadata-errors.txt`, same probe)
 
+Before the response-extension seam (`417101bc`):
+
 | case | http | content-type |
 | --- | --- | --- |
 | `malformed-bearer` | 200 | `application/json; charset=utf-8` |
 | `wrong-token-type` | 200 | `application/json; charset=utf-8` |
 | every metadata validation case | 200 | `application/json; charset=utf-8` |
 
+After it, re-captured with `error-leg.sh` on this branch (`port-metadata-errors.txt`, and
+`compare-legs.py` reports `CASES=13 MATCH_HTTP=13/13 MATCH_CONTENTTYPE=13/13
+MATCH_HASLOCATIONS=13/13 MATCH_LOCATIONS=13/13 MATCH_CODE=13/13 MATCH_MESSAGE=13/13
+ENVELOPE_DRIFT=0`):
+
+| case | http | content-type |
+| --- | --- | --- |
+| `malformed-bearer` | 200 | `application/json` |
+| `wrong-token-type` | 200 | `application/json` |
+| every metadata validation case | 200 | `application/json; charset=utf-8` |
+
+Only the two rejected-credential rows moved; the validation rows kept the charset, which is the
+reference's own split.
+
 ## Where the port decides it
 
-- `rust/crates/server/src/metadata/api.rs:70` `JSON_CONTENT_TYPE = "application/json"` and
-  `graphql_json_response` (`metadata/api.rs:991`) set that bare value through
-  `negotiated_content_type` (`metadata/api.rs:1007`) — the metadata error writer already answers
+- `rust/crates/server/src/metadata/api.rs:71` `JSON_CONTENT_TYPE = "application/json"` and
+  `graphql_json_response` (`metadata/api.rs:992`) set that bare value through
+  `negotiated_content_type` (`metadata/api.rs:1008`) — the metadata error writer already answers
   `application/json`.
 - `rust/crates/server/src/routes/json_charset.rs:20` `json_content_charset` runs after the handler
   and rewrites a bare `application/json` to `application/json; charset=utf-8` on every path that
-  `keeps_bare_content_type` (`routes/json_charset.rs:11`) does not exempt: `/graphql*` on any
+  `keeps_bare_content_type` (`routes/json_charset.rs:19`) does not exempt: `/graphql*` on any
   status and `/rest/*` on 401/403 only. `/metadata` is not exempt, and the port answers both
-  metadata cases at 200, so the writer's bare header cannot survive to the wire from this file.
-- The middleware's own pins state that behaviour as a decision:
-  `routes/json_charset.rs:84` `the_graphql_plane_and_the_rest_authorisation_refusal_keep_a_bare_content_type`
-  and `routes/json_charset.rs:91` `every_other_json_leg_carries_the_utf8_charset`, which lists
-  `/metadata` among the legs that must carry the charset.
+  metadata cases at 200, so a writer on this plane cannot reach the wire bare from its own file.
+- The seam added on this branch is the second disjunct at `routes/json_charset.rs:32`: a response
+  carrying the `BareContentType` extension (`:12`, inserted by `mark_bare_content_type`, `:14`)
+  skips the rewrite. `metadata/api.rs:541` puts it on every `credential_rejection` answer, so the
+  rejected-credential rows keep the writer's bare header while the metadata validation rows —
+  written by `graphql_json_response` without the marker — still take the charset.
+- The middleware's own pins state which legs must carry the charset:
+  `routes/json_charset.rs:106` `the_graphql_plane_and_the_rest_authorisation_refusal_keep_a_bare_content_type`,
+  `routes/json_charset.rs:113` `a_marked_writer_leg_keeps_the_bare_content_type` (the marker half)
+  and `routes/json_charset.rs:122` `every_other_json_leg_carries_the_utf8_charset`, which still
+  lists `/metadata` — the unmarked `/metadata` leg, not the rejection path.
 - The five `:core/contentType` rows are a different writer:
   `rust/crates/server/src/query/entry/graphql.rs:94` `SERIALISED_JSON`
   (`application/json; charset=utf-8`) against `:95` `TRANSPORT_JSON`; `/graphql` is exempt from the
