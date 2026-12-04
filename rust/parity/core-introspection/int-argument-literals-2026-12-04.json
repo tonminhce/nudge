@@ -1,0 +1,722 @@
+{
+ "differAnchor": {
+  "coreRootFieldsLine": "3677",
+  "note": "api-surface-diff.py:313-314 derives portFileLine from src.index of this literal at measure time, so the differ self-heals; only hand-written ledger prose needs splicing.",
+  "previousLedgerAnchor": 3655
+ },
+ "firstPassVerdicts": {
+  "MODULE_RC": "101",
+  "RUSTFMT_RC": "1"
+ },
+ "gateNotes": {
+  "asyncWireFirstPass": "The wire leg initially asserted the search root at column 9; the real port position is column 8, so that leg read ASYNC_RC_FIRST_PASS=101 and the corrected assertion reads ASYNC_RC=0.",
+  "fmtAfterCheck": "RUSTFMT_RC read 1 on the pre-format tree (four hunks inside the new test, all whitespace); after cargo fmt it reads 0 and the pins were re-run (PINS_RC=0).",
+  "moduleLegSharedRedis": "The first query::entry::graphql::tests leg used redis://127.0.0.1:6380 db 35/36 (a host redis shared with concurrent runs) and read 72 passed / 1 failed in 30.94s, the failure being bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks timing out waiting for an inbound webhook connection. Re-run alone it passed twice (BULK1_RC=BULK2_RC=0, 2.3s each), and the whole module on a private redis://127.0.0.1:6411 read 73 passed / 0 failed in 14.45s (MODULE_RC=0). No assertion was changed and no timeout was raised."
+ },
+ "groupByNote": "The pre-fix groupBy legs in legsBeforeGuard are inconclusive: the probe document used an invalid groupBy entry shape, so the parser refused the groupBy argument before reaching limit/offsetForRecords. The post-fix groupBy legs use groupBy: [{jobTitle: true}]. The reference's declared type for those two arguments has never been captured, so no change was made there.",
+ "legsAfterGuard": {
+  "groupby-limit-float": {
+   "code": [],
+   "hasDataKey": true,
+   "locations": [],
+   "message": [],
+   "plane": "/graphql",
+   "query": "query{ peopleGroupBy(groupBy: [{jobTitle: true}], limit: 1.5){ count } }",
+   "status": 200,
+   "subCode": []
+  },
+  "groupby-limit-whole": {
+   "code": [],
+   "hasDataKey": true,
+   "locations": [],
+   "message": [],
+   "plane": "/graphql",
+   "query": "query{ peopleGroupBy(groupBy: [{jobTitle: true}], limit: 2.0){ count } }",
+   "status": 200,
+   "subCode": []
+  },
+  "groupby-offsetforrecords-float": {
+   "code": [],
+   "hasDataKey": true,
+   "locations": [],
+   "message": [],
+   "plane": "/graphql",
+   "query": "query{ peopleGroupBy(groupBy: [{jobTitle: true}], offsetForRecords: 1.5){ count } }",
+   "status": 200,
+   "subCode": []
+  },
+  "merge-cpi-float": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 11,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Int cannot represent non-integer value: 2.5"
+   ],
+   "plane": "/graphql",
+   "query": "mutation{ mergePeople(ids: [], conflictPriorityIndex: 2.5){ id } }",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "merge-cpi-int": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "At least 2 record IDs are required for merge"
+   ],
+   "plane": "/graphql",
+   "query": "mutation{ mergePeople(ids: [], conflictPriorityIndex: 2){ id } }",
+   "status": 200,
+   "subCode": [
+    "INVALID_QUERY_INPUT"
+   ]
+  },
+  "merge-cpi-string": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 11,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Int cannot represent non-integer value: \"2\""
+   ],
+   "plane": "/graphql",
+   "query": "mutation{ mergePeople(ids: [], conflictPriorityIndex: \"2\"){ id } }",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "people-first-float": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "invalid input syntax for type bigint: \"2.5\""
+   ],
+   "plane": "/graphql",
+   "query": "query{ people(first: 1.5){ edges { node { id } } } }",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "search-limit-bool": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Int cannot represent non-integer value: true"
+   ],
+   "plane": "/graphql",
+   "query": "query{ search(searchInput: \"acme\", limit: true){ edges { node { id } } } }",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "search-limit-float": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Int cannot represent non-integer value: 1.5"
+   ],
+   "plane": "/graphql",
+   "query": "query{ search(searchInput: \"acme\", limit: 1.5){ edges { node { id } } } }",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "search-limit-int": {
+   "code": [],
+   "hasDataKey": true,
+   "locations": [],
+   "message": [],
+   "plane": "/graphql",
+   "query": "query{ search(searchInput: \"acme\", limit: 2){ edges { node { id } } } }",
+   "status": 200,
+   "subCode": []
+  },
+  "search-limit-missing": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "limit is required"
+   ],
+   "plane": "/graphql",
+   "query": "query{ search(searchInput: \"acme\"){ edges { node { id } } } }",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "search-limit-string": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Int cannot represent non-integer value: \"60\""
+   ],
+   "plane": "/graphql",
+   "query": "query{ search(searchInput: \"acme\", limit: \"60\"){ edges { node { id } } } }",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "search-limit-whole-float": {
+   "code": [],
+   "hasDataKey": true,
+   "locations": [],
+   "message": [],
+   "plane": "/graphql",
+   "query": "query{ search(searchInput: \"acme\", limit: 2.0){ edges { node { id } } } }",
+   "status": 200,
+   "subCode": []
+  },
+  "upload-roots-served": {
+   "code": [
+    "FORBIDDEN"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "Entity performing the request does not have permission"
+   ],
+   "plane": "/graphql",
+   "query": "mutation{ abortFileUpload(fileId: \"00000000-0000-0000-0000-000000000000\") }",
+   "status": 200,
+   "subCode": [
+    "PERMISSION_DENIED"
+   ]
+  }
+ },
+ "legsBeforeGuard": {
+  "control-first": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "dataKeys": [
+    "people"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "invalid input syntax for type bigint: \"2.5\""
+   ],
+   "query": "query{ people(first:1.5){ edges { node { id } } } }",
+   "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "control-last": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "dataKeys": [
+    "people"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "invalid input syntax for type bigint: \"2.5\""
+   ],
+   "query": "query{ people(last:1.5){ edges { node { id } } } }",
+   "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "control-offset": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "dataKeys": [
+    "people"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "invalid input syntax for type bigint: \"1.5\""
+   ],
+   "query": "query{ people(offset:1.5){ edges { node { id } } } }",
+   "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"1.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "groupby-limit": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "dataKeys": [
+    "peopleGroupBy"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "Unidentified field in groupBy: field"
+   ],
+   "query": "query{ peopleGroupBy(groupBy:[{field:\"firstName\"}], limit:1.5){ __typename } }",
+   "raw": "{\"data\":{\"peopleGroupBy\":null},\"errors\":[{\"message\":\"Unidentified field in groupBy: field\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "groupby-limit-float": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "Unidentified field in groupBy: firstName"
+   ],
+   "plane": "/graphql",
+   "query": "query{ peopleGroupBy(groupBy:[{firstName:\"EXACT\"}], limit:1.5){ count } }",
+   "raw": "{\"data\":{\"peopleGroupBy\":null},\"errors\":[{\"message\":\"Unidentified field in groupBy: firstName\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "groupby-limit-int": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "Unidentified field in groupBy: firstName"
+   ],
+   "plane": "/graphql",
+   "query": "query{ peopleGroupBy(groupBy:[{firstName:\"EXACT\"}], limit:1){ count } }",
+   "raw": "{\"data\":{\"peopleGroupBy\":null},\"errors\":[{\"message\":\"Unidentified field in groupBy: firstName\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "groupby-offsetforrecords": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "dataKeys": [
+    "peopleGroupBy"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "Unidentified field in groupBy: field"
+   ],
+   "query": "query{ peopleGroupBy(groupBy:[{field:\"firstName\"}], offsetForRecords:1.5){ __typename } }",
+   "raw": "{\"data\":{\"peopleGroupBy\":null},\"errors\":[{\"message\":\"Unidentified field in groupBy: field\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "groupby-offsetforrecords-float": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "Unidentified field in groupBy: firstName"
+   ],
+   "plane": "/graphql",
+   "query": "query{ peopleGroupBy(groupBy:[{firstName:\"EXACT\"}], offsetForRecords:1.5){ count } }",
+   "raw": "{\"data\":{\"peopleGroupBy\":null},\"errors\":[{\"message\":\"Unidentified field in groupBy: firstName\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "integral-search-control": {
+   "code": [],
+   "dataKeys": [
+    "search"
+   ],
+   "hasDataKey": true,
+   "locations": [],
+   "message": [],
+   "query": "query{ search(searchInput:\"acme\", limit:1){ edges { node { id } } } }",
+   "raw": "{\"data\":{\"search\":{\"edges\":[]}}}",
+   "status": 200,
+   "subCode": []
+  },
+  "md-findmany-limit-float": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Cannot query field \"findManyPeople\" on type \"Query\"."
+   ],
+   "plane": "/metadata",
+   "query": "query{ findManyPeople(limit:1.5){ id } }",
+   "raw": "{\"errors\":[{\"message\":\"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "md-findmany-limit-string": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Cannot query field \"findManyPeople\" on type \"Query\"."
+   ],
+   "plane": "/metadata",
+   "query": "query{ findManyPeople(limit:\"5\"){ id } }",
+   "raw": "{\"errors\":[{\"message\":\"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "md-findmany-offset-float": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Cannot query field \"findManyPeople\" on type \"Query\"."
+   ],
+   "plane": "/metadata",
+   "query": "query{ findManyPeople(offset:1.5){ id } }",
+   "raw": "{\"errors\":[{\"message\":\"Cannot query field \\\"findManyPeople\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "md-people-first-float": {
+   "code": [
+    "GRAPHQL_VALIDATION_FAILED"
+   ],
+   "hasDataKey": false,
+   "locations": [
+    [
+     {
+      "column": 8,
+      "line": 1
+     }
+    ]
+   ],
+   "message": [
+    "Cannot query field \"people\" on type \"Query\"."
+   ],
+   "plane": "/metadata",
+   "query": "query{ people(first:1.5){ edges { node { id } } } }",
+   "raw": "{\"errors\":[{\"message\":\"Cannot query field \\\"people\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":8}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "merge-conflictpriorityindex": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "dataKeys": [
+    "mergePeople"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "conflictPriorityIndex is required"
+   ],
+   "query": "mutation{ mergePeople(ids:[], conflictPriorityIndex:1.5){ id } }",
+   "raw": "{\"data\":{\"mergePeople\":null},\"errors\":[{\"message\":\"conflictPriorityIndex is required\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "merge-cpi-string": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "conflictPriorityIndex is required"
+   ],
+   "plane": "/graphql",
+   "query": "mutation{ mergePeople(ids:[], conflictPriorityIndex:\"1\"){ id } }",
+   "raw": "{\"data\":{\"mergePeople\":null},\"errors\":[{\"message\":\"conflictPriorityIndex is required\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "search-limit": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "dataKeys": [
+    "search"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "limit is required"
+   ],
+   "query": "query{ search(searchInput:\"acme\", limit:1.5){ edges { node { id } } } }",
+   "raw": "{\"data\":{\"search\":null},\"errors\":[{\"message\":\"limit is required\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "search-limit-bool": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "limit is required"
+   ],
+   "plane": "/graphql",
+   "query": "query{ search(searchInput:\"acme\", limit:true){ edges { node { id } } } }",
+   "raw": "{\"data\":{\"search\":null},\"errors\":[{\"message\":\"limit is required\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  },
+  "search-limit-string": {
+   "code": [
+    "BAD_USER_INPUT"
+   ],
+   "hasDataKey": true,
+   "locations": [
+    null
+   ],
+   "message": [
+    "limit is required"
+   ],
+   "plane": "/graphql",
+   "query": "query{ search(searchInput:\"acme\", limit:\"5\"){ edges { node { id } } } }",
+   "raw": "{\"data\":{\"search\":null},\"errors\":[{\"message\":\"limit is required\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+   "status": 200,
+   "subCode": [
+    null
+   ]
+  }
+ },
+ "markers": {
+  "ARTIFACT_RC": "0",
+  "ASYNC_RC": "0",
+  "ASYNC_RC_FIRST_PASS": "101",
+  "BULK1_RC": "0",
+  "BULK2_RC": "0",
+  "CLIPPY_CHECKING_LINES": "1",
+  "CLIPPY_RC": "0",
+  "CLIPPY_WARNING_LINES": "0",
+  "CREATEDB_RC": "0",
+  "DROPDB_RC": "0",
+  "FLIP1_APPLIED": "0",
+  "FLIP1_GREEN_RC": "0",
+  "FLIP1_RED_RC": "101",
+  "FLIP1_RESTORE_EXACT": "1",
+  "FLIP2_APPLIED": "0",
+  "FLIP2_GREEN_RC": "0",
+  "FLIP2_RED_RC": "101",
+  "FLIP2_RESTORE_EXACT": "1",
+  "FLIP_DONE": "1",
+  "FLIP_HITS": "1",
+  "MODULE_END": "2026-12-04T00:34:33Z",
+  "MODULE_RC": "0",
+  "MODULE_START": "2026-12-04T00:34:18Z",
+  "PINS_RC": "0",
+  "RUSTFMT_RC": "0",
+  "TEST_RC": "0",
+  "UPLOAD_PIN_RC": "0"
+ },
+ "measuredAt": "2026-12-04T00:38:03Z",
+ "pinNames": [
+  "a_non_integer_literal_at_a_required_int_argument_position_names_the_position_and_its_value",
+  "the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them",
+  "a_float_literal_at_a_required_int_argument_position_refuses_before_the_handler_runs"
+ ],
+ "portBase": "http://127.0.0.1:3091",
+ "portGitSha": "a326a9315b021e3769bda7a3ce0815fe5800cd1f",
+ "portMergeBase": "90cabc50871d8a5e7261b8b270ca29b3ce98c91f",
+ "portServingBinarySha": "edbb9c28ba94",
+ "portWorktreeBlob": "b148d42d2d873b9b3a593422e1be5bd575af3b84",
+ "probeTypes": null,
+ "reference": {
+  "dockerSocketPing": "000",
+  "graphqlHttpCode": "000",
+  "verdict": "reference_unreachable"
+ },
+ "residual": {
+  "corePlaneHttpStatusForValidationRefusals": {
+   "codeDifferingLegs": 15,
+   "ownerNote": "workflow/core_list.rs holds the coreWorkflows refusal wording; outside this lane's query/** ownership.",
+   "port": 200,
+   "portWriter": "rust/crates/server/src/query/entry/graphql.rs:473",
+   "reference": 400,
+   "statusDifferingLegs": 32
+  },
+  "restPlaneParallelSite": "rust/crates/server/src/query/entry/rest.rs:1064 (rest-dispatch lane)"
+ },
+ "serverBuildRc": "0",
+ "trackedReferenceProofs": {
+  "corePlaneConnectionFloatForwardsToTheDatabase": {
+   "artifact": "rust/parity/core-introspection/float-at-first-recheck-2026-12-03.json",
+   "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}"
+  },
+  "corePlaneLiteralIntRefusal": {
+   "artifact": "rust/parity/workflow-roots/2026-12-03-wording-probes.json",
+   "cases": {
+    "lit-float-first": {
+     "case": "lit-float-first",
+     "data": null,
+     "errors": [
+      [
+       "Int cannot represent non-integer value: 1.5",
+       "GRAPHQL_VALIDATION_FAILED"
+      ]
+     ],
+     "httpStatus": 400
+    },
+    "lit-string-first": {
+     "case": "lit-string-first",
+     "data": null,
+     "errors": [
+      [
+       "Int cannot represent non-integer value: \"60\"",
+       "GRAPHQL_VALIDATION_FAILED"
+      ]
+     ],
+     "httpStatus": 400
+    }
+   },
+   "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+   "plane": "/graphql",
+   "side": "reference"
+  }
+ }
+}
