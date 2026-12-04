@@ -1,0 +1,276 @@
+{
+ "/auth/check-user": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/check-user\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/sign-up": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/sign-up\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/login-token": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/login-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/tokens": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/tokens\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/token": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/sign-out": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/sign-out\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/me": {
+  "get": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot GET /auth/me\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/roles": {
+  "get": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot GET /auth/roles\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/api-keys": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/api-keys\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/api-keys/token": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/api-keys/token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/api-keys/revoke": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/api-keys/revoke\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/verify-email": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/verify-email\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/resend-email-verification-token": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/resend-email-verification-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/email-password-reset-link": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/email-password-reset-link\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/validate-password-reset-token": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/validate-password-reset-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/update-password-via-reset-token": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/update-password-via-reset-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/workspace-invitations": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}"
+  },
+  "get": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot GET /auth/workspace-invitations\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/workspace-invitations/resend": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/workspace-invitations/resend\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/workspace-invitations/delete": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/workspace-invitations/delete\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/workspace-invitations/accept": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/workspace-invitations/accept\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/workspace-invite-hash-valid": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/workspace-invite-hash-valid\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/workspace-from-invite-hash": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/workspace-from-invite-hash\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/provision": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/otp/provision\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/provision-user": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/otp/provision-user\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/verify": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/otp/verify\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/tokens": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/otp/tokens\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/recovery/tokens": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/otp/recovery/tokens\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/backup-codes": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/otp/backup-codes\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/backup-codes/status": {
+  "get": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot GET /auth/otp/backup-codes/status\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/method/delete": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/otp/method/delete\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/otp/recovery/generate": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/otp/recovery/generate\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/workspace": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/workspace\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/workspace/activate": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/workspace/activate\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/impersonate": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/impersonate\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/impersonation/tokens": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/impersonation/tokens\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/stop-impersonation": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/stop-impersonation\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "/auth/sso/exchange-token": {
+  "post": {
+   "http": 404,
+   "cannotRoute": true,
+   "head": "{\"message\":\"Cannot POST /auth/sso/exchange-token\",\"error\":\"Not Found\",\"statusCode\":404}"
+  }
+ },
+ "introspection:metadata": {
+  "http": 200,
+  "fieldCount": 0,
+  "authNames": []
+ },
+ "introspection:graphql": {
+  "http": 200,
+  "fieldCount": 0,
+  "authNames": []
+ }
+}

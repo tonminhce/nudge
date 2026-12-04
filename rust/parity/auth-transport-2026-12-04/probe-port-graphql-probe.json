@@ -1,0 +1,261 @@
+[
+ {
+  "path": "/auth/check-user",
+  "op": "checkUserExists",
+  "http": 200,
+  "verdict": "DISPATCHED",
+  "msg": "Email is not a valid email address"
+ },
+ {
+  "path": "/auth/sign-up",
+  "op": "signUp",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/login-token",
+  "op": "getLoginTokenFromCredentials",
+  "http": 200,
+  "verdict": "PRESENT",
+  "msg": "Field \"getLoginTokenFromCredentials\" argument \"origin\" of type \"String!\" is required, but it was not provided."
+ },
+ {
+  "path": "/auth/tokens",
+  "op": "getAuthTokensFromLoginToken",
+  "http": 200,
+  "verdict": "DISPATCHED",
+  "msg": "Token invalid."
+ },
+ {
+  "path": "/auth/token",
+  "op": "renewToken",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/sign-out",
+  "op": "signOut",
+  "http": 200,
+  "verdict": "PRESENT",
+  "msg": "Field \"signOut\" must not have a selection since type \"Boolean!\" has no subfields."
+ },
+ {
+  "path": "/auth/me",
+  "op": "currentUser",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/api-keys",
+  "op": "createApiKey",
+  "http": 200,
+  "verdict": "PRESENT",
+  "msg": "Field \"CreateApiKeyInput.expiresAt\" of required type \"String!\" was not provided."
+ },
+ {
+  "path": "/auth/api-keys/token",
+  "op": "generateApiKeyToken",
+  "http": 200,
+  "verdict": "PRESENT",
+  "msg": "Field \"generateApiKeyToken\" argument \"expiresAt\" of type \"String!\" is required, but it was not provided."
+ },
+ {
+  "path": "/auth/api-keys/revoke",
+  "op": "revokeApiKey",
+  "http": 200,
+  "verdict": "PRESENT",
+  "msg": "Field \"RevokeApiKeyInput.id\" of required type \"UUID!\" was not provided."
+ },
+ {
+  "path": "/auth/verify-email",
+  "op": "verifyEmailAndGetLoginToken",
+  "http": 200,
+  "verdict": "PRESENT",
+  "msg": "Field \"verifyEmailAndGetLoginToken\" argument \"origin\" of type \"String!\" is required, but it was not provided."
+ },
+ {
+  "path": "/auth/resend-email-verification-token",
+  "op": "resendEmailVerificationToken",
+  "http": 200,
+  "verdict": "PRESENT",
+  "msg": "Field \"resendEmailVerificationToken\" argument \"origin\" of type \"String!\" is required, but it was not provided."
+ },
+ {
+  "path": "/auth/email-password-reset-link",
+  "op": "emailPasswordResetLink",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/validate-password-reset-token",
+  "op": "validatePasswordResetToken",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/update-password-via-reset-token",
+  "op": "updatePasswordViaResetToken",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/workspace-invitations",
+  "op": "sendInvitations",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/workspace-invitations",
+  "op": "findWorkspaceInvitations",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/workspace-invitations/resend",
+  "op": "resendWorkspaceInvitation",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/workspace-invitations/delete",
+  "op": "deleteWorkspaceInvitation",
+  "http": 200,
+  "verdict": "PRESENT",
+  "msg": "Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields."
+ },
+ {
+  "path": "/auth/workspace-invitations/accept",
+  "op": "signUpInWorkspace",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/workspace-invite-hash-valid",
+  "op": "checkWorkspaceInviteHashIsValid",
+  "http": 200,
+  "verdict": "DISPATCHED",
+  "msg": "inviteHash must be longer than or equal to 10 characters"
+ },
+ {
+  "path": "/auth/workspace-from-invite-hash",
+  "op": "findWorkspaceFromInviteHash",
+  "http": 200,
+  "verdict": "DISPATCHED",
+  "msg": "inviteHash must be longer than or equal to 10 characters"
+ },
+ {
+  "path": "/auth/otp/provision",
+  "op": "initiateOTPProvisioning",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/otp/provision-user",
+  "op": "initiateOTPProvisioningForAuthenticatedUser",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/otp/verify",
+  "op": "verifyTwoFactorAuthenticationMethodForAuthenticatedUser",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/otp/tokens",
+  "op": "getAuthTokensFromOTP",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/otp/recovery/tokens",
+  "op": "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/otp/backup-codes",
+  "op": "generateTwoFactorAuthenticationBackupCodes",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/otp/backup-codes/status",
+  "op": "twoFactorAuthenticationBackupCodeStatus",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/otp/method/delete",
+  "op": "deleteTwoFactorAuthenticationMethod",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/otp/recovery/generate",
+  "op": "generateTwoFactorAuthenticationRecoveryCode",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/workspace/activate",
+  "op": "activateWorkspace",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/impersonate",
+  "op": "impersonate",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/stop-impersonation",
+  "op": "stopImpersonation",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/sso/exchange-token",
+  "op": "getAuthTokensFromSSOExchangeToken",
+  "http": 200,
+  "verdict": "ANSWERED",
+  "msg": ""
+ },
+ {
+  "path": "/auth/roles",
+  "op": "__roles_probe__",
+  "http": 200,
+  "verdict": "ABSENT",
+  "msg": "Cannot query field \"roles\" on type \"Query\"."
+ },
+ {
+  "path": "/auth/workspace",
+  "op": "__createWorkspace_probe__",
+  "http": 200,
+  "verdict": "ABSENT",
+  "msg": "Cannot query field \"createWorkspace\" on type \"Mutation\"."
+ }
+]

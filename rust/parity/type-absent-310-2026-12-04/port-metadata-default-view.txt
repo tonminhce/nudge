@@ -1,0 +1,19 @@
+connect=http://127.0.0.1:3046/metadata host_header=(none) view=default(includeDeprecated omitted)
+RichTextBody             kind=OBJECT
+    field       markdown                   ?                       
+    field       tiptap                     ?                       
+IndexFilter              kind=INPUT_OBJECT
+    inputField  and                        ?                       
+    inputField  or                         ?                       
+    inputField  id                         ?                       
+Index                    kind=OBJECT
+    field       applicationId              ?                       
+    field       createdAt                  ?                       
+    field       id                         ?                       
+    field       indexFieldMetadataList     ?                       
+    field       indexType                  ?                       
+    field       indexWhereClause           ?                       
+    field       isSystemSideEffect         ?                       
+    field       isUnique                   ?                       
+    field       name                       ?                       
+    field       updatedAt                  ?                       

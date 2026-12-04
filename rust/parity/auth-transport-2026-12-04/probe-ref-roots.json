@@ -1,0 +1,249 @@
+{
+ "metadata": {
+  "total": 461,
+  "ops": {
+   "checkUserExists": {
+    "kind": "queryType",
+    "args": [
+     "email",
+     "captchaToken"
+    ]
+   },
+   "signUp": {
+    "kind": "mutationType",
+    "args": [
+     "email",
+     "password",
+     "captchaToken",
+     "locale",
+     "verifyEmailRedirectPath",
+     "affiliatePartnerName"
+    ]
+   },
+   "getLoginTokenFromCredentials": {
+    "kind": "mutationType",
+    "args": [
+     "email",
+     "password",
+     "captchaToken",
+     "locale",
+     "verifyEmailRedirectPath",
+     "origin"
+    ]
+   },
+   "getAuthTokensFromLoginToken": {
+    "kind": "mutationType",
+    "args": [
+     "loginToken",
+     "origin"
+    ]
+   },
+   "renewToken": {
+    "kind": "mutationType",
+    "args": [
+     "appToken"
+    ]
+   },
+   "signOut": {
+    "kind": "mutationType",
+    "args": [
+     "refreshToken"
+    ]
+   },
+   "currentUser": {
+    "kind": "queryType",
+    "args": []
+   },
+   "createApiKey": {
+    "kind": "mutationType",
+    "args": [
+     "input"
+    ]
+   },
+   "generateApiKeyToken": {
+    "kind": "mutationType",
+    "args": [
+     "apiKeyId",
+     "expiresAt"
+    ]
+   },
+   "revokeApiKey": {
+    "kind": "mutationType",
+    "args": [
+     "input"
+    ]
+   },
+   "verifyEmailAndGetLoginToken": {
+    "kind": "mutationType",
+    "args": [
+     "emailVerificationToken",
+     "email",
+     "captchaToken",
+     "origin"
+    ]
+   },
+   "resendEmailVerificationToken": {
+    "kind": "mutationType",
+    "args": [
+     "email",
+     "affiliatePartnerName",
+     "origin"
+    ]
+   },
+   "emailPasswordResetLink": {
+    "kind": "mutationType",
+    "args": [
+     "email",
+     "workspaceId",
+     "captchaToken"
+    ]
+   },
+   "validatePasswordResetToken": {
+    "kind": "queryType",
+    "args": [
+     "passwordResetToken"
+    ]
+   },
+   "updatePasswordViaResetToken": {
+    "kind": "mutationType",
+    "args": [
+     "passwordResetToken",
+     "newPassword"
+    ]
+   },
+   "sendInvitations": {
+    "kind": "mutationType",
+    "args": [
+     "emails",
+     "roleId"
+    ]
+   },
+   "findWorkspaceInvitations": {
+    "kind": "queryType",
+    "args": []
+   },
+   "resendWorkspaceInvitation": {
+    "kind": "mutationType",
+    "args": [
+     "appTokenId"
+    ]
+   },
+   "deleteWorkspaceInvitation": {
+    "kind": "mutationType",
+    "args": [
+     "appTokenId"
+    ]
+   },
+   "signUpInWorkspace": {
+    "kind": "mutationType",
+    "args": [
+     "email",
+     "password",
+     "workspaceId",
+     "workspaceInviteHash",
+     "workspacePersonalInviteToken",
+     "captchaToken",
+     "locale",
+     "verifyEmailRedirectPath"
+    ]
+   },
+   "checkWorkspaceInviteHashIsValid": {
+    "kind": "queryType",
+    "args": [
+     "inviteHash"
+    ]
+   },
+   "findWorkspaceFromInviteHash": {
+    "kind": "queryType",
+    "args": [
+     "inviteHash"
+    ]
+   },
+   "initiateOTPProvisioning": {
+    "kind": "mutationType",
+    "args": [
+     "loginToken",
+     "origin"
+    ]
+   },
+   "initiateOTPProvisioningForAuthenticatedUser": {
+    "kind": "mutationType",
+    "args": []
+   },
+   "verifyTwoFactorAuthenticationMethodForAuthenticatedUser": {
+    "kind": "mutationType",
+    "args": [
+     "otp"
+    ]
+   },
+   "getAuthTokensFromOTP": {
+    "kind": "mutationType",
+    "args": [
+     "otp",
+     "loginToken",
+     "captchaToken",
+     "origin"
+    ]
+   },
+   "getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {
+    "kind": "mutationType",
+    "args": [
+     "recoveryCode",
+     "loginToken",
+     "captchaToken",
+     "origin"
+    ]
+   },
+   "generateTwoFactorAuthenticationBackupCodes": {
+    "kind": "mutationType",
+    "args": [
+     "otp"
+    ]
+   },
+   "twoFactorAuthenticationBackupCodeStatus": {
+    "kind": "queryType",
+    "args": []
+   },
+   "deleteTwoFactorAuthenticationMethod": {
+    "kind": "mutationType",
+    "args": [
+     "twoFactorAuthenticationMethodId"
+    ]
+   },
+   "generateTwoFactorAuthenticationRecoveryCode": {
+    "kind": "mutationType",
+    "args": [
+     "userId",
+     "otp"
+    ]
+   },
+   "activateWorkspace": {
+    "kind": "mutationType",
+    "args": [
+     "data"
+    ]
+   },
+   "impersonate": {
+    "kind": "mutationType",
+    "args": [
+     "userId",
+     "workspaceId"
+    ]
+   },
+   "stopImpersonation": {
+    "kind": "mutationType",
+    "args": []
+   },
+   "getAuthTokensFromSSOExchangeToken": {
+    "kind": "mutationType",
+    "args": [
+     "ssoExchangeToken"
+    ]
+   }
+  }
+ },
+ "graphql": {
+  "total": 534,
+  "ops": {}
+ }
+}
