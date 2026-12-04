@@ -1,0 +1,42 @@
+census-before: {"data":{"findWorkspaceInvitations":[]}}
+LEG resendWorkspaceInvitation-dead-app-token-id
+  plane=/metadata http=200 content-type='application/json; charset=utf-8'
+  data=null
+  message='Invalid appToken'
+  code='INTERNAL_SERVER_ERROR' subCode=None
+  userFriendlyMessage="There is an issue with your invitation. Please try again."
+  otherExtensionKeys=
+  raw-extensions={"code": "INTERNAL_SERVER_ERROR", "userFriendlyMessage": "There is an issue with your invitation. Please try again."}
+LEG resendWorkspaceInvitation-empty-app-token-id
+  plane=/metadata http=200 content-type='application/json; charset=utf-8'
+  data=null
+  message='invalid input syntax for type uuid: ""'
+  code='INTERNAL_SERVER_ERROR' subCode=None
+  userFriendlyMessage="An error occurred."
+  otherExtensionKeys=
+  raw-extensions={"code": "INTERNAL_SERVER_ERROR", "userFriendlyMessage": "An error occurred."}
+LEG resendWorkspaceInvitation-anonymous
+  plane=/metadata http=200 content-type='application/json; charset=utf-8'
+  data=null
+  message='Missing authentication token'
+  code='UNAUTHENTICATED' subCode='UNAUTHENTICATED'
+  userFriendlyMessage="You must be authenticated to perform this action."
+  otherExtensionKeys=
+  raw-extensions={"code": "UNAUTHENTICATED", "subCode": "UNAUTHENTICATED", "userFriendlyMessage": "You must be authenticated to perform this action."}
+LEG metadata-root-without-a-credential
+  plane=/metadata http=200 content-type='application/json; charset=utf-8'
+  data=null
+  message='Missing authentication token'
+  code='UNAUTHENTICATED' subCode='UNAUTHENTICATED'
+  userFriendlyMessage="You must be authenticated to perform this action."
+  otherExtensionKeys=
+  raw-extensions={"code": "UNAUTHENTICATED", "subCode": "UNAUTHENTICATED", "userFriendlyMessage": "You must be authenticated to perform this action."}
+LEG core-plane-without-a-credential
+  plane=/graphql http=200 content-type='application/json'
+  data=null
+  message='Authentication required'
+  code='UNAUTHENTICATED' subCode='UNAUTHENTICATED'
+  userFriendlyMessage={"id": "z+7x/s", "message": "You must be authenticated to perform this action."}
+  otherExtensionKeys=
+  raw-extensions={"code": "UNAUTHENTICATED", "subCode": "UNAUTHENTICATED", "userFriendlyMessage": {"id": "z+7x/s", "message": "You must be authenticated to perform this action."}}
+census-after: {"data":{"findWorkspaceInvitations":[]}}

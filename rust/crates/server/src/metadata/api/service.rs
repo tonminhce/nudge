@@ -13550,11 +13550,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         return_type: "Boolean!",
     },
     StubRoot {
-        name: "resendWorkspaceInvitation",
-        kind: StubRootKind::Mutation,
-        return_type: "SendInvitations!",
-    },
-    StubRoot {
         name: "resetAiChatAssistantProfile",
         kind: StubRootKind::Mutation,
         return_type: "AiChatAssistantProfile!",

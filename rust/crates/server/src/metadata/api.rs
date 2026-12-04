@@ -99,6 +99,8 @@ impl GraphQlError {
             "FORBIDDEN_EXCEPTION" | "USER_ALREADY_EXISTS" => Self::forbidden(message),
             "USER_NOT_FOUND" | "WORKSPACE_NOT_FOUND" => Self::unauthenticated(message),
             "INVALID_INPUT" => Self::user_input(message),
+            "TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED"
+            | "TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED" => Self::unauthenticated(message),
             _ => Self::internal(message),
         };
 
@@ -663,6 +665,7 @@ pub(crate) fn port_metadata_root_field(name: &str) -> bool {
         name,
         "emailPasswordResetLink"
             | "resendEmailVerificationToken"
+            | "resendWorkspaceInvitation"
             | "signUp"
             | "updatePasswordViaResetToken"
             | "validatePasswordResetToken"
@@ -1379,6 +1382,29 @@ mod tests {
                 "message": "You must be authenticated to perform this action.",
             })
         );
+    }
+
+    #[test]
+    fn the_two_factor_stages_render_as_an_authentication_refusal_not_an_internal_error() {
+        for code in [
+            "TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED",
+            "TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED",
+        ] {
+            let error = GraphQlError::from_auth_error(&AuthError::new(401, code, code)).to_json();
+
+            assert_eq!(
+                error["extensions"]["code"],
+                json!("UNAUTHENTICATED"),
+                "{code} is raised with status 401 by the auth layer, so the metadata plane may not \
+                 report it as INTERNAL_SERVER_ERROR: {:?}",
+                error["extensions"]
+            );
+            assert_eq!(
+                error["extensions"]["subCode"],
+                json!(code),
+                "the two-factor stage stays identifiable through its own subCode"
+            );
+        }
     }
 
     #[test]
