@@ -89,6 +89,83 @@ CASES = {
             ("bearer",),
         ),
     ],
+    # `activateWorkspace` has a measured happy frame in `legs-reference-answers.txt` (the parity workspace is
+    # already ACTIVE, so that call answered without rotating state), but a second live activation could
+    # start the creation flow, so only shapes the validator refuses are probed here. `empty-data` is
+    # deliberately absent: it reaches the resolver.
+    "activateWorkspace": [
+        ("no-arg", "mutation { activateWorkspace { id activationStatus } }", AUTH_MODES),
+        (
+            "unknown-arg",
+            'mutation { activateWorkspace(input: {displayName: "x"}) { id } }',
+            ("bearer",),
+        ),
+        (
+            "unknown-input-field",
+            'mutation { activateWorkspace(data: {bogus: "x"}) { id } }',
+            ("bearer",),
+        ),
+        (
+            "unknown-subfield",
+            'mutation { activateWorkspace(data: {displayName: "x"}) { notAField } }',
+            ("bearer",),
+        ),
+        (
+            "anonymous-guarded",
+            'mutation { activateWorkspace(data: {displayName: "x"}) { id } }',
+            ("anonymous",),
+        ),
+    ],
+    # `twoFactorAuthenticationBackupCodeStatus` is a query root with no argument, so every shape below is a
+    # read: counting app tokens cannot write. The plane leg is the one that decides the guard on the arm.
+    "twoFactorAuthenticationBackupCodeStatus": [
+        (
+            "query-valid",
+            "query { twoFactorAuthenticationBackupCodeStatus { remainingBackupCodeCount __typename } }",
+            AUTH_MODES,
+        ),
+        (
+            "mutation-plane",
+            "mutation { twoFactorAuthenticationBackupCodeStatus { remainingBackupCodeCount } }",
+            ("bearer",),
+        ),
+        (
+            "unknown-subfield",
+            "query { twoFactorAuthenticationBackupCodeStatus { backupCodes } }",
+            ("bearer",),
+        ),
+    ],
+    # `deleteWorkspaceInvitation` returns a scalar, so the shapes worth measuring are the argument family
+    # and the sentence a non-uuid id produces. Every leg either fails validation or deletes a row that does
+    # not exist; the census on either side decides whether anything was written.
+    "deleteWorkspaceInvitation": [
+        ("no-arg", "mutation { deleteWorkspaceInvitation }", AUTH_MODES),
+        (
+            "random-id",
+            'mutation { deleteWorkspaceInvitation(appTokenId: "5b0e8d21-1c4a-4f9b-9f3e-7a2c5d1e4b90") }',
+            ("bearer",),
+        ),
+        (
+            "id-not-a-uuid",
+            'mutation { deleteWorkspaceInvitation(appTokenId: "not-a-uuid") }',
+            ("bearer",),
+        ),
+        (
+            "anonymous-random-id",
+            'mutation { deleteWorkspaceInvitation(appTokenId: "5b0e8d21-1c4a-4f9b-9f3e-7a2c5d1e4b90") }',
+            ("anonymous",),
+        ),
+        (
+            "unknown-arg",
+            'mutation { deleteWorkspaceInvitation(invitationId: "5b0e8d21-1c4a-4f9b-9f3e-7a2c5d1e4b90") }',
+            ("bearer",),
+        ),
+        (
+            "subselection-on-scalar",
+            'mutation { deleteWorkspaceInvitation(appTokenId: "5b0e8d21-1c4a-4f9b-9f3e-7a2c5d1e4b90") { id } }',
+            ("bearer",),
+        ),
+    ],
 }
 
 

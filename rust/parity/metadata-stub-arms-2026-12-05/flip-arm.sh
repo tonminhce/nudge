@@ -32,13 +32,18 @@ snakes = {
     re.sub(r"(?<!^)(?=[A-Z])", "_", root).lower(),
     re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", root).lower(),
 }
-patterns = [
-    '        "%s" if !ctx.is_query => {\n            %s_root(ctx).await\n        }\n' % (root, snake)
-    for snake in sorted(snakes)
-] + [
-    '        "%s" if !ctx.is_query => %s_root(ctx).await,\n' % (root, snake)
-    for snake in sorted(snakes)
-]
+patterns = []
+# Arming mirrors the plane the reference serves the root on, so a query carrier is armed with
+# `if ctx.is_query` and a mutation carrier with `if !ctx.is_query`. Both guards and both body shapes
+# are tried, otherwise a query root escapes the flip on the guard word alone.
+for guard in ('if !ctx.is_query', 'if ctx.is_query'):
+    patterns += [
+        '        "%s" %s => {\n            %s_root(ctx).await\n        }\n' % (root, guard, snake)
+        for snake in sorted(snakes)
+    ] + [
+        '        "%s" %s => %s_root(ctx).await,\n' % (root, guard, snake)
+        for snake in sorted(snakes)
+    ]
 for p in patterns:
     if p in src:
         open(path, "w").write(src.replace(p, "", 1))

@@ -272,6 +272,59 @@ The flip bites at the very first leg: with the arm removed the name falls throug
 `stub_root(ctx)`, so an anonymous call answers a node instead of the credential refusal. That is the
 non-vacuity proof for this root — the pin cannot pass on a stub.
 
+## Roots 5 to 7, and why the queue order moved
+
+`census-arms.py` reads arms out of `HEAD`, so the count is the committed state: **ARMED 4/19** at
+`8a838861`. Three more carriers were measured before writing code, and one of them is not armed yet:
+
+* **root 5 `activateWorkspace`** — `legs-reference-arg-errors-root5.txt`. The reference requires
+  `data: ActivateWorkspaceInput!`, refuses an unknown input field, and refuses an anonymous caller with the
+  same `UNAUTHENTICATED`/`Missing authentication token` pair as roots 2 to 4. Its happy frame is in
+  `legs-reference-answers.txt`, and a read-only follow-up (`currentWorkspace { displayName activationStatus }`
+  → `"My Workspace"`, `ACTIVE`) proves the earlier capture neither renamed the parity workspace nor changed
+  its status: the reference answered the already-active branch. Arming it is deferred rather than skipped:
+  the only port implementation is `auth/workspace_lifecycle.rs:1015` (`pub(crate)`), whose active branch
+  still calls `seed_standard_objects` and `ensure_workspace_member`, so a pin that asserts a node has to
+  drive a whole workspace creation through the test database. That is a bigger fixture than a carrier arm
+  deserves and it belongs to the auth lane's state machine, so the evidence is captured and the arming is
+  queued behind the cheap carriers.
+* **root 6 `twoFactorAuthenticationBackupCodeStatus`** — the one query carrier in the list
+  (`legs-reference-arg-errors-root6.txt`): the reference answers
+  `{remainingBackupCodeCount, __typename}` on the query plane and refuses the mutation plane. Its count is
+  the predicate in `auth/two_factor.rs:939` — undeleted, unredeemed tokens issued against the user's
+  currently VERIFIED method — so the arm delegates to that public helper instead of re-writing the SQL, and
+  the pin moves the count 0 → 3 → 2 → 1 by revoking, deleting and re-scoping rows. Because the carrier is a
+  query, the arm is guarded `if ctx.is_query`; `flip-arm.sh` now tries both guard directions, so a query
+  root cannot escape the flip on the guard word.
+
+  Root 6's markers (`logs-arm-legs-root6.log*`, `logs-arm-flip-root6.log*`), run on the lane target with
+  `-j 2`; arm at `handlers.rs:276`, helper at `:1818`, pin at `:8699`:
+
+  | marker | value |
+  | --- | --- |
+  | legs | `FMT_RC=0 CLIPPY_RC=0 CLIPPY_ERRORS=0`, `DB_STATE=reachable`, `REDIS_URL_RESOLVED=redis://127.0.0.1:6379` |
+  | `DB_RC` / `DB_RESULT` / `DB_FAILED` | 0 / `test result: ok. 1 passed; 0 failed; … 2693 filtered out` / 0 |
+  | `APPLIED` | `arm_removed chars=154` (the query-guard shape) |
+  | `FLIP_RC` / `COMPILE_ERRORS` / `LEG_HIT_LINES` | 101 / 0 / 1 |
+  | flip panic | `handlers.rs:8812` — "an anonymous status call is refused, not stubbed" |
+  | `RESTORE_MATCH` / `RESTORE_RC` | 1 (`blob=f82a6cecb35b34bad650ac087df89c7c94bfbc4e`) / 0 |
+
+  Two notes on what that flip does and does not prove. Removing the arm sends the name to `stub_root`, which
+  answers `{"__typename": "TwoFactorAuthenticationBackupCodeStatus"}` for a non-null object return, so the
+  credential leg is what the driver catches first. The count legs are non-vacuous for a different reason:
+  `stub_root_value` (`service.rs:14886`) has no branch that can produce 3, 2 or 1, and the root's own scope
+  comes from a join on the VERIFIED method that a placeholder cannot reproduce.
+
+  `dispatch_auth_root` also stopped hardcoding `is_query: false` and now derives the flag from the parsed
+  operation kind, which is what lets a query carrier go through the same helper. Every existing call site
+  passes a `mutation { … }` document, so their behaviour is unchanged.
+* **root 7 `deleteWorkspaceInvitation`** — `legs-reference-arg-errors-root7.txt`. The root returns a scalar,
+  so there is no node to shape: what the arming must match is the pair of answer values (`"success"`,
+  `"error"`), the database sentence for a non-uuid id (INTERNAL_SERVER_ERROR with
+  `userFriendlyMessage: "An error occurred."`), and the credential pair. `auth/account_tokens.rs:1581`
+  already answers exactly `success`/`error` and scopes the delete by `workspaceId`, so the arm calls it
+  directly.
+
 ## Question #3: an undeclared root is a validator answer, not a transport one
 
 `probe-undeclared-root-status.py` → `legs-undeclared-root-status.txt`, on the live reference with the

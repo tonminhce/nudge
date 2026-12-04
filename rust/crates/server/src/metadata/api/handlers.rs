@@ -273,6 +273,9 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "initiateOTPProvisioningForAuthenticatedUser" if !ctx.is_query => {
             initiate_otp_provisioning_for_authenticated_user_root(ctx).await
         }
+        "twoFactorAuthenticationBackupCodeStatus" if ctx.is_query => {
+            two_factor_authentication_backup_code_status_root(ctx).await
+        }
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -1805,6 +1808,33 @@ async fn initiate_otp_provisioning_for_authenticated_user_root(
     Ok(json!({
         "__typename": "InitiateTwoFactorAuthenticationProvisioning",
         "uri": uri
+    }))
+}
+
+/// The REST status route (`auth/two_factor.rs:1791`) answers the same count through the same public
+/// helper, so the metadata arm delegates rather than re-writing the predicate: a token counts only while
+/// it is undeleted, unredeemed, and issued against the user's currently VERIFIED method — and a user
+/// with no VERIFIED method counts zero regardless of how many tokens exist.
+async fn two_factor_authentication_backup_code_status_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    let remaining =
+        crate::auth::two_factor::remaining_backup_code_count(ctx.state, user_id, workspace_id)
+            .await
+            .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "__typename": "TwoFactorAuthenticationBackupCodeStatus",
+        "remainingBackupCodeCount": remaining,
     }))
 }
 
@@ -6673,7 +6703,12 @@ mod tests {
             auth,
             selection: &selected.field,
             variables: &variables,
-            is_query: false,
+            // The carrier arming pins cover both planes, so the kind comes from the document rather
+            // than being fixed: a query root is only reached by an arm guarded on `ctx.is_query`.
+            is_query: matches!(
+                selected.kind,
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
         };
         dispatch(&ctx).await
     }
@@ -8657,6 +8692,234 @@ mod tests {
         .execute(&state.core_pool)
         .await
         .expect("removing the seeded enrollment");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_metadata_query_root_backup_code_status_counts_only_live_codes() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn verified_method(
+            state: &crate::state::AppState,
+            user_id: Uuid,
+            workspace_id: Uuid,
+            status: &str,
+        ) -> Uuid {
+            let user_workspace_id =
+                crate::auth::tokens::user_workspace_id(state, &user_id, &workspace_id)
+                    .await
+                    .expect("the seeded membership");
+
+            sqlx::query_as::<_, (Uuid,)>(
+                "INSERT INTO core.\"twoFactorAuthenticationMethod\" \
+                 (\"userWorkspaceId\", secret, status, strategy, \"workspaceId\") \
+                 VALUES ($1, 'enc:v2:fixture', \
+                         $2::core.\"twoFactorAuthenticationMethod_status_enum\", 'TOTP', $3) \
+                 RETURNING id",
+            )
+            .bind(user_workspace_id)
+            .bind(status)
+            .bind(workspace_id)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("seeding an authentication method")
+            .0
+        }
+
+        async fn backup_code(
+            state: &crate::state::AppState,
+            user_id: Uuid,
+            workspace_id: Uuid,
+            method_id: Uuid,
+        ) -> Uuid {
+            sqlx::query_as::<_, (Uuid,)>(
+                "INSERT INTO core.\"appToken\" \
+                 (\"userId\", \"workspaceId\", type, value, \"expiresAt\", context) \
+                 VALUES ($1, $2, 'TWO_FACTOR_AUTHENTICATION_BACKUP_CODE', 'enc:v2:fixture', \
+                         now() + interval '1 day', $3) \
+                 RETURNING id",
+            )
+            .bind(user_id)
+            .bind(workspace_id)
+            .bind(json!({ "twoFactorAuthenticationMethodId": method_id.to_string() }))
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("seeding a backup code")
+            .0
+        }
+
+        async fn settle(state: &crate::state::AppState, code_id: Uuid, column: &str) {
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "UPDATE core.\"appToken\" SET \"{column}\" = now() WHERE id = $1",
+                column = column
+            )))
+            .bind(code_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("settling a backup code");
+        }
+
+        async fn count(
+            state: &crate::state::AppState,
+            auth: &crate::auth::middleware::AuthContext,
+        ) -> Option<i64> {
+            let document = "query { twoFactorAuthenticationBackupCodeStatus { \
+                            remainingBackupCodeCount __typename } }";
+            let payload = dispatch_auth_root(
+                state,
+                auth.workspace_id.expect("a workspace-scoped token"),
+                Some(auth),
+                document,
+            )
+            .await;
+
+            payload
+                .data
+                .as_ref()?
+                .get("twoFactorAuthenticationBackupCodeStatus")?
+                .get("remainingBackupCodeCount")?
+                .as_i64()
+        }
+
+        assert!(
+            !crate::metadata::api::operation_kind::serves_root(
+                "twoFactorAuthenticationBackupCodeStatus",
+                crate::metadata::api::graphql::OperationKind::Mutation
+            ),
+            "the reference refuses the mutation plane for this root \
+             (rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root6.txt, LEG \
+             mutation-plane); metadata/api.rs:574 is the gate that refuses it, and the arm's \
+             `if ctx.is_query` guard keeps the answer on the query side"
+        );
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the backup code test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let document = "query { twoFactorAuthenticationBackupCodeStatus { \
+                        remainingBackupCodeCount __typename } }";
+
+        let payload = dispatch_auth_root(&state, workspace_id, None, document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an anonymous status call is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root6.txt, LEG \
+             query-valid auth=anonymous, which answers the same pair as the mutation carriers"
+        );
+        assert_eq!(
+            payload.to_json()["data"],
+            Value::Null,
+            "the reference's refusal frame carries a null data slot rather than a stub node"
+        );
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let node = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["twoFactorAuthenticationBackupCodeStatus"].as_object())
+            .cloned()
+            .expect("the armed query root answers the status node");
+        assert_eq!(
+            node.get("__typename").and_then(Value::as_str),
+            Some("TwoFactorAuthenticationBackupCodeStatus"),
+            "the reference names the status type beside the count (legs-reference-answers.txt, \
+             ROOT twoFactorAuthenticationBackupCodeStatus)"
+        );
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(0),
+            "a member with no VERIFIED method has no backup codes, the frame the reference \
+             answers for the parity workspace"
+        );
+
+        let method_id = verified_method(&state, user_id, workspace_id, "VERIFIED").await;
+        let mut codes = Vec::new();
+        for _ in 0..3 {
+            codes.push(backup_code(&state, user_id, workspace_id, method_id).await);
+        }
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(3),
+            "three live codes issued against the verified method count three, which no stub \
+             placeholder can produce"
+        );
+
+        settle(&state, codes[0], "revokedAt").await;
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(2),
+            "a redeemed code stops counting"
+        );
+
+        settle(&state, codes[1], "deletedAt").await;
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(1),
+            "a deleted code stops counting too"
+        );
+
+        backup_code(&state, user_id, workspace_id, Uuid::new_v4()).await;
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(1),
+            "a code issued against a method that is not the verified one is out of scope, so the \
+             predicate is a join rather than a sum over the user's tokens"
+        );
+
+        sqlx::query(
+            "UPDATE core.\"twoFactorAuthenticationMethod\" SET status = \
+             'PENDING'::core.\"twoFactorAuthenticationMethod_status_enum\" WHERE id = $1",
+        )
+        .bind(method_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("demoting the verified method");
+        assert_eq!(
+            count(&state, &auth).await,
+            Some(0),
+            "with no VERIFIED method the count is zero even though an undeleted code remains, \
+             which is the branch the reference's parity frame exercises"
+        );
+
+        sqlx::query("DELETE FROM core.\"appToken\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded backup codes");
+        sqlx::query(
+            "DELETE FROM core.\"twoFactorAuthenticationMethod\" WHERE \"workspaceId\" = $1",
+        )
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the seeded methods");
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
     }
 
