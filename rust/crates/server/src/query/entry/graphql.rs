@@ -4388,6 +4388,49 @@ fn input_object_spec(name: String, fields: Vec<(String, String)>) -> Value {
     })
 }
 
+fn core_filter_member_type_ref(rendered: &str) -> Value {
+    if let Some(inner) = rendered.strip_suffix('!') {
+        return non_null(core_filter_member_type_ref(inner));
+    }
+    if let Some(inner) = rendered
+        .strip_prefix('[')
+        .and_then(|value| value.strip_suffix(']'))
+    {
+        return list(core_filter_member_type_ref(inner));
+    }
+    if rendered.ends_with("Enum") || rendered == "FilterIs" {
+        return schema_type("ENUM", rendered);
+    }
+    if rendered.ends_with("Filter") || rendered.ends_with("FilterInput") {
+        return schema_type("INPUT_OBJECT", rendered);
+    }
+    scalar_type(rendered)
+}
+
+fn core_filter_spec(shape: &super::schema::CoreTypeShape) -> Value {
+    if shape.kind == "SCALAR" {
+        return json!({
+            "kind": shape.kind,
+            "name": shape.name,
+        });
+    }
+    let members = shape
+        .members
+        .iter()
+        .map(|(name, rendered)| {
+            let mut entry = input_value_entry(name, core_filter_member_type_ref(rendered));
+            entry["isDeprecated"] = json!(false);
+            entry["deprecationReason"] = Value::Null;
+            entry
+        })
+        .collect::<Vec<_>>();
+    json!({
+        "kind": shape.kind,
+        "name": shape.name,
+        "inputFields": members,
+    })
+}
+
 fn meta_type_ref(rendered: &str) -> Value {
     if let Some(inner) = rendered.strip_suffix('!') {
         return non_null(meta_type_ref(inner));
@@ -4840,6 +4883,9 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             {"name": "NOT_NULL"},
         ],
     }));
+    for shape in super::schema::CORE_FILTER_SHAPES {
+        specs.push(core_filter_spec(shape));
+    }
     specs.push(json!({
         "kind": "ENUM",
         "name": "DateGranularityEnum",
@@ -13087,6 +13133,312 @@ mod tests {
             assert!(
                 !core_root_field(sibling),
                 "{sibling} is a metadata-plane root and the reference rejects it on core"
+            );
+        }
+    }
+
+    fn core_filter_shape_spec(type_name: &str) -> Value {
+        let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
+        specs
+            .into_iter()
+            .find(|spec| spec.get("name").and_then(Value::as_str) == Some(type_name))
+            .unwrap_or_else(|| {
+                panic!("{type_name} is not declared in the core introspection specs")
+            })
+    }
+
+    fn rendered_core_ref(value: &Value) -> String {
+        match value.get("kind").and_then(Value::as_str) {
+            Some("NON_NULL") => format!("{}!", rendered_core_ref(&value["ofType"])),
+            Some("LIST") => format!("[{}]", rendered_core_ref(&value["ofType"])),
+            _ => value
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("<anonymous>")
+                .to_string(),
+        }
+    }
+
+    fn core_member_signatures(type_name: &str) -> Vec<String> {
+        core_filter_shape_spec(type_name)["inputFields"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{type_name} publishes no inputFields"))
+            .iter()
+            .map(|entry| {
+                format!(
+                    "{}:{}:{}",
+                    entry["name"].as_str().unwrap_or("?"),
+                    entry["type"]["kind"].as_str().unwrap_or("?"),
+                    rendered_core_ref(&entry["type"])
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_core_plane_declares_every_reference_filter_type_with_the_reference_kind() {
+        let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
+        let declared: Vec<&str> = specs
+            .iter()
+            .filter_map(|spec| spec.get("name").and_then(Value::as_str))
+            .collect();
+        assert_eq!(
+            super::super::schema::CORE_FILTER_SHAPES.len(),
+            32,
+            "the reference-only core census measured 32 type names, so the table must carry 32"
+        );
+        for shape in super::super::schema::CORE_FILTER_SHAPES {
+            let found = declared.iter().filter(|name| **name == shape.name).count();
+            assert_eq!(
+                found, 1,
+                "{} is declared {} time(s) on the core plane, the reference declares it once",
+                shape.name, found
+            );
+            let kind = specs
+                .iter()
+                .find(|spec| spec.get("name").and_then(Value::as_str) == Some(shape.name))
+                .and_then(|spec| spec.get("kind"))
+                .and_then(Value::as_str)
+                .unwrap_or("<missing>");
+            assert_eq!(
+                kind, shape.kind,
+                "{} publishes kind {kind} where the reference declares {}",
+                shape.name, shape.kind
+            );
+        }
+    }
+
+    #[test]
+    fn every_declared_core_filter_type_keeps_the_reference_member_order_and_nullability() {
+        for shape in super::super::schema::CORE_FILTER_SHAPES {
+            if shape.members.is_empty() {
+                continue;
+            }
+            let expected: Vec<String> = shape
+                .members
+                .iter()
+                .map(|(name, rendered)| {
+                    let inner = rendered
+                        .trim_start_matches(['!', '['])
+                        .trim_end_matches(['!', ']']);
+                    let kind = if rendered.starts_with('[') {
+                        "LIST"
+                    } else if rendered.ends_with('!') {
+                        "NON_NULL"
+                    } else if inner.ends_with("Enum") || inner == "FilterIs" {
+                        "ENUM"
+                    } else if inner.ends_with("Filter") || inner.ends_with("FilterInput") {
+                        "INPUT_OBJECT"
+                    } else {
+                        "SCALAR"
+                    };
+                    format!("{name}:{kind}:{rendered}")
+                })
+                .collect();
+            let actual = core_member_signatures(shape.name);
+            assert_eq!(
+                actual.len(),
+                expected.len(),
+                "{} publishes {} member(s) where the reference declares {}",
+                shape.name,
+                actual.len(),
+                expected.len()
+            );
+            for index in 0..expected.len() {
+                assert_eq!(
+                    actual[index], expected[index],
+                    "{} member {} differs from the reference declaration (slot order and nullability are the contract)",
+                    shape.name, index
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_enum_filter_family_publishes_the_reference_operator_set_over_its_own_enum() {
+        let mut checked = 0;
+        for shape in super::super::schema::CORE_FILTER_SHAPES {
+            let Some(base) = shape.name.strip_suffix("EnumFilter") else {
+                continue;
+            };
+            let enum_name = format!("{base}Enum");
+            assert_eq!(
+                core_member_signatures(shape.name),
+                vec![
+                    format!("eq:ENUM:{enum_name}"),
+                    format!("neq:ENUM:{enum_name}"),
+                    format!("in:LIST:[{enum_name}]"),
+                    format!("containsAny:LIST:[{enum_name}]"),
+                    "is:ENUM:FilterIs".to_string(),
+                    "isEmptyArray:SCALAR:Boolean".to_string(),
+                    format!("gt:ENUM:{enum_name}"),
+                    format!("gte:ENUM:{enum_name}"),
+                    format!("lt:ENUM:{enum_name}"),
+                    format!("lte:ENUM:{enum_name}"),
+                ],
+                "{} must carry the reference's ten operators against {enum_name}",
+                shape.name
+            );
+            checked += 1;
+        }
+        assert_eq!(
+            checked, 16,
+            "the reference census names 16 *EnumFilter types"
+        );
+    }
+
+    #[test]
+    fn the_composite_core_filter_inputs_declare_the_literal_reference_member_types() {
+        let expected: Vec<(&str, Vec<&str>)> = vec![
+            (
+                "ActorFilterInput",
+                vec![
+                    "source:INPUT_OBJECT:ActorSourceEnumFilter",
+                    "workspaceMemberId:INPUT_OBJECT:UUIDFilter",
+                    "name:INPUT_OBJECT:StringFilter",
+                    "context:INPUT_OBJECT:RawJsonFilter",
+                ],
+            ),
+            (
+                "AddressFilterInput",
+                vec![
+                    "addressStreet1:INPUT_OBJECT:StringFilter",
+                    "addressStreet2:INPUT_OBJECT:StringFilter",
+                    "addressCity:INPUT_OBJECT:StringFilter",
+                    "addressPostcode:INPUT_OBJECT:StringFilter",
+                    "addressState:INPUT_OBJECT:StringFilter",
+                    "addressCountry:INPUT_OBJECT:StringFilter",
+                    "addressLat:INPUT_OBJECT:BigFloatFilter",
+                    "addressLng:INPUT_OBJECT:BigFloatFilter",
+                ],
+            ),
+            (
+                "CurrencyFilterInput",
+                vec![
+                    "amountMicros:INPUT_OBJECT:BigFloatFilter",
+                    "currencyCode:INPUT_OBJECT:StringFilter",
+                ],
+            ),
+            (
+                "EmailsFilterInput",
+                vec![
+                    "primaryEmail:INPUT_OBJECT:StringFilter",
+                    "additionalEmails:INPUT_OBJECT:RawJsonFilter",
+                ],
+            ),
+            (
+                "FullNameFilterInput",
+                vec![
+                    "firstName:INPUT_OBJECT:StringFilter",
+                    "lastName:INPUT_OBJECT:StringFilter",
+                ],
+            ),
+            (
+                "LinksFilterInput",
+                vec![
+                    "primaryLinkLabel:INPUT_OBJECT:StringFilter",
+                    "primaryLinkUrl:INPUT_OBJECT:StringFilter",
+                    "secondaryLinks:INPUT_OBJECT:RawJsonFilter",
+                ],
+            ),
+            (
+                "PhonesFilterInput",
+                vec![
+                    "primaryPhoneNumber:INPUT_OBJECT:StringFilter",
+                    "primaryPhoneCountryCode:INPUT_OBJECT:StringFilter",
+                    "primaryPhoneCallingCode:INPUT_OBJECT:StringFilter",
+                    "additionalPhones:INPUT_OBJECT:RawJsonFilter",
+                ],
+            ),
+            (
+                "ArrayFilter",
+                vec![
+                    "containsIlike:SCALAR:String",
+                    "is:ENUM:FilterIs",
+                    "isEmptyArray:SCALAR:Boolean",
+                ],
+            ),
+            (
+                "BooleanFilter",
+                vec!["eq:SCALAR:Boolean", "is:ENUM:FilterIs"],
+            ),
+            (
+                "RawJsonFilter",
+                vec![
+                    "is:ENUM:FilterIs",
+                    "like:SCALAR:String",
+                    "ilike:SCALAR:String",
+                ],
+            ),
+            ("TSVectorFilter", vec!["search:SCALAR:String"]),
+        ];
+        for (type_name, members) in expected {
+            assert_eq!(
+                core_member_signatures(type_name),
+                members,
+                "{type_name} must publish the reference's members, in order, with the reference's kinds"
+            );
+        }
+    }
+
+    #[test]
+    fn the_numeric_core_filters_keep_the_non_empty_list_operand_and_the_field_reference_operators()
+    {
+        for (type_name, scalar) in [
+            ("IntFilter", "Int"),
+            ("FloatFilter", "Float"),
+            ("BigFloatFilter", "BigFloat"),
+        ] {
+            let signatures = core_member_signatures(type_name);
+            assert!(
+                signatures.contains(&format!("in:LIST:[{scalar}!]")),
+                "{type_name} must declare in as [{scalar}!] like the reference, got {signatures:?}"
+            );
+            for operator in ["gtField", "gteField", "ltField", "lteField"] {
+                assert!(
+                    signatures.contains(&format!("{operator}:SCALAR:String")),
+                    "{type_name} is missing the reference's {operator}:String field-reference operator"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_cursor_types_are_declared_as_scalars_without_members() {
+        for type_name in ["ConnectionCursor", "Cursor"] {
+            let spec = core_filter_shape_spec(type_name);
+            assert_eq!(
+                spec["kind"], "SCALAR",
+                "the reference declares {type_name} as a SCALAR, not an object with members"
+            );
+            assert!(
+                spec.get("inputFields").is_none(),
+                "{type_name} publishes inputFields, so __type reports members the reference leaves null"
+            );
+        }
+    }
+
+    #[test]
+    fn the_sdl_surface_declares_the_same_reference_filter_types_as_the_specs() {
+        let sdl = WorkspaceSchema::build(&FlatWorkspaceMaps::default()).sdl();
+        for shape in super::super::schema::CORE_FILTER_SHAPES {
+            if shape.kind == "SCALAR" {
+                assert!(
+                    sdl.contains(&format!("scalar {}\n", shape.name)),
+                    "the SDL surface does not declare scalar {}",
+                    shape.name
+                );
+                continue;
+            }
+            let mut expected = format!("input {} {{\n", shape.name);
+            for (name, rendered) in shape.members {
+                expected.push_str(&format!("  {}: {}\n", name, rendered));
+            }
+            expected.push_str("}\n");
+            assert!(
+                sdl.contains(&expected),
+                "the SDL surface does not declare {} with the reference's members in order",
+                shape.name
             );
         }
     }
