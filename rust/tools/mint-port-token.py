@@ -50,8 +50,16 @@ def graphql(url, query):
         return {"_http": error.code, "_body": error.read()[:200].decode("utf8", "replace")}
 
 
-def workspace_id():
-    query = 'select "id" from core.workspace order by "createdAt" limit 1;'
+def workspace_id(email):
+    # The token minted below authenticates the workspace the server offers for THIS email. Picking
+    # the oldest workspace in the database records an id the token cannot see once the parity
+    # database holds hundreds of workspaces, which reads to the differ as an empty workspace.
+    query = (
+        'select uw."workspaceId" from core."userWorkspace" uw '
+        'join core.user u on u.id = uw."userId" '
+        "where u.email = '%s' and uw.\"deletedAt\" is null order by uw.\"createdAt\" limit 1;"
+        % email.replace("'", "''")
+    )
     result = subprocess.run(
         [
             f"{PG_BIN}/psql",
@@ -77,7 +85,7 @@ def main():
     origin = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3000").rstrip("/")
     out = sys.argv[2] if len(sys.argv) > 2 else "/tmp/nudge-token-mine.json"
     creds = json.load(open(CREDS))
-    workspace = os.environ.get("NUDGE_WORKSPACE_ID") or workspace_id()
+    workspace = os.environ.get("NUDGE_WORKSPACE_ID") or workspace_id(creds["email"])
     if not workspace:
         print("workspace id not found")
         return 1
@@ -97,6 +105,13 @@ def main():
     if not login_token:
         print("mint failed:", json.dumps(login)[:160])
         return 1
+    offered = entries[0].get("id")
+    if offered and offered != workspace:
+        # The token authenticates the workspace the server offered, so that id is the one the differ
+        # may filter by; a database lookup that disagrees would describe a workspace the token sees
+        # as empty.
+        print("workspace id taken from the sign-in response:", offered, "(database said", workspace, ")")
+        workspace = offered
     exchanged = graphql(
         f"{origin}/metadata",
         "mutation ex { getAuthTokensFromLoginToken(loginToken: %s, origin: %s) "

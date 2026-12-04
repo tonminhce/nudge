@@ -233,6 +233,13 @@ def promote_target_probe_morph_child(database, workspace_id, std_id):
     return 0
 
 
+def workspace_schema(database, workspace_id):
+    return psql(
+        database,
+        'select "databaseSchema" from core.workspace where id::text = \'%s\';' % workspace_id,
+    )
+
+
 def psql(database, statement, tuples=False):
     command = [
         f"{PG_BIN}/psql",
@@ -308,19 +315,32 @@ def main():
         token = sign_up.get("accessToken")
         workspace_id = sign_up.get("workspaceId")
         if not workspace_id:
-            existing = psql(database, 'select "id" from core.workspace limit 1;')
-        if not existing:
-            print("sign-up failed:", json.dumps(sign_up)[:200])
-            return 1
-        workspace_id = existing.strip()
-        print("workspace already present:", workspace_id)
-        token = None
+            # A reused parity database already holds this email, so sign-up is refused. Follow the
+            # membership row: `core.workspace limit 1` names an unrelated workspace once the
+            # database holds hundreds, and the record then lands where the minted token cannot see it.
+            owning = psql(
+                database,
+                'select uw."workspaceId" from core."userWorkspace" uw '
+                'join core.user u on u.id = uw."userId" '
+                "where u.email = '%s' and uw.\"deletedAt\" is null order by uw.\"createdAt\" limit 1;"
+                % creds["email"].replace("'", "''"),
+            )
+            if not owning:
+                print("sign-up failed:", json.dumps(sign_up)[:200])
+                return 1
+            workspace_id = owning.strip()
+            print("workspace already present:", workspace_id)
+            token = None
 
     if not pinned_workspace:
-        schema = psql(
-            database,
-            "select schema_name from information_schema.schemata where schema_name like 'workspace_%' limit 1;",
-        )
+        # The fresh workspace owns its own schema. Listing `workspace_% limit 1` named an unrelated
+        # workspace once the parity database held hundreds of them, so the record landed where the
+        # minted token cannot see it; a schema still absent after sign-up is provisioned by the
+        # server's first metadata query.
+        schema = workspace_schema(database, workspace_id)
+        if not schema and token:
+            gql(origin, token, "/metadata", "{ __typename }")
+            schema = workspace_schema(database, workspace_id)
     if not schema:
         print("no workspace schema yet - query the metadata API once so the server seeds it")
         return 1

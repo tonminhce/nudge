@@ -19,7 +19,11 @@ DIST=$WORKTREE/rust/crates/front-app/dist
 ENV_FILE=${NUDGE_MEASURE_ENV:-/tmp/nudge-server.env}
 SEED_PORT=${SEED_PORT:-3027}
 MEAS_PORT=${MEAS_PORT:-3021}
-WS=${NUDGE_MEASURE_WS:-225e7928-607e-438c-b6c2-950a7b675206}
+# The workspace the fixture seeds is taken from the parity token when one exists: re-provisioning the
+# parity database through sign-up yields a new id, and a stale literal here made a run die as SEED_RC=1
+# with no explanation of why. NUDGE_MEASURE_WS still wins.
+TOKEN_WS=$(python3 -c 'import json;print(json.load(open("/tmp/nudge-token-mine.json")).get("workspaceId") or "")' 2>/dev/null)
+WS=${NUDGE_MEASURE_WS:-${TOKEN_WS:-225e7928-607e-438c-b6c2-950a7b675206}}
 DB=${NUDGE_MEASURE_DB:-nudge_ui_parity}
 # shellcheck source=/dev/null
 . "$(dirname "$0")/pg-shared.sh"
@@ -81,6 +85,62 @@ set -a
 . "$ENV_FILE"
 set +a
 
+# The env file is a hand-written /tmp artifact and it drifts: it carried PG_DATABASE_URL for the Homebrew
+# server on :5444, which holds no parity database at all, so the seed server died with
+# `database "nudge_ui_parity" does not exist` while BUILD_RC and BIN_FRESH both read green. AGENTS.md fixes
+# one Postgres, so the measurement target is derived from the shared source of truth instead of inherited;
+# REDIS_URL gets the same treatment because the file's port had no listener either.
+env_pg_before="$PG_DATABASE_URL"
+env_redis_before="$REDIS_URL"
+PG_DATABASE_URL=$(nudge_pg_url "$DB")
+if REDIS_URL=$(nudge_redis_url_live); then
+  export PG_DATABASE_URL REDIS_URL
+else
+  say "REDIS_UNREACHABLE=no redis answered for $env_redis_before or 127.0.0.1:6379"
+  exit 3
+fi
+say "ENV_PG_REWRITTEN=$(printf '%s' "$env_pg_before" | sed -E 's#://[^@]*@#://***@#') -> $(printf '%s' "$PG_DATABASE_URL" | sed -E 's#://[^@]*@#://***@#')"
+say "ENV_REDIS_REWRITTEN=$env_redis_before -> $REDIS_URL"
+# A server booted with a secret other than the one that provisioned this database cannot decrypt its
+# own signing key, so /auth/sign-up answers 500 and the fixture silently has no workspace to seed.
+secret_env=$(nudge_app_secret_env "$PG_DATABASE_URL" || true)
+case "$secret_env" in
+  CURRENT) say "ENV_APP_SECRET=matches the key id core.signingKey expects" ;;
+  '') say "ENV_APP_SECRET_MISMATCH=no /tmp env file carries an APP_SECRET whose fingerprint matches $DB's signing key: sign-up will 500 with 'no encryption key matches the envelope key id'. Boot with the secret that provisioned the database. Not a code verdict."
+      exit 3 ;;
+  *) APP_SECRET=$(nudge_env_value "$secret_env" APP_SECRET)
+     [ -n "$APP_SECRET" ] || { say "ENV_APP_SECRET_ADOPT_FAILED=$secret_env"; exit 3; }
+     export APP_SECRET
+     say "ENV_APP_SECRET_ADOPTED=$secret_env (that secret signed $DB's signing key)" ;;
+esac
+
+tables=""
+if command -v psql >/dev/null 2>&1; then
+  tables=$(psql "$PG_DATABASE_URL" -tAc \
+    "select count(*) from information_schema.tables where table_schema='core';" 2>/dev/null | tr -d '[:space:]')
+fi
+say "SEED_DB_CORE_TABLES=${tables:-unknown}"
+if [ "${tables:-0}" = "0" ]; then
+  say "SEED_DB_EMPTY=$DB exists but has no core schema: run nudge_pg_recreate $DB then the fixture, do not measure"
+  exit 3
+fi
+# What the fixture needs is a workspace row carrying a databaseSchema. A pinned id that no longer
+# exists (the parity token outlived a database recreate) surfaces as `no workspace schema yet` inside
+# the fixture, which reads as a tooling bug — so fall back to the fixture's own sign-up provisioning
+# path and adopt the workspace id it just minted.
+ws_schema=""
+if command -v psql >/dev/null 2>&1; then
+  ws_schema=$(psql "$PG_DATABASE_URL" -tAc \
+    "select coalesce(\"databaseSchema\",'NO_SCHEMA') from core.workspace where id::text = '$WS';" 2>/dev/null | tr -d '[:space:]')
+fi
+say "SEED_WS=$WS ws_schema=${ws_schema:-ABSENT}"
+if [ -z "$ws_schema" ] || [ "$ws_schema" = "NO_SCHEMA" ]; then
+  say "SEED_WS_UNSEEDED=$WS -> provisioning through the fixture sign-up path instead of pinning"
+  PIN_WS=""
+else
+  PIN_WS="$WS"
+fi
+
 SEED_LOG="/tmp/measure-ledger-seed-$$.log"
 NODE_PORT="$SEED_PORT" \
 SERVER_URL="http://127.0.0.1:$SEED_PORT" \
@@ -108,11 +168,26 @@ done
 say "SEED_READY=1 SEED_PID=$SEED_PID SEED_PORT=$SEED_PORT"
 
 NUDGE_PORT_ORIGIN="http://localhost:$SEED_PORT" \
-  python3 "$WORKTREE/rust/tools/seed-parity-fixture.py" "$DB" "$WS" \
+  python3 "$WORKTREE/rust/tools/seed-parity-fixture.py" "$DB" "$PIN_WS" \
   > "/tmp/measure-ledger-seedscript-$$.log" 2>&1
 SEED_RC=$?
 tail -20 "/tmp/measure-ledger-seedscript-$$.log" >> "$LOG"
-say "SEED_RC=$SEED_RC"
+say "SEED_RC=$SEED_RC PIN_WS=${PIN_WS:-UNPINNED}"
+if [ "$SEED_RC" != 0 ]; then
+  say "SEED_FAILED=rc=$SEED_RC: the fixture did not seed, so any ledger block from this run measures an empty workspace. Not a code verdict."
+  exit 1
+fi
+# When the fixture took the sign-up path it created a new workspace, so the id the probe legs and the
+# differ must use is the one in the token file it just rewrote, not the stale literal.
+if [ -z "$PIN_WS" ]; then
+  NEW_WS=$(python3 -c 'import json;print(json.load(open("/tmp/nudge-token-mine.json")).get("workspaceId") or "")' 2>/dev/null)
+  if [ -n "$NEW_WS" ] && [ "$NEW_WS" != "$WS" ]; then
+    say "SEED_WS_ADOPTED=$NEW_WS (was $WS)"
+    WS="$NEW_WS"
+  else
+    say "SEED_WS_HELD=$WS"
+  fi
+fi
 if command -v psql >/dev/null 2>&1; then
   PSQL=psql
 elif [ -x /opt/homebrew/opt/postgresql@17/bin/psql ]; then
@@ -121,7 +196,7 @@ else
   PSQL=""
 fi
 if [ -n "$PSQL" ]; then
-  say "TARGET_PROBE_TYPES=$("$PSQL" -h 127.0.0.1 -p "$nudge_pg_port" -U "$nudge_pg_user" -d "$DB" -tAc \
+  say "TARGET_PROBE_TYPES=$(nudge_psql "$DB" -tAc \
     "select type, count(*) from core.\"fieldMetadata\" where name=\$\$targetProbe\$\$ group by type;" | tr '\n' ';')"
 fi
 
@@ -132,9 +207,9 @@ fi
 # probe and makes the port answer 400 where the reference answers 403. Re-assert the product default
 # for the probe's own workspace so the measurement compares like with like.
 if [ -n "$PSQL" ]; then
-  PROBE_ROLE_RESET=$("$PSQL" -h 127.0.0.1 -p "$nudge_pg_port" -U "$nudge_pg_user" -d "$DB" -tAc "update core.role set \"canAccessAllTools\" = false where \"workspaceId\" = '$WS' and label = 'Admin';" 2>&1)
+  PROBE_ROLE_RESET=$(nudge_psql "$DB" -tAc "update core.role set \"canAccessAllTools\" = false where \"workspaceId\" = '$WS' and label = 'Admin';" 2>&1)
   say "PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET=$PROBE_ROLE_RESET"
-  PROBE_ROLE_STATE=$("$PSQL" -h 127.0.0.1 -p "$nudge_pg_port" -U "$nudge_pg_user" -d "$DB" -tAc "select label || ':' || \"canAccessAllTools\" from core.role where \"workspaceId\" = '$WS' order by label;" | tr '\n' ';')
+  PROBE_ROLE_STATE=$(nudge_psql "$DB" -tAc "select label || ':' || \"canAccessAllTools\" from core.role where \"workspaceId\" = '$WS' order by label;" | tr '\n' ';')
   say "PROBE_IDENTITY_ROLES=$PROBE_ROLE_STATE"
 fi
 
