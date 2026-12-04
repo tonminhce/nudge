@@ -1,0 +1,57 @@
+START=2026-12-04T11:25:39Z
+TIP=714d71bf
+DIRTY_LINES=18
+FMT_WRITE_RC=0
+FMT_RC=0
+ANCHOR_CENSUS_RC=0 ANCHOR_LINES=29
+ANCHOR_NONUNIQUE=0
+CHS_PIN_RC=0
+CHS_PIN_RESULT=test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2636 filtered out; finished in 0.01s
+CHS_PIN_FAILED=0
+CHS_COMPILE_ERRORS=0
+CT_PIN_RC=0
+CT_PIN_RESULT=test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2636 filtered out; finished in 0.00s
+CT_PIN_FAILED=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.92s
+BUILD_RC=0 LANE_BIN=/tmp/nudge-target-meta-converge/debug/nudge-server
+FLIP_CT_WRAPPER_RC=0
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=161
+BASE_RC=0
+FLIP_charset-layer-ignores-marker_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="must not be rewritten here"
+FLIP_charset-layer-ignores-marker_EXPECT_HITS=1
+FLIP_core-plane-bare-downgrade-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="stamped the utf-8 charset must be rewritten here"
+FLIP_core-plane-bare-downgrade-removed_EXPECT_HITS=1
+FLIP_rejection-marker-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="must carry the marker that keeps it bare"
+FLIP_rejection-marker-removed_EXPECT_HITS=1
+FLIP_rejection-marks-the-credential-less-leg_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="must reach the charset layer unmarked"
+FLIP_rejection-marks-the-credential-less-leg_EXPECT_HITS=1
+RESTORED_PATCH_LINES=161 BASELINE_PATCH_LINES=161
+FLIP_GREEN_RC=0
+FLIP_RENEW_WRAPPER_RC=0
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=172
+BASE_RC=0
+FLIP_renew-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="Cannot query field"
+FLIP_renew-arm-removed_EXPECT_HITS=1
+FLIP_renew-argument-renamed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="appToken is required"
+FLIP_renew-argument-renamed_EXPECT_HITS=1
+FLIP_renew-error-mapped-to-internal_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="INTERNAL_SERVER_ERROR"
+FLIP_renew-error-mapped-to-internal_EXPECT_HITS=1
+FLIP_renew-token-echoed-not-rotated_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="rotates the refresh token instead of echoing"
+FLIP_renew-token-echoed-not-rotated_EXPECT_HITS=1
+RESTORED_PATCH_LINES=172 BASELINE_PATCH_LINES=172
+FLIP_GREEN_RC=0
+CT_LEG_RC=1
+BIN_STALE=1
+ROOT_LEG_RC=1
+BIN_STALE=1
+MODULE_RC=0
+MODULE_PASSED=367
+MODULE_FAILED=0
+MODULE_RESULT_LINES=1
+CLIPPY_RC=0 CLIPPY_ERRORS=0
+FINAL_DIRTY_LINES=18
+CHAIN_DONE=1
+END=2026-12-04T11:38:02Z

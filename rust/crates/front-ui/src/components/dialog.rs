@@ -17,6 +17,7 @@ use crate::components::overlay_support::{
     remove_overlay, restore_focus, restore_modal_background,
 };
 use crate::components::theme::{color_scheme_style, theme_class, ThemeState};
+use crate::icons::IconX;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub enum ModalSize {
@@ -61,6 +62,7 @@ pub const DIALOG_BODY_CLASS: &str = "t-dialog-body";
 pub const DIALOG_FOOTER_CLASS: &str = "t-dialog-footer";
 pub const DIALOG_TITLE_CLASS: &str = "t-dialog-title";
 pub const DIALOG_DESCRIPTION_CLASS: &str = "t-dialog-description";
+pub const DIALOG_CLOSE_CLASS: &str = "t-dialog-close";
 
 #[component]
 pub fn Modal(
@@ -74,6 +76,8 @@ pub fn Modal(
     #[prop(optional)] footer: Option<ChildrenFn>,
     #[prop(optional, default = true)] backdrop: bool,
     #[prop(optional)] class: &'static str,
+    #[prop(optional)] close: Option<Callback<()>>,
+    #[prop(optional)] close_label: &'static str,
 ) -> impl IntoView {
     let controlled = open.is_some();
     let (internal_open, set_internal_open) = signal(default_open);
@@ -286,6 +290,21 @@ pub fn Modal(
                     >
                         <div class=DIALOG_HEADER_CLASS>
                             <h2 id=title_id.clone() class=DIALOG_TITLE_CLASS>{move || title_for_heading.get().to_string()}</h2>
+                            {close.map(|close| view! {
+                                <button
+                                    type="button"
+                                    class=DIALOG_CLOSE_CLASS
+                                    aria-label=close_label
+                                    data-variant="ghost"
+                                    data-color="neutral"
+                                    data-size="md"
+                                    data-shape="square"
+                                    data-icon-size="md"
+                                    on:click=move |_| close.run(())
+                                >
+                                    <IconX size=16 />
+                                </button>
+                            })}
                             {if has_description {
                                 Some(view! { <p id=description_id.clone() class=DIALOG_DESCRIPTION_CLASS>{description}</p> })
                             } else {

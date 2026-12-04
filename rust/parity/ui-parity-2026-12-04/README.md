@@ -438,6 +438,74 @@ compared — closing those needs a reference view with two rendered rows.
 
 ---
 
+## The keyboard-shortcuts dialog, the side-panel route, the visual row focus and the empty-state proof
+
+**Keyboard-shortcuts dialog (implemented).** The reference opens a **Keyboard shortcuts** dialog
+on `shift+/`; the port had no such surface. Two-sided capture:
+`shortcuts-dialog-{reference,port}.json`.
+
+| | reference | port (before) | port (after) |
+|---|---|---|---|
+| trigger | `shift+/` | nothing | `shift+/` |
+| dialog box | 400 wide, centred, radius 16, padding 0 | — | 400 wide, centred, radius 16, padding 0 |
+| open/close animation | `opacity 0.3s ease-out` | — | `opacity 0.3s ease-out` |
+| close control | `tabler-icon-x` 16×16, stroke `0.702 0.702 0.702`, stroke-width 2px, `aria-label="Close keyboard shortcuts"` | — | identical |
+| focus on open / Escape | the close button / closes | — | the close button / closes |
+
+`hotkeys.rs` owns the map (`SHORTCUT_GROUPS`), the dialog (`KeyboardShortcutsDialog`) and the
+window trigger (`install_shortcut_trigger`); `front-ui/src/components/dialog.rs` gained the
+optional close control; the record index installs the trigger and renders the dialog. Pin
+`the_shortcuts_dialog_renders_the_reference_groups_and_close_control`; flips S1/S2.
+
+**The side panel opens as a `?panel=` overlay (implemented).** The port replaced the list route
+with the record route; it now carries the record in `?panel=` and keeps the list route. Pin
+`the_panel_opens_as_an_overlay_query_on_the_list_route`; flips S3/S4.
+
+**The visual row focus (measured, not implemented).** The reference's ArrowDown sets
+`data-focused="true"` on the row and leaves `document.activeElement` on the body; the port moves
+DOM focus onto the row. The port sites are the grid's ArrowUp/ArrowDown handlers calling
+`focus_row_at` (`hotkeys.rs:149`) and the rows' `tabindex="0"`. Porting it needs the Enter path
+moved onto the grid handler, and the reference's ring is not on the row element itself — so the
+ring's surface is still unmeasured.
+
+**The empty-state live proof (blocked by the workspace, not a stale binary).** A server rebuilt
+from this worktree (`SERVER_BUILD_RC=0`) still publishes 10 objects without `opportunity`, and
+the re-seed (`SEED_RC=0`) reports `workspace already present` and never re-creates the standard
+objects. The two column lists match by construction: the reference's measured `Name, Amount,
+Created by, Close date, Company, Point of Contact` vs `standard_objects.rs:234`'s `name, amount,
+createdBy, closeDate, company, pointOfContact`.
+
+---
+
+## #201 — the AI chat surface rows routed to the frontend tier
+
+**#201-h (the routing decision), back-verified on the reference first.** The reference's AI tabs
+are **hash**-addressed: clicking **Models** rewrites the URL to `/settings/ai#models`, the active
+tab carries `data-active="true"`, and the reference's settings nav is path-based
+(`/settings/general`, `/settings/objects`, `/settings/ai`, …). The reference answers an unknown
+settings path with the **workspace's default page** (the Companies list) and a wholly unknown
+route with its 404 surface ("Off the beaten path — The page you're seeking is either…"). The port
+now uses the hash form (`#mcp`, `#models`, `#skills`, `#tools`, `#usage`), emits `data-active` on
+the active tab, and emits `data-page-surface="main"` on the settings page root. Captures:
+`settings-tabs-reference.json`.
+
+Pins: `the_ai_tabs_are_hash_addressed_like_the_reference`,
+`the_settings_page_emits_the_reference_surface_and_active_markers`,
+`the_chat_and_drawer_css_carry_the_reference_motion_and_geometry` (flips T1/T2/T3).
+
+**Also closed:** the chat controls' `background 0.1s ease` transition (`assets/chat.css`), the
+composer editor's `cursor: text` (`assets/chat.css`), the app icon buttons' 0.1s background
+transition (`assets/style.css`), the settings tab boxes (`padding: 0 var(--t-spacing-5)`,
+`min-height: 40px`, `assets/settings-leaf.css`).
+
+**Reported, not changed:** #201-b (the tier bars' active selection is in `pages/chat.rs` — the
+chat lane's file), #201-c (the port's `.drawer-tab` radius is already pinned to a reference
+token by `main.rs:252`; the reference's rail rows are a different node), #201-q/r/s and #201-v
+(the drawer's glyph call sites in `layout.rs`), #201-t and #201-u (the icon wrapper's
+`aria-hidden` and the pinned `stroke=` colour).
+
+---
+
 ## Open rows (not closed by this lane)
 
 1. **The reference's Filter dropdown does not restore focus on Escape** (focus lands on `body`);

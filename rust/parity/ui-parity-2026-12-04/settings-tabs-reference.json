@@ -1,0 +1,1663 @@
+{
+  "target": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-04T11:44:45.080Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "settingsRoute": "/settings/ai",
+  "pathForm": "/settings/ai-general",
+  "hashForm": {
+    "url": "/settings/ai",
+    "tabs": [
+      {
+        "tag": "button",
+        "cls": [
+          "s1uu8zwp"
+        ],
+        "attrs": {
+          "type": "button",
+          "aria-label": "Home",
+          "aria-disabled": "false",
+          "id": "base-ui-_r_8_",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Home",
+        "rect": {
+          "x": 8,
+          "y": 53.5,
+          "w": 28,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "4px",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "s1uu8zwp"
+        ],
+        "attrs": {
+          "type": "button",
+          "aria-label": "Settings",
+          "aria-current": "true",
+          "aria-disabled": "false",
+          "id": "base-ui-_r_a_",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Settings",
+        "rect": {
+          "x": 38,
+          "y": 53.5,
+          "w": 83,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "color(display-p3 1 1 1 / 0.059)",
+        "borderRadius": "4px",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-profile-settings-profile",
+          "href": "/settings/profile",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/profile",
+        "text": "Profile",
+        "rect": {
+          "x": 8,
+          "y": 126,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-experience-settings-experience",
+          "href": "/settings/experience",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/experience",
+        "text": "Experience",
+        "rect": {
+          "x": 8,
+          "y": 156,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-general-settings-general",
+          "href": "/settings/general",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/general",
+        "text": "General",
+        "rect": {
+          "x": 8,
+          "y": 226,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-data-model-settings-objects",
+          "href": "/settings/objects",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/objects",
+        "text": "Data model",
+        "rect": {
+          "x": 8,
+          "y": 256,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-layout-settings-layout",
+          "href": "/settings/layout",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/layout",
+        "text": "Layout",
+        "rect": {
+          "x": 8,
+          "y": 286,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-members-settings-members",
+          "href": "/settings/members",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/members",
+        "text": "Members",
+        "rect": {
+          "x": 8,
+          "y": 316,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-developers-settings-developers",
+          "href": "/settings/developers",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/developers",
+        "text": "Developers",
+        "rect": {
+          "x": 8,
+          "y": 346,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-apps-settings-applications",
+          "href": "/settings/applications",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/applications",
+        "text": "Apps",
+        "rect": {
+          "x": 8,
+          "y": 376,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-ai-settings-ai",
+          "aria-current": "page",
+          "href": "/settings/ai",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/ai",
+        "text": "AI",
+        "rect": {
+          "x": 8,
+          "y": 406,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "color(display-p3 1 1 1 / 0.059)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-communication-settings-communications",
+          "href": "/settings/communications",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/communications",
+        "text": "Communication",
+        "rect": {
+          "x": 8,
+          "y": 436,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-community-settings-community",
+          "href": "/settings/community",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/community",
+        "text": "Community",
+        "rect": {
+          "x": 8,
+          "y": 506,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-documentation",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Documentation",
+        "rect": {
+          "x": 8,
+          "y": 536,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-logout",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Logout",
+        "rect": {
+          "x": 8,
+          "y": 566,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "_content_1iwl8_36"
+        ],
+        "attrs": {
+          "href": "/settings/general",
+          "title": "Workspace",
+          "data-linked": "true",
+          "data-discover": "true"
+        },
+        "href": "/settings/general",
+        "text": "Workspace",
+        "rect": {
+          "x": 233,
+          "y": 15.5,
+          "w": 70.42,
+          "h": 16
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "transition": "all"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_button_1tycy_1",
+          "_tab_3srqk_37",
+          "_button_quwcq_1"
+        ],
+        "attrs": {
+          "type": "button",
+          "tabindex": "0",
+          "data-variant": "ghost",
+          "data-color": "neutral",
+          "data-size": "sm",
+          "data-active": "true"
+        },
+        "href": null,
+        "text": "MCP",
+        "rect": {
+          "x": 233,
+          "y": -9951,
+          "w": 65.75,
+          "h": 40
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "transition": "background 0.1s"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_button_1tycy_1",
+          "_tab_3srqk_37",
+          "_button_quwcq_1"
+        ],
+        "attrs": {
+          "type": "button",
+          "tabindex": "0",
+          "data-variant": "ghost",
+          "data-color": "neutral",
+          "data-size": "sm"
+        },
+        "href": null,
+        "text": "Models",
+        "rect": {
+          "x": 302.75,
+          "y": -9951,
+          "w": 81.67,
+          "h": 40
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "transition": "background 0.1s"
+      }
+    ],
+    "active": [
+      {
+        "tag": "button",
+        "cls": [
+          "_button_1tycy_1",
+          "_tab_3srqk_37",
+          "_button_quwcq_1"
+        ],
+        "attrs": {
+          "type": "button",
+          "tabindex": "0",
+          "data-variant": "ghost",
+          "data-color": "neutral",
+          "data-size": "sm",
+          "data-active": "true"
+        },
+        "text": "MCP",
+        "rect": {
+          "x": 233,
+          "y": -9951,
+          "w": 65.75,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "_button_1tycy_1",
+          "_tab_3srqk_37",
+          "_button_quwcq_1"
+        ],
+        "attrs": {
+          "role": "link",
+          "tabindex": "0",
+          "data-testid": "tab-mcp",
+          "href": "/settings/ai#mcp",
+          "data-variant": "ghost",
+          "data-color": "neutral",
+          "data-size": "sm",
+          "data-discover": "true",
+          "aria-current": "page",
+          "data-active": "true"
+        },
+        "text": "MCP",
+        "rect": {
+          "x": 641.95,
+          "y": 48,
+          "w": 65.75,
+          "h": 40
+        }
+      }
+    ],
+    "surfaces": [
+      {
+        "tag": "div",
+        "cls": [
+          "s1fsgade"
+        ],
+        "attrs": {
+          "data-page-surface": "main"
+        },
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "w": 1220,
+          "h": 900
+        }
+      }
+    ],
+    "heading": "User",
+    "notFound": false,
+    "bodyHead": "You need to enable JavaScript to run this app. MMy WorkspaceHomeSettingsUserProfileExperienceWorkspaceGeneralData modelLayoutMembersDevelopersAppsAICommunicationOtherCommunityDocumentationLogoutLogsWorkspace/AIAIMCPModel"
+  },
+  "afterModelsClick": {
+    "url": "/settings/ai#models",
+    "tabs": [
+      {
+        "tag": "button",
+        "cls": [
+          "s1uu8zwp"
+        ],
+        "attrs": {
+          "type": "button",
+          "aria-label": "Home",
+          "aria-disabled": "false",
+          "id": "base-ui-_r_8_",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Home",
+        "rect": {
+          "x": 8,
+          "y": 53.5,
+          "w": 28,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "4px",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "s1uu8zwp"
+        ],
+        "attrs": {
+          "type": "button",
+          "aria-label": "Settings",
+          "aria-current": "true",
+          "aria-disabled": "false",
+          "id": "base-ui-_r_a_",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Settings",
+        "rect": {
+          "x": 38,
+          "y": 53.5,
+          "w": 83,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "color(display-p3 1 1 1 / 0.059)",
+        "borderRadius": "4px",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-profile-settings-profile",
+          "href": "/settings/profile",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/profile",
+        "text": "Profile",
+        "rect": {
+          "x": 8,
+          "y": 126,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-experience-settings-experience",
+          "href": "/settings/experience",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/experience",
+        "text": "Experience",
+        "rect": {
+          "x": 8,
+          "y": 156,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-general-settings-general",
+          "href": "/settings/general",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/general",
+        "text": "General",
+        "rect": {
+          "x": 8,
+          "y": 226,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-data-model-settings-objects",
+          "href": "/settings/objects",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/objects",
+        "text": "Data model",
+        "rect": {
+          "x": 8,
+          "y": 256,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-layout-settings-layout",
+          "href": "/settings/layout",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/layout",
+        "text": "Layout",
+        "rect": {
+          "x": 8,
+          "y": 286,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-members-settings-members",
+          "href": "/settings/members",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/members",
+        "text": "Members",
+        "rect": {
+          "x": 8,
+          "y": 316,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-developers-settings-developers",
+          "href": "/settings/developers",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/developers",
+        "text": "Developers",
+        "rect": {
+          "x": 8,
+          "y": 346,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-apps-settings-applications",
+          "href": "/settings/applications",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/applications",
+        "text": "Apps",
+        "rect": {
+          "x": 8,
+          "y": 376,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-ai-settings-ai",
+          "aria-current": "page",
+          "href": "/settings/ai",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/ai",
+        "text": "AI",
+        "rect": {
+          "x": 8,
+          "y": 406,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "color(display-p3 1 1 1 / 0.059)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-communication-settings-communications",
+          "href": "/settings/communications",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/communications",
+        "text": "Communication",
+        "rect": {
+          "x": 8,
+          "y": 436,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-community-settings-community",
+          "href": "/settings/community",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/community",
+        "text": "Community",
+        "rect": {
+          "x": 8,
+          "y": 506,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-documentation",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Documentation",
+        "rect": {
+          "x": 8,
+          "y": 536,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-logout",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Logout",
+        "rect": {
+          "x": 8,
+          "y": 566,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "_content_1iwl8_36"
+        ],
+        "attrs": {
+          "href": "/settings/general",
+          "title": "Workspace",
+          "data-linked": "true",
+          "data-discover": "true"
+        },
+        "href": "/settings/general",
+        "text": "Workspace",
+        "rect": {
+          "x": 233,
+          "y": 15.5,
+          "w": 70.42,
+          "h": 16
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "transition": "all"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_button_1tycy_1",
+          "_tab_3srqk_37",
+          "_button_quwcq_1"
+        ],
+        "attrs": {
+          "type": "button",
+          "tabindex": "0",
+          "data-variant": "ghost",
+          "data-color": "neutral",
+          "data-size": "sm"
+        },
+        "href": null,
+        "text": "MCP",
+        "rect": {
+          "x": 233,
+          "y": -9951,
+          "w": 65.75,
+          "h": 40
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "transition": "background 0.1s"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "_button_1tycy_1",
+          "_tab_3srqk_37",
+          "_button_quwcq_1"
+        ],
+        "attrs": {
+          "type": "button",
+          "tabindex": "0",
+          "data-variant": "ghost",
+          "data-color": "neutral",
+          "data-size": "sm",
+          "data-active": "true"
+        },
+        "href": null,
+        "text": "Models",
+        "rect": {
+          "x": 302.75,
+          "y": -9951,
+          "w": 81.67,
+          "h": 40
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "0px",
+        "transition": "background 0.1s"
+      }
+    ],
+    "active": [
+      {
+        "tag": "button",
+        "cls": [
+          "_button_1tycy_1",
+          "_tab_3srqk_37",
+          "_button_quwcq_1"
+        ],
+        "attrs": {
+          "type": "button",
+          "tabindex": "0",
+          "data-variant": "ghost",
+          "data-color": "neutral",
+          "data-size": "sm",
+          "data-active": "true"
+        },
+        "text": "Models",
+        "rect": {
+          "x": 302.75,
+          "y": -9951,
+          "w": 81.67,
+          "h": 40
+        }
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "_button_1tycy_1",
+          "_tab_3srqk_37",
+          "_button_quwcq_1"
+        ],
+        "attrs": {
+          "role": "link",
+          "tabindex": "0",
+          "data-testid": "tab-models",
+          "href": "/settings/ai#models",
+          "data-variant": "ghost",
+          "data-color": "neutral",
+          "data-size": "sm",
+          "data-discover": "true",
+          "aria-current": "page",
+          "data-active": "true"
+        },
+        "text": "Models",
+        "rect": {
+          "x": 711.7,
+          "y": 48,
+          "w": 81.67,
+          "h": 40
+        }
+      }
+    ],
+    "surfaces": [
+      {
+        "tag": "div",
+        "cls": [
+          "s1fsgade"
+        ],
+        "attrs": {
+          "data-page-surface": "main"
+        },
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "w": 1220,
+          "h": 900
+        }
+      }
+    ],
+    "heading": "User",
+    "notFound": false,
+    "bodyHead": "You need to enable JavaScript to run this app. MMy WorkspaceHomeSettingsUserProfileExperienceWorkspaceGeneralData modelLayoutMembersDevelopersAppsAICommunicationOtherCommunityDocumentationLogoutLogsWorkspace/AIAIMCPModel"
+  },
+  "modelsClicked": true,
+  "pathFormResult": {
+    "url": "/settings/ai-general",
+    "tabs": [
+      {
+        "tag": "button",
+        "cls": [
+          "s1uu8zwp"
+        ],
+        "attrs": {
+          "type": "button",
+          "aria-label": "Home",
+          "aria-disabled": "false",
+          "id": "base-ui-_r_8_",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Home",
+        "rect": {
+          "x": 8,
+          "y": 53.5,
+          "w": 28,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "4px",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "s1uu8zwp"
+        ],
+        "attrs": {
+          "type": "button",
+          "aria-label": "Settings",
+          "aria-current": "true",
+          "aria-disabled": "false",
+          "id": "base-ui-_r_a_",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Settings",
+        "rect": {
+          "x": 38,
+          "y": 53.5,
+          "w": 83,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "color(display-p3 1 1 1 / 0.059)",
+        "borderRadius": "4px",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-profile-settings-profile",
+          "href": "/settings/profile",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/profile",
+        "text": "Profile",
+        "rect": {
+          "x": 8,
+          "y": 126,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-experience-settings-experience",
+          "href": "/settings/experience",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/experience",
+        "text": "Experience",
+        "rect": {
+          "x": 8,
+          "y": 156,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-general-settings-general",
+          "href": "/settings/general",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/general",
+        "text": "General",
+        "rect": {
+          "x": 8,
+          "y": 226,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-data-model-settings-objects",
+          "href": "/settings/objects",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/objects",
+        "text": "Data model",
+        "rect": {
+          "x": 8,
+          "y": 256,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-layout-settings-layout",
+          "href": "/settings/layout",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/layout",
+        "text": "Layout",
+        "rect": {
+          "x": 8,
+          "y": 286,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-members-settings-members",
+          "href": "/settings/members",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/members",
+        "text": "Members",
+        "rect": {
+          "x": 8,
+          "y": 316,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-developers-settings-developers",
+          "href": "/settings/developers",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/developers",
+        "text": "Developers",
+        "rect": {
+          "x": 8,
+          "y": 346,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-apps-settings-applications",
+          "href": "/settings/applications",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/applications",
+        "text": "Apps",
+        "rect": {
+          "x": 8,
+          "y": 376,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-ai-settings-ai",
+          "href": "/settings/ai",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/ai",
+        "text": "AI",
+        "rect": {
+          "x": 8,
+          "y": 406,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-communication-settings-communications",
+          "href": "/settings/communications",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/communications",
+        "text": "Communication",
+        "rect": {
+          "x": 8,
+          "y": 436,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-community-settings-community",
+          "href": "/settings/community",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/settings/community",
+        "text": "Community",
+        "rect": {
+          "x": 8,
+          "y": 506,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-documentation",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Documentation",
+        "rect": {
+          "x": 8,
+          "y": 536,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-logout",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Logout",
+        "rect": {
+          "x": 8,
+          "y": 566,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      }
+    ],
+    "active": [],
+    "surfaces": [
+      {
+        "tag": "div",
+        "cls": [
+          "s1fsgade"
+        ],
+        "attrs": {
+          "data-page-surface": "main"
+        },
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "w": 1220,
+          "h": 900
+        }
+      }
+    ],
+    "heading": "User",
+    "notFound": false,
+    "bodyHead": "You need to enable JavaScript to run this app. MMy WorkspaceHomeSettingsUserProfileExperienceWorkspaceGeneralData modelLayoutMembersDevelopersAppsAICommunicationOtherCommunityDocumentationLogoutLogsOff the beaten pathThe"
+  },
+  "pathFormContent": {
+    "text": "CompaniesNew CompanyAll Companies· 599FilterSortOptionsNameDomainCreated byAccount OwnerCreation dateEmployeesAddressGooglegoo.gleTTim ApplePPhil Schillerabout 13 hours ago284,571Mountain ViewMicrosoftmicrosoft.comTTim AppleJJony Iveabout 13 hours ago226,067RedmondMetametacareers.comTTim ApplePPhil ",
+    "tag": "div",
+    "cls": "s1fsgade"
+  },
+  "unknownRoute": {
+    "url": "/this-route-does-not-exist",
+    "tabs": [
+      {
+        "tag": "button",
+        "cls": [
+          "s1uu8zwp"
+        ],
+        "attrs": {
+          "type": "button",
+          "aria-label": "Home",
+          "aria-current": "true",
+          "aria-disabled": "false",
+          "id": "base-ui-_r_8_",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Home",
+        "rect": {
+          "x": 8,
+          "y": 53.5,
+          "w": 68.72,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "color(display-p3 1 1 1 / 0.059)",
+        "borderRadius": "4px",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "s1uu8zwp"
+        ],
+        "attrs": {
+          "type": "button",
+          "aria-label": "Settings",
+          "aria-disabled": "false",
+          "id": "base-ui-_r_a_",
+          "data-trigger-disabled": ""
+        },
+        "href": null,
+        "text": "Settings",
+        "rect": {
+          "x": 78.72,
+          "y": 53.5,
+          "w": 28,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "500",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "4px",
+        "transition": "background 0.15s, color 0.15s, gap 0.3s"
+      },
+      {
+        "tag": "a",
+        "cls": [
+          "navigation-drawer-item",
+          "ssah544"
+        ],
+        "attrs": {
+          "id": "nav-item-probes-objects-probes-viewid-a95ab180-aee",
+          "href": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+          "draggable": "false",
+          "data-discover": "true",
+          "data-trigger-disabled": ""
+        },
+        "href": "/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7",
+        "text": "Probes",
+        "rect": {
+          "x": 8,
+          "y": 126,
+          "w": 204,
+          "h": 28
+        },
+        "fontSize": "13px",
+        "fontWeight": "400",
+        "background": "rgba(0, 0, 0, 0)",
+        "borderRadius": "16px",
+        "transition": "all"
+      }
+    ],
+    "active": [],
+    "surfaces": [
+      {
+        "tag": "div",
+        "cls": [
+          "s1fsgade"
+        ],
+        "attrs": {
+          "data-page-surface": "main"
+        },
+        "rect": {
+          "x": 220,
+          "y": 0,
+          "w": 1220,
+          "h": 900
+        }
+      }
+    ],
+    "heading": "Workspace",
+    "notFound": false,
+    "bodyHead": "You need to enable JavaScript to run this app. MMy WorkspaceHomeSettingsWorkspaceProbesOff the beaten pathThe page you're seeking is either gone or never was. Let's get you back on trackBack to contentCompaniesNew Compan"
+  }
+}

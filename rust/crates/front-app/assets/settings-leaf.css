@@ -270,7 +270,8 @@ a.settings-card {
   display: flex;
   align-items: center;
   gap: var(--t-spacing-1);
-  padding: var(--t-spacing-2) 0;
+  padding: 0 var(--t-spacing-5);
+  min-height: 40px;
   border-bottom: 2px solid transparent;
   color: var(--t-font-color-secondary);
   font-size: var(--t-font-size-md);

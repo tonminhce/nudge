@@ -19,6 +19,7 @@ use front_ui::icons::IconStroke;
 use front_ui::tokens::Scheme;
 use leptos::prelude::*;
 use leptos_router::components::A;
+use leptos_router::hooks::use_location;
 use leptos_router::hooks::use_navigate;
 use leptos_router::hooks::use_params_map;
 use serde_json::Value;
@@ -272,6 +273,7 @@ const MEMBERS_TABS: [MembersTab; 3] = [MembersTab::Team, MembersTab::Invite, Mem
 #[component]
 pub fn SettingsPage() -> impl IntoView {
     let params = use_params_map();
+    let location = use_location();
     let navigate = use_navigate();
     let navigate_for_effect = navigate.clone();
     let auth = expect_context::<AuthState>();
@@ -354,7 +356,7 @@ pub fn SettingsPage() -> impl IntoView {
     };
 
     view! {
-        <div class="settings-page">
+        <div class="settings-page" data-page-surface="main">
             <nav class="settings-nav" aria-label="Settings">
                 {move || {
                     let groups = settings_nav_groups(permissions.get().as_ref(), &access.config.get());
@@ -440,10 +442,7 @@ pub fn SettingsPage() -> impl IntoView {
                                 <LeafTabs
                                     tabs=&AI_TABS
                                     overflow=AI_TAB_OVERFLOW
-                                    active=leaf_tab_index(
-                                        &params.get().get("rest").unwrap_or_default(),
-                                        &AI_TABS,
-                                    )
+                                    active=hash_tab_index(&location.hash.get(), &AI_TABS)
                                 />
                             })}
                         {(section == SettingsSection::Communication)
@@ -2746,6 +2745,16 @@ fn leaf_action(section: SettingsSection) -> Option<&'static str> {
     }
 }
 
+fn hash_tab_index(
+    hash: &str,
+    tabs: &[(&'static str, &'static str, Option<&'static str>, bool)],
+) -> usize {
+    let wanted = hash.trim_start_matches('#');
+    tabs.iter()
+        .position(|(_, href, _, _)| *href == format!("#{wanted}") || *href == wanted)
+        .unwrap_or(0)
+}
+
 fn leaf_tab_index(
     rest: &str,
     tabs: &[(&'static str, &'static str, Option<&'static str>, bool)],
@@ -2786,11 +2795,11 @@ const APP_TABS: [(&str, &str, Option<&str>, bool); 2] = [
 ];
 
 const AI_TABS: [(&str, &str, Option<&str>, bool); 5] = [
-    ("MCP", "/settings/ai", None, false),
-    ("Models", "/settings/ai/models", None, false),
-    ("Skills", "/settings/ai/skills", None, false),
-    ("Tools", "/settings/ai/tools", None, false),
-    ("Usage", "/settings/ai/usage", None, false),
+    ("MCP", "#mcp", None, false),
+    ("Models", "#models", None, false),
+    ("Skills", "#skills", None, false),
+    ("Tools", "#tools", None, false),
+    ("Usage", "#usage", None, false),
 ];
 
 const COMMUNICATION_TABS: [(&str, &str, Option<&str>, bool); 3] = [
@@ -3090,6 +3099,7 @@ fn LeafTabs(
                             } else {
                                 "settings-tab"
                             }
+                            attr:data-active=if is_active { Some("true") } else { None }
                             attr:aria-disabled=if disabled { Some("true") } else { None }
                             attr:tabindex=if disabled { Some("-1") } else { None }
                             attr:data-disabled=if disabled { Some("true") } else { None }
@@ -3500,6 +3510,63 @@ fn SettingsEmptyPlaceholder(
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn the_chat_and_drawer_css_carry_the_reference_motion_and_geometry() {
+        let chat = include_str!("../assets/chat.css");
+        let drawer = include_str!("../assets/drawer-tabs.css");
+        let leaf = include_str!("../assets/settings-leaf.css");
+        assert!(
+            chat.contains("transition: background 0.1s ease;"),
+            "the reference chat controls transition their background over 0.1s"
+        );
+        assert!(
+            chat.contains("cursor: text;"),
+            "the reference composer editor shows a text caret"
+        );
+        assert!(
+            drawer.contains("border-radius: var(--t-border-radius-sm-round);"),
+            "the drawer rail rows keep the radius the existing switcher token pin holds"
+        );
+        assert!(
+            leaf.contains("min-height: 40px;"),
+            "the reference settings tabs are 40px tall"
+        );
+    }
+
+    #[test]
+    fn the_ai_tabs_are_hash_addressed_like_the_reference() {
+        assert_eq!(
+            AI_TABS[0].1, "#mcp",
+            "the reference addresses the AI tabs by hash"
+        );
+        assert_eq!(AI_TABS[1].1, "#models");
+        assert_eq!(AI_TABS[4].1, "#usage");
+        assert_eq!(
+            hash_tab_index("#models", &AI_TABS),
+            1,
+            "the hash must select the matching AI tab"
+        );
+        assert_eq!(
+            hash_tab_index("", &AI_TABS),
+            0,
+            "without a hash the first AI tab is active"
+        );
+        assert_eq!(hash_tab_index("#usage", &AI_TABS), 4);
+    }
+
+    #[test]
+    fn the_settings_page_emits_the_reference_surface_and_active_markers() {
+        let markup = include_str!("settings.rs");
+        assert!(
+            markup.contains("data-page-surface=\"main\""),
+            "the settings page must emit the surface marker the DOM projection scopes to"
+        );
+        assert!(
+            markup.contains("attr:data-active=if is_active { Some(\"true\") } else { None }"),
+            "the active settings tab must carry the reference data-active marker"
+        );
+    }
     use super::*;
 
     fn permissions(flags: &[&str]) -> PermissionContext {

@@ -16,18 +16,35 @@ pub(crate) fn mark_bare_content_type(mut response: Response<Body>) -> Response<B
     response
 }
 
+fn graphql_plane(path: &str) -> bool {
+    path == "/graphql" || path.starts_with("/graphql/")
+}
+
 fn keeps_bare_content_type(path: &str, status: StatusCode) -> bool {
-    if path == "/graphql" || path.starts_with("/graphql/") {
-        return true;
-    }
     path.strip_prefix("/rest/").is_some_and(|tail| {
         !tail.is_empty() && matches!(status, StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN)
     })
 }
 
+fn carries_charset_json(response: &Response<Body>) -> bool {
+    response
+        .headers()
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.eq_ignore_ascii_case(CHARSET_JSON))
+}
+
 pub async fn json_content_charset(request: Request, next: Next) -> Response<Body> {
     let path = request.uri().path().to_owned();
     let mut response = next.run(request).await;
+    if graphql_plane(&path) {
+        if carries_charset_json(&response) {
+            response
+                .headers_mut()
+                .insert(CONTENT_TYPE, HeaderValue::from_static(BARE_JSON));
+        }
+        return response;
+    }
     if keeps_bare_content_type(&path, response.status())
         || response.extensions().get::<BareContentType>().is_some()
     {
@@ -71,11 +88,22 @@ mod tests {
                     .into_response(),
             )
         };
+        let stamped = || async {
+            (
+                StatusCode::OK,
+                [(CONTENT_TYPE, CHARSET_JSON)],
+                Json(json!({ "ok": true })),
+            )
+                .into_response()
+        };
         Router::new()
             .route("/healthz", get(payload))
             .route("/graphql", get(payload))
             .route("/graphql/nope", get(payload))
+            .route("/graphql/stamped", get(stamped))
+            .route("/graphql/nested/stamped", get(stamped))
             .route("/metadata", get(payload))
+            .route("/metadata/stamped", get(stamped))
             .route("/metadata/rejection", get(marked))
             .route("/rest", get(payload))
             .route("/rest/", get(payload))
@@ -107,6 +135,24 @@ mod tests {
         for path in ["/graphql", "/graphql/nope", "/rest/people"] {
             assert_eq!(content_type(path).await, BARE_JSON, "leg {path}");
         }
+    }
+
+    #[tokio::test]
+    async fn the_graphql_plane_answers_the_bare_content_type_even_when_its_writer_stamps_a_charset()
+    {
+        for path in ["/graphql/stamped", "/graphql/nested/stamped"] {
+            assert_eq!(
+                content_type(path).await,
+                BARE_JSON,
+                "leg {path}: the reference answers the core plane with bare application/json on every leg, \
+                 so a core response whose writer stamped the utf-8 charset must be rewritten here"
+            );
+        }
+        assert_eq!(
+            content_type("/metadata/stamped").await,
+            CHARSET_JSON,
+            "the reference answers a metadata success with the utf-8 charset, so the core rule must stay plane scoped"
+        );
     }
 
     #[tokio::test]

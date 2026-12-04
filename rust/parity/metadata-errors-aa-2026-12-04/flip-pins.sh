@@ -32,6 +32,10 @@ case "$GROUP" in
     TEST=check_user_exists_answers_absent_for_a_malformed_address
     FILES="$HDL"
     ;;
+  auth-renew)
+    TEST=the_renew_token_root
+    FILES="$HDL"
+    ;;
   *)
     TEST=every_reference_located_metadata_error
     FILES="$SEL $GQL"

@@ -33,7 +33,7 @@ run() {
   out="/tmp/cs2-ref-$theme-$label"
   echo "---- $theme/$label"
   set +e
-  node "$DIR/capture-ai-ref.mjs" origin="$ORIGIN" theme="$theme" label="$label" out="$out" "$@"
+  node "$DIR/capture-ai-ref.mjs" origin="$ORIGIN" theme="$theme" label="$label" out="$out" docOps="${DOC_OPS:-}" "$@"
   rc=$?
   set -e
   echo "CAPTURE_${theme}_${label}_RC=$rc"
@@ -53,6 +53,7 @@ for theme in $THEME_FILTER; do
       bar) run "$theme" bar routes=- tabs=mcp ;;
       kf) run "$theme" kf keyframes=1 maxTargets=0 type=0 routes="/chat,$UUID" ;;
       typing) run "$theme" typing type=1 maxTargets=0 routes="/chat,$UUID" ;;
+      rules) run "$theme" rules rules=1 maxTargets=0 type=0 routes="/chat" ;;
     esac
   done
 done

@@ -1,0 +1,13 @@
+renewToken                             http=200 data_keys=- code=UNAUTHENTICATED message=Token invalid.
+getAuthTokensFromSSOExchangeToken      http=200 data_keys=- code=BAD_USER_INPUT message=Invalid SSO exchange token
+generateApiKeyToken                    http=200 data_keys=- code=INTERNAL_SERVER_ERROR message=API Key with id 00000000-0000-4000-8000-000000000000 not found
+revokeApiKey                           http=200 data_keys=revokeApiKey code=- message=-
+createApiKey                           http=200 data_keys=- code=NOT_FOUND message=Could not find flat entity in maps
+signUp                                 http=200 data_keys=- code=BAD_USER_INPUT message=email must be an email
+emailPasswordResetLink                 http=200 data_keys=- code=BAD_USER_INPUT message=email must be an email
+validatePasswordResetToken             http=200 data_keys=- code=FORBIDDEN message=Token is invalid
+impersonate                            http=200 data_keys=- code=UNAUTHENTICATED message=User not found in workspace or impersonation not enabled
+stopImpersonation                      http=200 data_keys=- code=FORBIDDEN message=Not currently impersonating
+apiKey                                 http=200 data_keys=apiKey code=- message=-
+apiKeys                                http=200 data_keys=apiKeys code=- message=-
+currentWorkspace                       http=200 data_keys=currentWorkspace[displayName,id] code=- message=-

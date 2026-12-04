@@ -4,9 +4,10 @@
 Each mutant removes one mechanism that a pin on this block depends on: the eight that make a
 `/metadata` validation error carry the reference's `locations` entry, the four that keep the
 reference's root fields declared, the seven that build an introspected `type` reference, the two
-that make `checkUserExists` answer `exists:false` instead of erroring, and the two that carry a
-rejected metadata credential past the charset rewrite. A mutant that no pin notices means that mechanism is unproven. `anchors` counts the matches for every anchor without
-writing anything.
+that make `checkUserExists` answer `exists:false` instead of erroring, the four that shape the two
+planes' JSON content types, and the four that make `renewToken` rotate a real token pair. A mutant
+that no pin notices means that mechanism is unproven. `anchors` counts the matches for every anchor
+without writing anything.
 
 Prints `ANCHOR_HITS=<n>` and exits 3 when an anchor is not unique, so a renamed or duplicated
 site cannot silently skip a flip leg.
@@ -19,6 +20,20 @@ GQL = "crates/server/src/metadata/api/graphql.rs"
 HDL = "crates/server/src/metadata/api/handlers.rs"
 API = "crates/server/src/metadata/api.rs"
 CHS = "crates/server/src/routes/json_charset.rs"
+
+RENEW_PAIR = (
+    "    Ok(json!({\n"
+    '        "tokens": token_pair_node(\n'
+    "            issued.access_token,\n"
+    "            issued.refresh_token,\n"
+    "            state.config.access_token_expires_in_secs,\n"
+    "            state.config.refresh_token_expires_in_secs,\n"
+    "        ),\n"
+    "    }))\n"
+    "}\n"
+    "\n"
+    "fn invite_hash_argument("
+)
 
 TYPE_ARM = (
     '            "type" => declared_type\n'
@@ -210,9 +225,17 @@ MUTANTS = {
     ),
     "rejection-marker-removed": (
         API,
-        "    mark_bare_content_type(graphql_json_response(StatusCode::OK, headers, payload))\n",
-        "    graphql_json_response(StatusCode::OK, headers, payload)\n",
+        "    if credential_less {\n        response\n    } else {\n"
+        "        mark_bare_content_type(response)\n    }\n",
+        "    response\n",
         "must carry the marker that keeps it bare",
+    ),
+    "rejection-marks-the-credential-less-leg": (
+        API,
+        "    if credential_less {\n        response\n    } else {\n"
+        "        mark_bare_content_type(response)\n    }\n",
+        "    mark_bare_content_type(response)\n",
+        "must reach the charset layer unmarked",
     ),
     "charset-layer-ignores-marker": (
         CHS,
@@ -221,6 +244,48 @@ MUTANTS = {
         "    {\n",
         "    if keeps_bare_content_type(&path, response.status()) {\n",
         "must not be rewritten here",
+    ),
+    "core-plane-bare-downgrade-removed": (
+        CHS,
+        "    if graphql_plane(&path) {\n"
+        "        if carries_charset_json(&response) {\n"
+        "            response\n"
+        "                .headers_mut()\n"
+        "                .insert(CONTENT_TYPE, HeaderValue::from_static(BARE_JSON));\n"
+        "        }\n"
+        "        return response;\n"
+        "    }\n",
+        "    if graphql_plane(&path) {\n        return response;\n    }\n",
+        "stamped the utf-8 charset must be rewritten here",
+    ),
+    "renew-arm-removed": (
+        HDL,
+        "        RENEW_TOKEN_FIELD => renew_token(state, selection, variables).await,\n"
+        "        name => match anonymous_stub_answer(name) {",
+        "        name => match anonymous_stub_answer(name) {",
+        "Cannot query field",
+    ),
+    "renew-argument-renamed": (
+        HDL,
+        'let app_token = public_argument_text(selection, variables, "appToken")',
+        'let app_token = public_argument_text(selection, variables, "refreshToken")',
+        "appToken is required",
+    ),
+    "renew-error-mapped-to-internal": (
+        HDL,
+        "    let issued = crate::auth::service::renew_token(state, &app_token)\n"
+        "        .await\n"
+        "        .map_err(|error| auth_graphql_error(&error))?;",
+        "    let issued = crate::auth::service::renew_token(state, &app_token)\n"
+        "        .await\n"
+        "        .map_err(|error| GraphQlError::internal(error.to_string()))?;",
+        "INTERNAL_SERVER_ERROR",
+    ),
+    "renew-token-echoed-not-rotated": (
+        HDL,
+        RENEW_PAIR,
+        RENEW_PAIR.replace("issued.refresh_token,", "app_token,"),
+        "rotates the refresh token instead of echoing",
     ),
 }
 
@@ -257,7 +322,15 @@ GROUPS = {
     ),
     "content-type": (
         "charset-layer-ignores-marker",
+        "core-plane-bare-downgrade-removed",
         "rejection-marker-removed",
+        "rejection-marks-the-credential-less-leg",
+    ),
+    "auth-renew": (
+        "renew-arm-removed",
+        "renew-argument-renamed",
+        "renew-error-mapped-to-internal",
+        "renew-token-echoed-not-rotated",
     ),
 }
 

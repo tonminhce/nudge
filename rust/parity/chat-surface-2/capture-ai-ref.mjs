@@ -55,7 +55,10 @@ const { evaluate, cdp, onMessage } = session;
 const wire = [];
 const blocked = [];
 const netlog = [];
+const docs = [];
 const inflight = new Map();
+// The operation documents a dependency row has to cite verbatim (name, arguments, selection).
+const docOps = (args.docOps ?? '').split(',').filter(Boolean);
 
 onMessage(async (message) => {
   if (message.method === 'Network.requestWillBeSent') {
@@ -91,8 +94,10 @@ onMessage(async (message) => {
     let kind = 'query';
     let operationName = null;
     let roots = [];
+    let parsedDoc = null;
     try {
       const parsed = JSON.parse(request.postData ?? '{}');
+      parsedDoc = parsed;
       const doc = parsed.query ?? '';
       operationName = parsed.operationName ?? doc.match(/\b(?:query|mutation|subscription)\s+([A-Za-z0-9_]+)/)?.[1] ?? null;
       kind = doc.match(/\b(query|mutation|subscription)\b/)?.[1] ?? 'query';
@@ -105,6 +110,16 @@ onMessage(async (message) => {
       return;
     }
     if (!wire.some((w) => w.operationName === operationName && w.kind === kind)) wire.push(record);
+    if (docOps.includes(operationName) && !docs.some((d) => d.operationName === operationName)) {
+      docs.push({
+        url: request.url,
+        kind,
+        operationName,
+        document: (parsedDoc?.query ?? '').slice(0, 6000),
+        variables: parsedDoc?.variables ?? null,
+        extensions: parsedDoc?.extensions ?? null,
+      });
+    }
     await cdp('Fetch.continueRequest', { requestId }).catch(() => {});
   }
 });
@@ -652,6 +667,148 @@ try {
 
     if (namedOn) entry.namedStates = await namedPass(slug);
 
+    if (args.rules === '1') {
+      // The composer's state rules (enabled vs disabled) are only readable from the stylesheet,
+      // because neither half has a configured provider, so no live run can put the control into
+      // its enabled state. Tokens come from the element itself, so the hashed reference classes and
+      // the port's .chat-* hooks are resolved by the same code path.
+      entry.composerRules = JSON.parse(await evaluate(`(() => {
+        const wanted = {
+          send: '[aria-label="Send message"]',
+          tier: '[aria-label="Fast"]',
+          editor: "[contenteditable='true']",
+          queue: '.ProseMirror',
+        };
+        const flat = (rules, into) => {
+          const out = into ?? [];
+          for (const rule of rules) {
+            const keyframes = rule.type === 7 || rule.constructor?.name === 'CSSKeyframesRule';
+            if (!keyframes && rule.cssRules && rule.cssRules.length) {
+              flat(rule.cssRules, out);
+            } else if (!keyframes && rule.styleSheet && rule.styleSheet.cssRules) {
+              try { flat(rule.styleSheet.cssRules, out); } catch { /* cross-origin import */ }
+            } else if (rule.selectorText) {
+              out.push(rule);
+            }
+          }
+          return out;
+        };
+        const sheets = [];
+        for (const sheet of document.styleSheets) {
+          let rules = null;
+          try { rules = sheet.cssRules; } catch { continue; }
+          if (rules) sheets.push(flat(rules));
+        }
+        const buckets = {};
+        for (const [name, sel] of Object.entries(wanted)) {
+          const el = document.querySelector(sel);
+          if (!el) { buckets[name] = { tokens: [], rules: [], total: 0 }; continue; }
+          const list = [...el.classList].filter((token) => token.length > 3);
+          const out = [];
+          for (const rules of sheets) {
+            for (const rule of rules) {
+              if (rule.type !== 1) continue;
+              const text = rule.selectorText ?? '';
+              if (!list.some((token) => text.includes(token))) continue;
+              out.push({ selector: text.slice(0, 240), css: (rule.cssText ?? '').slice(0, 620) });
+            }
+          }
+          // The .tiptap group carries the whole editor stylesheet; keep the state-bearing rules,
+          // which is what the enabled/disabled and focus legs need.
+          const scored = out.filter((r) => /disabled|focus|hover|active|placeholder|empty|caret|selection/.test(r.selector));
+          buckets[name] = {
+            tokens: list,
+            total: out.length,
+            stateful: scored.length,
+            rules: [...scored, ...out.filter((r) => !scored.includes(r))].slice(0, 40),
+          };
+        }
+        return JSON.stringify(buckets);
+      })()`));
+      writeFileSync(`${outDir}/composer-rules-${theme}.json`, JSON.stringify(entry.composerRules, null, 1));
+      // The two composer buttons carry their state appearance through a [disabled] attribute rule on
+      // the reference and through static class rules on the port, so the ENABLED look cannot be read
+      // from a live page on either half (no provider configured). Enumerate every rule whose selector
+      // targets the button element itself, state suffix stripped, which is the only way to compare the
+      // enabled appearance two-sided without triggering a real run.
+      entry.composerButtonRules = JSON.parse(await evaluate(`(() => {
+        const wanted = {
+          send: '[aria-label="Send message"]',
+          tier: '[aria-label="Fast"]',
+          add: '[aria-label="Add files, records or skills"]',
+        };
+        const flat = (rules, into) => {
+          const out = into ?? [];
+          for (const rule of rules) {
+            const keyframes = rule.type === 7 || rule.constructor?.name === 'CSSKeyframesRule';
+            if (!keyframes && rule.cssRules && rule.cssRules.length) {
+              flat(rule.cssRules, out);
+            } else if (!keyframes && rule.styleSheet && rule.styleSheet.cssRules) {
+              try { flat(rule.styleSheet.cssRules, out); } catch { /* cross-origin import */ }
+            } else if (rule.selectorText) {
+              out.push(rule);
+            }
+          }
+          return out;
+        };
+        const sheets = [];
+        for (const sheet of document.styleSheets) {
+          let rules = null;
+          try { rules = sheet.cssRules; } catch { continue; }
+          if (rules) sheets.push(flat(rules));
+        }
+        // State suffixes are cut with indexOf/includes rather than a bracket regex: the source is a
+        // template literal that Runtime.evaluate re-parses, so escaped brackets lose a level here.
+        const cuts = [':hover', ':active', ':focus', ':focus-visible', ':disabled', ':enabled',
+          '::before', '::after', '::placeholder', '[disabled', '[data-disabled', '[aria-disabled', '[readonly'];
+        const strip = (sel) => {
+          let s = (sel ?? '').trim();
+          for (const cut of cuts) {
+            const i = s.indexOf(cut);
+            if (i >= 0) s = s.slice(0, i);
+          }
+          return s.trim();
+        };
+        const statefulOf = (sel) => cuts.some((cut) => sel.includes(cut));
+        const compound = (sel) => !sel || sel.includes(' ') || sel.includes('>') || sel.includes('+') || sel.includes('~');
+        const buckets = {};
+        for (const [name, sel] of Object.entries(wanted)) {
+          const el = document.querySelector(sel);
+          if (!el) { buckets[name] = { present: false, rules: [], computed: null }; continue; }
+          const hits = [];
+          for (const rules of sheets) {
+            for (const rule of rules) {
+              if (rule.type !== 1) continue;
+              const text = rule.selectorText ?? '';
+              const parts = text.split(',').map((p) => strip(p));
+              const simple = parts.filter((p) => !compound(p));
+              if (!simple.length) continue;
+              let match = false;
+              for (const part of simple) {
+                try { if (el.matches(part)) { match = true; break; } } catch { /* unsupported selector */ }
+              }
+              if (match) {
+                hits.push({ selector: text.slice(0, 200), stateful: statefulOf(text), css: (rule.cssText ?? '').slice(0, 420) });
+              }
+            }
+          }
+          const s = getComputedStyle(el);
+          buckets[name] = {
+            present: true,
+            attrs: Object.fromEntries([...el.attributes].map((a) => [a.name, a.value.slice(0, 60)])),
+            computed: {
+              backgroundColor: s.backgroundColor, color: s.color, opacity: s.opacity,
+              cursor: s.cursor, borderRadius: s.borderTopLeftRadius, width: s.width, height: s.height,
+              border: s.borderTopWidth + ' ' + s.borderTopStyle + ' ' + s.borderTopColor,
+            },
+            rules: hits,
+          };
+        }
+        return JSON.stringify(buckets);
+      })()`));
+      writeFileSync(`${outDir}/composer-buttons-${theme}.json`, JSON.stringify(entry.composerButtonRules, null, 1));
+    }
+
     if (args.keyframes === '1') {
       entry.keyframes = JSON.parse(await evaluate(`(() => {
         const all = [];
@@ -677,15 +834,56 @@ try {
     }
 
     if (typeProbe && route.startsWith('/chat')) {
+      // The editor subtree, the caret rectangle and the attribute set are what make the composer
+      // legs decidable two-sided: the focus class, the placeholder classes the reference toggles
+      // while the model is empty, and where the caret sits after an insert.
+      const editorSubtree = `(() => {
+        const el = document.querySelector("[contenteditable='true'], [contenteditable='']")
+          ?? document.querySelector('textarea');
+        if (!el) return null;
+        const attrs = (n) => Object.fromEntries([...n.attributes].map((a) => [a.name, a.value.slice(0, 70)]));
+        const sel = (n) => n.tagName.toLowerCase() + (String(n.className ?? '').trim()
+          ? '.' + String(n.className).trim().split(/\\s+/).join('.') : '');
+        const children = [...el.children].map((c) => ({
+          sel: sel(c), attrs: attrs(c), text: (c.innerText ?? c.textContent ?? '').slice(0, 60),
+          kids: [...c.children].map((k) => ({ sel: sel(k), attrs: attrs(k) })),
+        }));
+        const sel0 = document.getSelection();
+        let caret = null;
+        if (sel0 && sel0.rangeCount) {
+          const r = sel0.getRangeAt(0).getBoundingClientRect();
+          caret = {
+            collapsed: sel0.isCollapsed,
+            anchorTag: sel0.anchorNode ? sel0.anchorNode.nodeName : null,
+            rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)],
+          };
+        }
+        const p = el.querySelector('p') ?? el.firstElementChild;
+        let placeholder = null;
+        if (p) {
+          const s = getComputedStyle(p, '::before');
+          placeholder = {
+            sel: sel(p), attrs: attrs(p), content: s.content, fontSize: s.fontSize,
+            fontWeight: s.fontWeight, color: s.color, height: s.height, float: s.cssFloat,
+            lineHeight: s.lineHeight, letterSpacing: s.letterSpacing,
+          };
+        }
+        return { tag: el.tagName.toLowerCase(), cls: el.getAttribute('class'), attrs: attrs(el),
+          html: el.innerHTML.slice(0, 900), children, caret, placeholder,
+          focused: document.activeElement === el };
+      })()`;
       const before = await evaluate(buttonSnap);
+      const subtreeIdle = await evaluate(editorSubtree).catch(() => 'probe-error');
       await evaluate(`(() => {
         const el = document.querySelector("[contenteditable='true'], [contenteditable='']") ?? document.querySelector('textarea');
         el?.focus?.();
       })()`).catch(() => {});
       await delay(400);
+      const subtreeFocused = await evaluate(editorSubtree).catch(() => 'probe-error');
       await session.insertText('Parity probe, never sent');
       await delay(1000);
       const after = await evaluate(buttonSnap);
+      const subtreeInserted = await evaluate(editorSubtree).catch(() => 'probe-error');
       const editor = await evaluate(`(() => {
         const el = document.querySelector("[contenteditable='true'], [contenteditable='']") ?? document.querySelector('textarea');
         if (!el) return null;
@@ -762,7 +960,11 @@ try {
         return { cls: (el.getAttribute('class') ?? '').slice(0, 120), text: (el.innerText ?? el.value ?? '').slice(0, 120), rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] };
       })()`);
       writeFileSync(`${outDir}/${slug}-typing-${theme}.json`,
-        JSON.stringify({ editor, before, after, finalAfter, modelText, modelTextAfter: modelText2, usedPath, flipsFromBefore: flips, editorFinal }, null, 1));
+        JSON.stringify({
+          editor, before, after, finalAfter, modelText, modelTextAfter: modelText2, usedPath,
+          flipsFromBefore: flips, editorFinal,
+          subtreeIdle, subtreeFocused, subtreeInserted, subtreeFinal: await evaluate(editorSubtree).catch(() => 'probe-error'),
+        }, null, 1));
       writeFileSync(`${outDir}/${slug}-typing-${theme}.png`, await session.tab.screenshot());
       entry.typing = {
         editor,
@@ -784,7 +986,7 @@ try {
     }
 
     summary.routes[route] = entry;
-    writeFileSync(`${outDir}/${slug}-wire-${theme}.json`, JSON.stringify({ wire, blocked, netlog }, null, 1));
+    writeFileSync(`${outDir}/${slug}-wire-${theme}.json`, JSON.stringify({ wire, blocked, netlog, docs }, null, 1));
     writeFileSync(`${outDir}/summary-${theme}-${label}.json`, JSON.stringify(summary, null, 1));
     console.log(
       `${route} landed=${entry.landedPath} nodes=${entry.nodeCount} visible=${entry.visibleCount} ` +
