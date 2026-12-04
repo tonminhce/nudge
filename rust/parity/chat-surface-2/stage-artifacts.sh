@@ -1,16 +1,27 @@
 #!/bin/sh
 # Stage the tracked reference-half artifacts for chat-surface-2.
 # Raw dumps stay in /tmp; only projections + cited JSON + cited PNGs are copied.
+# The core2 label is the Escape-patched index re-run: only its tallies are cited, so
+# it keeps summary/states/targets/wire and drops the projections and screenshots that
+# duplicate the core run.
 set -e
 WT=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/chat-surface-2/rust/parity/chat-surface-2
 SRC=/tmp
 TOOLS="$WT"
 for theme in light dark; do
-  for label in core hash tabs bar named; do
+  for label in core core2 hash bar named kf; do
     d="$SRC/cs2-ref-$theme-$label"
     [ -d "$d" ] || continue
     out="$WT/artifacts/$theme-$label"
     mkdir -p "$out"
+    if [ "$label" = core2 ]; then
+      for f in "$d"/summary-*.json "$d"/*-states-*.json "$d"/*-targets-*.json "$d"/*-wire-*.json; do
+        [ -e "$f" ] || continue
+        cp "$f" "$out/"
+      done
+      echo "== $theme-$label: $(ls "$out" | wc -l) files $(du -ck "$out" | tail -1 | cut -f1)K"
+      continue
+    fi
     for f in "$d"/*-"$theme"-dom.json; do
       [ -e "$f" ] || continue
       base=$(basename "$f" | sed "s/-dom\.json$/-main.json/")
