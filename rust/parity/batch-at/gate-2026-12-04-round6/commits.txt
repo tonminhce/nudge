@@ -1,0 +1,9 @@
+1b3b4a1d3 Fold meta-converge-2: route six public auth roots through their real handlers
+fa5df5815 Read the harness-exported metadata redis URL in the auth test fixture
+0190e1a79 Record the static A/B for the three pre-existing module failures and the refused ledger retry
+01bc0de1f Append the parity record for the six roots made real and track the post-revert ledger artifacts
+4ed7acdfd Merge the coordinator's TEST_REDIS_URL fix so a lane leg cannot fail on an ambient redis
+e444b3909 Track the post-revert ledger run that put the seam back at 48 rows over 44 groups
+6ed6aa315 Route the six public auth roots through their auth handlers instead of the stub node
+9ca365c4a Use the kill builtin in the gate so the database watcher actually stops
+2dcecbd6d Honor TEST_REDIS_URL in test_config so a harness leg cannot fail on an ambient redis
