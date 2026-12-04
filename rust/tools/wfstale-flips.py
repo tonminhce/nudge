@@ -4,6 +4,8 @@ import subprocess
 import sys
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "run"
+# Markers must survive a kill: line buffering keeps each rc on disk the moment it is known.
+sys.stdout.reconfigure(line_buffering=True)
 here = pathlib.Path(__file__).resolve().parent
 root = pathlib.Path(os.environ.get("WFSTALE_ROOT") or here.parent)
 base_url = os.environ.get(

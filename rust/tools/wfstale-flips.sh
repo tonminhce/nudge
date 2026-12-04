@@ -19,7 +19,9 @@ for tool in cargo python3 redis-cli createdb df; do
   }
 done
 
-python3 "$root/tools/wfstale-flips.py" check | tee -a "$log"
+# -u matters: without it python block-buffers into tee, so a killed run leaves its cargo output in
+# the log and loses every marker line, which is how the 00:49 leg ended up with no BASELINE_RC.
+python3 -u "$root/tools/wfstale-flips.py" check | tee -a "$log"
 if [ "${PIPESTATUS[0]}" -ne 0 ]; then
   printf 'ANCHOR_GUARD_TRIPPED=yes refusing to build\n' | tee -a "$log"
   exit 7
@@ -80,5 +82,5 @@ export WFSTALE_REDIS_PORT="$redis_port"
 export WFSTALE_FLIP_LOG="$log"
 export WFSTALE_DISK_FLOOR_KIB="$disk_floor_kib"
 
-python3 "$root/tools/wfstale-flips.py" run | tee -a "$log"
+python3 -u "$root/tools/wfstale-flips.py" run | tee -a "$log"
 exit "${PIPESTATUS[0]}"
