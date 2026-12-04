@@ -47,3 +47,29 @@ lane only proves the front-app crate.
 - Flip harness F5 in the first pass used filter `reorder_`, which does not match the
   `reordering_*` test names — those legs were filtered out, not passed, so F5 was
   non-decisive. Re-run as F5b/F6 with filter `reordering` (see `flip-pins.md`).
+- `an_unknown_dragged_record_is_not_moved` was excluded by every earlier leg filter (it
+  starts `an_`, not `record_row`/`a_row_`/...). Its corruption was also mangled once by an
+  `IFS='|'` loop splitting the `|row|` pipe into a compile error. Re-scoped and re-run as
+  F8c with the pin named and the args passed discretely: real `assert_eq` RED, `RC=101`.
+
+## Correction re-scope (verified against the real main tip, not assumed)
+`origin/main` was fetched == local `main` == `375821ff`; the batch-Y fold chain ends at
+`c315292a` (the five `Fold <branch> into batch Y` merges), which is an ancestor of the tip
+already merged here.
+```
+git diff --numstat origin/main...HEAD -- .../records.rs   -> (empty; records.rs == main)
+git diff origin/main...HEAD -- .../records.rs | grep '^+' | grep 'fn '   -> (empty)
+records_plus_lines=0
+git diff --numstat origin/main...HEAD -- .../record_index.rs   -> 600  3
+CLIPPY_WS_RC=0   (cargo clippy -j 2 --workspace --all-targets -- -D warnings; dead_code=0)
+```
+`90cabc50`'s `git show --numstat` = `0 268  records.rs`. The deleted definitions were exactly
+my six: `record_row_drag_enabled`, `record_row_positions`, `dropped_record_position`,
+`record_row_drop`, `reorder_records`, `struct RecordRowDrop` (plus their 19 test fns/fixtures)
+— all re-landed in `record_index.rs`. Main's own column layer (`column_drag_destination:925`,
+`dragged_view_field_position:933`, pins `:2012/:2024/:2032/:2046`) is untouched: my diff adds
+no `fn` to `records.rs`, so nothing there is re-landed or duplicated. My pins exercise the row
+wrappers that call main's column fns, not main's column pins themselves.
+Reachability of the private additions: `row_seam_from_rects` ← `begin_pointer` at
+`record_index.rs:1195`; `begin_pointer` ← the rendered handle at `:1578`/`:2227`;
+`install_row_drag_listeners` ← `:3762`.
