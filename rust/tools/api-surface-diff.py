@@ -119,22 +119,21 @@ def post_ct(url, token, host, query, variables=None):
 # leg was measuring its own window.
 PROBE_HEAD_WINDOW = 240
 
-
-def get(url, host, headers=None):
-    all_headers = dict(headers or {})
-    if host:
-        all_headers["Host"] = host
-    req = urllib.request.Request(url, headers=all_headers, method="GET")
-    try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            return resp.status, resp.read()[:PROBE_HEAD_WINDOW].decode("utf-8", "replace")
-    except urllib.error.HTTPError as err:
-        return err.code, err.read()[:PROBE_HEAD_WINDOW].decode("utf-8", "replace")
-    except Exception as exc:
-        return 0, str(exc)[:200]
+# The window the ENVELOPE comparison reads, wider than the evidence head. Two list bodies of different
+# lengths truncated at the same 240 bytes do not show the same top-level keys: the reference's
+# /rest/companies answer runs past the window inside its first row, so only `data` is visible, while the
+# port's shorter answer closes its root within it and shows `data,pageInfo,totalCount`. Comparing those
+# two reads reported "envelope ref=json[data] port=json[data,pageInfo,totalCount]" for a pair that is
+# byte-for-byte the same shape, and because this pair is the dispatch control it voided every clear in the
+# bucket. Evidence stays at the head window; only the shape scan reads further.
+PROBE_ENVELOPE_WINDOW = 8192
 
 
-def http_probe(method, url, host, headers=None):
+def get(url, host, headers=None, window=PROBE_HEAD_WINDOW):
+    return http_probe("GET", url, host, headers, window=window)
+
+
+def http_probe(method, url, host, headers=None, window=PROBE_HEAD_WINDOW):
     """Method-aware request used by the behaviour-based REST legs. Returns (status, body_head);
     a transport failure reports status 0 so callers treat it as inconclusive, never as absent."""
     all_headers = dict(headers or {})
@@ -144,9 +143,9 @@ def http_probe(method, url, host, headers=None):
     req = urllib.request.Request(url, data=body, headers=all_headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
-            return resp.status, resp.read()[:PROBE_HEAD_WINDOW].decode("utf-8", "replace")
+            return resp.status, resp.read()[:window].decode("utf-8", "replace")
     except urllib.error.HTTPError as err:
-        return err.code, err.read()[:PROBE_HEAD_WINDOW].decode("utf-8", "replace")
+        return err.code, err.read()[:window].decode("utf-8", "replace")
     except Exception as exc:
         return 0, str(exc)[:200]
 
@@ -3789,6 +3788,19 @@ DISPATCH_SELFTEST_LONG_BODY = (
     b'{"statusCode":400,"error":"BadRequestException","messages":["' + b"x" * 200 + b'"]}'
 )
 
+# The measured control asymmetry (ledger run 2026-12-04T13:45Z on dec54aa3): the reference's
+# /rest/companies answer runs past the evidence head inside its rows, so a head-window read shows only
+# `data`, while the port's shorter answer closes its root within the same window and shows all three keys.
+# The control reported "envelope ref=json[data] port=json[data,pageInfo,totalCount]" for two envelopes a
+# full read proves identical, and because this pair gates the bucket it filed every reference path as
+# route-missing. The fixture reproduces the shape at BOTH windows so the pin breaks if either changes.
+def _control_pair(row_count):
+    rows = ",".join('{"id":"5ce57075-dffa-4c86-9703-1b6cf6c5%03d","name":"company %d",'
+                    '"createdAt":"2026-11-28T16:44:12.635Z","archived":false,"value":%d}'
+                    % (row, row, row * 7) for row in range(row_count))
+    return ('{"data":{"companies":[%s]},"pageInfo":{"hasNextPage":false,"endCursor":null},'
+            '"totalCount":%d}' % (rows, row_count))
+
 
 class _StubbedResponse:
     """The 2xx shape `get()`/`http_probe()` consume: a status, a readable body, and a context manager."""
@@ -3857,6 +3869,42 @@ def dispatch_clear_selftest():
     if transport_clears or "transport" not in (transport_axis or ""):
         failures.append("a transport failure on the reference side was treated as agreement (%r)"
                         % transport_axis)
+    # The control pair the bucket gates on, compared at both windows: the head read must still show the
+    # measured asymmetry (so the fixture stays real), the envelope read must clear it, and a delta between
+    # two CLOSED envelopes must stay a proven divergence rather than be swallowed by the wider read.
+    asym_ref = _control_pair(24)
+    asym_port = ('{"data":{"companies":[]},"pageInfo":{"hasNextPage":false,"endCursor":null},'
+                 '"totalCount":0}')
+    head_clears, head_axis, head_detail = dispatch_clear_verdict(
+        200, asym_ref[:PROBE_HEAD_WINDOW], 200, asym_port[:PROBE_HEAD_WINDOW])
+    if head_clears or "not comparable" not in (head_axis or ""):
+        failures.append("the head-window control pair (%s vs %s) read as %r instead of an unprovable "
+                        "envelope delta, so this fixture no longer reproduces what gated the bucket"
+                        % (head_detail["refShape"], head_detail["portShape"], head_axis))
+    if head_detail["refShape"] != "json[data]":
+        failures.append("the reference half of the control fixture closes inside %d bytes, so the leg is "
+                        "no longer testing a truncated read" % PROBE_HEAD_WINDOW)
+    wide_clears, wide_axis, wide_detail = dispatch_clear_verdict(
+        200, asym_ref[:PROBE_HEAD_WINDOW], 200, asym_port[:PROBE_HEAD_WINDOW],
+        ref_envelope=asym_ref, port_envelope=asym_port)
+    if not wide_clears or wide_axis:
+        failures.append("the same control pair read over the envelope window still fails to clear (%r), so "
+                        "every reference path is back to being filed as route-missing on a fixture artifact"
+                        % wide_axis)
+    if wide_detail["refShape"] != "json[data,pageInfo,totalCount]" or \
+            wide_detail["portShape"] != "json[data,pageInfo,totalCount]":
+        failures.append("the envelope-window shapes are %s / %s, not the reference REST envelope on both "
+                        "sides" % (wide_detail["refShape"], wide_detail["portShape"]))
+    if wide_detail["shapeWindow"] != PROBE_ENVELOPE_WINDOW or \
+            head_detail["shapeWindow"] != PROBE_HEAD_WINDOW:
+        failures.append("the comparison does not record which window it read (%s vs %s), so the ledger "
+                        "cannot show that a partial key set was not scored as a product delta"
+                        % (head_detail["shapeWindow"], wide_detail["shapeWindow"]))
+    extra_clears, extra_axis, extra_detail = dispatch_clear_verdict(
+        200, asym_port, 200, asym_port[:-1] + ',"meta":{"v":1}}')
+    if extra_clears or "not comparable" in (extra_axis or "") or "envelope" not in (extra_axis or ""):
+        failures.append("two closed envelopes differing by one top-level key read as %r (%s), so the wider "
+                        "window turns a real divergence into silence" % (extra_axis, extra_detail["portShape"]))
     for clears, control, expect in ((True, True, "covered"), (True, False, "gap"),
                                     (False, True, "gap"), (False, False, "gap")):
         if dispatch_clear_outcome(clears, control) != expect:
@@ -3915,6 +3963,17 @@ def dispatch_clear_selftest():
         if leg_body.count("dispatch_clear_verdict(ref_status, ref_body,") != 1:
             failures.append("the REST leg does not compare the two heads it probed, so the verdict is "
                             "computed over something other than the captured answer pair")
+        if leg_body.count("ref_envelope=ref_full") != 1 or leg_body.count("port_envelope=port_full") != 1:
+            failures.append("the REST leg's comparison does not pass the wider read, so a reference list "
+                            "body past the evidence head hides its trailing keys and the bucket is gated on "
+                            "a length artifact again")
+        if leg_body.count("window=PROBE_ENVELOPE_WINDOW") != 2:
+            failures.append("the REST leg probes %d side(s) over the envelope window instead of both, so "
+                            "one half of the comparison is read at a different length than the other"
+                            % leg_body.count("window=PROBE_ENVELOPE_WINDOW"))
+        if leg_body.count("port_body = port_full[:PROBE_HEAD_WINDOW]") != 1:
+            failures.append("the REST leg no longer keeps the evidence head separate from the envelope read, "
+                            "so handler classification depends on how many bytes the leg happened to read")
         if "if served or static_dispatch:" not in leg_body:
             failures.append("the REST leg no longer requires a specific handler answer before it may clear "
                             "a route-missing row")
@@ -3936,6 +3995,20 @@ def dispatch_clear_selftest():
         failures.append("routes anchor cites %s, not the REST dispatcher" % anchor)
     if "batch" in DISPATCH_CLEAR_CONTROL or DISPATCH_CLEAR_CONTROL.count("/") != 2:
         failures.append("the dispatch control %r is not a plain object route" % DISPATCH_CLEAR_CONTROL)
+    control_start = re.search(r"^def dispatch_clear_control\(", source, re.M)
+    if not control_start:
+        failures.append("the control leg is not in the differ source, so the gate that releases the "
+                        "bucket has no application site and only the fixture is tested")
+    else:
+        control_body = source[control_start.start():].split("\ndef ", 1)[0]
+        if control_body.count("ref_envelope=ref_body, port_envelope=port_body") != 1:
+            failures.append("the control leg compares its heads instead of its envelope read, so the gate "
+                            "that voids every clear is measured at the length that produced the false "
+                            "delta")
+        if control_body.count("window=PROBE_ENVELOPE_WINDOW") != 2:
+            failures.append("the control probes %d side(s) over the envelope window instead of both, so "
+                            "one half of the gate is read at a different length than the other"
+                            % control_body.count("window=PROBE_ENVELOPE_WINDOW"))
     if failures:
         for failure in failures:
             log("FAIL dispatch-clear-selftest: %s" % failure)
@@ -3944,8 +4017,11 @@ def dispatch_clear_selftest():
         "same-status envelope delta, an error-code delta, an html-vs-json pair, a top-level key delta "
         "and a truncated error head), %d pairs clear (a 200 payload difference, a nested payload "
         "difference, two same-shaped 400 refusals and the published /rest/companies control heads), the "
-        "truth table releases nothing without the control, and the anchor resolves to %s"
-        % (len(DISPATCH_SELFTEST_FIXTURES), len(DISPATCH_SELFTEST_CLEARS), anchor))
+        "control pair whose reference rows overrun %d bytes clears only on the %d-byte read while two "
+        "closed envelopes one key apart stay a proven divergence, the truth table releases nothing without "
+        "the control, and the anchor resolves to %s"
+        % (len(DISPATCH_SELFTEST_FIXTURES), len(DISPATCH_SELFTEST_CLEARS), PROBE_HEAD_WINDOW,
+           PROBE_ENVELOPE_WINDOW, anchor))
     return 0
 
 
@@ -5559,7 +5635,8 @@ def envelope_shape(head):
     return "json", sorted(set(keys)), False
 
 
-def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body):
+def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body,
+                           ref_envelope=None, port_envelope=None):
     """#287: a reference-declared path only clears when the port's answer matches the reference's on
     status AND envelope shape.
 
@@ -5568,12 +5645,19 @@ def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body):
     ["'generate-text' is not a valid UUID"]` read as parity: it proved a handler ran, not that the port
     implements the route. Two 2xx codes may differ because the row payload is a data comparison this leg
     does not make, an error pair must agree exactly, and a head that ends before the root object closes
-    only proves its leading keys. A truncated 2xx head is the normal case (a seeded list runs to ~1.9 KB
-    against the shared PROBE_HEAD_WINDOW) so it clears on its visible keys with the partiality recorded; a
-    truncated error head does not clear, because small bodies are expected to close and a key past the
-    window changes what the refusal is."""
-    ref_kind, ref_keys, ref_closed = envelope_shape(ref_body)
-    port_kind, port_keys, port_closed = envelope_shape(port_body)
+    only proves its leading keys.
+
+    `ref_envelope`/`port_envelope` are the same answers read over PROBE_ENVELOPE_WINDOW: the body that
+    classifies the handler and seeds the artifact evidence stays at the head window, while the key set is
+    scanned far enough to close the root. Without that, a longer list body on one side hides the keys that
+    follow it, so two identical envelopes compare as different. When a key set still cannot be closed
+    inside the window the delta is reported as NOT COMPARABLE rather than as a divergence: the truncated
+    side does not prove the absent key is absent, and a product-divergence claim needs that proof. Either
+    way the pair does not clear, so a wider read can reveal real deltas but cannot release rows."""
+    ref_read = ref_body if ref_envelope is None else ref_envelope
+    port_read = port_body if port_envelope is None else port_envelope
+    ref_kind, ref_keys, ref_closed = envelope_shape(ref_read)
+    port_kind, port_keys, port_closed = envelope_shape(port_read)
     detail = {
         "refHttp": ref_status,
         "portHttp": port_status,
@@ -5581,6 +5665,7 @@ def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body):
         "portShape": "%s[%s]" % (port_kind, ",".join(port_keys)),
         "refPartial": not ref_closed,
         "portPartial": not port_closed,
+        "shapeWindow": (PROBE_ENVELOPE_WINDOW if ref_envelope is not None else PROBE_HEAD_WINDOW),
     }
     if ref_status == 0 or port_status == 0:
         return False, "transport ref=%s port=%s" % (ref_status, port_status), detail
@@ -5594,6 +5679,11 @@ def dispatch_clear_verdict(ref_status, ref_body, port_status, port_body):
         return False, "no top-level key visible ref=%s port=%s" % (
             detail["refShape"], detail["portShape"]), detail
     if ref_keys != port_keys:
+        only_ref = [key for key in ref_keys if key not in port_keys]
+        only_port = [key for key in port_keys if key not in ref_keys]
+        if (only_ref and not port_closed) or (only_port and not ref_closed):
+            return False, "envelope not comparable over the read window ref=%s port=%s" % (
+                detail["refShape"], detail["portShape"]), detail
         return False, "envelope ref=%s port=%s" % (detail["refShape"], detail["portShape"]), detail
     if ref_status >= 400 and (not ref_closed or not port_closed):
         return False, "error head truncated before the root closed ref=%s port=%s" % (
@@ -5605,11 +5695,21 @@ def dispatch_clear_control(ref_origin, ref_host, ref_headers, port_headers):
     """The neutral sibling that keeps this leg's verdict honest: a plain record-list route both sides
     declare statically, so nothing about the comparison depends on the #251 dispatcher rule. When this
     pair disagrees the seeded workspace is not being served the same way on both sides, and no path may
-    be cleared from the bucket on that evidence."""
-    ref_status, ref_body = get(ref_origin + DISPATCH_CLEAR_CONTROL, ref_host, ref_headers)
-    port_status, port_body = http_probe("GET", PORT_ORIGIN + DISPATCH_CLEAR_CONTROL, None, port_headers)
-    clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body, port_status, port_body)
+    be cleared from the bucket on that evidence.
+
+    Both answers are read over the envelope window because this route's body runs to ~1.9 KB: at the
+    evidence head window the two sides showed different counts of leading keys purely from payload length,
+    which made the control report a divergence for a pair whose envelopes are the same."""
+    ref_status, ref_body = get(ref_origin + DISPATCH_CLEAR_CONTROL, ref_host, ref_headers,
+                               window=PROBE_ENVELOPE_WINDOW)
+    port_status, port_body = http_probe("GET", PORT_ORIGIN + DISPATCH_CLEAR_CONTROL, None, port_headers,
+                                        window=PROBE_ENVELOPE_WINDOW)
+    clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body[:PROBE_HEAD_WINDOW],
+                                                port_status, port_body[:PROBE_HEAD_WINDOW],
+                                                ref_envelope=ref_body, port_envelope=port_body)
     detail["path"] = DISPATCH_CLEAR_CONTROL
+    detail["refBytes"] = len(ref_body)
+    detail["portBytes"] = len(port_body)
     return {"path": DISPATCH_CLEAR_CONTROL, "clears": clears, "axis": axis, "detail": detail}
 
 
@@ -5710,8 +5810,15 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
         entry = ref_routes[path]
         ref_only.append(path)
         probe_path = path.replace("{}", NULL_ID) if "{}" in path else path
-        port_status, port_body = http_probe("GET", PORT_ORIGIN + probe_path, None, port_headers)
-        ref_status, ref_body = get(ref_origin + probe_path, ref_host, ref_headers)
+        # Read once, over the envelope window, and keep the head-window slice for everything that
+        # classifies an answer or lands in the artifact: only the top-level key scan needs the extra
+        # bytes, and a list body longer than the head hides the keys that follow it on one side only.
+        port_status, port_full = http_probe("GET", PORT_ORIGIN + probe_path, None, port_headers,
+                                           window=PROBE_ENVELOPE_WINDOW)
+        ref_status, ref_full = get(ref_origin + probe_path, ref_host, ref_headers,
+                                   window=PROBE_ENVELOPE_WINDOW)
+        port_body = port_full[:PROBE_HEAD_WINDOW]
+        ref_body = ref_full[:PROBE_HEAD_WINDOW]
         probed += 1
         ref_ok, ref_why = reference_handler_for(ref_status, ref_body)
         if not ref_ok and ref_why in ("cannot-route", "spa-shell"):
@@ -5735,7 +5842,9 @@ def run_rest_surface(add, ref_meta_url, ref_creds, ref_token=None, port_token=No
         gap_axis = None
         if served or static_dispatch:
             clears, axis, detail = dispatch_clear_verdict(ref_status, ref_body,
-                                                         port_status, port_body)
+                                                         port_status, port_body,
+                                                         ref_envelope=ref_full,
+                                                         port_envelope=port_full)
             record = {"path": path, "declared": entry.get("declared", path),
                       "portHttp": port_status, "handler": why,
                       "staticDispatcher": static_dispatch,
