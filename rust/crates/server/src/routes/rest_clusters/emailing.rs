@@ -3630,6 +3630,26 @@ mod db_tests {
             );
         }
 
+        let mut seed_conn = state
+            .redis
+            .get_multiplexed_async_connection()
+            .await
+            .expect("test redis");
+        let (seconds, micros): (i64, i64) = redis::cmd("TIME")
+            .query_async(&mut seed_conn)
+            .await
+            .expect("the test redis clock");
+        let future_refill_at = seconds * 1000 + micros / 1000 + 3_600_000;
+        let _: u64 = redis::cmd("HSET")
+            .arg(throttled_cache_key(&key))
+            .arg("t")
+            .arg("0")
+            .arg("ts")
+            .arg(future_refill_at.to_string())
+            .query_async(&mut seed_conn)
+            .await
+            .expect("seeding the exhausted bucket");
+
         let after_burst = throttle(
             &state,
             &key,
