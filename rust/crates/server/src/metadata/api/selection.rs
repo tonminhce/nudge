@@ -9767,8 +9767,11 @@ const INPUT_TYPES: &[InputEntry] = &[
     (
         "CreateApiKeyInput",
         &[
-            ("expiresAt", "String!", true, ""),
+            // The order is the reference's own `__type(name: "CreateApiKeyInput").inputFields` order,
+            // which is what decides the sentence its validator answers for an empty input:
+            // `Field "CreateApiKeyInput.name" of required type "String!" was not provided.`
             ("name", "String!", true, ""),
+            ("expiresAt", "String!", true, ""),
             ("revokedAt", "String", false, ""),
             ("roleId", "UUID!", true, ""),
         ],

@@ -277,6 +277,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             two_factor_authentication_backup_code_status_root(ctx).await
         }
         "deleteWorkspaceInvitation" if !ctx.is_query => delete_workspace_invitation_root(ctx).await,
+        "createApiKey" if !ctx.is_query => create_api_key_root(ctx).await,
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -1877,6 +1878,81 @@ async fn delete_workspace_invitation_root(
     .map_err(|error| auth_graphql_error(&error))?;
 
     Ok(payload)
+}
+
+/// The metadata carrier for `createApiKey`. It resolves through the helper the REST route already uses
+/// (`auth/routes.rs:184` → `auth/api_keys.rs:193`), so the arm contributes only the frames the reference
+/// answers before that helper runs: the input shape, then the credential guard, then the role lookup.
+///
+/// A `roleId` that is not a uuid is refused with the service's own role-not-found message rather than a
+/// cast sentence, because the reference answers the same `NOT_FOUND`/`ENTITY_NOT_FOUND` pair for a word
+/// and for a uuid that owns no row (`legs-reference-arg-errors-root8.txt`, LEG role-id-not-a-uuid beside
+/// LEG empty-name-random-role) — the lookup rejects both, so the port's equivalent lookup answer is the
+/// faithful one.
+async fn create_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let input_given =
+        ctx.selection.argument("input").is_some() || ctx.variables.get("input").is_some();
+    if !input_given {
+        return Err(GraphQlError::validation(
+            "Field \"createApiKey\" argument \"input\" of type \"CreateApiKeyInput!\" is required, \
+             but it was not provided.",
+        ));
+    }
+    let input = input_argument(ctx.selection, ctx.variables);
+    for (field, type_ref) in [
+        ("name", "String!"),
+        ("expiresAt", "String!"),
+        ("roleId", "UUID!"),
+    ] {
+        if input.get(field).is_none() {
+            return Err(GraphQlError::validation(format!(
+                "Field \"CreateApiKeyInput.{field}\" of required type \"{type_ref}\" was not \
+                 provided."
+            )));
+        }
+    }
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+    let role_id = match input.get("roleId").and_then(Value::as_str) {
+        Some(raw) => Uuid::parse_str(raw)
+            .map_err(|_| AuthError::invalid_input("Role not found in this workspace")),
+        None => Err(AuthError::invalid_input("Role not found in this workspace")),
+    }
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    let created = crate::auth::api_keys::create_api_key(
+        ctx.state,
+        workspace_id,
+        crate::auth::api_keys::CreateApiKeyInput {
+            name: input
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+            expires_at: input
+                .get("expiresAt")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_string(),
+            revoked_at: input
+                .get("revokedAt")
+                .and_then(Value::as_str)
+                .map(str::to_string),
+            role_id,
+        },
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "__typename": "ApiKey",
+        "id": created.id,
+        "name": created.name,
+        "expiresAt": created.expires_at.to_rfc3339(),
+    }))
 }
 
 async fn resend_workspace_invitation_root(
@@ -9245,6 +9321,324 @@ mod tests {
             .execute(&state.core_pool)
             .await
             .expect("removing the seeded tokens");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_metadata_mutation_root_create_api_key_writes_the_key_it_names() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn key_rows(state: &crate::state::AppState, workspace_id: Uuid) -> i64 {
+            let (count,): (i64,) =
+                sqlx::query_as("SELECT count(*) FROM core.\"apiKey\" WHERE \"workspaceId\" = $1")
+                    .bind(workspace_id)
+                    .fetch_one(&state.core_pool)
+                    .await
+                    .expect("counting the workspace's api keys");
+
+            count
+        }
+
+        async fn seed_role(state: &crate::state::AppState, workspace_id: Uuid) -> Uuid {
+            let (application_id,): (Uuid,) = sqlx::query_as(
+                "SELECT id FROM core.\"application\" WHERE \"workspaceId\" = $1 LIMIT 1",
+            )
+            .bind(workspace_id)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("the seeded workspace's custom application");
+            let role_id = Uuid::new_v4();
+
+            sqlx::query(
+                "INSERT INTO core.role \
+                 (id, \"universalIdentifier\", \"applicationId\", \"workspaceId\", label) \
+                 VALUES ($1, $1, $2, $3, $4)",
+            )
+            .bind(role_id)
+            .bind(application_id)
+            .bind(workspace_id)
+            .bind(format!("Probe role {}", role_id.simple()))
+            .execute(&state.core_pool)
+            .await
+            .expect("seeding a role the key can be assigned to");
+
+            role_id
+        }
+
+        assert!(
+            !crate::metadata::api::operation_kind::serves_root(
+                "createApiKey",
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
+            "the reference declares createApiKey on Mutation (rust/parity/metadata-stub-arms-2026-12-05/\
+             legs-reference-arg-errors-root8.txt, LEG unknown-subfield names the type \"ApiKey\" on the \
+             mutation root), so the arm is guarded on `!ctx.is_query`"
+        );
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the api key creation test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let missing_input = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey { id } }",
+        )
+        .await;
+        let error = missing_input
+            .errors
+            .first()
+            .expect("the absent CreateApiKeyInput is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"createApiKey\" argument \"input\" of type \"CreateApiKeyInput!\" is required, but it was not provided."
+            ),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root8.txt, LEG no-arg, \
+             which the reference answers identically for a bearer and an anonymous caller"
+        );
+
+        let empty = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {}) { id } }",
+        )
+        .await;
+        let error = empty
+            .errors
+            .first()
+            .expect("an empty input object is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"CreateApiKeyInput.name\" of required type \"String!\" was not provided."
+            ),
+            "the reference names `name`, the first field its own inputFields order declares; the port's \
+             declaration matched that order only after this capture, so an `input: {{}}` call that answers \
+             `expiresAt` here means the table was re-sorted back"
+        );
+
+        for (document, field, type_ref) in [
+            (
+                "mutation { createApiKey(input: {name: \"probe\"}) { id } }",
+                "expiresAt",
+                "String!",
+            ),
+            (
+                "mutation { createApiKey(input: {name: \"probe\", expiresAt: \
+                 \"2030-01-01T00:00:00.000Z\"}) { id } }",
+                "roleId",
+                "UUID!",
+            ),
+        ] {
+            let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+            let error = payload
+                .errors
+                .first()
+                .expect("each remaining required field is refused in turn");
+            assert_eq!(
+                error.message,
+                format!(
+                    "Field \"CreateApiKeyInput.{field}\" of required type \"{type_ref}\" was not \
+                     provided."
+                ),
+                "the reference walks the fields in its declared order (LEG only-name, LEG \
+                 name-and-expires-at), which is the order the arm checks them in"
+            );
+        }
+
+        let guarded = dispatch_auth_root(
+            &state,
+            workspace_id,
+            None,
+            "mutation { createApiKey(input: {name: \"\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6\"}) { id } }",
+        )
+        .await;
+        let error = guarded
+            .errors
+            .first()
+            .expect("an anonymous create is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "LEG empty-name-random-role auth=anonymous: the shape checks run ahead of the credential \
+             guard, which in turn runs ahead of any lookup"
+        );
+        assert_eq!(
+            guarded.to_json()["data"],
+            Value::Null,
+            "the reference's refusal frame carries a null data slot"
+        );
+
+        let before = key_rows(&state, workspace_id).await;
+
+        let unnamed = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {name: \"\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6\"}) { id } }",
+        )
+        .await;
+        let error = unnamed
+            .errors
+            .first()
+            .expect("a blank name is refused by the shared helper");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "Name must not be empty"),
+            "the port's own precedence (`auth/api_keys.rs:198` checks the name before the role lookup), \
+             which differs from the reference: the same frame answers NOT_FOUND/ENTITY_NOT_FOUND \
+             \"Could not find flat entity in maps\" because the reference resolves the role first. The \
+             divergence belongs to the auth lane's helper, so it is recorded here rather than reproduced \
+             in this plane"
+        );
+        assert_eq!(
+            error.extensions["subCode"],
+            json!("INVALID_INPUT"),
+            "the auth error's own code survives as the subCode, which is how the reference's DTO family \
+             labels the same refusal"
+        );
+
+        let undated = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {name: \"probe\", expiresAt: \"tomorrow\", \
+             roleId: \"bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6\"}) { id name expiresAt } }",
+        )
+        .await;
+        let error = undated
+            .errors
+            .first()
+            .expect("a word where a date belongs is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "expiresAt must be an ISO 8601 date"),
+            "the port refuses the word before touching the database, where the reference coerces it to a \
+             NaN timestamp and answers the Postgres cast sentence as INTERNAL_SERVER_ERROR \
+             (LEG expires-at-not-a-date) — a second measured precedence gap in the shared helper"
+        );
+
+        let unassigned = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {name: \"probe\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6\"}) { id } }",
+        )
+        .await;
+        let error = unassigned
+            .errors
+            .first()
+            .expect("a role id owning no row is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "Role not found in this workspace"),
+            "a role id that owns no row reaches the helper's own lookup refusal; the reference answers \
+             the same NOT_FOUND/ENTITY_NOT_FOUND pair for a word in the uuid slot (LEG \
+             role-id-not-a-uuid), so the arm routes both through the lookup's answer"
+        );
+        assert_eq!(
+            key_rows(&state, workspace_id).await,
+            before,
+            "every refusal above wrote no key"
+        );
+
+        let role_id = seed_role(&state, workspace_id).await;
+        let document = format!(
+            "mutation {{ createApiKey(input: {{name: \"Probe key\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"{role_id}\"}}) {{ id name expiresAt __typename }} }}"
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        let node = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["createApiKey"].as_object())
+            .cloned()
+            .expect("the armed mutation root answers the created key");
+        assert_eq!(
+            node.get("__typename").and_then(Value::as_str),
+            Some("ApiKey"),
+            "the projection fills `__typename` only from the node's own slot (service.rs:2298), so the \
+             arm has to name the type the reference declares"
+        );
+        assert_eq!(
+            node.get("name").and_then(Value::as_str),
+            Some("Probe key"),
+            "the name round-trips, which no stub placeholder can produce for `ApiKey!`"
+        );
+        let created_id = Uuid::parse_str(
+            node.get("id")
+                .and_then(Value::as_str)
+                .expect("the created key carries its id"),
+        )
+        .expect("the answer's id parses back to a uuid, so it is the row's real primary key");
+        assert_eq!(
+            node.get("expiresAt").and_then(Value::as_str),
+            Some("2030-01-01T00:00:00+00:00"),
+            "the expiresAt the reference's DTO returns beside id and name"
+        );
+
+        let (stored_name, stored_role): (String, i64) = sqlx::query_as(
+            "SELECT k.name, count(t.\"roleId\") FROM core.\"apiKey\" k \
+             LEFT JOIN core.\"roleTarget\" t ON t.\"apiKeyId\" = k.id \
+             WHERE k.id = $1 GROUP BY k.name",
+        )
+        .bind(created_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("reading the key the carrier wrote");
+        assert_eq!(stored_name, "Probe key");
+        assert_eq!(
+            stored_role, 1,
+            "the key is actually attached to the role the input named, so the arm resolved the carrier \
+             rather than echoing a placeholder"
+        );
+        assert_eq!(key_rows(&state, workspace_id).await, before + 1);
+
+        sqlx::query("DELETE FROM core.\"roleTarget\" WHERE \"apiKeyId\" = $1")
+            .bind(created_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the role target");
+        sqlx::query("DELETE FROM core.\"apiKey\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the created key");
+        sqlx::query("DELETE FROM core.role WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded role");
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
     }
 

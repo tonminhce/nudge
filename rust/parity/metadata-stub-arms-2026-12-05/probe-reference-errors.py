@@ -166,6 +166,56 @@ CASES = {
             ("bearer",),
         ),
     ],
+    # `createApiKey` writes a row when the input is valid, so every leg here is invalid in at least one
+    # dimension: an empty name, a role id that owns no row, a word where a date belongs, or a shape the
+    # validator refuses before the resolver runs. The census decides whether anything leaked through.
+    "createApiKey": [
+        ("no-arg", "mutation { createApiKey { id } }", AUTH_MODES),
+        ("empty-input", "mutation { createApiKey(input: {}) { id } }", AUTH_MODES),
+        (
+            "empty-name-random-role",
+            'mutation { createApiKey(input: {name: "", expiresAt: "2030-01-01T00:00:00.000Z", '
+            'roleId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6"}) { id } }',
+            AUTH_MODES,
+        ),
+        (
+            "expires-at-not-a-date",
+            'mutation { createApiKey(input: {name: "probe", expiresAt: "tomorrow", '
+            'roleId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6"}) { id name expiresAt } }',
+            ("bearer",),
+        ),
+        (
+            "unknown-input-field",
+            'mutation { createApiKey(input: {name: "probe", expiresAt: "2030-01-01T00:00:00.000Z", '
+            'roleId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6", bogus: 1}) { id } }',
+            ("bearer",),
+        ),
+        (
+            "unknown-subfield",
+            'mutation { createApiKey(input: {name: "probe", expiresAt: "2030-01-01T00:00:00.000Z", '
+            'roleId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6"}) { notAField } }',
+            ("bearer",),
+        ),
+        (
+            "role-id-not-a-uuid",
+            'mutation { createApiKey(input: {name: "probe", expiresAt: "2030-01-01T00:00:00.000Z", '
+            'roleId: "not-a-uuid"}) { id } }',
+            ("bearer",),
+        ),
+        # The two remaining required-field sentences, so the arm's check order is measured rather than
+        # inferred from the introspected declaration order.
+        (
+            "only-name",
+            'mutation { createApiKey(input: {name: "probe"}) { id } }',
+            ("bearer",),
+        ),
+        (
+            "name-and-expires-at",
+            'mutation { createApiKey(input: {name: "probe", '
+            'expiresAt: "2030-01-01T00:00:00.000Z"}) { id } }',
+            ("bearer",),
+        ),
+    ],
 }
 
 

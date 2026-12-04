@@ -274,8 +274,9 @@ non-vacuity proof for this root — the pin cannot pass on a stub.
 
 ## Roots 5 to 7, and why the queue order moved
 
-`census-arms.py` reads arms out of `HEAD`, so the count is the committed state: **ARMED 4/19** at
-`8a838861`. Three more carriers were measured before writing code, and one of them is not armed yet:
+`census-arms.py` reads arms out of `HEAD`, so the count is the committed state: **ARMED 6/19** at
+`bfd2a090` (4 at `8a838861`, 5 at `9dd8afbc`). Three more carriers were measured before writing code,
+and one of them is not armed yet:
 
 * **root 5 `activateWorkspace`** — `legs-reference-arg-errors-root5.txt`. The reference requires
   `data: ActivateWorkspaceInput!`, refuses an unknown input field, and refuses an anonymous caller with the
@@ -363,6 +364,80 @@ non-vacuity proof for this root — the pin cannot pass on a stub.
   The two red legs before this green one were both fixture premises, not product behaviour: the FK above,
   then `23514 … onboarded_workspace_requires_default_role` when the fixture workspace was created `ACTIVE`.
   Nothing was weakened to get past either; the assertions are the ones the capture dictated.
+
+## Root 8, `createApiKey`: what the capture moved in my own file
+
+`legs-reference-arg-errors-root8.txt` is twelve inert legs, and the census says `2443` on both sides, so
+nothing was written to the reference. Three things came out of it that are not the arm.
+
+* **`CreateApiKeyInput` was declared in the wrong order, in `metadata/api/selection.rs`.** The reference's
+  `__type(name: "CreateApiKeyInput").inputFields` is `name, expiresAt, revokedAt, roleId`; the port declared
+  `expiresAt, name, revokedAt, roleId`. That order is not cosmetic: `selection.rs:12540` walks the declared
+  fields and reports the first missing required one, so a caller sending `input: {}` gets
+  `Field "CreateApiKeyInput.expiresAt"…` from the port where the reference answers
+  `Field "CreateApiKeyInput.name"…`. The table feeds the validator, `__type.inputFields`, and the SDL, and
+  nothing in the tree pins that order — the only test naming the type looks fields up by name
+  (`selection.rs:18125` through `member_entry`), and `grep -rln "input CreateApiKeyInput"` finds no SDL
+  golden. Re-sorting it is a one-line-parcel change in my own file, and the pin now asserts the `name`
+  sentence so a re-sort back is a red leg rather than a silent regression. A wider `metadata::api::` run
+  follows the single pin precisely because this table is shared.
+* **Two precedence gaps live in the auth lane's helper, not here.** For a blank name plus an unknown role,
+  the reference answers `NOT_FOUND`/`ENTITY_NOT_FOUND` ("Could not find flat entity in maps") because it
+  resolves the role before the name rule, and for a malformed date it answers the Postgres cast sentence as
+  `INTERNAL_SERVER_ERROR` because it coerces `"tomorrow"` into a NaN timestamp and lets SQL refuse it. The
+  port's `auth/api_keys.rs:193` checks the name first and parses the date before the lookup, answering
+  `INVALID_INPUT` for both. The arm delegates to the same helper the REST route uses, so it inherits that
+  order; reproducing the reference's order here would mean duplicating the role query in the metadata plane,
+  which is the thing root 6's note warns about. The pin asserts the port's actual precedence and names the
+  divergence in its message, so the gap is measurable rather than hidden.
+* **The success frame is not captured on the reference, deliberately.** `createApiKey` writes an `apiKey`
+  row and a `roleTarget` row, and the standing constraint for this lane keeps the reference read-only, so
+  the return shape comes from introspection instead: `ApiKey` declares `id, name, expiresAt, revokedAt,
+  createdAt, updatedAt, role`, while `CreatedApiKey` (`auth/api_keys.rs:187`) carries only `id`, `name`,
+  `expires_at`. The armed node therefore answers those three plus `__typename`, and the other four fields
+  are a located gap in the auth plane's helper rather than something this arm can invent. The pin covers it
+  from the port's own side: it reads the inserted row back and asserts the `roleTarget` binding exists, so
+  the arm is proven to have resolved the carrier and written, not just shaped a reply.
+
+Markers (`logs-arm-legs-root8.log*`, `logs-arm-flip-root8.log*`), lane target with `-j 2`; arm at
+`handlers.rs:280`, helper at `:1892`, pin at `:9328`:
+
+| marker | value |
+| --- | --- |
+| legs | `FMT_RC=0 CLIPPY_RC=0 CLIPPY_ERRORS=0`, `DB_STATE=reachable` |
+| `DB_RC` / `DB_RESULT` / `DB_FAILED` | 0 / `test result: ok. 1 passed; 0 failed; … 2695 filtered out` / 0 |
+| `APPLIED` | `arm_removed chars=75` |
+| `FLIP_RC` / `COMPILE_ERRORS` / `LEG_HIT_LINES` | 101 / 0 / 1 |
+| flip panic | `handlers.rs:9413` — "the absent CreateApiKeyInput is refused" |
+| `RESTORE_MATCH` / `RESTORE_RC` | 1 (`blob=fe634f3dc2492ffcd47c64a8da4885f2956cf3ab`) / 0 |
+
+Three earlier red runs were mine and none of them were product behaviour: clippy caught a `format(` typo,
+`.as_str()` on a field that is already a `&str`, and an unescaped `{}` inside an `assert_eq!` message; the
+cleanup then bound a `String` where the column is `uuid`, which Postgres refused as `42883`. The pin is the
+same assertions throughout — only the fixture code changed.
+
+### The wider run, and the false premise I wrote three lines above
+
+The `metadata::api::` collateral run did find one red, and it was **not** the reorder.
+`service::db_tests::a_workspace_still_being_created_passes_the_gate_before_the_flag_is_read` panicked with
+`42804 column "activationStatus" is of type "workspace_activationStatus_enum" but expression is of type
+text`: the fixture used `SET "activationStatus" = $2`, and Postgres types an untyped parameter as `text`
+where a literal in the same slot is inferred as the column's enum. The same file already writes the
+`twoFactorAuthenticationMethod` status with `$2::core."…_enum"` (`handlers.rs:8598`, `:8836`), so the cast
+was missing rather than unknown, and the fix is the cast. My first note in this section said the red
+"predates this change and is not a consequence of the reorder, so it is reported rather than folded into a
+root commit" — the second half was wrong: the line is in a file I own and it was reachable from the batch,
+so the honest move was to fix it and re-measure, not to route it as a report.
+
+`git log -S` on that statement gives `64faff06 Back up the metadata lane's in-flight slice at the pause —
+UNVERIFIED`, and `64faff06` is **not an ancestor of `origin/main`**. That is why no published gate ever
+printed it: the test exists only on this branch, under a commit whose own subject says it was not verified.
+
+Markers (`logs-wide-metadata-api.log*`, `run-wide-metadata-api.sh`): `FMT_RC=0` after the fix, `CLIPPY_RC=0
+CLIPPY_ERRORS=0`, `DB_STATE=reachable`, `REDIS_URL_RESOLVED=redis://127.0.0.1:6379`, `WIDE_RC=0`,
+`RESULT_LINES=3`, `DB_RESULT=test result: ok. 397 passed; 0 failed; … 2299 filtered out`, `DB_FAILED=0`,
+`OS61_REFUSALS=0`, `ENOSPC=0`. The 397 is 396 green plus the repaired test — the reorder of
+`CreateApiKeyInput` moved no other leg, which is what the run was for.
 
 ## Question #3: an undeclared root is a validator answer, not a transport one
 
