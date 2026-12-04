@@ -1,0 +1,48 @@
+=== RichTextBody ===
+--- reference reference-metadata.txt
+    RichTextBody             kind=OBJECT
+    field       blocknote                  String                   DEPRECATED(Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.)
+    field       markdown                   String
+    field       tiptap                     String
+--- port      port-metadata.txt
+    RichTextBody             kind=OBJECT
+    field       blocknote                  ?                        DEPRECATED(Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.)
+    field       markdown                   ?
+    field       tiptap                     ?
+--- unified diff (9 lines)
+    --- reference
+    +++ port
+    @@ -2,3 +2,3 @@
+    -field       blocknote                  String                   DEPRECATED(Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.)
+    -field       markdown                   String
+    -field       tiptap                     String
+    +field       blocknote                  ?                        DEPRECATED(Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.)
+    +field       markdown                   ?
+    +field       tiptap                     ?
+
+=== IndexFilter ===
+--- reference reference-metadata.txt
+    IndexFilter              kind=INPUT_OBJECT
+    inputField  and                        [IndexFilter!]
+    inputField  or                         [IndexFilter!]
+    inputField  id                         UUIDFilterComparison
+    inputField  isCustom                   BooleanFieldComparison   DEPRECATED(Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.)
+--- port      port-metadata.txt
+    IndexFilter              kind=INPUT_OBJECT
+    inputField  and                        ?
+    inputField  or                         ?
+    inputField  id                         ?
+    inputField  isCustom                   ?                        DEPRECATED(Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.)
+--- unified diff (11 lines)
+    --- reference
+    +++ port
+    @@ -2,4 +2,4 @@
+    -inputField  and                        [IndexFilter!]
+    -inputField  or                         [IndexFilter!]
+    -inputField  id                         UUIDFilterComparison
+    -inputField  isCustom                   BooleanFieldComparison   DEPRECATED(Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.)
+    +inputField  and                        ?
+    +inputField  or                         ?
+    +inputField  id                         ?
+    +inputField  isCustom                   ?                        DEPRECATED(Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.)
+

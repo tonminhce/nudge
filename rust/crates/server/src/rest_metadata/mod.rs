@@ -34,6 +34,7 @@ use crate::metadata::api::service::object_dto;
 use crate::metadata::api::service::project;
 use crate::metadata::api::service::OperationContext;
 use crate::query::entry::rest::RestError;
+use crate::routes::rest_app::uuid_rejection;
 use crate::state::AppState;
 
 use entities::resolve;
@@ -156,6 +157,33 @@ fn is_valid_uuid(value: &str) -> bool {
     }
 
     matches!(groups[2].as_bytes()[0], b'1'..=b'5')
+        && matches!(
+            groups[3].as_bytes()[0],
+            b'8' | b'9' | b'a' | b'b' | b'A' | b'B'
+        )
+}
+
+const NIL_UUID: &str = "00000000-0000-0000-0000-000000000000";
+const MAX_UUID: &str = "ffffffff-ffff-ffff-ffff-ffffffffffff";
+
+fn pipe_accepts_uuid(value: &str) -> bool {
+    if value == NIL_UUID || value == MAX_UUID {
+        return true;
+    }
+
+    let groups = value.split('-').collect::<Vec<_>>();
+
+    if groups.len() != 5 {
+        return false;
+    }
+
+    for (group, length) in groups.iter().zip([8usize, 4, 4, 4, 12]) {
+        if group.len() != length || !group.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return false;
+        }
+    }
+
+    matches!(groups[2].as_bytes()[0], b'1'..=b'8')
         && matches!(
             groups[3].as_bytes()[0],
             b'8' | b'9' | b'a' | b'b' | b'A' | b'B'
@@ -482,8 +510,8 @@ async fn item_route(
     let id = last_segment(path);
     let uuid_pipe = matches!(spec.source, Source::FlatObject | Source::FlatField);
 
-    if uuid_pipe && Uuid::parse_str(id).is_err() {
-        return bad_request(format!("'{id}' is not a valid UUID")).response();
+    if uuid_pipe && !pipe_accepts_uuid(id) {
+        return uuid_rejection();
     }
 
     match method {
@@ -1961,8 +1989,96 @@ mod tests {
 
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert_eq!(
-            body["messages"].as_array().and_then(|m| m.first()),
-            Some(&json!("'not-a-uuid' is not a valid UUID"))
+            body,
+            json!({
+                "message": "Validation failed (uuid is expected)",
+                "error": "Bad Request",
+                "statusCode": 400,
+            })
         );
+    }
+
+    #[test]
+    fn the_metadata_item_pipe_accepts_the_measured_uuid_validate_set() {
+        for accepted in [
+            "11111111-1111-1111-8111-111111111111",
+            "11111111-1111-2111-8111-111111111111",
+            "11111111-1111-3111-8111-111111111111",
+            "11111111-1111-4111-9111-111111111111",
+            "11111111-1111-5111-b111-111111111111",
+            "11111111-1111-6111-B111-111111111111",
+            "11111111-1111-7111-8111-111111111111",
+            "11111111-1111-8111-8111-111111111111",
+            "AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA",
+            NIL_UUID,
+            MAX_UUID,
+        ] {
+            assert!(pipe_accepts_uuid(accepted), "{accepted} accepted");
+        }
+
+        for rejected in [
+            "11111111-1111-1111-1111-111111111111",
+            "11111111-1111-0111-8111-111111111111",
+            "11111111-1111-9111-8111-111111111111",
+            "11111111-1111-f111-8111-111111111111",
+            "11111111-1111-4111-0111-111111111111",
+            "11111111-1111-4111-c111-111111111111",
+            "11111111111111111111111111111111",
+            "urn:uuid:11111111-1111-4111-8111-111111111111",
+            "{11111111-1111-4111-8111-111111111111}",
+            "11111111-1111-4111-8111",
+            "not-a-uuid",
+        ] {
+            assert!(!pipe_accepts_uuid(rejected), "{rejected} rejected");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_rejected_metadata_identifier_answers_the_measured_nest_pipe_body() {
+        for uri in [
+            "/rest/metadata/objects/11111111-1111-1111-1111-111111111111",
+            "/rest/metadata/fields/11111111-1111-1111-1111-111111111111",
+            "/rest/metadata/objects/11111111-1111-4111-c111-111111111111",
+            "/rest/metadata/fields/11111111111111111111111111111111",
+        ] {
+            let (status, content_type, text) =
+                response_wire(test_app(), authed_request(Method::GET, uri, "")).await;
+
+            assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}");
+            assert_eq!(
+                content_type.as_deref(),
+                Some("application/json; charset=utf-8"),
+                "{uri}"
+            );
+            assert_eq!(
+                text,
+                "{\"message\":\"Validation failed (uuid is expected)\",\
+                 \"error\":\"Bad Request\",\"statusCode\":400}",
+                "{uri}"
+            );
+            assert_eq!(text.len(), 89, "{uri}");
+        }
+    }
+
+    async fn response_wire(app: Router, request: Request) -> (StatusCode, Option<String>, String) {
+        let response = app.oneshot(request).await.expect("serving the request");
+        let status = response.status();
+        let content_type = response
+            .headers()
+            .get(axum::http::header::CONTENT_TYPE)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_string);
+        let bytes = response
+            .into_body()
+            .collect()
+            .await
+            .expect("reading the response body")
+            .to_bytes();
+
+        (
+            status,
+            content_type,
+            String::from_utf8(bytes.to_vec()).expect("the body is utf-8"),
+        )
     }
 }
