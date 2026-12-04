@@ -228,6 +228,7 @@ button:disabled { cursor: not-allowed; opacity: .6; }
   background: color(display-p3 .988 .988 .988);
 }
 .app-icon-button {
+  transition: background 0.1s ease;
   display: inline-flex;
   width: 28px;
   height: 28px;

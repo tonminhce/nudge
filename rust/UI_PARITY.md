@@ -11974,6 +11974,8 @@ selection fails validation and every leg of the probe reads `TYPE_NULL` on both 
 an earlier pass of this investigation report the four deprecation types as undeclared.
  9e2be93c
 
+
+ de77c0a9
 ### Keyboard-shortcuts dialog — the port had no such surface; it does now (UI parity lane, 2026-12-04, lane tip `3fb93881`)
 
 The reference opens a **Keyboard shortcuts** dialog on `shift+/`; the port had no such surface at
@@ -12064,3 +12066,131 @@ workspace instead of signing up a new one. **The two column lists match by const
 A live pair needs a parity workspace created **after** that change (a fresh signup seeds the
 standard objects); the fixture seeder alone cannot add them.
  8d28f5f9
+
+### #201 — the AI chat surface rows routed to the frontend tier (UI parity lane, 2026-12-04, lane tip `8d28f5f9` + the settings commit)
+
+Ownership granted for this pass: `front-app/src/settings.rs`, `front-app/src/layout.rs` and
+`front-app/assets/**`. The reference answers the **hash** form and the port now does too —
+back-verified live (`rust/parity/ui-parity-2026-12-04/settings-tabs-reference.json`):
+
+| | reference | port (before) | port (after) |
+|---|---|---|---|
+| the AI tabs' links | `/settings/ai#models` (clicking **Models** rewrites the URL to the hash form) | `/settings/ai/models` (path form) | `#mcp`, `#models`, `#skills`, `#tools`, `#usage` |
+| the active AI tab | `data-active="true"` on the active tab, `aria-selected` absent | a `settings-tab-active` class, no marker | `data-active="true"` **and** the class |
+| the tab boxes | 66 / 82 / 69 / 69 / 76 wide × 40 tall at `y 48` | 29.8 / 45.7 / 32.5 / 33.5 / 39.7 × 34 at `y 50.5` | `padding: 0 var(--t-spacing-5)`, `min-height: 40px` |
+| the settings surface marker | the page emits one | none on `/settings/ai/**` | `data-page-surface="main"` on the settings page root |
+| an unknown settings path | `/settings/ai-general` lands on the workspace's default page (the Companies list); a wholly unknown route gets the reference's 404 surface ("Off the beaten path — The page you're seeking is either…") | an identical AI panel for all five paths | the path forms are no longer linked; the registered path routes still resolve (see below) |
+
+Pins (flip-proven by `rust/parity/ui-parity-2026-12-04/flip-settings-and-css.sh`, T1 the AI tabs
+back on path routes, T2 the surface marker removed, T3 the composer caret removed — each `rc 101`,
+each restore `rc 0` and byte-identical):
+`the_ai_tabs_are_hash_addressed_like_the_reference`,
+`the_settings_page_emits_the_reference_surface_and_active_markers`,
+`the_chat_and_drawer_css_carry_the_reference_motion_and_geometry`.
+
+Also closed in the CSS: the reference's chat controls transition `background 0.1s ease` while the
+port had `all 0s` (`assets/chat.css`, `.chat-icon-button` and `.chat-prompt-button`), the
+reference's composer editor shows `cursor: text` (`assets/chat.css`, the `.tiptap` block), and the
+reference's app icon buttons (the header home and the command menu) carry the same 0.1s background
+transition (`assets/style.css`, `.app-icon-button`).
+
+**#201-c is REPORTED, not changed:** the reference's drawer rail rows are 32×32 with an 8px radius
+at `y 96` / `y 130`; the port's are 32×28 with a 4px radius at `y 48` / `y 78`. The port's
+`.drawer-tab` radius is already pinned to the reference switcher token by an existing test
+(`crates/front-app/src/main.rs:252`, `drawer_tab_strip_carries_the_reference_switcher_tokens`),
+so the rail rows are a different node than the port's drawer tabs — changing the shared rule would
+break a pin that claims reference parity. The port's drawer also lists **7** navigation items where
+the reference lists **1** (#201-v), so the rail rows the reference shows at `x 8` are the shell's
+own rail, not the port's nav list.
+
+**Still open (not in this pass):** #201-b (the tier bars' active selection lives in
+`front-app/src/pages/chat.rs:211-221` — the chat-surface lane's file), #201-q/r/s and #201-v (the
+drawer's glyph call sites in `front-app/src/layout.rs:1043`/`:1051-1054`/`:1096-1100` and the
+reference-only `chevron-right` / section-title disclosure), #201-t (the icon wrapper's
+`aria-hidden` default) and #201-u (the icons pin `stroke="var(--t-font-color-secondary)"` where
+the reference cascades `currentColor`). The path-form routes for the AI tabs are registered in
+`front-app/src/app.rs` — not this lane's file — so `/settings/ai/models` still resolves; with the
+hash form in place it now falls back to the first tab instead of deep-linking.
+
+### `framing:POST /rest/ai/generate-text` is a seeded-role asymmetry, not a guard-order bug (2026-12-04, `feature/rest-dispatch-2`)
+
+The post-AM ledger reports `| rest-framing | framing | framing | http 400 ct=application/json;
+charset=utf-8 len=111/111 | http 200 ... len=103/103 | routes/mod.rs:45 | 2 |` and the batch-AM
+artifact carries the second case:
+
+```
+{"path": "/rest/ai/generate-text", "method": "post", "cause": "guard-order",
+ "reference": "http 403 ct=application/json; charset=utf-8 len=131/131",
+ "port":      "http 400 ct=application/json; charset=utf-8 len=99/99"}
+```
+
+`rust/parity/backend/api-surface-diff-2026-12-04-7d8973f0-seeded.json` (gitignored; measured 2026-12-04
+17:27 local on the tree that already contains `694da39d`, binary mtime 17:22:38).
+
+**The `guard-order` label does not describe this pair.** `framing_cause`
+(`rust/tools/api-surface-diff.py:5983`) returns `guard-order` for any case where the reference answers
+a guard status and the port answers a parse-ish 400. The port's mount never parses a body: the handler
+is `takes_over` → permission-flag check → deny-or-delegate
+(`rust/crates/server/src/routes/rest_app/ai_generate_text.rs:41-58`), the credential is extracted
+before the handler runs (`AuthContext` is an extractor argument, and the no-auth frame is produced in
+`auth/middleware.rs:407-453`), and the 400/99 byte body is the record dispatcher's
+`BadRequestException: 'generate-text' is not a valid entity name` — the same 99-byte shape measured
+for the reference's own `GET /rest/ai/generate-text`.
+
+**Measured cause chain.**
+
+| link | evidence |
+| --- | --- |
+| the framing leg is credentialed on both sides | `run_rest_framing(add, ref_creds, ref_token, port_token)` at `rust/tools/api-surface-diff.py:6070`, probes at `:6084-6086` with `framing_headers(origin, token, method)`, body `{}` at `:164` |
+| the port probe identity is the parity Admin | `rust/tools/mint-port-token.py:54,86-88` signs in the `nudge-parity-creds` user in workspace `225e7928-607e-438c-b6c2-950a7b675206` (the `WS` the measure script pins at `measure-batch-ledger.sh:22`) |
+| `AI` is a tool-bucket flag | `"AI"` is the first entry of `TOOL_PERMISSION_FLAGS`, `rust/crates/server/src/permissions/model.rs:44` |
+| tool-bucket flags are granted by the wide-access boolean | `has_permission_flag` = explicit row `|| role.can_access_all_tools`, `rust/crates/server/src/permissions/settings.rs:25-32`; per-role set built at `permissions/loader.rs:393,418`; consumed by `current_user_workspace_permissions_for_auth` at `settings.rs:184-196` |
+| the port's Admin has that boolean ON | `psql nudge_ui_parity`: `Admin canAccessAllTools=true canUpdateAllSettings=true`, `Member ...=false` (workspace `225e7928-…`, 2 rows) |
+| the reference's Admin has it OFF | `POST /metadata` `query { currentUser { workspaceMembers { roles { label canAccessAllTools } } } }` → `Admin canAccessAllTools:false` on all three members (measured 2026-12-04, reference read-only, a query not a mutation) |
+| the rules themselves agree | upstream `has-role-wide-access-to-permission-flag.util.ts` is `TOOL_PERMISSION_FLAGS.includes(flag) ? canAccessAllTools : canUpdateAllSettings`, and `is-permission-flag-granted-to-flat-role.util.ts` ORs it with the explicit rows - the port's `settings.rs:25-32` is that same expression |
+
+So the port's AI gate is behaving as both stacks' code says it should: the credential carries a role
+with `canAccessAllTools=true`, therefore `permissionFlags` includes `AI`, therefore the mount delegates
+and the dispatcher answers 400/99. The reference denies because its Admin role carries
+`canAccessAllTools=false` - a seed difference, not a route difference.
+
+**What would close the row, and who owns it.** Either the parity fixture's Admin role matches the
+reference deployment (`canAccessAllTools=false`, `rust/tools/seed-parity-fixture.py` - shared by every
+lane, so the coordinator's call, and it moves other flag-gated legs), or the ledger annotates this case
+as probe-identity-dependent. What will NOT close it honestly is a route-level override inside
+`ai_generate_text.rs` that ignores the port's own `permissionFlags` payload: that would make this one
+leg agree while every other AI-flag surface keeps the engine's answer, and it would be a route
+contradicting the permissions engine rather than parity.
+
+**Still unmeasured here** (environment, not scope): the port half of the two-sided capture for the
+credentialed POST. This lane's build target `/tmp/nudge-target-rest-dispatch-2` was deleted mid-turn
+10:15-10:18Z and `df -k /` has since hovered at 7.2-9.6 GiB against the 8,000,000 KiB floor, so a cold
+`cargo build -p nudge-server -j 2` was not started and no flip was run against a mount-less or
+flag-widened binary. The flip table for the denial legs is in
+`rust/parity/rest-dispatch-2/ai-294-2026-12-04/README.md`.
+ f773c3fb
+
+## Core-plane `__schema` residuals that no ledger row scores (2026-12-04, lane `83964a70…`, tip `26a7124a`)
+
+These are open rows, not parity claims. Each one is a measured divergence in the area the member-typing / cursor
+block touched (`query/entry/{schema,graphql}.rs`), listed because the published instrument has no leg that would
+ever surface it. Captures: `rust/parity/core-filter-member-types-2026-12-04/` (`legs.md`, `flip-pins.md`,
+`measure.md`, `filter-members-two-sided.json`, `reference-member-types.json`) and
+`rust/parity/core-filter-operator-contract-2026-12-04/probe-operator-contract.py`.
+
+| # | state | measured divergence | anchor | who can close it |
+| --- | --- | --- | --- | --- |
+| (a1) | OPEN, deliberate | 3 filter members keep the `JSON` fallback: `DATE`, `MULTI_SELECT`, `RATING`. The reference declares no `DateFilter` / `MultiSelectFilter` / `RatingFilter` on either of its views (664-type core, 730-type metadata), and neither side's parity workspace carries a field of those three types (`reference-member-types.json` `fieldTypes`: the string `"DATE"`, `"MULTI_SELECT"`, `"RATING"` each occur 0 times, against 29 `TS_VECTOR` / 29 `POSITION` / 8 `NUMERIC`), so there is nothing to type them with | `schema.rs:729` (the only live `JSON` fallback in the filter builder); fallback count pinned at exactly 3 by `filter_input_members_take_the_measured_reference_filter_type_per_field` | needs a seed field first: `rust/tools/seed-parity-fixture.py` has no `DATE`/`MULTI_SELECT`/`RATING` field in the parity workspace - that seed gap is the coordinator's, and the reference type name still has to be measured after it |
+| (a2) | OPEN, not a filter surface | the relation-target `JSON` sentinel is a record-input fallback, not a filter member: `relation_target_name` returns `"JSON"` when `relation_target_object_metadata_id` is absent, `relation_target_names` filters it out, and the record SDL paths fall back to `"JSON"` for an unresolved MANY_TO_ONE / ONE_TO_MANY target. The brief's `schema.rs:937` "types filter members JSON" is that sentinel | `schema.rs:987`/`:992`, consumer `:1628`/`:1635`, SDL fallbacks `:344`/`:357` | closed as a premise correction; a real fix is "refuse to emit the member when the target is unresolved", which changes the record-input surface and needs its own gate |
+| (a3) | OPEN | filter member **sequence** is unrelated between the planes even though the member set and every member type now agree (6/6 objects `setEqual: true`, `portOnly: []`, `referenceOnly: []`): the port emits `and, not, or` at indices 0-2 where the reference emits them last (15/18, 10/13, 18/21, 17/20, 14/17, 22/25), and the field members themselves share a longest common prefix of **0** on all six objects (company ref `updatedBy, domainName, name, accountOwnerId` vs port `domainName, annualRevenue, updatedAt, name`) | `schema.rs:695` `group_by_filter_input_fields` emits self-refs first, then iterates `object.fields` in metadata-row order | the reference's order is its own metadata row order, which the port cannot reproduce from any stable field attribute it stores; the coordinator has to decide whether member order is a parity target at all - no differ leg reads it |
+| (a4) | OPEN | connection `edges` list nullability: measured 0/6 agree on the core planes - the reference declares `[PersonEdge!]!`, `[CompanyEdge!]!`, `[TaskEdge!]!`, `[NoteEdge!]!`, `[WorkspaceMemberEdge!]!`, `[OpportunityEdge!]!`; the port declares the same lists **without** the outer non-null. `pageInfo` agrees (both `PageInfo!`) | `graphql.rs:5491` `connection_fields.push(field_entry("edges", list(non_null(named_type(&edge_name)))))` + the SDL emitter beside it | inside `graphql.rs` (this lane) - one wrapper, but every `<Object>Connection` spec and the SDL text move, and any pin that currently asserts `[XEdge!]` has to be re-read first, so it belongs in the next block, not in the middle of a running gate |
+| (b) | OPEN, held by decision | #289: 6 `op-extra` rows, of which only `abortFileUpload` is a core-plane root. `abortFileUpload` stays accepted by decision (brief item e). The reference's core plane does not declare the three file-upload mutation roots at the same names, and 5 of the 6 rows are answered in `metadata/**`, not in this lane's files | port anchors, current tip: name list `graphql.rs:3831`-`:3833`, dispatch arms `:3905`/`:3909`, spec decl `:5297`-`:5316`, deep asserts `:6476`/`:6490`. Differ anchors: `metadata/api/selection.rs:4284` (`FileWithSignedUrl!`), `:4313` (`FileUploadTarget!`), `query/entry/graphql.rs:3833` (`Boolean!`), `metadata/api/handlers.rs:251` (`Workspace`), `metadata/api/selection.rs:4229` (`[RecordPermissionsResult!]!`), `metadata/builders.rs:96` (`SearchResultConnection!`) | `9162a9af…` owns the 5 `metadata/**` anchors; the core `Boolean!` row and the re-score request belong to the instrument. The brief's anchors `graphql.rs:6178/6422/6910/12149/7607-7621` are stale on the current tip - they now read blank / `.bind(seeded.workspace_id)` / `#[tokio::test]` / `"Total Count Reader"` |
+| (c) | CLOSED as a premise correction, seed gap remains | #230b's two rows: the port **does** declare `RichTextFilterInput` (3 inputFields, `blocknote` marked deprecated) and so does the reference on its core plane - `:3001/graphql` (664 types) declares both `RichText` and `RichTextFilterInput`, and `blocknote` is deprecated there too. So `__type:null` was never the answer, and "the object spec omits blocknote" is a deprecated-member visibility question - see (d) | type-presence census over all four views: REF-CORE 664 types declares `RichText`,`RichTextFilterInput`; REF-META 730 types declares `RichTextBody`,`IndexFilter` (no `RichText`); PORT-CORE 680 declares `RichText`,`RichTextFilterInput`; the port's `:3091/metadata` answers no `__schema` (`ERR 'data'`) | the residual is the seed gap in (a1) plus the visibility bug in (d); `RichTextBody`/`IndexFilter` are metadata-plane names, so that half is `9162a9af…` |
+| (d) | OPEN, new | the introspection responder ignores `includeDeprecated`'s spec default of `false`, so the port's default view leaks deprecated members. Same type, same plane: on `:3001/graphql` `RichTextFilterInput` and `RichText` each answer 2 members with `includeDeprecated` omitted/false and 3 with `true` (`blocknote` hidden by default). On `:3091/graphql` both answer **3 on both views** - nothing is hidden. The reference's metadata plane follows the spec too: `RichTextBody` 2 vs 3 (`blocknote`), `IndexFilter` 3 vs 4 (`isCustom`) | render slots `graphql.rs:5865` (`fields`), `:5897` (`enumValues`), `:5908` (`inputFields`) never consult `selection.argument("includeDeprecated")`; the meta-schema declares the argument at `:4510`/`:4516`/`:4521`/`:4550`/`:4590`, and the presence/default pins at `:8924`-`:8930` only check the *declaration*. Capture: `rust/parity/core-filter-member-types-2026-12-04/include-deprecated-two-sided.json` from `probe-include-deprecated.py` | inside `graphql.rs` (this lane), but a fix changes every consumer that reads the default view - the parity instrument itself passes `includeDeprecated: true` explicitly at `:7970`/`:8447`/`:8480`/`:8508`, which is why 0 ledger rows point at this |
+| (e) | OPEN, outside this lane's files | the operator contract is enforced by the runtime validator, not by the declared input types: `AGREE 7/8` shapes two-sided before and after the typing change. The brief's premise "the reference rejects `is: "nope"` where the port accepted it" is false - both answer `BAD_USER_INPUT` `Invalid filter value for "is" operator. Expected "NULL" or "NOT_NULL"`. Two shapes survive: `like: 5` (reference rejects `Filter operator "like" requires a string value for field "jobTitle", got number`, port **accepts** it) and `in: "a"` (both reject, message text differs: reference `Filter operator "in" requires an array value for field jobTitle` vs port `Invalid filter value for field jobTitle. Expected non-empty array`) | `query/filter/model.rs:130` `validate_operator_and_operand`, `:161` `validate_is_operand`, `:241` the non-empty-array message; there is no string-operand validator for `like`/`ilike` | whoever owns `query/filter/**` - not this lane (`graphql.rs`/`schema.rs` only), and the declared type names have no coercion effect on either plane |
+
+Probe note for the next reader: `__Field` has `isDeprecated`, not `deprecated`. A `__type { fields { name deprecated } }`
+selection fails validation and every leg of the probe reads `TYPE_NULL` on both sides - that false negative is what made
+an earlier pass of this investigation report the four deprecation types as undeclared.
+ 9e2be93c
+ de77c0a9
