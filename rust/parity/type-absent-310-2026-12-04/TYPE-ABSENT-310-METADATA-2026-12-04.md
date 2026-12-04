@@ -112,6 +112,16 @@ The pre-existing `every_deprecation_entry_names_a_member_the_port_declares`
 (`selection.rs:16852`) additionally fails if either new deprecation entry names a member no registry
 declares, so the pair cannot be written one-sidedly.
 
+`flip-310-type-absent.sh` (markers in `FLIP-MARKERS.txt`, one log per leg under `/tmp/aa310-flip-*.log`)
+runs the pin plus the whole `metadata::api` module before and after seven single-anchor corruptions in
+`corrupt.py`. Every label reports `FLIP_RED_RC=101` with `RED_LEG_COMPILE_ERRORS=0` and exactly one
+FAILED test, every restore reports `RESTORED_DIFF_LINES=0`, every re-run reports `FLIP_GREEN_RC=0`, and
+the module leg reads `360 passed; 0 failed` both times (`PRE_GREEN_RC=0`, `FINAL_GREEN_RC=0`,
+`FMT_CHECK_RC=0`, `CLIPPY_RC=0` with 0 warning lines). The offenders name the constraint each label
+moved: `Null` for a type the registry no longer lists, `Some("String!")` for a nullable ref, the
+paraphrased reason, `isCustom:Boolean` for the comparison-object ref, `[FieldFilter!]` for the
+self-referencing list, and a trailing-space member name that breaks the deprecation pairing.
+
 ## One existing literal moved: `paired` 48 → 50
 
 `the_deprecation_registries_carry_the_reference_capture_verbatim`
@@ -131,6 +141,54 @@ reference does not deprecate (`selection.rs:16981`-`16988`) still binds and now 
 so the change is a wider verified surface, not a loosened one. The capture file itself was not
  touched by this task.
 
+## Measured result
+
+`sh rust/tools/measure-batch-ledger.sh` on `485309d3` (`BUILD_RC=0 BIN_FRESH=1 SEED_RC=0 MEASURE_RC=0`,
+`SEEDED_MEASURE_DONE=1`, log copied to `MEASURE-MARKERS.txt`, artifact
+`rust/parity/backend/api-surface-diff-2026-12-04-485309d3-seeded.json`):
+
+| number | baseline (`e7ec2eb7`, and re-confirmed on `43fd18dc`) | after this change |
+| --- | --- | --- |
+| `rows=` | 69 | **67** |
+| `groups` | 53 | 52 |
+| `measurementGaps` | 6 | 4 |
+| `totals.byKind["deprecation-unmeasurable"]` | 4 | **2** |
+| `totals.byFamily` metadata deprecation | 2 | 0 (the family key is gone) |
+| `totals.byFamily` core deprecation | 2 | 2 — `type-absent:RichText`, `type-absent:RichTextFilterInput` |
+
+Every other kind is byte-for-byte the same count as the baseline (`error-contentType` 7,
+`error-hasLocations` 6, `error-envelope` 2, `framing` 3, `introspection` 1, `op-extra` 6,
+`route-extra` 37, `route-missing` 3), so the −2 is exactly the two metadata markers leaving and nothing
+else moved. The worktree has no `rust/crates/front-app/dist`, which the script notes as `DIST_MISSING`;
+the REST family still counts identically to the dist-carrying baseline run, so the number is comparable.
+
+The instrument also shows the two members moving from *skipped* to *scored*, which is what the brief's
+"silently skips them" claim predicted. Reading the per-class summary (format is
+`class rows-emitted/reference-deprecated-members (members actually scored)`, from
+`api-surface-diff.py:4450`-`4456`):
+
+| plane / class | baseline | after |
+| --- | --- | --- |
+| metadata `field` | 0/30 (29 scored) | 0/30 (**30** scored) |
+| metadata `inputField` | 0/8 (7 scored) | 0/8 (**8** scored) |
+| metadata markers | +2, 2 naming an unfiled type | **+0** |
+| core `*` | unchanged | unchanged |
+
+So the deprecated members cost nothing: with `blocknote` and `isCustom` declared and flagged, the
+metadata deprecation contract still emits zero divergence rows.
+
+## Wire leg
+
+`port-type-leg.sh` boots this worktree's own freshly built binary on port 3046 against the seeded
+parity workspace (`SERVER_READY=1`, `MINT_RC=0`, owner-checked before binding, token file deleted
+after), and `probe-type-contract.py` writes `port-metadata.txt` plus `port-metadata-default-view.txt`.
+`diff-types.py` renders `TYPE-DIFFS.txt`: member names, order, kind, and the deprecation flags and
+reason strings match the reference positionally for both types, and the only differing column is the
+type reference (`String` / `[IndexFilter!]` / `UUIDFilterComparison` / `BooleanFieldComparison` on the
+reference against `?` on the port), which is the `__Field.type` gap recorded below. `RichText` and
+`RichTextFilterInput` answer null on this plane, and `Index` — the already-declared sibling with the
+same `isCustom` reason — reproduces too.
+
 ## Non-claims
 
 - The port's `/metadata` `__type` answer does not resolve `__Field.type` / `__InputValue.type`:
@@ -144,5 +202,5 @@ so the change is a wider verified surface, not a loosened one. The capture file 
   exists for that plane, so this does not affect the rows.
 - The two core-plane rows are untouched: `RichText`/`RichTextFilterInput` were probed on the reference
   `/graphql` only to record the ownership boundary (`reference-core-control.txt`).
-- No claim about the ledger totals is made here; they come from
-  `sh rust/tools/measure-batch-ledger.sh` and are written into the marker file below.
+- Ledger totals are not estimates: the `Measured result` table above is read from the artifact the
+  sanctioned runner produced on this branch, and its rc markers are in `MEASURE-MARKERS.txt`.
