@@ -1692,14 +1692,14 @@ pub fn record_table_cell(
         },
     };
     let cell_class = if is_label_identifier {
-        "record-table-cell table-cell table-cell-0-0"
+        "record-table-cell table-cell table-cell-0-0 record-table-column-field-0"
     } else {
         "record-table-cell table-cell"
     };
     view! {
         <div class=cell_class style=column_field_style(&field)>
             <div class="record-table-cell-content">
-                <div class="record-table-cell-display">
+                <div class="record-table-cell-display" data-testid="editable-cell-display-mode">
                     <div class="record-table-cell-inner">{inner}</div>
                 </div>
             </div>
@@ -2409,6 +2409,8 @@ fn record_table_row(
     let row_keyboard_id = record_id.clone();
     let checkbox_id = StoredValue::new_local(record_id.clone());
     let row_dataset_id = record_id.clone();
+    let row_selectable_id = record_id.clone();
+    let row_test_id = format!("row-id-{record_id}");
     let selection_record = StoredValue::new_local(record.clone());
     view! {
         <div
@@ -2420,6 +2422,10 @@ fn record_table_row(
                 }
             }
             tabindex="0"
+            data-testid=row_test_id
+            data-selectable-id=row_selectable_id
+            data-active="false"
+            data-focused="false"
             data-record-id=row_dataset_id
             data-row-index=index
             data-dnd-dragging=move || {
@@ -6078,6 +6084,76 @@ mod tests {
             assert!(
                 below.contains("top: 41px"),
                 "the reference opens an 8px gap below the drop seam: {below}"
+            );
+        });
+    }
+
+    #[test]
+    fn the_row_and_its_cells_carry_the_reference_identity_attributes() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let columns = RwSignal::new(vec![
+                metadata_field("name", "FULL_NAME"),
+                metadata_field("company", "RELATION"),
+            ]);
+            let state = RecordTableState {
+                columns,
+                can_merge: Memo::new(|_| false),
+                selected_records: RwSignal::new(Vec::<Value>::new()),
+                label_field_id: RwSignal::new(Some(String::from("name"))),
+            };
+            let on_activate = UnsyncCallback::new(|_: String| {});
+            let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
+            let record = serde_json::json!({"id": "record-1", "name": "Ada", "company": "Nudge"});
+            let row = record_table_row(
+                0,
+                record.clone(),
+                String::from("people"),
+                state,
+                row_drag_fixture(),
+                on_activate,
+                on_toggle,
+                false,
+            )
+            .into_view()
+            .to_html();
+            let clone = record_table_row(
+                0,
+                record,
+                String::from("people"),
+                state,
+                row_drag_fixture(),
+                on_activate,
+                on_toggle,
+                true,
+            )
+            .into_view()
+            .to_html();
+            assert_eq!(row.matches("data-testid=\"row-id-record-1\"").count(), 1);
+            assert_eq!(row.matches("data-selectable-id=\"record-1\"").count(), 1);
+            assert_eq!(row.matches("data-active=\"false\"").count(), 1);
+            assert_eq!(row.matches("data-focused=\"false\"").count(), 1);
+            assert_eq!(
+                row.matches("data-testid=\"editable-cell-display-mode\"")
+                    .count(),
+                2,
+                "every rendered cell carries the display-mode test id: {row}"
+            );
+            assert!(
+                row.contains(
+                    "record-table-cell table-cell table-cell-0-0 record-table-column-field-0"
+                ),
+                "the label cell carries the reference field column class: {row}"
+            );
+            assert!(
+                clone.contains("data-testid=\"row-id-record-1\"")
+                    && clone.contains("data-selectable-id=\"record-1\""),
+                "the dragged clone keeps the row identity the reference paints: {clone}"
+            );
+            let skeleton = record_table_skeleton_row(state, 0).into_view().to_html();
+            assert!(
+                !skeleton.contains("editable-cell-display-mode"),
+                "the loading skeleton must not claim an editable cell: {skeleton}"
             );
         });
     }

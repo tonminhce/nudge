@@ -196,6 +196,64 @@ mod tests {
     }
 
     #[test]
+    fn the_boot_shell_paints_the_body_with_the_tertiary_token_of_each_scheme() {
+        fn declaration(css: &str, name: &str) -> String {
+            css.split(name)
+                .nth(1)
+                .and_then(|rest| rest.split(';').next())
+                .and_then(|rest| rest.split(':').next_back())
+                .map(str::trim)
+                .unwrap_or_default()
+                .to_string()
+        }
+        let shell = include_str!("../index.html");
+        let pairs = [
+            (
+                "light",
+                include_str!("../assets/tokens-light.css"),
+                "#fcfcfc",
+                "#1b1b1b",
+            ),
+            (
+                "dark",
+                include_str!("../assets/tokens-dark.css"),
+                "#1b1b1b",
+                "#fcfcfc",
+            ),
+        ];
+        for (scheme, tokens, stale_secondary, other_scheme_hex) in pairs {
+            let shipped = declaration(tokens, "--t-background-tertiary:");
+            assert!(
+                !shipped.is_empty(),
+                "no tertiary token in the {scheme} table"
+            );
+            assert!(
+                shell.contains(&format!("--theme-{scheme}-background-tertiary: {shipped};")),
+                "the {scheme} boot shell does not declare the shipped tertiary token {shipped}"
+            );
+            assert!(
+                shell.contains(&format!(
+                    "background-color: var(--theme-{scheme}-background-tertiary);"
+                )),
+                "the {scheme} boot media query paints something other than the tertiary token"
+            );
+            assert!(
+                !shell.contains(&format!("--theme-{scheme}-background-secondary:")),
+                "the {scheme} boot shell still carries the secondary token the reference never paints"
+            );
+            assert!(
+                !shell.contains(stale_secondary),
+                "the stale {scheme} boot hex is back"
+            );
+            assert!(!shell.contains(other_scheme_hex));
+        }
+        let shared = include_str!("../assets/style.css");
+        assert!(
+            shared.contains("body:has(.auth-layout) { background: var(--t-background-tertiary); }")
+        );
+    }
+
+    #[test]
     fn welcome_plane_rules_match_the_reference_structure() {
         let shared = include_str!("../assets/style.css");
         let markup = include_str!("auth.rs");
