@@ -15,13 +15,13 @@ Root names, planes, argument lists and nested selections come from the read-only
 
 | # | REST path (port) | GraphQL root it maps to | plane | frontend caller | request the client must send | what must land before the call can move |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `/auth/check-user` | `checkUserExists` | **Query** | `front-app/src/auth.rs:360` | `query CheckUserExists($email:String!){ checkUserExists(email:$email){ exists availableWorkspacesCount isEmailVerified } }` | NOT BLOCKED — measured on `df47c2d7`: `checkUserExists` has a real dispatch arm (`metadata/api/handlers.rs:1424` → `async fn check_user_exists` at `:1926`), is absent from `const STUB_ROOTS` (`metadata/api/service.rs:12361`, 0 hits), and already answers the malformed address with `absent_user_answer()` (`{"exists": false}`), which is the guard `auth/routes.rs:70-74` applies on the REST side. Only the caller move is left |
-| 2 | `/auth/sign-up` | `signUp` | Mutation | `front-app/src/auth.rs:372` | `mutation SignUp($email:String!,$password:String!,$captchaToken:String,$locale:String,$verifyEmailRedirectPath:String,$affiliatePartnerName:String){ signUp(...) { tokens { token expiresAt } availableWorkspaces { ... } } }` | `signUp` is in `const STUB_ROOTS` (`metadata/api/service.rs:12361`) and has only a bare-name mention at `handlers.rs:1395` → needs a dispatch arm + stub removal. Body logic already exists on the REST side under `auth/**` |
-| 3 | `/auth/email-password-reset-link` | `emailPasswordResetLink` | Mutation | `front-app/src/auth.rs:400` | `mutation { emailPasswordResetLink(email:$email, workspaceId:$wid, captchaToken:$cap){ success } }` | STUB (`handlers.rs:1384`) → arm + stub removal |
-| 4 | `/auth/verify-email` | `verifyEmailAndGetLoginToken` | Mutation | `front-app/src/pages/onboarding.rs:75` (used at `:606`) | `mutation { verifyEmailAndGetLoginToken(emailVerificationToken:$t, email:$e, captchaToken:$c, origin:$o){ loginToken { token expiresAt } workspaceUrls { customUrl subdomainUrl } } }` | STUB (`handlers.rs:1399`) → arm + stub removal |
-| 5 | `/auth/resend-email-verification-token` | `resendEmailVerificationToken` | Mutation | `front-app/src/pages/onboarding.rs:76` (used at `:514`) | `mutation { resendEmailVerificationToken(email:$e, affiliatePartnerName:$p, origin:$o){ success } }` | STUB and **no dispatch mention at all** (`handlers.rs` count 0) → arm + stub removal |
-| 6 | `/auth/validate-password-reset-token` | `validatePasswordResetToken` | **Query** | `front-app/src/pages/onboarding.rs:77` (used at `:688`) | `query { validatePasswordResetToken(passwordResetToken:$t){ id email hasPassword } }` | STUB (`handlers.rs:1398`) → arm + stub removal. Trap: the REST step is a POST, the root is a **Query** — sending it as a mutation diverges |
-| 7 | `/auth/update-password-via-reset-token` | `updatePasswordViaResetToken` → returns `InvalidatePassword` | Mutation | `front-app/src/pages/onboarding.rs:78` (used at `:744`) | `mutation { updatePasswordViaResetToken(passwordResetToken:$t, newPassword:$p){ success } }` | STUB (`handlers.rs:1397`) → arm + stub removal. Root field name and return type name differ |
+| 1 | `/auth/check-user` | `checkUserExists` | **Query** | `front-app/src/auth.rs:369` | `query CheckUserExists($email:String!){ checkUserExists(email:$email){ exists availableWorkspacesCount isEmailVerified } }` | NOT BLOCKED — measured on `df47c2d7`: `checkUserExists` has a real dispatch arm (`metadata/api/handlers.rs:1424` → `async fn check_user_exists` at `:1926`), is absent from `const STUB_ROOTS` (`metadata/api/service.rs:12361`, 0 hits), and already answers the malformed address with `absent_user_answer()` (`{"exists": false}`), which is the guard `auth/routes.rs:70-74` applies on the REST side. Only the caller move is left |
+| 2 | `/auth/sign-up` | `signUp` | Mutation | `front-app/src/auth.rs:379` | `mutation SignUp($email:String!,$password:String!,$captchaToken:String,$locale:String,$verifyEmailRedirectPath:String,$affiliatePartnerName:String){ signUp(...) { tokens { token expiresAt } availableWorkspaces { ... } } }` | `signUp` is in `const STUB_ROOTS` (`metadata/api/service.rs:12361`) and has only a bare-name mention at `handlers.rs:1395` → needs a dispatch arm + stub removal. Body logic already exists on the REST side under `auth/**` |
+| 3 | `/auth/email-password-reset-link` | `emailPasswordResetLink` | Mutation | `front-app/src/auth.rs:407` | `mutation { emailPasswordResetLink(email:$email, workspaceId:$wid, captchaToken:$cap){ success } }` | STUB (`handlers.rs:1384`) → arm + stub removal |
+| 4 | `/auth/verify-email` | `verifyEmailAndGetLoginToken` | Mutation | `front-app/src/pages/onboarding.rs:75` (used at `:631`) | `mutation { verifyEmailAndGetLoginToken(emailVerificationToken:$t, email:$e, captchaToken:$c, origin:$o){ loginToken { token expiresAt } workspaceUrls { customUrl subdomainUrl } } }` | STUB (`handlers.rs:1399`) → arm + stub removal |
+| 5 | `/auth/resend-email-verification-token` | `resendEmailVerificationToken` | Mutation | `front-app/src/pages/onboarding.rs:76` (used at `:539`) | `mutation { resendEmailVerificationToken(email:$e, affiliatePartnerName:$p, origin:$o){ success } }` | STUB and **no dispatch mention at all** (`handlers.rs` count 0) → arm + stub removal |
+| 6 | `/auth/validate-password-reset-token` | `validatePasswordResetToken` | **Query** | `front-app/src/pages/onboarding.rs:77` (used at `:713`) | `query { validatePasswordResetToken(passwordResetToken:$t){ id email hasPassword } }` | STUB (`handlers.rs:1398`) → arm + stub removal. Trap: the REST step is a POST, the root is a **Query** — sending it as a mutation diverges |
+| 7 | `/auth/update-password-via-reset-token` | `updatePasswordViaResetToken` → returns `InvalidatePassword` | Mutation | `front-app/src/pages/onboarding.rs:78` (used at `:769`) | `mutation { updatePasswordViaResetToken(passwordResetToken:$t, newPassword:$p){ success } }` | STUB (`handlers.rs:1397`) → arm + stub removal. Root field name and return type name differ |
 
 ## Root status measured on `df47c2d7` (supersedes the "STUB (`handlers.rs:13xx`)" notes in rows 2-7)
 
@@ -47,9 +47,10 @@ credential check — **not** the stub table. The stub table is `pub const STUB_R
 `:1528`, `:1550`, `:1598`, `:1623`) and `auth/workspace_lifecycle.rs` (`:1015`, `:1238`, `:1496`) is what
 lets those six arms be written against the existing SQL instead of a second copy of it.
 
-Already migrated (not in the 7): `signIn` at `auth.rs:414` and `getAuthTokensFromLoginToken` at
-`auth.rs:434` go over `Endpoint::Metadata` through `execute_data`; `getPublicWorkspaceDataByDomain` at
-`auth.rs:347`; `findWorkspaceFromInviteHash` at `onboarding.rs:880`.
+Already migrated (not in the 7): `signIn` at `auth.rs:429` and `getAuthTokensFromLoginToken` at
+`auth.rs:451` go over `Endpoint::Metadata` through `execute_data`; `getPublicWorkspaceDataByDomain` at
+`auth.rs:357`; `findWorkspaceFromInviteHash` at `onboarding.rs:905` (through the shared
+metadata runner at `:364`.
 
 **Trap found while migrating that last one:** the metadata plane honours `operationName` strictly, so a
 label that no operation in the document declares answers `200` with
@@ -128,3 +129,21 @@ Re-measured after merging `origin/main` `1a06c960` into this lane: `pub const ST
 begins at `handlers.rs:1413` with the nine real arms at `:1419`-`:1435` and the
 `anonymous_stub_answer` fallthrough at `:1436`; `async fn check_user_exists` is still `handlers.rs:1926`
 with its arm at `:1424`. Only `PUBLIC_AUTH_ROOT_FIELDS` moved, from `:1382` to `:1381`.
+
+## The census answers seven, not eight
+
+`grep -rn '"/auth/[a-z-]*"' crates/front-app/src --include='*.rs'` (post-merge tip) returns exactly the
+three literals in `auth.rs` (`:369`, `:381`, `:409`) plus the four constants in
+`pages/onboarding.rs:75-78`, i.e. the seven rows above. There is no eighth frontend auth call:
+
+* the frontend never calls `GET /auth/me` — `current_user_request` (`auth.rs:492`) posts
+  `query { currentUser { … } }` to `Endpoint::Metadata` at `:497`;
+* `sign_out()` has no REST path either — `grep -rn 'auth/sign-out\|/auth/me\|signOut' crates/front-core/src`
+  returns nothing, and `signOut` is already a real metadata arm (`handlers.rs:1435`);
+* `/auth/login-token` and `/auth/tokens` are called by `rust/tools/auth-e2e.sh` only, and both routes are
+  still registered and healthy (`422` on an empty body, `200` with a loginToken for a founder whose
+  password the caller knows).
+
+So the rows this lane can close by moving the frontend are the seven; the remaining
+`rest/route-extra` auth rows are tooling-side or belong to the differ's route inventory, not to a
+frontend call site.
