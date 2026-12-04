@@ -1,6 +1,6 @@
 {
   "writtenAt": "2026-12-03T11:39:51.489Z",
-  "updatedAt": "2026-12-03T14:41:37.000Z",
+  "updatedAt": "2026-12-04T00:45:26.000Z",
   "lane": "feature/relative-tz-2",
   "laneTipSha": "65a03cc7e7eb6776e22445b4da08d2d2e3e22b19 (feature/tz-source-wiring after merging origin/main 8cfadf7a; the census artifact now carries this portSha)",
   "probeCommitSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
@@ -516,5 +516,37 @@
     },
     "carriedByCommit": "097394eb5fd328046f7f78145ab7770188e1029b"
   },
-  "stampedByCommit285": "097394eb5fd328046f7f78145ab7770188e1029b carries both Rust edits, the ## #285 section and the member-zone-* artifacts"
+  "stampedByCommit285": "097394eb5fd328046f7f78145ab7770188e1029b carries both Rust edits, the ## #285 section and the member-zone-* artifacts",
+  "mergeResolution20261204": {
+    "merged": "feature/relative-tz 8648e5d3 into batch Y main 90cabc50 (this merge commit)",
+    "whyTheBranchWasStillOpen": "the branch carried the two-sided DOM leg write-up and the 111-offset pre-rewrite census run; batch U folded only the rust/parity/relative-tz/** artifacts of the earlier tip d8c8f46b",
+    "rustDelta": "git diff --name-only 90cabc50...8648e5d3 -- rust/crates prints nothing, and the merged tree's .rs blobs equal 90cabc50's, so this merge moves no code and no test",
+    "keptFromMain": [
+      "rust/FEATURE-PARITY.md: every section added by batches V/U/X/Y, including ## #271 (relative-tz-2 band rewrite), ## #228 and ## #285",
+      "rust/parity/relative-tz/README.md: the post-rewrite artifact table, the Two-questions section and the closed/open item list",
+      "rust/parity/relative-tz/label-band-census.py: the version that scores the shipped Rust through dumps_the_port_band_table and carries the preRewrite* transcription columns",
+      "rust/parity/relative-tz/label-band-census-main.json: the 259-row run (labelDivergent 0, fieldDivergent 0, preRewriteLabelDivergent 110, preRewriteLegacyLabelDivergent 15)",
+      "rust/parity/relative-tz/provenance.json: this file, whose 186 extra keys include bandRewrite and domLeg285; the branch added no key main does not already have"
+    ],
+    "keptFromBranch": [
+      "the ## #271 (full write-up) section appended to rust/FEATURE-PARITY.md, retitled so it does not read as a second open row, with its stale base-7e378b07 quotes corrected in place",
+      "label-band-census-pre-rewrite-branch.json: the branch's own 111-row run, kept for the per-row current/proposed columns, the per-zone labelPathByZone / portFieldCurrentByZone / referenceFieldByZone breakdown and mainLabelPinCheck, none of which main's artifact stores at row level",
+      "the branch scalars recorded in branchRunSuperseded below"
+    ],
+    "branchRunSuperseded": {
+      "lane": "feature/relative-tz",
+      "tipAtMerge": "8648e5d3",
+      "base": "7e378b07",
+      "updatedAtOnBranch": "2026-12-03T12:24:06.000Z",
+      "measuredAt": "2026-12-03T12:34:44.016Z",
+      "portSha": "dfef4654d3e577224194cbbb09a9aaab40f50f25",
+      "comparedOffsets": 111,
+      "labelCurrentDivergent": 33,
+      "fieldCurrentDivergent": 6,
+      "labelProposedDivergent": 0,
+      "fieldProposedDivergent": 0,
+      "supersededBecause": "it mirrors date_format.rs at the pre-rewrite tip; main's census scores the shipped Rust over 259 rows and reproduces the branch's legacy figure as preRewriteLegacyLabelDivergent 15"
+    },
+    "notReRun": "cargo legs were not run for this merge: the merged tree's Rust blobs are identical to 90cabc50, so main's gate numbers and its census artifact apply unchanged"
+  }
 }
