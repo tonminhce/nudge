@@ -1,0 +1,26 @@
+START=2026-12-04T14:50:10Z
+TIP=8af3d431
+RUN_LABEL=2026-12-04-8af3d431-ui PORT=3023 CDP_PORT=9441 REF=http://127.0.0.1:3001 OUT=/tmp/ui-probe-out2
+CHROME=/Users/tonminh-mac/.cache/puppeteer/chrome/mac_arm-158.0.8127.88/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.31s
+BUILD_RC=0
+BIN_FRESH=1
+DIST_FRESH=1 anchor=index.html
+REF_READY=1
+PORT_READY=1 PID=80637
+UI_SCENARIO_FAILURES=0
+UI_DIFFERENCES welcome measured=55 artifact=welcome-diff.json count=55 ran
+UI_DIFFERENCES signin measured=24 artifact=signin-diff.json count=24 ran
+UI_DIFFERENCES password measured=192 artifact=password-diff.json count=192 ran
+UI_DIFFERENCES toast measured=10 artifact=toast-diff.json count=10 ran
+UI_DIFFERENCES objects measured=327 artifact=objects-diff.json count=327 ran
+UI_DIFFERENCES welcome-common measured=0 artifact=welcome-common-diff.json count=0 ran
+SCENARIOS_RAN=6/6
+UI_INCOMPLETE=0
+UI_SCREENSHOT_FILES=12
+UI_ARTIFACT_DIR=/tmp/ui-probe-out2
+UI_RC=0
+UI_TABLE_BEGINpython3 - /tmp/ui-probe-out2 /tmp/measure-ui-scen-80559 2026-12-04-8af3d431-ui
+UI_TABLE_END
+UI_PARTIAL=6 of 6 scenarios produced no diff artifact: read the NOT_RUN reasons above. Set UI_ALLOW_PARTIAL=1 to write the block anyway.
+END=2026-12-04T14:51:07Z

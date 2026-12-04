@@ -1,0 +1,204 @@
+{
+  "matched": false,
+  "tolerance": 0,
+  "visualOnly": false,
+  "ignored": [
+    "document.bodyBackground",
+    "document.bodyFont",
+    "document.title",
+    "document.url",
+    "selectors.badgeFallback.text",
+    "selectors.field.attributes.class",
+    "selectors.field.attributes.for",
+    "selectors.field.attributes.id",
+    "selectors.field.attributes.style",
+    "selectors.field.svg.markup.innerHTML",
+    "selectors.headingText.attributes.class",
+    "selectors.headingText.attributes.for",
+    "selectors.headingText.attributes.id",
+    "selectors.headingText.attributes.style",
+    "selectors.headingText.svg.markup.innerHTML",
+    "selectors.headingText.text",
+    "selectors.input.attributes.class",
+    "selectors.input.attributes.for",
+    "selectors.input.attributes.id",
+    "selectors.input.attributes.style",
+    "selectors.input.svg.markup.innerHTML",
+    "selectors.layout.attributes.class",
+    "selectors.layout.attributes.for",
+    "selectors.layout.attributes.id",
+    "selectors.layout.attributes.style",
+    "selectors.layout.svg.markup.innerHTML",
+    "selectors.submit.attributes.class",
+    "selectors.submit.attributes.for",
+    "selectors.submit.attributes.id",
+    "selectors.submit.attributes.style",
+    "selectors.submit.svg.markup.innerHTML"
+  ],
+  "capture": {
+    "reference": {
+      "selectors": {
+        "layout": ".swdi819",
+        "headingText": ".sfyinng > div > div",
+        "field": ".svbhmn0",
+        "input": "input[autocomplete=\"email\"]",
+        "submit": "button[type=\"submit\"]"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    },
+    "nudge": {
+      "selectors": {
+        "layout": ".auth-card",
+        "headingText": ".auth-heading-text",
+        "field": ".auth-field",
+        "input": ".auth-input",
+        "submit": ".auth-submit"
+      },
+      "settleMs": 900,
+      "screenshot": true,
+      "format": "png",
+      "fullPage": false
+    }
+  },
+  "differenceCount": 24,
+  "differences": [
+    {
+      "path": "selectors.headingText.rect.right",
+      "reference": 593.5,
+      "nudge": 584.984375,
+      "delta": -8.515625
+    },
+    {
+      "path": "selectors.headingText.rect.width",
+      "reference": 253.015625,
+      "nudge": 270.046875,
+      "delta": 17.03125
+    },
+    {
+      "path": "selectors.headingText.rect.x",
+      "reference": 593.484375,
+      "nudge": 584.96875,
+      "delta": -8.515625
+    },
+    {
+      "path": "selectors.headingText.style.width",
+      "reference": "253.016px",
+      "nudge": "270.047px"
+    },
+    {
+      "path": "selectors.layout.children[0].text",
+      "reference": "M",
+      "nudge": "A"
+    },
+    {
+      "path": "selectors.layout.children[1].rect.right",
+      "reference": 593.5,
+      "nudge": 584.984375,
+      "delta": -8.515625
+    },
+    {
+      "path": "selectors.layout.children[1].rect.width",
+      "reference": 253.015625,
+      "nudge": 270.046875,
+      "delta": 17.03125
+    },
+    {
+      "path": "selectors.layout.children[1].rect.x",
+      "reference": 593.484375,
+      "nudge": 584.96875,
+      "delta": -8.515625
+    },
+    {
+      "path": "selectors.layout.children[1].text",
+      "reference": "Welcome, My Workspace.",
+      "nudge": "Welcome, Aggregate Parity."
+    },
+    {
+      "path": "selectors.layout.children[2].rect.right",
+      "reference": 40,
+      "nudge": 500,
+      "delta": 460
+    },
+    {
+      "path": "selectors.layout.children[2].rect.width",
+      "reference": 1360,
+      "nudge": 440,
+      "delta": -920
+    },
+    {
+      "path": "selectors.layout.children[2].rect.x",
+      "reference": 40,
+      "nudge": 500,
+      "delta": 460
+    },
+    {
+      "path": "selectors.layout.rect.bottom",
+      "reference": 0,
+      "nudge": 268.5,
+      "delta": 268.5
+    },
+    {
+      "path": "selectors.layout.rect.height",
+      "reference": 900,
+      "nudge": 363.015625,
+      "delta": -536.984375
+    },
+    {
+      "path": "selectors.layout.rect.right",
+      "reference": 0,
+      "nudge": 500,
+      "delta": 500
+    },
+    {
+      "path": "selectors.layout.rect.width",
+      "reference": 1440,
+      "nudge": 440,
+      "delta": -1000
+    },
+    {
+      "path": "selectors.layout.rect.x",
+      "reference": 0,
+      "nudge": 500,
+      "delta": 500
+    },
+    {
+      "path": "selectors.layout.rect.y",
+      "reference": 0,
+      "nudge": 268.484375,
+      "delta": 268.484375
+    },
+    {
+      "path": "selectors.layout.style.height",
+      "reference": "900px",
+      "nudge": "363.016px"
+    },
+    {
+      "path": "selectors.layout.style.justifyContent",
+      "reference": "center",
+      "nudge": "normal"
+    },
+    {
+      "path": "selectors.layout.style.padding",
+      "reference": "40px",
+      "nudge": "0px"
+    },
+    {
+      "path": "selectors.layout.style.width",
+      "reference": "1440px",
+      "nudge": "440px"
+    },
+    {
+      "path": "selectors.layout.tag",
+      "reference": "DIV",
+      "nudge": "SECTION"
+    },
+    {
+      "path": "selectors.layout.text",
+      "reference": "MWelcome, My Workspace.ContinuePrivacy Policy•Terms of Service",
+      "nudge": "AWelcome, Aggregate Parity.ContinuePrivacy Policy•Terms of Service"
+    }
+  ]
+}
