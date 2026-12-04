@@ -52,7 +52,7 @@ def gql(origin, token, document, variables=None):
 def main():
     origin, token_file, out_path = sys.argv[1:4]
     token = json.load(open(token_file)).get("token", "")
-    url = os.environ.get("PG_DATABASE_URL", "postgres://postgres:postgres@127.0.0.1:5444/nudge_ui_parity")
+    url = os.environ.get("PG_DATABASE_URL", "postgres://postgres:postgres@127.0.0.1:5432/nudge_ui_parity")
     workspace_arg = sys.argv[4] if len(sys.argv) > 4 else ""
     workspace = workspace_arg or sql(url, 'select "id" from core.workspace order by "createdAt" limit 1;')[0]
     if not UUID_RE.match(workspace):

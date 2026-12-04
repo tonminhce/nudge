@@ -20,7 +20,7 @@ import os
 import subprocess
 import sys
 
-PG_PORT = 5444
+PG_PORT = 5432
 PG_BIN = "/opt/homebrew/opt/postgresql@17/bin"
 FIXTURE = "parity/dashboards/port-layout-2026-12-01.json"
 GRAPH_OBJECT = "opportunities"

@@ -21,6 +21,8 @@ SEED_PORT=${SEED_PORT:-3027}
 MEAS_PORT=${MEAS_PORT:-3021}
 WS=${NUDGE_MEASURE_WS:-225e7928-607e-438c-b6c2-950a7b675206}
 DB=${NUDGE_MEASURE_DB:-nudge_ui_parity}
+# shellcheck source=/dev/null
+. "$(dirname "$0")/pg-shared.sh"
 RUN_LABEL=${RUN_LABEL:-$(date -u +%Y-%m-%d)-$(git -C "$WORKTREE" rev-parse --short HEAD)-seeded}
 LOG=${LOG:-/tmp/measure-ledger-$(date -u +%H%M%S).log}
 
@@ -119,7 +121,7 @@ else
   PSQL=""
 fi
 if [ -n "$PSQL" ]; then
-  say "TARGET_PROBE_TYPES=$("$PSQL" -h 127.0.0.1 -p 5444 -U postgres -d "$DB" -tAc \
+  say "TARGET_PROBE_TYPES=$("$PSQL" -h 127.0.0.1 -p "$nudge_pg_port" -U "$nudge_pg_user" -d "$DB" -tAc \
     "select type, count(*) from core.\"fieldMetadata\" where name=\$\$targetProbe\$\$ group by type;" | tr '\n' ';')"
 fi
 
@@ -130,9 +132,9 @@ fi
 # probe and makes the port answer 400 where the reference answers 403. Re-assert the product default
 # for the probe's own workspace so the measurement compares like with like.
 if [ -n "$PSQL" ]; then
-  PROBE_ROLE_RESET=$("$PSQL" -h 127.0.0.1 -p 5444 -U postgres -d "$DB" -tAc "update core.role set \"canAccessAllTools\" = false where \"workspaceId\" = '$WS' and label = 'Admin';" 2>&1)
+  PROBE_ROLE_RESET=$("$PSQL" -h 127.0.0.1 -p "$nudge_pg_port" -U "$nudge_pg_user" -d "$DB" -tAc "update core.role set \"canAccessAllTools\" = false where \"workspaceId\" = '$WS' and label = 'Admin';" 2>&1)
   say "PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET=$PROBE_ROLE_RESET"
-  PROBE_ROLE_STATE=$("$PSQL" -h 127.0.0.1 -p 5444 -U postgres -d "$DB" -tAc "select label || ':' || \"canAccessAllTools\" from core.role where \"workspaceId\" = '$WS' order by label;" | tr '\n' ';')
+  PROBE_ROLE_STATE=$("$PSQL" -h 127.0.0.1 -p "$nudge_pg_port" -U "$nudge_pg_user" -d "$DB" -tAc "select label || ':' || \"canAccessAllTools\" from core.role where \"workspaceId\" = '$WS' order by label;" | tr '\n' ';')
   say "PROBE_IDENTITY_ROLES=$PROBE_ROLE_STATE"
 fi
 

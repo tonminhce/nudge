@@ -2,7 +2,7 @@
 """Logging TCP proxy for the PostgreSQL wire protocol, for measurement runs.
 
 Usage: python3 rust/tools/perf-sql-proxy.py --listen 127.0.0.1:5445 \
-    --upstream 127.0.0.1:5444 --out /tmp/perf-sql.jsonl
+    --upstream 127.0.0.1:5432 --out /tmp/perf-sql.jsonl
 
 Point a server instance at the listen address (PG_DATABASE_URL host/port) and every
 statement it sends is appended as one JSON line: {"t", "event", "sql", "params"}.
@@ -173,7 +173,7 @@ def handle(client, upstream_address, sink, lock):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--listen", default="127.0.0.1:5445")
-    parser.add_argument("--upstream", default="127.0.0.1:5444")
+    parser.add_argument("--upstream", default="127.0.0.1:5432")
     parser.add_argument("--out", default="/tmp/perf-sql.jsonl")
     args = parser.parse_args()
 

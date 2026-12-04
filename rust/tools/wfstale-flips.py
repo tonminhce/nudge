@@ -9,7 +9,7 @@ sys.stdout.reconfigure(line_buffering=True)
 here = pathlib.Path(__file__).resolve().parent
 root = pathlib.Path(os.environ.get("WFSTALE_ROOT") or here.parent)
 base_url = os.environ.get(
-    "WFSTALE_BASE_URL", "postgres://postgres:postgres@127.0.0.1:5444/postgres"
+    "WFSTALE_BASE_URL", "postgres://postgres:postgres@127.0.0.1:5432/postgres"
 )
 db_name = os.environ.get("WFSTALE_DB_NAME", "")
 redis_port = os.environ.get("WFSTALE_REDIS_PORT", "3047")
