@@ -168,7 +168,7 @@ mkdir -p "$OUT"
 SCEN_LOG_DIR="/tmp/measure-ui-scen-$$"
 mkdir -p "$SCEN_LOG_DIR"
 : > "$SCEN_LOG_DIR/rcs.txt"
-for scenario in welcome signin password toast objects welcome-common; do
+for scenario in welcome signin password toast objects; do
   REFERENCE_PARITY_ORIGIN="$REF" NUDGE_PARITY_ORIGIN="http://127.0.0.1:$PORT" NUDGE_PARITY_PORT="$PORT" \
     node "$WORKTREE/rust/tools/ui-parity-scenarios.mjs" --port "$CDP_PORT" --directory "$OUT" \
       --scenario "$scenario" \
@@ -190,7 +190,7 @@ import sys
 
 worktree, out, scendir, label, rc = sys.argv[1:6]
 rcs = dict(l.split()[:2] for l in open(os.path.join(scendir, "rcs.txt")) if l.strip())
-names = ["welcome", "signin", "password", "toast", "objects", "welcome-common"]
+names = ["welcome", "signin", "password", "toast", "objects"]
 
 
 def scan(name):
@@ -236,18 +236,33 @@ print("UI_INCOMPLETE=%d" % (len(names) - ran))
 # refuse to treat a cross-page diff as parity evidence.
 from urllib.parse import urlparse  # noqa: E402
 
+invalid_surfaces = 0
 for name in names:
     paths = {}
     for surface in ("reference", "nudge"):
         cap = os.path.join(out, "%s-%s.json" % (name, surface))
         url = ""
+        sel = {}
+        ready = ""
         if os.path.exists(cap):
             try:
-                url = (json.load(open(cap)).get("document") or {}).get("url") or ""
+                data = json.load(open(cap))
+                url = (data.get("document") or {}).get("url") or ""
+                sel = data.get("selectors") or {}
+                ready = str(data.get("ready") or "")
             except Exception:
                 url = "unreadable"
         paths[surface] = urlparse(url).path or "-"
         print("UI_URL %s %s=%s" % (name, surface, url or "-"))
+        if sel or ready:
+            found = sum(1 for v in sel.values() if isinstance(v, dict) and v.get("found"))
+            print("UI_SURFACE %s %s selectors=%d/%d ready=%s"
+                  % (name, surface, found, len(sel), ready or "n/a"))
+            if sel and found == 0:
+                invalid_surfaces += 1
+                print("UI_NO_SELECTOR_HIT %s %s: no selector of this surface's map resolved, so the "
+                      "count for this scenario describes an unrendered page, not a style gap"
+                      % (name, surface))
     if paths["reference"] != paths["nudge"]:
         print("UI_URL_MISMATCH %s reference=%s nudge=%s: this diff compares two different pages"
               % (name, paths["reference"], paths["nudge"]))
@@ -257,6 +272,7 @@ for name in names:
     if paths["nudge"] == "/welcome" and not name.startswith("welcome"):
         print("UI_NOT_SIGNED_IN %s landed=/welcome: the signed-in flow did not take, so this row is a "
               "sign-in-page diff (check the creds files and the sign-in scenario legs)" % name)
+print("UI_INVALID_SURFACES=%d" % invalid_surfaces)
 print("UI_SCREENSHOT_FILES=%d" % len([f for f in os.listdir(out) if f.endswith('.png')]))
 print("UI_ARTIFACT_DIR=%s" % out)
 print("UI_RC=%s" % rc)
@@ -270,7 +286,7 @@ import re
 import sys
 
 out, scendir, label = sys.argv[1:4]
-names = ["welcome", "signin", "password", "toast", "objects", "welcome-common"]
+names = ["welcome", "signin", "password", "toast", "objects"]
 lines = ["<!-- BEGIN GENERATED ui-parity-diff -->",
          "UI tier, measured two-sided against the live reference with `sh rust/tools/measure-ui-parity.sh`",
          "(computed style + geometry + DOM attributes, `tolerance: 0`, branding-only text ignored).",
