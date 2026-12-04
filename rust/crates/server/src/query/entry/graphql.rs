@@ -107,10 +107,10 @@ pub fn router() -> Router<AppState> {
 }
 
 async fn graphql_any_endpoint(state: State<AppState>, request: Request) -> Response {
-    if request.method() == &Method::GET {
+    if request.method() == Method::GET {
         return graphql_read_request(state, request).await;
     }
-    if request.method() != &Method::POST {
+    if request.method() != Method::POST {
         return method_refusal_response();
     }
     graphql_endpoint(state, request).await
