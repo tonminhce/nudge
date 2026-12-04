@@ -37,14 +37,30 @@ Reference path root, abbreviated `REF` below:
 * The reference enqueues one queue job per workspace and does the four-part work inside the
   job consumer; the port runs the whole per-workspace path inline in the sweep
   (`recovery.rs:663-678`). No second queue hop exists in this port to carry it.
-* The reference fans a batch out with `Promise.allSettled`
-  (`cron.job.ts:84-86`, `:112-117`); the port awaits sequentially under `cargo -j 2` so a
+* The reference fans a batch of workspaces out with `Promise.allSettled`
+  (`cron.job.ts:84-99`) and runs each workspace's four probes with `Promise.all`
+  (`cron.job.ts:107-117`); the port awaits both levels sequentially under `cargo -j 2` so a
   lane leg cannot be timed out by its own concurrency.
 * Port `WORKFLOW_RUN_RECOVERY_BATCH = 50` (`dispatcher.rs`) versus the reference
   `QUERY_MAX_RECORDS = 200` (`workspace-service.ts:94`, `:329`). A claim batch therefore
   covers one port page.
 * `fail_workflow_run` (`repository.rs:324`) does not bump `updatedAt`; only
   `persist_workflow_run_progress` (`:782`) does, which is what the stuck predicates read.
+* The gate and the predicate take their hour from different places: `probe_workspace` reads the
+  constant directly (`recovery.rs:239`) while the scan and the claim use the `older_than_seconds`
+  argument threaded from `sweep_staled_runs_once` (`recovery.rs:318`, `:341`, supplied at
+  `dispatcher.rs:541`). They cannot disagree in production because `dispatcher.rs:46` aliases that
+  same constant, and every lane test passes `WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS` as the
+  argument. The reference reads `STALED_RUNS_THRESHOLD_MS` at both sites too
+  (`cron.job.ts:157`, `utils/get-staled-runs-find-options.util.ts:13`), so a single source is the
+  reference shape — recorded here because a future configurable threshold would have to be threaded
+  into the probe as well, otherwise a workspace could pass the gate and match no rows, or fail the
+  gate while rows are eligible.
+* The three hour thresholds are one number in the reference (`constants/staled-runs-threshold.ts:1`,
+  `constants/stuck-running-runs-threshold.ts:1`, `constants/stuck-stopping-runs-threshold.ts:1`, each
+  `60 * 60 * 1000`) and three separate constants in the port (`recovery.rs:31-33`, pinned together by
+  `the_recovery_cadence_and_thresholds_are_the_reference_constants`), so changing the class a sweep
+  tolerates cannot silently move the other two.
 * The flagged-runs leg of the probe swallows a redis failure: `recovery.rs:259-265` ends in
   `unwrap_or_default()`, so an unreachable cache reads as "nothing flagged" and the other three
   legs can still trigger the workspace. The reference lets the cache error reject that workspace
