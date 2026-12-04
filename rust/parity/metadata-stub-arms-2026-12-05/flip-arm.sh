@@ -25,10 +25,19 @@ import re
 import sys
 path, root = sys.argv[1], sys.argv[2]
 src = open(path).read()
-snake = re.sub(r"(?<!^)(?=[A-Z])", "_", root).lower()
+# Two snake conventions: the naive one splits every capital, so `initiateOTPProvisioning` would become
+# `initiate_o_t_p_provisioning`. The acronym-aware variant keeps a run of capitals together, which is how
+# the handler is actually named. Both are tried so an armed root cannot escape the flip on spelling.
+snakes = {
+    re.sub(r"(?<!^)(?=[A-Z])", "_", root).lower(),
+    re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", root).lower(),
+}
 patterns = [
-    '        "%s" if !ctx.is_query => {\n            %s_root(ctx).await\n        }\n' % (root, snake),
-    '        "%s" if !ctx.is_query => %s_root(ctx).await,\n' % (root, snake),
+    '        "%s" if !ctx.is_query => {\n            %s_root(ctx).await\n        }\n' % (root, snake)
+    for snake in sorted(snakes)
+] + [
+    '        "%s" if !ctx.is_query => %s_root(ctx).await,\n' % (root, snake)
+    for snake in sorted(snakes)
 ]
 for p in patterns:
     if p in src:
@@ -36,7 +45,7 @@ for p in patterns:
         print("APPLIED=arm_removed chars=%d" % len(p))
         break
 else:
-    print("APPLIED=no_match")
+    print("APPLIED=no_match patterns=%d" % len(patterns))
     sys.exit(3)
 PY
 if grep -q "APPLIED=no_match" "$LOG"; then
@@ -53,7 +62,7 @@ export TEST_METADATA_REDIS_URL="$TEST_REDIS_URL"
 export NUDGE_REQUIRE_REDIS_TESTS=1
 export NUDGE_TEST_DATABASE_URL="$(nudge_pg_url "$DB")"
 
-cargo test -p nudge-server "$PIN" -- --nocapture > "$LOG.flip" 2>&1
+cargo test -j 2 -p nudge-server "$PIN" -- --nocapture > "$LOG.flip" 2>&1
 echo "FLIP_RC=$?" >> "$LOG"
 CE=$(grep '^error' "$LOG.flip" | grep -vc '^error: test failed')
 echo "COMPILE_ERRORS=$CE" >> "$LOG"
@@ -69,7 +78,7 @@ else
     echo "RESTORE_MATCH=0 pre=$PRE_HASH post=$POST_HASH ABORT=restore_leg_would_not_be_a_verdict" >> "$LOG"
     exit 4
 fi
-cargo test -p nudge-server "$PIN" -- --nocapture > "$LOG.restore" 2>&1
+cargo test -j 2 -p nudge-server "$PIN" -- --nocapture > "$LOG.restore" 2>&1
 echo "RESTORE_RC=$?" >> "$LOG"
 grep -E "^test result:" "$LOG.restore" | sed 's/^/RESTORE_RESULT=/' >> "$LOG"
 echo "FLIP_DONE=$(date -u +%FT%TZ)" >> "$LOG"

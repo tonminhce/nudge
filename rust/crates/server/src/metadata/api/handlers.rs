@@ -270,6 +270,9 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         }
         "revokeApiKey" if !ctx.is_query => revoke_api_key_root(ctx).await,
         "generateApiKeyToken" if !ctx.is_query => generate_api_key_token_root(ctx).await,
+        "initiateOTPProvisioningForAuthenticatedUser" if !ctx.is_query => {
+            initiate_otp_provisioning_for_authenticated_user_root(ctx).await
+        }
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -1712,6 +1715,97 @@ async fn generate_api_key_token_root(ctx: &OperationContext<'_>) -> Result<Value
         }
         Err(error) => Err(auth_graphql_error(&error)),
     }
+}
+
+/// The REST route refuses provisioning while an enrollment is reserved for a redeemed recovery code,
+/// on both sides of the write (`auth/two_factor.rs:1653`, `:1667`). That predicate is module-private
+/// and `auth/**` belongs to another lane, so the metadata arm carries the same two existence checks:
+/// an arm without it is a bypass that lets a password holder overwrite the authenticator issued with
+/// the recovery code, which is the thing the reservation exists to prevent.
+async fn enrollment_reserved_for_recovery(
+    state: &AppState,
+    user_id: Uuid,
+    workspace_id: Uuid,
+) -> bool {
+    let Ok(user_workspace_id) =
+        crate::auth::tokens::user_workspace_id(state, &user_id, &workspace_id).await
+    else {
+        return false;
+    };
+
+    let reserved: Option<(bool,)> = sqlx::query_as(
+        "SELECT NOT EXISTS(SELECT 1 FROM core.\"twoFactorAuthenticationMethod\" \
+         WHERE \"userWorkspaceId\" = $1 AND status = 'VERIFIED' AND \"deletedAt\" IS NULL) \
+         AND EXISTS(SELECT 1 FROM core.\"appToken\" at \
+         WHERE at.\"userId\" = $2 AND at.\"workspaceId\" = $3 \
+         AND at.type = 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE' \
+         AND at.\"deletedAt\" IS NOT NULL AND at.\"revokedAt\" IS NULL \
+         AND at.\"createdAt\" >= (SELECT \"createdAt\" FROM core.\"userWorkspace\" WHERE id = $1))",
+    )
+    .bind(user_workspace_id)
+    .bind(user_id)
+    .bind(workspace_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .unwrap_or(None);
+
+    reserved.is_some_and(|(reserved,)| reserved)
+}
+
+fn recovery_enrollment_refusal() -> GraphQlError {
+    auth_graphql_error(&AuthError::new(
+        403,
+        "RECOVERY_ENROLLMENT_RESTRICTED",
+        "Enrollment after a recovery must use the authenticator issued with the recovery code",
+    ))
+}
+
+async fn initiate_otp_provisioning_for_authenticated_user_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    // Two distinct refusals, both the REST route's: no credential at all answers the reference's
+    // `Missing authentication token` (`legs-reference-arg-errors-root4.txt`, LEG anonymous-valid),
+    // and a credential that names no user answers `Token invalid.` (`auth/two_factor.rs:1588`). Only
+    // the first is measurable against the reference, because minting a valid userless token means
+    // writing a credential into it.
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let user_id = auth
+        .user_id
+        .ok_or_else(|| auth_graphql_error(&AuthError::unauthenticated("Token invalid.")))?;
+    let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
+        .map_err(|error| auth_graphql_error(&error))?;
+
+    if enrollment_reserved_for_recovery(ctx.state, user_id, workspace_id).await {
+        return Err(recovery_enrollment_refusal());
+    }
+
+    let email: Option<(String,)> =
+        sqlx::query_as("SELECT email::text FROM core.\"user\" WHERE id = $1")
+            .bind(user_id)
+            .fetch_optional(&ctx.state.core_pool)
+            .await
+            .map_err(|error| auth_graphql_error(&AuthError::internal(error.to_string())))?;
+
+    let (email,) =
+        email.ok_or_else(|| auth_graphql_error(&AuthError::user_not_found("User not found")))?;
+
+    let uri =
+        crate::auth::two_factor::initiate_provisioning(ctx.state, user_id, &email, workspace_id)
+            .await
+            .map_err(|error| auth_graphql_error(&error))?;
+
+    // The route re-checks after the write to catch a recovery issued concurrently
+    // (`auth/two_factor.rs:1667`), so the arm does too and the two planes refuse the same calls.
+    if enrollment_reserved_for_recovery(ctx.state, user_id, workspace_id).await {
+        return Err(recovery_enrollment_refusal());
+    }
+
+    Ok(json!({
+        "__typename": "InitiateTwoFactorAuthenticationProvisioning",
+        "uri": uri
+    }))
 }
 
 async fn resend_workspace_invitation_root(
@@ -8310,6 +8404,259 @@ mod tests {
             .execute(&state.core_pool)
             .await
             .expect("removing the seeded api keys");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_auth_root_initiate_otp_provisioning_for_authenticated_user_issues_a_real_secret() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn rows(pool: &sqlx::PgPool, workspace_id: Uuid) -> i64 {
+            let (count,): (i64,) = sqlx::query_as(
+                "SELECT count(*) FROM core.\"twoFactorAuthenticationMethod\" \
+                 WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL",
+            )
+            .bind(workspace_id)
+            .fetch_one(pool)
+            .await
+            .expect("counting the enrollment rows");
+
+            count
+        }
+
+        async fn stored_method(
+            pool: &sqlx::PgPool,
+            workspace_id: Uuid,
+        ) -> Option<(String, String)> {
+            sqlx::query_as(
+                "SELECT secret, status::text FROM core.\"twoFactorAuthenticationMethod\" \
+                 WHERE \"workspaceId\" = $1 AND \"deletedAt\" IS NULL",
+            )
+            .bind(workspace_id)
+            .fetch_optional(pool)
+            .await
+            .expect("reading the enrollment row")
+        }
+
+        async fn set_status(pool: &sqlx::PgPool, workspace_id: Uuid, status: &str) {
+            sqlx::query(
+                "UPDATE core.\"twoFactorAuthenticationMethod\" \
+                 SET status = $2::core.\"twoFactorAuthenticationMethod_status_enum\" \
+                 WHERE \"workspaceId\" = $1",
+            )
+            .bind(workspace_id)
+            .bind(status)
+            .execute(pool)
+            .await
+            .expect("setting the enrollment status the next leg is written against");
+        }
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the provisioning test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let document =
+            "mutation { initiateOTPProvisioningForAuthenticatedUser { uri __typename } }";
+
+        let payload = dispatch_auth_root(&state, workspace_id, None, document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an anonymous carrier call is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root4.txt, LEG \
+             anonymous-valid, the same pair roots 2 and 3 answer"
+        );
+        assert_eq!(
+            rows(&state.core_pool, workspace_id).await,
+            0,
+            "the credential guard runs before the enrollment write, so an anonymous call leaves \
+             no half-provisioned method behind"
+        );
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let node = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["initiateOTPProvisioningForAuthenticatedUser"].as_object())
+            .cloned()
+            .expect("the armed root answers the provisioning node");
+        let uri = node
+            .get("uri")
+            .and_then(Value::as_str)
+            .expect("the node carries the otpauth uri the reference answers")
+            .to_string();
+        assert_eq!(
+            node.get("__typename").and_then(Value::as_str),
+            Some("InitiateTwoFactorAuthenticationProvisioning"),
+            "the reference's happy frame names the provisioned type beside the uri"
+        );
+
+        let (_, query) = uri.split_once('?').expect("the uri carries a query");
+        let param = |name: &str| -> Option<String> {
+            query
+                .split('&')
+                .find_map(|pair| pair.strip_prefix(&format!("{name}=")))
+                .map(str::to_owned)
+        };
+        assert!(
+            uri.starts_with("otpauth://totp/Nudge%20-%20Sign%20In%20Test:"),
+            "the label is the percent-encoded issuer and account as the reference formats it: {uri}"
+        );
+        assert!(
+            uri.contains("%40example.com"),
+            "the account name goes through the same encoder that produced the reference's \
+             `%40refhq.test`: {uri}"
+        );
+        assert_eq!(
+            (
+                param("period").as_deref(),
+                param("digits").as_deref(),
+                param("algorithm").as_deref(),
+            ),
+            (Some("30"), Some("6"), Some("SHA1")),
+            "the parameter set the reference's uri carries: {uri}"
+        );
+        assert_eq!(
+            param("issuer").as_deref(),
+            Some("Nudge%20-%20Sign%20In%20Test"),
+            "the issuer repeats in the query as it does in the reference frame"
+        );
+        let secret = param("secret").expect("the uri carries the provisioned secret");
+        let raw = crate::auth::two_factor::decode_totp_secret(&secret)
+            .expect("the secret decodes as base32, which a stub placeholder cannot");
+        assert_eq!(
+            raw.len(),
+            10,
+            "the decoded width is what `auth/two_factor.rs:34` generates for a new enrollment"
+        );
+
+        let (stored, status) = stored_method(&state.core_pool, workspace_id)
+            .await
+            .expect("the carrier wrote the enrollment row");
+        assert_eq!(
+            status, "PENDING",
+            "a fresh provisioning stays pending until an OTP verifies it"
+        );
+        assert!(
+            stored.starts_with("enc:v2:"),
+            "the secret is stored as a workspace-keyed envelope: {stored}"
+        );
+        assert!(
+            !stored.contains(&secret),
+            "the plaintext secret from the uri never reaches the row"
+        );
+        assert_eq!(rows(&state.core_pool, workspace_id).await, 1);
+
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let second = payload
+            .data
+            .as_ref()
+            .and_then(|data| data["initiateOTPProvisioningForAuthenticatedUser"]["uri"].as_str())
+            .expect("a repeat call answers a uri");
+        let repeated = second
+            .split_once('?')
+            .map(|(_, query)| query)
+            .and_then(|query| {
+                query
+                    .split('&')
+                    .find_map(|pair| pair.strip_prefix("secret="))
+                    .map(str::to_owned)
+            });
+        assert_eq!(
+            param("secret").as_deref(),
+            repeated.as_deref(),
+            "the pending method is reused rather than rotated, so a second call keeps the secret \
+             the caller was already shown"
+        );
+        assert_eq!(
+            rows(&state.core_pool, workspace_id).await,
+            1,
+            "reuse writes no second enrollment row"
+        );
+
+        set_status(&state.core_pool, workspace_id, "VERIFIED").await;
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a verified method is not silently re-provisioned");
+        assert_eq!(
+            error.message,
+            "A two factor authentication method has already been set. Please delete it and try \
+             again.",
+            "the arm delegates the already-provisioned refusal to the service the REST route calls; \
+             the reference frame for this leg is unmeasured because enrolling a real second factor \
+             there would write"
+        );
+
+        set_status(&state.core_pool, workspace_id, "PENDING").await;
+        let (stored_before, _) = stored_method(&state.core_pool, workspace_id)
+            .await
+            .expect("the enrollment row is still present");
+        sqlx::query(
+            "INSERT INTO core.\"appToken\" \
+             (\"userId\", \"workspaceId\", type, value, \"expiresAt\", \"deletedAt\") \
+             VALUES ($1, $2, 'TWO_FACTOR_AUTHENTICATION_RECOVERY_CODE', 'enc:v2:fixture', \
+                     now() + interval '1 day', now())",
+        )
+        .bind(user_id)
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("reserving the enrollment for a redeemed recovery code");
+
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("a recovery-reserved enrollment refuses a fresh authenticator");
+        assert_eq!(
+            error.message,
+            "Enrollment after a recovery must use the authenticator issued with the recovery code",
+            "the guard the REST route wraps the write in (`auth/two_factor.rs:1653`, `:1667`); the \
+             metadata plane refusing it is what keeps /metadata from becoming the bypass"
+        );
+        let (stored_after, _) = stored_method(&state.core_pool, workspace_id)
+            .await
+            .expect("the enrollment row survived the refusal");
+        assert_eq!(
+            stored_after, stored_before,
+            "the refused call left the recovery-issued secret intact"
+        );
+        assert_eq!(rows(&state.core_pool, workspace_id).await, 1);
+
+        sqlx::query(
+            "DELETE FROM core.\"twoFactorAuthenticationMethod\" WHERE \"workspaceId\" = $1",
+        )
+        .bind(workspace_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the seeded enrollment");
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
     }
 

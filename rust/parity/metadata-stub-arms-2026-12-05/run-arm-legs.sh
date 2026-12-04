@@ -22,7 +22,7 @@ export TEST_METADATA_REDIS_URL="$TEST_REDIS_URL"
 export NUDGE_REQUIRE_REDIS_TESTS=1
 echo "REDIS_URL_RESOLVED=${TEST_REDIS_URL:-<none>}" >> "$LOG"
 export NUDGE_TEST_DATABASE_URL="$(nudge_pg_url "$DB")"
-cargo test -p nudge-server "$PIN" -- --nocapture > "$LOG.db" 2>&1
+cargo test -j 2 -p nudge-server "$PIN" -- --nocapture > "$LOG.db" 2>&1
 echo "DB_RC=$?" >> "$LOG"
 grep -E "^test result:" "$LOG.db" | sed 's/^/DB_RESULT=/' >> "$LOG"
 grep -E "^(test .* FAILED|failures:)" "$LOG.db" | sed 's/^/DB_FAILED_LINE=/' >> "$LOG"

@@ -248,6 +248,29 @@ Two things about the arm are worth recording because they were not obvious from 
   state and asserts both the refusal and that the pending secret is unchanged. This is a duplicate of an
   authorization rule, not a re-implementation of it, and it should collapse into one public helper once the
   auth lane exposes one — tracked as an open cross-owner item, not a closed question.
+* the first leg run was red on `__typename`, and that red is a product gap rather than a bad expectation.
+  `project` (`service.rs:2298`) answers a requested `__typename` from the node's own `__typename` slot, so a
+  root that returns only `json!({"uri": …})` projects `null` where the reference names the type
+  (`legs-reference-answers.txt:24`: `"__typename":"InitiateTwoFactorAuthenticationProvisioning"`).
+  The other armed roots already carry the slot in their node (`handlers.rs:2605`, `:2836`, `:2853`), so the
+  arm now returns it too. The type name is the port's own declared return type
+  (`selection.rs:5019`/`:5023`, `InitiateTwoFactorAuthenticationProvisioning!`), not a string copied from the
+  reference frame.
+
+`logs-arm-legs-root4.log*` and `logs-arm-flip-root4.log*`:
+
+| marker | value |
+| --- | --- |
+| legs | `FMT_RC=0 CLIPPY_RC=0 CLIPPY_ERRORS=0`, `DB_STATE=reachable`, `REDIS_URL_RESOLVED=redis://127.0.0.1:6379` |
+| `DB_RC` / `DB_RESULT` | 0 / `test result: ok. 1 passed; 0 failed; … 2692 filtered out` |
+| `APPLIED` | `arm_removed chars=163` |
+| `FLIP_RC` / `COMPILE_ERRORS` / `LEG_HIT_LINES` | 101 / 0 / 1 |
+| flip panic | `handlers.rs:8471` — "an anonymous carrier call is refused, not stubbed" |
+| `RESTORE_MATCH` / `RESTORE_RC` | 1 (`blob=cc6457fd7389b45805ef452209ed57e8e82b1969`) / 0 |
+
+The flip bites at the very first leg: with the arm removed the name falls through to
+`stub_root(ctx)`, so an anonymous call answers a node instead of the credential refusal. That is the
+non-vacuity proof for this root — the pin cannot pass on a stub.
 
 ## Question #3: an undeclared root is a validator answer, not a transport one
 
