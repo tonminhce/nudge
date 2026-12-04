@@ -1,0 +1,11 @@
+expanded: rail={"tag":"div","cls":["strockt"],"rect":{"x":162,"y":11.5,"w":50,"h":24},"cssWidth":"50px"} token=null toggle={"label":"Collapse sidebar","rect":{"x":188,"y":11.5,"w":24,"h":24},"disabled":false,"pointerEvents":"auto"} centreHit={"tag":"path","cls":[],"label":null,"isToggle":true}
+    shell=null
+    controls=Search@162,11.5,24x24 | Collapse sidebar@188,11.5,24x24 | Home@8,53.5,68.72x28 | Settings@78.72,53.5,28x28 | Edit navigation@186,168,24x24
+collapsed: rail={"tag":"div","cls":["s5vs2pt"],"rect":{"x":61,"y":11.5,"w":95.11,"h":24},"cssWidth":"95.1094px"} token=null toggle={"label":"Expand sidebar","rect":{"x":61,"y":11.5,"w":24,"h":24},"disabled":false,"pointerEvents":"auto"} centreHit={"tag":"path","cls":[],"label":null,"isToggle":true}
+    shell=null
+    controls=Search@8,60,32x32 | Home@8,96,32x32 | Settings@8,130,32x32 | Edit navigation@88.69,218,24x24 | Expand sidebar@61,11.5,24x24
+afterSecondClick: rail={"tag":"div","cls":["strockt"],"rect":{"x":162,"y":11.5,"w":50,"h":24},"cssWidth":"50px"} token=null toggle={"label":"Collapse sidebar","rect":{"x":188,"y":11.5,"w":24,"h":24},"disabled":false,"pointerEvents":"auto"} centreHit={"tag":"path","cls":[],"label":null,"isToggle":true}
+    shell=null
+    controls=Search@162,11.5,24x24 | Collapse sidebar@188,11.5,24x24 | Home@8,53.5,68.72x28 | Settings@78.72,53.5,28x28 | Edit navigation@186,168,24x24
+clicks: {"one":true,"two":true}
+PROBE_RC=0

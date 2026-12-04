@@ -1,0 +1,10 @@
+expanded: Collapse sidebar home=8,53.5,68.72x28 search=162,11.5,24 switcher=none centreHit=path.(isToggle=true)
+    homeChain button.s1uu8zwp=68.72 div.s1359mz0=220 div.s1i3kk9u=204 div.sj5kk0d=212 div.sdcwa6d=212 div.s1tv9kvt=220 div.sv8w7uw=220
+    toggleChain button._button_1tycy_1@188,11.5=24 div.strockt@162,11.5=50 div.s11i4dxq@0,0=220 div.szp2qr4@0,0=220 div.sv8w7uw@0,0=220 div.sufr6t7@0,0=220 div.spqk3i9@0,0=220
+collapsed: Expand sidebar home=8,96,32x32 search=8,60,32 switcher=none centreHit=path.(isToggle=true)
+    homeChain button.s1uu8zwp=32 div.s1359mz0=40 div.s1i3kk9u=40 div.sj5kk0d=40 div.sdcwa6d=40 div.s1tv9kvt=48 div.sv8w7uw=48
+    toggleChain button._button_1tycy_1@61,11.5=24 div.s5vs2pt@61,11.5=95.11 div.skbu4f7@49,0=1391 div.s11skfdf@49,0=1391 div.s9iz60d@48,0=1392 div.s18h5wyx@48,0=1392 div.s1fsgade@48,0=1392
+afterSecondClick: Collapse sidebar home=8,53.5,68.72x28 search=162,11.5,24 switcher=none centreHit=path.(isToggle=true)
+    homeChain button.s1uu8zwp=68.72 div.s1359mz0=220 div.s1i3kk9u=204 div.sj5kk0d=212 div.sdcwa6d=212 div.s1tv9kvt=220 div.sv8w7uw=220
+    toggleChain button._button_1tycy_1@188,11.5=24 div.strockt@162,11.5=50 div.s11i4dxq@0,0=220 div.szp2qr4@0,0=220 div.sv8w7uw@0,0=220 div.sufr6t7@0,0=220 div.spqk3i9@0,0=220
+clicks: {"one":true,"two":true}
