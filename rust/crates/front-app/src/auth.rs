@@ -14,6 +14,8 @@ use leptos::prelude::*;
 use leptos_router::hooks::use_navigate;
 use serde_json::json;
 
+use crate::app::read_storage;
+use crate::app::remove_storage;
 use crate::app::server_url;
 use crate::app::write_storage;
 use crate::app::AuthState;
@@ -91,6 +93,12 @@ pub fn AuthPage() -> impl IntoView {
     let error = RwSignal::new(None::<String>);
     let loading = RwSignal::new(false);
     let notice = RwSignal::new(None::<String>);
+    let pending = RwSignal::new(crate::pages::onboarding::pending_toast(read_storage(
+        crate::pages::onboarding::PENDING_TOAST_STORAGE_KEY,
+    )));
+    if pending.get().is_some() {
+        remove_storage(crate::pages::onboarding::PENDING_TOAST_STORAGE_KEY);
+    }
     let workspace_name = RwSignal::new(FALLBACK_WORKSPACE_NAME.to_string());
 
     Effect::new(move |_| {
@@ -331,6 +339,7 @@ pub fn AuthPage() -> impl IntoView {
                     />
                 </ToastViewport>
             </Show>
+            {crate::pages::onboarding::toast_view(pending)}
         </div>
     }
 }
