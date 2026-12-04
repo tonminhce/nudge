@@ -1,0 +1,38 @@
+# Coordinator read-only probe of the reference core plane, 2026-12-04T14:0XZ
+# reference http://127.0.0.1:3001 (read-only), one workspace token from /tmp/ref-token-verify.json
+# person totalCount before=1 after=1 (see count_before / count_after lines)
+
+== reference /graphql unknown-field leg
+http=200
+Content-Type: application/json; charset=utf-8
+content-length: 163
+  body_head={"errors":[{"message":"Cannot query field \"bogusZzz\" on type \"Query\".","locations":[{"
+== reference /metadata unknown-field leg
+http=200
+Content-Type: application/json; charset=utf-8
+content-length: 163
+  body_head={"errors":[{"message":"Cannot query field \"bogusZzz\" on type \"Query\".","locations":[{"
+
+
+count_before={"data":{"people":{"totalCount":1}}}
+== typename-alongside-root-field
+http=200
+content-type: application/json
+Transfer-Encoding: chunked
+  body={"errors":[{"message":"This query cannot be executed as a single request. Please split it into separate queries.","extensions":{"c
+== page-layout-create-bad-payload
+http=200
+content-type: application/json
+Transfer-Encoding: chunked
+  body={"data":{"createPerson":null},"errors":[{"message":"Missing required argument: \"data\" (object)","extensions":{"subCode":"INVALID
+== page-layout-destroy-bad-payload
+http=200
+content-type: application/json
+Transfer-Encoding: chunked
+  body={"data":{"destroyPerson":null},"errors":[{"message":"Missing required argument: \"id\" (UUID)","extensions":{"subCode":"INVALID_QU
+== missing-required-argument
+http=200
+content-type: application/json
+Transfer-Encoding: chunked
+  body={"data":{"destroyPerson":null},"errors":[{"message":"Missing required argument: \"id\" (UUID)","extensions":{"subCode":"INVALID_QU
+count_after={"data":{"people":{"totalCount":1}}}
