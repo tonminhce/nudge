@@ -7,13 +7,11 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::json;
 use std::net::SocketAddr;
-use uuid::Uuid;
 
 use super::error::AuthResult;
 use super::middleware::AuthContext;
 use super::service::{self, CredentialsInput, LoginTokenInput, SignUpInput};
 use super::session::{self, CreationOrigin, SessionRequestContext};
-use crate::permissions::user_workspace_permissions_for_auth;
 use crate::state::AppState;
 
 pub fn router() -> Router<AppState> {
@@ -23,7 +21,6 @@ pub fn router() -> Router<AppState> {
         .route("/auth/tokens", post(auth_tokens))
         .route("/auth/token", post(renew_token))
         .route("/auth/sign-out", post(sign_out))
-        .route("/auth/me", get(me))
         .route("/auth/roles", get(roles))
         .route("/auth/api-keys", post(create_api_key))
         .route("/auth/api-keys/token", post(api_key_token))
@@ -282,70 +279,6 @@ async fn apps_client_metadata(State(state): State<AppState>) -> Response {
     response
 }
 
-async fn me(
-    State(state): State<AppState>,
-    context: AuthContext,
-) -> AuthResult<Json<serde_json::Value>> {
-    let user_id = context
-        .user_id
-        .ok_or_else(|| super::error::AuthError::unauthenticated("Token invalid."))?;
-
-    let user: Option<(Uuid, String, Option<String>, Option<String>)> = sqlx::query_as(
-        "SELECT id, email::text, \"firstName\", \"lastName\" \
-         FROM core.\"user\" WHERE id = $1 AND \"deletedAt\" IS NULL",
-    )
-    .bind(user_id)
-    .fetch_optional(&state.core_pool)
-    .await?;
-
-    let (id, email, first_name, last_name) =
-        user.ok_or_else(|| super::error::AuthError::user_not_found("User not found"))?;
-
-    let workspace = match context.workspace_id {
-        Some(workspace_id) => {
-            let row: Option<(Uuid, Option<String>, String)> = sqlx::query_as(
-                "SELECT id, \"displayName\", subdomain \
-                 FROM core.\"workspace\" WHERE id = $1 AND \"deletedAt\" IS NULL",
-            )
-            .bind(workspace_id)
-            .fetch_optional(&state.core_pool)
-            .await?;
-
-            row.map(|(id, display_name, subdomain)| {
-                json!({
-                    "id": id,
-                    "displayName": display_name,
-                    "subdomain": subdomain,
-                })
-            })
-        }
-        None => None,
-    };
-
-    let permissions = user_workspace_permissions_for_auth(&state, &context)
-        .await
-        .map_err(|error| super::error::AuthError::internal(error.message))?;
-
-    Ok(Json(json!({
-        "user": {
-            "id": id,
-            "email": email,
-            "firstName": first_name.unwrap_or_default(),
-            "lastName": last_name.unwrap_or_default(),
-        },
-        "workspace": workspace,
-        "permissions": permissions,
-        "authContext": {
-            "tokenType": format!("{:?}", context.token_type),
-            "userWorkspaceId": context.user_workspace_id,
-            "workspaceMemberId": context.workspace_member_id,
-            "apiKeyId": context.api_key_id,
-            "authProvider": context.auth_provider,
-            "isImpersonating": context.is_impersonating,
-        },
-    })))
-}
-
 #[cfg(test)]
 mod tests {
     use super::client_metadata_document;
@@ -429,5 +362,19 @@ mod tests {
 
         assert!(!router.contains("/auth/check-user"));
         assert!(!product.contains("async fn check_user"));
+    }
+
+    #[test]
+    fn the_current_user_flow_is_routed_on_the_metadata_plane_only() {
+        let source = include_str!("routes.rs");
+        let product = source.split("#[cfg(test)]").next().expect("product region");
+        let start = product.find("pub fn router()").expect("router");
+        let router = &product[start..start + product[start..].find("\n}").expect("router end")];
+
+        assert!(
+            !router.contains("/auth/me"),
+            "the REST identity route must stay dropped: metadata currentUser carries it"
+        );
+        assert!(!product.contains("async fn me("));
     }
 }

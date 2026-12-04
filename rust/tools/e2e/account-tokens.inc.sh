@@ -27,8 +27,9 @@ AT_OWN_WS_ID="$(extract workspaceId)"
 AT_COOKIE="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$AT_HDRS" | head -1 | cut -d= -f2)"
 check_value "  session cookie captured" "$([ -n "$AT_COOKIE" ] && echo 1 || echo 0)"
 
-get /auth/me -H "cookie: twenty-session=$AT_COOKIE" -H "x-twenty-session-cookie: 1"
+md_current_user -H "cookie: twenty-session=$AT_COOKIE" -H "x-twenty-session-cookie: 1" -H "origin: $BASE"
 check "tokens: session live before password change" 200 "$STATUS"
+check_value "  identity served over the session" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$AT_EMAIL\"")"
 
 md_reset_link "$AT_EMAIL"
 check "tokens: reset link accepted" 200 "$STATUS"
@@ -76,8 +77,9 @@ if [ -n "$AT_RESET_TOKEN" ]; then
     AT_LOGIN_PASSWORD="$AT_NEW_PASSWORD"
   fi
 
-  get /auth/me -H "cookie: twenty-session=$AT_COOKIE" -H "x-twenty-session-cookie: 1"
-  check "tokens: sessions revoked on password change" 401 "$STATUS"
+  md_current_user -H "cookie: twenty-session=$AT_COOKIE" -H "x-twenty-session-cookie: 1" -H "origin: $BASE"
+  check "tokens: sessions revoked on password change" 200 "$STATUS"
+  check_value "  revoked session unauthenticated" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
   md_sign_in "$AT_EMAIL" "$PASSWORD"
   check "tokens: old password rejected" 200 "$STATUS"

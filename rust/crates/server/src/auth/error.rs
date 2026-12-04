@@ -166,7 +166,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_credential_less_auth_surface_request_answers_the_unauthenticated_leg() {
-        let (status, body) = wire(AuthError::missing_credential("/auth/me")).await;
+        let (status, body) = wire(AuthError::missing_credential("/auth/unregistered")).await;
 
         assert_eq!(
             status, 401,
@@ -197,7 +197,7 @@ mod tests {
     #[test]
     fn only_the_auth_surface_renames_the_missing_credential_carrier() {
         assert_eq!(
-            AuthError::missing_credential("/auth/me").code,
+            AuthError::missing_credential("/auth/unregistered").code,
             "UNAUTHENTICATED"
         );
         assert_eq!(

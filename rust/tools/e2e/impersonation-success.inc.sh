@@ -68,9 +68,12 @@ check_value "  founder session parked" "$([ -n "$IMP_PARKED_COOKIE" ] && echo 1 
 check_value "  parked carries the admin session" \
   "$([ "$IMP_PARKED_COOKIE" = "$IMP_FOUNDER_SESSION" ] && echo 1 || echo 0)" 1
 
-imp_get /auth/me -H "cookie: twenty-session=$IMP_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+meta_post "$CURRENT_USER_QUERY" -H "cookie: twenty-session=$IMP_SESSION_COOKIE" -H "$SESSION_OPT_IN" \
+  -H "origin: $IMP_ORIGIN"
 check "me as impersonated target" 200 "$STATUS"
 check_value "  target email served" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$IMP_TARGET_EMAIL\"")" 1
+meta_post "$CURRENT_SESSIONS_QUERY" -H "cookie: twenty-session=$IMP_SESSION_COOKIE" -H "$SESSION_OPT_IN" \
+  -H "origin: $IMP_ORIGIN"
 check_value "  impersonation flagged" "$(printf '%s' "$BODY" | grep -c '"isImpersonating":true')" 1
 
 IMP_STOP_RESPONSE="$(curl -s -D "$IMP_HDRS" -w $'\n%{http_code}' -X POST "$BASE/auth/stop-impersonation" \
@@ -86,12 +89,17 @@ check_value "  founder session restored" "$([ "$IMP_RESTORED_COOKIE" = "$IMP_FOU
 check_value "  impersonator cookies cleared" \
   "$([ "$(grep -c 'twenty-impersonator-session=;' "$IMP_HDRS")" -eq 2 ] && echo 1 || echo 0)" 1
 
-imp_get /auth/me -H "cookie: twenty-session=$IMP_RESTORED_COOKIE" -H "$SESSION_OPT_IN"
+meta_post "$CURRENT_USER_QUERY" -H "cookie: twenty-session=$IMP_RESTORED_COOKIE" -H "$SESSION_OPT_IN" \
+  -H "origin: $IMP_ORIGIN"
 check "me after restore" 200 "$STATUS"
 check_value "  admin identity back" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$IMP_ADMIN_EMAIL\"")" 1
-check_value "  impersonation cleared" "$(printf '%s' "$BODY" | grep -c '"isImpersonating":false')" 1
+meta_post "$CURRENT_SESSIONS_QUERY" -H "cookie: twenty-session=$IMP_RESTORED_COOKIE" -H "$SESSION_OPT_IN" \
+  -H "origin: $IMP_ORIGIN"
+check_value "  impersonation cleared" "$([ "$(printf '%s' "$BODY" | grep -c '"isImpersonating":true')" = 0 ] && echo 1 || echo 0)" 1
 
-imp_get /auth/me -H "cookie: twenty-session=$IMP_SESSION_COOKIE" -H "$SESSION_OPT_IN"
-check "impersonation session revoked" 401 "$STATUS"
+meta_post "$CURRENT_USER_QUERY" -H "cookie: twenty-session=$IMP_SESSION_COOKIE" -H "$SESSION_OPT_IN" \
+  -H "origin: $IMP_ORIGIN"
+check "impersonation session revoked" 200 "$STATUS"
+check_value "  revoked session unauthenticated" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
 rm -f "$IMP_HDRS"

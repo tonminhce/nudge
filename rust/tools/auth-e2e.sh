@@ -82,6 +82,11 @@ VALIDATE_RESET_QUERY='{"query":"query($passwordResetToken: String!) { validatePa
 UPDATE_PASSWORD_QUERY='{"query":"mutation($passwordResetToken: String!, $newPassword: String!) { updatePasswordViaResetToken(passwordResetToken: $passwordResetToken, newPassword: $newPassword) { success } }","variables":{"passwordResetToken":"%s","newPassword":"%s"}}'
 RESEND_VERIFICATION_QUERY='{"query":"mutation($email: String!, $origin: String!) { resendEmailVerificationToken(email: $email, origin: $origin) { success } }","variables":{"email":"%s","origin":"%s"}}'
 VERIFY_EMAIL_QUERY='{"query":"mutation($email: String!, $emailVerificationToken: String!, $origin: String!) { verifyEmailAndGetLoginToken(email: $email, emailVerificationToken: $emailVerificationToken, origin: $origin) { loginToken { token expiresAt } workspaceUrls { subdomainUrl } } }","variables":{"email":"%s","emailVerificationToken":"%s","origin":"%s"}}'
+# The metadata plane accepts one root per document, so the identity legs carry their own selections:
+# currentWorkspace resolves the token's workspace even before its schema exists, currentUserSessions
+# is where the impersonation flag lives now that the REST authContext node is gone.
+CURRENT_WORKSPACE_QUERY='{"query":"query { currentWorkspace { id } }"}'
+CURRENT_SESSIONS_QUERY='{"query":"query { currentUserSessions { id isImpersonating isCurrent } }"}'
 
 md_reset_link() {
   meta_post "$(printf "$RESET_LINK_QUERY" "$1")"
@@ -109,6 +114,10 @@ md_check_user() {
 
 md_current_user() {
   meta_post "$CURRENT_USER_QUERY" "${@:1}"
+}
+
+md_current_workspace() {
+  meta_post "$CURRENT_WORKSPACE_QUERY" "${@:1}"
 }
 
 md_sign_in() {
@@ -265,15 +274,6 @@ post_cookie_flow() {
   BODY="${response%$'\n'*}"
 }
 
-get_cookie_flow() {
-  local path="$1"
-  shift
-  local response
-  response="$(curl -s -w $'\n%{http_code}' "$BASE$path" "$@" )"
-  STATUS="${response##*$'\n'}"
-  BODY="${response%$'\n'*}"
-}
-
 SESSION_OPT_IN="x-twenty-session-cookie: 1"
 
 post_cookie_flow /auth/sign-up "{\"email\":\"$COOKIE_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceDisplayName\":\"Cookie HQ\",\"subdomain\":\"$COOKIE_SUBDOMAIN\"}" \
@@ -282,15 +282,16 @@ check "cookie sign up" 201 "$STATUS"
 SESSION_COOKIE="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$HDRS" | head -1 | cut -d= -f2)"
 check_value "  session cookie issued" "$([ -n "$SESSION_COOKIE" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
+md_current_user -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
 check "me with session cookie" 200 "$STATUS"
 check_value "  returns the cookie user" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$COOKIE_EMAIL\"")"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE"
-check "me with cookie without opt-in" 401 "$STATUS"
+md_current_user -H "cookie: twenty-session=$SESSION_COOKIE"
+check "me with cookie without opt-in" 200 "$STATUS"
+check_value "  unauthenticated without opt-in" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "authorization: Bearer $SESSION_COOKIE" -H "$SESSION_OPT_IN"
-check "session token as bearer rejected" 401 "$STATUS"
+md_current_user -H "authorization: Bearer $SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
+check "session token as bearer rejected" 200 "$STATUS"
 check_value "  cookie-only message" "$(printf '%s' "$BODY" | grep -c 'only accepted from the session cookie')"
 
 post_cookie_flow /auth/token "{\"refreshToken\":\"garbage\"}" -H "cookie: twenty-session=$SESSION_COOKIE" \
@@ -302,8 +303,9 @@ post_cookie_flow /auth/token "{\"refreshToken\":\"garbage\"}" -H "cookie: twenty
   -H "$SESSION_OPT_IN"
 check "csrf missing origin fails closed" 403 "$STATUS"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
-COOKIE_WORKSPACE_ID="$(printf '%s' "$BODY" | grep -o '"workspace":{"id":"[^"]*"' | cut -d'"' -f6)"
+md_current_workspace -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
+COOKIE_WORKSPACE_ID="$(printf '%s' "$BODY" | grep -o '"currentWorkspace":{"id":"[^"]*"' | cut -d'"' -f6)"
+check_value "  workspace id via the metadata plane" "$([ -n "$COOKIE_WORKSPACE_ID" ] && echo 1 || echo 0)"
 
 post_cookie_flow /auth/login-token "{\"email\":\"$COOKIE_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceId\":\"$COOKIE_WORKSPACE_ID\"}" \
   -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: http://127.0.0.1:3000"
@@ -317,11 +319,16 @@ NEW_SESSION_COOKIE="$(grep -o 'twenty-session=sess_[A-Za-z0-9_-]*' "$HDRS" | hea
 check_value "  replacement cookie issued" "$([ -n "$NEW_SESSION_COOKIE" ] && echo 1 || echo 0)"
 check_value "  replacement differs" "$([ "$NEW_SESSION_COOKIE" != "$SESSION_COOKIE" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN"
-check "old session superseded" 401 "$STATUS"
+md_current_user -H "cookie: twenty-session=$SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
+check "old session superseded" 200 "$STATUS"
+# The refusal is carried, not its HTTP status: REST answered 401 SESSION_SUPERSEDED, the metadata
+# plane puts the same reason in extensions.subCode under an INTERNAL_SERVER_ERROR code.
+check_value "  superseded session refused" "$(printf '%s' "$BODY" | grep -c 'Session was replaced by a newer sign-in.')"
+check_value "  supersede reason named" "$([ "$(error_sub_code)" = "SESSION_SUPERSEDED" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+md_current_user -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
 check "replacement session works" 200 "$STATUS"
+check_value "  replacement cookie serves the user" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$COOKIE_EMAIL\"")"
 
 post_cookie_flow /auth/login-token "{\"email\":\"$COOKIE_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceId\":\"$COOKIE_WORKSPACE_ID\"}" \
   -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: http://127.0.0.1:3000"
@@ -342,16 +349,18 @@ post_cookie_flow /auth/token "{\"refreshToken\":\"$COOKIE_REFRESH_TOKEN\"}" \
 check "renewal with presented session" 200 "$STATUS"
 check_value "  bridge reuses the session" "$([ -z "$(grep -o 'twenty-session=sess_' "$HDRS" | head -1)" ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
+md_current_user -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
 check "reused session still active" 200 "$STATUS"
+check_value "  bridge session still serves the user" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$COOKIE_EMAIL\"")"
 
 post_cookie_flow /auth/sign-out "{}" -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" \
   -H "origin: http://127.0.0.1:3000"
 check "cookie sign out" 200 "$STATUS"
 check_value "  cookie cleared" "$([ "$(grep -c 'Expires=Thu, 01 Jan 1970 00:00:00 GMT' "$HDRS")" -ge 1 ] && echo 1 || echo 0)"
 
-get_cookie_flow /auth/me -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN"
-check "signed out session rejected" 401 "$STATUS"
+md_current_user -H "cookie: twenty-session=$NEW_SESSION_COOKIE" -H "$SESSION_OPT_IN" -H "origin: $BASE"
+check "signed out session rejected" 200 "$STATUS"
+check_value "  signed out session unauthenticated" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
 rm -f "$HDRS"
 

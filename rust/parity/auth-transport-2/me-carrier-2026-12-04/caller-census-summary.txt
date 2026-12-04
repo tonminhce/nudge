@@ -1,0 +1,40 @@
+differ_walk_source_lines before=36 after=17
+-- before by file --
+   8 rust/tools/auth-e2e.sh
+   4 rust/parity/auth-transport-2/probe-unauth-contract.py
+   4 rust/parity/auth-transport-2/probe-missing-token.py
+   3 rust/tools/e2e/impersonation-success.inc.sh
+   2 rust/tools/e2e/workspace-lifecycle.inc.sh
+   2 rust/tools/e2e/sso.inc.sh
+   2 rust/tools/e2e/account-tokens.inc.sh
+   2 rust/crates/server/src/auth/error.rs
+   1 rust/tools/build-rest-route-artifact.py
+   1 rust/parity/auth-transport-2/probe-reference.py
+   1 rust/parity/auth-transport-2/probe-port-roots.py
+   1 rust/parity/auth-transport-2/probe-port-parity.py
+   1 rust/parity/auth-transport-2/probe-port-graphql.py
+   1 rust/parity/auth-transport-2/probe-plane-shapes-after.py
+   1 rust/parity/auth-transport-2/probe-guarded-shapes.py
+   1 rust/parity/auth-transport-2/build-census.py
+   1 rust/crates/server/src/auth/routes.rs
+-- after by file --
+   4 rust/parity/auth-transport-2/probe-unauth-contract.py
+   4 rust/parity/auth-transport-2/probe-missing-token.py
+   1 rust/tools/build-rest-route-artifact.py
+   1 rust/parity/auth-transport-2/probe-reference.py
+   1 rust/parity/auth-transport-2/probe-port-roots.py
+   1 rust/parity/auth-transport-2/probe-port-parity.py
+   1 rust/parity/auth-transport-2/probe-port-graphql.py
+   1 rust/parity/auth-transport-2/probe-plane-shapes-after.py
+   1 rust/parity/auth-transport-2/probe-guarded-shapes.py
+   1 rust/parity/auth-transport-2/build-census.py
+   1 rust/crates/server/src/auth/routes.rs
+
+buckets (before -> after):
+  CI-invoked harness legs (tools/auth-e2e.sh + tools/e2e/*.inc.sh): 17 -> 0
+    of which live route calls: 16 (1 is the sso.inc.sh comment line)
+  product code (crates/server/src/auth/routes.rs + error.rs): 3 -> 1
+    routes.rs :26 registration -> :376 pin literal asserting the path is NOT registered
+    error.rs :169/:200 missing_credential("/auth/me") literals -> "/auth/unregistered"
+  instrument mapping kept as documentation (tools/build-rest-route-artifact.py:47 OPS -> currentUser): 1 -> 1
+  one-off capture probes under parity/auth-transport-2 (not invoked by CI or measure-batch-ledger): 16 -> 16
