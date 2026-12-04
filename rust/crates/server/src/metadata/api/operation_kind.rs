@@ -159,11 +159,46 @@ pub fn root_kind(name: &str) -> Option<OperationKind> {
         return Some(kind);
     }
     let stub = super::service::stub_root(name)?;
-    match stub.kind {
-        super::service::StubRootKind::Query => Some(OperationKind::Query),
-        super::service::StubRootKind::Mutation => Some(OperationKind::Mutation),
-        super::service::StubRootKind::Subscription => Some(OperationKind::Subscription),
+    Some(stub_kind(stub.kind))
+}
+
+fn stub_kind(kind: super::service::StubRootKind) -> OperationKind {
+    match kind {
+        super::service::StubRootKind::Query => OperationKind::Query,
+        super::service::StubRootKind::Mutation => OperationKind::Mutation,
+        super::service::StubRootKind::Subscription => OperationKind::Subscription,
     }
+}
+
+pub fn roots_of_kind(kind: OperationKind) -> Vec<&'static str> {
+    let mut names: Vec<&'static str> = ROOT_KINDS
+        .iter()
+        .filter(|(_, root_kind)| *root_kind == kind)
+        .map(|(name, _)| *name)
+        .collect();
+    names.extend(
+        super::service::STUB_ROOTS
+            .iter()
+            .filter(|root| stub_kind(root.kind) == kind)
+            .map(|root| root.name),
+    );
+    names.sort_unstable();
+    names.dedup();
+    names
+}
+
+pub const ROOT_TYPE_NAMES: &[(&str, OperationKind)] = &[
+    ("Query", OperationKind::Query),
+    ("Mutation", OperationKind::Mutation),
+    ("Subscription", OperationKind::Subscription),
+];
+
+pub fn roots_of_type_name(type_name: &str) -> Option<Vec<&'static str>> {
+    let kind = ROOT_TYPE_NAMES
+        .iter()
+        .find(|(name, _)| *name == type_name)
+        .map(|(_, kind)| *kind)?;
+    Some(roots_of_kind(kind))
 }
 
 pub fn serves_root(name: &str, kind: OperationKind) -> bool {
