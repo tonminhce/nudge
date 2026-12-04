@@ -562,10 +562,11 @@ against a measured reference number, and none is claimed fixed.
 ### 8.1 Whole-directory tally after the port half
 
 `sh rust/parity/chat-surface-2/stage-artifacts.sh` (with `SIDES=port`, then `SIDES=ref LABELS="menu
-typing"`, then the pairs pass `LABELS=none SIDES="ref port"`) leaves **934 files / 50,520 KB in 32
+typing"`, then the pairs pass `LABELS=none SIDES="ref port"`) leaves **972 files / 52,496 KB in 33
 artifact directories**: 415 files / 22,628 KB in the 15
 reference dirs (§8.2), 445 files / 26,736 KB in the 15 `port-*` dirs, 16 files / 64 KB in
-`pixdiff/`, and 58 files / 1,092 KB in `pairs/` (§10). The whole directory is 951 files / 50,792 KB — the extra 17 are this file plus the 16
+`pixdiff/`, 59 files / 1,096 KB in `pairs/` (§10), and 37 files / 1,972 KB in `pairs-settings/` (§10.1).
+The whole directory is 990 files / 52,724 KB — the extra 18 are this file plus the 17
 tracked scripts listed in §0.1, which are the reason the artifact counts are reproducible rather than
 narrated.
 
@@ -601,8 +602,12 @@ New file kinds the pair adds on top of §8.2's list:
 * `pairs/` — the 14 §10 legs: `<surface>-<theme>.json` (the `compare-chat-dom.py` output, verbatim),
   `<surface>-<theme>.txt` (its printed leg), `<surface>-<theme>-pixel.json` (the
   `compare-objects-plane-pixels.py` report), `<surface>-<theme>-diff.png` (35–75 KB each, unlike the
-  5 MB §9.7 diffs, so they are tracked), plus `index.json` (all legs + totals + the tolerance block) and
-  `classification.json` (the shell-inset / anim-phase / offscreen / structural buckets).
+  5 MB §9.7 diffs, so they are tracked), plus `index.json` (all legs + totals + the tolerance block),
+  `classification.json` (the shell-inset / anim-phase / offscreen / structural buckets) and
+  `pair-run.log` (28 `RC=0` markers + `PAIRS_DONE`).
+* `pairs-settings/` — the 12 §10.1 legs (`<screen>-<theme>.json` with its `rootScope` block, `.txt`,
+  `-pixel.json`, the rerun log). The `-diff.png` files there are ~220 KB each and stay in
+  `/tmp/cs2-pairs-settings/` — the reports name the numbers.
 
 ### 8.2 Reference-half inventory
 
@@ -1081,6 +1086,60 @@ reference workspace, which the read-only constraint forbids creating → **unmea
 
 Pixel ratios reproduce §9.7 independently (`chat` light 15,616 differing px = 0.3012 %), and every chat leg
 sits under 0.43 % while `agents` sits at 1.78 % — the same conclusion the buckets give from the other side.
+
+### 10.1 The AI-settings plane, paired with a documented root substitution
+
+The coordinator's list includes the settings screens, and `pair-diff.sh` cannot cover them: the
+comparator roots both halves at `div[data-page-surface="main"]`, the reference's settings pages carry it
+(`div.s1fsgade`, `[220, 0, 1220, 900]`) and the port's carry **no `data-page-surface` attribute at all**
+(row #201-e). `pair-settings.py` therefore imports the comparator, replaces its `subtree()` with a
+version that falls back to the page's `<main>` element, and stamps the substitution into every report
+under `rootScope` so the reader can see which legs were rooted by marker and which by fallback.
+
+Run `python3 rust/parity/chat-surface-2/pair-settings.py` → 12 `SETTINGS_PAIR_*_RC=0`, 12
+`SETTINGS_PIX_*_RC=0`, `SETTINGS_PAIR_LEGS=12`, `SETTINGS_PAIRS_DONE`.
+
+| screen | theme | subtree ref/port | deltas | attribute | geometry | node-count | style | tag | text | differing px | ratio % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mcp | light | 603/438 | 1249 | 50 | 115 | 1 | 719 | 323 | 41 | 441386 | 8.5144 |
+| mcp | dark | 603/438 | 1249 | 50 | 115 | 1 | 719 | 323 | 41 | 332386 | 6.4118 |
+| overview | light | 603/438 | 1249 | 50 | 115 | 1 | 719 | 323 | 41 | 441386 | 8.5144 |
+| overview | dark | 603/438 | 1249 | 50 | 115 | 1 | 719 | 323 | 41 | 332386 | 6.4118 |
+| models | light | 350/438 | 913 | 22 | 88 | 1 | 504 | 262 | 36 | 466951 | 9.0075 |
+| models | dark | 350/438 | 914 | 22 | 88 | 1 | 505 | 262 | 36 | 342082 | 6.5988 |
+| skills | light | 210/438 | 449 | 13 | 43 | 1 | 208 | 167 | 17 | 444353 | 8.5716 |
+| skills | dark | 210/438 | 449 | 13 | 43 | 1 | 208 | 167 | 17 | 301043 | 5.8072 |
+| tools | light | 9193/438 | 1126 | 63 | 117 | 1 | 586 | 321 | 38 | 514739 | 9.9294 |
+| tools | dark | 9193/438 | 1126 | 63 | 117 | 1 | 586 | 321 | 38 | 361804 | 6.9792 |
+| usage | light | 194/438 | 381 | 9 | 38 | 1 | 167 | 156 | 10 | 453463 | 8.7474 |
+| usage | dark | 194/438 | 381 | 9 | 38 | 1 | 167 | 156 | 10 | 298441 | 5.7570 |
+
+**10,735 deltas over 12 legs — and, unlike the chat plane, none of it collapses into one rule.** Three
+readings carry the result:
+
+* **The port has one settings panel, the reference has five.** Every port screen is
+  438 nodes with identical `Quick install / Manual configuration / Other clients` headings, on both the
+  hash and the path form (§9.6, `settings.rs:2749 leaf_tab_index`, 0 route reads in `AiSettings`); the
+  reference screen subtree changes with the hash — 603 (`#mcp`), 350 (`#models`), 210 (`#skills`),
+  9,193 (`#tools`), 194 (`#usage`). So the residual here is a content gap, not a styling gap, and rows
+  #201-h (addressing) and #201-e (no surface marker) are its preconditions.
+* **`#overview` and `#mcp` are the same page on the reference.** Byte-different dumps, identical tallies
+  (603/1249/441386/332386) and the same three headings, i.e. an unrecognised hash falls back to the
+  install panel. Measured, not inferred: `sha256` of the two dumps differs (`f3c7d916…` vs `6e46257f…`,
+  which is the recorded url), while the compared trees do not.
+* **Positional alignment degrades where the counts diverge hard.** `tools` (9,193 vs 438) and `mcp`
+  (603 vs 438) exceed the port's subtree length, so past index 438 the comparator compares nothing; the
+  delta counts there are a floor on the difference, and the pixel leg is the honest read (6.98 % light on
+  `tools`, 8.51 % on `mcp`).
+
+Comparator change required by these legs: `rust/parity/chat/compare-chat-dom.py::to_rgb` crashed on
+CSS Color 4 slash syntax (`color(display-p3 … / 0.5)`, `rgb(0 0 0 / 50%)`) — `parts[3]` was the `/`, so
+`float("/")` raised `ValueError: could not convert string to float: '/'` the moment a settings node
+carried one. It now splits on `/` and accepts `%` alpha on both channels. This is a shared instrument
+(§9.7, #235), so it was regression-checked before use: re-running the `chat` light leg produced
+`delta_count` 8, the same `by_kind`, and a **byte-equal `deltas` list** against the staged
+`artifacts/pairs/chat-light.json` — no previously recorded leg changes, because the fixed branches only
+fire on inputs that used to raise.
 
 ## 11. The run-queueing pair at the contract level
 

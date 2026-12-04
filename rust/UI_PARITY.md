@@ -11407,7 +11407,7 @@ clear a ledger line without the feature, which is the failure mode the whole bat
 | who should take it | the coordinator - the work spans `modules/dashboard/**` equivalents (record insert + page-layout copy + rollback), i.e. a runner feature, not a route | - |
 
 
-## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-five open rows and one blocked pair, port anchors verified)
+## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-six open rows and one blocked pair, port anchors verified)
 
 Artifacts and the full write-up: `rust/parity/chat-surface-2/NOTES.md` §§1–11 with
 `rust/parity/chat-surface-2/artifacts/**` (reference half under `<theme>-<label>`, port half under
@@ -11427,7 +11427,9 @@ rule in #201-x, 8 are capture-phase animation rects, 10 are parked off-screen an
 remaining structural deltas are in the two `/agents` legs (#201-y)**. On the six surfaces the reference
 actually renders, the differ's node counts agree exactly (134/134, 32/32) and no structural delta
 survives that accounting, on either theme — a measurement result over those legs, not a parity claim
-about the states neither half could reach.
+about the states neither half could reach. The AI-settings plane was paired separately with the root
+substitution row #201-e forces (`NOTES.md` §10.1): **10,735 deltas over 12 legs and 5.76–9.93 %
+differing pixels, with no single-rule collapse** (#201-aa).
 
 Nothing here is a parity claim: every row is an OPEN difference or an explicitly uncapturable leg, and
 the three run states (queued / running / finished) were not observable on **either** half.
@@ -11460,6 +11462,7 @@ the three run states (queued / running / finished) were not observable on **eith
 | #201-x | the drawer/main separator sits on the wrong edge on the port, so the whole main area is 1 px narrower and shifted 1 px right: `.workspace-main { border-left: 1px solid … }` inside `@media (min-width: 769px)` eats into the `minmax(0, 1fr)` grid column (the drawer's own `border-right` is zeroed in the same block), and with `* { box-sizing: border-box }` the surface div measures `[221, 0, 1219, 900]` where the reference's `div[data-page-surface="main"]` measures `[220, 0, 1220, 900]`. Every descendant inherits `+1 x / −1 w`, which is why it is 6 deltas per leg (a `width` style delta plus a `geometry` delta on each of the first three pre-order nodes) and 84 of the 294 pair deltas | `front-app/assets/drawer-tabs.css:101-103` (the border) with `:93-99` (`border-right: 0`), `front-app/assets/style.css:17` and `:302` (`grid-template-columns: 220px minmax(0, 1fr)`), `front-app/src/pages/chat.rs:384`; reference drawer chain `div.sv8w7uw` `[0, 0, 220, 900]` | OPEN, one declaration (`NOTES.md` §10) |
 | #201-y | `/agents` was paired and is **not decidable two-sided**: the reference's main region is its own error card (`"Something went wrong"` / `"We could not load your Agents. Please try again later."`, 153 nodes / 139 visible) while the port renders a real 200-node agents page with an empty-state CTA (132 visible), so the 105 deltas per theme — 96 of them `structural` (32 `tag`, 45 `style`, 10 `attribute`, 3 `text`, 5 `geometry`) — measure an error boundary against a list. Both halves issued `FindManyAgents` and only `AddQueryToEventStream` was aborted by the read-only guard, so the failure is the reference's, not the instrument's | `artifacts/pairs/agents-{light,dark}.json` + `-pixel.json` (92,546 px / 1.785 % light, 90,945 px / 1.754 % dark vs ≤0.43 % on every chat leg), `NOTES.md` §10; deciding it needs one agent row in the READ-ONLY reference workspace | UNMEASURED pair (reference-side), not a residual |
 | #201-z | the run-queueing contract is complete on the port's server and has no consumer in the frontend tier: `send_result` returns `queued`, the queue is written, aged and promoted server-side, and six pins assert the semantics — but `pages/chat.rs` never issues a send (0 `queue` matches in 753 lines, 0 `sendChatMessage` anywhere in `crates/front-app/src/**`, 0 signals and 0 event handlers in the file), so no browser state can show a queued row. The reference's UI tier for the same behaviour is anchored in `NOTES.md` §11 (list mounted in the chat tab, collapse at 3, `Queued` header + remaining count, per-row `Remove queued message` gated by ownership/read-only, `sendChatMessage.queued` driving the optimistic row, subscription teardown clearing the family state) | server: `server/src/ai/chat.rs:285-299` (`send_result`), `:886`/`:892` (`write_queued_message` → `insert_queued_message`), `:986` (`oldest_queued_message`), `:1005` (`promote_queued_message`), `:1433`/`:1437` (has-backlog branch), `server/src/metadata/api/selection.rs:2354-2364` (`SendChatMessageResult`), pins `ai/chat.rs:2181`/`:2191-2195`/`:2962-3023`; frontend: `front-app/src/pages/chat.rs` (`:384` surface, `:295`/`:301`/`:313`/`:320` the literal disabled attributes, pins `:699-700`) | OPEN, frontend tier |
+| #201-aa | the AI-settings plane does **not** pair to zero: 12 legs (six screens × two themes) carry 10,735 deltas and 5.76–9.93 % differing pixels, and the shape of the residual is content, not styling — the port renders **one** panel for every URL (438 nodes, `Quick install / Manual configuration / Other clients`, on both the hash and the path form) while the reference changes content per hash (603 `#mcp` / 350 `#models` / 210 `#skills` / 9,193 `#tools` / 194 `#usage`); the reference's `#overview` falls back to the same install panel as `#mcp` (byte-different dumps, identical compared tree and identical pixel counts), and past index 438 the differ compares nothing, so those legs are a floor | `front-app/src/settings.rs:2749` (`leaf_tab_index`) and `:3356`–`:3560` (`AiSettings`, 0 route reads, 0 signals); the pair had to root the port at `main.workspace-main` because no settings node carries `data-page-surface` (#201-e); `artifacts/pairs-settings/` + `rust/parity/chat-surface-2/pair-settings.py`, `NOTES.md` §10.1 | OPEN, frontend tier |
 
 Measured pixel pairs (port vs reference, both halves 2880×1800 = 1440×900 @ DPR 2, so `sameSize: true`
 and no rescaling; `compare-objects-plane-pixels.py`, no colour-space conversion; 8 pairs × 2 tolerances =
@@ -11488,7 +11491,8 @@ at the same rect `[472, 552, 718×24]`.
 Ownership: rows a–g and l are `front-app/assets/**` + one class/attribute in `settings.rs` — the
 frontend tier belongs to the ui-parity lane (`fa9e2d22-d141-5749-a422-4e9ff1a2c3da`), so they are
 reported here, not edited. Row x is the same assets tier (`front-app/assets/drawer-tabs.css`) and is a
-one-declaration move. Rows q–v are all `front-app/src/layout.rs` call sites (glyph name, an
+one-declaration move. Row aa is the settings plane, the ui-parity lane's tier as well (`settings.rs`
+plus the missing `data-page-surface`, #201-e); it is reported, not edited. Rows q–v are all `front-app/src/layout.rs` call sites (glyph name, an
 `aria_hidden` prop, a wrapper span) — no `front-ui/**` change is needed, the glyphs and the prop already
 exist, so this is the same tier the ui-parity lane owns. Rows w and z are the composer's missing editor
 and the queueing UI's missing frontend tier, both of which belong to the `pages/chat.rs` owner. Row y is

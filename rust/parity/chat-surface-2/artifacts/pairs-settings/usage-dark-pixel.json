@@ -1,0 +1,16 @@
+{
+  "referenceSize": [
+    2880,
+    1800
+  ],
+  "nudgeSize": [
+    2880,
+    1800
+  ],
+  "sameSize": true,
+  "differentPixels": 298441,
+  "totalPixels": 5184000,
+  "differentRatio": 0.05757,
+  "tolerance": 8,
+  "diffImage": "/tmp/cs2-pairs-settings/usage-dark-diff.png"
+}
