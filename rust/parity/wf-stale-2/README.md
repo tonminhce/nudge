@@ -205,6 +205,10 @@ Artifacts kept here, so a ledger row can cite a file rather than a chat log:
   selected, the failing leg names per flip, `RED`/`GREEN`/`COMPILE`/`RESTORE` columns, and the panic
   site cargo printed inside each flip window. Verbatim driver output in
   `pins/raw-db-flip-markers.log`, full cycle (cargo included) in `pins/raw-db-flip-cycle.log`.
+* `pins/DB-FLIPS-2026-12-04-post-merge.md` — the same 21 anchors re-measured after `375821ff` was folded
+  in (`eda907dd`, run `03:26:22Z`–`03:57:21Z`, floor 8,000,000 KiB), with
+  `pins/raw-db-flip-merge-markers.log` and `pins/raw-db-flip-merge-cycle.log`. Anchor lines and
+  `RED`/`GREEN` values are identical to the pre-merge table; the cross-check is in that file.
 * `pins/raw-base-pin-green.log` — the base-green snapshot the module ran from.
 
 `NON_VACUITY_ALARM` is the marker worth reading: it fires when a flipped product line leaves every
