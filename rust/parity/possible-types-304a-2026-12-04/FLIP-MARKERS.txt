@@ -1,7 +1,9 @@
 #304a — `union_member_types` possibleTypes lookup, raw flip markers (2026-12-04)
 
 Tree: `feature/meta-converge-2` at `e130a309` (batch Y `375821ff` merged, tip moved
-`8ceb2f49..e130a309`, fast-forward push verified with `git ls-remote origin`).
+`8ceb2f49..e130a309`, fast-forward push verified with `git ls-remote origin`). The slice landed in
+`5aecb0e2`; `git merge-tree --write-tree 5aecb0e2 375821ff` exits 0 with no conflict entries and
+merged tree `5a563085ef8a`.
 Product code: `pub fn union_member_types` `metadata/api/selection.rs:11555`, body line `:11556`,
 sitting between `union_member_fields` (`:11545`) and `widget_configuration_typename`.
 Pin: `a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing` `:17648`.

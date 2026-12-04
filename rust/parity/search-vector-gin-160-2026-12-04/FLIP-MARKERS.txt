@@ -1,6 +1,9 @@
 #160 residual 1 — searchVector GIN seed, raw flip markers (2026-12-04)
 
-Tree: `feature/meta-converge-2` at `8ceb2f49`, working diff `service.rs` +311.
+Tree: `feature/meta-converge-2` at `8ceb2f49`, working diff `service.rs` +311. The flips were
+measured before `375821ff` was merged, so this marker block describes that pre-merge tree. The slice
+it evidences landed in `e130a309`; the line cites below were re-resolved against that merged tip and
+still hit the sites given.
 Product code: `INDEX_NAMESPACE` `service.rs:63`, `index_universal_identifier` `:361`,
 `build_search_vector_gin_index` `:1099`, `seed_search_field_metadata` `:2675` with the dedupe set at
 `:2697` and the push at `:2793`-`:2805`.
