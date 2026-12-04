@@ -12614,13 +12614,20 @@ The same artifact stamps the REST side: `/auth/email-password-reset-link`,
 
 ### Harness totals as measured
 
+Letters match `rust/parity/auth-transport-2/legs/harness-fail-set-ab-2026-12-04.txt`.
+
 | run | harness state | server build | checks | failures |
 | --- | --- | --- | --- | --- |
 | A | tip `587fc96e` + the 14 reset/verification moves | 20:58, four reset/verification registrations already dropped (those paths answer 404) | 396 | 21 |
 | B | same harness | 20:37, registrations still present | 396 | 21 |
 | C | same tip, before the moves | post-`1b3b4a1d` build | 378 | 21 |
 | D | same harness as C | pre-`1b3b4a1d` build | 378 | 21 |
-| E | `36191712`, before this lane merged | lane build, `nudge_ui_parity` unpolluted | 393 | 6 |
+| E | first reset group moved only | lane build, as C | 382 | 21 |
+| F | harness as C, `EXPECT_ROTATED_REUSE=401` | lane build of that run, server env `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0` | 378 | 21 |
+| G | `36191712`, before this lane merged | lane build, `nudge_ui_parity` unpolluted | 393 | 6 |
+
+**A, B, C, D, E and F carry the identical 21-line fail set** - the moves, the merge and the
+registration drop each changed the check count but never a verdict.
 
 A and B are the load-bearing pair: the 20:58 build answers **404** on
 `/auth/email-password-reset-link`, `/auth/validate-password-reset-token`,
@@ -12640,19 +12647,21 @@ The 21 failures split 15 impersonation legs (`impersonation token exchange`,
 divergences. All 15 trace to `rust/tools/e2e/impersonation-success.inc.sh:32`-`:35`, which selects the
 admin by earliest `createdAt` among `canImpersonate` users: repeated suite runs by other sessions on
 `nudge_ui_parity` (263 workspaces) moved that row, so the leg authenticates as someone else and gets
-`Missing authentication token`/401. C and D are the A/B that proves it - the identical 21-line fail set
-reproduces against a binary that predates `1b3b4a1d` on the same tree and database, and the count went
-6 → 21 as the database filled (E vs C) rather than as the harness changed. No assertion was edited to
-get here. The two SAML legs and `rest: unauthenticated list` (port answer 403 where the reference
-answers 401) are carried in `rust/parity/auth-transport-2/` from earlier batches.
+`Missing authentication token`/401. The artifact carries the proof: the 21 labels are identical across
+A/B (drop vs no drop), C/D (post-merge vs pre-`1b3b4a1d` binary) and F (grace-`0s` mode), while the G →
+C delta is **+15 −0**, exactly the impersonation family and nothing else - the count moved 6 → 21 as
+the database filled, not as the harness changed. No assertion was edited to get here. The two SAML legs
+and `rest: unauthenticated list` (port answer 403 where the reference answers 401) are carried in
+`rust/parity/auth-transport-2/` from earlier batches.
 
 `EXPECT_ROTATED_REUSE` (the grace-`0s` mode) swaps two check labels at
 `rust/tools/auth-e2e.sh:233`-`:252` and does not change the totals, so it is not a second count of the
-same surface. That mode was exercised earlier in this lane - `rotated reuse rejected` and `signed out
-token beyond grace` passed, which is the evidence that the revocation path is real rather than a stub
-answer - but it is **not** re-measured on this tip: it needs the lane server restarted with
-`REFRESH_TOKEN_REUSE_GRACE_PERIOD=0`, and the lane server is shared with the session that owns the
-registration drop.
+same surface. Row F in `rust/parity/auth-transport-2/legs/harness-fail-set-ab-2026-12-04.txt` is that
+mode: `rotated reuse rejected` and `signed out token rejected` both appear as `PASS`, which is the
+evidence that the revocation path is real rather than a stub answer - a metadata stub could not fail a
+reuse that the auth layer has revoked. The mode is **not** re-measured on this tip: it needs the lane
+server restarted with `REFRESH_TOKEN_REUSE_GRACE_PERIOD=0`, and that server is shared with the session
+that owns the registration drop.
 
 ## The six public auth roots answer through their auth handlers (2026-12-04, lane `9162a9af…`, tip `4ed7acdf`)
 
