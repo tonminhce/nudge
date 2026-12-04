@@ -1,0 +1,13 @@
+e727ad73 Merge commit '96b015093ce4343463536a3ff811dbdf54e66335'
+214a898c Merge commit 'fa9165692d752d3993f20fa0ceb4ff4a0e9338ae'
+4d5b5908 Merge commit 'dcfba5c737e7a5a0a177bea1ba4410352385d116'
+96b01509 Merge main 43ef3131 (batch AD published) into feature/rest-dispatch-2
+50157991 Capture the record-export refusal pair live and pin the byte order it needs
+fcb57672 Give the differ's dispatch leg one capture window so #251's last row can clear
+fa916569 Track the generated ledger block this branch measured so the splice source is on the tip
+7ad199f8 Re-measure the ledger on this branch and hand the metadata roots over as a contract
+e6fe9923 Record the invite-route wire capture and the DOM-neutral verdict
+dcfba5c7 Record the invite-hash pin flip proof and merge the published AB tip
+a8eedf86 Merge origin/main 44edebe4 into feature/auth-transport-2
+5ba9a8d7 Merge main cdce8697 into feature/rest-dispatch-2 (batch AC base)
+3767c755 Merge main 89984b4d into feature/rest-dispatch-2 for the batch AB fold
