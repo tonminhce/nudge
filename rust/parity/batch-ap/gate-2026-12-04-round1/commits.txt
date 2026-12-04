@@ -1,0 +1,24 @@
+dcd59378 Merge the core-introspection residual work and keep the rest-dispatch framing section
+240b10b9 Merge commit '3fb93881'
+b2b16b23 Merge commit '2409ebd0'
+00d1242d Merge commit '714d71bf'
+3fb93881 Merge commit 'df47c2d7' into feature/ui-parity
+b94721c5 Merge commit '967471c' into feature/ui-parity
+b085b556 Re-run the row-drag flip legs against the committed tree
+9e2be93c Merge the live main tip (df47c2d7) into the core-introspection branch
+a063f1f5 Merge the rest-dispatch framing analysis and keep the chat-surface pair section
+8d2f334d Record the measured core-plane schema residuals behind the member-typing block
+3a82ef64 Render the row drag the way the reference does: dimmed source, following clone
+26a7124a Drop the non-null list element from the self-referential filter members
+f773c3fb Merge the published tip 967471c2 into feature/rest-dispatch-2
+691e91c4 Attribute the AI generate-text framing row to the seeded Admin wide-access flag
+575d0725 Type the core cursor and filter-input members with the reference's own scalars
+714d71bf Merge published tip 7d8973f0d83585fbf03104e9a208b5583204c227 into feature/meta-converge-2
+ca74a0c7 Publish the re-captured metadata error rows and record the seam's anchors
+58454ad9 Merge commit 'c4004239' into feature/ui-parity
+849529cb Keep the column header row above the empty grid and record the UI rows
+dbf57827 Merge the published batch AL tip into the core-introspection branch
+7038bb74 Merge origin/main 7d2bcd69 (batch AG/AH + the Filter CTA popover) into feature/meta-converge-2
+368ac973 Merge commit '98718629' into feature/ui-parity
+2409ebd0 Speak the MCP protocol version the discovery module already declares
+6c04d5f9 Execute MCP_TOOL workflow steps through the IS_MCP_SERVERS_ENABLED gate

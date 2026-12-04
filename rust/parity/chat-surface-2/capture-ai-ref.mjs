@@ -22,6 +22,7 @@ const maxTargets = Number(args.maxTargets ?? 24);
 const typeProbe = args.type === '1';
 const login = args.login !== '0';
 const label = args.label ?? 'main';
+const side = args.side ?? 'reference';
 mkdirSync(outDir, { recursive: true });
 
 const creds = JSON.parse(process.env.NUDGE_CHAT_CREDS ?? 'null');
@@ -294,19 +295,34 @@ const loginReference = async () => {
   await delay(3000);
 };
 
+const seedPort = async () => {
+  await session.goto(origin + '/');
+  await waitFor(async () => await evaluate('Boolean(window.localStorage)'), 'storage');
+  await session.storage({
+    'nudge.token': creds.token,
+    'nudge.workspaceId': creds.workspaceId ?? '',
+    'nudge.serverUrl': origin,
+    'nudge.theme': theme,
+  });
+  await delay(500);
+};
+
 const applyTheme = async () => {
   await cdp('Emulation.setEmulatedMedia', {
     features: [{ name: 'prefers-color-scheme', value: theme }],
   });
   const scheme = theme.toUpperCase();
-  await session.storage({ theme: { lightOrDarkMode: scheme, primaryMode: scheme }, colorScheme: scheme });
+  if (side === 'port') await session.storage({ 'nudge.theme': theme });
+  else await session.storage({ theme: { lightOrDarkMode: scheme, primaryMode: scheme }, colorScheme: scheme });
   await session.reload();
   await waitFor(async () => (await evaluate('document.readyState')) === 'complete', 'theme reload');
   await delay(3500);
   return await evaluate(`({
     rootScheme: document.documentElement.dataset.colorScheme ?? null,
+    rootTheme: document.documentElement.dataset.theme ?? null,
     bodyBg: getComputedStyle(document.body).backgroundColor,
     stored: localStorage.getItem('theme'),
+    storedNudge: localStorage.getItem('nudge.theme'),
   })`);
 };
 
@@ -357,8 +373,8 @@ const pressEscape = async () => {
 
 const namedOn = args.named === '1';
 const NAMED = (args.namedSel ?? '').split(';;').filter(Boolean).map((pair) => {
-  const [name, sel] = pair.split('=');
-  return { name, sel };
+  const i = pair.indexOf('=');
+  return { name: pair.slice(0, i), sel: pair.slice(i + 1) };
 });
 const DEFAULT_NAMED = [
   ['composer-add', '[aria-label="Add files, records or skills"]'],
@@ -455,7 +471,8 @@ const diffStates = (rec) => {
 const namedPass = async (slug) => {
   const specs = NAMED.length ? NAMED : DEFAULT_NAMED;
   const table = [];
-  for (const [name, sel] of specs) {
+  for (const spec of specs) {
+    const [name, sel] = Array.isArray(spec) ? spec : [spec.name, spec.sel];
     const expr = accessor(sel);
     const idle = await evaluate(styleOfExpr(expr));
     if (!idle) {
@@ -500,7 +517,7 @@ const namedPass = async (slug) => {
 const summary = { origin, theme, width, height, states, routes: {} };
 
 try {
-  if (login) await loginReference();
+  if (login) await (side === 'port' ? seedPort() : loginReference());
   summary.themeState = await applyTheme();
   await guardMutations();
 
@@ -676,11 +693,84 @@ try {
         const r = el.getBoundingClientRect();
         return { tag: el.tagName.toLowerCase(), cls: (el.getAttribute('class') ?? '').slice(0, 120), text: (el.innerText ?? el.value ?? '').slice(0, 120), rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)], minHeight: s.minHeight, fontSize: s.fontSize, lineHeight: s.lineHeight, color: s.color };
       })()`);
-      writeFileSync(`${outDir}/${slug}-typing-${theme}.json`, JSON.stringify({ editor, before, after }, null, 1));
+      // DOM text is not editor state, so an unchanged control list after a synthetic insert is not
+      // yet a product finding. Three paths are tried in order and the first that changes any
+      // control's disabled flag wins: CDP insertText, document.execCommand, then per-character
+      // Input.dispatchKeyEvent (the closest to a physical keystroke). usedPath + flipsFromBefore
+      // say which path the number came from; modelText records whether the ProseMirror document
+      // handle was readable at all.
+      const readModel = `(() => {
+        const el = document.querySelector("[contenteditable='true'], [contenteditable='']");
+        const desc = el && el.pmViewDesc;
+        if (!desc) return null;
+        const view = desc.view ?? desc;
+        return view?.state?.doc?.textContent ?? null;
+      })()`;
+      const modelText = await evaluate(readModel).catch(() => 'probe-error');
+      const flipCount = (list) => list.filter((r, i) => before[i] && before[i].disabled !== r.disabled).length;
+      const clearEditor = async () => {
+        await evaluate(`(() => {
+          const el = document.querySelector("[contenteditable='true'], [contenteditable='']");
+          if (!el) return;
+          el.innerHTML = '<p><br></p>';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        })()`).catch(() => {});
+        await delay(400);
+      };
+      let finalAfter = after;
+      let usedPath = 'cdp-insertText';
+      let noEditor = false;
+      let flips = flipCount(finalAfter);
+      if (!flips) {
+        await clearEditor();
+        usedPath = await evaluate(`(() => {
+          const el = document.querySelector("[contenteditable='true'], [contenteditable='']") ?? document.querySelector('textarea');
+          if (!el) return 'no-editor';
+          el.focus?.();
+          return document.execCommand('insertText', false, 'Parity probe, never sent') ? 'execCommand' : 'execCommand-rejected';
+        })()`).catch(() => 'execCommand-threw');
+        noEditor = usedPath === 'no-editor';
+        await delay(1200);
+        finalAfter = await evaluate(buttonSnap);
+        flips = flipCount(finalAfter);
+        usedPath = flips ? usedPath : `${usedPath}/no-flip`;
+      }
+      if (!flips && !noEditor) {
+        await clearEditor();
+        await evaluate(`(() => {
+          const el = document.querySelector("[contenteditable='true'], [contenteditable='']") ?? document.querySelector('textarea');
+          el?.focus?.();
+        })()`).catch(() => {});
+        await delay(300);
+        for (const ch of 'probe') {
+          const code = `Key${ch.toUpperCase()}`;
+          const vk = ch.toUpperCase().charCodeAt(0);
+          await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: ch, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, text: ch, unmodifiedText: ch }).catch(() => {});
+          await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: ch, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk }).catch(() => {});
+          await delay(60);
+        }
+        await delay(1200);
+        finalAfter = await evaluate(buttonSnap);
+        flips = flipCount(finalAfter);
+        usedPath = flips ? 'cdp-key-events' : 'cdp-key-events/no-flip';
+      }
+      const modelText2 = await evaluate(readModel).catch(() => 'probe-error');
+      const editorFinal = await evaluate(`(() => {
+        const el = document.querySelector("[contenteditable='true'], [contenteditable='']") ?? document.querySelector('textarea');
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { cls: (el.getAttribute('class') ?? '').slice(0, 120), text: (el.innerText ?? el.value ?? '').slice(0, 120), rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] };
+      })()`);
+      writeFileSync(`${outDir}/${slug}-typing-${theme}.json`,
+        JSON.stringify({ editor, before, after, finalAfter, modelText, modelTextAfter: modelText2, usedPath, flipsFromBefore: flips, editorFinal }, null, 1));
       writeFileSync(`${outDir}/${slug}-typing-${theme}.png`, await session.tab.screenshot());
       entry.typing = {
         editor,
-        buttonDiff: after.map((b, i) => ({ label: b.label, before: before[i] ?? null, after: b }))
+        modelText,
+        modelTextAfter: modelText2,
+        usedPath,
+        flipsFromBefore: flips,
+        buttonDiff: finalAfter.map((b, i) => ({ label: b.label, before: before[i] ?? null, after: b }))
           .filter((b) => b.before && (b.before.color !== b.after.color || b.before.bg !== b.after.bg || b.before.opacity !== b.after.opacity || b.before.disabled !== b.after.disabled || b.before.cursor !== b.after.cursor || JSON.stringify(b.before.attrs) !== JSON.stringify(b.after.attrs)))
           .slice(0, 12),
       };

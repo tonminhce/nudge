@@ -1,0 +1,4 @@
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Checking nudge-front-ui v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/rust/crates/front-ui)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.33s

@@ -44,10 +44,15 @@ use super::exec::{
     HttpToolOutput, PickRecordLoadBalance, PickRecordPlan, RecordRequest, AI_AGENT_RUN_UNAVAILABLE,
     CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE, CALENDAR_ACCOUNT_WRITE_UNAVAILABLE,
     CALENDAR_NO_SYNCED_ACCOUNT_MESSAGE, CHAT_AWAITED_TOOL_CALL_MESSAGE, CHAT_METADATA_MESSAGE,
-    CLASSIFY_MODEL_UNAVAILABLE_MESSAGE, LOAD_BALANCED_STRATEGY, NO_RECIPIENTS_SPECIFIED,
-    NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
-    PICK_RECORDS_NOT_FOUND_MESSAGE, ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS,
-    ROUND_ROBIN_STRATEGY,
+    CLASSIFY_MODEL_UNAVAILABLE_MESSAGE, LOAD_BALANCED_STRATEGY, MCP_TOOL_DISABLED_MESSAGE,
+    NO_RECIPIENTS_SPECIFIED, NO_VALID_RECIPIENTS_SPECIFIED, PICK_FAILED_TO_COUNT_MESSAGE,
+    PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
+    ROUND_ROBIN_CURSOR_KEY_PREFIX, ROUND_ROBIN_CURSOR_TTL_SECONDS, ROUND_ROBIN_STRATEGY,
+};
+use super::mcp_client::{
+    call_tool, find_server_tool, invalid_arguments_message, mcp_tool_plan,
+    remove_null_tool_arguments, server_inactive_message, server_not_found_message,
+    tool_not_found_message, McpServerToolLookup, McpToolCallOutcome,
 };
 
 pub const WORKFLOW_ACTION_UNAVAILABLE: &str = "action execution is not available in this build";
@@ -354,6 +359,93 @@ impl LiveStepRunner {
 
         action_output.step_log = Some(build_http_request_step_log(&plan, &output, duration_ms));
         action_output
+    }
+
+    async fn run_mcp_tool(&self, step: &Value, context: &Value) -> ActionOutput {
+        let enabled = match crate::ai::flags::is_feature_enabled(
+            &self.state.core_pool,
+            self.workspace_id,
+            WorkflowActionType::McpTool
+                .feature_flag_key()
+                .unwrap_or_default(),
+        )
+        .await
+        {
+            Ok(enabled) => enabled,
+            Err(error) => return ActionOutput::system_failure(error.message),
+        };
+
+        if !enabled {
+            return ActionOutput::user_failure(MCP_TOOL_DISABLED_MESSAGE);
+        }
+
+        let plan = match mcp_tool_plan(step, context) {
+            Ok(plan) => plan,
+            Err(error) => return ActionOutput::user_failure(error.message),
+        };
+
+        let lookup = match find_server_tool(
+            &self.state.core_pool,
+            self.workspace_id,
+            &plan.mcp_server_id,
+            &plan.tool_name,
+        )
+        .await
+        {
+            Ok(lookup) => lookup,
+            Err(error) => return ActionOutput::system_failure(error),
+        };
+
+        let server_tool = match lookup {
+            McpServerToolLookup::Found(server_tool) => server_tool,
+            McpServerToolLookup::ServerNotFound => {
+                return ActionOutput::user_failure(server_not_found_message(&plan.mcp_server_id));
+            }
+            McpServerToolLookup::ServerInactive(label) => {
+                return ActionOutput::user_failure(server_inactive_message(&label));
+            }
+            McpServerToolLookup::ToolNotFound(label) => {
+                return ActionOutput::user_failure(tool_not_found_message(&label, &plan.tool_name));
+            }
+        };
+
+        let arguments =
+            remove_null_tool_arguments(&plan.tool_input, Some(&server_tool.input_schema));
+
+        if !arguments.is_object() {
+            return ActionOutput::user_failure(invalid_arguments_message(&plan.tool_name));
+        }
+
+        let client = match SecureHttpClient::shared() {
+            Ok(client) => client,
+            Err(error) => return ActionOutput::system_failure(error.to_string()),
+        };
+
+        let outcome = match call_tool(
+            &client,
+            &server_tool.url,
+            &plan.tool_name,
+            &arguments,
+            &OutboundRequestContext {
+                workspace_id: self.workspace_id.to_string(),
+                source: OutboundRequestSource::McpServer,
+                user_id: self.user_id.map(|id| id.to_string()),
+                user_workspace_id: None,
+                workspace_member_id: self.workspace_member_id.map(|id| id.to_string()),
+                workflow_run_id: Some(self.run_id.to_string()),
+                workflow_step_id: Some(step_id_of(step).to_string()),
+            },
+        )
+        .await
+        {
+            Ok(outcome) => outcome,
+            Err(error) => return ActionOutput::system_failure(error),
+        };
+
+        match outcome {
+            McpToolCallOutcome::Succeeded { result } => ActionOutput::success(result),
+            McpToolCallOutcome::Failed { error } => ActionOutput::system_failure(error),
+        }
     }
 
     async fn run_email(
@@ -1021,6 +1113,10 @@ impl StepActionRunner for LiveStepRunner {
 
             let context = run_context(machine);
 
+            if kind == WorkflowActionType::McpTool {
+                return self.run_mcp_tool(step, &context).await;
+            }
+
             match kind {
                 WorkflowActionType::CreateRecord
                 | WorkflowActionType::UpdateRecord
@@ -1076,8 +1172,9 @@ mod live_step_db_tests {
         CALENDAR_TITLE_REQUIRED_MESSAGE, CLASSIFY_MODEL_UNAVAILABLE_MESSAGE,
         CLASSIFY_NO_QUESTION_MESSAGE, CODE_WITHOUT_SOURCE_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
         LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE, LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE,
-        MICROSOFT_CALENDARS_READ_WRITE_SCOPE, PICK_INVALID_INPUT_MESSAGE,
-        PICK_MISSING_LOAD_BALANCE_MESSAGE, PICK_RECORDS_NOT_FOUND_MESSAGE,
+        MCP_TOOL_DISABLED_MESSAGE, MICROSOFT_CALENDARS_READ_WRITE_SCOPE,
+        PICK_INVALID_INPUT_MESSAGE, PICK_MISSING_LOAD_BALANCE_MESSAGE,
+        PICK_RECORDS_NOT_FOUND_MESSAGE,
     };
     use crate::workflow::runner::execute::StepActionRunner;
     use crate::workflow::runner::machine::RunMachine;
@@ -1088,7 +1185,6 @@ mod live_step_db_tests {
     use crate::workflow::test_support::WorkflowWorkspace;
 
     use super::LiveStepRunner;
-    use super::WORKFLOW_ACTION_UNAVAILABLE;
 
     const FIRST: &str = "01111111-1111-4111-8111-111111111111";
     const SECOND: &str = "02222222-2222-4222-8222-222222222222";
@@ -1131,6 +1227,60 @@ mod live_step_db_tests {
             None,
             None,
         )
+    }
+
+    fn mcp_tool_step(mcp_server_id: &str, tool_name: &str, tool_input: Value) -> Value {
+        json!({
+            "id": STEP,
+            "name": "Call an mcp tool",
+            "type": "MCP_TOOL",
+            "valid": true,
+            "settings": {
+                "input": {
+                    "mcpServerId": mcp_server_id,
+                    "toolName": tool_name,
+                    "toolInput": tool_input,
+                }
+            }
+        })
+    }
+
+    async fn enable_mcp_servers(workspace: &WorkflowWorkspace) {
+        sqlx::query(
+            "INSERT INTO core.\"featureFlag\" (key, \"workspaceId\", value) \
+             VALUES ('IS_MCP_SERVERS_ENABLED', $1, true)",
+        )
+        .bind(workspace.workspace_id())
+        .execute(workspace.pool())
+        .await
+        .expect("enabling the mcp servers flag");
+    }
+
+    async fn insert_mcp_server(
+        workspace: &WorkflowWorkspace,
+        label: &str,
+        url: &str,
+        is_active: bool,
+        tools: Value,
+    ) -> Uuid {
+        let id: Uuid = sqlx::query_scalar(
+            "INSERT INTO core.\"mcpServer\" \
+             (\"workspaceId\", \"universalIdentifier\", \"applicationId\", name, label, url, \"isActive\", tools) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
+        )
+        .bind(workspace.workspace_id())
+        .bind(Uuid::new_v4())
+        .bind(workspace.application_id)
+        .bind(format!("{label} server"))
+        .bind(label)
+        .bind(url)
+        .bind(is_active)
+        .bind(tools)
+        .fetch_one(workspace.pool())
+        .await
+        .expect("inserting an mcp server");
+
+        id
     }
 
     async fn run_pick(workspace: &WorkflowWorkspace, input: Value) -> Value {
@@ -1573,7 +1723,7 @@ mod live_step_db_tests {
     }
 
     #[tokio::test]
-    async fn a_live_step_of_a_type_held_for_a_user_decision_reports_the_build_gap() {
+    async fn a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off() {
         let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
             return;
         };
@@ -1583,34 +1733,192 @@ mod live_step_db_tests {
             .expect("workflow workspace");
         let machine = RunMachine::new("run-1", "RUNNING", json!({}));
         let output = runner_of(&workspace)
+            .run_step(&mcp_tool_step(FIRST, "search", json!({})), &machine)
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some(MCP_TOOL_DISABLED_MESSAGE),
+            "the reference raises WorkflowActionType 'MCP_TOOL' is not enabled as INVALID_STEP_TYPE"
+        );
+        assert_eq!(output.result, None);
+        assert!(output.wait.is_none());
+        assert!(
+            output.is_user_error,
+            "the reference refuses a disabled action type as a user error, so the run stops instead of retrying"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_mcp_tool_step_refuses_an_unknown_mcp_server() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        enable_mcp_servers(&workspace).await;
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(&mcp_tool_step(FIRST, "search", json!({})), &machine)
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some(format!("MCP server with id {FIRST} not found").as_str())
+        );
+        assert_eq!(output.result, None);
+        assert!(output.is_user_error);
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_mcp_tool_step_refuses_an_inactive_mcp_server() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        enable_mcp_servers(&workspace).await;
+        let server_id = insert_mcp_server(
+            &workspace,
+            "Retired Server",
+            "http://127.0.0.1:9/mcp",
+            false,
+            json!([{ "name": "search" }]),
+        )
+        .await;
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
             .run_step(
-                &json!({
-                    "id": STEP,
-                    "name": "Call an mcp tool",
-                    "type": "MCP_TOOL",
-                    "valid": true,
-                    "settings": {
-                        "input": {
-                            "mcpServerId": FIRST,
-                            "toolName": "search",
-                            "toolInput": {}
-                        }
-                    }
-                }),
+                &mcp_tool_step(&server_id.to_string(), "search", json!({})),
                 &machine,
             )
             .await;
 
         assert_eq!(
             output.error.as_deref(),
-            Some(format!("MCP_TOOL {WORKFLOW_ACTION_UNAVAILABLE}").as_str())
+            Some("MCP server Retired Server is inactive")
         );
         assert_eq!(output.result, None);
-        assert!(output.wait.is_none());
+        assert!(output.is_user_error);
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_mcp_tool_step_refuses_a_tool_the_server_no_longer_offers() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        enable_mcp_servers(&workspace).await;
+        let server_id = insert_mcp_server(
+            &workspace,
+            "Search Server",
+            "http://127.0.0.1:9/mcp",
+            true,
+            json!([{ "name": "lookup" }]),
+        )
+        .await;
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &mcp_tool_step(&server_id.to_string(), "search", json!({})),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some("MCP server Search Server no longer offers the tool search")
+        );
+        assert_eq!(output.result, None);
+        assert!(output.is_user_error);
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_mcp_tool_step_refuses_a_tool_input_that_is_not_an_object() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        enable_mcp_servers(&workspace).await;
+        let server_id = insert_mcp_server(
+            &workspace,
+            "Search Server",
+            "http://127.0.0.1:9/mcp",
+            true,
+            json!([{ "name": "search" }]),
+        )
+        .await;
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &mcp_tool_step(&server_id.to_string(), "search", json!("not an object")),
+                &machine,
+            )
+            .await;
+
+        assert_eq!(
+            output.error.as_deref(),
+            Some("Tool input of search must resolve to an object")
+        );
+        assert_eq!(output.result, None);
+        assert!(output.is_user_error);
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_live_mcp_tool_step_fails_as_a_system_error_when_the_server_cannot_be_reached() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        enable_mcp_servers(&workspace).await;
+        let server_id = insert_mcp_server(
+            &workspace,
+            "Search Server",
+            "http://127.0.0.1:9/mcp",
+            true,
+            json!([{ "name": "search" }]),
+        )
+        .await;
+        let machine = RunMachine::new("run-1", "RUNNING", json!({}));
+        let output = runner_of(&workspace)
+            .run_step(
+                &mcp_tool_step(&server_id.to_string(), "search", json!({})),
+                &machine,
+            )
+            .await;
+
+        assert!(
+            output.error.is_some(),
+            "the step must report the unreachable MCP server"
+        );
         assert!(
             !output.is_user_error,
-            "the reference retries an unavailable action rather than failing the run"
+            "the reference retries a call that failed outside the tool, so the step is a system error"
         );
+        assert_eq!(output.result, None);
 
         drop_workflow_workspace(&workspace).await;
     }

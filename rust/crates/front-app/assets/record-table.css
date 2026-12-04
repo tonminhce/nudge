@@ -295,6 +295,19 @@ html {
   zoom: calc(1 / var(--t-zoom, 1));
 }
 
+.record-table-row[data-dnd-dragging='true'] {
+  opacity: var(--dnd-drag-source-opacity) !important;
+  cursor: grabbing;
+}
+
+.record-table-row-clone {
+  position: absolute;
+  z-index: 8;
+  pointer-events: none;
+  cursor: grabbing;
+  background: var(--t-background-secondary);
+}
+
 [data-dnd-dragging='true'] > * {
   zoom: var(--t-zoom, 1);
 }

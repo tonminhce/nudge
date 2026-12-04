@@ -1,0 +1,194 @@
+{
+ "wire": [
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": null,
+   "roots": [
+    "query",
+    "currentUser",
+    "workspaceMember",
+    "name",
+    "roles",
+    "currentUserWorkspace",
+    "objectRecordsPermissions",
+    "rowLevelRecordsPermissions"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "PublicWorkspaceData",
+   "roots": [
+    "PublicWorkspaceData",
+    "getPublicWorkspaceDataByDomain"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindAllViews",
+   "roots": [
+    "FindAllViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindFieldsWidgetViews",
+   "roots": [
+    "FindFieldsWidgetViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindTableWidgetViews",
+   "roots": [
+    "FindTableWidgetViews",
+    "getViews",
+    "viewFields",
+    "viewFieldGroups",
+    "viewFields",
+    "viewFilters",
+    "viewFilterGroups",
+    "viewSorts",
+    "viewGroups"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindManyCommandMenuItems",
+   "roots": [
+    "FindManyCommandMenuItems",
+    "commandMenuItems",
+    "CommandMenuItem",
+    "frontComponent",
+    "payload",
+    "PathCommandMenuItemPayload"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/graphql",
+   "kind": "query",
+   "operationName": "FindManyPeople",
+   "roots": [
+    "FindManyPeople",
+    "people",
+    "edges",
+    "node",
+    "phones",
+    "createdBy",
+    "company",
+    "annualRevenue",
+    "domainName",
+    "address"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/graphql",
+   "kind": "query",
+   "operationName": "AggregatePeople",
+   "roots": [
+    "AggregatePeople",
+    "people"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "subscription",
+   "operationName": "OnEventSubscription",
+   "roots": [
+    "OnEventSubscription",
+    "onEventSubscription",
+    "objectRecordEventsWithQueryIds",
+    "objectRecordEvent",
+    "properties",
+    "metadataEvents",
+    "properties",
+    "queueJobEvents"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "CurrentUserSessions",
+   "roots": [
+    "CurrentUserSessions",
+    "currentUserSessions"
+   ]
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "query",
+   "operationName": "FindManyAgents",
+   "roots": [
+    "FindManyAgents",
+    "findManyAgents",
+    "Agent"
+   ]
+  }
+ ],
+ "blocked": [
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796375027901-0.4205138051584557\",\"queryId\":\"person-nudge-179637"
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "mutation",
+   "operationName": "AddQueryToEventStream",
+   "roots": [
+    "AddQueryToEventStream",
+    "addQueryToEventStream"
+   ],
+   "head": "{\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n      addQueryToEventStream(input: $input)\\n    }\",\"variables\":{\"input\":{\"eventStreamId\":\"nudge-1796375235716-0.2531908702441473\",\"queryId\":\"person-nudge-179637"
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "mutation",
+   "operationName": "CreateOneAgent",
+   "roots": [
+    "CreateOneAgent",
+    "createOneAgent",
+    "Agent"
+   ],
+   "head": "{\"query\":\"mutation CreateOneAgent($input: CreateAgentInput!) {\\n  createOneAgent(input: $input) {\\n    ...AgentFields\\n    __typename\\n  }\\n}\\n\\nfragment AgentFields on Agent {\\n  id\\n  name\\n  label\\n  description\\n  icon\\n  avatarColor\\n "
+  },
+  {
+   "url": "http://127.0.0.1:3041/metadata",
+   "kind": "mutation",
+   "operationName": "CreateOneAgent",
+   "roots": [
+    "CreateOneAgent",
+    "createOneAgent",
+    "Agent"
+   ],
+   "head": "{\"query\":\"mutation CreateOneAgent($input: CreateAgentInput!) {\\n  createOneAgent(input: $input) {\\n    ...AgentFields\\n    __typename\\n  }\\n}\\n\\nfragment AgentFields on Agent {\\n  id\\n  name\\n  label\\n  description\\n  icon\\n  avatarColor\\n "
+  }
+ ],
+ "netlog": []
+}

@@ -237,7 +237,7 @@ async fn consume_bucket(
 }
 
 #[derive(Debug, sqlx::FromRow)]
-struct EmailVerificationTokenRow {
+pub(crate) struct EmailVerificationTokenRow {
     pub id: Uuid,
     #[sqlx(rename = "userId")]
     pub user_id: Uuid,
@@ -284,7 +284,7 @@ fn invitation_json(row: &AppTokenRow) -> Value {
     })
 }
 
-async fn fetch_email_verification_token(
+pub(crate) async fn fetch_email_verification_token(
     state: &AppState,
     plain_token: &str,
 ) -> AuthResult<Option<EmailVerificationTokenRow>> {
@@ -300,7 +300,7 @@ async fn fetch_email_verification_token(
     Ok(row)
 }
 
-async fn validate_email_verification_token(
+pub(crate) async fn validate_email_verification_token(
     state: &AppState,
     email_verification_token: &str,
     email: &str,
@@ -522,14 +522,14 @@ async fn join_workspace_if_invited(
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct VerifyEmailInput {
+pub(crate) struct VerifyEmailInput {
     email_verification_token: String,
     email: String,
     #[serde(default)]
     workspace_id: Option<Uuid>,
 }
 
-async fn verify_email_login_token(
+pub(crate) async fn verify_email_login_token(
     State(state): State<AppState>,
     Json(input): Json<VerifyEmailInput>,
 ) -> AuthResult<Json<serde_json::Value>> {
@@ -587,7 +587,7 @@ async fn verify_email_login_token(
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct ResendEmailVerificationTokenInput {
+pub(crate) struct ResendEmailVerificationTokenInput {
     email: String,
 }
 
@@ -646,7 +646,7 @@ pub(crate) async fn send_verification_email_if_required(
     Ok(true)
 }
 
-async fn resend_email_verification_token(
+pub(crate) async fn resend_email_verification_token(
     State(state): State<AppState>,
     Json(input): Json<ResendEmailVerificationTokenInput>,
 ) -> AuthResult<Json<serde_json::Value>> {
@@ -729,7 +729,7 @@ async fn resend_email_verification_token(
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct EmailPasswordResetLinkInput {
+pub(crate) struct EmailPasswordResetLinkInput {
     email: String,
     #[serde(default)]
     workspace_id: Option<Uuid>,
@@ -848,7 +848,7 @@ async fn rotate_password_reset_token(
     Ok(())
 }
 
-async fn email_password_reset_link(
+pub(crate) async fn email_password_reset_link(
     State(state): State<AppState>,
     Json(input): Json<EmailPasswordResetLinkInput>,
 ) -> AuthResult<Json<serde_json::Value>> {
@@ -914,7 +914,7 @@ async fn email_password_reset_link(
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct ValidatePasswordResetTokenInput {
+pub(crate) struct ValidatePasswordResetTokenInput {
     password_reset_token: String,
 }
 
@@ -938,7 +938,7 @@ fn invalid_password_reset_token_error() -> AuthError {
     AuthError::forbidden("Token is invalid")
 }
 
-async fn validate_password_reset_token(
+pub(crate) async fn validate_password_reset_token(
     State(state): State<AppState>,
     Json(input): Json<ValidatePasswordResetTokenInput>,
 ) -> AuthResult<Json<serde_json::Value>> {
@@ -966,12 +966,12 @@ async fn validate_password_reset_token(
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct UpdatePasswordViaResetTokenInput {
+pub(crate) struct UpdatePasswordViaResetTokenInput {
     password_reset_token: String,
     new_password: String,
 }
 
-async fn update_password_via_reset_token(
+pub(crate) async fn update_password_via_reset_token(
     State(state): State<AppState>,
     Json(input): Json<UpdatePasswordViaResetTokenInput>,
 ) -> AuthResult<Json<serde_json::Value>> {
@@ -1091,7 +1091,7 @@ async fn update_password(state: &AppState, user_id: Uuid, new_password: &str) ->
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct SendInvitationsInput {
+pub(crate) struct SendInvitationsInput {
     emails: Vec<String>,
     #[serde(default)]
     role_id: Option<Uuid>,
@@ -1099,13 +1099,13 @@ struct SendInvitationsInput {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct AppTokenIdInput {
+pub(crate) struct AppTokenIdInput {
     app_token_id: Uuid,
 }
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct AcceptInvitationInput {
+pub(crate) struct AcceptInvitationInput {
     invitation_token: String,
     email: String,
 }
@@ -1223,11 +1223,11 @@ async fn throttle_invitation_sending(
     Ok(())
 }
 
-struct InvitationOutcome {
+pub(crate) struct InvitationOutcome {
     row: AppTokenRow,
 }
 
-struct InvitationSender {
+pub(crate) struct InvitationSender {
     name: String,
     first_name: String,
     email: String,
@@ -1264,7 +1264,7 @@ async fn load_invitation_sender(
     clippy::too_many_arguments,
     reason = "passes workspace and sender parameters to issue invitation"
 )]
-async fn create_workspace_invitation(
+pub(crate) async fn create_workspace_invitation(
     state: &AppState,
     workspace_id: Uuid,
     workspace_display_name: Option<&str>,
@@ -1494,7 +1494,7 @@ async fn sender_email_for_user(state: &AppState, user_id: Uuid) -> AuthResult<St
         .ok_or_else(|| AuthError::user_not_found("User not found"))
 }
 
-async fn send_invitations(
+pub(crate) async fn send_invitations(
     State(state): State<AppState>,
     context: AuthContext,
     Json(input): Json<SendInvitationsInput>,
@@ -1525,7 +1525,7 @@ async fn send_invitations(
     .map(Json)
 }
 
-async fn find_workspace_invitations(
+pub(crate) async fn find_workspace_invitations(
     State(state): State<AppState>,
     context: AuthContext,
 ) -> AuthResult<Json<serde_json::Value>> {
@@ -1547,7 +1547,7 @@ async fn find_workspace_invitations(
     Ok(Json(json!({ "invitations": invitations })))
 }
 
-async fn resend_workspace_invitation(
+pub(crate) async fn resend_workspace_invitation(
     State(state): State<AppState>,
     context: AuthContext,
     Json(input): Json<AppTokenIdInput>,
@@ -1595,7 +1595,7 @@ async fn resend_workspace_invitation(
     .map(Json)
 }
 
-async fn delete_workspace_invitation(
+pub(crate) async fn delete_workspace_invitation(
     State(state): State<AppState>,
     context: AuthContext,
     Json(input): Json<AppTokenIdInput>,
@@ -1620,7 +1620,7 @@ async fn delete_workspace_invitation(
     Ok(Json(json!("success")))
 }
 
-async fn accept_workspace_invitation(
+pub(crate) async fn accept_workspace_invitation(
     State(state): State<AppState>,
     Json(input): Json<AcceptInvitationInput>,
 ) -> AuthResult<Json<serde_json::Value>> {

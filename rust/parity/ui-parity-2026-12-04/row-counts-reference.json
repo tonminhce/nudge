@@ -1,0 +1,56 @@
+{
+  "target": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "capturedAt": "2026-12-04T10:30:47.050Z",
+  "results": [
+    {
+      "route": "/objects/people",
+      "rows": 1,
+      "withHandle": 1,
+      "url": "/objects/people",
+      "title": "    MMy WorkspaceHomeSettingsOpenedPeopleWorkspaceProbesPeop"
+    },
+    {
+      "route": "/objects/probes",
+      "rows": 1,
+      "withHandle": 1,
+      "url": "/objects/probes",
+      "title": "    MMy WorkspaceHomeSettingsWorkspaceProbesProbesAll Probes"
+    },
+    {
+      "route": "/objects/messages",
+      "rows": 0,
+      "withHandle": 0,
+      "url": "/objects/messages",
+      "title": "    MMy WorkspaceHomeSettingsOpenedMessagesWorkspaceProbesMe"
+    },
+    {
+      "route": "/objects/attachments",
+      "rows": 0,
+      "withHandle": 0,
+      "url": "/objects/attachments",
+      "title": "    MMy WorkspaceHomeSettingsOpenedAttachmentsWorkspaceProbe"
+    },
+    {
+      "route": "/objects/calendarEvents",
+      "rows": 0,
+      "withHandle": 0,
+      "url": "/objects/calendarEvents",
+      "title": "    MMy WorkspaceHomeSettingsOpenedCalendar eventsWorkspaceP"
+    },
+    {
+      "route": "/objects/workflowRuns",
+      "rows": 0,
+      "withHandle": 0,
+      "url": "/objects/workflowRuns",
+      "title": "    MMy WorkspaceHomeSettingsOpenedWorkflow RunsWorkspacePro"
+    },
+    {
+      "route": "/objects/timelineActivities",
+      "rows": 0,
+      "withHandle": 0,
+      "url": "/objects/timelineActivities",
+      "title": "    MMy WorkspaceHomeSettingsOpenedTimeline ActivitiesWorksp"
+    }
+  ]
+}

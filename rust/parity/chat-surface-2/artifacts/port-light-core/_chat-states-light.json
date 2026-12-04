@@ -1,0 +1,511 @@
+[
+ {
+  "i": 10,
+  "liveIndex": 10,
+  "match": "exact",
+  "tag": "a",
+  "label": "",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[10]",
+    "tag": "a",
+    "label": "",
+    "rect": [
+     1340,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "class": "chat-icon-button",
+     "aria-label": "Home",
+     "data-discover": "true",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "outline",
+     "data-color": "neutral",
+     "data-size": "sm"
+    },
+    "disabled": null,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "color(display-p3 0 0 0 / 0.039)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "class": "tabler-icon tabler-icon-home ",
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round"
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[10]",
+    "tag": "a",
+    "label": "",
+    "rect": [
+     1340,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "class": "chat-icon-button",
+     "aria-label": "Home",
+     "data-discover": "true",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "outline",
+     "data-color": "neutral",
+     "data-size": "sm"
+    },
+    "disabled": null,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "color(display-p3 0 0 0 / 0.039)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "class": "tabler-icon tabler-icon-home ",
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round"
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[10]",
+    "tag": "a",
+    "label": "",
+    "rect": [
+     1340,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "class": "chat-icon-button",
+     "aria-label": "Home",
+     "data-discover": "true",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "outline",
+     "data-color": "neutral",
+     "data-size": "sm"
+    },
+    "disabled": null,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "color(display-p3 0 0 0 / 0.039)",
+     "boxShadow": "none",
+     "outlineColor": "rgb(0, 95, 204)",
+     "outlineWidth": "1px",
+     "outlineStyle": "auto",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "class": "tabler-icon tabler-icon-home ",
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round"
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[10]",
+    "tag": "a",
+    "label": "",
+    "rect": [
+     1340,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "class": "chat-icon-button",
+     "aria-label": "Home",
+     "data-discover": "true",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "outline",
+     "data-color": "neutral",
+     "data-size": "sm"
+    },
+    "disabled": null,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "color(display-p3 0 0 0 / 0.039)",
+     "boxShadow": "none",
+     "outlineColor": "rgb(0, 95, 204)",
+     "outlineWidth": "1px",
+     "outlineStyle": "auto",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "class": "tabler-icon tabler-icon-home ",
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round"
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   }
+  },
+  "changed": {
+   "focus": {
+    "outlineColor": [
+     "color(display-p3 0.4 0.4 0.4)",
+     "rgb(0, 95, 204)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "1px"
+    ],
+    "outlineStyle": [
+     "none",
+     "auto"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   },
+   "active": {
+    "outlineColor": [
+     "color(display-p3 0.4 0.4 0.4)",
+     "rgb(0, 95, 204)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "1px"
+    ],
+    "outlineStyle": [
+     "none",
+     "auto"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   }
+  },
+  "drift": false
+ },
+ {
+  "i": 11,
+  "tag": "button",
+  "label": "",
+  "cls": "chat-icon-button",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 12,
+  "tag": "button",
+  "label": "",
+  "cls": "chat-icon-button chat-icon-button--inline",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 13,
+  "tag": "button",
+  "label": "Create a workflow",
+  "cls": "chat-prompt-button",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 14,
+  "tag": "button",
+  "label": "Create a record",
+  "cls": "chat-prompt-button",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 15,
+  "tag": "button",
+  "label": "See what I can do",
+  "cls": "chat-prompt-button",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 16,
+  "tag": "div",
+  "label": "",
+  "cls": "tiptap ProseMirror",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 18,
+  "tag": "button",
+  "label": "",
+  "cls": "chat-icon-button chat-icon-button--ghost",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 19,
+  "tag": "button",
+  "label": "",
+  "cls": "chat-icon-button chat-icon-button--ghost",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 20,
+  "tag": "button",
+  "label": "x",
+  "cls": "chat-icon-button chat-icon-button--ghost",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 21,
+  "tag": "button",
+  "label": "",
+  "cls": "chat-icon-button chat-icon-button--tier",
+  "inMain": true,
+  "skipped": "no-live-match"
+ },
+ {
+  "i": 22,
+  "tag": "button",
+  "label": "",
+  "cls": "chat-icon-button chat-icon-button--send",
+  "inMain": true,
+  "skipped": "no-live-match"
+ }
+]

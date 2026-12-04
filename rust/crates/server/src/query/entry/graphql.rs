@@ -4629,8 +4629,8 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         "kind": "OBJECT",
         "name": "PageInfo",
         "fields": [
-            field_entry("startCursor", scalar_type("String")),
-            field_entry("endCursor", scalar_type("String")),
+            field_entry("startCursor", scalar_type("ConnectionCursor")),
+            field_entry("endCursor", scalar_type("ConnectionCursor")),
             field_entry("hasNextPage", non_null(scalar_type("Boolean"))),
             field_entry("hasPreviousPage", non_null(scalar_type("Boolean"))),
         ],
@@ -5478,7 +5478,7 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
             "name": edge_name,
             "fields": [
                 field_entry("node", non_null(named_type(&type_name))),
-                field_entry("cursor", non_null(scalar_type("String"))),
+                field_entry("cursor", non_null(scalar_type("Cursor"))),
             ],
         }));
         let mut connection_fields = vec![field_entry("totalCount", scalar_type("Int"))];
@@ -13441,6 +13441,128 @@ mod tests {
                 shape.name
             );
         }
+    }
+
+    fn core_field_rendered(specs: &[Value], owner: &str, member: &str) -> String {
+        let spec = specs
+            .iter()
+            .find(|spec| spec.get("name").and_then(Value::as_str) == Some(owner))
+            .unwrap_or_else(|| panic!("{owner} is not declared in the core introspection specs"));
+        let field = spec["fields"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{owner} publishes no fields"))
+            .iter()
+            .find(|field| field["name"].as_str() == Some(member))
+            .unwrap_or_else(|| panic!("{owner} declares no {member} member"));
+        rendered_core_ref(&field["type"])
+    }
+
+    #[test]
+    fn the_reference_cursor_members_publish_the_reference_scalar_types() {
+        let specs = schema_type_specs(&core_arg_contract_schema());
+
+        assert_eq!(
+            core_field_rendered(&specs, "PageInfo", "startCursor"),
+            "ConnectionCursor",
+            "PageInfo.startCursor must be the reference's nullable ConnectionCursor scalar"
+        );
+        assert_eq!(
+            core_field_rendered(&specs, "PageInfo", "endCursor"),
+            "ConnectionCursor",
+            "PageInfo.endCursor must be the reference's nullable ConnectionCursor scalar"
+        );
+        assert_eq!(
+            core_field_rendered(&specs, "PersonEdge", "cursor"),
+            "Cursor!",
+            "PersonEdge.cursor must be the reference's non-null Cursor scalar"
+        );
+        assert_eq!(
+            core_field_rendered(&specs, "PersonConnection", "pageInfo"),
+            "PageInfo!",
+            "PersonConnection.pageInfo must stay the reference's non-null PageInfo"
+        );
+        assert_eq!(
+            core_field_rendered(&specs, "SearchResultEdge", "cursor"),
+            "String!",
+            "the reference declares no SearchResultEdge, so the port keeps its own cursor shape"
+        );
+        assert_eq!(
+            core_field_rendered(&specs, "SearchResultPageInfo", "endCursor"),
+            "String",
+            "the reference declares no SearchResultPageInfo, so the port keeps its own cursor shape"
+        );
+    }
+
+    #[test]
+    fn the_sdl_surface_types_the_cursor_members_as_the_reference_scalars() {
+        let sdl = core_arg_contract_schema().sdl();
+
+        assert!(
+            sdl.contains(
+                "type PageInfo {\n  startCursor: ConnectionCursor\n  endCursor: ConnectionCursor\n"
+            ),
+            "the SDL surface still types PageInfo cursors with a scalar the reference does not use"
+        );
+        assert!(
+            sdl.contains("type PersonEdge {\n  node: Person!\n  cursor: Cursor!\n}"),
+            "the SDL surface still types the edge cursor as a String instead of the reference's Cursor!"
+        );
+        assert_eq!(
+            sdl.matches("cursor: String!").count(),
+            1,
+            "only the port-only SearchResultEdge may keep a String cursor in the SDL surface"
+        );
+        assert!(
+            sdl.contains("type SearchResultEdge {\n  node: SearchRecord!\n  cursor: String!\n}"),
+            "the port-only SearchResultEdge must keep the String cursor the single count above allows"
+        );
+    }
+
+    fn core_input_member_signatures(specs: &[Value], type_name: &str) -> Vec<String> {
+        specs
+            .iter()
+            .find(|spec| spec.get("name").and_then(Value::as_str) == Some(type_name))
+            .and_then(|spec| spec.get("inputFields"))
+            .and_then(Value::as_array)
+            .unwrap_or_else(|| panic!("{type_name} publishes no inputFields on the specs surface"))
+            .iter()
+            .map(|entry| {
+                format!(
+                    "{}:{}",
+                    entry["name"].as_str().unwrap_or("?"),
+                    rendered_core_ref(&entry["type"])
+                )
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_specs_surface_types_filter_input_members_as_the_reference_does() {
+        let notes = schema_type_specs(&files_field_schema());
+        let note_members = core_input_member_signatures(&notes, "NoteFilterInput");
+        assert!(
+            note_members.contains(&String::from("attachments:RawJsonFilter")),
+            "the reference types a FILES filter member as RawJsonFilter, the specs surface publishes {note_members:?}"
+        );
+
+        let tasks = schema_type_specs(&relation_sibling_schema());
+        let task_members = core_input_member_signatures(&tasks, "TaskFilterInput");
+        assert!(
+            task_members.contains(&String::from("title:StringFilter")),
+            "the reference types a TEXT filter member as StringFilter, the specs surface publishes {task_members:?}"
+        );
+        assert!(
+            task_members.contains(&String::from("assigneeId:UUIDFilter")),
+            "the reference types the relation join column as UUIDFilter, the specs surface publishes {task_members:?}"
+        );
+        assert!(
+            task_members.contains(&String::from("and:[TaskFilterInput]")),
+            "the reference declares the self-reference as a list of nullable filter inputs, the specs surface publishes {task_members:?}"
+        );
+        assert!(
+            !task_members.iter().any(|member| member.ends_with(":JSON")),
+            "every measurable member of the fixture must publish a reference filter type, the specs surface publishes {task_members:?}"
+        );
     }
 
     #[test]

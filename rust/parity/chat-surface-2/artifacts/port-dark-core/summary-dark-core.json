@@ -1,0 +1,2852 @@
+{
+ "origin": "http://127.0.0.1:3041",
+ "theme": "dark",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 287,
+    "second": 287
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat",
+   "landedPath": "/chat",
+   "title": "Nudge",
+   "nodeCount": 288,
+   "visibleCount": 210,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 122,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 400,
+     "realMs": 497,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1074,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2058,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3838,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [
+    {
+     "i": 10,
+     "tag": "a",
+     "label": "",
+     "cls": "chat-icon-button"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--inline"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "label": "Create a workflow",
+     "cls": "chat-prompt-button"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "label": "Create a record",
+     "cls": "chat-prompt-button"
+    },
+    {
+     "i": 15,
+     "tag": "button",
+     "label": "See what I can do",
+     "cls": "chat-prompt-button"
+    },
+    {
+     "i": 16,
+     "tag": "div",
+     "label": "",
+     "cls": "tiptap ProseMirror"
+    },
+    {
+     "i": 18,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--ghost"
+    },
+    {
+     "i": 19,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--ghost"
+    },
+    {
+     "i": 20,
+     "tag": "button",
+     "label": "x",
+     "cls": "chat-icon-button chat-icon-button--ghost"
+    },
+    {
+     "i": 21,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--tier"
+    },
+    {
+     "i": 22,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--send"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 10,
+     "tag": "a",
+     "label": "",
+     "liveLabel": "",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [],
+   "typing": {
+    "editor": null,
+    "buttonDiff": []
+   }
+  },
+  "/chat/00000000-0000-4000-8000-000000000000": {
+   "requested": "/chat/00000000-0000-4000-8000-000000000000",
+   "settled": {
+    "surface": true,
+    "first": 185,
+    "second": 185
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+   "landedPath": "/chat/00000000-0000-4000-8000-000000000000",
+   "title": "Chat",
+   "nodeCount": 186,
+   "visibleCount": 114,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 133,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "N\nNudge workspace\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 400,
+     "realMs": 601,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1204,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2200,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3984,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled",
+   "stateTargets": [
+    {
+     "i": 10,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--inline"
+    },
+    {
+     "i": 4,
+     "tag": "div",
+     "label": "WWL Cookie",
+     "cls": "t-popover-trigger"
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-header-button"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-header-button"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "Home",
+     "cls": "drawer-tab is-active"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "Settings",
+     "cls": "drawer-tab"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-section-action"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 10,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 4,
+     "tag": "div",
+     "label": "WWL Cookie",
+     "liveLabel": "WWL Cookie",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      }
+     }
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "Home",
+     "liveLabel": "Home",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "Settings",
+     "liveLabel": "Settings",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "i": 5,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 7,
+     "label": "Home",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    },
+    {
+     "i": 8,
+     "label": "Settings",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    },
+    {
+     "i": 9,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    }
+   ],
+   "typing": {
+    "editor": null,
+    "buttonDiff": []
+   }
+  },
+  "/inbox": {
+   "requested": "/inbox",
+   "settled": {
+    "surface": true,
+    "first": 287,
+    "second": 287
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat",
+   "landedPath": "/chat",
+   "title": "Nudge",
+   "nodeCount": 288,
+   "visibleCount": 210,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 160,
+     "url": "http://127.0.0.1:3041/inbox",
+     "ready": "complete",
+     "nodes": 4,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 634,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1220,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2209,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4016,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [
+    {
+     "i": 10,
+     "tag": "a",
+     "label": "",
+     "cls": "chat-icon-button"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--inline"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "label": "Create a workflow",
+     "cls": "chat-prompt-button"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "label": "Create a record",
+     "cls": "chat-prompt-button"
+    },
+    {
+     "i": 15,
+     "tag": "button",
+     "label": "See what I can do",
+     "cls": "chat-prompt-button"
+    },
+    {
+     "i": 16,
+     "tag": "div",
+     "label": "",
+     "cls": "tiptap ProseMirror"
+    },
+    {
+     "i": 18,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--ghost"
+    },
+    {
+     "i": 19,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--ghost"
+    },
+    {
+     "i": 20,
+     "tag": "button",
+     "label": "x",
+     "cls": "chat-icon-button chat-icon-button--ghost"
+    },
+    {
+     "i": 21,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--tier"
+    },
+    {
+     "i": 22,
+     "tag": "button",
+     "label": "",
+     "cls": "chat-icon-button chat-icon-button--send"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 10,
+     "tag": "a",
+     "label": "",
+     "liveLabel": "",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": []
+  },
+  "/agents": {
+   "requested": "/agents",
+   "settled": {
+    "surface": true,
+    "first": 199,
+    "second": 199
+   },
+   "landedUrl": "http://127.0.0.1:3041/agents",
+   "landedPath": "/agents",
+   "title": "Agents",
+   "nodeCount": 200,
+   "visibleCount": 132,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 152,
+     "url": "http://127.0.0.1:3041/agents",
+     "ready": "complete",
+     "nodes": 124,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "N\nNudge workspace\nHome\nSettings\nWorkspace\nAgents"
+    },
+    {
+     "atMs": 400,
+     "realMs": 530,
+     "url": "http://127.0.0.1:3041/agents",
+     "ready": "complete",
+     "nodes": 124,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "N\nNudge workspace\nHome\nSettings\nWorkspace\nAgents"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1138,
+     "url": "http://127.0.0.1:3041/agents",
+     "ready": "complete",
+     "nodes": 145,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nAgents\nCreate\nAdd your first Agent\nCreate an Agent to automate your work.\nAdd an Agent"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2148,
+     "url": "http://127.0.0.1:3041/agents",
+     "ready": "complete",
+     "nodes": 199,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nAgents\nCreate\nAdd your first Agent\nCreate an Agent to automate your work.\nAdd an Agent"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3936,
+     "url": "http://127.0.0.1:3041/agents",
+     "ready": "complete",
+     "nodes": 199,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nAgents\nCreate\nAdd your first Agent\nCreate an Agent to automate your work.\nAdd an Agent"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nAgents\nCreate\nAdd your first Agent\nCreate an Agent to automate your work.\nAdd an Agent",
+   "stateTargets": [
+    {
+     "i": 10,
+     "tag": "button",
+     "label": "Create",
+     "cls": "core-index-button"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "label": "",
+     "cls": "core-index-button"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "label": "",
+     "cls": "core-index-button"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "label": "Add an Agent",
+     "cls": "t-button record-grid-empty-action"
+    },
+    {
+     "i": 4,
+     "tag": "div",
+     "label": "WWL Cookie",
+     "cls": "t-popover-trigger"
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-header-button"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-header-button"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "Home",
+     "cls": "drawer-tab is-active"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "Settings",
+     "cls": "drawer-tab"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-section-action"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 10,
+     "tag": "button",
+     "label": "Create",
+     "liveLabel": "Create",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "color(display-p3 0.276 0.384 0.837)",
+        "color(display-p3 0.354 0.445 0.866)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "color(display-p3 0.276 0.384 0.837)",
+        "color(display-p3 0.354 0.445 0.866)"
+       ],
+       "outlineColor": [
+        "color(display-p3 1 1 1)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "color(display-p3 0.276 0.384 0.837)",
+        "color(display-p3 0.848 0.881 0.99)"
+       ],
+       "outlineColor": [
+        "color(display-p3 1 1 1)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.114 0.114 0.114)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.114 0.114 0.114)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.133 0.133 0.133)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "label": "Add an Agent",
+     "liveLabel": "Add an Agent",
+     "inMain": true,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.106 0.106 0.106)"
+       ]
+      },
+      "focus": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.106 0.106 0.106)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "backgroundColor": [
+        "color(display-p3 1 1 1 / 0.031)",
+        "color(display-p3 0.106 0.106 0.106)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 4,
+     "tag": "div",
+     "label": "WWL Cookie",
+     "liveLabel": "WWL Cookie",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      }
+     }
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "Home",
+     "liveLabel": "Home",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ]
+      }
+     }
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "Settings",
+     "liveLabel": "Settings",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "oklab(0.797437 7.22456e-8 -5.96046e-8)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "oklab(1 2.98023e-7 -1.78814e-7 / 0.017851)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "oklab(0.797437 7.22456e-8 -5.96046e-8)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "oklab(0.797437 7.22456e-8 -5.96046e-8)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "oklab(0.797437 7.22456e-8 -5.96046e-8)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "oklab(0.797437 7.22456e-8 -5.96046e-8)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "oklab(0.797437 7.22456e-8 -5.96046e-8)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "i": 10,
+     "label": "Create",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 11,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 13,
+     "label": "Add an Agent",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 5,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 7,
+     "label": "Home",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    },
+    {
+     "i": 8,
+     "label": "Settings",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    },
+    {
+     "i": 9,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    }
+   ]
+  },
+  "/settings/ai": {
+   "requested": "/settings/ai",
+   "settled": {
+    "surface": false,
+    "first": 590,
+    "second": 590
+   },
+   "landedUrl": "http://127.0.0.1:3041/settings/ai",
+   "landedPath": "/settings/ai",
+   "title": "Nudge",
+   "nodeCount": 591,
+   "visibleCount": 489,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 122,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "loading",
+     "nodes": 3,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 606,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 130,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 1,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nOther\nCommunity\nDocumentation\nLogout\nLoading settings..."
+    },
+    {
+     "atMs": 900,
+     "realMs": 1867,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 4146,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 6016,
+     "url": "http://127.0.0.1:3041/settings/ai",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess yo",
+   "stateTargets": [
+    {
+     "i": 4,
+     "tag": "div",
+     "label": "WWL Cookie",
+     "cls": "t-popover-trigger"
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-header-button"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-header-button"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "Home",
+     "cls": "drawer-tab"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "Settings",
+     "cls": "drawer-tab is-active"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-section-action"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "label": "Logout",
+     "cls": "settings-nav-item settings-nav-logout"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "label": "+5 More",
+     "cls": "settings-tab settings-tab-more"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "label": "",
+     "cls": "t-button leaf-editor-copy"
+    },
+    {
+     "i": 13,
+     "tag": "textarea",
+     "label": "",
+     "cls": "leaf-editor-input"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 4,
+     "tag": "div",
+     "label": "WWL Cookie",
+     "liveLabel": "WWL Cookie",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      }
+     }
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "Home",
+     "liveLabel": "Home",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "i": 5,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 7,
+     "label": "Home",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    },
+    {
+     "i": 9,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    }
+   ]
+  },
+  "/settings/ai/models": {
+   "requested": "/settings/ai/models",
+   "settled": {
+    "surface": false,
+    "first": 590,
+    "second": 590
+   },
+   "landedUrl": "http://127.0.0.1:3041/settings/ai/models",
+   "landedPath": "/settings/ai/models",
+   "title": "Nudge",
+   "nodeCount": 591,
+   "visibleCount": 489,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 149,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 400,
+     "realMs": 623,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1251,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2278,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4105,
+     "url": "http://127.0.0.1:3041/settings/ai/models",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess yo",
+   "stateTargets": [
+    {
+     "i": 4,
+     "tag": "div",
+     "label": "WWL Cookie",
+     "cls": "t-popover-trigger"
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-header-button"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-header-button"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "Home",
+     "cls": "drawer-tab"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "label": "Settings",
+     "cls": "drawer-tab is-active"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "",
+     "cls": "drawer-section-action"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "label": "Logout",
+     "cls": "settings-nav-item settings-nav-logout"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "label": "+5 More",
+     "cls": "settings-tab settings-tab-more"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "label": "",
+     "cls": "t-button leaf-editor-copy"
+    },
+    {
+     "i": 13,
+     "tag": "textarea",
+     "label": "",
+     "cls": "leaf-editor-input"
+    }
+   ],
+   "stateDeltas": [
+    {
+     "i": 4,
+     "tag": "div",
+     "label": "WWL Cookie",
+     "liveLabel": "WWL Cookie",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "focus": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      },
+      "active": {
+       "outlineColor": [
+        "color(display-p3 0.922 0.922 0.922)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ]
+      }
+     }
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.702 0.702 0.702)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      }
+     }
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "label": "Home",
+     "liveLabel": "Home",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.276 0.384 0.837)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "2px"
+       ],
+       "outlineStyle": [
+        "none",
+        "solid"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "pathFills": [
+        "[{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"},{\"tag\":\"path\",\"fill\":\"none\",\"stroke\":\"color(display-p3 0.506 0.506 0.506)\",\"opacity\":\"1\",\"anim\":\"none\"}]",
+        [
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         },
+         {
+          "tag": "path",
+          "fill": "none",
+          "stroke": "color(display-p3 0.922 0.922 0.922)",
+          "opacity": "1",
+          "anim": "none"
+         }
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "label": "",
+     "liveLabel": "",
+     "inMain": false,
+     "drift": false,
+     "styleChanged": {
+      "hover": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "focus": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      },
+      "active": {
+       "color": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "backgroundColor": [
+        "rgba(0, 0, 0, 0)",
+        "color(display-p3 1 1 1 / 0.031)"
+       ],
+       "borderTopColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ],
+       "outlineColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "rgb(153, 200, 255)"
+       ],
+       "outlineWidth": [
+        "3px",
+        "1px"
+       ],
+       "outlineStyle": [
+        "none",
+        "auto"
+       ],
+       "iconColor": [
+        "color(display-p3 0.506 0.506 0.506)",
+        "color(display-p3 0.922 0.922 0.922)"
+       ]
+      }
+     }
+    }
+   ],
+   "transitions": [
+    {
+     "i": 5,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    },
+    {
+     "i": 7,
+     "label": "Home",
+     "t": "0.15s, 0.15s, 0.3s",
+     "tf": "ease, ease, ease",
+     "tp": "background, color, gap"
+    },
+    {
+     "i": 9,
+     "label": "",
+     "t": "0.1s",
+     "tf": "ease",
+     "tp": "background"
+    }
+   ]
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "rootTheme": null,
+  "bodyBg": "rgb(27, 27, 27)",
+  "stored": null,
+  "storedNudge": "dark"
+ }
+}
