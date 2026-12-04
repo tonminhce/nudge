@@ -890,7 +890,8 @@ tolerance-2 leg is dominated by p3-vs-sRGB rendering of the *same* token colour:
   "no thread list, no composer there" on both sides, not a measurement accident.
 * light is dominated by colour-space, dark is not (789 k vs 46 k at tolerance 2). The tolerance-8 figure
   is the one comparable with the batch-S leg (`/chat` light 15,234 px / 0.002939 after p3→sRGB,
-  `UI_PARITY.md:10816`): 15,616 here, i.e. the same residual set, measured with a different instrument.
+  `UI_PARITY.md:11038` after the batch-AD merge shifted the file): 15,616 here, i.e. the same residual set,
+  measured with a different instrument.
   Typing text adds ~6.6 k px in light (15,616 → 22,267) and ~26 k px in dark (22,263 → 48,445). It is
   not the string: both editors hold `probe` at the same rect `[472, 552, 718×24]` after the leg (§9.8),
   so the extra residual is state the reference enters and the port does not — the reference's editor

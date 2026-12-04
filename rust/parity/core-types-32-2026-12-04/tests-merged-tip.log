@@ -1,0 +1,15 @@
+TEST_START=09:58:16Z
+GQL_RC=0
+GQL_RESULT=test result: ok. 84 passed; 0 failed; 0 ignored; 0 measured; 2542 filtered out; finished in 0.31s
+GQL_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+GQL_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+SCH_RC=0
+SCH_RESULT=test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.01s
+SCH_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+SCH_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PIN7_RC=0
+PIN_OK=1
+ERRORS=/tmp/ci312-t-gql.log:0
+ERRORS=/tmp/ci312-t-sch.log:0
+ERRORS=/tmp/ci312-t-pin.log:0
+TEST_DONE=1

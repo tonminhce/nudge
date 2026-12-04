@@ -1,0 +1,44 @@
+{
+  "target": "nudge",
+  "origin": "http://127.0.0.1:3043",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T09:39:04.262Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "grid": {
+    "url": "/objects/people",
+    "cellCount": 15,
+    "ratingSliders": [],
+    "headerLabels": [
+      "NameContact's nameFilter",
+      "EmailsContact's EmailsFi",
+      "Created byThe creator of",
+      "CompanyContact's company",
+      "PhonesContact's phone nu",
+      "Creation dateCreation da",
+      "Job TitleContact's job t",
+      "LinkedinContact's Linked"
+    ],
+    "cellTexts": [
+      "",
+      "",
+      "BBob Diaz",
+      "",
+      "-",
+      "",
+      "",
+      "6 days ago",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "emptyCells": 12,
+    "icons": []
+  }
+}

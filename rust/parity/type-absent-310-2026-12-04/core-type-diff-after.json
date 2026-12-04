@@ -1,0 +1,72 @@
+{
+ "portOnly": [
+  "Date",
+  "FileUploadTarget",
+  "FileWithSignedUrl",
+  "ObjectRecordFilterInput",
+  "ObjectRecordsPermissions",
+  "RawJson",
+  "RecordPermissionsDTO",
+  "RecordPermissionsResult",
+  "RecordTargetInput",
+  "RowLevelRecordsPermissions",
+  "SearchRecord",
+  "SearchResultConnection",
+  "SearchResultEdge",
+  "SearchResultPageInfo",
+  "User",
+  "UserWorkspace"
+ ],
+ "portOnlyByKind": {
+  "INPUT_OBJECT": 2,
+  "OBJECT": 12,
+  "SCALAR": 2
+ },
+ "portOnlyCount": 16,
+ "portTypes": 648,
+ "refOnly": [
+  "ActorFilterInput",
+  "ActorSourceEnumFilter",
+  "AddressFilterInput",
+  "AgentChatThreadConversationTypeEnumFilter",
+  "ArrayFilter",
+  "AttachmentFileCategoryEnumFilter",
+  "BigFloatFilter",
+  "BlocklistScopeEnumFilter",
+  "BooleanFilter",
+  "CalendarEventParticipantResponseStatusEnumFilter",
+  "CallRecordingRecordingRequestStatusEnumFilter",
+  "CallRecordingStatusEnumFilter",
+  "ConnectionCursor",
+  "CurrencyFilterInput",
+  "Cursor",
+  "EmailsFilterInput",
+  "FloatFilter",
+  "FullNameFilterInput",
+  "IntFilter",
+  "LinksFilterInput",
+  "MessageCampaignStatusEnumFilter",
+  "MessageChannelMessageAssociationDirectionEnumFilter",
+  "MessageParticipantRoleEnumFilter",
+  "OpportunityStageEnumFilter",
+  "PhonesFilterInput",
+  "RawJsonFilter",
+  "TSVectorFilter",
+  "TaskStatusEnumFilter",
+  "WorkflowRunStatusEnumFilter",
+  "WorkspaceMemberDateFormatEnumFilter",
+  "WorkspaceMemberNumberFormatEnumFilter",
+  "WorkspaceMemberTimeFormatEnumFilter"
+ ],
+ "refOnlyByKind": {
+  "INPUT_OBJECT": 30,
+  "SCALAR": 2
+ },
+ "refOnlyCount": 32,
+ "refTypes": 664,
+ "richTextFamilyOnPort": {
+  "RichText": "OBJECT",
+  "RichTextFilterInput": "INPUT_OBJECT",
+  "StringFilter": "INPUT_OBJECT"
+ }
+}

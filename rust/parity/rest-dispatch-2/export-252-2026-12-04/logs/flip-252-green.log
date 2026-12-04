@@ -1,0 +1,18 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch-2/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.74s
+     Running unittests src/lib.rs (/tmp/nudge-target-rest-dispatch-2/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 10 tests
+test file::tests::core_pictures_enforce_the_upstream_mime_allowlist ... ok
+test file::tests::byte_ranges_cover_full_open_suffix_and_invalid_forms ... ok
+test file::tests::content_disposition_matches_the_upstream_inline_allowlist ... ok
+test file::tests::relative_paths_reject_traversal_and_platform_prefixes ... ok
+test file::tests::core_picture_ids_require_the_upstream_absolute_path_shape ... ok
+test file::tests::local_resolution_rejects_symlink_escapes ... ok
+test file::tests::the_export_link_refusal_is_the_reference_raw_writer_body ... ok
+test file::tests::an_unparsable_export_identifier_never_answers_the_record_lookup_body ... ok
+test file::tests::the_export_credential_is_required_before_the_link_token ... ok
+test file::tests::a_rejected_export_credential_is_the_reference_forbidden_resource ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 2596 filtered out; finished in 0.01s
+

@@ -1,0 +1,29 @@
+START 09:03:23
+FREE_PORT=3085
+NOTICE:  database "nudge_ci_sim2" does not exist, skipping
+CREATE_RC=0
+SERVER_PID=71677
+HEALTH iters=1 code=200
+CANARY_me_without_token=401
+MY_PID_ALIVE=1
+E2E_RC=1
+
+379 checks, 4 failures
+155:FAIL    mix subCode                     
+181:FAIL    UNAUTHENTICATED code            
+183:FAIL    returns person                  
+195:FAIL  rest: unauthenticated list         HTTP 403 (expected 401)
+PLANE_RC=0
+PLANE auth surface GET /auth/me -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PLANE auth surface GET /auth/roles -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PLANE auth surface POST /auth/api-keys -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PLANE auth surface POST /auth/workspace -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PLANE auth surface POST /auth/impersonate -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PLANE auth surface POST /auth/stop-impersonation -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PLANE auth surface POST /auth/workspace-invitations -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PLANE auth surface GET /auth/workspace-invitations -> 401 {"statusCode":401,"messages":["Missing authentication token"],"error":"UNAUTHENTICATED"}
+PLANE data plane GET /rest/people?limit=2 -> 403 {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+PLANE data plane GET /rest/objects -> 403 {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}
+PLANE graphql plane POST /metadata -> 200 {"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+PLANE core plane POST /graphql -> 200 {"errors":[{"message":"Authentication required","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":{"id":"z+7x/s","message":"You must be authenticated to perform this action."},"code":"UNAUTHENTICATED"}}]}
+DONE 09:04:49

@@ -1,0 +1,39 @@
+origin: http://127.0.0.1:3043
+objects scanned: 10
+published FieldMetadataType values seen: 18
+  RELATION: 43
+  DATE_TIME: 36
+  TEXT: 32
+  ACTOR: 14
+  UUID: 13
+  TS_VECTOR: 7  <-- cell type
+  POSITION: 7  <-- cell type
+  RAW_JSON: 4
+  BOOLEAN: 3
+  LINKS: 3
+  SELECT: 2
+  CURRENCY: 1
+  ADDRESS: 1
+  NUMBER: 1
+  PHONES: 1
+  FILES: 1
+  EMAILS: 1
+  FULL_NAME: 1
+NUMERIC: 0 field(s), 0 non-system
+RATING: 0 field(s), 0 non-system
+POSITION: 7 field(s), 0 non-system
+    messageThread.position isSystem=True
+    messageParticipant.position isSystem=True
+    message.position isSystem=True
+    company.position isSystem=True
+    messageChannelMessageAssociation.position isSystem=True
+    messageList.position isSystem=True
+    person.position isSystem=True
+TS_VECTOR: 7 field(s), 0 non-system
+    messageThread.searchVector isSystem=True
+    messageParticipant.searchVector isSystem=True
+    message.searchVector isSystem=True
+    company.searchVector isSystem=True
+    messageChannelMessageAssociation.searchVector isSystem=True
+    messageList.searchVector isSystem=True
+    person.searchVector isSystem=True

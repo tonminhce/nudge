@@ -458,7 +458,7 @@ impl FromRequestParts<AppState> for AuthContext {
             return parse_payload(&resolved.payload);
         }
 
-        Err(AuthError::missing_authentication_token())
+        Err(AuthError::missing_credential(parts.uri.path()))
     }
 }
 

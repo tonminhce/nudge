@@ -1,0 +1,41 @@
+origin: http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+objects scanned: 10
+published FieldMetadataType values seen: 16
+  DATE_TIME: 42
+  TEXT: 31
+  UUID: 24
+  RELATION: 21
+  ACTOR: 14
+  RAW_JSON: 8
+  POSITION: 7  <-- cell type
+  TS_VECTOR: 7  <-- cell type
+  NUMBER: 5
+  BOOLEAN: 4
+  NUMERIC: 4  <-- cell type
+  SELECT: 3
+  MORPH_RELATION: 2
+  LINKS: 1
+  FILES: 1
+  ARRAY: 1
+NUMERIC: 4 field(s), 0 non-system
+    agentChatThread.totalInputCredits isSystem=True
+    agentChatThread.totalOutputCredits isSystem=True
+    agentChatThread.totalCacheReadTokens isSystem=True
+    agentChatThread.totalCacheCreationTokens isSystem=True
+RATING: 0 field(s), 0 non-system
+POSITION: 7 field(s), 0 non-system
+    timelineActivity.position isSystem=True
+    calendarEvent.position isSystem=True
+    messageChannelMessageAssociationMessageFolder.position isSystem=True
+    calendarChannelEventAssociation.position isSystem=True
+    attachment.position isSystem=True
+    messageThread.position isSystem=True
+    workflowRun.position isSystem=True
+TS_VECTOR: 7 field(s), 0 non-system
+    timelineActivity.searchVector isSystem=True
+    calendarEvent.searchVector isSystem=True
+    messageChannelMessageAssociationMessageFolder.searchVector isSystem=True
+    calendarChannelEventAssociation.searchVector isSystem=True
+    attachment.searchVector isSystem=True
+    messageThread.searchVector isSystem=True
+    workflowRun.searchVector isSystem=True

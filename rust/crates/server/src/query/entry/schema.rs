@@ -258,7 +258,14 @@ impl WorkspaceSchema {
         sdl.push_str("enum FilterIs {\n  NULL\n  NOT_NULL\n}\n\n");
         sdl.push_str("input UUIDFilter {\n  eq: UUID\n  gt: UUID\n  gte: UUID\n  in: [UUID]\n  lt: UUID\n  lte: UUID\n  neq: UUID\n  is: FilterIs\n}\n\n");
         sdl.push_str("input DateTimeFilter {\n  eq: DateTime\n  gt: DateTime\n  gte: DateTime\n  in: [DateTime!]\n  lt: DateTime\n  lte: DateTime\n  neq: DateTime\n  is: FilterIs\n  gtField: String\n  gteField: String\n  ltField: String\n  lteField: String\n}\n\n");
+        let rich_text_filter_name = String::from("RichTextFilterInput");
+        sdl.push_str("input StringFilter {\n  eq: String\n  gt: String\n  gte: String\n  in: [String!]\n  lt: String\n  lte: String\n  neq: String\n  startsWith: String\n  endsWith: String\n  like: String\n  ilike: String\n  regex: String\n  iregex: String\n  is: FilterIs\n}\n\n");
+        sdl.push_str(&format!(
+            "input {rich_text_filter_name} {{\n  blocknote: StringFilter{}\n  markdown: StringFilter\n  tiptap: StringFilter\n}}\n\n",
+            deprecation_suffix(&rich_text_filter_name, "blocknote")
+        ));
         sdl.push_str("input ObjectRecordFilterInput {\n  and: [ObjectRecordFilterInput]\n  not: ObjectRecordFilterInput\n  or: [ObjectRecordFilterInput]\n  id: UUIDFilter\n  createdAt: DateTimeFilter\n  updatedAt: DateTimeFilter\n  deletedAt: DateTimeFilter\n}\n\n");
+        sdl.push_str(&core_filter_sdl_block());
         sdl.push_str("type PageInfo {\n  startCursor: String\n  endCursor: String\n  hasNextPage: Boolean!\n  hasPreviousPage: Boolean!\n}\n\n");
         sdl.push_str("enum DateGranularityEnum {\n  DAY\n  MONTH\n  QUARTER\n  YEAR\n  WEEK\n  DAY_OF_THE_WEEK\n  MONTH_OF_THE_YEAR\n  QUARTER_OF_THE_YEAR\n  NONE\n}\n\n");
         sdl.push_str("enum FirstDayOfTheWeek {\n  MONDAY\n  SUNDAY\n  SATURDAY\n}\n\n");
@@ -1001,6 +1008,445 @@ pub fn record_composite_where_input_name(object_name: &str, field_name: &str) ->
         pascal_case(object_name),
         capitalize_first(field_name)
     )
+}
+
+pub struct CoreTypeShape {
+    pub name: &'static str,
+    pub kind: &'static str,
+    pub members: &'static [(&'static str, &'static str)],
+}
+
+pub const CORE_FILTER_SHAPES: &[CoreTypeShape] = &[
+    CoreTypeShape {
+        name: "ActorFilterInput",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("source", "ActorSourceEnumFilter"),
+            ("workspaceMemberId", "UUIDFilter"),
+            ("name", "StringFilter"),
+            ("context", "RawJsonFilter"),
+        ],
+    },
+    CoreTypeShape {
+        name: "ActorSourceEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "ActorSourceEnum"),
+            ("neq", "ActorSourceEnum"),
+            ("in", "[ActorSourceEnum]"),
+            ("containsAny", "[ActorSourceEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "ActorSourceEnum"),
+            ("gte", "ActorSourceEnum"),
+            ("lt", "ActorSourceEnum"),
+            ("lte", "ActorSourceEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "AddressFilterInput",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("addressStreet1", "StringFilter"),
+            ("addressStreet2", "StringFilter"),
+            ("addressCity", "StringFilter"),
+            ("addressPostcode", "StringFilter"),
+            ("addressState", "StringFilter"),
+            ("addressCountry", "StringFilter"),
+            ("addressLat", "BigFloatFilter"),
+            ("addressLng", "BigFloatFilter"),
+        ],
+    },
+    CoreTypeShape {
+        name: "AgentChatThreadConversationTypeEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "AgentChatThreadConversationTypeEnum"),
+            ("neq", "AgentChatThreadConversationTypeEnum"),
+            ("in", "[AgentChatThreadConversationTypeEnum]"),
+            ("containsAny", "[AgentChatThreadConversationTypeEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "AgentChatThreadConversationTypeEnum"),
+            ("gte", "AgentChatThreadConversationTypeEnum"),
+            ("lt", "AgentChatThreadConversationTypeEnum"),
+            ("lte", "AgentChatThreadConversationTypeEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "ArrayFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("containsIlike", "String"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+        ],
+    },
+    CoreTypeShape {
+        name: "AttachmentFileCategoryEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "AttachmentFileCategoryEnum"),
+            ("neq", "AttachmentFileCategoryEnum"),
+            ("in", "[AttachmentFileCategoryEnum]"),
+            ("containsAny", "[AttachmentFileCategoryEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "AttachmentFileCategoryEnum"),
+            ("gte", "AttachmentFileCategoryEnum"),
+            ("lt", "AttachmentFileCategoryEnum"),
+            ("lte", "AttachmentFileCategoryEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "BigFloatFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "BigFloat"),
+            ("gt", "BigFloat"),
+            ("gte", "BigFloat"),
+            ("in", "[BigFloat!]"),
+            ("lt", "BigFloat"),
+            ("lte", "BigFloat"),
+            ("neq", "BigFloat"),
+            ("is", "FilterIs"),
+            ("gtField", "String"),
+            ("gteField", "String"),
+            ("ltField", "String"),
+            ("lteField", "String"),
+        ],
+    },
+    CoreTypeShape {
+        name: "BlocklistScopeEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "BlocklistScopeEnum"),
+            ("neq", "BlocklistScopeEnum"),
+            ("in", "[BlocklistScopeEnum]"),
+            ("containsAny", "[BlocklistScopeEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "BlocklistScopeEnum"),
+            ("gte", "BlocklistScopeEnum"),
+            ("lt", "BlocklistScopeEnum"),
+            ("lte", "BlocklistScopeEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "BooleanFilter",
+        kind: "INPUT_OBJECT",
+        members: &[("eq", "Boolean"), ("is", "FilterIs")],
+    },
+    CoreTypeShape {
+        name: "CalendarEventParticipantResponseStatusEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "CalendarEventParticipantResponseStatusEnum"),
+            ("neq", "CalendarEventParticipantResponseStatusEnum"),
+            ("in", "[CalendarEventParticipantResponseStatusEnum]"),
+            (
+                "containsAny",
+                "[CalendarEventParticipantResponseStatusEnum]",
+            ),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "CalendarEventParticipantResponseStatusEnum"),
+            ("gte", "CalendarEventParticipantResponseStatusEnum"),
+            ("lt", "CalendarEventParticipantResponseStatusEnum"),
+            ("lte", "CalendarEventParticipantResponseStatusEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "CallRecordingRecordingRequestStatusEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "CallRecordingRecordingRequestStatusEnum"),
+            ("neq", "CallRecordingRecordingRequestStatusEnum"),
+            ("in", "[CallRecordingRecordingRequestStatusEnum]"),
+            ("containsAny", "[CallRecordingRecordingRequestStatusEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "CallRecordingRecordingRequestStatusEnum"),
+            ("gte", "CallRecordingRecordingRequestStatusEnum"),
+            ("lt", "CallRecordingRecordingRequestStatusEnum"),
+            ("lte", "CallRecordingRecordingRequestStatusEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "CallRecordingStatusEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "CallRecordingStatusEnum"),
+            ("neq", "CallRecordingStatusEnum"),
+            ("in", "[CallRecordingStatusEnum]"),
+            ("containsAny", "[CallRecordingStatusEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "CallRecordingStatusEnum"),
+            ("gte", "CallRecordingStatusEnum"),
+            ("lt", "CallRecordingStatusEnum"),
+            ("lte", "CallRecordingStatusEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "ConnectionCursor",
+        kind: "SCALAR",
+        members: &[],
+    },
+    CoreTypeShape {
+        name: "CurrencyFilterInput",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("amountMicros", "BigFloatFilter"),
+            ("currencyCode", "StringFilter"),
+        ],
+    },
+    CoreTypeShape {
+        name: "Cursor",
+        kind: "SCALAR",
+        members: &[],
+    },
+    CoreTypeShape {
+        name: "EmailsFilterInput",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("primaryEmail", "StringFilter"),
+            ("additionalEmails", "RawJsonFilter"),
+        ],
+    },
+    CoreTypeShape {
+        name: "FloatFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "Float"),
+            ("gt", "Float"),
+            ("gte", "Float"),
+            ("in", "[Float!]"),
+            ("lt", "Float"),
+            ("lte", "Float"),
+            ("neq", "Float"),
+            ("is", "FilterIs"),
+            ("gtField", "String"),
+            ("gteField", "String"),
+            ("ltField", "String"),
+            ("lteField", "String"),
+        ],
+    },
+    CoreTypeShape {
+        name: "FullNameFilterInput",
+        kind: "INPUT_OBJECT",
+        members: &[("firstName", "StringFilter"), ("lastName", "StringFilter")],
+    },
+    CoreTypeShape {
+        name: "IntFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "Int"),
+            ("gt", "Int"),
+            ("gte", "Int"),
+            ("in", "[Int!]"),
+            ("lt", "Int"),
+            ("lte", "Int"),
+            ("neq", "Int"),
+            ("is", "FilterIs"),
+            ("gtField", "String"),
+            ("gteField", "String"),
+            ("ltField", "String"),
+            ("lteField", "String"),
+        ],
+    },
+    CoreTypeShape {
+        name: "LinksFilterInput",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("primaryLinkLabel", "StringFilter"),
+            ("primaryLinkUrl", "StringFilter"),
+            ("secondaryLinks", "RawJsonFilter"),
+        ],
+    },
+    CoreTypeShape {
+        name: "MessageCampaignStatusEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "MessageCampaignStatusEnum"),
+            ("neq", "MessageCampaignStatusEnum"),
+            ("in", "[MessageCampaignStatusEnum]"),
+            ("containsAny", "[MessageCampaignStatusEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "MessageCampaignStatusEnum"),
+            ("gte", "MessageCampaignStatusEnum"),
+            ("lt", "MessageCampaignStatusEnum"),
+            ("lte", "MessageCampaignStatusEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "MessageChannelMessageAssociationDirectionEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "MessageChannelMessageAssociationDirectionEnum"),
+            ("neq", "MessageChannelMessageAssociationDirectionEnum"),
+            ("in", "[MessageChannelMessageAssociationDirectionEnum]"),
+            (
+                "containsAny",
+                "[MessageChannelMessageAssociationDirectionEnum]",
+            ),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "MessageChannelMessageAssociationDirectionEnum"),
+            ("gte", "MessageChannelMessageAssociationDirectionEnum"),
+            ("lt", "MessageChannelMessageAssociationDirectionEnum"),
+            ("lte", "MessageChannelMessageAssociationDirectionEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "MessageParticipantRoleEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "MessageParticipantRoleEnum"),
+            ("neq", "MessageParticipantRoleEnum"),
+            ("in", "[MessageParticipantRoleEnum]"),
+            ("containsAny", "[MessageParticipantRoleEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "MessageParticipantRoleEnum"),
+            ("gte", "MessageParticipantRoleEnum"),
+            ("lt", "MessageParticipantRoleEnum"),
+            ("lte", "MessageParticipantRoleEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "OpportunityStageEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "OpportunityStageEnum"),
+            ("neq", "OpportunityStageEnum"),
+            ("in", "[OpportunityStageEnum]"),
+            ("containsAny", "[OpportunityStageEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "OpportunityStageEnum"),
+            ("gte", "OpportunityStageEnum"),
+            ("lt", "OpportunityStageEnum"),
+            ("lte", "OpportunityStageEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "PhonesFilterInput",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("primaryPhoneNumber", "StringFilter"),
+            ("primaryPhoneCountryCode", "StringFilter"),
+            ("primaryPhoneCallingCode", "StringFilter"),
+            ("additionalPhones", "RawJsonFilter"),
+        ],
+    },
+    CoreTypeShape {
+        name: "RawJsonFilter",
+        kind: "INPUT_OBJECT",
+        members: &[("is", "FilterIs"), ("like", "String"), ("ilike", "String")],
+    },
+    CoreTypeShape {
+        name: "TSVectorFilter",
+        kind: "INPUT_OBJECT",
+        members: &[("search", "String")],
+    },
+    CoreTypeShape {
+        name: "TaskStatusEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "TaskStatusEnum"),
+            ("neq", "TaskStatusEnum"),
+            ("in", "[TaskStatusEnum]"),
+            ("containsAny", "[TaskStatusEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "TaskStatusEnum"),
+            ("gte", "TaskStatusEnum"),
+            ("lt", "TaskStatusEnum"),
+            ("lte", "TaskStatusEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "WorkflowRunStatusEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "WorkflowRunStatusEnum"),
+            ("neq", "WorkflowRunStatusEnum"),
+            ("in", "[WorkflowRunStatusEnum]"),
+            ("containsAny", "[WorkflowRunStatusEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "WorkflowRunStatusEnum"),
+            ("gte", "WorkflowRunStatusEnum"),
+            ("lt", "WorkflowRunStatusEnum"),
+            ("lte", "WorkflowRunStatusEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "WorkspaceMemberDateFormatEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "WorkspaceMemberDateFormatEnum"),
+            ("neq", "WorkspaceMemberDateFormatEnum"),
+            ("in", "[WorkspaceMemberDateFormatEnum]"),
+            ("containsAny", "[WorkspaceMemberDateFormatEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "WorkspaceMemberDateFormatEnum"),
+            ("gte", "WorkspaceMemberDateFormatEnum"),
+            ("lt", "WorkspaceMemberDateFormatEnum"),
+            ("lte", "WorkspaceMemberDateFormatEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "WorkspaceMemberNumberFormatEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "WorkspaceMemberNumberFormatEnum"),
+            ("neq", "WorkspaceMemberNumberFormatEnum"),
+            ("in", "[WorkspaceMemberNumberFormatEnum]"),
+            ("containsAny", "[WorkspaceMemberNumberFormatEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "WorkspaceMemberNumberFormatEnum"),
+            ("gte", "WorkspaceMemberNumberFormatEnum"),
+            ("lt", "WorkspaceMemberNumberFormatEnum"),
+            ("lte", "WorkspaceMemberNumberFormatEnum"),
+        ],
+    },
+    CoreTypeShape {
+        name: "WorkspaceMemberTimeFormatEnumFilter",
+        kind: "INPUT_OBJECT",
+        members: &[
+            ("eq", "WorkspaceMemberTimeFormatEnum"),
+            ("neq", "WorkspaceMemberTimeFormatEnum"),
+            ("in", "[WorkspaceMemberTimeFormatEnum]"),
+            ("containsAny", "[WorkspaceMemberTimeFormatEnum]"),
+            ("is", "FilterIs"),
+            ("isEmptyArray", "Boolean"),
+            ("gt", "WorkspaceMemberTimeFormatEnum"),
+            ("gte", "WorkspaceMemberTimeFormatEnum"),
+            ("lt", "WorkspaceMemberTimeFormatEnum"),
+            ("lte", "WorkspaceMemberTimeFormatEnum"),
+        ],
+    },
+];
+
+pub fn core_filter_sdl_block() -> String {
+    let mut sdl = String::new();
+    for shape in CORE_FILTER_SHAPES {
+        if shape.kind == "SCALAR" {
+            sdl.push_str(&format!("scalar {}\n\n", shape.name));
+            continue;
+        }
+        sdl.push_str(&format!("input {} {{\n", shape.name));
+        for (name, rendered) in shape.members {
+            sdl.push_str(&format!("  {}: {}\n", name, rendered));
+        }
+        sdl.push_str("}\n\n");
+    }
+    sdl
 }
 
 pub fn is_composite_input_type(field_type: FieldMetadataType) -> bool {

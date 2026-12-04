@@ -1,0 +1,27 @@
+PORT_READY=1 pid=16613
+framing:GET /graphql       ref=200/89B allow='GET, POST' | port=200/103B allow=None | ref-only=['allow']
+   ref body : {"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+   port body: {"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+framing:POST /graphql      ref=400/111B allow=None | port=200/103B allow=None | ref-only=[]
+   ref body : {"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+   port body: {"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+framing:POST /metadata     ref=400/111B allow=None | port=200/103B allow=None | ref-only=[]
+   ref body : {"errors":[{"message":"Unexpected parameter \"{}\" in the request body.","extensions":{"code":"BAD_REQUEST"}}]}
+   port body: {"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ctrl:POST /graphql +json   ref=400/195B allow=None | port=200/103B allow=None | ref-only=[]
+   ref body : {"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not valid JSON"}}}]}
+   port body: {"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ctrl:POST /metadata +json  ref=400/195B allow=None | port=200/103B allow=None | ref-only=[]
+   ref body : {"errors":[{"message":"POST body sent invalid JSON.","extensions":{"code":"BAD_REQUEST","originalError":{"name":"SyntaxError","message":"Unexpected end of JSON input, \"\" is not valid JSON"}}}]}
+   port body: {"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ctrl:PUT /graphql          ref=405/107B allow='GET, POST' | port=200/103B allow=None | ref-only=['allow']
+   ref body : {"errors":[{"message":"GraphQL only supports GET and POST requests.","extensions":{"code":"BAD_REQUEST"}}]}
+   port body: {"errors":[{"message":"Must provide query string.","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ctrl:GET /metadata         ref=200/89B allow='GET, POST' | port=200/89B allow='GET, POST' | ref-only=[]
+   ref body : {"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+   port body: {"errors":[{"message":"Must provide query string.","extensions":{"code":"BAD_REQUEST"}}]}
+ctrl:POST /rest/companies  ref=400/109B allow=None | port=201/773B allow=None | ref-only=[]
+   ref body : {"statusCode":400,"error":"BadRequestException","messages":["Object company doesn't have any \"{}\" field."]}
+   port body: {"data":{"createCompany":{"position":-1,"name":"","searchVector":"","domainName":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"deletedAt":null,"createdAt":"2026-12-04T08:26:57.209Z"
+WROTE=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch-2/rust/parity/rest-dispatch-2/framing-281-2026-12-04/capture-281-differ-shaped.json legs=8
+SERVER_STOPPED rc=0
