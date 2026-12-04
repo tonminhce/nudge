@@ -366,10 +366,16 @@ async fn fetch_public_workspace_name() -> Result<String, String> {
 
 async fn check_user(email: &str) -> Result<bool, String> {
     let response = BrowserGraphQLClient::new()
-        .post_json(&server_url(), "/auth/check-user", json!({ "email": email }))
+        .execute_data(
+            &server_url(),
+            "query CheckUserExists($email: String!) { checkUserExists(email: $email) { exists availableWorkspacesCount isEmailVerified } }",
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("CheckUserExists")
+                .variables(json!({ "email": email })),
+        )
         .await
         .map_err(|error| error.to_string())?;
-    response["exists"]
+    response["checkUserExists"]["exists"]
         .as_bool()
         .ok_or_else(|| "Unable to check account status".to_string())
 }
@@ -553,6 +559,37 @@ mod tests {
     fn account_status_selects_the_matching_auth_action() {
         assert_eq!(auth_mode(true), AuthMode::SignIn);
         assert_eq!(auth_mode(false), AuthMode::SignUp);
+    }
+
+    #[test]
+    fn the_account_status_probe_reads_the_metadata_plane_and_labels_its_own_operation() {
+        let product = {
+            let source = include_str!("auth.rs");
+            &source[..source.find("#[cfg(test)]").expect("test module boundary")]
+        };
+        assert!(
+            !product.contains("\"/auth/check-user\""),
+            "the account status probe must not stay on the REST transport"
+        );
+        assert_eq!(
+            product.matches("query CheckUserExists").count(),
+            1,
+            "the document declares exactly one operation named CheckUserExists"
+        );
+        assert_eq!(
+            product
+                .matches(".operation_name(\"CheckUserExists\")")
+                .count(),
+            1,
+            "the label sent matches the operation the document declares"
+        );
+        assert_eq!(
+            product
+                .matches("response[\"checkUserExists\"][\"exists\"]")
+                .count(),
+            1,
+            "the accessor reads the field the root answers under data"
+        );
     }
 
     #[test]
