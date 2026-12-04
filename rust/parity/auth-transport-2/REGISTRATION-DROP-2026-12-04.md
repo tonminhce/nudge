@@ -31,7 +31,9 @@ Both have 0 frontend product callers and 0 `rust/tools` legs, so the caller cens
 The transport says hold:
 
 - `SET_COOKIE` appears in 0 files under `rust/crates/server/src/metadata/` and in exactly 4 files:
-  `auth/routes.rs`, `auth/sso.rs`, `auth/two_factor.rs`, `auth/workspace_lifecycle.rs`.
+  `auth/routes.rs`, `auth/sso.rs`, `auth/two_factor.rs`, `auth/workspace_lifecycle.rs`. The only other
+  case-insensitive `set-cookie` in the crate is an outbound deny-list entry at
+  `workflow/actions/exec.rs:53`, not a setter.
 - The metadata carriers (`getAuthTokensFromLoginToken`, `signOut`) answer the JSON half and never touch
   a cookie. `/auth/tokens` issues the session cookie at `auth/routes.rs:108`; `/auth/sign-out` clears
   it at `auth/routes.rs:163`.
