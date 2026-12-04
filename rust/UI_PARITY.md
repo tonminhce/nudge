@@ -12670,7 +12670,8 @@ The 21 failures split 15 impersonation legs (`impersonation token exchange`,
 `me after restore` and their `check_value` companions), 2 SAML URL legs, and 4 pre-existing
 divergences. All 15 trace to `rust/tools/e2e/impersonation-success.inc.sh:32`-`:35`, which selects the
 admin by earliest `createdAt` among `canImpersonate` users: repeated suite runs by other sessions on
-`nudge_ui_parity` (263 workspaces) moved that row, so the leg authenticates as someone else and gets
+`nudge_ui_parity` (359 `core.workspace` rows measured at 14:12Z, up from the 263 read earlier the same
+day) moved that row, so the leg authenticates as someone else and gets
 `Missing authentication token`/401. The artifact carries the proof: the 21 labels are identical across
 A/B (drop vs no drop), C/D (post-merge vs pre-`1b3b4a1d` binary) and F (grace-`0s` mode), while the G →
 C delta is **+15 −0**, exactly the impersonation family and nothing else - the count moved 6 → 21 as
