@@ -1,0 +1,6 @@
+FMT_RC=0
+CLIPPY_RC=0
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+HARNESS_RC=0

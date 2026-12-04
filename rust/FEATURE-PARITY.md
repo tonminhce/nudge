@@ -6958,3 +6958,23 @@ So the framing family contributes **9, not 12**, and this lane's ledger delta is
 `GATE_DONE=2026-12-03T14:44:58Z`. Fold cleanliness re-measured against the live remote afterwards:
 `origin/main 8cfadf7a` × `acb0f8d6` → `git merge-tree --write-tree` rc=0, one line of output (the tree
 oid), zero conflict entries; 316 files changed, +19,481/−72.
+
+## App-behavior command-menu DOM pair re-run and folded (`c3d95a41`, zero Rust)
+
+`feature/app-behavior-captures` carried one commit re-running the two-sided command-menu popover
+capture with the instrument that no longer pins the panel at `(0,0)`. The fold landed 129 files
+(+252,552/−203,711) and `staged_rs=0` was measured on the staged set before committing, so the
+merge touches no Rust and rides the batch X verdict on `babc01ee` rather than needing its own
+gate leg. It conflicted on 75 paths; `outside_artifacts=0` confirmed all 75 sat under
+`rust/parity/app-behavior-2/`, and each resolved to the lane's side because that run is the later
+pair. The superseded pre-fix artifacts are not silently replaced: the crashed and blocked runs
+remain tracked beside the accepted set in `command-menu/_raw/blocked-first-attempt/` and
+`command-menu/_recap-tool-port-run/`.
+
+Two things this fold does not settle. First, it is a DOM/pixel pair and must not be read as the
+`root-field position locations` capture named in the #249 residual above — those are wire-level
+error locations on `/metadata`, and that half still has no fresh two-sided run. Second, #216(c)
+focus timing and #216(d) side-panel mode remain open rows: the `ref-*` halves of this set were
+taken while `:3001` answered, and as of 2026-12-04T00:21Z `curl http://127.0.0.1:3001/healthz`
+returns rc=7 with no body file written and the Docker socket not replying, so neither those rows
+nor the batch X ledger re-measure can be re-derived until the reference is back up.
