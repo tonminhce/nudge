@@ -1,0 +1,36 @@
+START=2026-12-04T08:43:07Z
+TIP=4e0baf75
+START_AVAIL_KIB=79620612
+FMT_CHECK_RC=0
+PINS_RC=0
+PINS_RESULT=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2608 filtered out; finished in 0.02s
+PINS_COMPILE_ERRORS=0
+PINS_FAILED_NAMES=
+PINS_ENOSPC=0
+GRAPHQL_RC=0
+GRAPHQL_RESULT=test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 2533 filtered out; finished in 0.09s
+GRAPHQL_COMPILE_ERRORS=0
+GRAPHQL_FAILED_NAMES=
+GRAPHQL_ENOSPC=0
+FILTER_RC=0
+FILTER_RESULT=test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 2601 filtered out; finished in 0.00s
+FILTER_COMPILE_ERRORS=0
+FILTER_FAILED_NAMES=
+FILTER_ENOSPC=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/core-introspection/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 55.35s
+BUILD_RC=0
+BUILD_ENOSPC=0
+BIN_MTIME=Dec 4 15:49
+SERVER_PID=43183
+READY_AFTER=2s
+READY_CODE=200
+MINT_PORT_RC=0
+MINT_PORT_NOTE=workspace 225e7928-607e-438c-b6c2-950a7b675206 token len 590
+VIEWS_RC=0
+SHAPE_RC=0
+TYPEDIFF_RC=0
+TYPEDIFF=ref=664 port=648 ref_only=32 port_only=16 -> /tmp/ci313-core-type-diff-after.json
+DISK avail=73690696 KiB
+END=2026-12-04T08:49:24Z
+POST_DONE=1

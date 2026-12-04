@@ -1,0 +1,234 @@
+{
+ "port:RichText": {
+  "fields": [
+   {
+    "deprecationReason": null,
+    "isDeprecated": null,
+    "name": "markdown",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": null,
+    "name": "tiptap",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   }
+  ],
+  "inputFields": [],
+  "kind": "OBJECT"
+ },
+ "port:RichTextFilterInput": null,
+ "port:StringFilter": null,
+ "ref:RichText": {
+  "fields": [
+   {
+    "deprecationReason": null,
+    "isDeprecated": null,
+    "name": "blocknote",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": null,
+    "name": "markdown",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": null,
+    "name": "tiptap",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   }
+  ],
+  "inputFields": [],
+  "kind": "OBJECT"
+ },
+ "ref:RichTextFilterInput": {
+  "fields": [],
+  "inputFields": [
+   {
+    "deprecationReason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.",
+    "isDeprecated": true,
+    "name": "blocknote",
+    "type": {
+     "kind": "INPUT_OBJECT",
+     "name": "StringFilter"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "markdown",
+    "type": {
+     "kind": "INPUT_OBJECT",
+     "name": "StringFilter"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "tiptap",
+    "type": {
+     "kind": "INPUT_OBJECT",
+     "name": "StringFilter"
+    }
+   }
+  ],
+  "kind": "INPUT_OBJECT"
+ },
+ "ref:StringFilter": {
+  "fields": [],
+  "inputFields": [
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "eq",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "gt",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "gte",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "in",
+    "type": {
+     "kind": "LIST",
+     "name": null,
+     "ofType": {
+      "kind": "NON_NULL",
+      "name": null,
+      "ofType": {
+       "kind": null,
+       "name": "String"
+      }
+     }
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "lt",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "lte",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "neq",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "startsWith",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "endsWith",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "like",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "ilike",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "regex",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "iregex",
+    "type": {
+     "kind": "SCALAR",
+     "name": "String"
+    }
+   },
+   {
+    "deprecationReason": null,
+    "isDeprecated": false,
+    "name": "is",
+    "type": {
+     "kind": "ENUM",
+     "name": "FilterIs"
+    }
+   }
+  ],
+  "kind": "INPUT_OBJECT"
+ }
+}

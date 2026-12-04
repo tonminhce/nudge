@@ -1,0 +1,54 @@
+START=2026-12-04T07:56:28Z
+SAVED_BYTES 466006
+CREATEDB_RC=0
+APPLIED line=102 -> const MUST_PROVIDE_QUERY_STRING: &str = "Provide a query string."; production_side_hits_now=1
+FLIP1_RC=101
+FLIP1_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2603 filtered out; finished in 1.14s
+FLIP1_COMPILE_ERRORS=0
+FLIP1_FAILED=1
+FLIP1_FAILDETAIL=thread 'query::entry::graphql::tests::a_refused_core_request_keeps_the_reference_frame_for_its_leg' (42616617) panicked at crates/server/src/query/entry/graphql.rs:12240:13:|assertion `left == right` failed: the core plane framed the get without a document leg differently: 200 allow="GET, POST" body="{\"errors\":[{\"message\":\"Provide a query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"|  left: (200, "GET
+RESTORE_EXACT True
+APPLIED line=103 -> const ONLY_GET_POST_MESSAGE: &str = "GraphQL supports GET or POST only."; production_side_hits_now=1
+FLIP2_RC=101
+FLIP2_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2603 filtered out; finished in 0.70s
+FLIP2_COMPILE_ERRORS=0
+FLIP2_FAILED=1
+FLIP2_FAILDETAIL=thread 'query::entry::graphql::tests::a_refused_core_request_keeps_the_reference_frame_for_its_leg' (42619804) panicked at crates/server/src/query/entry/graphql.rs:12240:13:|assertion `left == right` failed: the core plane framed the put leg differently: 405 allow="GET, POST" body="{\"errors\":[{\"message\":\"GraphQL supports GET or POST only.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"|  left: (405, "GET, POST",
+RESTORE_EXACT True
+APPLIED line=556 -> format!("Unexpected parameter {name:?} in request body."), production_side_hits_now=1
+FLIP3_RC=101
+FLIP3_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2603 filtered out; finished in 0.71s
+FLIP3_COMPILE_ERRORS=0
+FLIP3_FAILED=1
+FLIP3_FAILDETAIL=thread 'query::entry::graphql::tests::a_refused_core_request_keeps_the_reference_frame_for_its_leg' (42622905) panicked at crates/server/src/query/entry/graphql.rs:12240:13:|assertion `left == right` failed: the core plane framed the post without a content type leg differently: 400 allow="" body="{\"errors\":[{\"message\":\"Unexpected parameter \\"{}\\" in request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]
+RESTORE_EXACT True
+APPLIED line=576 -> format!("Expected {name:?} param to be empty or an object, but given a string."), production_side_hits_now=1
+FLIP4_RC=101
+FLIP4_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2603 filtered out; finished in 0.71s
+FLIP4_COMPILE_ERRORS=0
+FLIP4_FAILED=1
+FLIP4_FAILDETAIL=thread 'query::entry::graphql::tests::a_refused_core_request_keeps_the_reference_frame_for_its_leg' (42625298) panicked at crates/server/src/query/entry/graphql.rs:12240:13:|assertion `left == right` failed: the core plane framed the post urlencoded variables leg differently: 400 allow="GET, POST" body="{\"errors\":[{\"message\":\"Expected \\"variables\\" param to be empty or an object, but given a string.\",\"exte
+RESTORE_EXACT True
+APPLIED line=545 -> (StatusCode::BAD_REQUEST, Body::empty()).into_response() production_side_hits_now=0
+FLIP5_RC=101
+FLIP5_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2603 filtered out; finished in 0.66s
+FLIP5_COMPILE_ERRORS=0
+FLIP5_FAILED=1
+FLIP5_FAILDETAIL=thread 'query::entry::graphql::tests::a_refused_core_request_keeps_the_reference_frame_for_its_leg' (42627181) panicked at crates/server/src/query/entry/graphql.rs:12240:13:|assertion `left == right` failed: the core plane framed the post a media type neither plane parses leg differently: 400 allow="" body=""|  left: (400, "", "")| right: (415, "", "")|note: run with `RUST_BACKTRACE=1` environment variable to display
+RESTORE_EXACT True
+APPLIED line=533 -> (ALLOW, "POST"), production_side_hits_now=2
+FLIP6_RC=101
+FLIP6_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2603 filtered out; finished in 0.56s
+FLIP6_COMPILE_ERRORS=0
+FLIP6_FAILED=1
+FLIP6_FAILDETAIL=thread 'query::entry::graphql::tests::a_refused_core_request_keeps_the_reference_frame_for_its_leg' (42628558) panicked at crates/server/src/query/entry/graphql.rs:12240:13:|assertion `left == right` failed: the core plane framed the get without a document leg differently: 200 allow="POST" body="{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"|  left: (200, "POST"
+RESTORE_EXACT True
+GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2603 filtered out; finished in 0.63s
+GREEN_COMPILE_ERRORS=0
+GREEN_FAILED=0
+GREEN_FAILDETAIL=
+FMT_CHECK_RC=0
+DISK avail=26496936 KiB
+END=2026-12-04T07:58:32Z
+FLIPS_DONE=1

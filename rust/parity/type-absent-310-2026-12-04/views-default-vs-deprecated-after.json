@@ -1,0 +1,194 @@
+{
+ "port:RichText:False": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "fields"
+ },
+ "port:RichText:True": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "fields"
+ },
+ "port:RichTextCreateInput:False": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "inputFields"
+ },
+ "port:RichTextCreateInput:True": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "inputFields"
+ },
+ "port:RichTextFilterInput:False": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "inputFields"
+ },
+ "port:RichTextFilterInput:True": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "inputFields"
+ },
+ "ref:RichText:False": {
+  "members": [
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "fields"
+ },
+ "ref:RichText:True": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "fields"
+ },
+ "ref:RichTextCreateInput:False": {
+  "members": [
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "inputFields"
+ },
+ "ref:RichTextCreateInput:True": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "inputFields"
+ },
+ "ref:RichTextFilterInput:False": {
+  "members": [
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "inputFields"
+ },
+ "ref:RichTextFilterInput:True": {
+  "members": [
+   {
+    "isDeprecated": true,
+    "name": "blocknote"
+   },
+   {
+    "isDeprecated": false,
+    "name": "markdown"
+   },
+   {
+    "isDeprecated": false,
+    "name": "tiptap"
+   }
+  ],
+  "slot": "inputFields"
+ }
+}

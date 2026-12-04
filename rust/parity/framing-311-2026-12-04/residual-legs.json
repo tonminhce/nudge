@@ -1,0 +1,240 @@
+{
+ "POST /graphql :: json object body, no document": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 195,
+   "head": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected en"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": "GET, POST",
+   "len": 89,
+   "head": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "match": false
+ },
+ "POST /graphql :: json array body": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 195,
+   "head": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected en"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": "GET, POST",
+   "len": 89,
+   "head": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "match": false
+ },
+ "POST /graphql :: json truncated body": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 81,
+   "head": "{\"message\":\"Unexpected end of JSON input\",\"error\":\"Bad Request\",\"statusCode\":400}"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 117,
+   "head": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  "match": false
+ },
+ "POST /graphql :: json null body": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 101,
+   "head": "{\"message\":\"Unexpected token 'n', \\\"null\\\" is not valid JSON\",\"error\":\"Bad Request\",\"statusCode\":400}"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 117,
+   "head": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  "match": false
+ },
+ "POST /graphql :: json string body": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 107,
+   "head": "{\"message\":\"Unexpected token '\\\"', \\\"\\\"hello\\\"\\\" is not valid JSON\",\"error\":\"Bad Request\",\"statusCode\":400}"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 117,
+   "head": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  "match": false
+ },
+ "POST /graphql :: json document with string variables": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": "GET, POST",
+   "len": 135,
+   "head": "{\"errors\":[{\"message\":\"Expected \\\"variables\\\" param to be empty or an object, but given string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "port": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": "GET, POST",
+   "len": 135,
+   "head": "{\"errors\":[{\"message\":\"Expected \\\"variables\\\" param to be empty or an object, but given string.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "match": true
+ },
+ "POST /graphql :: json document with unknown key": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 114,
+   "head": "{\"errors\":[{\"message\":\"Unexpected parameter \\\"bogus\\\" in the request body.\",\"extensions\":{\"code\":\"BAD_REQUEST\"}}]}"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 31,
+   "head": "{\"data\":{\"__typename\":\"Query\"}}"
+  },
+  "match": false
+ },
+ "POST /graphql :: text plain document": {
+  "reference": {
+   "status": 415,
+   "ct": null,
+   "allow": null,
+   "len": 0,
+   "head": ""
+  },
+  "port": {
+   "status": 415,
+   "ct": null,
+   "allow": null,
+   "len": 0,
+   "head": ""
+  },
+  "match": true
+ },
+ "POST /graphql :: empty body with json content type": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 195,
+   "head": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected en"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 117,
+   "head": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  "match": false
+ },
+ "GET /graphql?query=%7B__typename%7D&operationName=x :: named operation the document lacks": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 126,
+   "head": "{\"errors\":[{\"message\":\"Could not determine what operation to execute.\",\"extensions\":{\"code\":\"OPERATION_RESOLUTION_FAILURE\"}}]}"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 107,
+   "head": "{\"errors\":[{\"message\":\"Unknown operation named \\\"x\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  "match": false
+ },
+ "GET /graphql?query=%7B__typename%7D :: bare document over search string": {
+  "reference": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 31,
+   "head": "{\"data\":{\"__typename\":\"Query\"}}"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 31,
+   "head": "{\"data\":{\"__typename\":\"Query\"}}"
+  },
+  "match": true
+ },
+ "OPTIONS /graphql :: preflight": {
+  "reference": {
+   "status": 204,
+   "ct": null,
+   "allow": null,
+   "len": 0,
+   "head": ""
+  },
+  "port": {
+   "status": 204,
+   "ct": null,
+   "allow": null,
+   "len": 0,
+   "head": ""
+  },
+  "match": true
+ },
+ "POST /metadata :: json object body on metadata": {
+  "reference": {
+   "status": 400,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 195,
+   "head": "{\"errors\":[{\"message\":\"POST body sent invalid JSON.\",\"extensions\":{\"code\":\"BAD_REQUEST\",\"originalError\":{\"name\":\"SyntaxError\",\"message\":\"Unexpected en"
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 103,
+   "head": "{\"errors\":[{\"message\":\"Must provide query string.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  "match": false
+ },
+ "POST /metadata :: text plain document on metadata": {
+  "reference": {
+   "status": 415,
+   "ct": null,
+   "allow": null,
+   "len": 0,
+   "head": ""
+  },
+  "port": {
+   "status": 200,
+   "ct": "application/json; charset=utf-8",
+   "allow": null,
+   "len": 117,
+   "head": "{\"errors\":[{\"message\":\"POST body missing, invalid, or not JSON.\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}"
+  },
+  "match": false
+ }
+}
