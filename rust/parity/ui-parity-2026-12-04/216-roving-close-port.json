@@ -1,0 +1,2059 @@
+{
+  "target": "nudge",
+  "origin": "http://127.0.0.1:3089",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T14:02:00.844Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "footerItem": {
+    "outer": "<button class=\"record-column-add-option\" type=\"button\" data-dropdown-item=\"\" data-indicator=\"none\" tabindex=\"-1\"><span class=\"record-column-add-option-icon\" aria-hidden=\"true\"><svg class=\"tabler-icon tabler-icon-settings \" xmlns=\"http://www.w3.org/2000/svg\" wi",
+    "rect": {
+      "x": 1240,
+      "y": 346,
+      "w": 190,
+      "h": 32
+    },
+    "chain": [
+      {
+        "tag": "button",
+        "cls": [
+          "record-column-add-option"
+        ],
+        "tabindex": "-1",
+        "role": null,
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "cls": [
+          "record-column-add-group"
+        ],
+        "tabindex": null,
+        "role": null,
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "tabindex": "-1",
+        "role": "dialog",
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "cls": [
+          "t-popover-positioner"
+        ],
+        "tabindex": null,
+        "role": "presentation",
+        "aria": null
+      }
+    ]
+  },
+  "addColumnTrigger": {
+    "outer": "<span class=\"record-column-add-icon\" role=\"img\" aria-label=\"Add column\"><svg class=\"tabler-icon tabler-icon-plus \" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"",
+    "chain": [
+      {
+        "tag": "span",
+        "cls": [
+          "record-column-add-icon"
+        ],
+        "tabindex": null,
+        "role": "img",
+        "aria": "Add column"
+      },
+      {
+        "tag": "button",
+        "cls": [
+          "t-popover-trigger"
+        ],
+        "tabindex": "0",
+        "role": null,
+        "aria": null
+      },
+      {
+        "tag": "div",
+        "cls": [
+          "t-popover",
+          "record-column-add-popover"
+        ],
+        "tabindex": null,
+        "role": null,
+        "aria": null
+      }
+    ]
+  },
+  "idle": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "body",
+      "cls": [],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": null,
+      "placeholder": null,
+      "text": "You need to enable JavaScrip",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0,
+      "none": 0
+    },
+    "tabbableIndexes": [],
+    "dialogs": [],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "addTrigger": true,
+  "open": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "input",
+      "cls": [
+        "record-column-add-search-input"
+      ],
+      "ariaLabel": "Search fields",
+      "role": null,
+      "tabindex": null,
+      "placeholder": "Search fields",
+      "text": "",
+      "rect": {
+        "x": 1244,
+        "y": 138.5,
+        "w": 182,
+        "h": 15
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "0",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "-1",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "-1",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      0
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "upFromSearch": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "record-column-add-option"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "Customize fields",
+      "rect": {
+        "x": 1240,
+        "y": 346,
+        "w": 190,
+        "h": 32
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "-1",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "-1",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "-1",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "0",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      16
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "reopen": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "input",
+      "cls": [
+        "record-column-add-search-input"
+      ],
+      "ariaLabel": "Search fields",
+      "role": null,
+      "tabindex": null,
+      "placeholder": "Search fields",
+      "text": "",
+      "rect": {
+        "x": 1244,
+        "y": 138.5,
+        "w": 182,
+        "h": 15
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "0",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "-1",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "-1",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      0
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "down1": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "record-column-add-option"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "Chats",
+      "rect": {
+        "x": 1240,
+        "y": 169,
+        "w": 175,
+        "h": 32
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "0",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "-1",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "-1",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      0
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "down2": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "record-column-add-option"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "Avatar",
+      "rect": {
+        "x": 1240,
+        "y": 203,
+        "w": 175,
+        "h": 32
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "-1",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "0",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "-1",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      1
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "down3": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "record-column-add-option"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "Avatar File",
+      "rect": {
+        "x": 1240,
+        "y": 237,
+        "w": 175,
+        "h": 32
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "-1",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "-1",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "0",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      2
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "up1": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "record-column-add-option"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "Avatar",
+      "rect": {
+        "x": 1240,
+        "y": 203,
+        "w": 175,
+        "h": 32
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "-1",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "0",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "-1",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      1
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "walkDown": [
+    {
+      "press": 1,
+      "tabbable": [
+        2
+      ],
+      "focus": "Avatar File"
+    },
+    {
+      "press": 2,
+      "tabbable": [
+        3
+      ],
+      "focus": "Updated by"
+    },
+    {
+      "press": 3,
+      "tabbable": [
+        4
+      ],
+      "focus": "Calendar events"
+    },
+    {
+      "press": 4,
+      "tabbable": [
+        5
+      ],
+      "focus": "Emails"
+    },
+    {
+      "press": 5,
+      "tabbable": [
+        6
+      ],
+      "focus": "Tasks"
+    },
+    {
+      "press": 6,
+      "tabbable": [
+        7
+      ],
+      "focus": "Last update"
+    },
+    {
+      "press": 7,
+      "tabbable": [
+        8
+      ],
+      "focus": "Events"
+    },
+    {
+      "press": 8,
+      "tabbable": [
+        9
+      ],
+      "focus": "Calendar Event Participants"
+    },
+    {
+      "press": 9,
+      "tabbable": [
+        10
+      ],
+      "focus": "Attachments"
+    },
+    {
+      "press": 10,
+      "tabbable": [
+        11
+      ],
+      "focus": "Deleted at"
+    },
+    {
+      "press": 11,
+      "tabbable": [
+        12
+      ],
+      "focus": "Message Participants"
+    },
+    {
+      "press": 12,
+      "tabbable": [
+        13
+      ],
+      "focus": "Opportunities"
+    },
+    {
+      "press": 13,
+      "tabbable": [
+        14
+      ],
+      "focus": "Lists"
+    },
+    {
+      "press": 14,
+      "tabbable": [
+        15
+      ],
+      "focus": "Notes"
+    },
+    {
+      "press": 15,
+      "tabbable": [
+        16
+      ],
+      "focus": "Customize fields"
+    },
+    {
+      "press": 16,
+      "tabbable": [
+        0
+      ],
+      "focus": "Chats"
+    },
+    {
+      "press": 17,
+      "tabbable": [
+        1
+      ],
+      "focus": "Avatar"
+    },
+    {
+      "press": 18,
+      "tabbable": [
+        2
+      ],
+      "focus": "Avatar File"
+    },
+    {
+      "press": 19,
+      "tabbable": [
+        3
+      ],
+      "focus": "Updated by"
+    },
+    {
+      "press": 20,
+      "tabbable": [
+        4
+      ],
+      "focus": "Calendar events"
+    }
+  ],
+  "walkUp": [
+    {
+      "press": 1,
+      "tabbable": [
+        3
+      ],
+      "focus": "Updated by"
+    },
+    {
+      "press": 2,
+      "tabbable": [
+        2
+      ],
+      "focus": "Avatar File"
+    },
+    {
+      "press": 3,
+      "tabbable": [
+        1
+      ],
+      "focus": "Avatar"
+    },
+    {
+      "press": 4,
+      "tabbable": [
+        0
+      ],
+      "focus": "Chats"
+    },
+    {
+      "press": 5,
+      "tabbable": [
+        0
+      ],
+      "focus": ""
+    },
+    {
+      "press": 6,
+      "tabbable": [
+        16
+      ],
+      "focus": "Customize fields"
+    },
+    {
+      "press": 7,
+      "tabbable": [
+        15
+      ],
+      "focus": "Notes"
+    },
+    {
+      "press": 8,
+      "tabbable": [
+        14
+      ],
+      "focus": "Lists"
+    },
+    {
+      "press": 9,
+      "tabbable": [
+        13
+      ],
+      "focus": "Opportunities"
+    },
+    {
+      "press": 10,
+      "tabbable": [
+        12
+      ],
+      "focus": "Message Participants"
+    },
+    {
+      "press": 11,
+      "tabbable": [
+        11
+      ],
+      "focus": "Deleted at"
+    },
+    {
+      "press": 12,
+      "tabbable": [
+        10
+      ],
+      "focus": "Attachments"
+    },
+    {
+      "press": 13,
+      "tabbable": [
+        9
+      ],
+      "focus": "Calendar Event Participants"
+    },
+    {
+      "press": 14,
+      "tabbable": [
+        8
+      ],
+      "focus": "Events"
+    },
+    {
+      "press": 15,
+      "tabbable": [
+        7
+      ],
+      "focus": "Last update"
+    },
+    {
+      "press": 16,
+      "tabbable": [
+        6
+      ],
+      "focus": "Tasks"
+    },
+    {
+      "press": 17,
+      "tabbable": [
+        5
+      ],
+      "focus": "Emails"
+    },
+    {
+      "press": 18,
+      "tabbable": [
+        4
+      ],
+      "focus": "Calendar events"
+    },
+    {
+      "press": 19,
+      "tabbable": [
+        3
+      ],
+      "focus": "Updated by"
+    },
+    {
+      "press": 20,
+      "tabbable": [
+        2
+      ],
+      "focus": "Avatar File"
+    }
+  ],
+  "atEnd": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "record-column-add-option"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "Avatar File",
+      "rect": {
+        "x": 1240,
+        "y": 165,
+        "w": 175,
+        "h": 32
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "-1",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "-1",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "0",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      2
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "downBoundary": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "record-column-add-option"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "Updated by",
+      "rect": {
+        "x": 1240,
+        "y": 199,
+        "w": 175,
+        "h": 32
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "-1",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "-1",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "-1",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "0",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "-1",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      3
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "downBoundary2": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "record-column-add-option"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "Calendar events",
+      "rect": {
+        "x": 1240,
+        "y": 233,
+        "w": 175,
+        "h": 32
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [
+      {
+        "i": 0,
+        "tabindex": "-1",
+        "text": "Chats"
+      },
+      {
+        "i": 1,
+        "tabindex": "-1",
+        "text": "Avatar"
+      },
+      {
+        "i": 2,
+        "tabindex": "-1",
+        "text": "Avatar File"
+      },
+      {
+        "i": 3,
+        "tabindex": "-1",
+        "text": "Updated by"
+      },
+      {
+        "i": 4,
+        "tabindex": "0",
+        "text": "Calendar events"
+      },
+      {
+        "i": 5,
+        "tabindex": "-1",
+        "text": "Emails"
+      },
+      {
+        "i": 6,
+        "tabindex": "-1",
+        "text": "Tasks"
+      },
+      {
+        "i": 7,
+        "tabindex": "-1",
+        "text": "Last update"
+      },
+      {
+        "i": 8,
+        "tabindex": "-1",
+        "text": "Events"
+      },
+      {
+        "i": 9,
+        "tabindex": "-1",
+        "text": "Calendar Event Partici"
+      },
+      {
+        "i": 10,
+        "tabindex": "-1",
+        "text": "Attachments"
+      },
+      {
+        "i": 11,
+        "tabindex": "-1",
+        "text": "Deleted at"
+      },
+      {
+        "i": 12,
+        "tabindex": "-1",
+        "text": "Message Participants"
+      },
+      {
+        "i": 13,
+        "tabindex": "-1",
+        "text": "Opportunities"
+      },
+      {
+        "i": 14,
+        "tabindex": "-1",
+        "text": "Lists"
+      },
+      {
+        "i": 15,
+        "tabindex": "-1",
+        "text": "Notes"
+      },
+      {
+        "i": 16,
+        "tabindex": "-1",
+        "text": "Customize fields"
+      }
+    ],
+    "itemTabindexTally": {
+      "zero": 1,
+      "minus1": 16,
+      "none": 0
+    },
+    "tabbableIndexes": [
+      4
+    ],
+    "dialogs": [
+      {
+        "cls": [
+          "t-popover-content",
+          "record-column-add-popover"
+        ],
+        "ariaLabel": null,
+        "rect": {
+          "x": 1235,
+          "y": 127,
+          "w": 200,
+          "h": 256
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "afterEscape": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "button",
+      "cls": [
+        "t-popover-trigger"
+      ],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": "0",
+      "placeholder": null,
+      "text": "",
+      "rect": {
+        "x": 1416,
+        "y": 88,
+        "w": 32,
+        "h": 31
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0,
+      "none": 0
+    },
+    "tabbableIndexes": [],
+    "dialogs": [],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "rowClicked": true,
+  "panelOpen": {
+    "url": "/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "focus": {
+      "tag": "body",
+      "cls": [],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": null,
+      "placeholder": null,
+      "text": "You need to enable JavaScrip",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0,
+      "none": 0
+    },
+    "tabbableIndexes": [],
+    "dialogs": [
+      {
+        "cls": [
+          "record-side-panel"
+        ],
+        "ariaLabel": "Record details",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "cls": [
+        "record-side-panel-shell"
+      ],
+      "present": true,
+      "rect": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "style": {
+        "position": "fixed",
+        "inset": "0px 0px 0px 1040px",
+        "zIndex": "21",
+        "width": "400px",
+        "height": "900px"
+      },
+      "dataState": "open",
+      "shellCls": [
+        "record-side-panel-shell"
+      ],
+      "ariaModal": null,
+      "inert": false
+    },
+    "closeControls": [
+      {
+        "tag": "button",
+        "rect": {
+          "x": 1408,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        },
+        "cls": [
+          "side-panel-icon-button",
+          "side-panel-icon-button-outline"
+        ]
+      }
+    ],
+    "listRowsVisible": 1
+  },
+  "panelEscape": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "body",
+      "cls": [],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": null,
+      "placeholder": null,
+      "text": "You need to enable JavaScrip",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0,
+      "none": 0
+    },
+    "tabbableIndexes": [],
+    "dialogs": [],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  },
+  "rowClickedAgain": true,
+  "panelOpenAgain": {
+    "url": "/objects/people?panel=%2Fobjects%2Fpeople%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+    "focus": {
+      "tag": "body",
+      "cls": [],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": null,
+      "placeholder": null,
+      "text": "You need to enable JavaScrip",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0,
+      "none": 0
+    },
+    "tabbableIndexes": [],
+    "dialogs": [
+      {
+        "cls": [
+          "record-side-panel"
+        ],
+        "ariaLabel": "Record details",
+        "rect": {
+          "x": 1040,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        },
+        "visible": true
+      }
+    ],
+    "sidePanel": {
+      "cls": [
+        "record-side-panel-shell"
+      ],
+      "present": true,
+      "rect": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      },
+      "style": {
+        "position": "fixed",
+        "inset": "0px 0px 0px 1040px",
+        "zIndex": "21",
+        "width": "400px",
+        "height": "900px"
+      },
+      "dataState": "open",
+      "shellCls": [
+        "record-side-panel-shell"
+      ],
+      "ariaModal": null,
+      "inert": false
+    },
+    "closeControls": [
+      {
+        "tag": "button",
+        "rect": {
+          "x": 1408,
+          "y": 11.5,
+          "w": 24,
+          "h": 24
+        },
+        "cls": [
+          "side-panel-icon-button",
+          "side-panel-icon-button-outline"
+        ]
+      }
+    ],
+    "listRowsVisible": 1
+  },
+  "closeClicked": true,
+  "panelClosedByButton": {
+    "url": "/objects/people",
+    "focus": {
+      "tag": "body",
+      "cls": [],
+      "ariaLabel": null,
+      "role": null,
+      "tabindex": null,
+      "placeholder": null,
+      "text": "You need to enable JavaScrip",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "w": 1440,
+        "h": 900
+      },
+      "disabled": false
+    },
+    "focusInPanel": false,
+    "options": [],
+    "itemTabindexTally": {
+      "zero": 0,
+      "minus1": 0,
+      "none": 0
+    },
+    "tabbableIndexes": [],
+    "dialogs": [],
+    "sidePanel": {
+      "present": false
+    },
+    "closeControls": [],
+    "listRowsVisible": 1
+  }
+}
