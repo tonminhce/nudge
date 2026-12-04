@@ -1,0 +1,5 @@
+measured_at=2026-12-04T08:0xZ
+port_sha=a8efc280
+artifact=rust/parity/backend/api-surface-diff-2026-12-04-a8efc280-seeded.json
+rows=62 groups=48 measurement_gaps=2 dataDerived=0
+byKind={'deprecation-unmeasurable': 2, 'error-contentType': 8, 'error-hasLocations': 6, 'framing': 3, 'introspection': 1, 'op-extra': 6, 'route-extra': 35, 'route-missing': 1}

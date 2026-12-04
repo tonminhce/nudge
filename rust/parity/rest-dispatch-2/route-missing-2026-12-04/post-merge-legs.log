@@ -1,0 +1,40 @@
+START=2026-12-04T07:55:29Z TIP=196b0031
+FREE_KIB=32361872
+FMT_RC=0
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch-2/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 34s
+     Running unittests src/lib.rs (target/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 21 tests
+test rest_metadata::tests::the_delete_bodies_follow_the_upstream_controller_returns ... ok
+test rest_metadata::tests::the_child_lists_answer_empty_for_an_absent_parent ... ok
+test rest_metadata::tests::every_metadata_entity_exposes_the_reference_route_pair ... ok
+test rest_metadata::tests::every_forwarded_item_route_names_the_reference_exception ... ok
+test rest_metadata::tests::only_api_keys_and_webhooks_leave_the_metadata_prefix ... ok
+test rest_metadata::tests::the_record_path_uuid_check_follows_the_reference_version_and_variant_rules ... ok
+test rest_metadata::tests::the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... ok
+test rest_metadata::tests::the_reference_puts_only_objects_and_fields ... ok
+test rest_metadata::tests::the_pagination_query_matches_the_reference_parser ... ok
+test rest_metadata::tests::the_reference_query_parameters_forward_to_the_metadata_roots ... ok
+test rest_metadata::tests::the_rest_envelopes_follow_the_measured_reference_wrappers ... ok
+test rest_metadata::tests::undeclared_verbs_are_classified_like_the_reference_router ... ok
+test rest_metadata::tests::metadata_id_cursors_page_descending_and_identity_cursors_page_in_order ... ok
+test rest_metadata::tests::the_record_plane_rejections_keep_the_measured_reference_bodies ... ok
+test rest_metadata::tests::the_unauthenticated_metadata_refusal_keeps_the_record_plane_body ... ok
+test rest_metadata::tests::the_metadata_tail_still_refuses_anonymous_and_undeclared_verbs ... ok
+test rest_metadata::tests::metadata_paths_no_longer_resolve_as_records_of_the_metadata_object ... ok
+test rest_metadata::tests::the_record_plane_still_serves_every_other_rest_path ... ok
+test rest_metadata::tests::a_rejected_metadata_identifier_answers_the_measured_nest_pipe_body ... ok
+test rest_metadata::tests::an_unknown_metadata_tail_answers_the_record_path_verdicts ... ok
+test rest_metadata::tests::the_collection_and_item_paths_split_on_the_measured_reference_shapes ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 2585 filtered out; finished in 0.02s
+
+TEST_RC=0
+MARK test rest_metadata::tests::every_metadata_entity_exposes_the_reference_route_pair ... ok
+MARK test rest_metadata::tests::the_record_path_uuid_check_follows_the_reference_version_and_variant_rules ... ok
+MARK test rest_metadata::tests::the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... ok
+MARK test rest_metadata::tests::a_rejected_metadata_identifier_answers_the_measured_nest_pipe_body ... ok
+MARK test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 2585 filtered out; finished in 0.02s
+ERROR_LINES=0
+DONE=2026-12-04T07:57:06Z

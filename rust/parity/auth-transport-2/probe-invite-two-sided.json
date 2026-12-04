@@ -1,0 +1,78 @@
+{
+ "referenceUrl": "http://127.0.0.1:3001 (read-only)",
+ "portUrl": "http://127.0.0.1:3067/metadata",
+ "rows": [
+  {
+   "op": "checkWorkspaceInviteHashIsValid",
+   "query": "query{ checkWorkspaceInviteHashIsValid(inviteHash: \"doesnotexist123\"){ isValid } }",
+   "usesRealPortHash": false,
+   "reference": {
+    "http": 200,
+    "body": "{\"data\":{\"checkWorkspaceInviteHashIsValid\":{\"isValid\":false}}}"
+   },
+   "port": {
+    "http": 200,
+    "body": "{\"data\":{\"checkWorkspaceInviteHashIsValid\":{\"isValid\":false}}}"
+   },
+   "agreement": {
+    "http": true,
+    "message": true,
+    "note": null
+   }
+  },
+  {
+   "op": "checkWorkspaceInviteHashIsValid",
+   "query": "query{ checkWorkspaceInviteHashIsValid(inviteHash: \"nope-nope\"){ isValid } }",
+   "usesRealPortHash": false,
+   "reference": {
+    "http": 200,
+    "body": "{\"errors\":[{\"message\":\"inviteHash must be longer than or equal to 10 characters\",\"extensions\":{\"code\":\"BAD_USER_INPUT\",\"userFriendlyMessage\":\"An error occurred.\"}}],\"data\":null}"
+   },
+   "port": {
+    "http": 200,
+    "body": "{\"data\":null,\"errors\":[{\"message\":\"inviteHash must be longer than or equal to 10 characters\",\"extensions\":{\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}"
+   },
+   "agreement": {
+    "http": true,
+    "message": true,
+    "note": null
+   }
+  },
+  {
+   "op": "findWorkspaceFromInviteHash",
+   "query": "query{ findWorkspaceFromInviteHash(inviteHash: \"doesnotexist123\"){ id displayName } }",
+   "usesRealPortHash": false,
+   "reference": {
+    "http": 200,
+    "body": "{\"errors\":[{\"message\":\"Workspace does not exist\",\"extensions\":{\"subCode\":\"INVALID_INPUT\",\"userFriendlyMessage\":\"Workspace does not exist.\",\"code\":\"BAD_USER_INPUT\"}}],\"data\":null}"
+   },
+   "port": {
+    "http": 200,
+    "body": "{\"data\":null,\"errors\":[{\"message\":\"Workspace does not exist\",\"extensions\":{\"subCode\":\"INVALID_INPUT\",\"userFriendlyMessage\":\"Workspace does not exist.\",\"code\":\"BAD_USER_INPUT\"}}]}"
+   },
+   "agreement": {
+    "http": true,
+    "message": true,
+    "note": null
+   }
+  },
+  {
+   "op": "findWorkspaceFromInviteHash",
+   "query": "query{ findWorkspaceFromInviteHash(inviteHash: \"a9bc3907-146c-49a8-9815-0d394308934c\"){ id displayName } }",
+   "usesRealPortHash": true,
+   "reference": {
+    "http": 200,
+    "body": "{\"errors\":[{\"message\":\"Workspace does not exist\",\"extensions\":{\"subCode\":\"INVALID_INPUT\",\"userFriendlyMessage\":\"Workspace does not exist.\",\"code\":\"BAD_USER_INPUT\"}}],\"data\":null}"
+   },
+   "port": {
+    "http": 200,
+    "body": "{\"data\":{\"findWorkspaceFromInviteHash\":{\"id\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"displayName\":\"My Workspace\"}}}"
+   },
+   "agreement": {
+    "http": true,
+    "message": null,
+    "note": "the hash belongs to this port's database, so the reference cannot resolve it; this leg proves the root returns a workspace on the port, not a two-sided shape match"
+   }
+  }
+ ]
+}

@@ -123,7 +123,7 @@ post /auth/resend-email-verification-token "{\"email\":\"$AT_EMAIL\"}"
 check "tokens: resend verification gated" 400 "$STATUS"
 check_value "  gated code" "$([ "$(error_code)" = "EMAIL_VERIFICATION_NOT_REQUIRED" ] || [ "$(error_code)" = "EMAIL_ALREADY_VERIFIED" ] && echo 1 || echo 0)"
 
-post /auth/workspace-invite-hash-valid "{\"inviteHash\":\"not-a-hash-$SUFFIX\"}"
+meta_post "{\"query\":\"query validHash(\$inviteHash: String!){ checkWorkspaceInviteHashIsValid(inviteHash: \$inviteHash){ isValid } }\",\"variables\":{\"inviteHash\":\"not-a-hash-$SUFFIX\"}}"
 check "tokens: unknown invite hash invalid" 200 "$STATUS"
 check_value "  isValid false" "$(printf '%s' "$BODY" | grep -c '"isValid":false')"
 
@@ -137,17 +137,18 @@ check_value "  inviter token present" "$([ -n "$AT_INVITER_TOKEN" ] && echo 1 ||
 AT_INVITE_HASH="$(at_db "SELECT \"inviteHash\" FROM core.\"workspace\" WHERE id = '$AT_INV_WS_ID'")"
 check_value "  invite hash present" "$([ -n "$AT_INVITE_HASH" ] && echo 1 || echo 0)"
 
-post /auth/workspace-invite-hash-valid "{\"inviteHash\":\"$AT_INVITE_HASH\"}"
+meta_post "{\"query\":\"query validHash(\$inviteHash: String!){ checkWorkspaceInviteHashIsValid(inviteHash: \$inviteHash){ isValid } }\",\"variables\":{\"inviteHash\":\"$AT_INVITE_HASH\"}}"
 check "tokens: invite hash valid" 200 "$STATUS"
 check_value "  isValid true" "$(printf '%s' "$BODY" | grep -c '"isValid":true')"
 
-post /auth/workspace-from-invite-hash "{\"inviteHash\":\"$AT_INVITE_HASH\"}"
+meta_post "{\"query\":\"query inviteWorkspace(\$inviteHash: String!){ findWorkspaceFromInviteHash(inviteHash: \$inviteHash){ id displayName } }\",\"variables\":{\"inviteHash\":\"$AT_INVITE_HASH\"}}"
 check "tokens: workspace from invite hash" 200 "$STATUS"
 check_value "  returns the workspace id" "$(printf '%s' "$BODY" | grep -c "\"id\":\"$AT_INV_WS_ID\"")"
 
-post /auth/workspace-from-invite-hash "{\"inviteHash\":\"not-a-hash-$SUFFIX\"}"
-check "tokens: workspace from unknown hash rejected" 400 "$STATUS"
-check_value "  workspace does not exist" "$(printf '%s' "$BODY" | grep -c 'Workspace does not exist.')"
+meta_post "{\"query\":\"query inviteWorkspace(\$inviteHash: String!){ findWorkspaceFromInviteHash(inviteHash: \$inviteHash){ id displayName } }\",\"variables\":{\"inviteHash\":\"not-a-hash-$SUFFIX\"}}"
+check "tokens: workspace from unknown hash rejected" 200 "$STATUS"
+check_value "  workspace does not exist" "$(printf '%s' "$BODY" | grep -c 'Workspace does not exist')"
+check_value "  rejected as invalid input" "$([ "$(error_sub_code)" = "INVALID_INPUT" ] && echo 1 || echo 0)"
 
 post /auth/workspace-invitations "{\"emails\":[\"$AT_EMAIL\"]}"
 check "tokens: invitations need auth" 401 "$STATUS"

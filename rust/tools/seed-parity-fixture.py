@@ -82,11 +82,21 @@ def gql(origin, token, path, query):
 def access_token(origin, creds, signed_up_token, workspace_id):
     if signed_up_token:
         return signed_up_token
-    body = {"email": creds["email"], "password": creds["password"]}
-    if workspace_id:
-        body["workspaceId"] = workspace_id
-    login = post(origin, "/auth/login-token", body)
-    login_token = login.get("loginToken")
+    login = gql(
+        origin,
+        None,
+        "/metadata",
+        "mutation signIn { signIn(email: %s, password: %s) { availableWorkspaces "
+        "{ availableWorkspacesForSignIn { id loginToken } } } }"
+        % (json.dumps(creds["email"]), json.dumps(creds["password"])),
+    )
+    entries = (
+        (((login.get("data") or {}).get("signIn") or {}).get("availableWorkspaces") or {}).get(
+            "availableWorkspacesForSignIn"
+        )
+        or []
+    )
+    login_token = entries[0].get("loginToken") if entries else None
     if not login_token:
         return None
     exchanged = gql(

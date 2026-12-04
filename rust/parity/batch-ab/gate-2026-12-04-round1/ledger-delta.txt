@@ -1,0 +1,18 @@
+measured_at=2026-12-04T07:55:50Z
+port_sha=9b93b1e9
+instrument=sh rust/tools/measure-batch-ledger.sh
+instrument_log=/tmp/measure-ledger-075519.log
+BUILD_RC=0
+GUARD=depinfo sources=315 newer_than_bin=0
+BIN_FRESH=1
+SEED_RC=0
+MEASURE_RC=0
+rows_before=69
+rows_after=65
+groups_before=53
+groups_after=52
+measurement_gaps_before=6
+measurement_gaps_after=4
+closed_by_kind=deprecation-unmeasurable 4->2 (meta-converge 190bad4cd declared RichTextBody + IndexFilter on the /metadata plane; the core half stays open for core-introspection), route-missing 3->1 (rest-dispatch 1c41b3c8 #251)
+unchanged_by_kind=route-extra 37, error-contentType 7, error-hasLocations 6, op-extra 6, framing 3, error-envelope 2, introspection 1
+dataDerived=0

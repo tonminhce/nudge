@@ -1,0 +1,80 @@
+[
+ {
+  "path": "/auth/check-user",
+  "op": "checkUserExists",
+  "query": "query{ checkUserExists(email: \"probe@local.test\"){ exists availableWorkspacesCount isEmailVerified } }",
+  "rest": {
+   "http": 200,
+   "body": "{\"exists\":true}"
+  },
+  "graphql": {
+   "http": 200,
+   "body": "{\"data\":{\"checkUserExists\":{\"exists\":true,\"availableWorkspacesCount\":1,\"isEmailVerified\":false}}}"
+  }
+ },
+ {
+  "path": "/auth/check-user",
+  "op": "checkUserExists-invalid",
+  "query": "query{ checkUserExists(email: \"not-an-email\"){ exists availableWorkspacesCount } }",
+  "rest": {
+   "http": 200,
+   "body": "{\"exists\":false}"
+  },
+  "graphql": {
+   "http": 200,
+   "body": "{\"data\":null,\"errors\":[{\"message\":\"Email is not a valid email address\",\"extensions\":{\"subCode\":\"INVALID_INPUT\",\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}"
+  }
+ },
+ {
+  "path": "/auth/me",
+  "op": "currentUser",
+  "query": "query{ currentUser{ id email firstName lastName } }",
+  "rest": {
+   "http": 200,
+   "body": "{\"user\":{\"id\":\"e0b86d82-abdf-41cb-81b5-e09f2cb30ed6\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\"},\"workspace\":{\"id\":\"225e7928-607e-438c-b6c2-950a7b675206\",\"displayName\":\"My Workspace\",\"subdomain\":\"ws-2190d9uoeg8tjf8kgv258ik1y\"},"
+  },
+  "graphql": {
+   "http": 200,
+   "body": "{\"data\":{\"currentUser\":{\"id\":\"e0b86d82-abdf-41cb-81b5-e09f2cb30ed6\",\"email\":\"probe@local.test\",\"firstName\":\"\",\"lastName\":\"\"}}}"
+  }
+ },
+ {
+  "path": "/auth/workspace-invite-hash-valid",
+  "op": "checkWorkspaceInviteHashIsValid",
+  "query": "query{ checkWorkspaceInviteHashIsValid(inviteHash: \"nope-nope\"){ isValid } }",
+  "rest": {
+   "http": 200,
+   "body": "{\"isValid\":false}"
+  },
+  "graphql": {
+   "http": 200,
+   "body": "{\"data\":null,\"errors\":[{\"message\":\"inviteHash must be longer than or equal to 10 characters\",\"extensions\":{\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}"
+  }
+ },
+ {
+  "path": "/auth/workspace-from-invite-hash",
+  "op": "findWorkspaceFromInviteHash",
+  "query": "query{ findWorkspaceFromInviteHash(inviteHash: \"nope-nope\"){ id displayName } }",
+  "rest": {
+   "http": 400,
+   "body": "{\"statusCode\":400,\"messages\":[\"Workspace does not exist.\"],\"error\":\"INVALID_INPUT\"}"
+  },
+  "graphql": {
+   "http": 200,
+   "body": "{\"data\":null,\"errors\":[{\"message\":\"inviteHash must be longer than or equal to 10 characters\",\"extensions\":{\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}"
+  }
+ },
+ {
+  "path": "/auth/sign-out",
+  "op": "signOut",
+  "query": "mutation{ signOut(refreshToken: \"sess_garbage\") }",
+  "rest": {
+   "http": 200,
+   "body": "{\"success\":true}"
+  },
+  "graphql": {
+   "http": 200,
+   "body": "{\"data\":{\"signOut\":true}}"
+  }
+ }
+]

@@ -4,8 +4,9 @@
 Usage: python3 rust/tools/mint-port-token.py [origin] [out-file]
 
 Reads email/password from /tmp/nudge-parity-creds.json (or NUDGE_PARITY_CREDS),
-resolves the workspace id from the core schema of the parity database, then walks
-/auth/login-token and /auth/tokens. Prints only lengths, never the token.
+resolves the workspace id from the core schema of the parity database, then exchanges the credentials over the
+/metadata GraphQL plane (signIn -> getAuthTokensFromLoginToken). Prints only
+lengths, never the token.
 """
 
 import json
@@ -25,6 +26,20 @@ def post(url, payload):
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        return {"_http": error.code, "_body": error.read()[:200].decode("utf8", "replace")}
+
+
+def graphql(url, query):
+    request = urllib.request.Request(
+        url,
+        data=json.dumps({"query": query}).encode(),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
@@ -66,20 +81,37 @@ def main():
     if not workspace:
         print("workspace id not found")
         return 1
-    login = post(
-        f"{origin}/auth/login-token",
-        {
-            "email": creds["email"],
-            "password": creds["password"],
-            "workspaceId": workspace,
-        },
+    login = graphql(
+        f"{origin}/metadata",
+        "mutation signIn { signIn(email: %s, password: %s) { availableWorkspaces "
+        "{ availableWorkspacesForSignIn { id loginToken } } } }"
+        % (json.dumps(creds["email"]), json.dumps(creds["password"])),
     )
-    token = post(
-        f"{origin}/auth/tokens",
-        {"loginToken": login.get("loginToken"), "workspaceId": workspace},
-    ).get("accessToken")
-    if not token:
+    entries = (
+        (((login.get("data") or {}).get("signIn") or {}).get("availableWorkspaces") or {}).get(
+            "availableWorkspacesForSignIn"
+        )
+        or []
+    )
+    login_token = entries[0].get("loginToken") if entries else None
+    if not login_token:
         print("mint failed:", json.dumps(login)[:160])
+        return 1
+    exchanged = graphql(
+        f"{origin}/metadata",
+        "mutation ex { getAuthTokensFromLoginToken(loginToken: %s, origin: %s) "
+        "{ tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+        % (json.dumps(login_token), json.dumps(origin)),
+    )
+    token = (
+        (
+            (((exchanged.get("data") or {}).get("getAuthTokensFromLoginToken") or {}).get("tokens"))
+            or {}
+        ).get("accessOrWorkspaceAgnosticToken")
+        or {}
+    ).get("token")
+    if not token:
+        print("token exchange failed:", json.dumps(exchanged)[:160])
         return 1
     with open(out, "w") as handle:
         json.dump({"origin": origin, "token": token, "workspaceId": workspace}, handle)
