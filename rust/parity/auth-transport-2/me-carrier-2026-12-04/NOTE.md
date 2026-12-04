@@ -7,7 +7,8 @@ is one of them.
 
 ## 1. The row
 
-Generated block, `rust/UI_PARITY.md:6999`:
+Generated block, `rust/UI_PARITY.md:6998` on the merged tip (it read `:6999` before the `c8e55770`
+merge shifted the authored region by one line):
 
 ```
 | rest | route-extra | rest-route-extra | reference cannot route /auth/me for any method the
@@ -19,6 +20,9 @@ The differ harvests `route-extra` rows from `.route("<path>")` literals in the p
 the row exists while the registration exists and cannot exist once it is deleted.
 
 ## 2. What was deleted and what carries the flow now
+
+(`auth/routes.rs` line numbers in this section are on the **pre-deletion** tree `6becd47c`; on the tip
+only the pin literals at `:368`/`:375` still mention the path.)
 
 * `.route("/auth/me", get(me))` at `auth/routes.rs:26` — **deleted**.
 * `async fn me(State<AppState>, AuthContext)` (`auth/routes.rs:285`-`:347`), the handler that re-ran
@@ -95,10 +99,22 @@ Callers, same extension set the differ's caller walk uses (`.rs .py .mjs .js .ts
   tests the `/auth/` prefix, so those assertions are unchanged), and the 1 remaining line is the new
   pin's own literal asserting the path is **not** in the router.
 * instrument mapping kept as documentation: `tools/build-rest-route-artifact.py:47` maps the path to
-  `currentUser`; the already-`REMOVED` routes keep their `OPS` entries, so this one stays too. That
-  file's `REMOVED` list is **not** edited here: its artifact is generated from `/tmp` snapshots of a
-  different branch base, and changing the list without re-running the instrument would desynchronise
-  the script from the tracked JSON.
+  `currentUser`; the already-`REMOVED` routes keep their `OPS` entries (`/auth/otp/recovery/revoke`
+  is in both lists), so this one stays too. What is **missing** for the tooling owner is the path in
+  that file's `REMOVED` list (`:32`-`:38`). Read the decision tree rather than guess the effect: the
+  row loop at `:197` iterates `set(port_routes) | set(reported) | set(FALLBACK_PATHS)` and `reported`
+  is built from the tracked snapshot `rust/parity/backend/api-surface-diff-2026-12-02.json` at `:173`,
+  so the path is still visited after my deletion; without the `REMOVED` entry it falls past `:249`
+  into the `OPS` branch at `:273` and — implemented carrier, zero callers — gets labelled
+  `deletion-candidate` at `:281` instead of `removed`. That is a label in the REST artifact, not a
+  ledger row: the differ harvests `route-extra` from `.route(` literals, so the row still closes
+  either way.
+* **I did not add the `REMOVED` entry and did not run that builder.** Beyond ownership
+  (`rust/tools/**` belongs to the rest-dispatch lane), its inputs are Dec-2 `/tmp` snapshots
+  (`/tmp/port-routes.json`, `/tmp/port-routes-after.json`, `/tmp/ref-rest-surface.json`) taken on a
+  different branch base, and it writes JSON at `:392` — running it by hand would overwrite the tracked
+  artifact with stale state. The `REMOVED` line and a re-run belong in the same batch as the owner's
+  next measure.
 * one-off capture probes under `parity/auth-transport-2/` (`probe-*.py`, 16 lines): unchanged. None is
   invoked by CI (`grep -rn 'probe-missing-token\|probe-unauth-contract' .github rust/tools` → nothing)
   or by `measure-batch-ledger.sh`; they are dated evidence of the old behaviour.
@@ -106,7 +122,12 @@ Callers, same extension set the differ's caller walk uses (`.rs .py .mjs .js .ts
 ## 5. Suite, before and after, on a CI-reproducing boot
 
 Both runs: lane binary, `:3000`, `SERVER_URL=FRONTEND_URL=http://localhost:3000`, `NODE_ENV=development`,
-`nudge_ui_parity`, short `SUFFIX` (`date +%H%M%S`), replay `sh /tmp/at-suite-run.sh <label>`.
+`nudge_ui_parity`, short `SUFFIX` (`date +%H%M%S`), replay
+`sh rust/parity/auth-transport-2/me-carrier-2026-12-04/at-suite-run.sh <label>` (tracked; boots the
+lane binary on `:3000`, runs `tools/auth-e2e.sh`, stops the server, writes
+`/tmp/e2e-suite-<label>.log`). The runner's `rust/target/debug/nudge-server` is in-lane: this
+worktree's `rust/target` is a symlink to `/tmp/nudge-target-auth-transport`, so no leg here touches
+the canonical `rust/target` the gate compiles from.
 
 | run | checks | failures | failure identities |
 | --- | --- | --- | --- |
@@ -144,8 +165,9 @@ me_literals_left_in_routes_rs=1                 (the pin's own assertion literal
 The flip re-registers the path inside the router using a surviving handler
 (`.route("/auth/me", get(roles))`), so it compiles and only the registration literal changes. Exactly
 the new leg goes red and the check-user pin stays green, which is what makes the pin non-vacuous.
-Replay: `sh /tmp/me-flip.sh` (it restores from a copy, never `git checkout --`, because the worktree
-holds this lane's uncommitted work).
+Replay: `sh rust/parity/auth-transport-2/me-carrier-2026-12-04/me-flip.sh` (tracked beside this note;
+it restores from a copy, never `git checkout --`, because the worktree holds this lane's uncommitted
+work, and it rewrites `flip-2026-12-04.log` in place).
 
 `auth/error.rs` carried exactly two literals naming the dropped path (`:169` and `:200`, both
 arguments to `AuthError::missing_credential`). Both were repointed to
@@ -178,3 +200,50 @@ A superseded session refuses on both planes, but the metadata plane files it und
 (`superseded-probe.txt`), which preserves the decision without blessing the code. Whether the
 reference maps a revoked/superseded session to `UNAUTHENTICATED` on its metadata plane is a
 `metadata/api/**` question and I did not edit it.
+
+## 9. Merge of `c8e55770` and the post-merge re-verification
+
+Merge base was exactly this lane's previous tip `6becd47c`, so the merge (`88b836e4`, `--no-ff`, ref
+passed explicitly) brought main's 65 files and nothing else. Scope check first: of those 65, only
+**one** Rust file intersects anything I compile — `crates/server/src/routes/rest_clusters/emailing.rs`
+— and **none** touches `crates/server/src/auth/**`, `tools/auth-e2e.sh` or `tools/e2e/**`
+(`git diff --name-only 6becd47c 88b836e4` for those paths returns nothing). The single `UI_PARITY.md`
+collision is in the authored region only:
+
+| check on the merged tip | value |
+| --- | --- |
+| generated block extracted from `HEAD` vs from `c8e55770` | `cmp` equal, both 112 lines |
+| `^&#124; ` lines inside the block | 44 = header + separator + **42** data rows |
+| `rest / route-extra` rows in the block | **29**, one of them `/auth/me` at `:6998` |
+| GENERATED marker lines in the file | 5 (one real pair at `6945`/`7030`, three prose mentions at `6919`, `11749`, `12086`) |
+| my authored subsection occurrences | 1 |
+
+Code legs after the merge, all with `CARGO_TARGET_DIR=/tmp/nudge-target-auth-transport`:
+
+```
+FMT_RC=0                 cargo fmt --all --check
+CHECK_RC=0               cargo check -p nudge-server --all-targets   (Finished in 45.66s, 0 ^error lines)
+AUTH_LIB_RC=0            cargo test -p nudge-server --lib -- auth::
+  test result: ok. 190 passed; 0 failed; 0 ignored; 0 measured; 2482 filtered out
+```
+
+The suite was **not** re-run after the merge: the merge moved no file the harness boots or asserts, and
+the two pre-merge runs (`me2`, `me3`) were byte-identical at 427 checks / 4 failures. Gate AX
+(`test-workspace.sh` pid 47219) was live throughout, so no canonical harness leg and no ledger
+re-measure happened here (§7).
+
+## 10. Next group, census only (no work done)
+
+`/auth/otp` x9 (`two_factor.rs:1845`-`:1853`) is the next block in the agreed order, and nothing in it
+is stub-blocked: the nine carriers named at `build-rest-route-artifact.py:51`-`:59` each appear as a
+root-name literal inside `metadata/api/**` (4-6 hits apiece; `:60`/`:61` are the two already-`REMOVED`
+recovery paths), and **none** of the nine is in `STUB_ROOTS` (`service.rs:12361`, 12 entries: eight
+`agentChat*`/`agentRun*`, two `aiChat*`, plus `apiKey` and `apiKeys`). A literal being present is not
+yet proof of a live arm — the per-root `200 data` probe is part of the otp close, not of this census.
+Callers: 19 legs in `tools/e2e/two-factor.inc.sh`, 6 mapping lines in the artifact builder, 0 in
+`front-app`/`front-core`. The 9 hits under `rust/crates` are the registrations themselves, not callers.
+
+Two groups further down the order do have a name mismatch I should resolve before dispatching: no
+`metadata/api` literal declares `createWorkspaceInvitation`, `acceptWorkspaceInvitation`,
+`twoFactorAuthMethods` or `exchangeSSOCode` — those paths likely travel under different root names, so
+each needs its carrier located (or escalated as a stub) rather than assumed.
