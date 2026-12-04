@@ -1,0 +1,6 @@
+FAIL dispatch-clear-selftest: same error status, different envelope keys cleared, so an unmatched pair is back to being silent
+FAIL dispatch-clear-selftest: same error status, different envelope keys reported None instead of naming 'envelope'
+FAIL dispatch-clear-selftest: both succeed on different top-level keys cleared, so an unmatched pair is back to being silent
+FAIL dispatch-clear-selftest: both succeed on different top-level keys reported None instead of naming 'envelope'
+FAIL dispatch-clear-selftest: a 200 pair where the closed side carries a key the other head never reaches cleared, so an unmatched pair is back to being silent
+FAIL dispatch-clear-selftest: a 200 pair where the closed side carries a key the other head never reaches reported None instead of naming 'envelope'

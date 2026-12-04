@@ -1,0 +1,16 @@
+=== hardcoded api-surface-diff.py:<number> literals ===
+=== dynamic self-anchors ===
+2270:            os.path.dirname(os.path.abspath(__file__)), "api-surface-diff.py")).splitlines()
+2274:    source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+2639:    differ_src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+3491:    source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+6468:REF_SCAN_ANCHOR = "rust/tools/api-surface-diff.py:%d" % collect_reference_routes.__code__.co_firstlineno
+=== did my diff add any row-emitting call or change row text? ===
+2
+added_lines_total=61	0	rust/tools/api-surface-diff.py
+=== anchors that cite this file at measure time ===
+6468:REF_SCAN_ANCHOR = "rust/tools/api-surface-diff.py:%d" % collect_reference_routes.__code__.co_firstlineno
+=== current REF_SCAN_ANCHOR value resolved at import ===
+REF_SCAN_ANCHOR=rust/tools/api-surface-diff.py:6407
+COERCION_ANCHOR=rust/crates/server/src/query/entry/graphql.rs:1608
+SELFANCHOR_DONE=2026-12-04T00:17:39Z

@@ -1,0 +1,3 @@
+   Compiling nudge-core v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-mount/rust/crates/core)
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-mount/rust/crates/server)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 53.36s

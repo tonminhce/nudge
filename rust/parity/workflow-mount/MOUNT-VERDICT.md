@@ -101,6 +101,14 @@ single-server topology. That is precisely the "works only in unit tests, not the
   exists only at `consumers.rs:74` (inside the `if install(state,true)` block) and
   `nudge worker consuming` only at `lib.rs:87`; the capture script passes `bash -n`.
 
+## Runtime legs — outcome
+
+- **Leg A green** (`legA_RC=0`, `build_rc=0`): the live `nudge-worker` process logs
+  `workflow trigger dispatcher installed` (`consumers.rs:74`) while the live `nudge-server` process
+  logs it **zero** times. Full evidence + rc markers in `RUNTIME-PROOF.md` and `out/`.
+- Leg B recorded as a snapshot (`legB_RC=CAPTURED`): 0 `pendingWakeUp` rows, empty wake queue. An
+  engine-driven WAIT resume is not claimed here — see the ceiling section in `RUNTIME-PROOF.md`.
+
 ## Open items
 
 - Runtime leg A (worker startup log "workflow trigger dispatcher installed" from the real

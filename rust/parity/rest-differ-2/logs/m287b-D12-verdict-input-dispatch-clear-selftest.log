@@ -1,0 +1,1 @@
+FAIL dispatch-clear-selftest: the REST leg does not compare the two heads it probed, so the verdict is computed over something other than the captured answer pair
