@@ -1,0 +1,1207 @@
+ANCHOR_CHECK=ok flips=21 legs=35
+DISK_AVAIL_KIB=6490720 floor=3000000 at=2026-12-04T02:44:22Z
+DB_READY=1
+REDIS_READY=1
+REDIS_PORT=3049 owner=lane
+ANCHOR_CHECK=ok flips=21 legs=35
+    Finished `test` profile [unoptimized] target(s) in 0.12s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 15 tests
+test workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison ... ok
+test workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job ... ok
+test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... ok
+test workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped ... ok
+test workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued ... ok
+test workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched ... ok
+test workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow ... ok
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+test workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition ... ok
+test workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats ... ok
+test workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names ... ok
+test workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants ... ok
+test workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table ... ok
+test workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 2576 filtered out; finished in 5.17s
+
+BASELINE_RC=0
+BASELINE_COMPILE_ERRORS=0
+BASELINE_RESULT=test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 2576 filtered out; finished in 5.17s
+BASELINE_FAILED=none
+FLIP_APPLIED=p1-sweep-partition-modulus
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.31s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition stdout ----
+
+thread 'workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition' (41910167) panicked at crates/server/src/workflow/recovery.rs:1278:9:
+a workspace outside the swept partition must not be visited
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.51s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[p1-sweep-partition-modulus]=101
+FLIP_RED_RC_DISK_KIB[p1-sweep-partition-modulus]=6448304
+FLIP_RED_RC_COMPILE_ERRORS[p1-sweep-partition-modulus]=0
+FLIP_RED_RC_RESULT[p1-sweep-partition-modulus]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.51s
+FLIP_RED_RC_FAILED[p1-sweep-partition-modulus]=workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition
+FLIP_RED_RC_SELECTED[p1-sweep-partition-modulus]=the_sweep_only_reaches_the_workspaces_inside_its_partition
+CMP_RESTORED[p1-sweep-partition-modulus]=clean
+RESTORED_DIFF_LINES[p1-sweep-partition-modulus]=0
+ARM_RESTORED=p1-sweep-partition-modulus yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.17s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.55s
+
+FLIP_GREEN_RC[p1-sweep-partition-modulus]=0
+FLIP_GREEN_RC_DISK_KIB[p1-sweep-partition-modulus]=6445476
+FLIP_GREEN_RC_COMPILE_ERRORS[p1-sweep-partition-modulus]=0
+FLIP_GREEN_RC_RESULT[p1-sweep-partition-modulus]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.55s
+FLIP_GREEN_RC_FAILED[p1-sweep-partition-modulus]=none
+FLIP_GREEN_RC_SELECTED[p1-sweep-partition-modulus]=the_sweep_only_reaches_the_workspaces_inside_its_partition
+FLIP_RED_RC[p1-sweep-partition-modulus]=101
+FLIP_GREEN_RC[p1-sweep-partition-modulus]=0
+FLIP_APPLIED=p2-partition-modulus-pure
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.18s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does ... FAILED
+
+failures:
+
+---- workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does stdout ----
+
+thread 'workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does' (41912390) panicked at crates/server/src/workflow/recovery.rs:909:9:
+assertion failed: selects_workspace_for_partition(10, 10, 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[p2-partition-modulus-pure]=101
+FLIP_RED_RC_DISK_KIB[p2-partition-modulus-pure]=6445136
+FLIP_RED_RC_COMPILE_ERRORS[p2-partition-modulus-pure]=0
+FLIP_RED_RC_RESULT[p2-partition-modulus-pure]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+FLIP_RED_RC_FAILED[p2-partition-modulus-pure]=workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does
+FLIP_RED_RC_SELECTED[p2-partition-modulus-pure]=the_sweep_partitions_the_universe_the_way_the_reference_cron_does
+CMP_RESTORED[p2-partition-modulus-pure]=clean
+RESTORED_DIFF_LINES[p2-partition-modulus-pure]=0
+ARM_RESTORED=p2-partition-modulus-pure yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.97s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+
+FLIP_GREEN_RC[p2-partition-modulus-pure]=0
+FLIP_GREEN_RC_DISK_KIB[p2-partition-modulus-pure]=6444876
+FLIP_GREEN_RC_COMPILE_ERRORS[p2-partition-modulus-pure]=0
+FLIP_GREEN_RC_RESULT[p2-partition-modulus-pure]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+FLIP_GREEN_RC_FAILED[p2-partition-modulus-pure]=none
+FLIP_GREEN_RC_SELECTED[p2-partition-modulus-pure]=the_sweep_partitions_the_universe_the_way_the_reference_cron_does
+FLIP_RED_RC[p2-partition-modulus-pure]=101
+FLIP_GREEN_RC[p2-partition-modulus-pure]=0
+FLIP_APPLIED=p3-staled-threshold
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+warning: unused variable: `older_than_seconds`
+   --> crates/server/src/workflow/repository.rs:378:5
+    |
+378 |     older_than_seconds: i64,
+    |     ^^^^^^^^^^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_older_than_seconds`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nudge-server` (lib test) generated 1 warning (run `cargo fix --lib -p nudge-server --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 40.08s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one stdout ----
+
+thread 'workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one' (41914093) panicked at crates/server/src/workflow/recovery.rs:1547:9:
+assertion `left == right` failed
+  left: [4dad2ebf-ec24-42c9-84dc-acbb7a255d76]
+ right: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.96s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[p3-staled-threshold]=101
+FLIP_RED_RC_DISK_KIB[p3-staled-threshold]=6439504
+FLIP_RED_RC_COMPILE_ERRORS[p3-staled-threshold]=0
+FLIP_RED_RC_RESULT[p3-staled-threshold]=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.96s
+FLIP_RED_RC_FAILED[p3-staled-threshold]=workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one
+FLIP_RED_RC_SELECTED[p3-staled-threshold]=the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,a_workspace_without_any_matching_run_is_never_enqueued
+CMP_RESTORED[p3-staled-threshold]=clean
+RESTORED_DIFF_LINES[p3-staled-threshold]=0
+ARM_RESTORED=p3-staled-threshold yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.02s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.99s
+
+FLIP_GREEN_RC[p3-staled-threshold]=0
+FLIP_GREEN_RC_DISK_KIB[p3-staled-threshold]=6435848
+FLIP_GREEN_RC_COMPILE_ERRORS[p3-staled-threshold]=0
+FLIP_GREEN_RC_RESULT[p3-staled-threshold]=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.99s
+FLIP_GREEN_RC_FAILED[p3-staled-threshold]=none
+FLIP_GREEN_RC_SELECTED[p3-staled-threshold]=the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,a_workspace_without_any_matching_run_is_never_enqueued
+FLIP_RED_RC[p3-staled-threshold]=101
+FLIP_GREEN_RC[p3-staled-threshold]=0
+FLIP_APPLIED=p4-cache-key-name
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.94s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names ... FAILED
+
+failures:
+
+---- workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names stdout ----
+
+thread 'workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names' (41915894) panicked at crates/server/src/workflow/recovery.rs:967:9:
+assertion `left == right` failed
+  left: "nudge:module:workflow:workflow-handle-staled-runs:last-partition-renamed"
+ right: "nudge:module:workflow:workflow-handle-staled-runs:last-partition"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[p4-cache-key-name]=101
+FLIP_RED_RC_DISK_KIB[p4-cache-key-name]=6433944
+FLIP_RED_RC_COMPILE_ERRORS[p4-cache-key-name]=0
+FLIP_RED_RC_RESULT[p4-cache-key-name]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+FLIP_RED_RC_FAILED[p4-cache-key-name]=workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names
+FLIP_RED_RC_SELECTED[p4-cache-key-name]=the_recovery_cache_keys_carry_the_reference_job_names
+CMP_RESTORED[p4-cache-key-name]=clean
+RESTORED_DIFF_LINES[p4-cache-key-name]=0
+ARM_RESTORED=p4-cache-key-name yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.83s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+
+FLIP_GREEN_RC[p4-cache-key-name]=0
+FLIP_GREEN_RC_DISK_KIB[p4-cache-key-name]=6430652
+FLIP_GREEN_RC_COMPILE_ERRORS[p4-cache-key-name]=0
+FLIP_GREEN_RC_RESULT[p4-cache-key-name]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+FLIP_GREEN_RC_FAILED[p4-cache-key-name]=none
+FLIP_GREEN_RC_SELECTED[p4-cache-key-name]=the_recovery_cache_keys_carry_the_reference_job_names
+FLIP_RED_RC[p4-cache-key-name]=101
+FLIP_GREEN_RC[p4-cache-key-name]=0
+FLIP_APPLIED=p5-outcome-status-guard
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.05s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table ... FAILED
+
+failures:
+
+---- workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table stdout ----
+
+thread 'workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table' (41917682) panicked at crates/server/src/workflow/recovery.rs:998:9:
+assertion `left == right` failed
+  left: None
+ right: Some("FAILED")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[p5-outcome-status-guard]=101
+FLIP_RED_RC_DISK_KIB[p5-outcome-status-guard]=6425732
+FLIP_RED_RC_COMPILE_ERRORS[p5-outcome-status-guard]=0
+FLIP_RED_RC_RESULT[p5-outcome-status-guard]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+FLIP_RED_RC_FAILED[p5-outcome-status-guard]=workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table
+FLIP_RED_RC_SELECTED[p5-outcome-status-guard]=the_stuck_running_outcome_follows_the_reference_step_state_table
+CMP_RESTORED[p5-outcome-status-guard]=clean
+RESTORED_DIFF_LINES[p5-outcome-status-guard]=0
+ARM_RESTORED=p5-outcome-status-guard yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.39s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+
+FLIP_GREEN_RC[p5-outcome-status-guard]=0
+FLIP_GREEN_RC_DISK_KIB[p5-outcome-status-guard]=6423040
+FLIP_GREEN_RC_COMPILE_ERRORS[p5-outcome-status-guard]=0
+FLIP_GREEN_RC_RESULT[p5-outcome-status-guard]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+FLIP_GREEN_RC_FAILED[p5-outcome-status-guard]=none
+FLIP_GREEN_RC_SELECTED[p5-outcome-status-guard]=the_stuck_running_outcome_follows_the_reference_step_state_table
+FLIP_RED_RC[p5-outcome-status-guard]=101
+FLIP_GREEN_RC[p5-outcome-status-guard]=0
+FLIP_APPLIED=p6-outcome-pending-branch
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.02s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table ... FAILED
+
+failures:
+
+---- workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table stdout ----
+
+thread 'workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table' (41919839) panicked at crates/server/src/workflow/recovery.rs:1023:9:
+assertion `left == right` failed
+  left: Some("FAILED")
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[p6-outcome-pending-branch]=101
+FLIP_RED_RC_DISK_KIB[p6-outcome-pending-branch]=6421852
+FLIP_RED_RC_COMPILE_ERRORS[p6-outcome-pending-branch]=0
+FLIP_RED_RC_RESULT[p6-outcome-pending-branch]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+FLIP_RED_RC_FAILED[p6-outcome-pending-branch]=workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table
+FLIP_RED_RC_SELECTED[p6-outcome-pending-branch]=the_stuck_running_outcome_follows_the_reference_step_state_table
+CMP_RESTORED[p6-outcome-pending-branch]=clean
+RESTORED_DIFF_LINES[p6-outcome-pending-branch]=0
+ARM_RESTORED=p6-outcome-pending-branch yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.97s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+
+FLIP_GREEN_RC[p6-outcome-pending-branch]=0
+FLIP_GREEN_RC_DISK_KIB[p6-outcome-pending-branch]=6421284
+FLIP_GREEN_RC_COMPILE_ERRORS[p6-outcome-pending-branch]=0
+FLIP_GREEN_RC_RESULT[p6-outcome-pending-branch]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.00s
+FLIP_GREEN_RC_FAILED[p6-outcome-pending-branch]=none
+FLIP_GREEN_RC_SELECTED[p6-outcome-pending-branch]=the_stuck_running_outcome_follows_the_reference_step_state_table
+FLIP_RED_RC[p6-outcome-pending-branch]=101
+FLIP_GREEN_RC[p6-outcome-pending-branch]=0
+FLIP_APPLIED=d1-active-universe
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.07s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats stdout ----
+
+thread 'workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats' (41921584) panicked at crates/server/src/workflow/recovery.rs:1913:9:
+the reference cron sweeps activationStatus ACTIVE only
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.51s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d1-active-universe]=101
+FLIP_RED_RC_DISK_KIB[d1-active-universe]=6433336
+FLIP_RED_RC_COMPILE_ERRORS[d1-active-universe]=0
+FLIP_RED_RC_RESULT[d1-active-universe]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.51s
+FLIP_RED_RC_FAILED[d1-active-universe]=workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats
+FLIP_RED_RC_SELECTED[d1-active-universe]=the_sweep_universe_holds_active_workspaces_and_pages_without_repeats
+CMP_RESTORED[d1-active-universe]=clean
+RESTORED_DIFF_LINES[d1-active-universe]=0
+ARM_RESTORED=d1-active-universe yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.83s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.56s
+
+FLIP_GREEN_RC[d1-active-universe]=0
+FLIP_GREEN_RC_DISK_KIB[d1-active-universe]=6430620
+FLIP_GREEN_RC_COMPILE_ERRORS[d1-active-universe]=0
+FLIP_GREEN_RC_RESULT[d1-active-universe]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.56s
+FLIP_GREEN_RC_FAILED[d1-active-universe]=none
+FLIP_GREEN_RC_SELECTED[d1-active-universe]=the_sweep_universe_holds_active_workspaces_and_pages_without_repeats
+FLIP_RED_RC[d1-active-universe]=101
+FLIP_GREEN_RC[d1-active-universe]=0
+FLIP_APPLIED=d2-keyset-cursor
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.00s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats stdout ----
+
+thread 'workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats' (41923333) panicked at crates/server/src/workflow/recovery.rs:1941:9:
+assertion failed: paged.windows(2).all(|pair| pair[0] < pair[1])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.51s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d2-keyset-cursor]=101
+FLIP_RED_RC_DISK_KIB[d2-keyset-cursor]=6416048
+FLIP_RED_RC_COMPILE_ERRORS[d2-keyset-cursor]=0
+FLIP_RED_RC_RESULT[d2-keyset-cursor]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.51s
+FLIP_RED_RC_FAILED[d2-keyset-cursor]=workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats
+FLIP_RED_RC_SELECTED[d2-keyset-cursor]=the_sweep_universe_holds_active_workspaces_and_pages_without_repeats
+CMP_RESTORED[d2-keyset-cursor]=clean
+RESTORED_DIFF_LINES[d2-keyset-cursor]=0
+ARM_RESTORED=d2-keyset-cursor yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.98s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.56s
+
+FLIP_GREEN_RC[d2-keyset-cursor]=0
+FLIP_GREEN_RC_DISK_KIB[d2-keyset-cursor]=6414548
+FLIP_GREEN_RC_COMPILE_ERRORS[d2-keyset-cursor]=0
+FLIP_GREEN_RC_RESULT[d2-keyset-cursor]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.56s
+FLIP_GREEN_RC_FAILED[d2-keyset-cursor]=none
+FLIP_GREEN_RC_SELECTED[d2-keyset-cursor]=the_sweep_universe_holds_active_workspaces_and_pages_without_repeats
+FLIP_RED_RC[d2-keyset-cursor]=101
+FLIP_GREEN_RC[d2-keyset-cursor]=0
+FLIP_APPLIED=d3-staled-text-branch
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.66s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison ... FAILED
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison stdout ----
+
+thread 'workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison' (41925022) panicked at crates/server/src/workflow/recovery.rs:1474:9:
+assertion failed: repository::has_staled_workflow_runs(workspace.pool(),
+            workspace.workspace_id(),
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS).await.expect("probing for a not started run")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given stdout ----
+
+thread 'workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given' (41925032) panicked at crates/server/src/workflow/recovery.rs:2136:9:
+assertion `left == right` failed: the reference re-applies the whole staled predicate inside the update
+  left: [cae6d2bb-c158-476e-a263-8f713f86e051]
+ right: [cae6d2bb-c158-476e-a263-8f713f86e051, 740b15c6-570d-43d0-9a7a-18e086f4683f]
+
+
+failures:
+    workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison
+    workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.91s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d3-staled-text-branch]=101
+FLIP_RED_RC_DISK_KIB[d3-staled-text-branch]=6406860
+FLIP_RED_RC_COMPILE_ERRORS[d3-staled-text-branch]=0
+FLIP_RED_RC_RESULT[d3-staled-text-branch]=test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.91s
+FLIP_RED_RC_FAILED[d3-staled-text-branch]=workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison,workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+FLIP_RED_RC_SELECTED[d3-staled-text-branch]=a_not_started_run_is_matched_through_the_text_status_comparison,the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+CMP_RESTORED[d3-staled-text-branch]=clean
+RESTORED_DIFF_LINES[d3-staled-text-branch]=0
+ARM_RESTORED=d3-staled-text-branch yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.52s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison ... ok
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 1.00s
+
+FLIP_GREEN_RC[d3-staled-text-branch]=0
+FLIP_GREEN_RC_DISK_KIB[d3-staled-text-branch]=6445000
+FLIP_GREEN_RC_COMPILE_ERRORS[d3-staled-text-branch]=0
+FLIP_GREEN_RC_RESULT[d3-staled-text-branch]=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 1.00s
+FLIP_GREEN_RC_FAILED[d3-staled-text-branch]=none
+FLIP_GREEN_RC_SELECTED[d3-staled-text-branch]=a_not_started_run_is_matched_through_the_text_status_comparison,the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+FLIP_RED_RC[d3-staled-text-branch]=101
+FLIP_GREEN_RC[d3-staled-text-branch]=0
+FLIP_APPLIED=d4-enqueued-comparator
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.10s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... FAILED
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given stdout ----
+
+thread 'workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given' (41927394) panicked at crates/server/src/workflow/recovery.rs:2136:9:
+assertion `left == right` failed: the reference re-applies the whole staled predicate inside the update
+  left: [083723f7-ede6-4b2f-9e84-a94b94801f64, 7516ccc7-4280-42f1-8a6e-b74f06299af3]
+ right: [0ed73d07-a594-4a93-8689-e6db4ce840f1, 7516ccc7-4280-42f1-8a6e-b74f06299af3]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one stdout ----
+
+thread 'workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one' (41927403) panicked at crates/server/src/workflow/recovery.rs:1537:9:
+a run enqueued half an hour ago is inside the reference threshold
+
+
+failures:
+    workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+    workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.93s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d4-enqueued-comparator]=101
+FLIP_RED_RC_DISK_KIB[d4-enqueued-comparator]=6436644
+FLIP_RED_RC_COMPILE_ERRORS[d4-enqueued-comparator]=0
+FLIP_RED_RC_RESULT[d4-enqueued-comparator]=test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.93s
+FLIP_RED_RC_FAILED[d4-enqueued-comparator]=workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given,workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one
+FLIP_RED_RC_SELECTED[d4-enqueued-comparator]=the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+CMP_RESTORED[d4-enqueued-comparator]=clean
+RESTORED_DIFF_LINES[d4-enqueued-comparator]=0
+ARM_RESTORED=d4-enqueued-comparator yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.74s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 1.00s
+
+FLIP_GREEN_RC[d4-enqueued-comparator]=0
+FLIP_GREEN_RC_DISK_KIB[d4-enqueued-comparator]=6433132
+FLIP_GREEN_RC_COMPILE_ERRORS[d4-enqueued-comparator]=0
+FLIP_GREEN_RC_RESULT[d4-enqueued-comparator]=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 1.00s
+FLIP_GREEN_RC_FAILED[d4-enqueued-comparator]=none
+FLIP_GREEN_RC_SELECTED[d4-enqueued-comparator]=the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+FLIP_RED_RC[d4-enqueued-comparator]=101
+FLIP_GREEN_RC[d4-enqueued-comparator]=0
+FLIP_APPLIED=d5-enqueued-null-leg
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.86s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 3 tests
+test workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison ... ok
+test workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched ... FAILED
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+
+failures:
+
+---- workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched stdout ----
+
+thread 'workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched' (41929235) panicked at crates/server/src/workflow/recovery.rs:1419:9:
+the reference takes an enqueued run whose enqueue time is missing
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 1.39s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d5-enqueued-null-leg]=101
+FLIP_RED_RC_DISK_KIB[d5-enqueued-null-leg]=6424640
+FLIP_RED_RC_COMPILE_ERRORS[d5-enqueued-null-leg]=0
+FLIP_RED_RC_RESULT[d5-enqueued-null-leg]=test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 1.39s
+FLIP_RED_RC_FAILED[d5-enqueued-null-leg]=workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched
+FLIP_RED_RC_SELECTED[d5-enqueued-null-leg]=a_not_started_run_is_matched_through_the_text_status_comparison,the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,an_enqueued_run_without_an_enqueue_time_is_matched
+CMP_RESTORED[d5-enqueued-null-leg]=clean
+RESTORED_DIFF_LINES[d5-enqueued-null-leg]=0
+ARM_RESTORED=d5-enqueued-null-leg yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.06s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 3 tests
+test workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison ... ok
+test workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 1.48s
+
+FLIP_GREEN_RC[d5-enqueued-null-leg]=0
+FLIP_GREEN_RC_DISK_KIB[d5-enqueued-null-leg]=6416592
+FLIP_GREEN_RC_COMPILE_ERRORS[d5-enqueued-null-leg]=0
+FLIP_GREEN_RC_RESULT[d5-enqueued-null-leg]=test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 1.48s
+FLIP_GREEN_RC_FAILED[d5-enqueued-null-leg]=none
+FLIP_GREEN_RC_SELECTED[d5-enqueued-null-leg]=a_not_started_run_is_matched_through_the_text_status_comparison,the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,an_enqueued_run_without_an_enqueue_time_is_matched
+FLIP_RED_RC[d5-enqueued-null-leg]=101
+FLIP_GREEN_RC[d5-enqueued-null-leg]=0
+FLIP_APPLIED=d6-claim-predicate
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.93s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given stdout ----
+
+thread 'workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given' (41931059) panicked at crates/server/src/workflow/recovery.rs:2136:9:
+assertion `left == right` failed: the reference re-applies the whole staled predicate inside the update
+  left: [38752295-591b-49bb-b28e-bb9d84e2518c, 4a33c024-a662-417a-8eb4-2eb9efa71b77, 4d5c741e-b6f1-4be7-ba5a-97f4f453644f]
+ right: [4a33c024-a662-417a-8eb4-2eb9efa71b77, 4d5c741e-b6f1-4be7-ba5a-97f4f453644f]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.51s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d6-claim-predicate]=101
+FLIP_RED_RC_DISK_KIB[d6-claim-predicate]=6415300
+FLIP_RED_RC_COMPILE_ERRORS[d6-claim-predicate]=0
+FLIP_RED_RC_RESULT[d6-claim-predicate]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.51s
+FLIP_RED_RC_FAILED[d6-claim-predicate]=workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+FLIP_RED_RC_SELECTED[d6-claim-predicate]=the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+CMP_RESTORED[d6-claim-predicate]=clean
+RESTORED_DIFF_LINES[d6-claim-predicate]=0
+ARM_RESTORED=d6-claim-predicate yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.03s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.56s
+
+FLIP_GREEN_RC[d6-claim-predicate]=0
+FLIP_GREEN_RC_DISK_KIB[d6-claim-predicate]=6413592
+FLIP_GREEN_RC_COMPILE_ERRORS[d6-claim-predicate]=0
+FLIP_GREEN_RC_RESULT[d6-claim-predicate]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.56s
+FLIP_GREEN_RC_FAILED[d6-claim-predicate]=none
+FLIP_GREEN_RC_SELECTED[d6-claim-predicate]=the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+FLIP_RED_RC[d6-claim-predicate]=101
+FLIP_GREEN_RC[d6-claim-predicate]=0
+FLIP_APPLIED=d7-claim-enqueuedat-stamp
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 39.93s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 3 tests
+test workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job ... FAILED
+test workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched ... FAILED
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job stdout ----
+
+thread 'workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job' (41932791) panicked at crates/server/src/workflow/recovery.rs:2069:9:
+the recovered run must be re-stamped with a fresh enqueue time
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched stdout ----
+
+thread 'workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched' (41932818) panicked at crates/server/src/workflow/recovery.rs:1442:9:
+the claim stamps the enqueue time it needs
+
+---- workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given stdout ----
+
+thread 'workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given' (41932967) panicked at crates/server/src/workflow/recovery.rs:2155:9:
+assertion failed: not_started_enqueued_at
+
+
+failures:
+    workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job
+    workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched
+    workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 1.36s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d7-claim-enqueuedat-stamp]=101
+FLIP_RED_RC_DISK_KIB[d7-claim-enqueuedat-stamp]=6398908
+FLIP_RED_RC_COMPILE_ERRORS[d7-claim-enqueuedat-stamp]=0
+FLIP_RED_RC_RESULT[d7-claim-enqueuedat-stamp]=test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 1.36s
+FLIP_RED_RC_FAILED[d7-claim-enqueuedat-stamp]=workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job,workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched,workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given
+FLIP_RED_RC_SELECTED[d7-claim-enqueuedat-stamp]=a_run_with_a_live_queue_job_is_left_for_its_job,the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given,an_enqueued_run_without_an_enqueue_time_is_matched
+CMP_RESTORED[d7-claim-enqueuedat-stamp]=clean
+RESTORED_DIFF_LINES[d7-claim-enqueuedat-stamp]=0
+ARM_RESTORED=d7-claim-enqueuedat-stamp yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.48s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 3 tests
+test workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job ... ok
+test workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched ... ok
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 1.49s
+
+FLIP_GREEN_RC[d7-claim-enqueuedat-stamp]=0
+FLIP_GREEN_RC_DISK_KIB[d7-claim-enqueuedat-stamp]=6390872
+FLIP_GREEN_RC_COMPILE_ERRORS[d7-claim-enqueuedat-stamp]=0
+FLIP_GREEN_RC_RESULT[d7-claim-enqueuedat-stamp]=test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 1.49s
+FLIP_GREEN_RC_FAILED[d7-claim-enqueuedat-stamp]=none
+FLIP_GREEN_RC_SELECTED[d7-claim-enqueuedat-stamp]=a_run_with_a_live_queue_job_is_left_for_its_job,the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given,an_enqueued_run_without_an_enqueue_time_is_matched
+FLIP_RED_RC[d7-claim-enqueuedat-stamp]=101
+FLIP_GREEN_RC[d7-claim-enqueuedat-stamp]=0
+FLIP_APPLIED=d8-stuck-updated-comparator
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.11s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... FAILED
+test workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized stdout ----
+
+thread 'workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized' (41935288) panicked at crates/server/src/workflow/recovery.rs:1684:9:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped stdout ----
+
+thread 'workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped' (41935295) panicked at crates/server/src/workflow/recovery.rs:1612:9:
+assertion failed: repository::has_stuck_workflow_runs(workspace.pool(),
+            workspace.workspace_id(), RUN_STATUS_STOPPING,
+            WORKFLOW_STUCK_STOPPING_RUNS_THRESHOLD_SECONDS).await.expect("probing for stuck stopping runs")
+
+
+failures:
+    workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+    workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.94s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d8-stuck-updated-comparator]=101
+FLIP_RED_RC_DISK_KIB[d8-stuck-updated-comparator]=6381916
+FLIP_RED_RC_COMPILE_ERRORS[d8-stuck-updated-comparator]=0
+FLIP_RED_RC_RESULT[d8-stuck-updated-comparator]=test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.94s
+FLIP_RED_RC_FAILED[d8-stuck-updated-comparator]=workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized,workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped
+FLIP_RED_RC_SELECTED[d8-stuck-updated-comparator]=a_stuck_stopping_run_is_finalized_as_stopped,a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+CMP_RESTORED[d8-stuck-updated-comparator]=clean
+RESTORED_DIFF_LINES[d8-stuck-updated-comparator]=0
+ARM_RESTORED=d8-stuck-updated-comparator yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 41.58s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... ok
+test workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 1.07s
+
+FLIP_GREEN_RC[d8-stuck-updated-comparator]=0
+FLIP_GREEN_RC_DISK_KIB[d8-stuck-updated-comparator]=6394152
+FLIP_GREEN_RC_COMPILE_ERRORS[d8-stuck-updated-comparator]=0
+FLIP_GREEN_RC_RESULT[d8-stuck-updated-comparator]=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 1.07s
+FLIP_GREEN_RC_FAILED[d8-stuck-updated-comparator]=none
+FLIP_GREEN_RC_SELECTED[d8-stuck-updated-comparator]=a_stuck_stopping_run_is_finalized_as_stopped,a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+FLIP_RED_RC[d8-stuck-updated-comparator]=101
+FLIP_GREEN_RC[d8-stuck-updated-comparator]=0
+FLIP_APPLIED=d9-retention-strict-count
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 41.43s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow stdout ----
+
+thread 'workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow' (41941802) panicked at crates/server/src/workflow/recovery.rs:1821:9:
+the reference gate fires on a count strictly above the retained number
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.55s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d9-retention-strict-count]=101
+FLIP_RED_RC_DISK_KIB[d9-retention-strict-count]=6388552
+FLIP_RED_RC_COMPILE_ERRORS[d9-retention-strict-count]=0
+FLIP_RED_RC_RESULT[d9-retention-strict-count]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.55s
+FLIP_RED_RC_FAILED[d9-retention-strict-count]=workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow
+FLIP_RED_RC_SELECTED[d9-retention-strict-count]=retention_removes_old_runs_then_the_excess_of_each_workflow
+CMP_RESTORED[d9-retention-strict-count]=clean
+RESTORED_DIFF_LINES[d9-retention-strict-count]=0
+ARM_RESTORED=d9-retention-strict-count yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 41.59s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.61s
+
+FLIP_GREEN_RC[d9-retention-strict-count]=0
+FLIP_GREEN_RC_DISK_KIB[d9-retention-strict-count]=6388028
+FLIP_GREEN_RC_COMPILE_ERRORS[d9-retention-strict-count]=0
+FLIP_GREEN_RC_RESULT[d9-retention-strict-count]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.61s
+FLIP_GREEN_RC_FAILED[d9-retention-strict-count]=none
+FLIP_GREEN_RC_SELECTED[d9-retention-strict-count]=retention_removes_old_runs_then_the_excess_of_each_workflow
+FLIP_RED_RC[d9-retention-strict-count]=101
+FLIP_GREEN_RC[d9-retention-strict-count]=0
+FLIP_APPLIED=d10-probe-gate-inverted
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 41.21s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 4 tests
+test workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped ... ok
+test workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued ... FAILED
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+test workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued stdout ----
+
+thread 'workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued' (41949185) panicked at crates/server/src/workflow/recovery.rs:1354:9:
+a workspace whose four probes all miss must not be enqueued
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition stdout ----
+
+thread 'workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition' (41949276) panicked at crates/server/src/workflow/recovery.rs:1311:9:
+assertion failed: handled >= 1
+
+
+failures:
+    workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued
+    workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 2587 filtered out; finished in 1.98s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d10-probe-gate-inverted]=101
+FLIP_RED_RC_DISK_KIB[d10-probe-gate-inverted]=6374048
+FLIP_RED_RC_COMPILE_ERRORS[d10-probe-gate-inverted]=0
+FLIP_RED_RC_RESULT[d10-probe-gate-inverted]=test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 2587 filtered out; finished in 1.98s
+FLIP_RED_RC_FAILED[d10-probe-gate-inverted]=workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued,workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition
+FLIP_RED_RC_SELECTED[d10-probe-gate-inverted]=a_workspace_without_any_matching_run_is_never_enqueued,the_sweep_only_reaches_the_workspaces_inside_its_partition,the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,a_stuck_stopping_run_is_finalized_as_stopped
+CMP_RESTORED[d10-probe-gate-inverted]=clean
+RESTORED_DIFF_LINES[d10-probe-gate-inverted]=0
+ARM_RESTORED=d10-probe-gate-inverted yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 41.01s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 4 tests
+test workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped ... ok
+test workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+test workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2587 filtered out; finished in 1.98s
+
+FLIP_GREEN_RC[d10-probe-gate-inverted]=0
+FLIP_GREEN_RC_DISK_KIB[d10-probe-gate-inverted]=6367696
+FLIP_GREEN_RC_COMPILE_ERRORS[d10-probe-gate-inverted]=0
+FLIP_GREEN_RC_RESULT[d10-probe-gate-inverted]=test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2587 filtered out; finished in 1.98s
+FLIP_GREEN_RC_FAILED[d10-probe-gate-inverted]=none
+FLIP_GREEN_RC_SELECTED[d10-probe-gate-inverted]=a_workspace_without_any_matching_run_is_never_enqueued,the_sweep_only_reaches_the_workspaces_inside_its_partition,the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,a_stuck_stopping_run_is_finalized_as_stopped
+FLIP_RED_RC[d10-probe-gate-inverted]=101
+FLIP_GREEN_RC[d10-probe-gate-inverted]=0
+FLIP_APPLIED=d11-in-flight-dedupe
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 42.07s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job stdout ----
+
+thread 'workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job' (41956565) panicked at crates/server/src/workflow/recovery.rs:2055:9:
+assertion `left == right` failed: only the run without a queue job is the sweep's to recover
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.59s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d11-in-flight-dedupe]=101
+FLIP_RED_RC_DISK_KIB[d11-in-flight-dedupe]=6366112
+FLIP_RED_RC_COMPILE_ERRORS[d11-in-flight-dedupe]=0
+FLIP_RED_RC_RESULT[d11-in-flight-dedupe]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.59s
+FLIP_RED_RC_FAILED[d11-in-flight-dedupe]=workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job
+FLIP_RED_RC_SELECTED[d11-in-flight-dedupe]=a_run_with_a_live_queue_job_is_left_for_its_job
+CMP_RESTORED[d11-in-flight-dedupe]=clean
+RESTORED_DIFF_LINES[d11-in-flight-dedupe]=0
+ARM_RESTORED=d11-in-flight-dedupe yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 44.31s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.63s
+
+FLIP_GREEN_RC[d11-in-flight-dedupe]=0
+FLIP_GREEN_RC_DISK_KIB[d11-in-flight-dedupe]=6497060
+FLIP_GREEN_RC_COMPILE_ERRORS[d11-in-flight-dedupe]=0
+FLIP_GREEN_RC_RESULT[d11-in-flight-dedupe]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.63s
+FLIP_GREEN_RC_FAILED[d11-in-flight-dedupe]=none
+FLIP_GREEN_RC_SELECTED[d11-in-flight-dedupe]=a_run_with_a_live_queue_job_is_left_for_its_job
+FLIP_RED_RC[d11-in-flight-dedupe]=101
+FLIP_GREEN_RC[d11-in-flight-dedupe]=0
+FLIP_APPLIED=d12-stuck-monitor-early-return
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 42.12s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized stdout ----
+
+thread 'workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized' (41964167) panicked at crates/server/src/workflow/recovery.rs:1685:9:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.63s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d12-stuck-monitor-early-return]=101
+FLIP_RED_RC_DISK_KIB[d12-stuck-monitor-early-return]=6077632
+FLIP_RED_RC_COMPILE_ERRORS[d12-stuck-monitor-early-return]=0
+FLIP_RED_RC_RESULT[d12-stuck-monitor-early-return]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.63s
+FLIP_RED_RC_FAILED[d12-stuck-monitor-early-return]=workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+FLIP_RED_RC_SELECTED[d12-stuck-monitor-early-return]=a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+CMP_RESTORED[d12-stuck-monitor-early-return]=clean
+RESTORED_DIFF_LINES[d12-stuck-monitor-early-return]=0
+ARM_RESTORED=d12-stuck-monitor-early-return yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 41.51s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.63s
+
+FLIP_GREEN_RC[d12-stuck-monitor-early-return]=0
+FLIP_GREEN_RC_DISK_KIB[d12-stuck-monitor-early-return]=6075092
+FLIP_GREEN_RC_COMPILE_ERRORS[d12-stuck-monitor-early-return]=0
+FLIP_GREEN_RC_RESULT[d12-stuck-monitor-early-return]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.63s
+FLIP_GREEN_RC_FAILED[d12-stuck-monitor-early-return]=none
+FLIP_GREEN_RC_SELECTED[d12-stuck-monitor-early-return]=a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+FLIP_RED_RC[d12-stuck-monitor-early-return]=101
+FLIP_GREEN_RC[d12-stuck-monitor-early-return]=0
+FLIP_APPLIED=d13-retention-threshold-days
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 42.81s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow ... ok
+test workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants ... FAILED
+
+failures:
+
+---- workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants stdout ----
+
+thread 'workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants' (41971730) panicked at crates/server/src/workflow/recovery.rs:950:9:
+assertion `left == right` failed
+  left: 13
+ right: 14
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.60s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d13-retention-threshold-days]=101
+FLIP_RED_RC_DISK_KIB[d13-retention-threshold-days]=10115128
+FLIP_RED_RC_COMPILE_ERRORS[d13-retention-threshold-days]=0
+FLIP_RED_RC_RESULT[d13-retention-threshold-days]=test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.60s
+FLIP_RED_RC_FAILED[d13-retention-threshold-days]=workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants
+FLIP_RED_RC_SELECTED[d13-retention-threshold-days]=the_recovery_cadence_and_thresholds_are_the_reference_constants,retention_removes_old_runs_then_the_excess_of_each_workflow
+CMP_RESTORED[d13-retention-threshold-days]=clean
+RESTORED_DIFF_LINES[d13-retention-threshold-days]=0
+ARM_RESTORED=d13-retention-threshold-days yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 50.15s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 2 tests
+test workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow ... ok
+test workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.60s
+
+FLIP_GREEN_RC[d13-retention-threshold-days]=0
+FLIP_GREEN_RC_DISK_KIB[d13-retention-threshold-days]=9327636
+FLIP_GREEN_RC_COMPILE_ERRORS[d13-retention-threshold-days]=0
+FLIP_GREEN_RC_RESULT[d13-retention-threshold-days]=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2589 filtered out; finished in 0.60s
+FLIP_GREEN_RC_FAILED[d13-retention-threshold-days]=none
+FLIP_GREEN_RC_SELECTED[d13-retention-threshold-days]=the_recovery_cadence_and_thresholds_are_the_reference_constants,retention_removes_old_runs_then_the_excess_of_each_workflow
+FLIP_RED_RC[d13-retention-threshold-days]=101
+FLIP_GREEN_RC[d13-retention-threshold-days]=0
+FLIP_APPLIED=d14-probe-never-matches
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+warning: unused variable: `found`
+   --> crates/server/src/workflow/repository.rs:420:9
+    |
+420 |     let found: Option<i32> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+    |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_found`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nudge-server` (lib test) generated 1 warning (run `cargo fix --lib -p nudge-server --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized] target(s) in 1m 01s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 3 tests
+test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... FAILED
+test workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one stdout ----
+
+thread 'workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one' (41981650) panicked at crates/server/src/workflow/recovery.rs:1574:9:
+assertion failed: repository::has_staled_workflow_runs(workspace.pool(),
+            workspace.workspace_id(),
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS).await.expect("probing a two hour old run")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition stdout ----
+
+thread 'workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition' (41981972) panicked at crates/server/src/workflow/recovery.rs:1311:9:
+assertion failed: handled >= 1
+
+
+failures:
+    workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one
+    workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 6.46s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d14-probe-never-matches]=101
+FLIP_RED_RC_DISK_KIB[d14-probe-never-matches]=5829220
+FLIP_RED_RC_COMPILE_ERRORS[d14-probe-never-matches]=0
+FLIP_RED_RC_RESULT[d14-probe-never-matches]=test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 6.46s
+FLIP_RED_RC_FAILED[d14-probe-never-matches]=workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition
+FLIP_RED_RC_SELECTED[d14-probe-never-matches]=the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,the_sweep_only_reaches_the_workspaces_inside_its_partition,a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+CMP_RESTORED[d14-probe-never-matches]=clean
+RESTORED_DIFF_LINES[d14-probe-never-matches]=0
+ARM_RESTORED=d14-probe-never-matches yes
+    Blocking waiting for file lock on build directory
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 1m 37s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 3 tests
+test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+test workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 2.17s
+
+FLIP_GREEN_RC[d14-probe-never-matches]=0
+FLIP_GREEN_RC_DISK_KIB[d14-probe-never-matches]=29082044
+FLIP_GREEN_RC_COMPILE_ERRORS[d14-probe-never-matches]=0
+FLIP_GREEN_RC_RESULT[d14-probe-never-matches]=test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 2588 filtered out; finished in 2.17s
+FLIP_GREEN_RC_FAILED[d14-probe-never-matches]=none
+FLIP_GREEN_RC_SELECTED[d14-probe-never-matches]=the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one,the_sweep_only_reaches_the_workspaces_inside_its_partition,a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized
+FLIP_RED_RC[d14-probe-never-matches]=101
+FLIP_GREEN_RC[d14-probe-never-matches]=0
+FLIP_APPLIED=d15-retention-exists-decode
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 41.20s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow ... FAILED
+
+failures:
+
+---- workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow stdout ----
+
+thread 'workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow' (41999218) panicked at crates/server/src/workflow/recovery.rs:1793:10:
+probing for runs to clean: Database("error occurred while decoding column 0: mismatched types; Rust type `i64` (as SQL type `INT8`) is not compatible with SQL type `INT4`")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.53s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+FLIP_RED_RC[d15-retention-exists-decode]=101
+FLIP_RED_RC_DISK_KIB[d15-retention-exists-decode]=28974368
+FLIP_RED_RC_COMPILE_ERRORS[d15-retention-exists-decode]=0
+FLIP_RED_RC_RESULT[d15-retention-exists-decode]=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.53s
+FLIP_RED_RC_FAILED[d15-retention-exists-decode]=workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow
+FLIP_RED_RC_SELECTED[d15-retention-exists-decode]=retention_removes_old_runs_then_the_excess_of_each_workflow
+CMP_RESTORED[d15-retention-exists-decode]=clean
+RESTORED_DIFF_LINES[d15-retention-exists-decode]=0
+ARM_RESTORED=d15-retention-exists-decode yes
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.14s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 1 test
+test workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.58s
+
+FLIP_GREEN_RC[d15-retention-exists-decode]=0
+FLIP_GREEN_RC_DISK_KIB[d15-retention-exists-decode]=28973996
+FLIP_GREEN_RC_COMPILE_ERRORS[d15-retention-exists-decode]=0
+FLIP_GREEN_RC_RESULT[d15-retention-exists-decode]=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2590 filtered out; finished in 0.58s
+FLIP_GREEN_RC_FAILED[d15-retention-exists-decode]=none
+FLIP_GREEN_RC_SELECTED[d15-retention-exists-decode]=retention_removes_old_runs_then_the_excess_of_each_workflow
+FLIP_RED_RC[d15-retention-exists-decode]=101
+FLIP_GREEN_RC[d15-retention-exists-decode]=0
+    Finished `test` profile [unoptimized] target(s) in 0.33s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 15 tests
+test workflow::recovery::db_tests::a_not_started_run_is_matched_through_the_text_status_comparison ... ok
+test workflow::recovery::db_tests::a_run_with_a_live_queue_job_is_left_for_its_job ... ok
+test workflow::recovery::db_tests::a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized ... ok
+test workflow::recovery::db_tests::a_stuck_stopping_run_is_finalized_as_stopped ... ok
+test workflow::recovery::db_tests::a_workspace_without_any_matching_run_is_never_enqueued ... ok
+test workflow::recovery::db_tests::an_enqueued_run_without_an_enqueue_time_is_matched ... ok
+test workflow::recovery::db_tests::retention_removes_old_runs_then_the_excess_of_each_workflow ... ok
+test workflow::recovery::db_tests::the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given ... ok
+test workflow::recovery::db_tests::the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one ... ok
+test workflow::recovery::db_tests::the_sweep_only_reaches_the_workspaces_inside_its_partition ... ok
+test workflow::recovery::db_tests::the_sweep_universe_holds_active_workspaces_and_pages_without_repeats ... ok
+test workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names ... ok
+test workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants ... ok
+test workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table ... ok
+test workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 2576 filtered out; finished in 5.40s
+
+FINAL_RC=0
+FINAL_COMPILE_ERRORS=0
+FINAL_RESULT=test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 2576 filtered out; finished in 5.40s
+FINAL_FAILED=none
+CLEAN_AFTER[recovery.rs]='yes'
+CLEAN_AFTER[repository.rs]='yes'
+DROP_LANE_DB=db_name=nudge_wf_stale_2_58140 container=local

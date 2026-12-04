@@ -27,12 +27,10 @@ use super::filter::StepFilterGroup;
 use super::filter::TRIGGER_STEP_ID;
 use super::queue::WorkflowRunJobData;
 use super::queue::WorkflowRunQueue;
+use super::recovery;
 use super::repository::create_workflow_run;
 use super::repository::fail_workflow_run;
 use super::repository::load_active_workflow_triggers;
-use super::repository::mark_workflow_run_requeued;
-use super::repository::provisioned_workspace_ids;
-use super::repository::stale_enqueued_workflow_run_ids;
 use super::repository::workflow_run_id_for_event;
 use super::repository::workflow_run_trigger_settings;
 use super::repository::ActiveWorkflowTrigger;
@@ -45,10 +43,8 @@ use super::wake::schedule_event_wake_ups;
 use super::wake::WORKFLOW_WAKE_JOB_EVENT;
 
 pub const WORKFLOW_DISPATCH_EVENT: &str = "Workflow Trigger Dispatch";
-pub const WORKFLOW_RUN_STALE_AFTER_SECONDS: i64 = 120;
+pub const WORKFLOW_RUN_STALE_AFTER_SECONDS: i64 = recovery::WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS;
 pub const WORKFLOW_RUN_RECOVERY_BATCH: i64 = 50;
-pub const WORKFLOW_RUN_RECOVERY_INTERVAL_SECONDS: u64 = 60;
-pub const WORKFLOW_RUN_RECOVERY_WORKSPACES: i64 = 500;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WorkflowDispatchError {
@@ -256,8 +252,8 @@ fn object_metadata_for_batch(
 }
 
 pub struct WorkflowTriggerDispatcher {
-    state: AppState,
-    queue: WorkflowRunQueue,
+    pub(crate) state: AppState,
+    pub(crate) queue: WorkflowRunQueue,
 }
 
 impl WorkflowTriggerDispatcher {
@@ -535,149 +531,24 @@ impl WorkflowTriggerDispatcher {
 
         Ok(())
     }
-
-    pub async fn reconcile_stale_runs(
-        &self,
-        workspace_id: Uuid,
-        older_than_seconds: i64,
-    ) -> Result<WorkflowRunRecoveryOutcome, WorkflowDispatchError> {
-        let mut outcome = WorkflowRunRecoveryOutcome::default();
-        let mut after_run_id = None;
-
-        loop {
-            let workflow_run_ids = stale_enqueued_workflow_run_ids(
-                &self.state.core_pool,
-                workspace_id,
-                older_than_seconds,
-                after_run_id,
-                WORKFLOW_RUN_RECOVERY_BATCH,
-            )
-            .await
-            .map_err(|error| WorkflowDispatchError::Database(error.to_string()))?;
-            let page_is_full = workflow_run_ids.len() as i64 >= WORKFLOW_RUN_RECOVERY_BATCH;
-
-            if let Some(last_run_id) = workflow_run_ids.last() {
-                after_run_id = Some(*last_run_id);
-            }
-
-            for workflow_run_id in workflow_run_ids {
-                outcome.runs_stale += 1;
-                let job = WorkflowRunJobData {
-                    workspace_id: workspace_id.to_string(),
-                    workflow_run_id: workflow_run_id.to_string(),
-                    awaited_step_output: None,
-                };
-
-                match self.queue.enqueue(&job).await {
-                    Ok(true) => {
-                        mark_workflow_run_requeued(
-                            &self.state.core_pool,
-                            workspace_id,
-                            workflow_run_id,
-                        )
-                        .await
-                        .map_err(|error| WorkflowDispatchError::Database(error.to_string()))?;
-                        outcome.jobs_requeued += 1;
-                    }
-                    Ok(false) => {}
-                    Err(error) => {
-                        let message = error.to_string();
-
-                        fail_workflow_run(
-                            &self.state.core_pool,
-                            workspace_id,
-                            workflow_run_id,
-                            message.as_str(),
-                        )
-                        .await
-                        .map_err(|error| WorkflowDispatchError::Database(error.to_string()))?;
-                        outcome.runs_failed += 1;
-                        tracing::error!(
-                            workspace_id = %workspace_id,
-                            workflow_run_id = %workflow_run_id,
-                            error = message.as_str(),
-                            WORKFLOW_DISPATCH_EVENT,
-                            "the stale workflow run could not be requeued, the run is marked failed"
-                        );
-                    }
-                }
-            }
-
-            if !page_is_full {
-                break;
-            }
-        }
-
-        if outcome.jobs_requeued > 0 || outcome.runs_failed > 0 {
-            tracing::info!(
-                workspace_id = %workspace_id,
-                runs_stale = outcome.runs_stale,
-                jobs_requeued = outcome.jobs_requeued,
-                runs_failed = outcome.runs_failed,
-                WORKFLOW_DISPATCH_EVENT,
-                "stale workflow runs were reconciled"
-            );
-        }
-
-        Ok(outcome)
-    }
 }
 
 pub async fn run_stale_run_reconciler(dispatcher: Arc<WorkflowTriggerDispatcher>) {
-    let mut interval = tokio::time::interval(std::time::Duration::from_secs(
-        WORKFLOW_RUN_RECOVERY_INTERVAL_SECONDS,
-    ));
+    recovery::run_stale_run_reconciler(
+        dispatcher.state.clone(),
+        dispatcher.queue.clone(),
+        recovery::WORKFLOW_NUMBER_OF_PARTITIONS,
+        WORKFLOW_RUN_STALE_AFTER_SECONDS,
+    )
+    .await
+}
 
-    loop {
-        interval.tick().await;
-        let mut after_workspace_id = None;
-
-        loop {
-            let workspace_ids = match provisioned_workspace_ids(
-                &dispatcher.state.core_pool,
-                after_workspace_id,
-                WORKFLOW_RUN_RECOVERY_WORKSPACES,
-            )
-            .await
-            {
-                Ok(workspace_ids) => workspace_ids,
-                Err(error) => {
-                    tracing::warn!(
-                        error = error.to_string().as_str(),
-                        WORKFLOW_DISPATCH_EVENT,
-                        "listing the workspaces for workflow run recovery failed, retrying next tick"
-                    );
-                    break;
-                }
-            };
-            let page_is_full = workspace_ids.len() as i64 >= WORKFLOW_RUN_RECOVERY_WORKSPACES;
-
-            if let Some(last_workspace_id) = workspace_ids.last() {
-                after_workspace_id = Some(*last_workspace_id);
-            }
-
-            for workspace_id in workspace_ids {
-                match dispatcher
-                    .reconcile_stale_runs(workspace_id, WORKFLOW_RUN_STALE_AFTER_SECONDS)
-                    .await
-                {
-                    Ok(_) => {}
-                    Err(error) => {
-                        tracing::warn!(
-                            workspace_id = %workspace_id,
-                            error_kind = error.log_kind(),
-                            WORKFLOW_DISPATCH_EVENT,
-                            "reconciling the stale workflow runs failed, retrying next tick"
-                        );
-                    }
-                }
-            }
-
-            if !page_is_full {
-                break;
-            }
-        }
-    }
+pub async fn run_run_retention_sweeper(dispatcher: Arc<WorkflowTriggerDispatcher>) {
+    recovery::run_workflow_run_retention_sweeper(
+        dispatcher.state.clone(),
+        recovery::WORKFLOW_NUMBER_OF_PARTITIONS,
+    )
+    .await
 }
 
 static WORKFLOW_DISPATCHER: OnceLock<Arc<WorkflowTriggerDispatcher>> = OnceLock::new();
@@ -701,6 +572,7 @@ pub fn install(state: AppState, consume: bool) -> bool {
             let wake_state = dispatcher.state.clone();
 
             tokio::spawn(run_stale_run_reconciler(dispatcher.clone()));
+            tokio::spawn(run_run_retention_sweeper(dispatcher.clone()));
             tokio::spawn(run_workflow_job_consumer(consumer_state));
             tokio::spawn(run_workflow_wake_job_consumer(wake_state.clone()));
             tokio::spawn(run_overdue_wake_up_sweeper(wake_state));
@@ -989,6 +861,48 @@ mod tests {
             "database"
         );
     }
+
+    #[test]
+    fn the_consume_mount_spawns_both_recovery_loops() {
+        let source = std::fs::read_to_string(format!(
+            "{}/src/workflow/dispatcher.rs",
+            env!("CARGO_MANIFEST_DIR")
+        ))
+        .expect("the dispatcher source ships with the crate");
+        let marker = "if consume {";
+        let from = source
+            .find(marker)
+            .expect("the installer has a consume branch");
+        let bytes = source.as_bytes();
+        let mut depth = 0usize;
+        let mut index = from + marker.len() - 1;
+        let mut until = source.len();
+
+        while index < bytes.len() {
+            match bytes[index] {
+                b'{' => depth += 1,
+                b'}' if depth == 1 => {
+                    until = index;
+                    break;
+                }
+                b'}' => depth -= 1,
+                _ => {}
+            }
+            index += 1;
+        }
+
+        let spawned = &source[from..until];
+
+        for name in [
+            "tokio::spawn(run_stale_run_reconciler(",
+            "tokio::spawn(run_run_retention_sweeper(",
+        ] {
+            assert!(
+                spawned.contains(name),
+                "the consume mount must spawn {name} or the recovery loop never runs"
+            );
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1021,6 +935,20 @@ mod db_tests {
     use crate::workflow::test_support::set_company_position;
     use crate::workflow::test_support::update_event;
     use crate::workflow::test_support::WorkflowWorkspace;
+
+    async fn reconcile(
+        dispatcher: &WorkflowTriggerDispatcher,
+        workspace_id: Uuid,
+        older_than_seconds: i64,
+    ) -> Result<WorkflowRunRecoveryOutcome, WorkflowDispatchError> {
+        recovery::handle_staled_runs_for_workspace(
+            &dispatcher.state,
+            &dispatcher.queue,
+            workspace_id,
+            older_than_seconds,
+        )
+        .await
+    }
 
     fn batch(
         workspace: &WorkflowWorkspace,
@@ -2387,10 +2315,13 @@ mod db_tests {
             .into_iter()
             .next()
             .expect("the created run");
-        let fresh = dispatcher
-            .reconcile_stale_runs(workspace.workspace_id(), WORKFLOW_RUN_STALE_AFTER_SECONDS)
-            .await
-            .expect("reconciling the fresh run");
+        let fresh = reconcile(
+            &dispatcher,
+            workspace.workspace_id(),
+            WORKFLOW_RUN_STALE_AFTER_SECONDS,
+        )
+        .await
+        .expect("reconciling the fresh run");
 
         assert_eq!(outcome.jobs_enqueued, 1);
         assert_eq!(run.status, WORKFLOW_RUN_STATUS_ENQUEUED);
@@ -2398,12 +2329,10 @@ mod db_tests {
 
         clear_queue(&workspace).await;
 
-        let recovered = dispatcher
-            .reconcile_stale_runs(workspace.workspace_id(), 0)
+        let recovered = reconcile(&dispatcher, workspace.workspace_id(), 0)
             .await
             .expect("reconciling the stale run");
-        let again = dispatcher
-            .reconcile_stale_runs(workspace.workspace_id(), 0)
+        let again = reconcile(&dispatcher, workspace.workspace_id(), 0)
             .await
             .expect("reconciling the recovered run twice");
         let recovered_row = run_rows(&workspace)
@@ -2466,8 +2395,7 @@ mod db_tests {
             .await
             .expect("state without a reachable redis");
         let broken = WorkflowTriggerDispatcher::new(unreachable);
-        let outcome = broken
-            .reconcile_stale_runs(workspace.workspace_id(), 0)
+        let outcome = reconcile(&broken, workspace.workspace_id(), 0)
             .await
             .expect("reconciling with an unreachable queue");
         let run = run_rows(&workspace)
