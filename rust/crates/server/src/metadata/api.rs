@@ -661,7 +661,13 @@ pub(crate) fn is_metadata_root_field(name: &str) -> bool {
 pub(crate) fn port_metadata_root_field(name: &str) -> bool {
     matches!(
         name,
-        "createOneObject"
+        "emailPasswordResetLink"
+            | "resendEmailVerificationToken"
+            | "signUp"
+            | "updatePasswordViaResetToken"
+            | "validatePasswordResetToken"
+            | "verifyEmailAndGetLoginToken"
+            | "createOneObject"
             | "updateOneObject"
             | "updateManyObjects"
             | "deleteOneObject"

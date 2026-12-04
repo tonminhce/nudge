@@ -12920,11 +12920,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         return_type: "[UsageQuotaWithConsumption!]!",
     },
     StubRoot {
-        name: "validatePasswordResetToken",
-        kind: StubRootKind::Query,
-        return_type: "ValidatePasswordResetToken!",
-    },
-    StubRoot {
         name: "workspaceApplicationAuthorizations",
         kind: StubRootKind::Query,
         return_type: "[ApplicationAuthorization!]!",
@@ -13360,11 +13355,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         return_type: "EditSso!",
     },
     StubRoot {
-        name: "emailPasswordResetLink",
-        kind: StubRootKind::Mutation,
-        return_type: "EmailPasswordResetLink!",
-    },
-    StubRoot {
         name: "endSubscriptionTrialPeriod",
         kind: StubRootKind::Mutation,
         return_type: "BillingEndTrialPeriod!",
@@ -13560,11 +13550,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         return_type: "Boolean!",
     },
     StubRoot {
-        name: "resendEmailVerificationToken",
-        kind: StubRootKind::Mutation,
-        return_type: "ResendEmailVerificationToken!",
-    },
-    StubRoot {
         name: "resendWorkspaceInvitation",
         kind: StubRootKind::Mutation,
         return_type: "SendInvitations!",
@@ -13723,11 +13708,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         name: "signOut",
         kind: StubRootKind::Mutation,
         return_type: "Boolean!",
-    },
-    StubRoot {
-        name: "signUp",
-        kind: StubRootKind::Mutation,
-        return_type: "AvailableWorkspacesAndAccessTokens!",
     },
     StubRoot {
         name: "signUpInNewWorkspace",
@@ -13955,11 +13935,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         return_type: "Boolean!",
     },
     StubRoot {
-        name: "updatePasswordViaResetToken",
-        kind: StubRootKind::Mutation,
-        return_type: "InvalidatePassword!",
-    },
-    StubRoot {
         name: "updateSkill",
         kind: StubRootKind::Mutation,
         return_type: "Skill!",
@@ -14053,11 +14028,6 @@ pub const STUB_ROOTS: &[StubRoot] = &[
         name: "validateApprovedAccessDomain",
         kind: StubRootKind::Mutation,
         return_type: "ApprovedAccessDomain!",
-    },
-    StubRoot {
-        name: "verifyEmailAndGetLoginToken",
-        kind: StubRootKind::Mutation,
-        return_type: "VerifyEmailAndGetLoginToken!",
     },
     StubRoot {
         name: "verifyEmailAndGetWorkspaceAgnosticToken",

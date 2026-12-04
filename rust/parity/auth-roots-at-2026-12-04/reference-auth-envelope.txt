@@ -1,0 +1,46 @@
+census-before: {"data":{"findWorkspaceInvitations":[]}}
+LEG signUp-bad-email
+  http=200 hasData=True data=null
+  message='email must be an email'
+  code='BAD_USER_INPUT' subCode=None locations=null
+  userFriendlyMessage="An error occurred."
+  otherExtensionKeys=
+LEG signUp-short-password
+  http=200 hasData=True data=null
+  message='New workspace setup is disabled'
+  code='FORBIDDEN' subCode='SIGNUP_DISABLED' locations=null
+  userFriendlyMessage="New workspace setup is disabled"
+  otherExtensionKeys=
+LEG emailPasswordResetLink-bad-email
+  http=200 hasData=True data=null
+  message='email must be an email'
+  code='BAD_USER_INPUT' subCode=None locations=null
+  userFriendlyMessage="An error occurred."
+  otherExtensionKeys=
+LEG emailPasswordResetLink-unknown
+  http=200 hasData=True data={"emailPasswordResetLink": {"success": true}}
+LEG validatePasswordResetToken-dead
+  http=200 hasData=True data=null
+  message='Token is invalid'
+  code='FORBIDDEN' subCode='FORBIDDEN_EXCEPTION' locations=null
+  userFriendlyMessage="You do not have permission to perform this action."
+  otherExtensionKeys=
+LEG updatePasswordViaResetToken-dead
+  http=200 hasData=True data=null
+  message='Token is invalid'
+  code='FORBIDDEN' subCode='FORBIDDEN_EXCEPTION' locations=null
+  userFriendlyMessage="You do not have permission to perform this action."
+  otherExtensionKeys=
+LEG resendEmailVerificationToken-unknown
+  http=200 hasData=True data=null
+  message='Email verification token cannot be sent because email verification is not required'
+  code='BAD_USER_INPUT' subCode='EMAIL_VERIFICATION_NOT_REQUIRED' locations=null
+  userFriendlyMessage="Email verification not required."
+  otherExtensionKeys=
+LEG verifyEmailAndGetLoginToken-dead
+  http=200 hasData=True data=null
+  message='Invalid email verification token'
+  code='FORBIDDEN' subCode='INVALID_TOKEN' locations=null
+  userFriendlyMessage="There is an issue with your token. Please try again."
+  otherExtensionKeys=
+census-after: {"data":{"findWorkspaceInvitations":[]}}

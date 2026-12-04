@@ -365,3 +365,28 @@ above.
    rejects `__schema` and `__type` as unknown root fields: `__type` is answered, and the `__schema`
    refusal is the disabled-introspection contract, not an unknown-field rejection.
 3. `error-envelope` (2 rows): the expired-token probe gap, task #219, is the differ's.
+
+## Re-measure after the batch AT seam revert (`1302e018`)
+
+Batch AT folded the revert of the `graphql_plane` / `carries_charset_json` helpers
+(`1302e018` → merge `4bc8b52b`), so the content-type seam this block describes is the marker-only
+shape again. The ledger was re-run against a binary built from THIS worktree, not from `rust/target`,
+because `rust/tools/differ-fidelity-run.sh:13` defaults `NUDGE_BIN` to the main checkout's build:
+`sh parity/metadata-errors-aa-2026-12-04/measure-lane-ledger.sh` exports
+`NUDGE_BIN=$WT/rust/target/debug/nudge-server` and `RUN_LABEL=1302e018-worktreebin`, and its output
+is kept under `post-revert/` (`mc-ledger-1302e018-worktreebin.log`, the ledger table, the UI-parity
+block and the raw JSON). The stamps are `BUILD_RC=0`, `BIN_FRESH=1`, `SEED_RC=0`, `MEASURE_RC=0` and
+the tally line is:
+
+```
+rows=48 apiDivergences=48 dataDerived=0 gaps=0
+ledger: …/api-surface-diff-1302e018-worktreebin-ledger.md (44 groups)
+```
+
+That is 48 rows / 44 groups / 0 gaps against the 50 published in batch AN, and the `totals.byKind`
+of the artifact accounts for the whole movement: `error-contentType 5, framing 1, introspection 1,
+op-extra 6, route-extra 35`. Against batch AN's `contentType 6, op-extra 6, framing 2,
+introspection 1, route-extra 35` that is contentType −1 and framing −1, both from the seam this
+revert removed (the credential-less rejection leg no longer reports as its own row), and neither
+`route-extra` (still 35) nor `op-extra` (still 6) moved, because no auth root became real in that
+fold. `error-contentType` still resolves to the single writer `metadata/api.rs:992`.
