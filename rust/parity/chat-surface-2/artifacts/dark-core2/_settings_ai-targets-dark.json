@@ -1,0 +1,134 @@
+[
+ {
+  "i": 8,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+  "label": "MCP",
+  "w": 66,
+  "h": 40,
+  "x": 233,
+  "y": -9951,
+  "inMain": true
+ },
+ {
+  "i": 9,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+  "label": "Models",
+  "w": 82,
+  "h": 40,
+  "x": 303,
+  "y": -9951,
+  "inMain": true
+ },
+ {
+  "i": 10,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+  "label": "Skills",
+  "w": 69,
+  "h": 40,
+  "x": 388,
+  "y": -9951,
+  "inMain": true
+ },
+ {
+  "i": 11,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+  "label": "Tools",
+  "w": 69,
+  "h": 40,
+  "x": 461,
+  "y": -9951,
+  "inMain": true
+ },
+ {
+  "i": 12,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+  "label": "Usage",
+  "w": 76,
+  "h": 40,
+  "x": 534,
+  "y": -9951,
+  "inMain": true
+ },
+ {
+  "i": 13,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+  "label": "+5 More",
+  "w": 88,
+  "h": 40,
+  "x": 614,
+  "y": -9951,
+  "inMain": true
+ },
+ {
+  "i": 14,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1134,
+  "y": 551,
+  "inMain": true
+ },
+ {
+  "i": 15,
+  "tag": "textarea",
+  "cls": "inputarea monaco-mouse-cursor-text",
+  "label": "",
+  "w": 658,
+  "h": 18,
+  "x": 492,
+  "y": 599,
+  "inMain": true
+ },
+ {
+  "i": 0,
+  "tag": "div",
+  "cls": "s1jucczu",
+  "label": "MMy Workspace",
+  "w": 154,
+  "h": 28,
+  "x": 8,
+  "y": 10,
+  "inMain": false
+ },
+ {
+  "i": 1,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 162,
+  "y": 12,
+  "inMain": false
+ },
+ {
+  "i": 2,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 188,
+  "y": 12,
+  "inMain": false
+ },
+ {
+  "i": 3,
+  "tag": "button",
+  "cls": "s1uu8zwp",
+  "label": "Home",
+  "w": 28,
+  "h": 28,
+  "x": 8,
+  "y": 54,
+  "inMain": false
+ }
+]

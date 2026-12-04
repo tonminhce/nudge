@@ -165,3 +165,93 @@ but the tool reads `/tmp/ref-rest-surface.json`, `/tmp/port-routes.json` and
 - `:3031` is held by a LISTEN socket that `lsof` cannot attribute to a pid, so this lane measures on
   `SEED_PORT=3037 MEAS_PORT=3057` instead of the briefed `3031`; the ports were test-bound before the
   run because `measure-batch-ledger.sh:71-80` only checks `lsof -t`, which is blind to that holder.
+
+## 9. Re-measure on the AB tip, and the instrument default that had to be overridden
+
+`NUDGE_BIN=<worktree>/rust/target/debug/nudge-server
+NUDGE_FRONTEND_DIST=<worktree>/rust/crates/front-app/dist SEED_PORT=3037 MEAS_PORT=3057
+RUN_LABEL=2026-12-04-e6fe9923-auth-transport sh rust/tools/measure-batch-ledger.sh` against tip
+`e6fe9923`: `BUILD_RC=0`, `GUARD=depinfo sources=315 newer_than_bin=0`, `BIN_FRESH=1`, `SEED_RC=0`,
+`MEASURE_RC=0` (`/tmp/ml-auth2.log`). Result **63 rows / 50 groups / 4 gaps**, `route-extra 35`.
+Against the published AB ledger (65 / 52 / 4) this fold moved exactly the two predicted rows and no
+others. Against the 69-row `e7ec2eb7` artifact the totals differ by six: `route-extra 37→35` (this
+lane) plus `deprecation-unmeasurable 4→2` and `route-missing 3→1`, which are batch AB's own folds.
+Both invite literals are absent from the new artifact, and every remaining `route-extra` row names
+an `/auth/` path.
+
+`measure-batch-ledger.sh` does not pass `NUDGE_BIN` or `NUDGE_FRONTEND_DIST` through to
+`differ-fidelity-run.sh`, whose defaults are the **main checkout's** binary and dist
+(`differ-fidelity-run.sh:12-13`). Without the override the live measure legs would run main's
+pre-removal binary while the static route harvest reads this worktree, so the two halves of one run
+would describe two different trees. The override is exported in the command above and has to be part
+of any re-run of this measure.
+
+## 10. Section 2's tooling block re-checked on the merged tip
+
+The block is still real, and wider than first recorded: `/auth/login-token` is posted by
+`rust/tools/api-surface-diff.py:5059` (the expired-token battery), `seed-parity-fixture.py:88`,
+`mint-port-token.py:70` and `nudge-token.py:27`. `/auth/tokens` is no longer named in the differ, but
+`differ-fidelity-run.sh:54` runs `mint-port-token.py`, which posts it at `mint-port-token.py:78`
+(and `nudge-token.py:39`), so the route is still load-bearing for the measure pipeline itself.
+`/auth/impersonation/tokens` is label-only in the differ (`api-surface-diff.py:5516`, `known_extra`)
+but is posted by `e2e/impersonation-success.inc.sh:61` and `e2e/workspace-lifecycle.inc.sh:101`, so
+deleting it breaks CI legs rather than a row. Net: those three rows stay open by measurement, not by
+assumption; removing any of them makes the next run read `SEED_RC=1` or a red e2e job instead of
+moving a number.
+
+## 11. The credential-less leg, measured instead of assumed
+
+`rust/tools/auth-e2e.sh` was red (50 failures) and the brief said the reference contract for a missing
+token is `401/UNAUTHENTICATED`. It is not, on the plane where the reference has a REST route:
+`GET /rest/people` and `GET /rest/objects` with no credential answer
+`403 {"statusCode":403,"messages":["Missing authentication token"],"error":"FORBIDDEN_EXCEPTION"}` on
+`127.0.0.1:3001`, byte-identical to the port (`capture-guarded-shapes-2026-12-04.json`), and
+`twenty-v2.61.0/packages/twenty-server/test/integration/rest/suites/rest-api-core-authentication.integration-spec.ts:10`
+pins the same number. The reference has no `/auth/**` REST route at all — every one of those 15 legs is
+a `404 Cannot GET/POST …` (`capture-unauth-contract-2026-12-04.json`).
+
+The fold therefore renames the leg only on the surface the lane owns (`auth/error.rs`
+`missing_credential`, applied at `auth/middleware.rs:461` and
+`auth/workspace_lifecycle.rs:1491`) and leaves the carrier that the `/metadata`, `/graphql` and
+`/rest/**` writers translate into the reference's own envelopes. Full reasoning, the plane-by-plane
+table, the run-configuration half of the 50 → 12 reduction, and the three harness-side legs that stay
+red: `MISSING-TOKEN-CONTRACT.md`.
+
+## 12. Route census, the origin cause, and one incident this lane caused
+
+**The 43 `/auth/**` registrations, by file** (parsed from the production region before
+`#[cfg(test)]`, which is the same boundary the differ uses):
+`auth/routes.rs` 12, `auth/account_tokens.rs` 9, `auth/two_factor.rs` 9, `auth/workspace_lifecycle.rs` 5
+— 35 inside this lane's ownership — plus `routes/connection_provider.rs` 8
+(`/auth/apps/authorize|callback|custom/callback`, `/auth/google-apis`,
+`/auth/google-apis/get-access-token`, `/auth/microsoft-apis`,
+`/auth/microsoft-apis/get-access-token`, `/auth/oauth-propagator/callback`) which the coordinator
+assigned elsewhere. So the route-extra family cannot reach zero from this lane alone: 8 paths are not
+mine, and of the 35 that are, 26 `/auth/login-token` + 7 `/auth/tokens` sites plus the 7 front-app paths
+still have live callers (table in `METADATA-ROOT-HANDOFF.md`).
+
+**Origin allow-list is a second cause of suite red, separate from the credential contract.** Proven
+A/B on the same binary: without `http://localhost:3000` in `AUTH_COOKIE_ALLOWED_ORIGINS` the
+workspace-lifecycle cookie block answers
+`403 {"messages":["Request origin is not allowed to receive a session cookie"]}` and 10 legs cascade
+red; with it, all 10 go green (`origin-probe-2026-12-04.log`). CI gets this for free because it boots
+with `SERVER_URL=http://localhost:3000` (`.github/workflows/ci.yml:159`, `:171`).
+
+**Incident, disclosed:** while measuring the after-counts I launched my server on `:3081` without
+checking the port first. Another lane's server (`pid 81264`, `PG_DATABASE_URL=…/nudge_ab_recapture`)
+already owned that port, so my bind failed with `Address already in use`
+(`/tmp/auth-3081.log`), the health poll answered 200 from *their* process, and
+`bash rust/tools/auth-e2e.sh` ran against it — writing sign-ups, api keys, workspace schemas and
+invitations into `nudge_ab_recapture`, and producing a meaningless `289 checks, 94 failures` against a
+foreign binary (`/tmp/clean-run.log`).
+Nothing from that run is used as evidence, including its plane probe. The corrected procedure is in
+`/tmp/clean-run2.sh`: pick a port only after a `socket.bind` test, then assert the canary
+`GET /auth/me → 401` (only my build answers 401) before running a single suite leg.
+**Action needed from the owner of `nudge_ab_recapture`:** re-seed it
+(`python3 rust/tools/seed-parity-fixture.py`) or filter my rows out; the emails the suite creates are
+`*-<SUFFIX>@nudge.test` with `SUFFIX=$(date +%s)` around `09:01:20Z–09:02:38Z` 2026-12-04
+(`founder-`, `cookies-`, `tokens-`, `inviter-`, `target-imp-`, `SSO-`, `2fa-`, `ws-`, `ws-other-`,
+`ws-cookie-` prefixes; the `oc-` probe users went to my own database, not theirs). Full disclosure, the unusable artifacts from that
+run, the read-only census query and the two-step procedure change: `PEER-DB-NOTE.md`.
+
+

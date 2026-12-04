@@ -1,0 +1,132 @@
+{
+ "SignUp": [
+  {
+   "name": "loginToken",
+   "type": "AuthToken!"
+  },
+  {
+   "name": "workspace",
+   "type": "WorkspaceUrlsAndId!"
+  }
+ ],
+ "VerifyEmailAndGetLoginToken": [
+  {
+   "name": "loginToken",
+   "type": "AuthToken!"
+  },
+  {
+   "name": "workspaceUrls",
+   "type": "WorkspaceUrls!"
+  }
+ ],
+ "ResendEmailVerificationToken": [
+  {
+   "name": "success",
+   "type": "Boolean!"
+  }
+ ],
+ "EmailPasswordResetLink": [
+  {
+   "name": "success",
+   "type": "Boolean!"
+  }
+ ],
+ "ValidatePasswordResetToken": [
+  {
+   "name": "id",
+   "type": "UUID!"
+  },
+  {
+   "name": "email",
+   "type": "String!"
+  },
+  {
+   "name": "hasPassword",
+   "type": "Boolean!"
+  }
+ ],
+ "CheckUserExist": [
+  {
+   "name": "exists",
+   "type": "Boolean!"
+  },
+  {
+   "name": "availableWorkspacesCount",
+   "type": "Float!"
+  },
+  {
+   "name": "isEmailVerified",
+   "type": "Boolean!"
+  }
+ ],
+ "WorkspaceFromInviteHash": [
+  {
+   "name": "id",
+   "type": "UUID!"
+  },
+  {
+   "name": "displayName",
+   "type": "String"
+  },
+  {
+   "name": "logo",
+   "type": "String"
+  },
+  {
+   "name": "allowImpersonation",
+   "type": "Boolean!"
+  }
+ ],
+ "WorkspaceInviteHashValid": [
+  {
+   "name": "isValid",
+   "type": "Boolean!"
+  }
+ ],
+ "AuthToken": [
+  {
+   "name": "token",
+   "type": "String!"
+  },
+  {
+   "name": "expiresAt",
+   "type": "DateTime!"
+  }
+ ],
+ "WorkspaceUrls": [
+  {
+   "name": "customUrl",
+   "type": "String"
+  },
+  {
+   "name": "subdomainUrl",
+   "type": "String!"
+  }
+ ],
+ "WorkspaceUrlsAndId": [
+  {
+   "name": "workspaceUrls",
+   "type": "WorkspaceUrls!"
+  },
+  {
+   "name": "id",
+   "type": "UUID!"
+  }
+ ],
+ "InvalidatePassword": [
+  {
+   "name": "success",
+   "type": "Boolean!"
+  }
+ ],
+ "AvailableWorkspacesAndAccessTokens": [
+  {
+   "name": "tokens",
+   "type": "AuthTokenPair!"
+  },
+  {
+   "name": "availableWorkspaces",
+   "type": "AvailableWorkspaces!"
+  }
+ ]
+}

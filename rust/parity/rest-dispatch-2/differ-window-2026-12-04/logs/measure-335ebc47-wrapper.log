@@ -1,0 +1,37 @@
+START=2026-12-04T08:33:25Z
+TIP=c91447af
+FLOOR_KIB=10000000
+POLL_0 avail_kib=4688864
+POLL_1 avail_kib=4253952
+POLL_2 avail_kib=7672920
+POLL_3 avail_kib=6966432
+POLL_4 avail_kib=6195220
+POLL_5 avail_kib=5294624
+POLL_6 avail_kib=6637820
+POLL_7 avail_kib=4822820
+POLL_8 avail_kib=5213184
+POLL_9 avail_kib=4686004
+POLL_10 avail_kib=3738488
+POLL_11 avail_kib=5746240
+POLL_12 avail_kib=3031760
+POLL_13 avail_kib=1695788
+POLL_14 avail_kib=1315944
+POLL_15 avail_kib=8275080
+POLL_16 avail_kib=60509888
+WAITED_FOR_HEADROOM_SECS=487
+HEADROOM_OK avail_kib=60509888
+RUN_LABEL=335ebc47-framingbase-seeded LOG=/tmp/measure-ledger-framingbase.log
+MEASURE_WRAPPER_RC=0
+MARKERS:
+START=2026-12-04T08:41:33Z
+BUILD_RC=0
+GUARD=depinfo sources=315 newer_than_bin=0
+BIN_FRESH=1
+SEED_RC=0
+MEASURE_RC=0
+SEEDED_MEASURE_DONE=1
+END=2026-12-04T08:45:14Z
+ARTIFACT_ROWS:
+  rows=61 groups=47 gaps=2 apiDivergences=59
+  byKind={'deprecation-unmeasurable': 2, 'error-contentType': 8, 'error-hasLocations': 6, 'framing': 3, 'introspection': 1, 'op-extra': 6, 'route-extra': 35}
+DONE=2026-12-04T08:45:15Z

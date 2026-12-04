@@ -260,7 +260,7 @@ async fn execute_graphql(
         } else if content_type == FORM_MEDIA_TYPE || content_type.is_empty() {
             match form_body_parameters(&bytes) {
                 Ok(parameters) => query_parameters = parameters,
-                Err(refusal) => return refusal,
+                Err(refusal) => return *refusal,
             }
         } else {
             return unsupported_media_response();
@@ -584,7 +584,7 @@ fn form_parameter_type_refusal_response(name: &str) -> Response {
 
 /// Reads a form body the way the reference does: pairs in request order, the first unrecognised
 /// name deciding the refusal and every value kept as the string it decoded to.
-fn form_body_parameters(body: &[u8]) -> Result<GraphqlRequestBody, Response> {
+fn form_body_parameters(body: &[u8]) -> Result<GraphqlRequestBody, Box<Response>> {
     let text = String::from_utf8_lossy(body);
     let mut parameters = GraphqlRequestBody {
         query: None,
@@ -602,7 +602,7 @@ fn form_body_parameters(body: &[u8]) -> Result<GraphqlRequestBody, Response> {
             "operationName" => parameters.operation_name = Some(value),
             "variables" if !value.is_empty() => parameters.variables = Some(Value::String(value)),
             "extensions" if !value.is_empty() => parameters.extensions = Some(Value::String(value)),
-            other => return Err(form_parameter_refusal_response(other)),
+            other => return Err(Box::new(form_parameter_refusal_response(other))),
         }
     }
 

@@ -1,0 +1,134 @@
+[
+ {
+  "i": 6,
+  "tag": "a",
+  "cls": "_button_1tycy_1 _button_1qwl0_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1340,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 7,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1372,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 8,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1404,
+  "y": 12,
+  "inMain": true
+ },
+ {
+  "i": 9,
+  "tag": "button",
+  "cls": "_button_1tycy_1",
+  "label": "Create a workflow",
+  "w": 149,
+  "h": 32,
+  "x": 609,
+  "y": 439,
+  "inMain": true
+ },
+ {
+  "i": 10,
+  "tag": "button",
+  "cls": "_button_1tycy_1",
+  "label": "Create a record",
+  "w": 132,
+  "h": 32,
+  "x": 766,
+  "y": 439,
+  "inMain": true
+ },
+ {
+  "i": 11,
+  "tag": "button",
+  "cls": "_button_1tycy_1",
+  "label": "See what I can do",
+  "w": 146,
+  "h": 32,
+  "x": 906,
+  "y": 439,
+  "inMain": true
+ },
+ {
+  "i": 12,
+  "tag": "div",
+  "cls": "tiptap ProseMirror",
+  "label": "",
+  "w": 718,
+  "h": 24,
+  "x": 472,
+  "y": 552,
+  "inMain": true
+ },
+ {
+  "i": 14,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 472,
+  "y": 590,
+  "inMain": true
+ },
+ {
+  "i": 15,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 498,
+  "y": 590,
+  "inMain": true
+ },
+ {
+  "i": 16,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1",
+  "label": "x",
+  "w": 24,
+  "h": 24,
+  "x": 524,
+  "y": 590,
+  "inMain": true
+ },
+ {
+  "i": 17,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_k3e4y_1",
+  "label": "",
+  "w": 42,
+  "h": 24,
+  "x": 1116,
+  "y": 590,
+  "inMain": true
+ },
+ {
+  "i": 18,
+  "tag": "button",
+  "cls": "_button_1tycy_1 _button_1qwl0_1",
+  "label": "",
+  "w": 24,
+  "h": 24,
+  "x": 1166,
+  "y": 590,
+  "inMain": true
+ }
+]

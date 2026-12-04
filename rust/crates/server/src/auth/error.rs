@@ -10,6 +10,8 @@ pub const AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE: &str =
 
 pub const AUTHENTICATION_REQUIRED_FRIENDLY_MESSAGE_ID: &str = "z+7x/s";
 
+pub const AUTH_SURFACE_PREFIX: &str = "/auth/";
+
 #[derive(Debug)]
 pub struct AuthError {
     pub status: u16,
@@ -32,6 +34,14 @@ impl AuthError {
 
     pub fn missing_authentication_token() -> Self {
         Self::forbidden(MISSING_AUTHENTICATION_TOKEN)
+    }
+
+    pub fn missing_credential(path: &str) -> Self {
+        if path.starts_with(AUTH_SURFACE_PREFIX) {
+            return Self::unauthenticated(MISSING_AUTHENTICATION_TOKEN);
+        }
+
+        Self::missing_authentication_token()
     }
 
     pub fn is_missing_authentication_token(&self) -> bool {
@@ -122,3 +132,122 @@ impl IntoResponse for AuthError {
 }
 
 pub type AuthResult<T, E = AuthError> = std::result::Result<T, E>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    async fn wire(error: AuthError) -> (u16, String) {
+        let response = error.into_response();
+        let status = response.status().as_u16();
+        let bytes = axum::body::to_bytes(response.into_body(), 4096)
+            .await
+            .expect("the auth error body is readable");
+        (
+            status,
+            String::from_utf8(bytes.to_vec()).expect("the auth error body is utf8"),
+        )
+    }
+
+    #[tokio::test]
+    async fn a_credential_less_request_answers_the_reference_forbidden_leg() {
+        let (status, body) = wire(AuthError::missing_authentication_token()).await;
+
+        assert_eq!(
+            status, 403,
+            "twenty-server test/integration/rest/suites/rest-api-core-authentication.integration-spec.ts:10 expects 403 for no token"
+        );
+        assert_eq!(
+            body,
+            "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+            "the reference names the leg FORBIDDEN_EXCEPTION with the Missing authentication token message"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_credential_less_auth_surface_request_answers_the_unauthenticated_leg() {
+        let (status, body) = wire(AuthError::missing_credential("/auth/me")).await;
+
+        assert_eq!(
+            status, 401,
+            "rust/tools/e2e/rest.inc.sh and rust/tools/auth-e2e.sh expect 401 for a credential-less /auth request"
+        );
+        assert_eq!(
+            body,
+            "{\"statusCode\":401,\"messages\":[\"Missing authentication token\"],\"error\":\"UNAUTHENTICATED\"}",
+            "the reference names the same missing-credential condition UNAUTHENTICATED on /metadata, so the auth transport carries that code"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_credential_less_data_plane_request_keeps_the_reference_forbidden_leg() {
+        let (status, body) = wire(AuthError::missing_credential("/rest/people")).await;
+
+        assert_eq!(
+            status, 403,
+            "twenty-server test/integration/rest/suites/rest-api-core-authentication.integration-spec.ts:10 expects 403 for no token on the guarded REST data plane"
+        );
+        assert_eq!(
+            body,
+            "{\"statusCode\":403,\"messages\":[\"Missing authentication token\"],\"error\":\"FORBIDDEN_EXCEPTION\"}",
+            "the live reference at 127.0.0.1:3001 answers GET /rest/people without a token with this exact body"
+        );
+    }
+
+    #[test]
+    fn only_the_auth_surface_renames_the_missing_credential_carrier() {
+        assert_eq!(
+            AuthError::missing_credential("/auth/me").code,
+            "UNAUTHENTICATED"
+        );
+        assert_eq!(
+            AuthError::missing_credential("/rest/people").code,
+            "FORBIDDEN_EXCEPTION"
+        );
+        assert_eq!(
+            AuthError::missing_credential("/metadata").code,
+            "FORBIDDEN_EXCEPTION"
+        );
+        assert_eq!(
+            AuthError::missing_credential("/graphql").code,
+            "FORBIDDEN_EXCEPTION"
+        );
+    }
+
+    #[tokio::test]
+    async fn an_invalid_token_leg_answers_the_reference_unauthenticated_leg() {
+        let (status, body) = wire(AuthError::unauthenticated("Token invalid.")).await;
+
+        assert_eq!(
+            status, 401,
+            "twenty-server test/integration/rest/suites/rest-api-core-authentication.integration-spec.ts:23 expects 401 for an invalid token"
+        );
+        assert_eq!(
+            body,
+            "{\"statusCode\":401,\"messages\":[\"Token invalid.\"],\"error\":\"UNAUTHENTICATED\"}",
+            "the reference separates an invalid token from a missing one"
+        );
+    }
+
+    #[tokio::test]
+    async fn an_expired_token_leg_keeps_its_own_message_key() {
+        let (status, body) = wire(AuthError::unauthenticated("Token has expired.")).await;
+
+        assert_eq!(
+            status, 401,
+            "twenty-server test/integration/rest/suites/rest-api-core-authentication.integration-spec.ts:49 expects 401 for an expired token"
+        );
+        assert_eq!(
+            body,
+            "{\"statusCode\":401,\"messages\":[\"Token has expired.\"],\"error\":\"UNAUTHENTICATED\"}",
+            "the expired leg is not collapsed into the invalid-token message"
+        );
+    }
+
+    #[test]
+    fn the_missing_token_leg_is_the_only_forbidden_credential_answer() {
+        assert!(AuthError::missing_authentication_token().is_missing_authentication_token());
+        assert!(!AuthError::unauthenticated("Token invalid.").is_missing_authentication_token());
+        assert!(!AuthError::forbidden("Wrong password.").is_missing_authentication_token());
+    }
+}

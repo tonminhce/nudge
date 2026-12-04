@@ -1,0 +1,469 @@
+{
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "theme": "dark",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/settings/ai#mcp": {
+   "requested": "/settings/ai#mcp",
+   "settled": {
+    "surface": true,
+    "first": 868,
+    "second": 868
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#mcp",
+   "landedPath": "/settings/ai#mcp",
+   "title": "Twenty",
+   "nodeCount": 869,
+   "visibleCount": 724,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 367,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#mcp",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 1475,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#mcp",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 2373,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#mcp",
+     "ready": "complete",
+     "nodes": 49,
+     "surface": true,
+     "skeleton": 28,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 3870,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#mcp",
+     "ready": "complete",
+     "nodes": 868,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integrat"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 5928,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#mcp",
+     "ready": "complete",
+     "nodes": 868,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integrat"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integration or prefill clients that accept MCP install links.\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\nAccess your workspace data from your favorite MCP client like Claude, Codex or Curs",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai#models": {
+   "requested": "/settings/ai#models",
+   "settled": {
+    "surface": true,
+    "first": 609,
+    "second": 609
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#models",
+   "landedPath": "/settings/ai#models",
+   "title": "Twenty",
+   "nodeCount": 610,
+   "visibleCount": 503,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 175,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#models",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 903,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#models",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 2428,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#models",
+     "ready": "complete",
+     "nodes": 49,
+     "surface": true,
+     "skeleton": 28,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 3856,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#models",
+     "ready": "complete",
+     "nodes": 609,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nModels\nChoose the default modes for peop"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 5712,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#models",
+     "ready": "complete",
+     "nodes": 609,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nModels\nChoose the default modes for peop"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nModels\nChoose the default modes for people and agents\nAI chat\nModel used when you chat with Twenty\nFast\nAgents\nModel agents use when they run on their own\nFast\nChoose automatically\nTwenty fills each level with the best model that meets your requirements\nPreview\nThe modes people and agents choose between\nMode\nSpeed\nIntelligence\nOutput cost\nExtra Fast\n–\n–\n–\nFast\n–\n–\n–\nBalanced\n–\n",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai#skills": {
+   "requested": "/settings/ai#skills",
+   "settled": {
+    "surface": true,
+    "first": 469,
+    "second": 469
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#skills",
+   "landedPath": "/settings/ai#skills",
+   "title": "Twenty",
+   "nodeCount": 470,
+   "visibleCount": 362,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 284,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#skills",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 1168,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#skills",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 2121,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#skills",
+     "ready": "complete",
+     "nodes": 277,
+     "surface": true,
+     "skeleton": 4,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 3183,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#skills",
+     "ready": "complete",
+     "nodes": 469,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nNew Skill\nMCP\nModels\nSkills\nTools\nUsage\nSkills\nUse filter to see exist"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4992,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#skills",
+     "ready": "complete",
+     "nodes": 469,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nNew Skill\nMCP\nModels\nSkills\nTools\nUsage\nSkills\nUse filter to see exist"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nNew Skill\nMCP\nModels\nSkills\nTools\nUsage\nSkills\nUse filter to see existing skills or create your own\nName\nApp",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai#tools": {
+   "requested": "/settings/ai#tools",
+   "settled": {
+    "surface": true,
+    "first": 9452,
+    "second": 9452
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#tools",
+   "landedPath": "/settings/ai#tools",
+   "title": "Twenty",
+   "nodeCount": 9453,
+   "visibleCount": 8616,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 252,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#tools",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 748,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#tools",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 1384,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#tools",
+     "ready": "complete",
+     "nodes": 49,
+     "surface": true,
+     "skeleton": 28,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2786,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#tools",
+     "ready": "complete",
+     "nodes": 9452,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nNew Tool\nMCP\nModels\nSkills\nTools\nUsage\nTools\nUse filter to see existin"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4639,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#tools",
+     "ready": "complete",
+     "nodes": 9452,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nNew Tool\nMCP\nModels\nSkills\nTools\nUsage\nTools\nUse filter to see existin"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nNew Tool\nMCP\nModels\nSkills\nTools\nUsage\nTools\nUse filter to see existing tools or create your own\nName\nApp\nActivate Workflow Version\nStandard\nAdd Page Layout Tab\nStandard\nAdd Page Layout Widget\nStandard\nAssign Role To Workspace Member\nStandard\nCompute Step Output Schema\nStandard\nCreate agent chat thread target\nStandard\nCreate agent chat thread targets\nStandard\nCreate agent message\nStandard\nCreate agent messa",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai#usage": {
+   "requested": "/settings/ai#usage",
+   "settled": {
+    "surface": true,
+    "first": 453,
+    "second": 453
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#usage",
+   "landedPath": "/settings/ai#usage",
+   "title": "Twenty",
+   "nodeCount": 454,
+   "visibleCount": 348,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 303,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#usage",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 1255,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#usage",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 2180,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#usage",
+     "ready": "complete",
+     "nodes": 277,
+     "surface": true,
+     "skeleton": 4,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 3185,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#usage",
+     "ready": "complete",
+     "nodes": 453,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nAI Usage\nOrganization\nTrack AI consumpti"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4982,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#usage",
+     "ready": "complete",
+     "nodes": 453,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nAI Usage\nOrganization\nTrack AI consumpti"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nAI Usage\nOrganization\nTrack AI consumption across your workspace.\nOrganization feature\nAI usage analytics is available with an Organization key.",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  },
+  "/settings/ai#overview": {
+   "requested": "/settings/ai#overview",
+   "settled": {
+    "surface": true,
+    "first": 868,
+    "second": 868
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#overview",
+   "landedPath": "/settings/ai#overview",
+   "title": "Twenty",
+   "nodeCount": 869,
+   "visibleCount": 724,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 297,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#overview",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 840,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#overview",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 1747,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#overview",
+     "ready": "complete",
+     "nodes": 277,
+     "surface": true,
+     "skeleton": 4,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2817,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#overview",
+     "ready": "complete",
+     "nodes": 868,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integrat"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4690,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/settings/ai#overview",
+     "ready": "complete",
+     "nodes": 868,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integrat"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nLogs\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\nQuick install\nOpen a maintained integration or prefill clients that accept MCP install links.\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\nAccess your workspace data from your favorite MCP client like Claude, Codex or Curs",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": []
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "bodyBg": "color(display-p3 0.114 0.114 0.114)",
+  "stored": "[object Object]"
+ }
+}

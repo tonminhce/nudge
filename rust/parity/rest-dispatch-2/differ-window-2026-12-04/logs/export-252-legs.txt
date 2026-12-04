@@ -1,0 +1,12 @@
+REF_PROBE_ORIGIN=http://127.0.0.1:3001 REF_HOST_HEADER=ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001
+SERVER_PID=95862
+READY=True
+no-credential-no-token     ref=403 port=403 ctAgree=True bodyAgree=True orderAgree=True
+no-credential-bogus-token  ref=403 port=403 ctAgree=True bodyAgree=True orderAgree=True
+no-credential-bad-id       ref=403 port=403 ctAgree=True bodyAgree=True orderAgree=True
+session-no-token           ref=403 port=403 ctAgree=True bodyAgree=True orderAgree=True
+session-bogus-token        ref=403 port=403 ctAgree=True bodyAgree=True orderAgree=True
+session-bad-id             ref=403 port=403 ctAgree=True bodyAgree=True orderAgree=True
+LEGS=6 SCORED=6 BODY_AGREE=6 STATUS_AGREE=6 ORDER_AGREE=6
+WROTE /Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch-2/rust/parity/rest-dispatch-2/export-252-2026-12-04/capture-252.json
+SERVER_STOPPED_RC=0
