@@ -1,0 +1,170 @@
+HEAD=babc01ee BRANCH=feature/rest-dispatch
+ORIGIN_MAIN_LOCAL=0b55f5e4
+ORIGIN_MAIN_REMOTE=0b55f5e4d4e2
+ORIGIN_FEATURE=024754076480
+From https://github.com/tonminhce/nudge
+ * branch              main       -> FETCH_HEAD
+FETCH_RC=0
+BEHIND_ORIGIN_MAIN=4
+AHEAD_OF_ORIGIN_FEATURE=62
+02475407_ancestor_of_main=yes
+b904fb0c_ancestor_of_main=yes
+HEAD_BLOB=3481c5502188
+MAIN_BLOB=3481c5502188
+=== tracked files differing between HEAD and origin/main
+rust/FEATURE-PARITY.md
+rust/UI_PARITY.md
+rust/parity/app-behavior-2/_INDEX.txt
+rust/parity/app-behavior-2/_compare.json
+rust/parity/app-behavior-2/command-menu/_raw/appbeh2-port-dark-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/appbeh2-port-light-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/appbeh2-ref-dark-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/appbeh2-ref-light-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/appbeh2-ref-dark-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/appbeh2-ref-light-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-dark-dom-summary.json
+rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-dark-timing.json
+rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-dark-wire.json
+rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-light-dom-summary.json
+rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-light-timing.json
+rust/parity/app-behavior-2/command-menu/_raw/blocked-first-attempt/ref-light-wire.json
+rust/parity/app-behavior-2/command-menu/_raw/recap-tool-crashed-run/port-dark-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/recap-tool-crashed-run/port-light-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/recap-tool-crashed-run/ref-dark-capture.json
+rust/parity/app-behavior-2/command-menu/_raw/recap-tool-crashed-run/ref-light-capture.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closed-full.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closing-boxes.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closing-full.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closing-style.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--closing.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--opened-full.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--opened-style.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark--command-menu--opened.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-closed.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-closing.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-opened-style.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-opened.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-dom-summary.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-frames-opened.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-timing.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-dark-wire.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closed-full.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closing-boxes.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closing-full.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closing-style.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--closing.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--opened-full.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--opened-style.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light--command-menu--opened.png
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-closed.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-closing.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-opened-style.csv
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-opened.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-dom-summary.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-frames-opened.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-timing.json
+rust/parity/app-behavior-2/command-menu/_recap-tool-port-run/port-light-wire.json
+rust/parity/app-behavior-2/command-menu/_run-notes.txt
+rust/parity/app-behavior-2/command-menu/command-menu-dark-compare.json
+rust/parity/app-behavior-2/command-menu/command-menu-dark-summary.txt
+rust/parity/app-behavior-2/command-menu/command-menu-light-compare.json
+rust/parity/app-behavior-2/command-menu/command-menu-light-summary.txt
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--closed-full.png
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--closing-boxes.csv
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--closing-full.png
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--closing-style.csv
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--closing.png
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--opened-full.png
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--opened-style.csv
+rust/parity/app-behavior-2/command-menu/port-dark--command-menu--opened.png
+rust/parity/app-behavior-2/command-menu/port-dark-dom-closed.json
+rust/parity/app-behavior-2/command-menu/port-dark-dom-closing.json
+rust/parity/app-behavior-2/command-menu/port-dark-dom-opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/port-dark-dom-opened-style.csv
+rust/parity/app-behavior-2/command-menu/port-dark-dom-opened.json
+rust/parity/app-behavior-2/command-menu/port-dark-dom-summary.json
+rust/parity/app-behavior-2/command-menu/port-dark-timing.json
+rust/parity/app-behavior-2/command-menu/port-dark-wire.json
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--closed-full.png
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--closing-boxes.csv
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--closing-full.png
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--closing-style.csv
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--closing.png
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--opened-full.png
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--opened-style.csv
+rust/parity/app-behavior-2/command-menu/port-light--command-menu--opened.png
+rust/parity/app-behavior-2/command-menu/port-light-dom-closed.json
+rust/parity/app-behavior-2/command-menu/port-light-dom-closing.json
+rust/parity/app-behavior-2/command-menu/port-light-dom-opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/port-light-dom-opened-style.csv
+rust/parity/app-behavior-2/command-menu/port-light-dom-opened.json
+rust/parity/app-behavior-2/command-menu/port-light-dom-summary.json
+rust/parity/app-behavior-2/command-menu/port-light-timing.json
+rust/parity/app-behavior-2/command-menu/port-light-wire.json
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--closed-full.png
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--closing-boxes.csv
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--closing-full.png
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--closing-style.csv
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--closing.png
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--opened-full.png
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--opened-style.csv
+rust/parity/app-behavior-2/command-menu/ref-dark--command-menu--opened.png
+rust/parity/app-behavior-2/command-menu/ref-dark-dom-closed.json
+rust/parity/app-behavior-2/command-menu/ref-dark-dom-closing.json
+rust/parity/app-behavior-2/command-menu/ref-dark-dom-opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/ref-dark-dom-opened-style.csv
+rust/parity/app-behavior-2/command-menu/ref-dark-dom-opened.json
+rust/parity/app-behavior-2/command-menu/ref-dark-dom-summary.json
+rust/parity/app-behavior-2/command-menu/ref-dark-timing.json
+rust/parity/app-behavior-2/command-menu/ref-dark-wire.json
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--closed-full.png
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--closing-boxes.csv
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--closing-full.png
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--closing-style.csv
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--closing.png
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--opened-full.png
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--opened-style.csv
+rust/parity/app-behavior-2/command-menu/ref-light--command-menu--opened.png
+rust/parity/app-behavior-2/command-menu/ref-light-dom-closed.json
+rust/parity/app-behavior-2/command-menu/ref-light-dom-closing.json
+rust/parity/app-behavior-2/command-menu/ref-light-dom-opened-boxes.csv
+rust/parity/app-behavior-2/command-menu/ref-light-dom-opened-style.csv
+rust/parity/app-behavior-2/command-menu/ref-light-dom-opened.json
+rust/parity/app-behavior-2/command-menu/ref-light-dom-summary.json
+rust/parity/app-behavior-2/command-menu/ref-light-timing.json
+rust/parity/app-behavior-2/command-menu/ref-light-wire.json
+rust/parity/app-behavior-2/command-menu/summary.txt
+rust/parity/batch-x/gate-2026-12-04/gate-X-clippy.log
+rust/parity/batch-x/gate-2026-12-04/gate-X-fmt.log
+rust/parity/batch-x/gate-2026-12-04/gate-X-wasm-nudge-front-app.log
+rust/parity/batch-x/gate-2026-12-04/gate-X-wasm-nudge-front-core.log
+rust/parity/batch-x/gate-2026-12-04/gate-X-wasm-nudge-front-ui.log
+rust/parity/batch-x/gate-2026-12-04/gate-chain.log
+rust/parity/batch-x/gate-2026-12-04/gate-test.log
+rust/parity/batch-x/gate-2026-12-04/rc-markers.txt
+rust/tools/appbeh2-command-menu-capture.mjs
+=== merge-tree dry run (no worktree write)
+MERGE_TREE_RC=0
+f0fa7341ddab55ec0915de67310652b9be757148
+=== working tree state
+ M rust/tools/api-surface-diff.py
+=== which offline selftest owns each new pin
+253-generalization       line  2250 in route_selftest()
+253-generalization       line  2254 in route_selftest()
+253-generalization       line  2252 in route_selftest()
+253-census-control       line  2251 in route_selftest()
+253-regex-constant       line  6323 in collect_port_routes()
+287-integration-pin      line  2276 in route_selftest()
+287-integration-pin      line  3577 in dispatch_clear_selftest()
+287-integration-pin      line  5295 in run_rest_surface()
+render-arity-pin         line  2711 in fidelity_selftest()
+render-arity-pin         line  2664 in fidelity_selftest()
+arity-fix-at-the-bug-site line  1876 in render_ledger()

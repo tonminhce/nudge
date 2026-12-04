@@ -1,0 +1,1 @@
+enum-selftest: a port with no registry entry yields reference-only rows (omits/declares, supplies no reason); with the registry read from source, agreement emits nothing while declared-live / different-reason / omitted each fire; core is two-sided; live values emit nothing; deprecation kinds kept out of rowsEmitted

@@ -1,0 +1,38 @@
+=== pinned version, full traceback tail ===
+    base_md, base_json = render(rows)
+                         ~~~~~~^^^^^^
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch/rust/tools/api-surface-diff.py", line 2104, in render
+    return render_ledger(probe, ledger), json.dumps(ledger, sort_keys=True)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch/rust/tools/api-surface-diff.py", line 1876, in render_ledger
+    "Variable coercion: %s. %s" % (
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~
+        ("this artifact carries no graphqlCoercion block, so the leg had not run when it was "
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ...<25 lines>...
+                     - coercion.get("baselineDivergentComparisons", 0))))),
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: not enough arguments for format string (got 1)
+=== HEAD version (blob below) ===
+3481c550218835ebf035e259121f2d7cc887083c
+    base_md, base_json = render(rows)
+                         ~~~~~~^^^^^^
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch/rust/tools/api-surface-diff.py", line 2104, in render
+    return render_ledger(probe, ledger), json.dumps(ledger, sort_keys=True)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/rest-dispatch/rust/tools/api-surface-diff.py", line 1876, in render_ledger
+    "Variable coercion: %s. %s" % (
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~
+        ("this artifact carries no graphqlCoercion block, so the leg had not run when it was "
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    ...<25 lines>...
+                     - coercion.get("baselineDivergentComparisons", 0))))),
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: not enough arguments for format string (got 1)
+RESTORED_IDENTICAL=1
+=== pinned version against the batchU artifact (139 rows) ===
+    ...<25 lines>...
+                     - coercion.get("baselineDivergentComparisons", 0))))),
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+TypeError: not enough arguments for format string (got 1)
+DETPROBE_DONE=2026-12-04T00:18:16Z

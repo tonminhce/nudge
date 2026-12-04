@@ -1,0 +1,2 @@
+FAIL dispatch-clear-selftest: a 400 head truncated before its root closed cleared, so an unmatched pair is back to being silent
+FAIL dispatch-clear-selftest: a 400 head truncated before its root closed reported None instead of naming 'error head truncated'

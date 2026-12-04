@@ -1,0 +1,113 @@
+HEAD_BEFORE=02475407
+3481c550218835ebf035e259121f2d7cc887083c
+3481c550218835ebf035e259121f2d7cc887083c
+Updating 02475407..babc01ee
+Fast-forward
+ rust/FEATURE-PARITY.md                             |  1201 +-
+ rust/crates/front-app/src/auth.rs                  |    94 +-
+ rust/crates/front-app/src/record_index.rs          |    16 +-
+ rust/crates/front-app/src/settings.rs              |     6 +-
+ rust/crates/front-core/src/date_format.rs          |    18 +-
+ rust/crates/server/src/metadata/api.rs             |   151 +-
+ rust/crates/server/src/metadata/api/graphql.rs     |    38 +-
+ rust/crates/server/src/metadata/api/handlers.rs    |    14 +-
+ rust/crates/server/src/metadata/api/selection.rs   |   721 +-
+ rust/crates/server/src/metadata/api/service.rs     |   232 +
+ rust/crates/server/src/query/entry/graphql.rs      |   501 +-
+ rust/crates/server/src/query/filter/model.rs       |    41 +-
+ .../auth-transport/public-root-anonymous-pair.json |   272 +
+ .../reference-graphql-auth-shapes.json             |   839 +
+ rust/parity/auth-transport/repoint-plan.md         |   122 +
+ .../backend/introspection-2026-12-03-stage1.json   | 81149 +++++++++++++++++++
+ .../core-introspection/capture-core-schema.py      |    50 +-
+ .../core-schema-2026-12-03-leg8.json               |  7477 ++
+ .../core-schema-2026-12-03-leg9.json               |   301 +
+ .../float-at-first-recheck-2026-12-03.json         |    92 +
+ .../metadata-deprecation-surface-2026-12-03.json   |   610 +
+ .../ref-only-types-2026-12-03-pm.json              |  4427 +
+ .../var-coercion-2026-12-03-pm.json                |   708 +
+ .../parity/meta-converge/LANE-REPORT-2026-12-03.md |    29 +
+ rust/parity/meta-converge/LEDGER-ROWS.md           |    46 +-
+ .../meta-converge/capture-introspection-268.py     |   210 +
+ .../meta-converge/capture-wait-contract-rerun.py   |   141 +
+ .../meta-converge/flip-154-argument-rules.sh       |   109 +
+ rust/parity/meta-converge/flip-227-auth-roots.sh   |     2 +
+ rust/parity/meta-converge/flip-249.sh              |   168 +
+ rust/parity/meta-converge/flip-267.sh              |    91 +
+ rust/parity/meta-converge/flip-h2-h5.sh            |    10 +
+ .../loc-249/loc-capture-2026-12-03.json            |   409 +
+ .../md-error-command-menu-audit-2026-12-03.md      |    50 +
+ .../meta-converge/stub-roots-154-2026-12-03.md     |    41 +-
+ .../uuid-var-264/probe-264-rerun-2026-12-03.json   |   294 +
+ .../uuid-var-264/probe-264-rerun-2026-12-03.txt    |    23 +
+ .../uuid-var-264/probe-264-run-2026-12-03.json     |   249 +
+ .../uuid-var-264/probe-264-run-2026-12-03.txt      |    28 +
+ .../uuid-var-264/probe-uuid-var-264.py             |   140 +
+ .../wait-contract-rerun-2026-12-03.json            |  8856 ++
+ rust/parity/relative-tz/README.md                  |    24 +
+ .../parity/relative-tz/label-band-census-main.json |     4 +-
+ ...r-zone-SAMEBOOT-system-to-LAX-browserTokyo.json |   132 +
+ rust/parity/relative-tz/member-zone-dom-pair.json  |   285 +
+ .../relative-tz/member-zone-dom-pair.markers.txt   |    95 +
+ .../member-zone-memberLAX-browserTokyo.json        |   132 +
+ .../member-zone-memberLAX-browserTokyo.png         |   Bin 0 -> 110256 bytes
+ .../member-zone-memberSYSTEM-browserLA.json        |   132 +
+ .../member-zone-memberSYSTEM-browserTokyo.json     |   132 +
+ .../member-zone-memberSYSTEM-browserTokyo.png      |   Bin 0 -> 109793 bytes
+ .../member-zone-memberTOKYO-browserLA.json         |   132 +
+ .../member-zone-memberUTC-browserTokyo.json        |   132 +
+ ...member-zone-recheck-memberLAX-browserTokyo.json |   132 +
+ ...ber-zone-recheck-memberSYSTEM-browserTokyo.json |   132 +
+ rust/parity/relative-tz/provenance.json            |   366 +-
+ rust/parity/workflow-steps-2/flip.sh               |    16 +-
+ 57 files changed, 111605 insertions(+), 217 deletions(-)
+ create mode 100644 rust/parity/auth-transport/public-root-anonymous-pair.json
+ create mode 100644 rust/parity/auth-transport/reference-graphql-auth-shapes.json
+ create mode 100644 rust/parity/auth-transport/repoint-plan.md
+ create mode 100644 rust/parity/backend/introspection-2026-12-03-stage1.json
+ create mode 100644 rust/parity/core-introspection/core-schema-2026-12-03-leg8.json
+ create mode 100644 rust/parity/core-introspection/core-schema-2026-12-03-leg9.json
+ create mode 100644 rust/parity/core-introspection/float-at-first-recheck-2026-12-03.json
+ create mode 100644 rust/parity/core-introspection/metadata-deprecation-surface-2026-12-03.json
+ create mode 100644 rust/parity/core-introspection/ref-only-types-2026-12-03-pm.json
+ create mode 100644 rust/parity/core-introspection/var-coercion-2026-12-03-pm.json
+ create mode 100644 rust/parity/meta-converge/capture-introspection-268.py
+ create mode 100644 rust/parity/meta-converge/capture-wait-contract-rerun.py
+ create mode 100644 rust/parity/meta-converge/flip-154-argument-rules.sh
+ create mode 100644 rust/parity/meta-converge/flip-249.sh
+ create mode 100644 rust/parity/meta-converge/flip-267.sh
+ create mode 100644 rust/parity/meta-converge/loc-249/loc-capture-2026-12-03.json
+ create mode 100644 rust/parity/meta-converge/md-error-command-menu-audit-2026-12-03.md
+ create mode 100644 rust/parity/meta-converge/uuid-var-264/probe-264-rerun-2026-12-03.json
+ create mode 100644 rust/parity/meta-converge/uuid-var-264/probe-264-rerun-2026-12-03.txt
+ create mode 100644 rust/parity/meta-converge/uuid-var-264/probe-264-run-2026-12-03.json
+ create mode 100644 rust/parity/meta-converge/uuid-var-264/probe-264-run-2026-12-03.txt
+ create mode 100644 rust/parity/meta-converge/uuid-var-264/probe-uuid-var-264.py
+ create mode 100644 rust/parity/meta-converge/wait-contract-rerun-2026-12-03.json
+ create mode 100644 rust/parity/relative-tz/member-zone-SAMEBOOT-system-to-LAX-browserTokyo.json
+ create mode 100644 rust/parity/relative-tz/member-zone-dom-pair.json
+ create mode 100644 rust/parity/relative-tz/member-zone-dom-pair.markers.txt
+ create mode 100644 rust/parity/relative-tz/member-zone-memberLAX-browserTokyo.json
+ create mode 100644 rust/parity/relative-tz/member-zone-memberLAX-browserTokyo.png
+ create mode 100644 rust/parity/relative-tz/member-zone-memberSYSTEM-browserLA.json
+ create mode 100644 rust/parity/relative-tz/member-zone-memberSYSTEM-browserTokyo.json
+ create mode 100644 rust/parity/relative-tz/member-zone-memberSYSTEM-browserTokyo.png
+ create mode 100644 rust/parity/relative-tz/member-zone-memberTOKYO-browserLA.json
+ create mode 100644 rust/parity/relative-tz/member-zone-memberUTC-browserTokyo.json
+ create mode 100644 rust/parity/relative-tz/member-zone-recheck-memberLAX-browserTokyo.json
+ create mode 100644 rust/parity/relative-tz/member-zone-recheck-memberSYSTEM-browserTokyo.json
+FF_RC=0
+HEAD_AFTER=babc01ee
+DIRTY_AFTER=0
+3481c550218835ebf035e259121f2d7cc887083c
+DIFFER_LINECOUNT=6425
+GRAPQHQL_RS_LINECOUNT=12207
+=== coercion anchor literals present on the tip? ===
+1
+1
+=== #287 anchor literals in the differ ===
+4865:    """A route-missing candidate counts as SERVED on the port only when a specific handler answered:
+5040:    A path is only released from the `route-missing` count when its own answer matches AND the neutral
+2009:        "- **dispatch answers that did not clear** (%d rows): %s. These paths are back in the `route-missing` "
+2463:        failures.append("ref_wild_prefixes resolved %r; the route-missing trust bound needs both record "
+FF_DONE=2026-12-04T00:09:49Z
