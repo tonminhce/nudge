@@ -206,3 +206,42 @@ The machinery to answer already exists — `introspection_type_answer` walks `TY
 ~131 object names plus 2 enums and 2 scalars the port never declared, the same shape as the core-plane
 `type-missing` family that batch AK/AL closed with a table. This block records the number rather than
 picking the batch order.
+
+## 8. Two JSON writers on the reference, split by execution phase (captured 16:33Z)
+
+The `error-envelope` pair is not scorable from a body comparison alone, because the reference answers
+with a different writer depending on whether execution started. Read off our own capture
+(`../metadata-parse-framing-2026-12-04/legs-decode-envelope-two-sided.txt:3-11`, nine invalid-body legs
+against `/metadata`):
+
+| leg | ref http | ref ct | ref body_bytes | ref etag |
+| --- | --- | --- | --- | --- |
+| empty-body | 400 | `application/json; charset=utf-8` | 195 | `-` |
+| open-brace | 400 | `application/json; charset=utf-8` | 122 | `W/"7a-/N2fvW…"` |
+| truncated-key | 400 | `application/json; charset=utf-8` | 114 | `W/"72-dIyHr…"` |
+| binary-body | 400 | `application/json; charset=utf-8` | 126 | `W/"7e-ZEA5h…"` |
+| unterminated-escape | 400 | `application/json; charset=utf-8` | 114 | `W/"72-b0uh4…"` |
+
+The empty-body leg is the only one whose payload is GraphQL-shaped (`{"errors":[{…"POST body sent invalid
+JSON."…"code":"BAD_REQUEST","originalError"…}]}`), and the only one with no etag. Every body that reached
+the JSON parser answers with the framework's HTTP frame - `{"message":…,"error":"Bad Request","statusCode":400}`
+- with a weak etag over its own length. The port emits the GraphQL-shaped frame on all nine legs (195 bytes
+every time, `legs-decode-envelope-two-sided.txt:12-20`). So the divergence this family scores is *which
+writer answered*, not which code is in `extensions`.
+
+The coordinator's independent core-plane capture (`../core-transport-shape-2026-12-04/reference-core-writer-raw.txt`,
+tracked on `main`) is the same split at the other boundary: the two pre-execution legs (`unknown-field`, both
+planes) print `Content-Type: application/json; charset=utf-8` with a declared `content-length`, while the four
+legs where execution started print bare `content-type: application/json` with `Transfer-Encoding: chunked` -
+including `:26`/`:31`, which answer `http=200` with a payload holding only `errors`, and `:36`, which answers
+200 with `data:{createPerson:null}` plus `errors`. A pin that compares one pre-execution leg against one
+post-execution leg measures the phase, not the envelope, so each pin here names its phase in its own name.
+
+The size wall is now two-sided and agrees at the byte: `run-size-wall-legs.sh` against `:3095`
+(`legs-size-wall-two-sided.txt`, `CAPTURE_RC=0`) - both sides accept 1,048,577 / 2,097,152 / 2,097,153 /
+24,000,000 / 25,000,000 with the same 31-byte `{"data":{"__typename":"Query"}}`, and both refuse 25,000,001
+and 26,000,000 with `http=413`, 98 bytes, `REQUEST_ENTITY_TOO_LARGE`, no `allow`, same content type. The
+port-side row census in that file reads `unparsable … Missing authentication token` because the capture
+sends no token (the wall answers before auth, which is the leg being measured); the legs themselves are
+`query{ __typename }` bodies, read-only by construction, and the reference census held at objects=38
+records=11 before and after.

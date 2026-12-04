@@ -1,0 +1,52 @@
+FLIP_START=2026-12-04T16:30:46Z
+TEST_FILTER=record_permissions_targets_the_reference_permission_dto MUTANTS=permission-dto-type-undeclared permission-flag-leaf-untabled permissions-child-edge-untabled permissions-object-reference-untabled target-identifier-leaf-untabled 
+TIP=68797938 WORKTREE_DIRTY=0
+ANCHOR permission-dto-type-undeclared hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR permission-flag-leaf-untabled hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR permissions-child-edge-untabled hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR permissions-object-reference-untabled hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR target-identifier-leaf-untabled hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=0
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2674 filtered out; finished in 0.00s
+BASE_COMPILE_ERRORS=0
+APPLY permission-dto-type-undeclared crates/server/src/metadata/api/selection.rs
+FLIP_permission-dto-type-undeclared_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="notAFlag"
+FLIP_permission-dto-type-undeclared_FAILED_NAMES=metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto 
+FLIP_permission-dto-type-undeclared_PANIC_LINES=13 PANICING_TESTS=1
+FLIP_permission-dto-type-undeclared_EXPECT_HITS=1
+FLIP_permission-dto-type-undeclared_PANIC=thread 'metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto' (45163909) panicked at crates/server/src/metadata/api/selection.rs:18013:9: assertion `left == right` failed 
+FLIP_permission-dto-type-undeclared_RESTORE_MATCH=1
+APPLY permission-flag-leaf-untabled crates/server/src/metadata/api/selection.rs
+FLIP_permission-flag-leaf-untabled_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="Boolean!"
+FLIP_permission-flag-leaf-untabled_FAILED_NAMES=metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto 
+FLIP_permission-flag-leaf-untabled_PANIC_LINES=13 PANICING_TESTS=1
+FLIP_permission-flag-leaf-untabled_EXPECT_HITS=1
+FLIP_permission-flag-leaf-untabled_PANIC=thread 'metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto' (45164526) panicked at crates/server/src/metadata/api/selection.rs:18043:9: assertion `left == right` failed 
+FLIP_permission-flag-leaf-untabled_RESTORE_MATCH=1
+APPLY permissions-child-edge-untabled crates/server/src/metadata/api/selection.rs
+FLIP_permissions-child-edge-untabled_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="notAFlag"
+FLIP_permissions-child-edge-untabled_FAILED_NAMES=metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto 
+FLIP_permissions-child-edge-untabled_PANIC_LINES=13 PANICING_TESTS=1
+FLIP_permissions-child-edge-untabled_EXPECT_HITS=1
+FLIP_permissions-child-edge-untabled_PANIC=thread 'metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto' (45165062) panicked at crates/server/src/metadata/api/selection.rs:18018:9: assertion `left == right` failed 
+FLIP_permissions-child-edge-untabled_RESTORE_MATCH=1
+APPLY permissions-object-reference-untabled crates/server/src/metadata/api/selection.rs
+FLIP_permissions-object-reference-untabled_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="RecordPermissionsDTO!"
+FLIP_permissions-object-reference-untabled_FAILED_NAMES=metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto 
+FLIP_permissions-object-reference-untabled_PANIC_LINES=13 PANICING_TESTS=1
+FLIP_permissions-object-reference-untabled_EXPECT_HITS=1
+FLIP_permissions-object-reference-untabled_PANIC=thread 'metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto' (45165730) panicked at crates/server/src/metadata/api/selection.rs:18000:9: assertion `left == right` failed 
+FLIP_permissions-object-reference-untabled_RESTORE_MATCH=1
+APPLY target-identifier-leaf-untabled crates/server/src/metadata/api/selection.rs
+FLIP_target-identifier-leaf-untabled_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="UUID!"
+FLIP_target-identifier-leaf-untabled_FAILED_NAMES=metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto 
+FLIP_target-identifier-leaf-untabled_PANIC_LINES=13 PANICING_TESTS=1
+FLIP_target-identifier-leaf-untabled_EXPECT_HITS=1
+FLIP_target-identifier-leaf-untabled_PANIC=thread 'metadata::api::selection::tests::record_permissions_targets_the_reference_permission_dto' (45166302) panicked at crates/server/src/metadata/api/selection.rs:18033:9: assertion `left == right` failed 
+FLIP_target-identifier-leaf-untabled_RESTORE_MATCH=1
+RESTORED_PATCH_LINES=0 BASELINE_PATCH_LINES=0
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2674 filtered out; finished in 0.01s
+FLIP_DONE=2026-12-04T16:31:57Z
