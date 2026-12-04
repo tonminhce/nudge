@@ -103,6 +103,7 @@ pub const ROOT_KINDS: &[(&str, OperationKind)] = &[
     ("removeQueryFromEventStream", OperationKind::Mutation),
     ("renewToken", OperationKind::Mutation),
     ("resendEmailVerificationToken", OperationKind::Mutation),
+    ("resendWorkspaceInvitation", OperationKind::Mutation),
     ("resetCommandMenuItem", OperationKind::Mutation),
     ("signIn", OperationKind::Mutation),
     ("signUp", OperationKind::Mutation),

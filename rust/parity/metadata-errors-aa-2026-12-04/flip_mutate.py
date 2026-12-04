@@ -370,6 +370,36 @@ MUTANTS = {
         "            .with_sub_code(error.code);\n",
         "the refusal carries its own subCode and descriptor",
     ),
+    "two-factor-arm-removed": (
+        API,
+        '            "TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED"\n'
+        "            | \"TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED\" => "
+        "Self::unauthenticated(message),\n"
+        "            _ => Self::internal(message),",
+        "            _ => Self::internal(message),",
+        "is raised with status 401 by the auth layer, so the metadata plane may not",
+    ),
+    "invitation-friendly-message-removed": (
+        HDL,
+        '        "INVALID_INVITATION" => "There is an issue with your invitation. Please try '
+        'again.",\n        "USER_NOT_FOUND"',
+        '        "USER_NOT_FOUND"',
+        "the invitation refusal carries its own descriptor, not the catalogue's fallback",
+    ),
+    "resend-workspace-invitation-arm-removed": (
+        HDL,
+        '        "resendWorkspaceInvitation" if !ctx.is_query => '
+        "resend_workspace_invitation_root(ctx).await,\n"
+        "        name if super::service::stub_root(name).is_some() => stub_root(ctx).await,",
+        "        name if super::service::stub_root(name).is_some() => stub_root(ctx).await,",
+        "a dead app token must be refused by the invitation lookup rather than answered with the",
+    ),
+    "invitation-uuid-cast-friendly-removed": (
+        HDL,
+        '        ))\n        .with_user_friendly_message("An error occurred."));',
+        '        ));',
+        "the cast refusal has no descriptor of its own",
+    ),
 }
 
 
@@ -424,6 +454,12 @@ GROUPS = {
         "verify-email-and-get-login-token-arm-removed",
         "invalid-token-friendly-message-removed",
         "verification-not-required-friendly-message-removed",
+    ),
+    "invitation-2fa": (
+        "two-factor-arm-removed",
+        "invitation-friendly-message-removed",
+        "resend-workspace-invitation-arm-removed",
+        "invitation-uuid-cast-friendly-removed",
     ),
 }
 

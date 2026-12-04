@@ -506,6 +506,32 @@ token by `main.rs:252`; the reference's rail rows are a different node), #201-q/
 
 ---
 
+## #216(c) and #216(d) — the roving focus and the route-addressed panel
+
+**#216(c) CLOSED.** The reference's add-column popover hands the focus from the search field to
+its option list on ArrowDown, with a roving `tabindex` (`0` on the focused option, `-1` on the
+rest). The port now does the same: the options carry the roving tabindex, the search field hands
+the focus to the first/last option, and the options move the focus with the arrow keys. Pin
+`the_add_column_popup_moves_the_focus_into_its_option_list`; flips U1/U2.
+
+**#216(d) CLOSED per the coordinator's decision** (route addressing, the overlay form removed):
+the panel's target comes from the route's `id`/`plural` again, the index's row activation
+navigates to the record route, and the `?panel=` overlay form is gone. Pin
+`the_side_panel_is_addressed_by_the_record_route`; flip U3.
+
+**Measured caveat:** the reference's own deep link is
+`/objects/people?panel=%2Fobject%2Fperson%2F<uuid>` (the list route survives, the record route
+rides in a query parameter), so opening a record from the reference's index does not replace the
+list route — the port now does replace it. The reference's record route is the singular
+`/object/person/<uuid>`, the port's is the plural `/objects/people/<uuid>`.
+
+**Still open on this row:** the reference's command-menu/side-panel trigger resolves from a record
+page at `[1404, 11.5, 24x24]`; the port's equivalent trigger is mounted only inside the chat
+view (`pages/chat.rs`, the chat lane's file), so the port's record view has no trigger at that
+position — the surface exists in the title row instead.
+
+---
+
 ## Open rows (not closed by this lane)
 
 1. **The reference's Filter dropdown does not restore focus on Escape** (focus lands on `body`);
