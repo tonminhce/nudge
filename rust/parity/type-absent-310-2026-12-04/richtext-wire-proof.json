@@ -1,0 +1,74 @@
+{
+ "RichText": {
+  "port": {
+   "kind": "OBJECT",
+   "members": {
+    "blocknote": {
+     "isDeprecated": true,
+     "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+    },
+    "markdown": {
+     "isDeprecated": false,
+     "reason": null
+    },
+    "tiptap": {
+     "isDeprecated": false,
+     "reason": null
+    }
+   }
+  },
+  "reference": {
+   "kind": "OBJECT",
+   "members": {
+    "blocknote": {
+     "isDeprecated": true,
+     "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+    },
+    "markdown": {
+     "isDeprecated": false,
+     "reason": null
+    },
+    "tiptap": {
+     "isDeprecated": false,
+     "reason": null
+    }
+   }
+  }
+ },
+ "RichTextFilterInput": {
+  "port": {
+   "kind": "INPUT_OBJECT",
+   "members": {
+    "blocknote": {
+     "isDeprecated": true,
+     "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+    },
+    "markdown": {
+     "isDeprecated": false,
+     "reason": null
+    },
+    "tiptap": {
+     "isDeprecated": false,
+     "reason": null
+    }
+   }
+  },
+  "reference": {
+   "kind": "INPUT_OBJECT",
+   "members": {
+    "blocknote": {
+     "isDeprecated": true,
+     "reason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+    },
+    "markdown": {
+     "isDeprecated": false,
+     "reason": null
+    },
+    "tiptap": {
+     "isDeprecated": false,
+     "reason": null
+    }
+   }
+  }
+ }
+}

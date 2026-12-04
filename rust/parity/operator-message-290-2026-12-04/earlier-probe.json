@@ -1,0 +1,42 @@
+{
+ "port|composite bad op": {
+  "code": "BAD_USER_INPUT",
+  "msg": "Operator \"startsWithX\" is not supported"
+ },
+ "port|composite text contains": {
+  "code": "BAD_USER_INPUT",
+  "msg": "Invalid filter value for field markdown. Expected non-empty array"
+ },
+ "port|composite text eq": {
+  "edges": 0,
+  "ok": true
+ },
+ "port|empty string eq": {
+  "edges": 0,
+  "ok": true
+ },
+ "port|plain text contains": {
+  "code": "BAD_USER_INPUT",
+  "msg": "Invalid filter value for field jobTitle. Expected non-empty array"
+ },
+ "ref|composite bad op": {
+  "code": "BAD_USER_INPUT",
+  "msg": "Operator \"startsWithX\" is not valid for field \"bodyV2.markdown\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith"
+ },
+ "ref|composite text contains": {
+  "code": "BAD_USER_INPUT",
+  "msg": "Operator \"contains\" is not valid for field \"bodyV2.markdown\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith"
+ },
+ "ref|composite text eq": {
+  "edges": 0,
+  "ok": true
+ },
+ "ref|empty string eq": {
+  "edges": 0,
+  "ok": true
+ },
+ "ref|plain text contains": {
+  "code": "BAD_USER_INPUT",
+  "msg": "Operator \"contains\" is not valid for field \"jobTitle\" of type TEXT - Allowed operators: eq, neq, gt, gte, lt, lte, in, is, like, ilike, startsWith, endsWith"
+ }
+}
