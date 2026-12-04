@@ -1198,7 +1198,7 @@ def line_for(entry=None, token=None, kind=None, surface=None):
     if kind in ("op-missing",) and surface and surface.startswith("metadata"):
         return ANCHORS["unknown_root"]
     if kind in ("op-missing", "op-extra", "arg-missing", "arg-extra", "arg-type",
-                "arg-required", "arg-default", "arg-order") and surface and surface.startswith("core"):
+                "arg-required", "arg-default", "arg-order", "type-missing") and surface and surface.startswith("core"):
         return ANCHORS["core_sdl"]
     if kind in ("dto-field-missing", "dto-field-extra") and surface and surface.startswith("core"):
         return ANCHORS["core_sdl"]
@@ -4447,6 +4447,20 @@ def main():
                     core_arg_line(op, ref_order[0]), "arg-order",
                     note="declaration order differs from index %d; both legs are live "
                          "introspection order" % index)
+
+    log("  rows so far %d; diffing core type names ..." % len(rows))
+    # ---- 3b. type surface: core plane ---------------------------------------
+    ref_core_types = ref_core.get("types") or {}
+    port_core_types = port_core.get("types") or {}
+    for tname in sorted(set(ref_core_types) - set(port_core_types)):
+        tmeta = ref_core_types[tname] or {}
+        add("core/types", "missing-type:%s" % tname,
+            "reference declares %s %s" % (tmeta.get("kind", "type"), tname),
+            "not served",
+            line_for(None, tname, "type-missing", "core"),
+            "type-missing",
+            note="measured from the reference's core type names against the port's published core "
+                 "schema: the port declares no type with this name, so no member of it can be served")
 
     log("  rows so far %d; diffing core DTO field sets ..." % len(rows))
     # ---- 4. DTO field sets on the core plane --------------------------------
