@@ -1,0 +1,337 @@
+{
+  "group": "reset + email-verification family moved onto real metadata roots",
+  "lane": "feature/auth-transport-2",
+  "date": "2026-12-04",
+  "tip": "2d272aa1903bff7e099953f1d2405a6e4001d391",
+  "server": "http://127.0.0.1:3047",
+  "database": "nudge_ui_parity",
+  "note": "REST /auth/email-password-reset-link, /auth/validate-password-reset-token, /auth/update-password-via-reset-token, /auth/resend-email-verification-token and /auth/verify-email call sites now go through POST /metadata; the metadata plane answers 200 and carries the decision in errors[].extensions.",
+  "legs": [
+    {
+      "leg": "fixture sign-up (REST, unchanged)",
+      "transport": "rest",
+      "request": {
+        "path": "/auth/sign-up",
+        "body": {
+          "email": "cap-reset-97d74712@nudge.test",
+          "password": "<fixture-password>"
+        }
+      },
+      "status": 201,
+      "response": {
+        "user": {
+          "id": "a18e1399-4fe0-49e7-8922-039d7a9c0881"
+        },
+        "workspace": {
+          "id": "1f09f307-ecdb-4093-a9f2-fc68eb19e7cc"
+        },
+        "workspaceId": "1f09f307-ecdb-4093-a9f2-fc68eb19e7cc",
+        "accessToken": "<redacted-jwt>",
+        "refreshToken": "<redacted-jwt>"
+      }
+    },
+    {
+      "leg": "emailPasswordResetLink call 1",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($email: String!){ emailPasswordResetLink(email: $email){ success } }",
+        "variables": {
+          "email": "cap-reset-97d74712@nudge.test"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "emailPasswordResetLink": {
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "leg": "emailPasswordResetLink call 2",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($email: String!){ emailPasswordResetLink(email: $email){ success } }",
+        "variables": {
+          "email": "cap-reset-97d74712@nudge.test"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "emailPasswordResetLink": {
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "leg": "emailPasswordResetLink call 3",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($email: String!){ emailPasswordResetLink(email: $email){ success } }",
+        "variables": {
+          "email": "cap-reset-97d74712@nudge.test"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "emailPasswordResetLink": {
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "leg": "emailPasswordResetLink call 4",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($email: String!){ emailPasswordResetLink(email: $email){ success } }",
+        "variables": {
+          "email": "cap-reset-97d74712@nudge.test"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Rate limit reached. Please try again later.",
+            "extensions": {
+              "subCode": "LIMIT_REACHED",
+              "userFriendlyMessage": "An error occurred.",
+              "code": "INTERNAL_SERVER_ERROR"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "leg": "validatePasswordResetToken live",
+      "transport": "graphql",
+      "request": {
+        "query": "query($passwordResetToken: String!){ validatePasswordResetToken(passwordResetToken: $passwordResetToken){ id email hasPassword } }",
+        "variables": {
+          "passwordResetToken": "<plain-64-hex>"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "validatePasswordResetToken": {
+            "id": "a18e1399-4fe0-49e7-8922-039d7a9c0881",
+            "email": "cap-reset-97d74712@nudge.test",
+            "hasPassword": true
+          }
+        }
+      },
+      "fixture": {
+        "liveTokenRows": "1"
+      }
+    },
+    {
+      "leg": "updatePasswordViaResetToken live",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($passwordResetToken: String!, $newPassword: String!){ updatePasswordViaResetToken(passwordResetToken: $passwordResetToken, newPassword: $newPassword){ success } }",
+        "variables": {
+          "passwordResetToken": "<plain-64-hex>"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": {
+          "updatePasswordViaResetToken": {
+            "success": true
+          }
+        }
+      }
+    },
+    {
+      "leg": "validatePasswordResetToken after use",
+      "transport": "graphql",
+      "request": {
+        "query": "query($passwordResetToken: String!){ validatePasswordResetToken(passwordResetToken: $passwordResetToken){ id email hasPassword } }",
+        "variables": {
+          "passwordResetToken": "<plain-64-hex>"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Token is invalid",
+            "extensions": {
+              "subCode": "FORBIDDEN_EXCEPTION",
+              "userFriendlyMessage": "You do not have permission to perform this action.",
+              "code": "FORBIDDEN"
+            }
+          }
+        ]
+      },
+      "fixture": {
+        "tokenRowRevoked": "t"
+      }
+    },
+    {
+      "leg": "validatePasswordResetToken unknown",
+      "transport": "graphql",
+      "request": {
+        "query": "query($passwordResetToken: String!){ validatePasswordResetToken(passwordResetToken: $passwordResetToken){ id email hasPassword } }",
+        "variables": {
+          "passwordResetToken": "<64-hex>"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Token is invalid",
+            "extensions": {
+              "subCode": "FORBIDDEN_EXCEPTION",
+              "userFriendlyMessage": "You do not have permission to perform this action.",
+              "code": "FORBIDDEN"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "leg": "updatePasswordViaResetToken unknown",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($passwordResetToken: String!, $newPassword: String!){ updatePasswordViaResetToken(passwordResetToken: $passwordResetToken, newPassword: $newPassword){ success } }",
+        "variables": {
+          "passwordResetToken": "<64-hex>"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Token is invalid",
+            "extensions": {
+              "subCode": "FORBIDDEN_EXCEPTION",
+              "userFriendlyMessage": "You do not have permission to perform this action.",
+              "code": "FORBIDDEN"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "leg": "resendEmailVerificationToken",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($email: String!, $origin: String!){ resendEmailVerificationToken(email: $email, origin: $origin){ success } }",
+        "variables": {
+          "email": "cap-reset-97d74712@nudge.test",
+          "origin": "http://127.0.0.1:3047"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Email verification token cannot be sent because email verification is not required",
+            "extensions": {
+              "subCode": "EMAIL_VERIFICATION_NOT_REQUIRED",
+              "userFriendlyMessage": "Email verification not required.",
+              "code": "BAD_USER_INPUT"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "leg": "verifyEmailAndGetLoginToken real token",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($email: String!, $emailVerificationToken: String!, $origin: String!){ verifyEmailAndGetLoginToken(email: $email, emailVerificationToken: $emailVerificationToken, origin: $origin){ loginToken { token expiresAt } workspaceUrls { subdomainUrl } } }",
+        "variables": {
+          "email": "cap-reset-97d74712@nudge.test",
+          "emailVerificationToken": "<plain-64-hex>",
+          "origin": "http://127.0.0.1:3047"
+        }
+      },
+      "status": 200,
+      "response": {
+        "loginTokenExpiresAt": "2026-12-04T14:03:07.556639+00:00",
+        "loginTokenPresent": true,
+        "workspaceUrls": {
+          "subdomainUrl": "http://nudge-cap-97d74712.localhost:3047"
+        }
+      },
+      "loginTokenClaims": {
+        "sub": "<email>",
+        "workspaceId": "1f09f307-ecdb-4093-a9f2-fc68eb19e7cc",
+        "authProvider": "password",
+        "type": "LOGIN",
+        "jti": "fa7a917d-6d09-4637-a6cf-73a97259878c",
+        "iat": 1796392087,
+        "exp": 1796392987
+      },
+      "emailInSubClaim": true,
+      "userVerified": "t",
+      "tokenRowConsumed": "0"
+    },
+    {
+      "leg": "verifyEmailAndGetLoginToken replay",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($email: String!, $emailVerificationToken: String!, $origin: String!){ verifyEmailAndGetLoginToken(email: $email, emailVerificationToken: $emailVerificationToken, origin: $origin){ loginToken { token expiresAt } workspaceUrls { subdomainUrl } } }",
+        "variables": {
+          "email": "cap-reset-97d74712@nudge.test",
+          "emailVerificationToken": "<plain-64-hex>",
+          "origin": "http://127.0.0.1:3047"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Email already verified",
+            "extensions": {
+              "subCode": "EMAIL_ALREADY_VERIFIED",
+              "userFriendlyMessage": "An error occurred.",
+              "code": "INTERNAL_SERVER_ERROR"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "leg": "verifyEmailAndGetLoginToken unknown",
+      "transport": "graphql",
+      "request": {
+        "query": "mutation($email: String!, $emailVerificationToken: String!, $origin: String!){ verifyEmailAndGetLoginToken(email: $email, emailVerificationToken: $emailVerificationToken, origin: $origin){ loginToken { token expiresAt } workspaceUrls { subdomainUrl } } }",
+        "variables": {
+          "email": "ghost-cap@nudge.test",
+          "emailVerificationToken": "<64-hex>",
+          "origin": "http://127.0.0.1:3047"
+        }
+      },
+      "status": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Invalid email verification token",
+            "extensions": {
+              "subCode": "INVALID_TOKEN",
+              "userFriendlyMessage": "There is an issue with your token. Please try again.",
+              "code": "FORBIDDEN"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

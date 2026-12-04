@@ -1,0 +1,88 @@
+{
+ "group": "currentUser",
+ "base": "http://127.0.0.1:3047",
+ "legs": [
+  {
+   "setup": {
+    "rest sign-up": {
+     "http": 201,
+     "workspaceId": "8fde268b-342a-4cdd-8575-8eb48f1ad22c",
+     "accessToken": "<token len=590>",
+     "refreshToken": "<token len=614>"
+    }
+   }
+  },
+  {
+   "leg": "me with access token",
+   "replaces": "GET /auth/me",
+   "request": {
+    "query": "query { currentUser { id email currentWorkspace { id subdomain } workspaces { id } } }",
+    "bearer": true
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "currentUser": {
+      "id": "320ef5f7-e133-44c8-80e6-20db8d13d7d4",
+      "email": "legs-1796389666@nudge.test",
+      "currentWorkspace": {
+       "id": "8fde268b-342a-4cdd-8575-8eb48f1ad22c",
+       "subdomain": "legs-1796389666"
+      },
+      "workspaces": [
+       {
+        "id": "6c86c497-48df-44f7-8e7e-f3c055f137cc"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "leg": "me without token",
+   "replaces": "GET /auth/me",
+   "request": {
+    "query": "query { currentUser { id email currentWorkspace { id subdomain } workspaces { id } } }",
+    "bearer": false
+   },
+   "http": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Missing authentication token",
+      "extensions": {
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": "You must be authenticated to perform this action.",
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ],
+    "data": null
+   }
+  },
+  {
+   "leg": "me with tampered token",
+   "replaces": "GET /auth/me",
+   "request": {
+    "query": "query { currentUser { id email currentWorkspace { id subdomain } workspaces { id } } }",
+    "bearer": true
+   },
+   "http": 200,
+   "response": {
+    "errors": [
+     {
+      "message": "Token invalid.",
+      "extensions": {
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": {
+        "id": "z+7x/s",
+        "message": "You must be authenticated to perform this action."
+       },
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

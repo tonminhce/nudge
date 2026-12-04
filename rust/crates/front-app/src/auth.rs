@@ -410,10 +410,12 @@ async fn sign_up(email: &str, password: &str, display_name: &str) -> Result<Sess
 
 async fn send_password_reset(email: &str) -> Result<(), String> {
     BrowserGraphQLClient::new()
-        .post_json(
+        .execute_data(
             &server_url(),
-            "/auth/email-password-reset-link",
-            json!({ "email": email }),
+            "mutation EmailPasswordResetLink($email: String!) { emailPasswordResetLink(email: $email) { success } }",
+            RequestOptions::new(Endpoint::Metadata)
+                .operation_name("EmailPasswordResetLink")
+                .variables(json!({ "email": email })),
         )
         .await
         .map(|_| ())
@@ -586,6 +588,37 @@ mod tests {
         assert_eq!(
             product
                 .matches("response[\"checkUserExists\"][\"exists\"]")
+                .count(),
+            1,
+            "the accessor reads the field the root answers under data"
+        );
+    }
+
+    #[test]
+    fn the_password_reset_link_requests_the_metadata_root_with_its_own_label() {
+        let product = {
+            let source = include_str!("auth.rs");
+            &source[..source.find("#[cfg(test)]").expect("test module boundary")]
+        };
+        assert!(
+            !product.contains("\"/auth/email-password-reset-link\""),
+            "the reset-link call must not stay on the REST transport"
+        );
+        assert_eq!(
+            product.matches("mutation EmailPasswordResetLink(").count(),
+            1,
+            "the document declares exactly one operation named EmailPasswordResetLink"
+        );
+        assert_eq!(
+            product
+                .matches(".operation_name(\"EmailPasswordResetLink\")")
+                .count(),
+            1,
+            "the label sent matches the operation the document declares"
+        );
+        assert_eq!(
+            product
+                .matches("emailPasswordResetLink(email: $email)")
                 .count(),
             1,
             "the accessor reads the field the root answers under data"

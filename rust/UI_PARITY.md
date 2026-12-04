@@ -12418,6 +12418,209 @@ an earlier pass of this investigation report the four deprecation types as undec
  9e2be93c
  de77c0a9
 
+
+## Auth harness callers, moved off REST `/auth/**` (lane `feature/auth-transport-2`, 2026-12-04)
+
+Instrument: `bash rust/tools/auth-e2e.sh` against the lane server on `:3047` (database
+`nudge_ui_parity`, redis `:6391`). Wire captures under
+`rust/parity/auth-transport-2/legs/` (JWT values and fixture passwords masked, 0 `eyJ` hits).
+
+Counts below are **HTTP call sites**, not assertions. Re-measured on tip `2d272aa1` with a
+request-shaped instrument (a line whose first argument to `post`/`get`/`at_capture`/
+`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`/`sso_get_redirect`/`sso_post_form` is an
+`/auth/**` path): **177 sites, 44 moved to the metadata plane, 133 still REST across 38 distinct
+paths, of which 31 are cookie-carried** (28 through `post_cookie_flow`/`get_cookie_flow`/`imp_post`/
+`imp_get`, 2 passing an explicit `cookie: twenty-session` header, 1 `at_capture` that reads
+`SET_COOKIE`). The figures this section carried before
+(`178 / 30 / 148`) came from an occurrence-shaped census that also counted a path appearing in a
+label or comment on a request line; the moved and blocked counts are superseded by the numbers above,
+and `rust/parity/auth-transport-2/REGISTER-DROP-CENSUS-2026-12-04.md` separately counts 259
+assertions, which answers a different question.
+
+Of the four block reasons this section carried before the merge, three survive and one is replaced:
+`1b3b4a1d` made `emailPasswordResetLink`, `validatePasswordResetToken`, `updatePasswordViaResetToken`,
+`resendEmailVerificationToken` and `verifyEmailAndGetLoginToken` real, so 14 reset/verification sites
+left the stub table; `signUp` also became real but its argument DTO refuses the two arguments the
+harness sends, which is the new fourth reason below. The stub, cookie-transport and token-shape reasons
+are unchanged in kind.
+
+### Moved (44 call sites)
+
+| metadata root (real `dispatch_public` arm, `metadata/api/handlers.rs:1419`-`:1458`) | call sites | was | moved call sites |
+| --- | --- | --- | --- |
+| `signIn` | 12 | `/auth/login-token` | `rust/tools/e2e/account-tokens.inc.sh:82` `rust/tools/e2e/account-tokens.inc.sh:87` `rust/tools/e2e/account-tokens.inc.sh:222` `rust/tools/e2e/account-tokens.inc.sh:246` `rust/tools/e2e/two-factor.inc.sh:46` `rust/tools/e2e/two-factor.inc.sh:82` `rust/tools/e2e/two-factor.inc.sh:110` `rust/tools/e2e/two-factor.inc.sh:119` `rust/tools/e2e/two-factor.inc.sh:141` `rust/tools/e2e/two-factor.inc.sh:158` `rust/tools/auth-e2e.sh:208` `rust/tools/auth-e2e.sh:212` |
+| `getAuthTokensFromLoginToken` | 7 | `/auth/tokens` | `rust/tools/e2e/account-tokens.inc.sh:127` `rust/tools/e2e/two-factor.inc.sh:63` `rust/tools/e2e/two-factor.inc.sh:87` `rust/tools/e2e/two-factor.inc.sh:161` `rust/tools/e2e/workspace-lifecycle.inc.sh:35` `rust/tools/auth-e2e.sh:217` `rust/tools/auth-e2e.sh:222` |
+| `verifyEmailAndGetLoginToken` | 4 | `/auth/verify-email` | `rust/tools/e2e/account-tokens.inc.sh:106` `rust/tools/e2e/account-tokens.inc.sh:119` `rust/tools/e2e/account-tokens.inc.sh:131` `rust/tools/e2e/account-tokens.inc.sh:136` |
+| `renewToken` | 4 | `/auth/token` | `rust/tools/auth-e2e.sh:226` `rust/tools/auth-e2e.sh:231` `rust/tools/auth-e2e.sh:239` `rust/tools/auth-e2e.sh:246` |
+| `emailPasswordResetLink` | 4 | `/auth/email-password-reset-link` | `rust/tools/e2e/account-tokens.inc.sh:33` `rust/tools/e2e/account-tokens.inc.sh:37` `rust/tools/e2e/account-tokens.inc.sh:39` `rust/tools/e2e/account-tokens.inc.sh:41` |
+| `currentUser` | 4 | `/auth/me` | `rust/tools/auth-e2e.sh:196` `rust/tools/auth-e2e.sh:200` `rust/tools/auth-e2e.sh:204` `rust/tools/auth-e2e.sh:380` |
+| `validatePasswordResetToken` | 3 | `/auth/validate-password-reset-token` | `rust/tools/e2e/account-tokens.inc.sh:66` `rust/tools/e2e/account-tokens.inc.sh:91` `rust/tools/e2e/account-tokens.inc.sh:97` |
+| `updatePasswordViaResetToken` | 2 | `/auth/update-password-via-reset-token` | `rust/tools/e2e/account-tokens.inc.sh:71` `rust/tools/e2e/account-tokens.inc.sh:102` |
+| `checkUserExists` | 2 | `/auth/check-user` | `rust/tools/auth-e2e.sh:184` `rust/tools/auth-e2e.sh:188` |
+| `signOut` | 1 | `/auth/sign-out` | `rust/tools/auth-e2e.sh:242` |
+| `resendEmailVerificationToken` | 1 | `/auth/resend-email-verification-token` | `rust/tools/e2e/account-tokens.inc.sh:140` |
+
+A moved refusal leg asserts the GraphQL `errors[].extensions` code instead of a Nest status
+because the metadata plane always answers HTTP 200 (`graphql_error_code`, `error_sub_code`,
+`md_token_field`, `md_login_token_for_workspace` in `rust/tools/auth-e2e.sh:60`-`:101`). Each
+`/auth/login-token` leg became `signIn`, not `getLoginTokenFromCredentials`: the latter resolves the
+workspace from `origin`, and `workspace_labels_from_origin` only recognises a `ws-`-prefixed first
+label, so localhost and IP origins resolve no workspace and the harness workspaces are unreachable
+through it.
+
+### Blocked, replacement root is a stub (81 call sites)
+
+`dispatch_public` falls through to `anonymous_stub_answer` for every name outside the table above
+(`metadata/api/handlers.rs:1461`, the `name => match anonymous_stub_answer(name)` arm), and
+`STUB_ROOTS` (`metadata/api/service.rs:12361`, 342 parsed entries on this tip) declares the canned
+shape for these. Moving a caller onto one turns a round trip into a canned node, so the leg stays on
+REST. Re-probed on the merged tip: none of the six roots that meta-converge-2 made real
+(`1b3b4a1d`) is still in `STUB_ROOTS`.
+
+| REST path | call sites | file:line |
+| --- | --- | --- |
+| `/auth/workspace-invitations` | 12 | `rust/tools/e2e/account-tokens.inc.sh:171` `rust/tools/e2e/account-tokens.inc.sh:174` `rust/tools/e2e/account-tokens.inc.sh:177` `rust/tools/e2e/account-tokens.inc.sh:185` `rust/tools/e2e/account-tokens.inc.sh:190` `rust/tools/e2e/account-tokens.inc.sh:195` `rust/tools/e2e/account-tokens.inc.sh:199` `rust/tools/e2e/account-tokens.inc.sh:202` `rust/tools/e2e/account-tokens.inc.sh:205` `rust/tools/e2e/account-tokens.inc.sh:227` `rust/tools/e2e/account-tokens.inc.sh:250` `rust/tools/e2e/account-tokens.inc.sh:263` |
+| `/auth/impersonate` | 8 | `rust/tools/e2e/impersonation-success.inc.sh:56` `rust/tools/e2e/workspace-lifecycle.inc.sh:73` `rust/tools/e2e/workspace-lifecycle.inc.sh:76` `rust/tools/e2e/workspace-lifecycle.inc.sh:80` `rust/tools/e2e/workspace-lifecycle.inc.sh:84` `rust/tools/e2e/workspace-lifecycle.inc.sh:88` `rust/tools/e2e/workspace-lifecycle.inc.sh:92` `rust/tools/e2e/workspace-lifecycle.inc.sh:118` |
+| `/auth/roles` | 8 | `rust/tools/auth-e2e.sh:364` `rust/tools/auth-e2e.sh:384` `rust/tools/auth-e2e.sh:391` `rust/tools/auth-e2e.sh:414` `rust/tools/auth-e2e.sh:419` `rust/tools/e2e/workspace-lifecycle.inc.sh:46` `rust/tools/e2e/workspace-lifecycle.inc.sh:57` `rust/tools/e2e/workspace-lifecycle.inc.sh:106` |
+| `/auth/api-keys` | 6 | `rust/tools/auth-e2e.sh:369` `rust/tools/auth-e2e.sh:395` `rust/tools/auth-e2e.sh:405` `rust/tools/auth-e2e.sh:423` `rust/tools/auth-e2e.sh:427` `rust/tools/e2e/workspace-lifecycle.inc.sh:110` |
+| `/auth/workspace-invitations/accept` | 6 | `rust/tools/e2e/account-tokens.inc.sh:208` `rust/tools/e2e/account-tokens.inc.sh:211` `rust/tools/e2e/account-tokens.inc.sh:215` `rust/tools/e2e/account-tokens.inc.sh:219` `rust/tools/e2e/account-tokens.inc.sh:240` `rust/tools/e2e/account-tokens.inc.sh:243` |
+| `/auth/workspace` | 5 | `rust/tools/e2e/workspace-lifecycle.inc.sh:13` `rust/tools/e2e/workspace-lifecycle.inc.sh:21` `rust/tools/e2e/workspace-lifecycle.inc.sh:25` `rust/tools/e2e/workspace-lifecycle.inc.sh:29` `rust/tools/e2e/workspace-lifecycle.inc.sh:32` |
+| `/auth/api-keys/token` | 4 | `rust/tools/auth-e2e.sh:375` `rust/tools/auth-e2e.sh:400` `rust/tools/auth-e2e.sh:410` `rust/tools/e2e/workspace-lifecycle.inc.sh:114` |
+| `/auth/otp/recovery/tokens` | 4 | `rust/tools/e2e/two-factor.inc.sh:113` `rust/tools/e2e/two-factor.inc.sh:122` `rust/tools/e2e/two-factor.inc.sh:144` `rust/tools/e2e/two-factor.inc.sh:147` |
+| `/auth/otp/tokens` | 4 | `rust/tools/e2e/two-factor.inc.sh:93` `rust/tools/e2e/two-factor.inc.sh:98` `rust/tools/e2e/two-factor.inc.sh:102` `rust/tools/e2e/two-factor.inc.sh:106` |
+| `/auth/otp/backup-codes/status` | 3 | `rust/tools/e2e/two-factor.inc.sh:78` `rust/tools/e2e/two-factor.inc.sh:138` `rust/tools/e2e/two-factor.inc.sh:155` |
+| `/auth/sso/exchange-token` | 3 | `rust/tools/e2e/sso.inc.sh:97` `rust/tools/e2e/sso.inc.sh:102` `rust/tools/e2e/sso.inc.sh:106` |
+| `/auth/otp/provision` | 2 | `rust/tools/e2e/two-factor.inc.sh:51` `rust/tools/e2e/two-factor.inc.sh:59` |
+| `/auth/otp/verify` | 2 | `rust/tools/e2e/two-factor.inc.sh:69` `rust/tools/e2e/two-factor.inc.sh:165` |
+| `/auth/stop-impersonation` | 2 | `rust/tools/e2e/workspace-lifecycle.inc.sh:96` `rust/tools/e2e/workspace-lifecycle.inc.sh:99` |
+| `/auth/workspace-invitations/delete` | 2 | `rust/tools/e2e/account-tokens.inc.sh:255` `rust/tools/e2e/account-tokens.inc.sh:259` |
+| `/auth/workspace/activate` | 2 | `rust/tools/e2e/workspace-lifecycle.inc.sh:50` `rust/tools/e2e/workspace-lifecycle.inc.sh:54` |
+| `/auth/api-keys/revoke` | 1 | `rust/tools/auth-e2e.sh:387` |
+| `/auth/impersonation/tokens` | 1 | `rust/tools/e2e/workspace-lifecycle.inc.sh:103` |
+| `/auth/otp/backup-codes` | 1 | `rust/tools/e2e/two-factor.inc.sh:133` |
+| `/auth/otp/method/delete` | 1 | `rust/tools/e2e/two-factor.inc.sh:151` |
+| `/auth/otp/provision-user` | 1 | `rust/tools/e2e/two-factor.inc.sh:169` |
+| `/auth/otp/recovery/generate` | 1 | `rust/tools/e2e/two-factor.inc.sh:127` |
+| `/auth/saml/metadata/11111111-2222-3333-4444-555555555555` | 1 | `rust/tools/e2e/sso.inc.sh:74` |
+| `/auth/workspace-invitations/resend` | 1 | `rust/tools/e2e/account-tokens.inc.sh:233` |
+
+Reached through the redirect/form helpers (`sso_get_redirect`, `sso_post_form`, `at_capture`):
+
+| REST path | call sites | file:line |
+| --- | --- | --- |
+| `/auth/google` | 2 | `rust/tools/e2e/sso.inc.sh:23` `rust/tools/e2e/sso.inc.sh:36` |
+| `/auth/google/redirect` | 2 | `rust/tools/e2e/sso.inc.sh:32` `rust/tools/e2e/sso.inc.sh:40` |
+| `/auth/microsoft` | 2 | `rust/tools/e2e/sso.inc.sh:46` `rust/tools/e2e/sso.inc.sh:51` |
+| `/auth/oidc/callback` | 2 | `rust/tools/e2e/sso.inc.sh:66` `rust/tools/e2e/sso.inc.sh:70` |
+| `/auth/oidc/login/$SSO_UNKNOWN_IDP` | 1 | `rust/tools/e2e/sso.inc.sh:58` |
+| `/auth/oidc/login/not-a-uuid` | 1 | `rust/tools/e2e/sso.inc.sh:62` |
+| `/auth/saml/callback/$SSO_UNKNOWN_IDP` | 1 | `rust/tools/e2e/sso.inc.sh:84` |
+| `/auth/saml/login/$SSO_UNKNOWN_IDP` | 1 | `rust/tools/e2e/sso.inc.sh:80` |
+
+### Blocked, session-cookie transport (31 call sites)
+
+`SET_COOKIE` appears in 7 lines across 4 files under `crates/server/src/auth` and in **0** lines under
+`crates/server/src/metadata`, so a leg that reads a `twenty-session` cookie cannot be answered by the
+metadata plane at all. This is a transport gap, independent of the stub gap, and it covers
+`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get` and the cookie-header `get /auth/me` legs.
+
+| REST path | call sites | file:line |
+| --- | --- | --- |
+| `/auth/me` | 14 | `rust/tools/auth-e2e.sh:285` `rust/tools/auth-e2e.sh:289` `rust/tools/auth-e2e.sh:292` `rust/tools/auth-e2e.sh:305` `rust/tools/auth-e2e.sh:320` `rust/tools/auth-e2e.sh:323` `rust/tools/auth-e2e.sh:345` `rust/tools/auth-e2e.sh:353` `rust/tools/e2e/account-tokens.inc.sh:30` `rust/tools/e2e/account-tokens.inc.sh:79` `rust/tools/e2e/impersonation-success.inc.sh:71` `rust/tools/e2e/impersonation-success.inc.sh:89` `rust/tools/e2e/impersonation-success.inc.sh:94` `rust/tools/e2e/workspace-lifecycle.inc.sh:141` |
+| `/auth/tokens` | 4 | `rust/tools/auth-e2e.sh:313` `rust/tools/auth-e2e.sh:331` `rust/tools/e2e/impersonation-success.inc.sh:50` `rust/tools/e2e/workspace-lifecycle.inc.sh:136` |
+| `/auth/login-token` | 3 | `rust/tools/auth-e2e.sh:308` `rust/tools/auth-e2e.sh:326` `rust/tools/e2e/impersonation-success.inc.sh:45` |
+| `/auth/sign-up` | 3 | `rust/tools/auth-e2e.sh:279` `rust/tools/e2e/account-tokens.inc.sh:24` `rust/tools/e2e/workspace-lifecycle.inc.sh:125` |
+| `/auth/token` | 3 | `rust/tools/auth-e2e.sh:296` `rust/tools/auth-e2e.sh:301` `rust/tools/auth-e2e.sh:339` |
+| `/auth/impersonation/tokens` | 1 | `rust/tools/e2e/impersonation-success.inc.sh:61` |
+| `/auth/sign-out` | 1 | `rust/tools/auth-e2e.sh:348` |
+| `/auth/stop-impersonation` | 1 | `rust/tools/e2e/workspace-lifecycle.inc.sh:145` |
+| `/auth/workspace` | 1 | `rust/tools/e2e/workspace-lifecycle.inc.sh:130` |
+
+### Blocked, the root is real but its argument DTO is narrower (7 call sites)
+
+`signUp` is now a real `dispatch_public` arm (`metadata/api/handlers.rs:1445`), but the resolver
+calls `auth::service::sign_up` with `workspace_display_name: None, subdomain: None`
+(`metadata/api/handlers.rs:2012`-`:2025`) and the schema refuses both arguments: a request carrying
+them answers `Unknown argument "workspaceDisplayName" on field "Mutation.signUp"` plus the
+`subdomain` twin, measured on the lane instance. Every harness sign-up leg names a subdomain or a
+display name because the block then keys cookie origins and `psql` subdomain lookups on that
+workspace, so the semantics cannot pass through the arm. These sites also expect `201` and, for
+the `at_capture` one, a `twenty-session` cookie - neither of which the metadata plane can carry.
+
+| REST path | call sites | file:line |
+| --- | --- | --- |
+| `/auth/sign-up` | 7 | `rust/tools/auth-e2e.sh:173` `rust/tools/auth-e2e.sh:192` `rust/tools/e2e/account-tokens.inc.sh:149` `rust/tools/e2e/impersonation-success.inc.sh:27` `rust/tools/e2e/two-factor.inc.sh:39` `rust/tools/e2e/workspace-lifecycle.inc.sh:5` `rust/tools/e2e/workspace-lifecycle.inc.sh:66` |
+
+
+### Blocked, root refuses the token shape (2 call sites)
+
+Measured on the lane instance, not inferred:
+
+- `rust/tools/e2e/sso.inc.sh:111` - `currentUser` with a workspace-agnostic app token answers
+  `FORBIDDEN` / subCode `WORKSPACE_NOT_DEFINED`, where REST `/auth/me` resolves the user. The leg
+  proves the SSO exchange token identifies the user, so it keeps its REST bearer.
+- `rust/tools/e2e/workspace-lifecycle.inc.sh:42` - `currentUser` reads the workspace schema, which
+  does not exist before activation, so the same bearer answers `INTERNAL_SERVER_ERROR`
+  (`relation "workspace_<id>.workspaceMember" does not exist`). The exchange leg above it
+  (`:35`) did move and still hands the next REST legs a working token.
+
+### Ledger-relevant divergences found while moving
+
+- `TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED` lands on `code: INTERNAL_SERVER_ERROR` with the
+  right `subCode` (`metadata/api.rs:102` `_ => Self::internal(error.code)`), while REST answers 401.
+  The harness pins the `subCode` only, so the code mapping stays an open question for the metadata
+  plane owner rather than a blessed expectation.
+- The two `currentUser` refusals above.
+- `/auth/roles` has no counterpart: core `/graphql` declares no `roles` field, metadata `getRoles`
+  answers `[{"edges":null,"totalCount":null}]` and does not enforce the revoked/expired API-key 403
+  that `rust/tools/auth-e2e.sh:334`-`:389` pins, and `/rest/roles` is the record route (400
+  `object 'roles' not found`).
+
+### Another harness tool still calls these routes over REST
+
+`rust/tools/email-flow-e2e.py` is outside this lane's write set and issues **13** REST `/auth` request
+legs of its own: `/auth/sign-up` `:100`, `/auth/login-token` `:130` `:149` `:196`,
+`/auth/verify-email` `:136`, `/auth/resend-email-verification-token` `:143`, `/auth/tokens` `:156`
+`:201`, `/auth/email-password-reset-link` `:162`, `/auth/update-password-via-reset-token` `:181`
+`:191`, `/auth/validate-password-reset-token` `:189` and `/auth/workspace-invitations` `:211`. Five of
+those paths are the ones this lane just moved inside `auth-e2e.sh`, so a registration drop that makes
+`auth-e2e.sh` green still breaks that tool. The drop owner has to take `email-flow-e2e.py` with it.
+
+### Harness totals as measured
+
+| run | harness tip | server build | checks | failures |
+| --- | --- | --- | --- | --- |
+| default, grace `60s` | `587fc96e` | 20:58, four reset/verification registrations already dropped (those paths answer 404) | 396 | 21 |
+| default, grace `60s` | `587fc96e` | 20:37, same tree, registrations present | 396 | 21 |
+| default, grace `60s` | `36191712` (pre-merge, pre-move) | lane build, 13:xx | 378 | 21 |
+| earlier in this lane, pre-pollution | `36191712` | lane build | 393 | 6 |
+
+The load-bearing row is the first: the lane server rebuilt at 20:58 answers **404** on
+`/auth/email-password-reset-link`, `/auth/validate-password-reset-token`,
+`/auth/update-password-via-reset-token`, `/auth/resend-email-verification-token` and
+`/auth/check-user`, and the suite still reports **47 `tokens:` checks with 0 failures** - the moved
+legs do not fall back to REST. `ZEROES=0` in the same run, so no leg failed on a dropped connection.
+
+The 21 default-mode failures split 15 impersonation legs (`impersonation token exchange`,
+`founder impersonates target cross workspace`, `me as impersonated target`, `stop impersonation`,
+`me after restore` and their `check_value` companions), 2 SAML URL legs, and 4 pre-existing
+divergences. All 15 trace to `rust/tools/e2e/impersonation-success.inc.sh:32`-`:35`, which selects the
+admin by earliest `createdAt` among `canImpersonate` users: repeated suite runs by other sessions on
+`nudge_ui_parity` (263 workspaces) moved that row, so the leg authenticates as someone else and gets
+`Missing authentication token`/401. Proven an environment event, not a verdict: the same tree replayed
+against the pre-merge binary produced the identical 21-line fail set (`IDENTICAL_FAIL_SET`), the count
+went 6 → 21 as the database filled rather than as the harness changed, and no assertion was edited to
+get here. The two SAML legs and `rest: unauthenticated list` (port answer 403 where the reference
+answers 401) are carried in `rust/parity/auth-transport-2/` from earlier batches.
+
+`EXPECT_ROTATED_REUSE` (the grace-`0s` mode) swaps two check labels at
+`rust/tools/auth-e2e.sh:233`-`:252` and does not change the totals, so it is not a second count of the
+same surface. That mode was exercised earlier in this lane - `rotated reuse rejected` and `signed out
+token beyond grace` passed, which is the evidence that the revocation path is real rather than a stub
+answer - but it is **not** re-measured on this tip: it needs the lane server restarted with
+`REFRESH_TOKEN_REUSE_GRACE_PERIOD=0`, and the lane server is shared with the session that owns the
+registration drop.
+
 ## The six public auth roots answer through their auth handlers (2026-12-04, lane `9162a9af…`, tip `4ed7acdf`)
 
 Making a metadata root "real" is a four-table move, and none of the four tables is the one the

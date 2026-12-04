@@ -1,0 +1,125 @@
+{
+ "group": "signIn-exchange",
+ "base": "http://127.0.0.1:3047",
+ "legs": [
+  {
+   "setup": {
+    "rest sign-up": {
+     "http": 201,
+     "workspaceId": "bd0a4ca4-59ce-406d-af86-2cb0ec1a8ba6",
+     "accessToken": "<token len=590>",
+     "refreshToken": "<token len=614>"
+    }
+   }
+  },
+  {
+   "leg": "login token wrong password",
+   "replaces": "POST /auth/login-token",
+   "request": {
+    "query": "mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } availableWorkspaces { availableWorkspacesForSignIn { id displayName loginToken } } } }",
+    "variables": {
+     "password": "WrongPass123"
+    }
+   },
+   "http": 200,
+   "response": {
+    "data": null,
+    "errors": [
+     {
+      "message": "Wrong password.",
+      "extensions": {
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": "You must be authenticated to perform this action.",
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "leg": "login token with right password",
+   "replaces": "POST /auth/login-token",
+   "request": {
+    "query": "mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } availableWorkspaces { availableWorkspacesForSignIn { id displayName loginToken } } } }",
+    "variables": {
+     "email": "legs-1796389670@nudge.test"
+    }
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "signIn": {
+      "tokens": {
+       "accessOrWorkspaceAgnosticToken": {
+        "token": "<token len=427>"
+       },
+       "refreshToken": {
+        "token": "<token len=559>"
+       }
+      },
+      "availableWorkspaces": {
+       "availableWorkspacesForSignIn": [
+        {
+         "id": "bd0a4ca4-59ce-406d-af86-2cb0ec1a8ba6",
+         "displayName": "Legs HQ",
+         "loginToken": "<token len=463>"
+        }
+       ]
+      }
+     }
+    }
+   },
+   "selectedWorkspaceId": "bd0a4ca4-59ce-406d-af86-2cb0ec1a8ba6",
+   "loginToken": "<token len=463>"
+  },
+  {
+   "leg": "exchange login token",
+   "replaces": "POST /auth/tokens",
+   "request": {
+    "query": "mutation($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }",
+    "variables": {
+     "origin": "http://127.0.0.1:3047"
+    }
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "getAuthTokensFromLoginToken": {
+      "tokens": {
+       "accessOrWorkspaceAgnosticToken": {
+        "token": "<token len=590>"
+       },
+       "refreshToken": {
+        "token": "<token len=614>"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "leg": "login token is single use",
+   "replaces": "POST /auth/tokens",
+   "request": {
+    "query": "mutation($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }",
+    "variables": {
+     "origin": "http://127.0.0.1:3047"
+    }
+   },
+   "http": 200,
+   "response": {
+    "data": null,
+    "errors": [
+     {
+      "message": "Login token has already been used",
+      "extensions": {
+       "subCode": "UNAUTHENTICATED",
+       "userFriendlyMessage": "You must be authenticated to perform this action.",
+       "code": "UNAUTHENTICATED"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

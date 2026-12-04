@@ -32,11 +32,13 @@ check "workspace name required" 400 "$STATUS"
 post /auth/workspace "{\"displayName\":\"WL Second\"}"
 check "workspace creation needs auth" 401 "$STATUS"
 
-post /auth/tokens "{\"loginToken\":\"$WL_LOGIN_TOKEN\",\"workspaceId\":\"$WL_SECOND_WORKSPACE\"}"
+md_exchange "$WL_LOGIN_TOKEN"
 check "exchange tokens for second workspace" 200 "$STATUS"
-WL_SECOND_TOKEN="$(extract accessToken)"
+WL_SECOND_TOKEN="$(md_token_field accessOrWorkspaceAgnosticToken)"
 check_value "  second workspace token" "$([ -n "$WL_SECOND_TOKEN" ] && echo 1 || echo 0)"
 
+# Blocked: metadata currentUser reads the workspace schema, which does not exist until the
+# workspace is activated, so the leg keeps its REST bearer (measured 2026-12-04).
 get /auth/me -H "authorization: Bearer $WL_SECOND_TOKEN"
 check "me shows the second workspace" 200 "$STATUS"
 check_value "  second workspace in me" "$(printf '%s' "$BODY" | grep -c "\"id\":\"$WL_SECOND_WORKSPACE\"")"
