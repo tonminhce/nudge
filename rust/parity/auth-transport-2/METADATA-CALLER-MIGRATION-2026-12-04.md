@@ -63,6 +63,27 @@ then the generic renderer. `execute_metadata` (the invite/query legs) now shares
 | `/auth/sign-up` | the card collects a workspace name. The reference **rejects** it: `Unknown argument "workspaceDisplayName" on field "Mutation.signUp"`, and `signUpInWorkspace` rejects `data`, `input`, `workspaceName`, `name`, `displayName`, `payload` (each probe returned `Unknown argument`, which also proves the field itself exists). MC's `sign_up` resolver passes `workspace_display_name: None` (`handlers.rs:2027`) while `auth/service.rs:128` consumes it, so migrating now silently discards what the user typed. Needs either a port-only `workspaceDisplayName` argument on the root (a documented divergence from the reference) or the reference's post-sign-up workspace-name step. |
 | `/auth/verify-email` | the caller needs `workspace.id` (`onboarding.rs:644`) to call `apply_session`. The port declares `VerifyEmailAndGetLoginToken` as `["loginToken", "workspaceUrls"]` (`selection.rs:2566`) — no `workspace`. The reference agrees (`ref-root-signatures.json`: `loginToken`, `shouldVerifyEmail`), so the parity-shaped fix is to take the workspace from the `getAuthTokensFromLoginToken` exchange that `apply_login_token` already performs, rather than widen the root type. That is a flow change, not a transport change, so it is queued separately. |
 
+## How the documents were checked without a live root
+
+No wire probe was possible: the parity listener on `3067` is gone (the port was killed while this
+migration ran) and the roots on `origin/main` still answer stubs. So each selection was checked
+against the declaration tables instead:
+
+| document | selects | declared field set (`metadata/api/selection.rs`) |
+| --- | --- | --- |
+| `EmailPasswordResetLink` | `success` | `("EmailPasswordResetLink", &["success"])` at `:1938` |
+| `ValidatePasswordResetToken` | `id email hasPassword` | `("ValidatePasswordResetToken", &["email", "hasPassword", "id"])` at `:2560` |
+| `UpdatePasswordViaResetToken` | `success` | `("InvalidatePassword", &["success"])` at `:2067` |
+| `ResendEmailVerificationToken` | `success` | `("ResendEmailVerificationToken", &["success"])` at `:2341` |
+
+Every selected field is in the declared set and every argument is in that root's argument table, so
+the documents are schema-legal on the port today; what is unproven is only the resolver behaviour,
+which is meta-converge's flip-proven half. The queued live leg after the fold is: boot the lane
+server on `3067` (bind-test first — a `127.0.0.1` bind succeeds against a live `0.0.0.0` listener, see
+`REGISTER-DROP-CENSUS-2026-12-04.md`), send all four documents with `operationName` equal to the
+declared label, and record that none answers `GRAPHQL_VALIDATION_FAILED` or
+`Cannot query field`, then pair each with the same document against the read-only reference.
+
 ## Fold ordering
 
 This commit must not fold before meta-converge's root commit lands. On a tree where
@@ -93,3 +114,22 @@ restores the file byte-for-byte:
 | F5 resend label no longer matches its document | `101` | `every_metadata_label_names_an_operation_its_document_declares` |
 
 `RESTORED=True` for all five, and the suite after the flips is `520 passed / 0 failed`.
+
+## Tooling re-census after the three in-worktree tools commits
+
+Re-counted on this tree (`1dd36887` + `5c570f71` + `84981bc7`, `/tmp/legreq.sh` → `/tmp/legreq.tsv`),
+request-shaped occurrences only (`post|get|put|delete|patch|curl` on the same line, comments dropped),
+across `rust/tools/**` for the 35 ledger paths:
+
+- `TOTAL_REQUEST_SHAPED_LEGS=128` over 34 paths (the raw textual count is 287, which includes
+  comments, retired-route notes and inventory tables — not a live leg count);
+- heaviest remaining: `/auth/me` 13, `/auth/workspace-invitations` 11, `/auth/sign-up` 9,
+  `/auth/roles` 8, `/auth/impersonate` 8;
+- **`/auth/check-user` is the only path at 0** — its legs are the ones `1dd36887` moved. Its last
+  two blockers are both `rust/tools/**`: the `OPS` entry at `build-rest-route-artifact.py:41` and the
+  special-case row at `:327`/`:329`. Once those move to `REMOVED`, the registration at
+  `auth/routes.rs:21` and its handler are droppable from this lane, and that is the first row of the
+  35 that can actually close.
+
+No registration was dropped in this commit: 34 of 35 paths still have a live harness leg, and this
+lane does not own `rust/tools/**`.
