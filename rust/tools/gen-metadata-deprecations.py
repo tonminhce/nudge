@@ -42,10 +42,8 @@ def decisions(capture, port_meta):
     ops = port_meta["ops"]
     # A union's TYPE_REGISTRY tuple is an empty placeholder; the member's own field list lives in
     # UNION_REGISTRY, so a deprecated member of a union variant is declared even with no registry row.
-    union_fields = {}
-    for members in (port_meta.get("unionRegistry") or {}).values():
-        for member, fields in members:
-            union_fields.setdefault(member, set()).update(fields)
+    # The rule lives in the differ so this generator and `--deprecation-selftest` cannot drift.
+    union_fields = diff.union_member_field_index(port_meta)
     out = []
     for row in meta["objectFields"]:
         fields = set((registry.get(row["type"]) or {}).get("fields") or {})
