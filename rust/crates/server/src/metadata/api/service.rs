@@ -9649,12 +9649,16 @@ mod db_tests {
         );
 
         for status in ["PENDING_CREATION", "ONGOING_CREATION"] {
-            sqlx::query("UPDATE core.\"workspace\" SET \"activationStatus\" = $2 WHERE id = $1")
-                .bind(workspace_id)
-                .bind(status)
-                .execute(&state.core_pool)
-                .await
-                .expect("put the test workspace into a creation status");
+            sqlx::query(
+                "UPDATE core.\"workspace\" \
+                 SET \"activationStatus\" = $2::core.\"workspace_activationStatus_enum\" \
+                 WHERE id = $1",
+            )
+            .bind(workspace_id)
+            .bind(status)
+            .execute(&state.core_pool)
+            .await
+            .expect("put the test workspace into a creation status");
             state.permission_cache.invalidate_workspace(workspace_id);
 
             let pending = run_field_with_auth(
