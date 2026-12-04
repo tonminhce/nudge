@@ -1,0 +1,8 @@
+connect=http://127.0.0.1:3001/metadata host_header=ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 view=default(includeDeprecated omitted)
+RichTextBody             kind=OBJECT
+    field       markdown                   String                  
+    field       tiptap                     String                  
+IndexFilter              kind=INPUT_OBJECT
+    inputField  and                        [IndexFilter!]          
+    inputField  or                         [IndexFilter!]          
+    inputField  id                         UUIDFilterComparison    

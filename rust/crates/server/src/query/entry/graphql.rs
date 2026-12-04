@@ -38,6 +38,7 @@ use crate::metadata::api::graphql::FieldSelection;
 use crate::metadata::api::graphql::GraphqlRequestBody;
 use crate::metadata::api::graphql::OperationKind;
 use crate::metadata::api::graphql::SelectedOperation;
+use crate::metadata::api::selection::union_member_types;
 #[cfg(test)]
 use crate::metadata::api::service::load_flat_maps;
 use crate::metadata::api::service::OperationContext;
@@ -5636,7 +5637,25 @@ fn introspect_type(spec: Option<&Value>, selections: &[FieldSelection]) -> Value
                 .unwrap_or(Value::Null),
             "args" => Value::Array(vec![]),
             "interfaces" => Value::Array(vec![]),
-            "possibleTypes" => Value::Null,
+            "possibleTypes" => spec
+                .get("kind")
+                .filter(|kind| kind.as_str() == Some("UNION"))
+                .and_then(|_| spec.get("name"))
+                .and_then(Value::as_str)
+                .and_then(|name| union_member_types(name))
+                .map(|members| {
+                    members
+                        .iter()
+                        .map(|member| {
+                            introspect_type(
+                                Some(&json!({ "kind": "OBJECT", "name": member })),
+                                &selection.selection,
+                            )
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .map(Value::Array)
+                .unwrap_or(Value::Null),
             "enumValues" => spec
                 .get("enumValues")
                 .and_then(Value::as_array)
@@ -7797,6 +7816,138 @@ mod tests {
         assert_eq!(actor["fields"][1]["type"]["name"], "UUID");
     }
 
+    #[test]
+    fn the_possible_types_leg_answers_the_declared_union_and_stays_null_for_other_kinds() {
+        let members = |union: &str| -> Vec<String> {
+            let answer = declared_type_answer(
+                union,
+                "UNION",
+                &format!("query {{ __type(name: \"{union}\") {{ possibleTypes {{ name }} }} }}"),
+            );
+
+            answer["possibleTypes"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{union} answers no possibleTypes: {answer}"))
+                .iter()
+                .map(|entry| entry["name"].as_str().unwrap_or_default().to_string())
+                .collect()
+        };
+        let membership = |union: &str| {
+            let mut names = members(union);
+            names.sort();
+            names
+        };
+
+        assert_eq!(
+            membership("CommandMenuItemPayload"),
+            [
+                "ObjectMetadataCommandMenuItemPayload",
+                "PathCommandMenuItemPayload"
+            ],
+            "the reference lists these two members for CommandMenuItemPayload"
+        );
+        assert_eq!(
+            membership("PageLayoutWidgetPosition"),
+            [
+                "PageLayoutWidgetCanvasPosition",
+                "PageLayoutWidgetGridPosition",
+                "PageLayoutWidgetVerticalListPosition"
+            ],
+            "the reference lists these three members for PageLayoutWidgetPosition"
+        );
+        assert_eq!(
+            membership("WidgetConfiguration"),
+            [
+                "AggregateChartConfiguration",
+                "BarChartConfiguration",
+                "CalendarConfiguration",
+                "CallRecordingSummaryConfiguration",
+                "CallRecordingTranscriptConfiguration",
+                "ChatConfiguration",
+                "ChatThreadsConfiguration",
+                "EmailThreadConfiguration",
+                "EmailsConfiguration",
+                "FieldConfiguration",
+                "FieldRichTextConfiguration",
+                "FieldsConfiguration",
+                "FilesConfiguration",
+                "FormFieldConfiguration",
+                "FrontComponentConfiguration",
+                "IframeConfiguration",
+                "LineChartConfiguration",
+                "MessageCampaignBodyConfiguration",
+                "MessageCampaignDetailsConfiguration",
+                "NotesConfiguration",
+                "PieChartConfiguration",
+                "RecordTableConfiguration",
+                "StandaloneRichTextConfiguration",
+                "TasksConfiguration",
+                "TimelineConfiguration",
+                "ViewConfiguration",
+                "WorkflowConfiguration",
+                "WorkflowRunConfiguration",
+                "WorkflowVersionConfiguration"
+            ],
+            "the reference lists these twenty-nine members for WidgetConfiguration"
+        );
+        assert_eq!(
+            membership("CommandMenuItemPayload").len()
+                + membership("PageLayoutWidgetPosition").len()
+                + membership("WidgetConfiguration").len(),
+            34,
+            "the three declared unions carry the reference's whole member set"
+        );
+
+        let shaped = declared_type_answer(
+            "CommandMenuItemPayload",
+            "UNION",
+            "query { __type(name: \"CommandMenuItemPayload\") { possibleTypes { kind name } } }",
+        );
+        let entries = shaped["possibleTypes"]
+            .as_array()
+            .unwrap_or_else(|| panic!("no member list for a two-member union: {shaped}"));
+
+        for entry in entries {
+            assert_eq!(entry["kind"], json!("OBJECT"), "{entry}");
+            assert!(entry["name"].is_string(), "{entry}");
+        }
+
+        for (name, kind) in [
+            ("Person", "OBJECT"),
+            ("BarChartConfiguration", "OBJECT"),
+            ("String", "SCALAR"),
+            ("WorkflowRunInput", "INPUT_OBJECT"),
+        ] {
+            let answer = declared_type_answer(
+                name,
+                kind,
+                &format!("query {{ __type(name: \"{name}\") {{ possibleTypes {{ name }} }} }}"),
+            );
+
+            assert!(
+                answer["possibleTypes"].is_null(),
+                "{name} declared {kind} answered possibleTypes: {answer}"
+            );
+        }
+
+        for name in [
+            "CommandMenuItemPayload",
+            "PageLayoutWidgetPosition",
+            "WidgetConfiguration",
+        ] {
+            let answer = declared_type_answer(
+                name,
+                "OBJECT",
+                &format!("query {{ __type(name: \"{name}\") {{ possibleTypes {{ name }} }} }}"),
+            );
+
+            assert!(
+                answer["possibleTypes"].is_null(),
+                "{name} declared OBJECT answered possibleTypes: {answer}"
+            );
+        }
+    }
+
     fn core_introspect(schema: &WorkspaceSchema, query: &str) -> Value {
         let request = parse_request_lenient(GraphqlRequestBody {
             query: Some(query.to_string()),
@@ -7807,6 +7958,22 @@ mod tests {
         .expect("parsing the core introspection query");
         let selected = select_operation(&request).expect("selecting the introspection operation");
         introspection_value(&selected.field, schema)
+    }
+
+    fn declared_type_answer(name: &str, kind: &str, query: &str) -> Value {
+        let request = parse_request_lenient(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: None,
+            extensions: None,
+        })
+        .expect("parsing the declared-type introspection query");
+        let selected = select_operation(&request).expect("selecting the introspection operation");
+
+        introspect_type(
+            Some(&json!({ "kind": kind, "name": name })),
+            &selected.field.selection,
+        )
     }
 
     fn empty_schema() -> WorkspaceSchema {

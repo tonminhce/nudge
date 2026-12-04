@@ -1,0 +1,4 @@
+b109352b Merge commit '1c41b3c8a547338e8a8d4353b4f167184a225428'
+1c41b3c8 #251: answer the metadata item pipe with the reference Nest rejection body
+b4d59ee0 Merge commit '190bad4cd6cb910c394c7bab95a4147f220a6cf5'
+190bad4c Declare the two metadata types the ledger called absent and pin their contracts

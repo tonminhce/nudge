@@ -1,0 +1,73 @@
+{
+ "dockerSocketPing": {
+  "httpCode": "200",
+  "returnCode": 0
+ },
+ "legs": {
+  "/graphql __schema(anon)": {
+   "code": "UNAUTHENTICATED",
+   "httpStatus": 200,
+   "message": "Authentication required"
+  },
+  "/graphql __type(anon)": {
+   "code": "UNAUTHENTICATED",
+   "httpStatus": 200,
+   "message": "Authentication required",
+   "possibleTypes": null,
+   "subCode": "UNAUTHENTICATED",
+   "typeAnswered": false
+  },
+  "/metadata __schema(anon)": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "httpStatus": 200,
+   "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+  },
+  "/metadata __type(anon)": {
+   "code": "GRAPHQL_VALIDATION_FAILED",
+   "httpStatus": 200,
+   "message": "GraphQL introspection has been disabled, but the requested query contained the field \"__type\".",
+   "possibleTypes": null,
+   "subCode": null,
+   "typeAnswered": false
+  },
+  "POST /auth/sign-in": {
+   "bodyKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ],
+   "httpStatus": 404
+  },
+  "POST /rest/auth/sign-in": {
+   "bodyKeys": [
+    "error",
+    "messages",
+    "statusCode"
+   ],
+   "httpStatus": 403
+  },
+  "stored token mc-ref-token.json": {
+   "httpStatus": 200,
+   "message": "Token has expired.",
+   "present": true
+  },
+  "stored token ref-token-creds.json": {
+   "httpStatus": 200,
+   "message": "",
+   "present": true
+  },
+  "stored token ui-behavior-ref-creds.json": {
+   "httpStatus": 200,
+   "message": "Token has expired.",
+   "present": true
+  }
+ },
+ "meaning": "The reference answers HTTP again, but its core plane needs a live access token and its metadata plane refuses both __schema and __type, so no reference-side possibleTypes value is observable through the wire from this lane.",
+ "measuredAt": "2026-12-04T07:16:14Z",
+ "referenceBase": "http://127.0.0.1:3001",
+ "referenceGraphqlProbe": {
+  "httpCode": 200,
+  "verdict": "reachable"
+ },
+ "verdict": "reference_reachable_but_unauthenticated"
+}

@@ -1,0 +1,498 @@
+{
+ "comparison": {
+  "referenceUnionCensus": {
+   "/graphql": 0,
+   "/metadata": 3
+  },
+  "registryVsReferenceMetadata": {
+   "CommandMenuItemPayload": {
+    "orderEqual": false,
+    "portOnly": [],
+    "portOrder": [
+     "ObjectMetadataCommandMenuItemPayload",
+     "PathCommandMenuItemPayload"
+    ],
+    "portRegistryCount": 2,
+    "referenceCount": 2,
+    "referenceOnly": [],
+    "referenceOrder": [
+     "PathCommandMenuItemPayload",
+     "ObjectMetadataCommandMenuItemPayload"
+    ],
+    "setEqual": true
+   },
+   "PageLayoutWidgetPosition": {
+    "orderEqual": false,
+    "portOnly": [],
+    "portOrder": [
+     "PageLayoutWidgetCanvasPosition",
+     "PageLayoutWidgetGridPosition",
+     "PageLayoutWidgetVerticalListPosition"
+    ],
+    "portRegistryCount": 3,
+    "referenceCount": 3,
+    "referenceOnly": [],
+    "referenceOrder": [
+     "PageLayoutWidgetGridPosition",
+     "PageLayoutWidgetVerticalListPosition",
+     "PageLayoutWidgetCanvasPosition"
+    ],
+    "setEqual": true
+   },
+   "WidgetConfiguration": {
+    "orderEqual": false,
+    "portOnly": [],
+    "portOrder": [
+     "AggregateChartConfiguration",
+     "BarChartConfiguration",
+     "CalendarConfiguration",
+     "CallRecordingSummaryConfiguration",
+     "CallRecordingTranscriptConfiguration",
+     "ChatConfiguration",
+     "ChatThreadsConfiguration",
+     "EmailThreadConfiguration",
+     "EmailsConfiguration",
+     "FieldConfiguration",
+     "FieldRichTextConfiguration",
+     "FieldsConfiguration",
+     "FilesConfiguration",
+     "FormFieldConfiguration",
+     "FrontComponentConfiguration",
+     "IframeConfiguration",
+     "LineChartConfiguration",
+     "MessageCampaignBodyConfiguration",
+     "MessageCampaignDetailsConfiguration",
+     "NotesConfiguration",
+     "PieChartConfiguration",
+     "RecordTableConfiguration",
+     "StandaloneRichTextConfiguration",
+     "TasksConfiguration",
+     "TimelineConfiguration",
+     "ViewConfiguration",
+     "WorkflowConfiguration",
+     "WorkflowRunConfiguration",
+     "WorkflowVersionConfiguration"
+    ],
+    "portRegistryCount": 29,
+    "referenceCount": 29,
+    "referenceOnly": [],
+    "referenceOrder": [
+     "AggregateChartConfiguration",
+     "StandaloneRichTextConfiguration",
+     "PieChartConfiguration",
+     "LineChartConfiguration",
+     "IframeConfiguration",
+     "BarChartConfiguration",
+     "CalendarConfiguration",
+     "FrontComponentConfiguration",
+     "EmailsConfiguration",
+     "EmailThreadConfiguration",
+     "CallRecordingSummaryConfiguration",
+     "CallRecordingTranscriptConfiguration",
+     "ChatThreadsConfiguration",
+     "ChatConfiguration",
+     "MessageCampaignBodyConfiguration",
+     "MessageCampaignDetailsConfiguration",
+     "FieldConfiguration",
+     "FieldRichTextConfiguration",
+     "FieldsConfiguration",
+     "FormFieldConfiguration",
+     "FilesConfiguration",
+     "NotesConfiguration",
+     "TasksConfiguration",
+     "TimelineConfiguration",
+     "ViewConfiguration",
+     "RecordTableConfiguration",
+     "WorkflowConfiguration",
+     "WorkflowRunConfiguration",
+     "WorkflowVersionConfiguration"
+    ],
+    "setEqual": true
+   }
+  }
+ },
+ "measuredAt": "2026-12-04T07:17:45Z",
+ "portBase": "http://127.0.0.1:3091",
+ "portUnionRegistry": {
+  "CommandMenuItemPayload": [
+   "ObjectMetadataCommandMenuItemPayload",
+   "PathCommandMenuItemPayload"
+  ],
+  "PageLayoutWidgetPosition": [
+   "PageLayoutWidgetCanvasPosition",
+   "PageLayoutWidgetGridPosition",
+   "PageLayoutWidgetVerticalListPosition"
+  ],
+  "WidgetConfiguration": [
+   "AggregateChartConfiguration",
+   "BarChartConfiguration",
+   "CalendarConfiguration",
+   "CallRecordingSummaryConfiguration",
+   "CallRecordingTranscriptConfiguration",
+   "ChatConfiguration",
+   "ChatThreadsConfiguration",
+   "EmailThreadConfiguration",
+   "EmailsConfiguration",
+   "FieldConfiguration",
+   "FieldRichTextConfiguration",
+   "FieldsConfiguration",
+   "FilesConfiguration",
+   "FormFieldConfiguration",
+   "FrontComponentConfiguration",
+   "IframeConfiguration",
+   "LineChartConfiguration",
+   "MessageCampaignBodyConfiguration",
+   "MessageCampaignDetailsConfiguration",
+   "NotesConfiguration",
+   "PieChartConfiguration",
+   "RecordTableConfiguration",
+   "StandaloneRichTextConfiguration",
+   "TasksConfiguration",
+   "TimelineConfiguration",
+   "ViewConfiguration",
+   "WorkflowConfiguration",
+   "WorkflowRunConfiguration",
+   "WorkflowVersionConfiguration"
+  ]
+ },
+ "portUnionRegistryTotals": {
+  "members": 34,
+  "unions": 3
+ },
+ "refTokenUsed": true,
+ "referenceBase": "http://127.0.0.1:3001",
+ "sides": {
+  "port": {
+   "/graphql": {
+    "httpStatus": 200,
+    "kindCensus": {
+     "ENUM": 23,
+     "INPUT_OBJECT": 415,
+     "OBJECT": 181,
+     "SCALAR": 13
+    },
+    "nonUnions": {
+     "BarChartConfiguration": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     },
+     "PageInfo": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "OBJECT",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     },
+     "Person": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "OBJECT",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     }
+    },
+    "schemaErrors": [],
+    "typeCount": 632,
+    "unionNames": [],
+    "unions": {
+     "CommandMenuItemPayload": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     },
+     "PageLayoutWidgetPosition": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     },
+     "WidgetConfiguration": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     }
+    }
+   },
+   "/metadata": {
+    "httpStatus": 200,
+    "kindCensus": {},
+    "nonUnions": {
+     "BarChartConfiguration": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     },
+     "PageInfo": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "OBJECT",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     },
+     "Person": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     }
+    },
+    "schemaErrors": [
+     "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\"."
+    ],
+    "typeCount": 0,
+    "unionNames": [],
+    "unions": {
+     "CommandMenuItemPayload": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "UNION",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     },
+     "PageLayoutWidgetPosition": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "UNION",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     },
+     "WidgetConfiguration": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "UNION",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     }
+    }
+   }
+  },
+  "reference": {
+   "/graphql": {
+    "httpStatus": 200,
+    "kindCensus": {
+     "ENUM": 23,
+     "INPUT_OBJECT": 455,
+     "OBJECT": 173,
+     "SCALAR": 13
+    },
+    "nonUnions": {
+     "BarChartConfiguration": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     },
+     "PageInfo": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "OBJECT",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     },
+     "Person": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "OBJECT",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     }
+    },
+    "schemaErrors": [],
+    "typeCount": 664,
+    "unionNames": [],
+    "unions": {
+     "CommandMenuItemPayload": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     },
+     "PageLayoutWidgetPosition": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     },
+     "WidgetConfiguration": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     }
+    }
+   },
+   "/metadata": {
+    "httpStatus": 200,
+    "kindCensus": {
+     "ENUM": 112,
+     "INPUT_OBJECT": 225,
+     "OBJECT": 378,
+     "SCALAR": 12,
+     "UNION": 3
+    },
+    "nonUnions": {
+     "BarChartConfiguration": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "OBJECT",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     },
+     "PageInfo": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "OBJECT",
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": true
+     },
+     "Person": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": null,
+      "possibleTypeKeys": [],
+      "possibleTypeNames": [],
+      "possibleTypesIsNull": true,
+      "typeAnswered": false
+     }
+    },
+    "schemaErrors": [],
+    "typeCount": 730,
+    "unionNames": [
+     "CommandMenuItemPayload",
+     "PageLayoutWidgetPosition",
+     "WidgetConfiguration"
+    ],
+    "unions": {
+     "CommandMenuItemPayload": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "UNION",
+      "possibleTypeKeys": [
+       "kind",
+       "name"
+      ],
+      "possibleTypeNames": [
+       "PathCommandMenuItemPayload",
+       "ObjectMetadataCommandMenuItemPayload"
+      ],
+      "possibleTypesIsNull": false,
+      "typeAnswered": true
+     },
+     "PageLayoutWidgetPosition": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "UNION",
+      "possibleTypeKeys": [
+       "kind",
+       "name"
+      ],
+      "possibleTypeNames": [
+       "PageLayoutWidgetGridPosition",
+       "PageLayoutWidgetVerticalListPosition",
+       "PageLayoutWidgetCanvasPosition"
+      ],
+      "possibleTypesIsNull": false,
+      "typeAnswered": true
+     },
+     "WidgetConfiguration": {
+      "errors": [],
+      "httpStatus": 200,
+      "kind": "UNION",
+      "possibleTypeKeys": [
+       "kind",
+       "name"
+      ],
+      "possibleTypeNames": [
+       "AggregateChartConfiguration",
+       "StandaloneRichTextConfiguration",
+       "PieChartConfiguration",
+       "LineChartConfiguration",
+       "IframeConfiguration",
+       "BarChartConfiguration",
+       "CalendarConfiguration",
+       "FrontComponentConfiguration",
+       "EmailsConfiguration",
+       "EmailThreadConfiguration",
+       "CallRecordingSummaryConfiguration",
+       "CallRecordingTranscriptConfiguration",
+       "ChatThreadsConfiguration",
+       "ChatConfiguration",
+       "MessageCampaignBodyConfiguration",
+       "MessageCampaignDetailsConfiguration",
+       "FieldConfiguration",
+       "FieldRichTextConfiguration",
+       "FieldsConfiguration",
+       "FormFieldConfiguration",
+       "FilesConfiguration",
+       "NotesConfiguration",
+       "TasksConfiguration",
+       "TimelineConfiguration",
+       "ViewConfiguration",
+       "RecordTableConfiguration",
+       "WorkflowConfiguration",
+       "WorkflowRunConfiguration",
+       "WorkflowVersionConfiguration"
+      ],
+      "possibleTypesIsNull": false,
+      "typeAnswered": true
+     }
+    }
+   }
+  }
+ }
+}
