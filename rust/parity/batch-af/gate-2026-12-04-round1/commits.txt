@@ -1,0 +1,7 @@
+c5cf35f8 Merge commit '4943c6daf782c3c04661e588d0eab92fc8525a24'
+bc74f306 Merge commit 'c259c9aee27b465b5cc76bef6c68f3ac0ca5a8a6'
+c259c9ae Re-measure the ledger on the published base: 62 -> 61 rows, the last route-missing row closed
+4943c6da Correct the reference notes against the artifacts and add the keyframe leg
+335ebc47 Tie the open framing and route-missing rows to the published block on 43ef3131
+c91447af Attribute the three open framing rows to the planes that answer them, with live captures
+67842832 Record the reference-half capture for the AI chat surface (#201)

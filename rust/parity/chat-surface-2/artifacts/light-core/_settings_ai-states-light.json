@@ -1,0 +1,4404 @@
+[
+ {
+  "i": 8,
+  "liveIndex": 8,
+  "tag": "button",
+  "label": "MCP",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[8]",
+    "tag": "button",
+    "label": "MCP",
+    "rect": [
+     233,
+     -9951,
+     65.75,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+     "data-active": "true"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.2 0.2 0.2)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "65.75px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-sparkles "
+    },
+    "iconColor": "color(display-p3 0.2 0.2 0.2)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[8]",
+    "tag": "button",
+    "label": "MCP",
+    "rect": [
+     233,
+     -9951,
+     65.75,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+     "data-active": "true"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.2 0.2 0.2)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "65.75px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-sparkles "
+    },
+    "iconColor": "color(display-p3 0.2 0.2 0.2)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[8]",
+    "tag": "button",
+    "label": "MCP",
+    "rect": [
+     233,
+     -9951,
+     65.75,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+     "data-active": "true"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.2 0.2 0.2)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "65.75px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-sparkles "
+    },
+    "iconColor": "color(display-p3 0.2 0.2 0.2)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[8]",
+    "tag": "button",
+    "label": "MCP",
+    "rect": [
+     233,
+     -9951,
+     65.75,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1",
+     "data-active": "true"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.2 0.2 0.2)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "65.75px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-sparkles "
+    },
+    "iconColor": "color(display-p3 0.2 0.2 0.2)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.2 0.2 0.2)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {},
+  "drift": false
+ },
+ {
+  "i": 9,
+  "liveIndex": 9,
+  "tag": "button",
+  "label": "Models",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[9]",
+    "tag": "button",
+    "label": "Models",
+    "rect": [
+     302.75,
+     -9951,
+     81.67,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "81.6719px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-cpu "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[9]",
+    "tag": "button",
+    "label": "Models",
+    "rect": [
+     302.75,
+     -9951,
+     81.67,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "81.6719px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-cpu "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[9]",
+    "tag": "button",
+    "label": "Models",
+    "rect": [
+     302.75,
+     -9951,
+     81.67,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "81.6719px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-cpu "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[9]",
+    "tag": "button",
+    "label": "Models",
+    "rect": [
+     302.75,
+     -9951,
+     81.67,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "81.6719px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-cpu "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {},
+  "drift": false
+ },
+ {
+  "i": 10,
+  "liveIndex": 10,
+  "tag": "button",
+  "label": "Skills",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[10]",
+    "tag": "button",
+    "label": "Skills",
+    "rect": [
+     388.42,
+     -9951,
+     68.5,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "68.5px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-book "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[10]",
+    "tag": "button",
+    "label": "Skills",
+    "rect": [
+     388.42,
+     -9951,
+     68.5,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "68.5px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-book "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[10]",
+    "tag": "button",
+    "label": "Skills",
+    "rect": [
+     388.42,
+     -9951,
+     68.5,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "68.5px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-book "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[10]",
+    "tag": "button",
+    "label": "Skills",
+    "rect": [
+     388.42,
+     -9951,
+     68.5,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "68.5px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-book "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {},
+  "drift": false
+ },
+ {
+  "i": 11,
+  "liveIndex": 11,
+  "tag": "button",
+  "label": "Tools",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[11]",
+    "tag": "button",
+    "label": "Tools",
+    "rect": [
+     460.92,
+     -9951,
+     69.45,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "69.4531px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-tool "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[11]",
+    "tag": "button",
+    "label": "Tools",
+    "rect": [
+     460.92,
+     -9951,
+     69.45,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "69.4531px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-tool "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[11]",
+    "tag": "button",
+    "label": "Tools",
+    "rect": [
+     460.92,
+     -9951,
+     69.45,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "69.4531px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-tool "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[11]",
+    "tag": "button",
+    "label": "Tools",
+    "rect": [
+     460.92,
+     -9951,
+     69.45,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "69.4531px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-tool "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {},
+  "drift": false
+ },
+ {
+  "i": 12,
+  "liveIndex": 12,
+  "tag": "button",
+  "label": "Usage",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[12]",
+    "tag": "button",
+    "label": "Usage",
+    "rect": [
+     534.38,
+     -9951,
+     75.7,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "75.7031px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chart-bar "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[12]",
+    "tag": "button",
+    "label": "Usage",
+    "rect": [
+     534.38,
+     -9951,
+     75.7,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "75.7031px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chart-bar "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[12]",
+    "tag": "button",
+    "label": "Usage",
+    "rect": [
+     534.38,
+     -9951,
+     75.7,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "75.7031px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chart-bar "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[12]",
+    "tag": "button",
+    "label": "Usage",
+    "rect": [
+     534.38,
+     -9951,
+     75.7,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "75.7031px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chart-bar "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {},
+  "drift": false
+ },
+ {
+  "i": 13,
+  "liveIndex": 13,
+  "tag": "button",
+  "label": "+5 More",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[13]",
+    "tag": "button",
+    "label": "+5 More",
+    "rect": [
+     614.08,
+     -9951,
+     88.13,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "88.125px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chevron-down "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[13]",
+    "tag": "button",
+    "label": "+5 More",
+    "rect": [
+     614.08,
+     -9951,
+     88.13,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "88.125px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chevron-down "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[13]",
+    "tag": "button",
+    "label": "+5 More",
+    "rect": [
+     614.08,
+     -9951,
+     88.13,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "88.125px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chevron-down "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[13]",
+    "tag": "button",
+    "label": "+5 More",
+    "rect": [
+     614.08,
+     -9951,
+     88.13,
+     40
+    ],
+    "attrs": {
+     "type": "button",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _tab_3srqk_37 _button_quwcq_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.4 0.4 0.4)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "88.125px",
+     "height": "40px",
+     "minHeight": "40px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chevron-down "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {},
+  "drift": false
+ },
+ {
+  "i": 14,
+  "liveIndex": 14,
+  "tag": "button",
+  "label": "",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[14]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     1134,
+     551,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Copy to Clipboard",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "inline-flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-copy "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[14]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     1134,
+     551,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Copy to Clipboard",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "inline-flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-copy "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[14]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     1134,
+     551,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Copy to Clipboard",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.039)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+     "outlineWidth": "2px",
+     "outlineStyle": "solid",
+     "transform": "none",
+     "display": "inline-flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-copy "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[14]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     1134,
+     551,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Copy to Clipboard",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "color(display-p3 0 0 0 / 0.078)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+     "outlineWidth": "2px",
+     "outlineStyle": "solid",
+     "transform": "none",
+     "display": "inline-flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-copy "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   }
+  },
+  "changed": {
+   "hover": {
+    "backgroundColor": [
+     "rgba(0, 0, 0, 0)",
+     "color(display-p3 0 0 0 / 0.039)"
+    ]
+   },
+   "focus": {
+    "backgroundColor": [
+     "rgba(0, 0, 0, 0)",
+     "color(display-p3 0 0 0 / 0.039)"
+    ],
+    "outlineColor": [
+     "color(display-p3 0.4 0.4 0.4)",
+     "color(display-p3 0.276 0.384 0.837)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "2px"
+    ],
+    "outlineStyle": [
+     "none",
+     "solid"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   },
+   "active": {
+    "backgroundColor": [
+     "rgba(0, 0, 0, 0)",
+     "color(display-p3 0 0 0 / 0.078)"
+    ],
+    "outlineColor": [
+     "color(display-p3 0.4 0.4 0.4)",
+     "color(display-p3 0.276 0.384 0.837)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "2px"
+    ],
+    "outlineStyle": [
+     "none",
+     "solid"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   }
+  },
+  "drift": false
+ },
+ {
+  "i": 15,
+  "liveIndex": 15,
+  "tag": "textarea",
+  "label": "",
+  "inMain": true,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[15]",
+    "tag": "textarea",
+    "label": "",
+    "rect": [
+     492,
+     599,
+     658,
+     18
+    ],
+    "attrs": {
+     "data-mprt": "7",
+     "class": "inputarea monaco-mouse-cursor-text",
+     "aria-label": "Editor content",
+     "aria-required": "false",
+     "aria-roledescription": "editor",
+     "aria-multiline": "true",
+     "aria-autocomplete": "none"
+    },
+    "disabled": false,
+    "style": {
+     "color": "rgba(0, 0, 0, 0)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "text",
+     "fontSize": "12px",
+     "fontWeight": "400",
+     "lineHeight": "18px",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "rgba(0, 0, 0, 0)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "block",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "658px",
+     "height": "18px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": null,
+    "iconColor": null,
+    "iconFill": null,
+    "pathFills": [],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[15]",
+    "tag": "textarea",
+    "label": "",
+    "rect": [
+     492,
+     599,
+     658,
+     18
+    ],
+    "attrs": {
+     "data-mprt": "7",
+     "class": "inputarea monaco-mouse-cursor-text",
+     "aria-label": "Editor content",
+     "aria-required": "false",
+     "aria-roledescription": "editor",
+     "aria-multiline": "true",
+     "aria-autocomplete": "none"
+    },
+    "disabled": false,
+    "style": {
+     "color": "rgba(0, 0, 0, 0)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "text",
+     "fontSize": "12px",
+     "fontWeight": "400",
+     "lineHeight": "18px",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "rgba(0, 0, 0, 0)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "block",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "658px",
+     "height": "18px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": null,
+    "iconColor": null,
+    "iconFill": null,
+    "pathFills": [],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[15]",
+    "tag": "textarea",
+    "label": "",
+    "rect": [
+     492,
+     599,
+     658,
+     18
+    ],
+    "attrs": {
+     "data-mprt": "7",
+     "class": "inputarea monaco-mouse-cursor-text",
+     "aria-label": "Editor content",
+     "aria-required": "false",
+     "aria-roledescription": "editor",
+     "aria-multiline": "true",
+     "aria-autocomplete": "none"
+    },
+    "disabled": false,
+    "style": {
+     "color": "rgba(0, 0, 0, 0)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "text",
+     "fontSize": "12px",
+     "fontWeight": "400",
+     "lineHeight": "18px",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "rgba(0, 0, 0, 0)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "block",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "658px",
+     "height": "18px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": null,
+    "iconColor": null,
+    "iconFill": null,
+    "pathFills": [],
+    "focused": true
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[15]",
+    "tag": "textarea",
+    "label": "",
+    "rect": [
+     492,
+     599,
+     658,
+     18
+    ],
+    "attrs": {
+     "data-mprt": "7",
+     "class": "inputarea monaco-mouse-cursor-text",
+     "aria-label": "Editor content",
+     "aria-required": "false",
+     "aria-roledescription": "editor",
+     "aria-multiline": "true",
+     "aria-autocomplete": "none"
+    },
+    "disabled": false,
+    "style": {
+     "color": "rgba(0, 0, 0, 0)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "text",
+     "fontSize": "12px",
+     "fontWeight": "400",
+     "lineHeight": "18px",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "rgba(0, 0, 0, 0)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "block",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "658px",
+     "height": "18px",
+     "minHeight": "0px",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": null,
+    "iconColor": null,
+    "iconFill": null,
+    "pathFills": [],
+    "focused": true
+   }
+  },
+  "changed": {
+   "focus": {
+    "focused": [
+     false,
+     true
+    ]
+   },
+   "active": {
+    "focused": [
+     false,
+     true
+    ]
+   }
+  },
+  "drift": false
+ },
+ {
+  "i": 0,
+  "liveIndex": 0,
+  "tag": "div",
+  "label": "MMy Workspace",
+  "inMain": false,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[0]",
+    "tag": "div",
+    "label": "MMy Workspace",
+    "rect": [
+     8,
+     9.5,
+     154,
+     28
+    ],
+    "attrs": {
+     "data-base-ui-click-trigger": "",
+     "aria-haspopup": "menu",
+     "aria-expanded": "false",
+     "class": "s1jucczu"
+    },
+    "disabled": null,
+    "style": {
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "auto",
+     "fontSize": "13px",
+     "fontWeight": "400",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.2 0.2 0.2)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "block",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "154px",
+     "height": "28px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "1.6",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chevron-down "
+    },
+    "iconColor": "color(display-p3 0.6 0.6 0.6)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[0]",
+    "tag": "div",
+    "label": "MMy Workspace",
+    "rect": [
+     8,
+     9.5,
+     154,
+     28
+    ],
+    "attrs": {
+     "data-base-ui-click-trigger": "",
+     "aria-haspopup": "menu",
+     "aria-expanded": "false",
+     "class": "s1jucczu"
+    },
+    "disabled": null,
+    "style": {
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "auto",
+     "fontSize": "13px",
+     "fontWeight": "400",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.2 0.2 0.2)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "block",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "154px",
+     "height": "28px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "1.6",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chevron-down "
+    },
+    "iconColor": "color(display-p3 0.6 0.6 0.6)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[0]",
+    "tag": "div",
+    "label": "MMy Workspace",
+    "rect": [
+     8,
+     9.5,
+     154,
+     28
+    ],
+    "attrs": {
+     "data-base-ui-click-trigger": "",
+     "aria-haspopup": "menu",
+     "aria-expanded": "false",
+     "class": "s1jucczu"
+    },
+    "disabled": null,
+    "style": {
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "auto",
+     "fontSize": "13px",
+     "fontWeight": "400",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.2 0.2 0.2)",
+     "boxShadow": "none",
+     "outlineColor": "rgb(0, 95, 204)",
+     "outlineWidth": "1px",
+     "outlineStyle": "auto",
+     "transform": "none",
+     "display": "block",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "154px",
+     "height": "28px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "1.6",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chevron-down "
+    },
+    "iconColor": "color(display-p3 0.6 0.6 0.6)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[0]",
+    "tag": "div",
+    "label": "MMy Workspace",
+    "rect": [
+     8,
+     9.5,
+     154,
+     28
+    ],
+    "attrs": {
+     "data-base-ui-click-trigger": "",
+     "aria-haspopup": "menu",
+     "aria-expanded": "false",
+     "class": "s1jucczu"
+    },
+    "disabled": null,
+    "style": {
+     "color": "color(display-p3 0.2 0.2 0.2)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "auto",
+     "fontSize": "13px",
+     "fontWeight": "400",
+     "lineHeight": "normal",
+     "borderRadius": "0px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.2 0.2 0.2)",
+     "boxShadow": "none",
+     "outlineColor": "rgb(0, 95, 204)",
+     "outlineWidth": "1px",
+     "outlineStyle": "auto",
+     "transform": "none",
+     "display": "block",
+     "transitionProperty": "all",
+     "transitionDuration": "0s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "154px",
+     "height": "28px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "1.6",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-chevron-down "
+    },
+    "iconColor": "color(display-p3 0.6 0.6 0.6)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   }
+  },
+  "changed": {
+   "focus": {
+    "outlineColor": [
+     "color(display-p3 0.2 0.2 0.2)",
+     "rgb(0, 95, 204)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "1px"
+    ],
+    "outlineStyle": [
+     "none",
+     "auto"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   },
+   "active": {
+    "outlineColor": [
+     "color(display-p3 0.2 0.2 0.2)",
+     "rgb(0, 95, 204)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "1px"
+    ],
+    "outlineStyle": [
+     "none",
+     "auto"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   }
+  },
+  "drift": false
+ },
+ {
+  "i": 1,
+  "liveIndex": 1,
+  "tag": "button",
+  "label": "",
+  "inMain": false,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[1]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     162,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Search",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-search "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[1]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     162,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Search",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-search "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[1]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     162,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Search",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+     "outlineWidth": "2px",
+     "outlineStyle": "solid",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-search "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[1]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     162,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Search",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-search "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {
+   "focus": {
+    "outlineColor": [
+     "color(display-p3 0.4 0.4 0.4)",
+     "color(display-p3 0.276 0.384 0.837)"
+    ],
+    "outlineWidth": [
+     "3px",
+     "2px"
+    ],
+    "outlineStyle": [
+     "none",
+     "solid"
+    ],
+    "focused": [
+     false,
+     true
+    ]
+   }
+  },
+  "drift": false
+ },
+ {
+  "i": 2,
+  "liveIndex": 2,
+  "tag": "button",
+  "label": "",
+  "inMain": false,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[2]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     188,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Collapse sidebar",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-base-ui-tooltip-trigger": "",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[2]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     188,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Collapse sidebar",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-base-ui-tooltip-trigger": "",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[2]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     188,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Collapse sidebar",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-base-ui-tooltip-trigger": "",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[2]",
+    "tag": "button",
+    "label": "",
+    "rect": [
+     188,
+     11.5,
+     24,
+     24
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Collapse sidebar",
+     "data-emphasis": "standard",
+     "data-icon-size": "sm",
+     "data-shape": "square",
+     "data-base-ui-tooltip-trigger": "",
+     "data-variant": "ghost",
+     "data-color": "neutral",
+     "data-size": "sm",
+     "class": "_button_1tycy_1 _button_1qwl0_1 _button_prhtf_1"
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.4 0.4 0.4)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "16px",
+     "borderTopWidth": "1px",
+     "borderTopColor": "rgba(0, 0, 0, 0)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.4 0.4 0.4)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background",
+     "transitionDuration": "0.1s",
+     "transitionTimingFunction": "ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "24px",
+     "height": "24px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "0px",
+     "gap": "normal"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "24",
+     "height": "24",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-layout-sidebar-left-collapse "
+    },
+    "iconColor": "color(display-p3 0.4 0.4 0.4)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.4 0.4 0.4)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {
+   "focus": {
+    "focused": [
+     false,
+     true
+    ]
+   }
+  },
+  "drift": false
+ },
+ {
+  "i": 3,
+  "liveIndex": 3,
+  "tag": "button",
+  "label": "Home",
+  "inMain": false,
+  "states": {
+   "idle": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[3]",
+    "tag": "button",
+    "label": "Home",
+    "rect": [
+     8,
+     53.5,
+     28,
+     28
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Home",
+     "aria-disabled": "false",
+     "class": "s1uu8zwp",
+     "data-trigger-disabled": ""
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.6 0.6 0.6)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "4px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.6 0.6 0.6)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.6 0.6 0.6)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background, color, gap",
+     "transitionDuration": "0.15s, 0.15s, 0.3s",
+     "transitionTimingFunction": "ease, ease, ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "28px",
+     "height": "28px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "6px",
+     "gap": "0px"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-home "
+    },
+    "iconColor": "color(display-p3 0.6 0.6 0.6)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "hover": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[3]",
+    "tag": "button",
+    "label": "Home",
+    "rect": [
+     8,
+     53.5,
+     28,
+     28
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Home",
+     "aria-disabled": "false",
+     "class": "s1uu8zwp",
+     "data-trigger-disabled": ""
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.6 0.6 0.6)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "4px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.6 0.6 0.6)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.6 0.6 0.6)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background, color, gap",
+     "transitionDuration": "0.15s, 0.15s, 0.3s",
+     "transitionTimingFunction": "ease, ease, ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "28px",
+     "height": "28px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "6px",
+     "gap": "0px"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-home "
+    },
+    "iconColor": "color(display-p3 0.6 0.6 0.6)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   },
+   "focus": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[3]",
+    "tag": "button",
+    "label": "Home",
+    "rect": [
+     8,
+     53.5,
+     28,
+     28
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Home",
+     "aria-disabled": "false",
+     "class": "s1uu8zwp",
+     "data-trigger-disabled": ""
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.6 0.6 0.6)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "4px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.6 0.6 0.6)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.6 0.6 0.6)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background, color, gap",
+     "transitionDuration": "0.15s, 0.15s, 0.3s",
+     "transitionTimingFunction": "ease, ease, ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "28px",
+     "height": "28px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "6px",
+     "gap": "0px"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-home "
+    },
+    "iconColor": "color(display-p3 0.6 0.6 0.6)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": true
+   },
+   "active": {
+    "expr": "document.querySelectorAll(\"button, a[role='button'], [role='button'], [contenteditable='true'], textarea, input\")[3]",
+    "tag": "button",
+    "label": "Home",
+    "rect": [
+     8,
+     53.5,
+     28,
+     28
+    ],
+    "attrs": {
+     "type": "button",
+     "aria-label": "Home",
+     "aria-disabled": "false",
+     "class": "s1uu8zwp",
+     "data-trigger-disabled": ""
+    },
+    "disabled": false,
+    "style": {
+     "color": "color(display-p3 0.6 0.6 0.6)",
+     "backgroundColor": "rgba(0, 0, 0, 0)",
+     "fill": "rgb(0, 0, 0)",
+     "stroke": "none",
+     "strokeWidth": "1px",
+     "opacity": "1",
+     "cursor": "pointer",
+     "fontSize": "13px",
+     "fontWeight": "500",
+     "lineHeight": "normal",
+     "borderRadius": "4px",
+     "borderTopWidth": "0px",
+     "borderTopColor": "color(display-p3 0.6 0.6 0.6)",
+     "boxShadow": "none",
+     "outlineColor": "color(display-p3 0.6 0.6 0.6)",
+     "outlineWidth": "3px",
+     "outlineStyle": "none",
+     "transform": "none",
+     "display": "flex",
+     "transitionProperty": "background, color, gap",
+     "transitionDuration": "0.15s, 0.15s, 0.3s",
+     "transitionTimingFunction": "ease, ease, ease",
+     "animationName": "none",
+     "animationDuration": "0s",
+     "animationTimingFunction": "ease",
+     "width": "28px",
+     "height": "28px",
+     "minHeight": "auto",
+     "paddingTop": "0px",
+     "paddingLeft": "6px",
+     "gap": "0px"
+    },
+    "svgAttrs": {
+     "xmlns": "http://www.w3.org/2000/svg",
+     "width": "16",
+     "height": "16",
+     "viewBox": "0 0 24 24",
+     "fill": "none",
+     "stroke": "currentColor",
+     "stroke-width": "2",
+     "stroke-linecap": "round",
+     "stroke-linejoin": "round",
+     "class": "tabler-icon tabler-icon-home "
+    },
+    "iconColor": "color(display-p3 0.6 0.6 0.6)",
+    "iconFill": "none",
+    "pathFills": [
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     },
+     {
+      "tag": "path",
+      "fill": "none",
+      "stroke": "color(display-p3 0.6 0.6 0.6)",
+      "opacity": "1",
+      "anim": "none"
+     }
+    ],
+    "focused": false
+   }
+  },
+  "changed": {
+   "focus": {
+    "focused": [
+     false,
+     true
+    ]
+   }
+  },
+  "drift": false
+ }
+]

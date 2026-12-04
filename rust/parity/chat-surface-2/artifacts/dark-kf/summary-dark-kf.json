@@ -1,0 +1,240 @@
+{
+ "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "theme": "dark",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 238,
+    "second": 238
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+   "landedPath": "/chat",
+   "title": "Twenty",
+   "nodeCount": 239,
+   "visibleCount": 215,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 835,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "loading",
+     "nodes": 0,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 1574,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 2593,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 3731,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 3500,
+     "realMs": 5808,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat",
+     "ready": "complete",
+     "nodes": 216,
+     "surface": true,
+     "skeleton": 8,
+     "spinner": 1,
+     "text": "M\nMy Workspace\nHome\nSettings\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "keyframes": {
+    "keyframeRulesTotal": 19,
+    "animatingNow": [
+     {
+      "tag": "span",
+      "cls": "_eye_15z29_2 _leftEye_15z29_26",
+      "name": "_defaultIdle_15z29_1",
+      "dur": "5.19s",
+      "ease": "ease-in-out",
+      "fill": "none",
+      "iter": "infinite"
+     },
+     {
+      "tag": "span",
+      "cls": "_eye_15z29_2 _rightEye_15z29_31",
+      "name": "_defaultIdle_15z29_1",
+      "dur": "5.19s",
+      "ease": "ease-in-out",
+      "fill": "none",
+      "iter": "infinite"
+     }
+    ],
+    "wantedRules": [
+     {
+      "name": "blink-s1wm3at",
+      "href": "f9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabListHeight-BDPq_E9L.css",
+      "css": "@keyframes blink-s1wm3at { \n  0%, 100% { opacity: 1; }\n  50% { opacity: 0; }\n}"
+     },
+     {
+      "name": "shimmer-wave-s1mdoo3h",
+      "href": "f9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabListHeight-BDPq_E9L.css",
+      "css": "@keyframes shimmer-wave-s1mdoo3h { \n  0% { background-position: 200% 0px; }\n  100% { background-position: -200% 0px; }\n}"
+     },
+     {
+      "name": "animated-circle-loading-animatedCircleLoadingSpin-cetqbid",
+      "href": "w16ju9hkk0noxopgi.localhost:3001/assets/LogicFunctionLogs-DQxmMKUj.css",
+      "css": "@keyframes animated-circle-loading-animatedCircleLoadingSpin-cetqbid { \n  0% { transform: rotate(0deg); }\n  100% { transform: rotate(360deg); }\n}"
+     },
+     {
+      "name": "developer-mode-caret-blink-s1b83kyq",
+      "href": "/ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/index-CU0Df6zP.css",
+      "css": "@keyframes developer-mode-caret-blink-s1b83kyq { \n  50% { opacity: 0; }\n}"
+     }
+    ]
+   }
+  },
+  "/chat/00000000-0000-4000-8000-000000000000": {
+   "requested": "/chat/00000000-0000-4000-8000-000000000000",
+   "settled": {
+    "surface": true,
+    "first": 136,
+    "second": 136
+   },
+   "landedUrl": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+   "landedPath": "/chat/00000000-0000-4000-8000-000000000000",
+   "title": "Chat",
+   "nodeCount": 137,
+   "visibleCount": 119,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 451,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 400,
+     "realMs": 1293,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 900,
+     "realMs": 1952,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "interactive",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 1800,
+     "realMs": 3796,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 2,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": ""
+    },
+    {
+     "atMs": 3500,
+     "realMs": 5603,
+     "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 136,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nUntitled"
+    }
+   ],
+   "textHead": "M\nMy Workspace\nHome\nSettings\nWorkspace\nProbes\nUntitled",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "keyframes": {
+    "keyframeRulesTotal": 19,
+    "animatingNow": [],
+    "wantedRules": [
+     {
+      "name": "blink-s1wm3at",
+      "href": "f9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabListHeight-BDPq_E9L.css",
+      "css": "@keyframes blink-s1wm3at { \n  0%, 100% { opacity: 1; }\n  50% { opacity: 0; }\n}"
+     },
+     {
+      "name": "shimmer-wave-s1mdoo3h",
+      "href": "f9u2w16ju9hkk0noxopgi.localhost:3001/assets/TabListHeight-BDPq_E9L.css",
+      "css": "@keyframes shimmer-wave-s1mdoo3h { \n  0% { background-position: 200% 0px; }\n  100% { background-position: -200% 0px; }\n}"
+     },
+     {
+      "name": "animated-circle-loading-animatedCircleLoadingSpin-cetqbid",
+      "href": "w16ju9hkk0noxopgi.localhost:3001/assets/LogicFunctionLogs-DQxmMKUj.css",
+      "css": "@keyframes animated-circle-loading-animatedCircleLoadingSpin-cetqbid { \n  0% { transform: rotate(0deg); }\n  100% { transform: rotate(360deg); }\n}"
+     },
+     {
+      "name": "developer-mode-caret-blink-s1b83kyq",
+      "href": "/ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/assets/index-CU0Df6zP.css",
+      "css": "@keyframes developer-mode-caret-blink-s1b83kyq { \n  50% { opacity: 0; }\n}"
+     }
+    ]
+   }
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "bodyBg": "color(display-p3 0.114 0.114 0.114)",
+  "stored": "[object Object]"
+ }
+}
