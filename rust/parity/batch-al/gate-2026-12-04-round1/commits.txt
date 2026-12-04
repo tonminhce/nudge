@@ -1,0 +1,5 @@
+02e4556e Merge commit '98e678a8'
+98e678a8 Carry the 32 declarations across the batch AH tip and re-measure at 57 rows
+5d6c2acc Merge the published batch AH tip into the core-introspection branch
+7763ee97 Record the measured ledger drop behind the 32 core filter declarations
+d3116358 Track the flip proofs and the two-sided wire capture for the 32 core filter types
