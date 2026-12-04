@@ -266,7 +266,7 @@ impl WorkspaceSchema {
         ));
         sdl.push_str("input ObjectRecordFilterInput {\n  and: [ObjectRecordFilterInput]\n  not: ObjectRecordFilterInput\n  or: [ObjectRecordFilterInput]\n  id: UUIDFilter\n  createdAt: DateTimeFilter\n  updatedAt: DateTimeFilter\n  deletedAt: DateTimeFilter\n}\n\n");
         sdl.push_str(&core_filter_sdl_block());
-        sdl.push_str("type PageInfo {\n  startCursor: String\n  endCursor: String\n  hasNextPage: Boolean!\n  hasPreviousPage: Boolean!\n}\n\n");
+        sdl.push_str("type PageInfo {\n  startCursor: ConnectionCursor\n  endCursor: ConnectionCursor\n  hasNextPage: Boolean!\n  hasPreviousPage: Boolean!\n}\n\n");
         sdl.push_str("enum DateGranularityEnum {\n  DAY\n  MONTH\n  QUARTER\n  YEAR\n  WEEK\n  DAY_OF_THE_WEEK\n  MONTH_OF_THE_YEAR\n  QUARTER_OF_THE_YEAR\n  NONE\n}\n\n");
         sdl.push_str("enum FirstDayOfTheWeek {\n  MONDAY\n  SUNDAY\n  SATURDAY\n}\n\n");
         sdl.push_str("enum OrderByDirection {\n  AscNullsFirst\n  AscNullsLast\n  DescNullsFirst\n  DescNullsLast\n}\n\n");
@@ -379,7 +379,7 @@ impl WorkspaceSchema {
 
             sdl.push_str("  createdBy: JSON\n  updatedBy: JSON\n}\n\n");
             sdl.push_str(&format!(
-                "type {edge_name} {{\n  node: {type_name}!\n  cursor: String!\n}}\n\n"
+                "type {edge_name} {{\n  node: {type_name}!\n  cursor: Cursor!\n}}\n\n"
             ));
             sdl.push_str(&format!("type {connection_name} {{\n  totalCount: Int\n"));
             for (aggregate_name, aggregate_type) in
@@ -640,15 +640,67 @@ pub fn group_by_input_fields(schema: &WorkspaceSchema, object_name: &str) -> Vec
         .collect()
 }
 
+pub const REFERENCE_FILTER_TYPE_BY_FIELD_TYPE: &[(&str, &str)] = &[
+    ("ACTOR", "ActorFilterInput"),
+    ("ADDRESS", "AddressFilterInput"),
+    ("ARRAY", "ArrayFilter"),
+    ("BOOLEAN", "BooleanFilter"),
+    ("CURRENCY", "CurrencyFilterInput"),
+    ("DATE_TIME", "DateTimeFilter"),
+    ("EMAILS", "EmailsFilterInput"),
+    ("FILES", "RawJsonFilter"),
+    ("FULL_NAME", "FullNameFilterInput"),
+    ("LINKS", "LinksFilterInput"),
+    ("NUMERIC", "BigFloatFilter"),
+    ("PHONES", "PhonesFilterInput"),
+    ("POSITION", "FloatFilter"),
+    ("RAW_JSON", "RawJsonFilter"),
+    ("RICH_TEXT", "RichTextFilterInput"),
+    ("TEXT", "StringFilter"),
+    ("TS_VECTOR", "TSVectorFilter"),
+    ("UUID", "UUIDFilter"),
+];
+
+pub fn reference_filter_type(field_type: FieldMetadataType) -> Option<&'static str> {
+    REFERENCE_FILTER_TYPE_BY_FIELD_TYPE
+        .iter()
+        .find(|(name, _)| *name == field_type.as_str())
+        .map(|(_, filter_type)| *filter_type)
+}
+
+pub fn filter_input_member_type(object_name: &str, field: &FlatFieldMetadata) -> Option<String> {
+    if let Some(filter_type) = reference_filter_type(field.field_type) {
+        return Some(String::from(filter_type));
+    }
+    match field.field_type {
+        FieldMetadataType::Number => Some(String::from(
+            match field
+                .settings
+                .as_ref()
+                .and_then(|settings| settings.get("dataType"))
+                .and_then(serde_json::Value::as_str)
+            {
+                Some("int") => "IntFilter",
+                _ => "FloatFilter",
+            },
+        )),
+        FieldMetadataType::Select => Some(format!(
+            "{}Filter",
+            record_enum_type_name(object_name, &field.name)
+        )),
+        _ => None,
+    }
+}
+
 pub fn group_by_filter_input_fields(
     schema: &WorkspaceSchema,
     object_name: &str,
 ) -> Vec<(String, String)> {
     let type_name = pascal_case(object_name);
     let mut fields = vec![
-        (String::from("and"), format!("[{type_name}FilterInput!]")),
+        (String::from("and"), format!("[{type_name}FilterInput]")),
         (String::from("not"), format!("{type_name}FilterInput")),
-        (String::from("or"), format!("[{type_name}FilterInput!]")),
+        (String::from("or"), format!("[{type_name}FilterInput]")),
     ];
     for field in schema.fields(object_name) {
         match field.field_type {
@@ -672,7 +724,10 @@ pub fn group_by_filter_input_fields(
                     ));
                 }
             }
-            _ => fields.push((field.name.clone(), String::from("JSON"))),
+            _ => match filter_input_member_type(object_name, field) {
+                Some(filter_type) => fields.push((field.name.clone(), filter_type)),
+                None => fields.push((field.name.clone(), String::from("JSON"))),
+            },
         }
     }
     fields
@@ -1988,6 +2043,325 @@ mod tests {
         assert_eq!(
             value["roots"],
             json!(["Introspection", "Workspace", "Core"])
+        );
+    }
+
+    fn filter_member_field(
+        name: &str,
+        field_type: FieldMetadataType,
+        settings: Option<serde_json::Value>,
+    ) -> FlatFieldMetadata {
+        FlatFieldMetadata {
+            name: String::from(name),
+            field_type,
+            settings,
+            ..FlatFieldMetadata::default()
+        }
+    }
+
+    fn filter_member_type_schema() -> WorkspaceSchema {
+        let workspace_id = uuid::Uuid::from_u128(71);
+        let task_id = uuid::Uuid::from_u128(72);
+        let company_id = uuid::Uuid::from_u128(73);
+        let mut fields = vec![
+            filter_member_field("id", FieldMetadataType::Uuid, None),
+            filter_member_field("title", FieldMetadataType::Text, None),
+            filter_member_field("dueAt", FieldMetadataType::DateTime, None),
+            filter_member_field("completedAt", FieldMetadataType::Date, None),
+            filter_member_field("archived", FieldMetadataType::Boolean, None),
+            filter_member_field(
+                "orderIndex",
+                FieldMetadataType::Number,
+                Some(json!({"dataType": "int"})),
+            ),
+            filter_member_field("hours", FieldMetadataType::Number, None),
+            filter_member_field("weight", FieldMetadataType::Numeric, None),
+            filter_member_field("rank", FieldMetadataType::Rating, None),
+            filter_member_field("tags", FieldMetadataType::Array, None),
+            filter_member_field("categories", FieldMetadataType::MultiSelect, None),
+            filter_member_field("payload", FieldMetadataType::RawJson, None),
+            filter_member_field("attachment", FieldMetadataType::Files, None),
+            filter_member_field("position", FieldMetadataType::Position, None),
+            filter_member_field("searchVector", FieldMetadataType::TsVector, None),
+            filter_member_field("name", FieldMetadataType::FullName, None),
+            filter_member_field("emails", FieldMetadataType::Emails, None),
+            filter_member_field("phones", FieldMetadataType::Phones, None),
+            filter_member_field("links", FieldMetadataType::Links, None),
+            filter_member_field("address", FieldMetadataType::Address, None),
+            filter_member_field("amount", FieldMetadataType::Currency, None),
+            filter_member_field("bodyV2", FieldMetadataType::RichText, None),
+            filter_member_field("createdBy", FieldMetadataType::Actor, None),
+            filter_member_field("status", FieldMetadataType::Select, None),
+            filter_member_field(
+                "company",
+                FieldMetadataType::Relation,
+                Some(json!({"relationType": "MANY_TO_ONE"})),
+            ),
+        ];
+        for field in &mut fields {
+            field.id = uuid::Uuid::new_v4();
+            field.workspace_id = workspace_id;
+            field.object_metadata_id = task_id;
+            if field.field_type == FieldMetadataType::Relation {
+                field.relation_target_object_metadata_id = Some(company_id);
+            }
+        }
+        let mut company_field = filter_member_field("id", FieldMetadataType::Uuid, None);
+        company_field.id = uuid::Uuid::new_v4();
+        company_field.workspace_id = workspace_id;
+        company_field.object_metadata_id = company_id;
+        let objects = [
+            FlatObjectMetadata {
+                id: task_id,
+                workspace_id,
+                universal_identifier: String::from("task-object"),
+                name_singular: String::from("task"),
+                name_plural: String::from("tasks"),
+                field_ids: fields
+                    .iter()
+                    .map(|field| field.id.to_string())
+                    .collect::<Vec<_>>(),
+                ..FlatObjectMetadata::default()
+            },
+            FlatObjectMetadata {
+                id: company_id,
+                workspace_id,
+                universal_identifier: String::from("company-object"),
+                name_singular: String::from("company"),
+                name_plural: String::from("companies"),
+                field_ids: vec![company_field.id.to_string()],
+                ..FlatObjectMetadata::default()
+            },
+        ];
+        let mut maps = FlatWorkspaceMaps::default();
+        maps.field_metadata_maps.add(
+            company_field.id.to_string(),
+            company_field.clone(),
+            company_field.id.to_string(),
+            workspace_id.to_string(),
+        );
+        for field in &fields {
+            maps.field_metadata_maps.add(
+                field.id.to_string(),
+                field.clone(),
+                field.id.to_string(),
+                workspace_id.to_string(),
+            );
+        }
+        for object in &objects {
+            maps.object_metadata_maps.add(
+                object.id.to_string(),
+                object.clone(),
+                object.universal_identifier.clone(),
+                workspace_id.to_string(),
+            );
+        }
+
+        WorkspaceSchema::build(&maps)
+    }
+
+    #[test]
+    fn the_filter_member_table_matches_the_measured_reference_mapping() {
+        for (field_type, expected) in [
+            (FieldMetadataType::Actor, "ActorFilterInput"),
+            (FieldMetadataType::Address, "AddressFilterInput"),
+            (FieldMetadataType::Array, "ArrayFilter"),
+            (FieldMetadataType::Boolean, "BooleanFilter"),
+            (FieldMetadataType::Currency, "CurrencyFilterInput"),
+            (FieldMetadataType::DateTime, "DateTimeFilter"),
+            (FieldMetadataType::Emails, "EmailsFilterInput"),
+            (FieldMetadataType::Files, "RawJsonFilter"),
+            (FieldMetadataType::FullName, "FullNameFilterInput"),
+            (FieldMetadataType::Links, "LinksFilterInput"),
+            (FieldMetadataType::Numeric, "BigFloatFilter"),
+            (FieldMetadataType::Phones, "PhonesFilterInput"),
+            (FieldMetadataType::Position, "FloatFilter"),
+            (FieldMetadataType::RawJson, "RawJsonFilter"),
+            (FieldMetadataType::RichText, "RichTextFilterInput"),
+            (FieldMetadataType::Text, "StringFilter"),
+            (FieldMetadataType::TsVector, "TSVectorFilter"),
+            (FieldMetadataType::Uuid, "UUIDFilter"),
+        ] {
+            assert_eq!(
+                reference_filter_type(field_type),
+                Some(expected),
+                "the live reference types every {} field as {expected}, so the filter member table must carry that pair",
+                field_type.as_str()
+            );
+        }
+
+        assert_eq!(
+            REFERENCE_FILTER_TYPE_BY_FIELD_TYPE.len(),
+            18,
+            "the two-sided member census measured 18 field metadata types with one filter type each"
+        );
+
+        for (field_type, reason) in [
+            (
+                FieldMetadataType::Number,
+                "NUMBER splits on settings.dataType, so it cannot be a flat table entry",
+            ),
+            (
+                FieldMetadataType::Select,
+                "SELECT names the per-object enum filter, so it cannot be a flat table entry",
+            ),
+            (
+                FieldMetadataType::Relation,
+                "RELATION resolves through the target object, not the table",
+            ),
+            (
+                FieldMetadataType::MorphRelation,
+                "MORPH_RELATION resolves through the target object, not the table",
+            ),
+            (
+                FieldMetadataType::Date,
+                "the reference declares no DateFilter type, so a DATE member has no measured filter type",
+            ),
+            (
+                FieldMetadataType::MultiSelect,
+                "the reference declares no MultiSelectFilter type, so a MULTI_SELECT member has no measured filter type",
+            ),
+            (
+                FieldMetadataType::Rating,
+                "the reference declares no RatingFilter type, so a RATING member has no measured filter type",
+            ),
+        ] {
+            assert!(
+                reference_filter_type(field_type).is_none(),
+                "{reason}",
+            );
+        }
+    }
+
+    #[test]
+    fn filter_input_members_take_the_measured_reference_filter_type_per_field() {
+        let schema = filter_member_type_schema();
+        let members = group_by_filter_input_fields(&schema, "task")
+            .into_iter()
+            .collect::<HashMap<String, String>>();
+
+        for (name, expected) in [
+            ("id", "UUIDFilter"),
+            ("title", "StringFilter"),
+            ("dueAt", "DateTimeFilter"),
+            ("archived", "BooleanFilter"),
+            ("orderIndex", "IntFilter"),
+            ("hours", "FloatFilter"),
+            ("weight", "BigFloatFilter"),
+            ("tags", "ArrayFilter"),
+            ("payload", "RawJsonFilter"),
+            ("attachment", "RawJsonFilter"),
+            ("position", "FloatFilter"),
+            ("searchVector", "TSVectorFilter"),
+            ("name", "FullNameFilterInput"),
+            ("emails", "EmailsFilterInput"),
+            ("phones", "PhonesFilterInput"),
+            ("links", "LinksFilterInput"),
+            ("address", "AddressFilterInput"),
+            ("amount", "CurrencyFilterInput"),
+            ("bodyV2", "RichTextFilterInput"),
+            ("createdBy", "ActorFilterInput"),
+            ("status", "TaskStatusEnumFilter"),
+            ("companyId", "UUIDFilter"),
+            ("company", "CompanyFilterInput"),
+        ] {
+            assert_eq!(
+                members.get(name).map(String::as_str),
+                Some(expected),
+                "TaskFilterInput.{name} publishes {:?} where the live reference measures {expected}",
+                members.get(name)
+            );
+        }
+
+        for name in ["completedAt", "categories", "rank"] {
+            assert_eq!(
+                members.get(name).map(String::as_str),
+                Some("JSON"),
+                "TaskFilterInput.{name} keeps the JSON fallback only while the reference ships no filter type for it"
+            );
+        }
+
+        for (name, expected) in [
+            ("and", "[TaskFilterInput]"),
+            ("not", "TaskFilterInput"),
+            ("or", "[TaskFilterInput]"),
+        ] {
+            assert_eq!(
+                members.get(name).map(String::as_str),
+                Some(expected),
+                "the live reference declares TaskFilterInput.{name} as {expected}, with a nullable list element"
+            );
+        }
+
+        assert_eq!(
+            members
+                .values()
+                .filter(|value| value.contains("[TaskFilterInput!]"))
+                .count(),
+            0,
+            "no FilterInput member may type the self-reference with a non-null list element"
+        );
+
+        assert_eq!(
+            members
+                .values()
+                .filter(|value| value.as_str() == "JSON")
+                .count(),
+            3,
+            "the unmeasurable DATE, MULTI_SELECT and RATING members are the only JSON-typed ones"
+        );
+    }
+
+    #[test]
+    fn the_sdl_surface_types_filter_input_members_as_the_reference_does() {
+        let sdl = filter_member_type_schema().sdl();
+        let block = sdl
+            .split("input TaskFilterInput {")
+            .nth(1)
+            .and_then(|rest| rest.split("}").next())
+            .expect("TaskFilterInput block in the SDL surface");
+
+        for line in [
+            "  and: [TaskFilterInput]",
+            "  not: TaskFilterInput",
+            "  or: [TaskFilterInput]",
+            "  id: UUIDFilter",
+            "  title: StringFilter",
+            "  dueAt: DateTimeFilter",
+            "  archived: BooleanFilter",
+            "  orderIndex: IntFilter",
+            "  hours: FloatFilter",
+            "  weight: BigFloatFilter",
+            "  tags: ArrayFilter",
+            "  payload: RawJsonFilter",
+            "  attachment: RawJsonFilter",
+            "  position: FloatFilter",
+            "  searchVector: TSVectorFilter",
+            "  name: FullNameFilterInput",
+            "  emails: EmailsFilterInput",
+            "  phones: PhonesFilterInput",
+            "  links: LinksFilterInput",
+            "  address: AddressFilterInput",
+            "  amount: CurrencyFilterInput",
+            "  bodyV2: RichTextFilterInput",
+            "  createdBy: ActorFilterInput",
+            "  status: TaskStatusEnumFilter",
+            "  companyId: UUIDFilter",
+            "  company: CompanyFilterInput",
+        ] {
+            assert!(
+                block.contains(line),
+                "the SDL surface is missing the reference member line {line}: {block}"
+            );
+        }
+
+        assert_eq!(
+            block
+                .lines()
+                .filter(|line| line.ends_with(": JSON"))
+                .count(),
+            3,
+            "only the three unmeasurable members may keep the JSON fallback in the SDL surface"
         );
     }
 
