@@ -1,0 +1,17 @@
+TIP=e130a309 START=2026-12-04T03:55:40Z
+DISK avail=19684612 KiB
+NOTICE:  database "nudge_mc304_fresh" does not exist, skipping
+CREATEDB_RC=0
+FMTWRITE_RC=0
+FMT_RC=0
+PIN_RC=0
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+META_RC=0
+test result: ok. 359 passed; 0 failed; 0 ignored; 0 measured; 2224 filtered out; finished in 9.38s
+CLIPPY_DW_RC=0
+CLIPPY_DW_ERROR_LINES=0
+CLIPPY_DW_WARNING_LINES=0
+STATUS= M rust/crates/server/src/metadata/api/selection.rs;
+END=2026-12-04T03:56:36Z
+ALL_MARKERS_DONE

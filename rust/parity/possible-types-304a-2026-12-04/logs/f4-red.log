@@ -1,0 +1,24 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.92s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing stdout ----
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing' (42150953) panicked at crates/server/src/metadata/api/selection.rs:17676:9:
+assertion `left == right` failed: an object type is not a union
+  left: Some([])
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

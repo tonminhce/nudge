@@ -4,16 +4,20 @@ Tree: `feature/meta-converge-2` fast-forwarded onto main `90cabc50` (clean merge
 Pin: `every_argument_default_parses_and_agrees_with_its_declared_type`,
 `rust/crates/server/src/metadata/api/selection.rs:13459`. Table `:7784`, 10 roots / 17 entries.
 Instruments: `flip-155-arg-defaults.sh`, `corrupt.py` (labels f1..f5).
-Logs: `/tmp/mc155-pregreen2.log` + `/tmp/mc-flip-155.log` (the run that was superseded,
-`FLIP_DONE=2026-12-04T00:54:46Z`), `/tmp/mc155-final-pregreen.log` + a fresh
-`/tmp/mc-flip-155.log` (the run below, on the tree after the clippy fix),
-per-leg bodies `/tmp/mc-flip-155-f<N>-*.log`.
+Logs: `/tmp/mc155-final-pregreen.log` (the pre-green leg) and `/tmp/mc-flip-155.log` (the flip chain
+below, `FLIP_DONE=2026-12-04T00:57:57Z`). The superseded `00:54:46Z` chain ran before the clippy fix
+and its log was overwritten by this one at the same path, so that stamp survives only in the
+prose below; per-leg bodies `/tmp/mc-flip-155-f<N>-*.log`.
 
     DISK avail=6993208 KiB at 2026-12-04T00:56:30Z
     test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2575 filtered out
     PRE_GREEN_RC=0
-    FMT_CHECK_RC=0
     CLIPPY_RC=0            (zero `^warning` / `^error` lines in the clippy body)
+
+`FMT_CHECK_RC=0` is not part of that 00:56Z block: the 00:56Z pre-green log
+(`/tmp/mc155-final-pregreen.log`) carries no fmt leg, and the only fmt marker on disk is
+`FMT_CHECK_RC=0 at=2026-12-04T03:11:14Z` in `/tmp/clippy-fmt-coord.log`, a later coordination run on
+a tree that already carried the batch-Y merge.
 
 | flip | anchor corrupted | FLIP_RED_RC | offender the pin reported | RESTORED_DIFF_LINES | FLIP_GREEN_RC |
 | --- | --- | --- | --- | --- | --- |
@@ -34,7 +38,7 @@ per-leg bodies `/tmp/mc-flip-155-f<N>-*.log`.
     RESTORED_DIFF_LINES=0
     test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 2572 filtered out
     FINAL_GREEN_RC=0
-    FLIP_DONE=2026-12-04T00:54:46Z
+    FLIP_DONE=2026-12-04T00:57:57Z
 
 `FINAL_GREEN_RC` runs the new pin together with the three pre-existing default pins
 (`every_declared_default_names_a_tabled_argument`,

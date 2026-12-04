@@ -1,0 +1,22 @@
+avail=7301308 at=2026-12-04T01:09:06Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 31.41s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+ROW crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT root=currentUser validated=true sel=0 other=[] probe=1
+
+thread 'metadata::api::selection::tests::front_inventory_leg_report' (41765380) panicked at crates/server/src/metadata/api/selection.rs:15029:51:
+select: GraphQlError { message: "Operation \"mutation\" has more than one root field.", code: "GRAPHQL_VALIDATION_FAILED", extensions: Object {}, locations: None, sub_code_for_rest_only: false }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test metadata::api::selection::tests::front_inventory_leg_report ... FAILED
+
+failures:
+
+failures:
+    metadata::api::selection::tests::front_inventory_leg_report
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+MEASURE_RC=101

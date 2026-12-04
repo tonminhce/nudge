@@ -1,0 +1,1510 @@
+{
+ "metadata": [
+  {
+   "const": "FLOW_DOCUMENT",
+   "distance": 76,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "query",
+   "pieces": [
+    "query CurrentUserOnboardingFlow { currentUser { onboardingStatus previousOnboardingStatus ",
+    "firstName lastName email workspaceMember { id name { firstName lastName } avatarUrl } } }"
+   ],
+   "query": "query CurrentUserOnboardingFlow { currentUser { onboardingStatus previousOnboardingStatus firstName lastName email workspaceMember { id name { firstName lastName } avatarUrl } } }",
+   "root": "currentUser",
+   "rule": "function-body"
+  },
+  {
+   "const": "UPDATE_PROFILE_DOCUMENT",
+   "distance": 90,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { ",
+    "updateWorkspaceMemberSettings(input: $input) }"
+   ],
+   "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+   "root": "updateWorkspaceMemberSettings",
+   "rule": "function-body"
+  },
+  {
+   "const": "SKIP_SYNC_EMAIL_DOCUMENT",
+   "distance": 89,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation SkipSyncEmailOnboardingStep($isAutoSkipped: Boolean!) { ",
+    "skipSyncEmailOnboardingStep(isAutoSkipped: $isAutoSkipped) { success } }"
+   ],
+   "query": "mutation SkipSyncEmailOnboardingStep($isAutoSkipped: Boolean!) { skipSyncEmailOnboardingStep(isAutoSkipped: $isAutoSkipped) { success } }",
+   "root": "skipSyncEmailOnboardingStep",
+   "rule": "function-body"
+  },
+  {
+   "const": "SEND_INVITATIONS_DOCUMENT",
+   "distance": 78,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation SendInvitations($emails: [String!]!, $roleId: UUID) { sendInvitations(",
+    "emails: $emails, roleId: $roleId) { success errors result { ",
+    "... on WorkspaceInvitation { id email roleId expiresAt } } } }"
+   ],
+   "query": "mutation SendInvitations($emails: [String!]!, $roleId: UUID) { sendInvitations(emails: $emails, roleId: $roleId) { success errors result { ... on WorkspaceInvitation { id email roleId expiresAt } } } }",
+   "root": "sendInvitations",
+   "rule": "function-body"
+  },
+  {
+   "const": "COMPLETE_BOOK_CALL_DOCUMENT",
+   "distance": 95,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CompleteBookCallOnboardingStep($hasBookedCall: Boolean!, $isAutoSkipped: Boolean!) { ",
+    "completeBookCallOnboardingStep(hasBookedCall: $hasBookedCall, isAutoSkipped: $isAutoSkipped) ",
+    "{ success } }"
+   ],
+   "query": "mutation CompleteBookCallOnboardingStep($hasBookedCall: Boolean!, $isAutoSkipped: Boolean!) { completeBookCallOnboardingStep(hasBookedCall: $hasBookedCall, isAutoSkipped: $isAutoSkipped) { success } }",
+   "root": "completeBookCallOnboardingStep",
+   "rule": "function-body"
+  },
+  {
+   "const": "ACTIVATE_WORKSPACE_DOCUMENT",
+   "distance": 82,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation ActivateWorkspace($input: ActivateWorkspaceInput!) { activateWorkspace(data: $input) ",
+    "{ id } }"
+   ],
+   "query": "mutation ActivateWorkspace($input: ActivateWorkspaceInput!) { activateWorkspace(data: $input) { id } }",
+   "root": "activateWorkspace",
+   "rule": "function-body"
+  },
+  {
+   "const": "LIST_PLANS_DOCUMENT",
+   "distance": 66,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "query",
+   "pieces": [
+    "query listPlans { listPlans { planKey isSellable isCheckoutDefault ",
+    "upgradePlanKeys downgradePlanKeys } }"
+   ],
+   "query": "query listPlans { listPlans { planKey isSellable isCheckoutDefault upgradePlanKeys downgradePlanKeys } }",
+   "root": "listPlans",
+   "rule": "function-body"
+  },
+  {
+   "const": "ONBOARDING_STATUS_DOCUMENT",
+   "distance": 91,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "query",
+   "pieces": [
+    "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }"
+   ],
+   "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
+   "root": "currentUser",
+   "rule": "function-body"
+  },
+  {
+   "const": "REGISTRATION_DOCUMENT",
+   "distance": 96,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindApplicationRegistrationByClientId($clientId: String!) { ",
+    "findApplicationRegistrationByClientId(clientId: $clientId) { ",
+    "id name logoUrl isVerified isClaimingVerifiedClientName oAuthScopes } }"
+   ],
+   "query": "query FindApplicationRegistrationByClientId($clientId: String!) { findApplicationRegistrationByClientId(clientId: $clientId) { id name logoUrl isVerified isClaimingVerifiedClientName oAuthScopes } }",
+   "root": "findApplicationRegistrationByClientId",
+   "rule": "function-body"
+  },
+  {
+   "const": "WORKSPACE_DOCUMENT",
+   "distance": 75,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "query",
+   "pieces": [
+    "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) ",
+    "{ id displayName logo } }"
+   ],
+   "query": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }",
+   "root": "getPublicWorkspaceDataByDomain",
+   "rule": "function-body"
+  },
+  {
+   "const": "GETTING_STARTED_PROGRESS_DOCUMENT",
+   "distance": 93,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "query",
+   "pieces": [
+    "query GettingStartedProgress { gettingStartedProgress { ",
+    "steps { actionKey kind title doneTitle description doneDescription } ",
+    "completedStepActionKeys selectedStepActionKey isHidden } }"
+   ],
+   "query": "query GettingStartedProgress { gettingStartedProgress { steps { actionKey kind title doneTitle description doneDescription } completedStepActionKeys selectedStepActionKey isHidden } }",
+   "root": "gettingStartedProgress",
+   "rule": "function-body"
+  },
+  {
+   "const": "UPDATE_GETTING_STARTED_DOCUMENT",
+   "distance": 89,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateGettingStarted($input: UpdateGettingStartedInput!) { ",
+    "updateGettingStarted(input: $input) { ",
+    "steps { actionKey kind title doneTitle description doneDescription } ",
+    "completedStepActionKeys selectedStepActionKey isHidden } }"
+   ],
+   "query": "mutation UpdateGettingStarted($input: UpdateGettingStartedInput!) { updateGettingStarted(input: $input) { steps { actionKey kind title doneTitle description doneDescription } completedStepActionKeys selectedStepActionKey isHidden } }",
+   "root": "updateGettingStarted",
+   "rule": "function-body"
+  },
+  {
+   "const": "PAGE_LAYOUT_QUERY",
+   "distance": 51,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } ... on PageLayoutWidgetCanvasPosition { layoutMode } } configuration { __typename ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isCumulative } ... on LineChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isStacked isCumulative primaryAxisDateGranularity } ... on PieChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation groupByFieldMetadataId timezone firstDayOfTheWeek color displayDataLabel displayLegend showCenterMetric orderBy } ... on AggregateChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation timezone firstDayOfTheWeek label prefix suffix } ... on IframeConfiguration { configurationType url } ... on StandaloneRichTextConfiguration { configurationType body { tiptap markdown } } ... on FrontComponentConfiguration { configurationType frontComponentId headerCommandMenuItemUniversalIdentifiers } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on ViewConfiguration { configurationType } } } } } }"
+   ],
+   "query": "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } ... on PageLayoutWidgetCanvasPosition { layoutMode } } configuration { __typename ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isCumulative } ... on LineChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isStacked isCumulative primaryAxisDateGranularity } ... on PieChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation groupByFieldMetadataId timezone firstDayOfTheWeek color displayDataLabel displayLegend showCenterMetric orderBy } ... on AggregateChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation timezone firstDayOfTheWeek label prefix suffix } ... on IframeConfiguration { configurationType url } ... on StandaloneRichTextConfiguration { configurationType body { tiptap markdown } } ... on FrontComponentConfiguration { configurationType frontComponentId headerCommandMenuItemUniversalIdentifiers } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on ViewConfiguration { configurationType } } } } } }",
+   "root": "getPageLayout",
+   "rule": "nearest-site"
+  },
+  {
+   "const": "FRONT_COMPONENTS_QUERY",
+   "distance": 56,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }"
+   ],
+   "query": "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }",
+   "root": "frontComponents",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_VIEW_MUTATION",
+   "distance": 54,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }"
+   ],
+   "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }",
+   "root": "createView",
+   "rule": "function-body"
+  },
+  {
+   "const": "DESTROY_VIEW_MUTATION",
+   "distance": 55,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DestroyView($id: String!) { destroyView(id: $id) }"
+   ],
+   "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
+   "root": "destroyView",
+   "rule": "function-body"
+  },
+  {
+   "const": "GET_VIEW_FIELDS_QUERY",
+   "distance": 55,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }"
+   ],
+   "query": "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }",
+   "root": "getViewFields",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_VIEW_FIELDS_MUTATION",
+   "distance": 61,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"
+   ],
+   "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createManyViewFields",
+   "rule": "function-body"
+  },
+  {
+   "const": "BULK_SAVE_MUTATION",
+   "distance": 52,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdatePageLayoutWithTabsAndWidgets($id: String!, $input: UpdatePageLayoutWithTabsInput!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id } }"
+   ],
+   "query": "mutation UpdatePageLayoutWithTabsAndWidgets($id: String!, $input: UpdatePageLayoutWithTabsInput!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id } }",
+   "root": "updatePageLayoutWithTabsAndWidgets",
+   "rule": "function-body"
+  },
+  {
+   "const": "WORKSPACE_NAME_QUERY",
+   "distance": 54,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/layout.rs",
+   "kind": "query",
+   "pieces": [
+    "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }"
+   ],
+   "query": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }",
+   "root": "getPublicWorkspaceDataByDomain",
+   "rule": "function-body"
+  },
+  {
+   "const": "FIND_MANY_AGENTS_QUERY",
+   "distance": 74,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyAgents {\n  findManyAgents {\n    ...AgentFields\n    __typename\n  }\n}\n\nfragment AgentFields on Agent {\n  id\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}"
+   ],
+   "query": "query FindManyAgents { findManyAgents { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "findManyAgents",
+   "rule": "function-body"
+  },
+  {
+   "const": "FIND_ONE_AGENT_QUERY",
+   "distance": 70,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindOneAgent($id: UUID!) {\n  findOneAgent(input: {id: $id}) {\n    ...AgentFields\n    __typename\n  }\n}\n\nfragment AgentFields on Agent {\n  id\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}"
+   ],
+   "query": "query FindOneAgent($id: UUID!) { findOneAgent(input: {id: $id}) { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "findOneAgent",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_ONE_AGENT_MUTATION",
+   "distance": 77,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateOneAgent($input: CreateAgentInput!) {\n  createOneAgent(input: $input) {\n    ...AgentFields\n    __typename\n  }\n}\n\nfragment AgentFields on Agent {\n  id\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}"
+   ],
+   "query": "mutation CreateOneAgent($input: CreateAgentInput!) { createOneAgent(input: $input) { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "createOneAgent",
+   "rule": "function-body"
+  },
+  {
+   "const": "SIGN_IN_MUTATION",
+   "distance": 44,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/onboarding.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation SignIn($email: String!, $password: String!) {\n  signIn(email: $email, password: $password) {\n    availableWorkspaces {\n      availableWorkspacesForSignIn {\n        id\n        loginToken\n      }\n    }\n  }\n}"
+   ],
+   "query": "mutation SignIn($email: String!, $password: String!) { signIn(email: $email, password: $password) { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }",
+   "root": "signIn",
+   "rule": "helper-call"
+  },
+  {
+   "const": "LOGIN_TOKEN_EXCHANGE_MUTATION",
+   "distance": 65,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/onboarding.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation GetAuthTokensFromLoginToken($loginToken: String!, $origin: String!) {\n  getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) {\n    tokens {\n      accessOrWorkspaceAgnosticToken {\n        token\n      }\n    }\n  }\n}"
+   ],
+   "query": "mutation GetAuthTokensFromLoginToken($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } } } }",
+   "root": "getAuthTokensFromLoginToken",
+   "rule": "helper-call"
+  },
+  {
+   "const": "PAGE_LAYOUT_DOCUMENT",
+   "distance": 71,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/utility.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetPageLayout($id: String!) { getPageLayout(id: $id) { id name type } }"
+   ],
+   "query": "query GetPageLayout($id: String!) { getPageLayout(id: $id) { id name type } }",
+   "root": "getPageLayout",
+   "rule": "function-body"
+  },
+  {
+   "const": "OBJECTS_QUERY",
+   "distance": 145,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "query",
+   "pieces": [
+    "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+   ],
+   "query": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }",
+   "root": "objects",
+   "rule": "function-body"
+  },
+  {
+   "const": "UPDATE_VIEW_MUTATION",
+   "distance": 42,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"
+   ],
+   "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }",
+   "root": "updateView",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_VIEW_MUTATION",
+   "distance": 25,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"
+   ],
+   "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }",
+   "root": "createView",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_MANY_VIEW_FIELDS_MUTATION",
+   "distance": null,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"
+   ],
+   "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createManyViewFields",
+   "rule": "struct-field"
+  },
+  {
+   "const": "CREATE_VIEW_FIELD_MUTATION",
+   "distance": 58,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"
+   ],
+   "query": "mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createViewField",
+   "rule": "helper-call"
+  },
+  {
+   "const": "UPDATE_VIEW_FIELD_MUTATION",
+   "distance": 42,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"
+   ],
+   "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "updateViewField",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_VIEW_FILTER_MUTATION",
+   "distance": null,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }"
+   ],
+   "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }",
+   "root": "createViewFilter",
+   "rule": "struct-field"
+  },
+  {
+   "const": "DESTROY_VIEW_FILTER_MUTATION",
+   "distance": 869,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }"
+   ],
+   "query": "mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }",
+   "root": "destroyViewFilter",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_VIEW_FILTER_GROUP_MUTATION",
+   "distance": 716,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) { createViewFilterGroup(input: $input) { id viewId parentViewFilterGroupId logicalOperator positionInViewFilterGroup } }"
+   ],
+   "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) { createViewFilterGroup(input: $input) { id viewId parentViewFilterGroupId logicalOperator positionInViewFilterGroup } }",
+   "root": "createViewFilterGroup",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_VIEW_SORT_MUTATION",
+   "distance": 473,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"
+   ],
+   "query": "mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }",
+   "root": "createViewSort",
+   "rule": "helper-call"
+  },
+  {
+   "const": "DESTROY_VIEW_SORT_MUTATION",
+   "distance": 299,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"
+   ],
+   "query": "mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }",
+   "root": "destroyViewSort",
+   "rule": "helper-call"
+  },
+  {
+   "const": "DESTROY_VIEW_MUTATION",
+   "distance": 157,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DestroyView($id: String!) { destroyView(id: $id) }"
+   ],
+   "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
+   "root": "destroyView",
+   "rule": "helper-call"
+  },
+  {
+   "const": "COMMAND_MENU_ITEMS_QUERY",
+   "distance": 38,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } ",
+    "fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId ",
+    "coreWorkflowVersionId workflowVersionId frontComponentId ",
+    "frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel ",
+    "position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } ",
+    "hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType ",
+    "availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId ",
+    "pageLayoutId isActive __typename }"
+   ],
+   "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
+   "root": "commandMenuItems",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CURRENT_USER_QUERY",
+   "distance": 52,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+   ],
+   "query": "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }",
+   "root": "currentUser",
+   "rule": "function-body"
+  },
+  {
+   "const": "CURRENT_USER_SESSIONS_QUERY",
+   "distance": 61,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }"
+   ],
+   "query": "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }",
+   "root": "currentUserSessions",
+   "rule": "function-body"
+  },
+  {
+   "const": "ROLES_QUERY",
+   "distance": 45,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }"
+   ],
+   "query": "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }",
+   "root": "getRoles",
+   "rule": "function-body"
+  },
+  {
+   "const": "FRONT_COMPONENTS_QUERY",
+   "distance": 37,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { frontComponents { id } }"
+   ],
+   "query": "query { frontComponents { id } }",
+   "root": "frontComponents",
+   "rule": "helper-call"
+  },
+  {
+   "const": "LAYOUT_NAVIGATION_MENU_ITEMS_QUERY",
+   "distance": 54,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { navigationMenuItems { id } }"
+   ],
+   "query": "query { navigationMenuItems { id } }",
+   "root": "navigationMenuItems",
+   "rule": "helper-call"
+  },
+  {
+   "const": "LAYOUT_VIEWS_QUERY",
+   "distance": 37,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { getViews { id } }"
+   ],
+   "query": "query { getViews { id } }",
+   "root": "getViews",
+   "rule": "helper-call"
+  },
+  {
+   "const": "LAYOUT_PAGE_LAYOUTS_QUERY",
+   "distance": 37,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { getPageLayouts { id } }"
+   ],
+   "query": "query { getPageLayouts { id } }",
+   "root": "getPageLayouts",
+   "rule": "helper-call"
+  },
+  {
+   "const": "VALIDATION_RULES_QUERY",
+   "distance": 56,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/validation_rules.rs",
+   "kind": "query",
+   "pieces": [
+    "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }"
+   ],
+   "query": "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+   "root": "validationRules",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_VALIDATION_RULE_MUTATION",
+   "distance": 65,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/validation_rules.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id } }"
+   ],
+   "query": "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id } }",
+   "root": "createValidationRule",
+   "rule": "function-body"
+  },
+  {
+   "const": "UPDATE_VALIDATION_RULE_MUTATION",
+   "distance": 65,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/validation_rules.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }"
+   ],
+   "query": "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }",
+   "root": "updateValidationRule",
+   "rule": "function-body"
+  },
+  {
+   "const": "DELETE_VALIDATION_RULE_MUTATION",
+   "distance": 65,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/validation_rules.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DeleteValidationRule($id: UUID!) { deleteValidationRule(id: $id) { id } }"
+   ],
+   "query": "mutation DeleteValidationRule($id: UUID!) { deleteValidationRule(id: $id) { id } }",
+   "root": "deleteValidationRule",
+   "rule": "function-body"
+  }
+ ],
+ "rows": [
+  {
+   "const": "FLOW_DOCUMENT",
+   "distance": 76,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "query",
+   "pieces": [
+    "query CurrentUserOnboardingFlow { currentUser { onboardingStatus previousOnboardingStatus ",
+    "firstName lastName email workspaceMember { id name { firstName lastName } avatarUrl } } }"
+   ],
+   "query": "query CurrentUserOnboardingFlow { currentUser { onboardingStatus previousOnboardingStatus firstName lastName email workspaceMember { id name { firstName lastName } avatarUrl } } }",
+   "root": "currentUser",
+   "rule": "function-body"
+  },
+  {
+   "const": "UPDATE_PROFILE_DOCUMENT",
+   "distance": 90,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { ",
+    "updateWorkspaceMemberSettings(input: $input) }"
+   ],
+   "query": "mutation UpdateWorkspaceMemberSettings($input: UpdateWorkspaceMemberSettingsInput!) { updateWorkspaceMemberSettings(input: $input) }",
+   "root": "updateWorkspaceMemberSettings",
+   "rule": "function-body"
+  },
+  {
+   "const": "SKIP_SYNC_EMAIL_DOCUMENT",
+   "distance": 89,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation SkipSyncEmailOnboardingStep($isAutoSkipped: Boolean!) { ",
+    "skipSyncEmailOnboardingStep(isAutoSkipped: $isAutoSkipped) { success } }"
+   ],
+   "query": "mutation SkipSyncEmailOnboardingStep($isAutoSkipped: Boolean!) { skipSyncEmailOnboardingStep(isAutoSkipped: $isAutoSkipped) { success } }",
+   "root": "skipSyncEmailOnboardingStep",
+   "rule": "function-body"
+  },
+  {
+   "const": "SEND_INVITATIONS_DOCUMENT",
+   "distance": 78,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation SendInvitations($emails: [String!]!, $roleId: UUID) { sendInvitations(",
+    "emails: $emails, roleId: $roleId) { success errors result { ",
+    "... on WorkspaceInvitation { id email roleId expiresAt } } } }"
+   ],
+   "query": "mutation SendInvitations($emails: [String!]!, $roleId: UUID) { sendInvitations(emails: $emails, roleId: $roleId) { success errors result { ... on WorkspaceInvitation { id email roleId expiresAt } } } }",
+   "root": "sendInvitations",
+   "rule": "function-body"
+  },
+  {
+   "const": "COMPLETE_BOOK_CALL_DOCUMENT",
+   "distance": 95,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CompleteBookCallOnboardingStep($hasBookedCall: Boolean!, $isAutoSkipped: Boolean!) { ",
+    "completeBookCallOnboardingStep(hasBookedCall: $hasBookedCall, isAutoSkipped: $isAutoSkipped) ",
+    "{ success } }"
+   ],
+   "query": "mutation CompleteBookCallOnboardingStep($hasBookedCall: Boolean!, $isAutoSkipped: Boolean!) { completeBookCallOnboardingStep(hasBookedCall: $hasBookedCall, isAutoSkipped: $isAutoSkipped) { success } }",
+   "root": "completeBookCallOnboardingStep",
+   "rule": "function-body"
+  },
+  {
+   "const": "ACTIVATE_WORKSPACE_DOCUMENT",
+   "distance": 82,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation ActivateWorkspace($input: ActivateWorkspaceInput!) { activateWorkspace(data: $input) ",
+    "{ id } }"
+   ],
+   "query": "mutation ActivateWorkspace($input: ActivateWorkspaceInput!) { activateWorkspace(data: $input) { id } }",
+   "root": "activateWorkspace",
+   "rule": "function-body"
+  },
+  {
+   "const": "LIST_PLANS_DOCUMENT",
+   "distance": 66,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages/steps.rs",
+   "kind": "query",
+   "pieces": [
+    "query listPlans { listPlans { planKey isSellable isCheckoutDefault ",
+    "upgradePlanKeys downgradePlanKeys } }"
+   ],
+   "query": "query listPlans { listPlans { planKey isSellable isCheckoutDefault upgradePlanKeys downgradePlanKeys } }",
+   "root": "listPlans",
+   "rule": "function-body"
+  },
+  {
+   "const": "ONBOARDING_STATUS_DOCUMENT",
+   "distance": 91,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "query",
+   "pieces": [
+    "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }"
+   ],
+   "query": "query CurrentUserOnboardingStatus { currentUser { onboardingStatus } }",
+   "root": "currentUser",
+   "rule": "function-body"
+  },
+  {
+   "const": "REGISTRATION_DOCUMENT",
+   "distance": 96,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindApplicationRegistrationByClientId($clientId: String!) { ",
+    "findApplicationRegistrationByClientId(clientId: $clientId) { ",
+    "id name logoUrl isVerified isClaimingVerifiedClientName oAuthScopes } }"
+   ],
+   "query": "query FindApplicationRegistrationByClientId($clientId: String!) { findApplicationRegistrationByClientId(clientId: $clientId) { id name logoUrl isVerified isClaimingVerifiedClientName oAuthScopes } }",
+   "root": "findApplicationRegistrationByClientId",
+   "rule": "function-body"
+  },
+  {
+   "const": "WORKSPACE_DOCUMENT",
+   "distance": 75,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "query",
+   "pieces": [
+    "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) ",
+    "{ id displayName logo } }"
+   ],
+   "query": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName logo } }",
+   "root": "getPublicWorkspaceDataByDomain",
+   "rule": "function-body"
+  },
+  {
+   "const": "GETTING_STARTED_PROGRESS_DOCUMENT",
+   "distance": 93,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "query",
+   "pieces": [
+    "query GettingStartedProgress { gettingStartedProgress { ",
+    "steps { actionKey kind title doneTitle description doneDescription } ",
+    "completedStepActionKeys selectedStepActionKey isHidden } }"
+   ],
+   "query": "query GettingStartedProgress { gettingStartedProgress { steps { actionKey kind title doneTitle description doneDescription } completedStepActionKeys selectedStepActionKey isHidden } }",
+   "root": "gettingStartedProgress",
+   "rule": "function-body"
+  },
+  {
+   "const": "UPDATE_GETTING_STARTED_DOCUMENT",
+   "distance": 89,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/auth_pages.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateGettingStarted($input: UpdateGettingStartedInput!) { ",
+    "updateGettingStarted(input: $input) { ",
+    "steps { actionKey kind title doneTitle description doneDescription } ",
+    "completedStepActionKeys selectedStepActionKey isHidden } }"
+   ],
+   "query": "mutation UpdateGettingStarted($input: UpdateGettingStartedInput!) { updateGettingStarted(input: $input) { steps { actionKey kind title doneTitle description doneDescription } completedStepActionKeys selectedStepActionKey isHidden } }",
+   "root": "updateGettingStarted",
+   "rule": "function-body"
+  },
+  {
+   "const": "DASHBOARDS_QUERY",
+   "distance": 50,
+   "endpoint": "Core",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyDashboards($filter: DashboardFilterInput, $paging: CursorPaging) { dashboards(filter: $filter, paging: $paging) { edges { node { id title pageLayoutId } } } }"
+   ],
+   "query": "query FindManyDashboards($filter: DashboardFilterInput, $paging: CursorPaging) { dashboards(filter: $filter, paging: $paging) { edges { node { id title pageLayoutId } } } }",
+   "root": "dashboards",
+   "rule": "nearest-site"
+  },
+  {
+   "const": "PAGE_LAYOUT_QUERY",
+   "distance": 51,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } ... on PageLayoutWidgetCanvasPosition { layoutMode } } configuration { __typename ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isCumulative } ... on LineChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isStacked isCumulative primaryAxisDateGranularity } ... on PieChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation groupByFieldMetadataId timezone firstDayOfTheWeek color displayDataLabel displayLegend showCenterMetric orderBy } ... on AggregateChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation timezone firstDayOfTheWeek label prefix suffix } ... on IframeConfiguration { configurationType url } ... on StandaloneRichTextConfiguration { configurationType body { tiptap markdown } } ... on FrontComponentConfiguration { configurationType frontComponentId headerCommandMenuItemUniversalIdentifiers } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on ViewConfiguration { configurationType } } } } } }"
+   ],
+   "query": "query FindOnePageLayout($id: String!) { getPageLayout(id: $id) { id name type tabs { id title position layoutMode isActive widgets { id title type objectMetadataId gridPosition { column columnSpan row rowSpan } position { __typename ... on PageLayoutWidgetGridPosition { layoutMode row column rowSpan columnSpan } ... on PageLayoutWidgetVerticalListPosition { layoutMode index heightBehavior } ... on PageLayoutWidgetCanvasPosition { layoutMode } } configuration { __typename ... on BarChartConfiguration { configurationType layout aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isCumulative } ... on LineChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation primaryAxisGroupByFieldMetadataId primaryAxisOrderBy axisNameDisplay timezone firstDayOfTheWeek color displayDataLabel displayLegend isStacked isCumulative primaryAxisDateGranularity } ... on PieChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation groupByFieldMetadataId timezone firstDayOfTheWeek color displayDataLabel displayLegend showCenterMetric orderBy } ... on AggregateChartConfiguration { configurationType aggregateFieldMetadataId aggregateOperation timezone firstDayOfTheWeek label prefix suffix } ... on IframeConfiguration { configurationType url } ... on StandaloneRichTextConfiguration { configurationType body { tiptap markdown } } ... on FrontComponentConfiguration { configurationType frontComponentId headerCommandMenuItemUniversalIdentifiers } ... on RecordTableConfiguration { configurationType viewId recordLimit isUIEditable } ... on FieldsConfiguration { configurationType viewId newFieldDefaultVisibility shouldAllowUserToSeeHiddenFields } ... on ViewConfiguration { configurationType } } } } } }",
+   "root": "getPageLayout",
+   "rule": "nearest-site"
+  },
+  {
+   "const": "FRONT_COMPONENTS_QUERY",
+   "distance": 56,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }"
+   ],
+   "query": "query FindManyFrontComponents { frontComponents { id name isHeadless widgetAvailability { pageLayoutType objectMetadataId } } }",
+   "root": "frontComponents",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_VIEW_MUTATION",
+   "distance": 54,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }"
+   ],
+   "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id } }",
+   "root": "createView",
+   "rule": "function-body"
+  },
+  {
+   "const": "DESTROY_VIEW_MUTATION",
+   "distance": 55,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DestroyView($id: String!) { destroyView(id: $id) }"
+   ],
+   "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
+   "root": "destroyView",
+   "rule": "function-body"
+  },
+  {
+   "const": "GET_VIEW_FIELDS_QUERY",
+   "distance": 55,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }"
+   ],
+   "query": "query GetViewFields($viewId: String!) { getViewFields(viewId: $viewId) { id fieldMetadataId isVisible position size isActive } }",
+   "root": "getViewFields",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_VIEW_FIELDS_MUTATION",
+   "distance": 61,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"
+   ],
+   "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createManyViewFields",
+   "rule": "function-body"
+  },
+  {
+   "const": "BULK_SAVE_MUTATION",
+   "distance": 52,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/dashboard.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdatePageLayoutWithTabsAndWidgets($id: String!, $input: UpdatePageLayoutWithTabsInput!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id } }"
+   ],
+   "query": "mutation UpdatePageLayoutWithTabsAndWidgets($id: String!, $input: UpdatePageLayoutWithTabsInput!) { updatePageLayoutWithTabsAndWidgets(id: $id, input: $input) { id } }",
+   "root": "updatePageLayoutWithTabsAndWidgets",
+   "rule": "function-body"
+  },
+  {
+   "const": "WORKSPACE_NAME_QUERY",
+   "distance": 54,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/layout.rs",
+   "kind": "query",
+   "pieces": [
+    "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }"
+   ],
+   "query": "query PublicWorkspaceData($origin: String!) { getPublicWorkspaceDataByDomain(origin: $origin) { id displayName } }",
+   "root": "getPublicWorkspaceDataByDomain",
+   "rule": "function-body"
+  },
+  {
+   "const": "CORE_WORKFLOWS_QUERY",
+   "distance": 74,
+   "endpoint": "Core",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetCoreWorkflows($first: Int, $after: String, $orderBy: CoreWorkflowOrderByField, $orderByDirection: CoreWorkflowOrderByDirection, $filter: CoreWorkflowFilterInput) {\n  coreWorkflows(\n    first: $first\n    after: $after\n    orderBy: $orderBy\n    orderByDirection: $orderByDirection\n    filter: $filter\n  ) {\n    edges {\n      node {\n        id\n        name\n        statuses\n        workspaceWorkflowId\n        isSystem\n        visibility\n        canChangeVisibility\n        updatedAt\n        __typename\n      }\n      cursor\n      __typename\n    }\n    pageInfo {\n      endCursor\n      hasNextPage\n      __typename\n    }\n    totalCount\n    runSummaries {\n      coreWorkflowId\n      runCountLast14Days\n      isRunCountLowerBound\n      recentRuns {\n        id\n        status\n        createdAt\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+   ],
+   "query": "query GetCoreWorkflows($first: Int, $after: String, $orderBy: CoreWorkflowOrderByField, $orderByDirection: CoreWorkflowOrderByDirection, $filter: CoreWorkflowFilterInput) { coreWorkflows( first: $first after: $after orderBy: $orderBy orderByDirection: $orderByDirection filter: $filter ) { edges { node { id name statuses workspaceWorkflowId isSystem visibility canChangeVisibility updatedAt __typename } cursor __typename } pageInfo { endCursor hasNextPage __typename } totalCount runSummaries { coreWorkflowId runCountLast14Days isRunCountLowerBound recentRuns { id status createdAt __typename } __typename } __typename } }",
+   "root": "coreWorkflows",
+   "rule": "function-body"
+  },
+  {
+   "const": "CORE_WORKFLOW_QUERY",
+   "distance": 72,
+   "endpoint": "Core",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetCoreWorkflow($coreWorkflowId: UUID!) {\n  coreWorkflow: coreWorkflowById(coreWorkflowId: $coreWorkflowId) {\n    id\n    name\n    statuses\n    lastPublishedCoreWorkflowVersionId\n    applicationId\n    workspaceWorkflowId\n    visibility\n    canChangeVisibility\n    createdAt\n    updatedAt\n    __typename\n  }\n}"
+   ],
+   "query": "query GetCoreWorkflow($coreWorkflowId: UUID!) { coreWorkflow: coreWorkflowById(coreWorkflowId: $coreWorkflowId) { id name statuses lastPublishedCoreWorkflowVersionId applicationId workspaceWorkflowId visibility canChangeVisibility createdAt updatedAt __typename } }",
+   "root": "coreWorkflow",
+   "rule": "function-body"
+  },
+  {
+   "const": "CORE_WORKFLOW_VERSIONS_QUERY",
+   "distance": 89,
+   "endpoint": "Core",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetCoreWorkflowVersions($coreWorkflowId: UUID!) {\n  coreWorkflowVersions: coreWorkflowVersionsByCoreWorkflowId(\n    coreWorkflowId: $coreWorkflowId\n  ) {\n    id\n    label\n    status\n    coreWorkflowId\n    createdAt\n    __typename\n  }\n}"
+   ],
+   "query": "query GetCoreWorkflowVersions($coreWorkflowId: UUID!) { coreWorkflowVersions: coreWorkflowVersionsByCoreWorkflowId( coreWorkflowId: $coreWorkflowId ) { id label status coreWorkflowId createdAt __typename } }",
+   "root": "coreWorkflowVersions",
+   "rule": "function-body"
+  },
+  {
+   "const": "CORE_WORKFLOW_RUN_INSIGHTS_QUERY",
+   "distance": 96,
+   "endpoint": "Core",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetCoreWorkflowRunInsights($coreWorkflowId: UUID!, $timeZone: String!) {\n  coreWorkflowRunInsights(coreWorkflowId: $coreWorkflowId, timeZone: $timeZone) {\n    coreWorkflowId\n    runCount\n    failedRunCount\n    isRunCountLowerBound\n    averageDurationInMs\n    dailyRunCounts {\n      day\n      completedRunCount\n      failedRunCount\n      otherRunCount\n      __typename\n    }\n    recentFailedRuns {\n      id\n      name\n      createdAt\n      errorMessage\n      __typename\n    }\n    __typename\n  }\n}"
+   ],
+   "query": "query GetCoreWorkflowRunInsights($coreWorkflowId: UUID!, $timeZone: String!) { coreWorkflowRunInsights(coreWorkflowId: $coreWorkflowId, timeZone: $timeZone) { coreWorkflowId runCount failedRunCount isRunCountLowerBound averageDurationInMs dailyRunCounts { day completedRunCount failedRunCount otherRunCount __typename } recentFailedRuns { id name createdAt errorMessage __typename } __typename } }",
+   "root": "coreWorkflowRunInsights",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_CORE_WORKFLOW_MUTATION",
+   "distance": 85,
+   "endpoint": "Core",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateCoreWorkflow($input: CreateCoreWorkflowInput!) {\n  createCoreWorkflow(input: $input) {\n    id\n    __typename\n  }\n}"
+   ],
+   "query": "mutation CreateCoreWorkflow($input: CreateCoreWorkflowInput!) { createCoreWorkflow(input: $input) { id __typename } }",
+   "root": "createCoreWorkflow",
+   "rule": "function-body"
+  },
+  {
+   "const": "FIND_MANY_AGENTS_QUERY",
+   "distance": 74,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyAgents {\n  findManyAgents {\n    ...AgentFields\n    __typename\n  }\n}\n\nfragment AgentFields on Agent {\n  id\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}"
+   ],
+   "query": "query FindManyAgents { findManyAgents { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "findManyAgents",
+   "rule": "function-body"
+  },
+  {
+   "const": "FIND_ONE_AGENT_QUERY",
+   "distance": 70,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindOneAgent($id: UUID!) {\n  findOneAgent(input: {id: $id}) {\n    ...AgentFields\n    __typename\n  }\n}\n\nfragment AgentFields on Agent {\n  id\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}"
+   ],
+   "query": "query FindOneAgent($id: UUID!) { findOneAgent(input: {id: $id}) { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "findOneAgent",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_ONE_AGENT_MUTATION",
+   "distance": 77,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/core_index.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateOneAgent($input: CreateAgentInput!) {\n  createOneAgent(input: $input) {\n    ...AgentFields\n    __typename\n  }\n}\n\nfragment AgentFields on Agent {\n  id\n  name\n  label\n  description\n  icon\n  avatarColor\n  avatarShape\n  prompt\n  modelId\n  responseFormat\n  roleId\n  isSystem\n  isActive\n  modelConfiguration\n  triggers\n  applicationId\n  createdAt\n  updatedAt\n  __typename\n}"
+   ],
+   "query": "mutation CreateOneAgent($input: CreateAgentInput!) { createOneAgent(input: $input) { ...AgentFields __typename } } fragment AgentFields on Agent { id name label description icon avatarColor avatarShape prompt modelId responseFormat roleId isSystem isActive modelConfiguration triggers applicationId createdAt updatedAt __typename }",
+   "root": "createOneAgent",
+   "rule": "function-body"
+  },
+  {
+   "const": "SIGN_IN_MUTATION",
+   "distance": 44,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/onboarding.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation SignIn($email: String!, $password: String!) {\n  signIn(email: $email, password: $password) {\n    availableWorkspaces {\n      availableWorkspacesForSignIn {\n        id\n        loginToken\n      }\n    }\n  }\n}"
+   ],
+   "query": "mutation SignIn($email: String!, $password: String!) { signIn(email: $email, password: $password) { availableWorkspaces { availableWorkspacesForSignIn { id loginToken } } } }",
+   "root": "signIn",
+   "rule": "helper-call"
+  },
+  {
+   "const": "LOGIN_TOKEN_EXCHANGE_MUTATION",
+   "distance": 65,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/onboarding.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation GetAuthTokensFromLoginToken($loginToken: String!, $origin: String!) {\n  getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) {\n    tokens {\n      accessOrWorkspaceAgnosticToken {\n        token\n      }\n    }\n  }\n}"
+   ],
+   "query": "mutation GetAuthTokensFromLoginToken($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } } } }",
+   "root": "getAuthTokensFromLoginToken",
+   "rule": "helper-call"
+  },
+  {
+   "const": "PAGE_LAYOUT_DOCUMENT",
+   "distance": 71,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/pages/utility.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetPageLayout($id: String!) { getPageLayout(id: $id) { id name type } }"
+   ],
+   "query": "query GetPageLayout($id: String!) { getPageLayout(id: $id) { id name type } }",
+   "root": "getPageLayout",
+   "rule": "function-body"
+  },
+  {
+   "const": "RECORD_PERMISSIONS_QUERY",
+   "distance": 58,
+   "endpoint": "Core",
+   "file": "crates/front-app/src/record_merge.rs",
+   "kind": "query",
+   "pieces": [
+    "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }"
+   ],
+   "query": "query RecordPermissions($targets: [RecordTargetInput!]!) { recordPermissions(targets: $targets) { objectMetadataId recordId permissions { canRead canUpdate canDelete canSoftDelete } } }",
+   "root": "recordPermissions",
+   "rule": "function-body"
+  },
+  {
+   "const": "OBJECTS_QUERY",
+   "distance": 145,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "query",
+   "pieces": [
+    "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }"
+   ],
+   "query": "query { objects(paging: { first: 100 }, filter: {}) { edges { node { id nameSingular namePlural labelSingular labelPlural labelIdentifierFieldMetadataId duplicateCriteria icon color isActive isSystem isRemote isSearchable isUIEditable isUICreatable fieldsList { id name label description icon type defaultValue options settings isActive isSystem isUIEditable isNullable isSearchable relation { type targetObjectMetadata { id nameSingular namePlural labelIdentifierFieldMetadataId fieldsList { id name label type isActive isSystem } } } morphId } } } } }",
+   "root": "objects",
+   "rule": "function-body"
+  },
+  {
+   "const": "UPDATE_VIEW_MUTATION",
+   "distance": 42,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"
+   ],
+   "query": "mutation UpdateView($id: String!, $input: UpdateViewInput!) { updateView(id: $id, input: $input) { id name position mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }",
+   "root": "updateView",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_VIEW_MUTATION",
+   "distance": 25,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }"
+   ],
+   "query": "mutation CreateView($input: CreateViewInput!) { createView(input: $input) { id name key type icon position visibility objectMetadataId mainGroupByFieldMetadataId shouldHideEmptyGroups viewGroups { id viewId fieldValue position isVisible } } }",
+   "root": "createView",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_MANY_VIEW_FIELDS_MUTATION",
+   "distance": null,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }"
+   ],
+   "query": "mutation CreateManyViewFields($inputs: [CreateViewFieldInput!]!) { createManyViewFields(inputs: $inputs) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createManyViewFields",
+   "rule": "struct-field"
+  },
+  {
+   "const": "CREATE_VIEW_FIELD_MUTATION",
+   "distance": 58,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"
+   ],
+   "query": "mutation CreateViewField($input: CreateViewFieldInput!) { createViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "createViewField",
+   "rule": "helper-call"
+  },
+  {
+   "const": "UPDATE_VIEW_FIELD_MUTATION",
+   "distance": 42,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }"
+   ],
+   "query": "mutation UpdateViewField($input: UpdateViewFieldInput!) { updateViewField(input: $input) { id fieldMetadataId viewId isVisible position size isActive } }",
+   "root": "updateViewField",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_VIEW_FILTER_MUTATION",
+   "distance": null,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }"
+   ],
+   "query": "mutation CreateViewFilter($input: CreateViewFilterInput!) { createViewFilter(input: $input) { id fieldMetadataId operand value viewId } }",
+   "root": "createViewFilter",
+   "rule": "struct-field"
+  },
+  {
+   "const": "DESTROY_VIEW_FILTER_MUTATION",
+   "distance": 869,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }"
+   ],
+   "query": "mutation DestroyViewFilter($input: DestroyViewFilterInput!) { destroyViewFilter(input: $input) { id } }",
+   "root": "destroyViewFilter",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_VIEW_FILTER_GROUP_MUTATION",
+   "distance": 716,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) { createViewFilterGroup(input: $input) { id viewId parentViewFilterGroupId logicalOperator positionInViewFilterGroup } }"
+   ],
+   "query": "mutation CreateViewFilterGroup($input: CreateViewFilterGroupInput!) { createViewFilterGroup(input: $input) { id viewId parentViewFilterGroupId logicalOperator positionInViewFilterGroup } }",
+   "root": "createViewFilterGroup",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CREATE_VIEW_SORT_MUTATION",
+   "distance": 473,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }"
+   ],
+   "query": "mutation CreateViewSort($input: CreateViewSortInput!) { createViewSort(input: $input) { id fieldMetadataId direction viewId } }",
+   "root": "createViewSort",
+   "rule": "helper-call"
+  },
+  {
+   "const": "DESTROY_VIEW_SORT_MUTATION",
+   "distance": 299,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }"
+   ],
+   "query": "mutation DestroyViewSort($input: DestroyViewSortInput!) { destroyViewSort(input: $input) }",
+   "root": "destroyViewSort",
+   "rule": "helper-call"
+  },
+  {
+   "const": "DESTROY_VIEW_MUTATION",
+   "distance": 157,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DestroyView($id: String!) { destroyView(id: $id) }"
+   ],
+   "query": "mutation DestroyView($id: String!) { destroyView(id: $id) }",
+   "root": "destroyView",
+   "rule": "helper-call"
+  },
+  {
+   "const": "COMMAND_MENU_ITEMS_QUERY",
+   "distance": 38,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/records.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } ",
+    "fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId ",
+    "coreWorkflowVersionId workflowVersionId frontComponentId ",
+    "frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel ",
+    "position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } ",
+    "hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType ",
+    "availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId ",
+    "pageLayoutId isActive __typename }"
+   ],
+   "query": "query FindManyCommandMenuItems { commandMenuItems { ...CommandMenuItemFields __typename } } fragment CommandMenuItemFields on CommandMenuItem { id universalIdentifier applicationId coreWorkflowVersionId workflowVersionId frontComponentId frontComponent { id name isHeadless __typename } engineComponentKey label icon shortLabel position isPinned payload { ... on PathCommandMenuItemPayload { path __typename } __typename } hotKeys conditionalAvailabilityExpression conditionalPinnedExpression availabilityType availabilityObjectMetadataId availabilityCoreObjectName navigationTargetObjectMetadataId pageLayoutId isActive __typename }",
+   "root": "commandMenuItems",
+   "rule": "helper-call"
+  },
+  {
+   "const": "CURRENT_USER_QUERY",
+   "distance": 52,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }"
+   ],
+   "query": "query { currentUser { id email firstName lastName isEmailVerified locale userVars workspaceMember { id name { firstName lastName } userEmail colorScheme uiScale openRecordIn avatarUrl locale calendarStartDay timeZone dateFormat timeFormat numberFormat roles { id label } userId userWorkspaceId } currentUserWorkspace { permissionFlags objectRecordsPermissions { objectMetadataId canCreateAllRecords canUpdateAllRecords canDestroyAllRecords uneditableFields rowLevelRecordsPermissions { canCreateRecords canUpdateRecords canDestroyRecords uneditableFields } } } } }",
+   "root": "currentUser",
+   "rule": "function-body"
+  },
+  {
+   "const": "CURRENT_USER_SESSIONS_QUERY",
+   "distance": 61,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }"
+   ],
+   "query": "query CurrentUserSessions { currentUserSessions { id isImpersonating isCurrent userAgent ipAddress country region city lastActiveAt } }",
+   "root": "currentUserSessions",
+   "rule": "function-body"
+  },
+  {
+   "const": "WORKSPACE_MEMBERS_QUERY",
+   "distance": 57,
+   "endpoint": "Core",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query FindManyWorkspaceMembers($filter: WorkspaceMemberFilterInput, $orderBy: [WorkspaceMemberOrderByInput], $lastCursor: String, $limit: Int) { workspaceMembers(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor) { edges { node { id name { firstName lastName } userEmail avatarUrl position } } pageInfo { hasNextPage } totalCount } }"
+   ],
+   "query": "query FindManyWorkspaceMembers($filter: WorkspaceMemberFilterInput, $orderBy: [WorkspaceMemberOrderByInput], $lastCursor: String, $limit: Int) { workspaceMembers(filter: $filter orderBy: $orderBy first: $limit after: $lastCursor) { edges { node { id name { firstName lastName } userEmail avatarUrl position } } pageInfo { hasNextPage } totalCount } }",
+   "root": "workspaceMembers",
+   "rule": "function-body"
+  },
+  {
+   "const": "ROLES_QUERY",
+   "distance": 45,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }"
+   ],
+   "query": "query GetRoles { getRoles { id label isEditable canUpdateAllSettings applicationId workspaceMembers { id } } }",
+   "root": "getRoles",
+   "rule": "function-body"
+  },
+  {
+   "const": "FRONT_COMPONENTS_QUERY",
+   "distance": 37,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { frontComponents { id } }"
+   ],
+   "query": "query { frontComponents { id } }",
+   "root": "frontComponents",
+   "rule": "helper-call"
+  },
+  {
+   "const": "LAYOUT_NAVIGATION_MENU_ITEMS_QUERY",
+   "distance": 54,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { navigationMenuItems { id } }"
+   ],
+   "query": "query { navigationMenuItems { id } }",
+   "root": "navigationMenuItems",
+   "rule": "helper-call"
+  },
+  {
+   "const": "LAYOUT_VIEWS_QUERY",
+   "distance": 37,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { getViews { id } }"
+   ],
+   "query": "query { getViews { id } }",
+   "root": "getViews",
+   "rule": "helper-call"
+  },
+  {
+   "const": "LAYOUT_PAGE_LAYOUTS_QUERY",
+   "distance": 37,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/settings.rs",
+   "kind": "query",
+   "pieces": [
+    "query { getPageLayouts { id } }"
+   ],
+   "query": "query { getPageLayouts { id } }",
+   "root": "getPageLayouts",
+   "rule": "helper-call"
+  },
+  {
+   "const": "VALIDATION_RULES_QUERY",
+   "distance": 56,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/validation_rules.rs",
+   "kind": "query",
+   "pieces": [
+    "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }"
+   ],
+   "query": "query ValidationRules($objectMetadataId: UUID!) { validationRules(objectMetadataId: $objectMetadataId) { id objectMetadataId errorFieldMetadataId name description icon expression message isActive } }",
+   "root": "validationRules",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_VALIDATION_RULE_MUTATION",
+   "distance": 65,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/validation_rules.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id } }"
+   ],
+   "query": "mutation CreateValidationRule($input: CreateValidationRuleInput!) { createValidationRule(input: $input) { id } }",
+   "root": "createValidationRule",
+   "rule": "function-body"
+  },
+  {
+   "const": "UPDATE_VALIDATION_RULE_MUTATION",
+   "distance": 65,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/validation_rules.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }"
+   ],
+   "query": "mutation UpdateValidationRule($input: UpdateValidationRuleInput!) { updateValidationRule(input: $input) { id } }",
+   "root": "updateValidationRule",
+   "rule": "function-body"
+  },
+  {
+   "const": "DELETE_VALIDATION_RULE_MUTATION",
+   "distance": 65,
+   "endpoint": "Metadata",
+   "file": "crates/front-app/src/validation_rules.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation DeleteValidationRule($id: UUID!) { deleteValidationRule(id: $id) { id } }"
+   ],
+   "query": "mutation DeleteValidationRule($id: UUID!) { deleteValidationRule(id: $id) { id } }",
+   "root": "deleteValidationRule",
+   "rule": "function-body"
+  },
+  {
+   "const": "CREATE_FILE_UPLOAD_MUTATION",
+   "distance": 469,
+   "endpoint": "Core",
+   "file": "crates/front-core/src/file_upload.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: String!, $fieldMetadataId: String!) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }"
+   ],
+   "query": "mutation CreateFileUpload($filename: String!, $size: Float!, $fileFolder: String!, $fieldMetadataId: String!) { createFileUpload(filename: $filename, size: $size, fileFolder: $fileFolder, fieldMetadataId: $fieldMetadataId) { fileId uploadUrl contentType expiresAt } }",
+   "root": "createFileUpload",
+   "rule": "nearest-site"
+  },
+  {
+   "const": "COMPLETE_FILE_UPLOAD_MUTATION",
+   "distance": null,
+   "endpoint": "unattributed",
+   "file": "crates/front-core/src/file_upload.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }"
+   ],
+   "query": "mutation CompleteFileUpload($fileId: String!) { completeFileUpload(fileId: $fileId) { id path size createdAt url } }",
+   "root": "completeFileUpload",
+   "rule": null
+  },
+  {
+   "const": "ABORT_FILE_UPLOAD_MUTATION",
+   "distance": null,
+   "endpoint": "unattributed",
+   "file": "crates/front-core/src/file_upload.rs",
+   "kind": "mutation",
+   "pieces": [
+    "mutation AbortFileUpload($fileId: String!) { abortFileUpload(fileId: $fileId) }"
+   ],
+   "query": "mutation AbortFileUpload($fileId: String!) { abortFileUpload(fileId: $fileId) }",
+   "root": "abortFileUpload",
+   "rule": null
+  },
+  {
+   "const": "ON_EVENT_SUBSCRIPTION_QUERY",
+   "distance": null,
+   "endpoint": "unattributed",
+   "file": "crates/front-core/src/sse.rs",
+   "kind": "subscription",
+   "pieces": [
+    "subscription OnEventSubscription($eventStreamId: String!) {\n  onEventSubscription(eventStreamId: $eventStreamId) {\n    eventStreamId\n    objectRecordEventsWithQueryIds {\n      objectRecordEvent {\n        action\n        objectNameSingular\n        recordId\n        userId\n        workspaceMemberId\n        properties { updatedFields before after diff }\n      }\n      queryIds\n    }\n    metadataEvents {\n      type\n      metadataName\n      recordId\n      updatedCollectionHash\n      properties { updatedFields before after diff }\n    }\n    queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt }\n  }\n}"
+   ],
+   "query": "subscription OnEventSubscription($eventStreamId: String!) { onEventSubscription(eventStreamId: $eventStreamId) { eventStreamId objectRecordEventsWithQueryIds { objectRecordEvent { action objectNameSingular recordId userId workspaceMemberId properties { updatedFields before after diff } } queryIds } metadataEvents { type metadataName recordId updatedCollectionHash properties { updatedFields before after diff } } queueJobEvents { jobId state attemptsMade failedReason progress enqueuedAt startedAt finishedAt } } }",
+   "root": "onEventSubscription",
+   "rule": null
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.84s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.11s
+

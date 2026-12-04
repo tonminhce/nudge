@@ -1,0 +1,23 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator stdout ----
+
+thread 'metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator' (42032520) panicked at crates/server/src/metadata/api/selection.rs:17512:9:
+assertion `left == right` failed: the frontend's metadata-plane root inventory changed
+  left: {"activateWorkspace", "commandMenuItems", "completeBookCallOnboardingStep", "createManyViewFields", "createOneAgent", "createValidationRule", "createView", "createViewField", "createViewFilter", "createViewFilterGroup", "createViewSort", "currentUser", "currentUserSessions", "deleteValidationRule", "destroyView", "destroyViewFilter", "destroyViewSort", "findApplicationRegistrationByClientId", "findManyAgents", "findOneAgent", "frontComponents", "getAuthTokensFromLoginToken", "getPageLayout", "getPageLayouts", "getPublicWorkspaceDataByDomain", "getRoles", "getViewFields", "getViews", "gettingStartedProgressRenamed", "listPlans", "navigationMenuItems", "objects", "sendInvitations", "signIn", "skipSyncEmailOnboardingStep", "updateGettingStarted", "updatePageLayoutWithTabsAndWidgets", "updateValidationRule", "updateView", "updateViewField", "updateWorkspaceMemberSettings", "validationRules"}
+ right: {"activateWorkspace", "commandMenuItems", "completeBookCallOnboardingStep", "createManyViewFields", "createOneAgent", "createValidationRule", "createView", "createViewField", "createViewFilter", "createViewFilterGroup", "createViewSort", "currentUser", "currentUserSessions", "deleteValidationRule", "destroyView", "destroyViewFilter", "destroyViewSort", "findApplicationRegistrationByClientId", "findManyAgents", "findOneAgent", "frontComponents", "getAuthTokensFromLoginToken", "getPageLayout", "getPageLayouts", "getPublicWorkspaceDataByDomain", "getRoles", "getViewFields", "getViews", "gettingStartedProgress", "listPlans", "navigationMenuItems", "objects", "sendInvitations", "signIn", "skipSyncEmailOnboardingStep", "updateGettingStarted", "updatePageLayoutWithTabsAndWidgets", "updateValidationRule", "updateView", "updateViewField", "updateWorkspaceMemberSettings", "validationRules"}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
