@@ -13034,3 +13034,125 @@ DoS-shaped tradeoff the coordinator should see the numbers for first.
    `format!("{name:?}")` escaping gives 152 bytes against the reference's 111/144.
 5. The metadata plane's `__schema` refusal (`api.rs:477` answers only the `__type` root when signed). It is
    the single `introspection` row and it blocks the instrument from pairing metadata roots.
+## Core-plane writers: bare versus charset, measured leg by leg (2026-12-04, lane `83964a70…`, code `1393f947` merged onto `20ec9439`)
+
+Artifacts: `rust/parity/core-transport-shape-2026-12-05/` (`before-writer-battery.{json,txt}`,
+`before-legs.md`, `after-writer-battery.{json,txt}`, `after-legs.md`, `final-writer-battery.{json,txt}`,
+`measure.md`, `flip-pins.md`, `readonly-check.md`, `row-cleanup.txt`). Instrument:
+`rust/tools/measure-content-type-dispatch.py --writer-battery`, 48 legs against `/graphql` on the
+reference `:3001` and the lane port `:3093`. Code: `query/entry/graphql.rs` (`writer_for`,
+`refusal_response`, `transport_refusal_response`, `data_response`).
+
+The reference answers the core plane from two writers and which one answered is part of the contract:
+a request the framework refused carries `application/json; charset=utf-8` with a declared
+`content-length` and a weak entity tag; anything the engine answers carries bare
+`application/json` with `transfer-encoding: chunked` and no length. Both answer HTTP 200. On the port
+the bare content type is already enough to reach the wire that way —
+`routes/json_charset.rs::keeps_bare_content_type` exempts `/graphql*` and
+`routes/json_framing.rs::written_by_raw_transport` drops the declared length and streams the body —
+so the change is a body-type choice in the entry, not a middleware edit.
+
+The boundary that fits all 48 legs, in `writer_for`: bare when the answer carries an engine-supplied
+`data` root, or when there is no `data` and the code is one the engine raises (`UNAUTHENTICATED`,
+`BAD_USER_INPUT`); charset otherwise. Three simpler candidates were fitted against the capture and
+each is falsified by a named leg:
+
+- *parse-phase versus execution-phase* fails on `unknown-field-under-connection-node`, where the
+  reference serves the document with the unknown node field as null and answers bare, and on
+  `typename-alongside-root-field`, where there is no `data` and it still answers bare with
+  `BAD_USER_INPUT`.
+- *"execution reached"* fails on `post-json-typename`, `get-typename`, `graphql-media-typename` and
+  `form-body-document`: four executed legs carrying `{"data":{"__typename":"Query"}}` that the
+  reference answers with the charset writer. Hence the `__typename` carve-out.
+- *"any `data` root"* fails on the same four legs, while `introspection-schema` and
+  `introspection-type` answer bare with a `data` root, so the carve-out is that one field rather than
+  meta fields in general.
+
+Movement on the battery: fully matching legs 23 → 38, diverging 25 → 10, `content-type` agreement
+29 → 41, `transfer-encoding` 30 → 42, `content-length` 23 → 39, body 35 → 38, `etag` presence flat at
+47. Divergences that are framing only went 12 → 0; the remaining ten all disagree on status or
+payload. No leg that agreed on every dimension before diverges now. `data` key agreement is 42/48 in
+both captures: the split moves the writer, not the payload, and the six legs that disagree on the
+`data` key are the payload divergences listed below.
+
+Pins (all in `query/entry/graphql.rs`): `the_core_writer_follows_the_answer_the_client_receives`
+(the predicate, 9 cases), `the_core_builders_stamp_the_writer_their_answer_belongs_to` (what each
+builder actually returns), and the DB-gated
+`the_core_plane_splits_its_writers_between_the_framework_and_the_engine`, which asserts both
+directions on five live legs — a served root bare, `mutation{ destroyPerson { id } }` bare with its
+`data` key present, the `__typename`-plus-root-field split bare with no `data`, `query{ bogusRootZzz
+{ id } }` charset, and `GET /?query=%7B__typename%7D` charset. Six one-line flips (F1–F6 in
+`flip-pins.md`) each go red at rc 101 with 0 compile errors and restore byte-exactly. The existing
+`a_refused_core_request_keeps_the_reference_frame_for_its_leg` was replayed in the same run and left
+intact.
+
+## What the core-plane capture leaves open
+
+- The ledger's framing battery covers `POST /metadata` only, so the chunked half of this contract is
+  not a row of its own today. The `content-type` half is scored as `error-contentType`; the
+  `transfer-encoding`/`content-length` half is carried only by the pins above and by
+  `--writer-battery`.
+- Ten payload divergences, none of them a writer choice (full table in
+  `core-transport-shape-2026-12-05/measure.md`): `bad-json-body` (reference 400 framework error, port
+  200 GraphQL frame), `empty-json-body` (reference 400 with `originalError`, port 200),
+  `multi-operation-no-name` (reference 500 `text/plain` stack trace, port 200), `put-method`
+  (reference executes `PUT` as a POST, port refuses 405 — this contradicts the pin named above, which
+  was not weakened), `existing-root-undeclared-variable` (reference serves the root, port refuses the
+  variable), `existing-root-unknown-argument` (framing agrees, only the payload differs), and four
+  encoding legs (`get-people-success`, `graphql-media-people`, `graphql-media-missing-argument`,
+  `get-missing-argument`) where the reference resolves record roots only for the `application/json`
+  and `application/x-www-form-urlencoded` encodings and refuses mutations on `GET`. The `GET`
+  behaviour was re-probed with three different percent-encodings to rule out an encoding artifact.
+- `empty-body-acceptance`, the last `framing` row in the published ledger, does not belong to the
+  core plane. Reproduced with the differ's own request shape (urllib's default
+  `application/x-www-form-urlencoded`, `Origin`, bearer, body `{}`): `POST /graphql` answers 400 with
+  the identical 111-byte body on both sides, while `POST /metadata` answers reference 400/111 versus
+  port 200/103. The 103-byte emitter is `metadata/api/graphql.rs:278` reached through
+  `metadata/api.rs:111-131`, owned by the meta-converge lane. The ledger's anchor for the row
+  (`routes/mod.rs:45`) names no writer, which is consistent with the mount never parsing a body.
+- Instrument repair landed with the capture: `--writer-battery` printed `readOnly: true` from a census
+  that ran before its own legs, and the `createPerson(data:{})` leg was a real write — it persisted one
+  person row per run into the reference parity workspace and one into `nudge_ui_parity`. The leg now
+  uses a payload the field validator refuses, the census brackets the battery, and `readOnly` is
+  computed. The rows this session created were removed with each plane's own `destroyPerson` (a hard
+  delete on the reference) and re-censused; `row-cleanup.txt` records the three ids per side and the
+  post-cleanup `totalCount` of 1 on each.
+- Module runs on `nudge_ui_parity` still carry the fixture gap recorded above at
+  `auth/crypto.rs:108`: two upload legs in `query::entry::graphql` answer
+  `no encryption key matches the envelope key id`. Measured on this lane by swapping in
+  `git show HEAD:rust/crates/server/src/query/entry/graphql.rs` and replaying only those two legs,
+  which read the same failure at the parent commit, so they are not a cost of this change.
+
+## Per-case framing pair for the five contentType rows (2026-12-04, same lane, follow-up)
+
+`every_core_writer_case_carries_the_framing_that_writer_owns` at
+`rust/crates/server/src/query/entry/graphql.rs:12868` replays the five ledger documents plus two
+framework controls through the response layers the mount actually applies: the core router is nested
+under `/graphql` the way `rust/crates/server/src/routes/mod.rs:62` nests it, then
+`json_content_charset`, `json_entity_tag` and `json_body_framing` in the `:91`-`:93` order. Each case
+asserts four things, none of them the status code (both writers answer 200): the subtype, the presence
+or absence of `content-length`, the absence of an entity tag, and whether the body keeps an exact size.
+Measured columns in `rust/parity/core-transport-shape-2026-12-05/pin-framing-pair.md`, raw probe lines
+in `pin-framing-pair-probe.log`.
+
+- Five bare cases: no `content-length`, no tag, `size_hint().exact()` = `None`. Giving up the size is
+  what makes the transport chunk the leg, and the wire columns of the same five legs in
+  `final-writer-battery.json` read `transfer-encoding: chunked`, `content-length` absent.
+- Two framework controls: `content-length: 167` and `31`, each equal to the byte count of the body the
+  leg reads back, and an exact size hint. The reference agrees on both numbers in the same artifact.
+- No case carries a tag on either writer, because `/graphql` is listed in `UNTAGGED_PREFIXES`
+  (`rust/crates/server/src/routes/json_etag.rs:19`). The reference's core plane matches that rather than
+  the "charset implies a tag" reading: over 48 legs it carries a tag on exactly one, the 400
+  body-parse refusal `bad-json-body`, and 0 of its 22 bare legs carry a `content-length` while 26 of 26
+  charset legs do.
+- Five flips, all rc 101 with 0 compile errors and byte-exact restore across the three files
+  (`flip-pins.md` round 2). `G4` is the one that isolates the framing half: the subtype stays bare and
+  only the streaming wrap is removed, and the `content-length` assert still fails.
+- Composing the layers over the bare sub-router with `uri("/")` is wrong and this pin caught it: all
+  three layers key on `request.uri().path()`, so a leg mounted at `/` came back charset with
+  `content-length: 32` **and** a `W/"20-…"` tag, which reads exactly like a writer bug. The nest has to
+  carry the mount path for the framing contract to be measurable in-process.
+- The capture also keeps the counter-evidence against an execution-phase rule: `control-meta-field-answer`
+  is served as `{"data":{"__typename":"Query"}}`, so execution ran, and the reference still answers it
+  with the charset writer and a declared length. The rule that fits all 48 legs is the payload the
+  client receives, not the phase the answer came from.
