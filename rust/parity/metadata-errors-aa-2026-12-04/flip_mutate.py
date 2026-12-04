@@ -245,18 +245,30 @@ MUTANTS = {
         "    if keeps_bare_content_type(&path, response.status()) {\n",
         "must not be rewritten here",
     ),
-    "core-plane-bare-downgrade-removed": (
+    "core-plane-bare-downgrade-added": (
         CHS,
-        "    if graphql_plane(&path) {\n"
-        "        if carries_charset_json(&response) {\n"
+        "    if keeps_bare_content_type(&path, response.status())\n"
+        "        || response.extensions().get::<BareContentType>().is_some()\n"
+        "    {\n"
+        "        return response;\n"
+        "    }\n",
+        "    if keeps_bare_content_type(&path, response.status())\n"
+        "        || response.extensions().get::<BareContentType>().is_some()\n"
+        "    {\n"
+        '        let core_stamped = (path == "/graphql" || path.starts_with("/graphql/"))\n'
+        "            && response\n"
+        "                .headers()\n"
+        "                .get(CONTENT_TYPE)\n"
+        "                .and_then(|value| value.to_str().ok())\n"
+        "                .is_some_and(|value| value == CHARSET_JSON);\n"
+        "        if core_stamped {\n"
         "            response\n"
         "                .headers_mut()\n"
         "                .insert(CONTENT_TYPE, HeaderValue::from_static(BARE_JSON));\n"
         "        }\n"
         "        return response;\n"
         "    }\n",
-        "    if graphql_plane(&path) {\n        return response;\n    }\n",
-        "stamped the utf-8 charset must be rewritten here",
+        "the reference answers ten of the fifteen measured core error legs with the utf-8 charset",
     ),
     "renew-arm-removed": (
         HDL,
@@ -322,7 +334,7 @@ GROUPS = {
     ),
     "content-type": (
         "charset-layer-ignores-marker",
-        "core-plane-bare-downgrade-removed",
+        "core-plane-bare-downgrade-added",
         "rejection-marker-removed",
         "rejection-marks-the-credential-less-leg",
     ),
