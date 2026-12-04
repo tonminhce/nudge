@@ -325,6 +325,45 @@ non-vacuity proof for this root — the pin cannot pass on a stub.
   already answers exactly `success`/`error` and scopes the delete by `workspaceId`, so the arm calls it
   directly.
 
+  Two decisions the capture does not settle, recorded rather than hidden:
+
+  * The check order is required-argument → credential → uuid parse. The reference proves the first two are
+    in that order (`LEG no-arg` answers the validator sentence as both bearer and anonymous) but only probes
+    a malformed id while authenticated, so credential-before-cast is the unmeasured branch. It is the one
+    that cannot leak a column type to a caller with no token; the port's own HTTP validator reaches
+    `GRAPHQL_VALIDATION_FAILED` before either check anyway (`selection.rs:6476` declares `appTokenId: String!`
+    required and `:12643` renders the same sentence), so the resolver-level checks are the direct-dispatch
+    fallback.
+  * The pin's cross-workspace leg cannot be a bare random `workspaceId`. My first reading of
+    `20260101000100_core_baseline.sql` stopped at the `CREATE TABLE core."appToken"` block (:646), which
+    declares no keys, and concluded a synthetic workspace id was legal. The pin went red on
+    `code 23503 … FK_d6ae19a7aa2bbd4919053257772 … Key (workspaceId)=(…) is not present in table
+    "workspace"` (kept as `logs-arm-legs-root7-red-fk.log*`): the keys are added in the `ALTER TABLE ONLY`
+    section, at `:4530` for `userId` and `:4860` for `workspaceId`, both `ON DELETE CASCADE`. The leg now
+    seeds a real foreign workspace beside its custom application (`workspaceCustomApplicationId` is NOT
+    NULL, and the check constraint `onboarded_workspace_requires_default_role` refuses an onboarded status
+    without a `defaultRoleId`, so the fixture stays `PENDING_CREATION`), which is also what makes the
+    surviving-row assert meaningful: the token really exists in another workspace rather than nowhere.
+  * The `error` answer for a row that does not exist is the leg that separates the arm from the stub:
+    `stub_root_value` (`service.rs:14886`) fills `String!` with `""`, so an un-armed carrier cannot produce
+    either word.
+
+  Root 7's markers (`logs-arm-legs-root7.log*`, `logs-arm-flip-root7.log*`), on the lane target with
+  `-j 2`; arm at `handlers.rs:279`, helper at `:1852`, pin at `:8968`:
+
+  | marker | value |
+  | --- | --- |
+  | legs | `FMT_RC=0 CLIPPY_RC=0 CLIPPY_ERRORS=0`, `DB_STATE=reachable`, `REDIS_URL_RESOLVED=redis://127.0.0.1:6379` |
+  | `DB_RC` / `DB_RESULT` / `DB_FAILED` | 0 / `test result: ok. 1 passed; 0 failed; … 2694 filtered out` / 0 |
+  | `APPLIED` | `arm_removed chars=101` (the one-line `if !ctx.is_query => …,` shape after `cargo fmt`) |
+  | `FLIP_RC` / `COMPILE_ERRORS` / `LEG_HIT_LINES` | 101 / 0 / 1 |
+  | flip panic | `handlers.rs:9098` — "an anonymous delete is refused, not stubbed" |
+  | `RESTORE_MATCH` / `RESTORE_RC` | 1 (`blob=6441aac93c91c80e0b953f52e3342c50ebdd3de2`) / 0 |
+
+  The two red legs before this green one were both fixture premises, not product behaviour: the FK above,
+  then `23514 … onboarded_workspace_requires_default_role` when the fixture workspace was created `ACTIVE`.
+  Nothing was weakened to get past either; the assertions are the ones the capture dictated.
+
 ## Question #3: an undeclared root is a validator answer, not a transport one
 
 `probe-undeclared-root-status.py` → `legs-undeclared-root-status.txt`, on the live reference with the

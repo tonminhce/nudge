@@ -276,6 +276,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         "twoFactorAuthenticationBackupCodeStatus" if ctx.is_query => {
             two_factor_authentication_backup_code_status_root(ctx).await
         }
+        "deleteWorkspaceInvitation" if !ctx.is_query => delete_workspace_invitation_root(ctx).await,
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -1836,6 +1837,46 @@ async fn two_factor_authentication_backup_code_status_root(
         "__typename": "TwoFactorAuthenticationBackupCodeStatus",
         "remainingBackupCodeCount": remaining,
     }))
+}
+
+/// The metadata carrier for `deleteWorkspaceInvitation`. The REST route and this root share
+/// `auth/account_tokens.rs:1581`, which already answers exactly `success`/`error` and scopes the
+/// delete by `workspaceId`, so the arm only reproduces the frames the reference answers before the
+/// service runs: the required-argument sentence, the credential refusal, and the database's own
+/// uuid rejection.
+///
+/// The credential check sits before the uuid parse on purpose. Both orders agree on every frame
+/// measured in `rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root7.txt`
+/// (that file probes a malformed id only while authenticated), and refusing first is the one that
+/// cannot leak a column type to a caller with no token.
+async fn delete_workspace_invitation_root(
+    ctx: &OperationContext<'_>,
+) -> Result<Value, GraphQlError> {
+    let app_token_id = argument_value(ctx, "appTokenId");
+    let Some(app_token_id) = app_token_id.as_str() else {
+        return Err(GraphQlError::validation(
+            "Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is \
+             required, but it was not provided.",
+        ));
+    };
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let Ok(app_token_id) = Uuid::parse_str(app_token_id) else {
+        return Err(GraphQlError::internal(format!(
+            "invalid input syntax for type uuid: \"{app_token_id}\""
+        ))
+        .with_user_friendly_message("An error occurred."));
+    };
+    let axum::Json(payload) = crate::auth::account_tokens::delete_workspace_invitation(
+        axum::extract::State(ctx.state.clone()),
+        auth.clone(),
+        axum::Json(crate::auth::account_tokens::AppTokenIdInput { app_token_id }),
+    )
+    .await
+    .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(payload)
 }
 
 async fn resend_workspace_invitation_root(
@@ -8920,6 +8961,290 @@ mod tests {
         .execute(&state.core_pool)
         .await
         .expect("removing the seeded methods");
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_metadata_mutation_root_delete_workspace_invitation_answers_the_service_outcome() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn seed_token(
+            state: &crate::state::AppState,
+            user_id: Uuid,
+            workspace_id: Uuid,
+            token_type: &str,
+        ) -> Uuid {
+            sqlx::query_as::<_, (Uuid,)>(
+                "INSERT INTO core.\"appToken\" \
+                 (\"userId\", \"workspaceId\", type, value, \"expiresAt\") \
+                 VALUES ($1, $2, $3, 'fixture-value', now() + interval '1 day') \
+                 RETURNING id",
+            )
+            .bind(user_id)
+            .bind(workspace_id)
+            .bind(token_type)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("seeding an app token")
+            .0
+        }
+
+        async fn survives(state: &crate::state::AppState, id: Uuid) -> bool {
+            let (present,): (bool,) =
+                sqlx::query_as("SELECT EXISTS (SELECT 1 FROM core.\"appToken\" WHERE id = $1)")
+                    .bind(id)
+                    .fetch_one(&state.core_pool)
+                    .await
+                    .expect("checking the seeded token");
+
+            present
+        }
+
+        // `appToken.workspaceId` is a real foreign key (`20260101000100_core_baseline.sql:4860`), and
+        // `workspace.workspaceCustomApplicationId` is NOT NULL, so an out-of-scope invitation needs an
+        // actual workspace beside its custom application rather than a random uuid.
+        async fn foreign_workspace(state: &crate::state::AppState) -> Uuid {
+            let workspace_id = Uuid::new_v4();
+            let application_id = Uuid::new_v4();
+            let mut transaction = state
+                .core_pool
+                .begin()
+                .await
+                .expect("beginning the foreign workspace fixture");
+
+            sqlx::query("SET CONSTRAINTS ALL DEFERRED")
+                .execute(&mut *transaction)
+                .await
+                .expect("deferring the foreign workspace fixture keys");
+
+            // PENDING_CREATION rather than ACTIVE: the check constraint
+            // `onboarded_workspace_requires_default_role` makes an onboarded workspace carry a
+            // `defaultRoleId`, which this fixture has no reason to create.
+            sqlx::query(
+                "INSERT INTO core.workspace \
+                 (id, \"displayName\", \"inviteHash\", \"activationStatus\", subdomain, \
+                  \"workspaceCustomApplicationId\", \"isPasswordAuthEnabled\", \"databaseSchema\") \
+                 VALUES ($1, $2, $3, 'PENDING_CREATION', $4, $5, true, $6)",
+            )
+            .bind(workspace_id)
+            .bind("Foreign Invitations")
+            .bind(Uuid::new_v4())
+            .bind(format!("foreign-{}", Uuid::new_v4().simple()))
+            .bind(application_id)
+            .bind(nudge_core::ids::workspace_schema_name(&workspace_id))
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the foreign workspace");
+
+            sqlx::query(
+                "INSERT INTO core.application \
+                 (id, \"universalIdentifier\", name, \"sourceType\", state, \"sourcePath\", \
+                  \"workspaceId\") \
+                 VALUES ($1, $2, $3, 'LOCAL', 'INSTALLED', '', $4)",
+            )
+            .bind(application_id)
+            .bind(Uuid::new_v4())
+            .bind("Foreign Invitations")
+            .bind(workspace_id)
+            .execute(&mut *transaction)
+            .await
+            .expect("inserting the foreign workspace's custom application");
+
+            transaction
+                .commit()
+                .await
+                .expect("committing the foreign workspace fixture");
+
+            workspace_id
+        }
+
+        fn outcome(payload: &ResponsePayload) -> Option<&str> {
+            payload
+                .data
+                .as_ref()
+                .and_then(|data| data["deleteWorkspaceInvitation"].as_str())
+        }
+
+        assert!(
+            !crate::metadata::api::operation_kind::serves_root(
+                "deleteWorkspaceInvitation",
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
+            "the reference puts this root on Mutation (rust/parity/metadata-stub-arms-2026-12-05/\
+             legs-reference-arg-errors-root7.txt, LEG unknown-arg quotes \
+             \"Mutation.deleteWorkspaceInvitation\"), so the arm is guarded on `!ctx.is_query`"
+        );
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the invitation deletion test state");
+
+        let (email, _, workspace_id, _, user_id) = seed_sign_in_workspace(&state.core_pool).await;
+        let live_id = Uuid::new_v4();
+        let document =
+            format!("mutation {{ deleteWorkspaceInvitation(appTokenId: \"{live_id}\") }}");
+
+        let payload = dispatch_auth_root(&state, workspace_id, None, &document).await;
+        let error = payload
+            .errors
+            .first()
+            .expect("an anonymous delete is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "rust/parity/metadata-stub-arms-2026-12-05/legs-reference-arg-errors-root7.txt, LEG \
+             anonymous-random-id, which carries a valid-shaped id so the refusal is the credential \
+             guard rather than an argument error"
+        );
+        assert_eq!(
+            payload.to_json()["data"],
+            Value::Null,
+            "the reference's refusal frame nulls data rather than answering the scalar"
+        );
+
+        let missing = dispatch_auth_root(
+            &state,
+            workspace_id,
+            None,
+            "mutation { deleteWorkspaceInvitation }",
+        )
+        .await;
+        let error = missing
+            .errors
+            .first()
+            .expect("the required String! argument is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"String!\" is required, but it was not provided."
+            ),
+            "the reference answers this sentence for both credential states, so the argument check \
+             sits ahead of the auth guard (legs-reference-arg-errors-root7.txt, LEG no-arg)"
+        );
+
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let malformed = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { deleteWorkspaceInvitation(appTokenId: \"not-a-uuid\") }",
+        )
+        .await;
+        let error = malformed
+            .errors
+            .first()
+            .expect("a word where a uuid belongs is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "INTERNAL_SERVER_ERROR",
+                "invalid input syntax for type uuid: \"not-a-uuid\""
+            ),
+            "the reference lets the id reach its uuid cast and returns the database sentence \
+             (legs-reference-arg-errors-root7.txt, LEG id-not-a-uuid) rather than an input validation \
+             category"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the cast refusal carries no descriptor of its own"
+        );
+
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert_eq!(
+            outcome(&payload),
+            Some("error"),
+            "an id that owns no row is a failed delete at HTTP 200, not an authorization error \
+             (legs-reference-arg-errors-root7.txt, LEG random-id); the un-armed carrier answers the \
+             empty string instead, which is `stub_root_value` filling `String!`"
+        );
+
+        let mine = seed_token(&state, user_id, workspace_id, "INVITATION_TOKEN").await;
+        let document = format!("mutation {{ deleteWorkspaceInvitation(appTokenId: \"{mine}\") }}");
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert_eq!(
+            outcome(&payload),
+            Some("success"),
+            "a token in the caller's own workspace is deleted, which is the write the REST route \
+             performs through the same helper"
+        );
+        assert!(
+            !survives(&state, mine).await,
+            "the success answer is backed by the row actually being gone"
+        );
+
+        let other_workspace = foreign_workspace(&state).await;
+        let foreign = seed_token(&state, user_id, other_workspace, "INVITATION_TOKEN").await;
+        let document =
+            format!("mutation {{ deleteWorkspaceInvitation(appTokenId: \"{foreign}\") }}");
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert_eq!(
+            outcome(&payload),
+            Some("error"),
+            "another workspace's invitation is simply not in scope (auth/account_tokens.rs:1581 \
+             deletes by id AND workspaceId), so the caller gets the same `error` as for a row that \
+             does not exist"
+        );
+        assert!(
+            survives(&state, foreign).await,
+            "the foreign token survives, which is the part a stub could never get wrong by accident \
+             and the reason the leg asserts the row rather than only the answer"
+        );
+
+        let not_an_invitation = seed_token(&state, user_id, workspace_id, "API_KEY").await;
+        let document = format!(
+            "mutation {{ deleteWorkspaceInvitation(appTokenId: \"{not_an_invitation}\") }}"
+        );
+        let payload = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert_eq!(
+            outcome(&payload),
+            Some("error"),
+            "only the invitation token types are in scope, so a same-workspace token of another \
+             kind is not a delete target"
+        );
+        assert!(
+            survives(&state, not_an_invitation).await,
+            "the out-of-type token survives, which is what makes the previous leg a type filter \
+             rather than a row-count accident"
+        );
+
+        sqlx::query("DELETE FROM core.workspace WHERE id = $1")
+            .bind(other_workspace)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the foreign workspace, which cascades its token");
+        sqlx::query("DELETE FROM core.\"application\" WHERE \"workspaceId\" = $1")
+            .bind(other_workspace)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the foreign custom application");
+        sqlx::query("DELETE FROM core.\"appToken\" WHERE \"workspaceId\" = $1")
+            .bind(workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("removing the seeded tokens");
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
     }
 
