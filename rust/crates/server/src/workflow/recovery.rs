@@ -544,7 +544,7 @@ pub async fn handle_stuck_running_runs_for_workspace(
     for workflow_run_id in stuck_run_ids {
         let run_id = workflow_run_id.to_string();
 
-        if still_flagged.contains_key(run_id.as_str()) || in_flight.contains(run_id.as_str()) {
+        if flagged.contains_key(run_id.as_str()) || in_flight.contains(run_id.as_str()) {
             continue;
         }
 

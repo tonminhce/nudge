@@ -68,6 +68,21 @@ Reference path root, abbreviated `REF` below:
   behaviour carried over from the old `dispatcher.rs` reconcile path, and `dispatcher.rs:2316`
   (`a_stale_run_with_a_refused_job_is_marked_failed`) pins it, so the lane kept the contract rather
   than changing a pinned behaviour as a side effect. Recorded as the row 9 residual.
+* Row 5, second loop, tests the ORIGINAL flag map: `recovery.rs:547` reads `flagged.contains_key`
+  because `workspace-service.ts:220` reads `flaggedRuns[workflowRunId]`, not the re-check result.
+  The two forms only differ for a run that is simultaneously in `stuck_run_ids` and disproven in the
+  same sweep, which needs the row to change status between the two queries — no pin distinguishes
+  them on a single-threaded fixture, so this is fidelity to the reference text rather than a fix.
+* Row 5 error tolerance is NOT ported. The lane propagates a failed `load_workflow_run` with `?`
+  (`recovery.rs:517-519`, `:551-557`), so one unreadable run aborts that workspace's monitor leg and
+  `write_flagged_stuck_running_runs` never runs — the flag map keeps its previous contents. The
+  reference catches per run (`workspace-service.ts:209-215`, `:246-251`), retains a flagged run it
+  could not re-check, drops a run whose outcome could not be computed, and writes the map anyway.
+  Left open: matching it needs a per-run error channel through the repository leg, and no leg on a
+  healthy database can tell the two apart.
+* `detected_at` is taken once per sweep (`recovery.rs:542`); the reference stamps
+  `new Date().toISOString()` for each run it flags (`workspace-service.ts:236`). Every run flagged
+  by one port sweep therefore shares a timestamp.
 * The reference compares the staled threshold as a bound `timestamptz`
   (`cron.job.ts:160`, `"enqueuedAt" < $3` with a JS `Date`); the port computes the cutoff in
   SQL with `make_interval(secs => $2::double precision)` (`repository.rs:353`). Same predicate
