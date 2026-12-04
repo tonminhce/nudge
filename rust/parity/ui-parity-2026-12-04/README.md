@@ -138,7 +138,7 @@ type names appear as **uppercase string literals**:
 
 | type | the port's renderer | file:line |
 |---|---|---|
-| RATING | `CellContent::Rating` → `record_table_rating` (a `role="slider"` 5-star control) | `rust/crates/front-core/src/record_fields.rs:475` → `rust/crates/front-app/src/record_index.rs:1688` |
+| RATING | `CellContent::Rating` → `record_table_rating` (a `role="slider"` 5-star control) | `rust/crates/front-core/src/record_fields.rs:475` → `rust/crates/front-app/src/record_index.rs:1691` |
 | NUMERIC / POSITION / TS_VECTOR | `CellContent::Text(String::new())` → the empty cell | `rust/crates/front-core/src/record_fields.rs:482-487` |
 
 So the port renders all four, and it renders what the reference renders.
@@ -309,17 +309,17 @@ the font colours, the blur, the strong box-shadow and the spacing steps.
 
 The port's `HotkeySpec::parse` grammar (`+` = modifier AND, `,` = alternate) matches upstream's
 combo grammar, and the bindings are `x`, `shift+x`, `ctrl+a/meta+a`, `Escape`, `ArrowUp/k`,
-`ArrowDown/j` and `ctrl+Enter/meta+Enter` in the grid (`record_index.rs:3401-3407`) plus
+`ArrowDown/j` and `ctrl+Enter/meta+Enter` in the grid (`record_index.rs:3572-3578`) plus
 `x`, `shift+x`, `ctrl+a/meta+a`, `Escape` on the board (`record_views.rs:1036-1039`).
 
 Two measured differences remain (both in this lane's files, both needing a design decision):
 
 1. **The selection banner.** After `x` the reference shows `→ 1 selected`; the port shows
    `1 selected` **plus a `Clear selection` control**
-   (`rust/crates/front-app/src/record_index.rs:4583` the banner, `:4597` the clear control).
+   (`rust/crates/front-app/src/record_index.rs:4759` the banner, `:4772` the clear control).
 2. **Where the focus sits.** After `x` the reference keeps `document.activeElement` on `BODY`
    (its row focus is a visual ring, not DOM focus); the port moves DOM focus onto the row
-   (`rust/crates/front-app/src/record_index.rs:2262`, the row's `tabindex="0"`). Removing it
+   (`rust/crates/front-app/src/record_index.rs:2422`, the row's `tabindex="0"`, driven by `focus_row_at` at `:3603`/`:3610`). Removing it
    would break the port's own ArrowUp/ArrowDown row navigation, which is why the reference's
    roving-focus model is needed before the port can match.
 
@@ -340,10 +340,11 @@ Measured today with `capture-216-focus-and-side-panel.mjs`
 
 The reference roves focus into the list; the port keeps it in the search box.
 
-**Fix sites (NOT edited — the brief scopes #216 to report):**
-- `rust/crates/front-app/src/record_index.rs:1792` (`add_column_picker`) and
-  `:1771` (`add_column_option`) — the option buttons carry no `tabindex` and the popover has no
-  `ArrowDown` / `ArrowUp` handler that moves the active option.
+**Fix sites the brief scoped to a report only — this lane later edited them, so the lines below are
+the shipped state, not a to-do:**
+- `rust/crates/front-app/src/record_index.rs:1936` (`add_column_picker`) and
+  `:1912` (`add_column_option`) — the option buttons now carry a roving `tabindex` (`:1923`, footer at
+  `:1986`) and the popover moves the active option on `ArrowDown` / `ArrowUp` (`:1879`, `:1887`).
 - The port's own popover primitive traps `Tab` but has no roving list:
   `rust/crates/front-ui/src/components/popover.rs:442` (`focus_first`) and
   `rust/crates/front-ui/src/components/overlay_support.rs:149` (`trap_focus`).
@@ -361,11 +362,12 @@ The panel's geometry already matches; the MODE does not: the port opens a *route
 where the reference opens an *overlay* on the list route.
 
 **Fix sites (NOT edited):**
-- `rust/crates/front-app/src/side_panel.rs:185` — `fn route(&self) -> String { format!("/objects/{}/{}", self.plural, self.id) }`
-  is the route that replaces the list route.
-- `rust/crates/front-app/src/side_panel.rs:977` — `class="record-side-panel-shell routed-record-side-panel-shell"`
-  is the routed-mode marker; the overlay mode needs its own class and a `?panel=` route shape.
-- `rust/crates/front-app/src/side_panel.rs:919` / `:928` — the two `navigate(entry.route())` calls.
+- `rust/crates/front-app/src/side_panel.rs:184` — `fn route(&self) -> String { format!("/objects/{}/{}", self.plural, self.id) }`
+  is the route the panel's own prev/next history writes; the overlay parser at `:201` and the route
+  builder at `:197` are what keeps the list route under `?panel=`.
+- `rust/crates/front-app/src/side_panel.rs:1013-1019` (shell) and `:1029-1035` (aside) — the
+  routed-mode marker is now conditional, so the overlay mode gets its own class.
+- `rust/crates/front-app/src/side_panel.rs:955` / `:964` — the two `navigate(&entry.route(), …)` calls.
 
 `rust/parity/app-behavior-2/side-panel/side-panel-light-summary.txt` (the 2026-12-03 app-behavior
 capture) already recorded the same asymmetry ("landed shapes: ref={"/objects/people":5}
