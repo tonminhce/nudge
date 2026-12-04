@@ -510,6 +510,7 @@ const TYPE_REGISTRY: &[RegistryEntry] = &[
         &["id", "imageIdentifier", "labelIdentifier"],
         &[],
     ),
+    ("RichTextBody", &["blocknote", "markdown", "tiptap"], &[]),
     (
         "Role",
         &[
@@ -3606,6 +3607,9 @@ const SCALAR_FIELD_TYPES: &[(&str, &str, &str)] = &[
     ("RecordIdentifier", "id", "UUID!"),
     ("RecordIdentifier", "imageIdentifier", "String"),
     ("RecordIdentifier", "labelIdentifier", "String!"),
+    ("RichTextBody", "blocknote", "String"),
+    ("RichTextBody", "markdown", "String"),
+    ("RichTextBody", "tiptap", "String"),
     ("Role", "applicationId", "UUID!"),
     ("Role", "canAccessAllAgentChatChannels", "Boolean!"),
     ("Role", "canAccessAllTools", "Boolean!"),
@@ -7842,6 +7846,7 @@ const FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
     ("PageLayoutTab", "isOverridden", "isOverridden is deprecated"),
     ("PageLayoutWidget", "gridPosition", "Use `position` instead."),
     ("PageLayoutWidget", "isOverridden", "isOverridden is deprecated"),
+    ("RichTextBody", "blocknote", "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."),
     ("Skill", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
     ("TimelineActivityType", "action", "Use emit.on"),
     ("TimelineActivityType", "objectUniversalIdentifier", "Use emit.objectUniversalIdentifier"),
@@ -7881,6 +7886,11 @@ const INPUT_FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
         "Use parentId instead.",
     ),
     ("EnqueueJobsInput", "payloads", "Use jobs instead."),
+    (
+        "IndexFilter",
+        "isCustom",
+        "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+    ),
     (
         "ListAppConnectionsInput",
         "visibility",
@@ -9214,6 +9224,12 @@ const INPUT_TYPES: &[InputEntry] = &[
                 "UUIDFilterComparison",
                 false,
                 "I:UUIDFilterComparison",
+            ),
+            (
+                "isCustom",
+                "BooleanFieldComparison",
+                false,
+                "I:BooleanFieldComparison",
             ),
         ],
     ),
@@ -16706,6 +16722,111 @@ mod tests {
     }
 
     #[test]
+    fn the_type_answer_publishes_the_rich_text_body_and_index_filter_contracts() {
+        let (body_plain, _) = selected_operation(
+            "query T { __type(name: \"RichTextBody\") { kind name fields { name isDeprecated deprecationReason } } }",
+        );
+        let (body_asked, _) = selected_operation(
+            "query T { __type(name: \"RichTextBody\") { fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+        let body_default =
+            introspection_type_answer(body_plain.argument("name"), &body_plain.selection);
+        assert_eq!(body_default["kind"], json!("OBJECT"));
+        assert_eq!(
+            body_default["name"],
+            json!("RichTextBody"),
+            "the metadata plane names the type the reference names it there"
+        );
+        assert_eq!(
+            body_default["fields"],
+            json!([
+                {"name": "markdown", "isDeprecated": false, "deprecationReason": null},
+                {"name": "tiptap", "isDeprecated": false, "deprecationReason": null}
+            ]),
+            "the default view must show only the two live members, in the reference order"
+        );
+        assert_eq!(
+            introspection_type_answer(body_asked.argument("name"), &body_asked.selection)["fields"],
+            json!([
+                {
+                    "name": "blocknote",
+                    "isDeprecated": true,
+                    "deprecationReason": "Use markdown or tiptap instead. This value is cleared whenever the field is written in another format."
+                },
+                {"name": "markdown", "isDeprecated": false, "deprecationReason": null},
+                {"name": "tiptap", "isDeprecated": false, "deprecationReason": null}
+            ]),
+            "the deprecated member must lead the full list the way the reference orders it"
+        );
+        for (field, type_ref) in [
+            ("blocknote", "String"),
+            ("markdown", "String"),
+            ("tiptap", "String"),
+        ] {
+            assert_eq!(
+                scalar_field_type("RichTextBody", field),
+                Some(type_ref),
+                "each rich-text member must carry the nullable scalar ref the reference gives it"
+            );
+        }
+
+        let (filter_plain, _) = selected_operation(
+            "query T { __type(name: \"IndexFilter\") { kind inputFields { name isDeprecated deprecationReason } } }",
+        );
+        let (filter_asked, _) = selected_operation(
+            "query T { __type(name: \"IndexFilter\") { inputFields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+        let filter_default =
+            introspection_type_answer(filter_plain.argument("name"), &filter_plain.selection);
+        assert_eq!(filter_default["kind"], json!("INPUT_OBJECT"));
+        assert_eq!(
+            filter_default["inputFields"],
+            json!([
+                {"name": "and", "isDeprecated": false, "deprecationReason": null},
+                {"name": "or", "isDeprecated": false, "deprecationReason": null},
+                {"name": "id", "isDeprecated": false, "deprecationReason": null}
+            ]),
+            "the default input list must keep the self-referencing pair ahead of the id comparison"
+        );
+        assert_eq!(
+            introspection_type_answer(filter_asked.argument("name"), &filter_asked.selection)
+                ["inputFields"],
+            json!([
+                {"name": "and", "isDeprecated": false, "deprecationReason": null},
+                {"name": "or", "isDeprecated": false, "deprecationReason": null},
+                {"name": "id", "isDeprecated": false, "deprecationReason": null},
+                {
+                    "name": "isCustom",
+                    "isDeprecated": true,
+                    "deprecationReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+                }
+            ]),
+            "the deprecated isCustom comparison must trail the list it is deprecated in"
+        );
+        assert_eq!(
+            input_fields("IndexFilter")
+                .unwrap_or_default()
+                .iter()
+                .map(|(name, type_ref, _, _)| format!("{name}:{type_ref}"))
+                .collect::<Vec<String>>(),
+            vec![
+                "and:[IndexFilter!]",
+                "or:[IndexFilter!]",
+                "id:UUIDFilterComparison",
+                "isCustom:BooleanFieldComparison"
+            ],
+            "the and/or members must recurse on the current type and id/isCustom must resolve to filter comparisons"
+        );
+
+        let (core_name, _) = selected_operation("query T { __type(name: \"RichText\") { kind } }");
+        assert_eq!(
+            introspection_type_answer(core_name.argument("name"), &core_name.selection),
+            Value::Null,
+            "the metadata plane must not borrow the core plane's shorter name for the same shape"
+        );
+    }
+
+    #[test]
     fn a_signed_type_answer_names_the_kind_of_every_introspected_type() {
         for (type_name, kind) in [
             ("WorkflowActionType", "ENUM"),
@@ -16856,7 +16977,7 @@ mod tests {
             Vec::<String>::new(),
             "every reference-deprecated member the port declares must carry the reference reason verbatim"
         );
-        assert_eq!(paired, 48);
+        assert_eq!(paired, 50);
         assert_eq!(
             FIELD_DEPRECATIONS.len()
                 + ROOT_FIELD_DEPRECATIONS.len()
