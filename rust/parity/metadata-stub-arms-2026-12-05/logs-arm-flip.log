@@ -1,0 +1,9 @@
+FLIP_START=2026-12-04T18:15:18Z ROOT=deleteTwoFactorAuthenticationMethod PIN=the_auth_root_delete_two_factor_method_removes_the_row_it_names
+APPLIED=arm_removed chars=146
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+FLIP_RC=143
+COMPILE_ERRORS=0
+LEG_HIT_LINES=0
+RESTORE_MATCH=1
+RESTORE_RC=101
+FLIP_DONE=2026-12-04T18:15:52Z

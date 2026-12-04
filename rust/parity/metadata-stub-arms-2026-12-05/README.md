@@ -76,3 +76,49 @@ type-missing rows while changing no answer.
 `signUpInWorkspace` and `stopImpersonation` are the two that cannot be a pure delegation: the first
 has no equivalent product code, the second consumes `HeaderMap` and returns an axum `Response`. They
 get their arms last and their shape from the reference, not from the REST route.
+
+## Status of root 1, `deleteTwoFactorAuthenticationMethod`
+
+Arm and pin landed in `6b9c4738`. Measured on that tree: `FMT_RC=0`, `CLIPPY_RC=0` with
+`CLIPPY_ERRORS=0`, and `DB_RC=0` / `test result: ok. 1 passed; 0 failed` with
+`DB=nudge_ui_parity DB_STATE=reachable` (`logs-arm-legs.log`).
+
+**The flip is NOT verified.** `logs-arm-flip.log` reads `APPLIED=arm_removed chars=146`,
+`FLIP_RC=143`, `COMPILE_ERRORS=0`, `LEG_HIT_LINES=0`, `RESTORE_MATCH=1`, `RESTORE_RC=101`, and
+neither `logs-arm-flip.log.flip` nor `logs-arm-flip.log.restore` contains a `test result:` line at
+all — both cargo legs end in `(signal: 15, SIGTERM: termination signal)` while compiling. A leg that
+never produced a `test result:` line is an environment event under this repo's gate rules, so no
+non-vacuity claim is made for this pin yet. Re-run in the scheduled flip group.
+
+What the pin asserts independently of the flip: a method row owned by the bearer answers
+`{success: true}` **and** `count(*)` over `core."twoFactorAuthenticationMethod"` for that id drops
+to 0 afterwards, and an id no row owns answers the reference's verbatim refusal triple
+(`BAD_USER_INPUT` / `subCode INVALID_INPUT` / "Two-factor authentication method not found" with the
+bare-string descriptor "Invalid input provided."). The `stub_root` fallthrough can produce neither
+the row removal nor that message, since it never reads the table.
+
+## Two numbers the fleet was carrying
+
+`STUB_ROOTS` is **341** entries on every tree I can read: my tip (block at
+`metadata/api/service.rs:13174`), `origin/main` (block at `:12361`) and the auth lane's tip
+`12f724b7`, with identical name sets in all three (extra 0, missing 0). `StubRoot {` tokens and
+in-block `name: "..."` literals agree at 341, 0 entries are const-named, and the split is
+114 Query / 222 Mutation / 5 other. The file-wide `name: "` count is 367; the 26 outside the block
+are test fixtures. A figure of 357 arrived in one of the dispatched briefs as
+"357 entries starting `metadata/api/service.rs:12861`" — that line number is inside no STUB_ROOTS
+block on these trees, and the coordinator has since counted 341 independently, so the number is
+retired here rather than reconciled.
+
+The dispatch-arm census that matters for this queue: `dispatch` has 126 arms at indent 8 covering
+135 distinct name literals (66 of them guarded), and **none of the 19 carrier roots appears**; all
+19 are nevertheless declared in `STUB_ROOTS` and arg-specified in `ARG_SPECS`, which is why the fix
+is an arm and not a schema change.
+
+## Ownership note
+
+`feature/stub-root-arming` was released as a writer of `metadata/api/handlers.rs` and disbanded; its
+read-only reference probes live in `/tmp/stub-roots-probes/` and
+`.worktrees/stub-roots/rust/parity/stub-roots-2026-12-05/`. Its census `NOT_DECLARED_ON_REFERENCE:
+[]` corroborates the finding above: the gap is the answer, not the declaration. Nothing in this
+directory references a path inside another lane's worktree as evidence.
+
