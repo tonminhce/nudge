@@ -47,6 +47,18 @@ get() {
   BODY="${response%$'\n'*}"
 }
 
+meta_post() {
+  local response
+  response="$(curl -s -w $'\n%{http_code}' -X POST "$BASE/metadata" \
+    -H 'content-type: application/json' "${@:2}" -d "$1")"
+  STATUS="${response##*$'\n'}"
+  BODY="${response%$'\n'*}"
+}
+
+error_sub_code() {
+  printf '%s' "$BODY" | grep -o '"subCode":"[^"]*"' | head -1 | cut -d'"' -f4
+}
+
 extract() {
   printf '%s' "$BODY" | grep -o "\"$1\":\"[^\"]*\"" | head -1 | cut -d'"' -f4
 }

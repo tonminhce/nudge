@@ -76,7 +76,13 @@ pub const VERIFY_EMAIL_REST_PATH: &str = "/auth/verify-email";
 pub const RESEND_VERIFICATION_REST_PATH: &str = "/auth/resend-email-verification-token";
 pub const VALIDATE_RESET_REST_PATH: &str = "/auth/validate-password-reset-token";
 pub const UPDATE_PASSWORD_REST_PATH: &str = "/auth/update-password-via-reset-token";
-pub const WORKSPACE_FROM_INVITE_REST_PATH: &str = "/auth/workspace-from-invite-hash";
+pub const WORKSPACE_FROM_INVITE_QUERY: &str = r#"
+query findWorkspaceFromInviteHash($inviteHash: String!) {
+  findWorkspaceFromInviteHash(inviteHash: $inviteHash) {
+    id
+    displayName
+  }
+}"#;
 
 #[cfg(target_arch = "wasm32")]
 const STYLE_HOST_ATTRIBUTE: &str = "data-onboarding-styles";
@@ -868,13 +874,14 @@ pub fn InvitePage() -> impl IntoView {
         }
         let navigate = navigate.clone();
         spawn_scoped(async move {
-            let result = post_auth_json(
-                WORKSPACE_FROM_INVITE_REST_PATH,
+            let result = execute_metadata(
+                "FindWorkspaceFromInviteHash",
+                WORKSPACE_FROM_INVITE_QUERY,
                 json!({ "inviteHash": hash }),
             )
             .await;
             match result {
-                Ok(data) if workspace_exists(&data) => ready.set(true),
+                Ok(data) if workspace_exists(invite_workspace(&data)) => ready.set(true),
                 Ok(_) => {
                     toast.set(Some((
                         String::from(MISSING_WORKSPACE_TOAST),
@@ -895,6 +902,10 @@ pub fn InvitePage() -> impl IntoView {
             <AuthPage />
         </Show>
     }
+}
+
+fn invite_workspace(data: &Value) -> &Value {
+    data.get("findWorkspaceFromInviteHash").unwrap_or(data)
 }
 
 fn workspace_exists(data: &Value) -> bool {
@@ -1161,9 +1172,9 @@ mod tests {
             UPDATE_PASSWORD_REST_PATH,
             "/auth/update-password-via-reset-token"
         );
-        assert_eq!(
-            WORKSPACE_FROM_INVITE_REST_PATH,
-            "/auth/workspace-from-invite-hash"
-        );
+        let source = include_str!("onboarding.rs");
+        let product = &source[..source.find("#[cfg(test)]").expect("test module boundary")];
+        assert!(product.contains("findWorkspaceFromInviteHash(inviteHash: $inviteHash)"));
+        assert!(!product.contains("WORKSPACE_FROM_INVITE_REST_PATH"));
     }
 }

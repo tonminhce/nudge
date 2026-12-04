@@ -161,7 +161,7 @@ for path in sorted(rows, key=lambda x: (FAMILY.get(os.path.basename(rows[x]["por
         len(meas), (meas[0].split(":")[0].replace("rust/tools/", "") if meas else ""),
         len(instr), len(other), "; ".join(ref_rest_bits) or "-", root_txt, live, verdict, disp))
 
-open("rust/parity/auth-transport-2026-12-04/census.md", "w").write("".join(out))
+open("rust/parity/auth-transport-2/census.md", "w").write("".join(out))
 print("wrote census.md with", n, "rows")
 for path in sorted(rows):
     print("%-42s callers=%d" % (path, len(callers[path])))
