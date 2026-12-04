@@ -1,0 +1,6 @@
+ rust/crates/server/src/metadata/api.rs             |   8 +-
+ rust/crates/server/src/metadata/api/handlers.rs    | 605 ++++++++++++++++++++-
+ .../server/src/metadata/api/operation_kind.rs      |   6 +
+ rust/crates/server/src/metadata/api/service.rs     |  30 -
+ .../crates/server/src/query/runner/test_support.rs |   3 +-
+ 5 files changed, 613 insertions(+), 39 deletions(-)

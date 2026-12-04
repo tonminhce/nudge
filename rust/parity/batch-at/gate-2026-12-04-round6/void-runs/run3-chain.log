@@ -1,0 +1,14 @@
+[2026-12-04T12:43:45Z] start batch=AT tip=555919cd origin_main=2df4d1e5
+FMT_RC=0
+[2026-12-04T12:43:47Z] fmt leg rc=0 (0 output lines)
+CLIPPY_RC=0
+[2026-12-04T12:44:00Z] clippy leg rc=0 (0 error tags, 1 nudge-server checking lines)
+WASM_CLIPPY_RC[nudge-front-core --lib]=0
+[2026-12-04T12:44:00Z] wasm clippy leg nudge-front-core --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-ui --lib]=0
+[2026-12-04T12:44:02Z] wasm clippy leg nudge-front-ui --lib rc=0 (0 error lines, 1 checking lines)
+WASM_CLIPPY_RC[nudge-front-app --bins]=0
+[2026-12-04T12:44:05Z] wasm clippy leg nudge-front-app --bins rc=0 (0 error lines, 1 checking lines)
+[2026-12-04T12:44:05Z] harness precheck free_kib=321370652 db_up=0
+[2026-12-04T12:44:05Z] harness SKIPPED: infra-db-1 is not running (environment event, not a code verdict)
+GATE_RED

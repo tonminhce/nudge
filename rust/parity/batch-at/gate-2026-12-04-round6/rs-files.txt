@@ -1,0 +1,1 @@
+rust/crates/server/src/metadata/api.rs,rust/crates/server/src/metadata/api/handlers.rs,rust/crates/server/src/metadata/api/operation_kind.rs,rust/crates/server/src/metadata/api/service.rs,rust/crates/server/src/query/runner/test_support.rs,
