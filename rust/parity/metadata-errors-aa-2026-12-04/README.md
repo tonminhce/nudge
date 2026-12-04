@@ -9,7 +9,7 @@ writer. Split by the `surface` field of each row they are two different planes:
 | kind | rows | surface | measured cause | owner of the fix |
 | --- | --- | --- | --- | --- |
 | error-hasLocations | 6 | `metadata/error` | `/metadata` validation errors answered without `locations` | `metadata/api/**` (this block) |
-| error-contentType | 2 | `metadata/error` | auth rejection: port `application/json; charset=utf-8`, reference `application/json` | `rust/crates/server/src/routes/json_charset.rs` |
+| error-contentType | 2 | `metadata/error` | auth rejection: port `application/json; charset=utf-8`, reference `application/json` | landed on this branch by the response-extension seam — see "The rejected-credential content type" |
 | error-contentType | 5 | `core/error` | core-plane error writers set `SERIALISED_JSON` = `application/json; charset=utf-8` at `rust/crates/server/src/query/entry/graphql.rs:94`, used at `:436`, `:448`, `:484`, `:627`; the reference's core error path is bare | `query/entry/**` |
 | introspection | 1 | `port/metadata` | `__schema`/`__type` refused on `/metadata` | core-plane decision, see open items |
 | error-envelope | 2 | both | expired-token probe gap, task #219 | the differ |
@@ -62,15 +62,21 @@ the tip of this block, with `TIP=` and `BUILD_RC=` in `logs/chain-2026-12-04-pos
     MATCH_MESSAGE=13/13
     ENVELOPE_DRIFT=0
 
-The two `MATCH_CONTENTTYPE` misses are `malformed-bearer:metadata` and
+That block is the pre-seam reading. Re-run after the extension seam landed, the same probe reports
+`CASES=13 MATCH_HTTP=13/13 MATCH_CONTENTTYPE=13/13 MATCH_HASLOCATIONS=13/13 MATCH_LOCATIONS=13/13
+MATCH_CODE=13/13 MATCH_MESSAGE=13/13 ENVELOPE_DRIFT=0` — only the two content-type rows moved.
+
+The two `MATCH_CONTENTTYPE` misses were `malformed-bearer:metadata` and
 `wrong-token-type:metadata`. The reference answers the metadata-plane auth rejection bare and the
 metadata-plane validation errors with a charset, so the bare subtype is a property of the writer
-that emits the rejection, not of the error path in general. `metadata/api.rs:994` already sets the
+that emits the rejection, not of the error path in general. `metadata/api.rs:995` already sets the
 bare value through `negotiated_content_type`; the charset arrives from the app-level
 `json_content_charset` middleware mounted at `rust/crates/server/src/routes/mod.rs:91`, whose
 `keeps_bare_content_type(path, status)` exempts `/graphql*` and `/rest/*` on 401/403 only. Both
 planes answer the auth rejection at HTTP 200 here, so no status rule distinguishes it; closing
-these two rows needs either the path exemption or a body/header marker decided in `routes/**`.
+these two rows needs either the path exemption or a body/header marker decided in `routes/**`, and
+the second option is what landed — see "The rejected-credential content type, landed on this
+branch" below.
 
 ## Code sites for the located errors
 
@@ -140,32 +146,55 @@ Two harness corrections landed with the re-run on the formatted tree:
   and exits 3 on any anchor that is not unique, and that mutant's anchor now matches the formatted
   layout. All twelve anchors read `hits=1` on the tree this block commits.
 
-## Open items this block did not close
+## The rejected-credential content type, landed on this branch
 
-1. `error-contentType` `malformed-bearer:metadata` + `wrong-token-type:metadata`
-   (+ `expired-token:metadata`, 3 rows): decided in `routes/json_charset.rs`, which this lane does
-   not own. `reference-raw-headers.txt` holds the two-sided raw header capture. Measured there: the
-   reference answers a **presented-and-rejected** bearer bare (`application/json`) and a metadata
-   **validation** error with the charset, both at HTTP 200, so the split is per writer and no
-   status rule expresses it. This plane's writer already answers bare — `JSON_CONTENT_TYPE` is
-   `application/json` at `metadata/api.rs:70` and `graphql_json_response` sets it at
-   `metadata/api.rs:994` — and `json_content_charset` (`routes/json_charset.rs:20`, layered over
-   `/metadata` at `routes/mod.rs:91`) rewrites exactly that bare value to the charset because
-   `keeps_bare_content_type` (`routes/json_charset.rs:11`) exempts only `/graphql*` on any status
-   and `/rest/*` on 401/403. No edit inside `metadata/api/**` can survive that rewrite. The seam
-   proposed to the coordinator: this lane marks the rejection response with a request-scoped
-   response extension (invisible on the wire) and `routes/**` skips the rewrite when it is present,
-   which also re-scopes `every_other_json_leg_carries_the_utf8_charset`
-   (`routes/json_charset.rs:91`), a pin that currently lists `/metadata` among the legs that must
-   carry the charset. Reproduce with `error-leg.sh`.
-2. `error-contentType` `:core/contentType` (5 rows): `query/entry/graphql.rs:94` `SERIALISED_JSON`
+The reference splits the metadata plane by WRITER (`reference-raw-headers.txt:9-19`): a
+presented-and-rejected bearer is answered bare, a document that fails validation is answered with
+the charset, both at HTTP 200. Of the eight `error-contentType` rows the ledger carries on this
+baseline, three are the rejected-credential class and five are core-plane:
+
+| case | surface | reference content-type | state on this branch |
+| --- | --- | --- | --- |
+| `malformed-bearer:metadata` | `metadata/error` | `application/json` | bare — `port-metadata-errors.txt` |
+| `wrong-token-type:metadata` | `metadata/error` | `application/json` | bare — `port-metadata-errors.txt` |
+| `expired-token:metadata` | `metadata/error` | `application/json` | same writer path, see below |
+| every metadata validation case | `metadata/error` | `application/json; charset=utf-8` | charset, untouched — the marker is on the rejection path only |
+| 5 × `:core/contentType` | `core/error` | `application/json` | charset, decided on the core plane — open item 1 |
+
+`JSON_CONTENT_TYPE` is already the bare subtype (`metadata/api.rs:71`, set by
+`graphql_json_response` at `metadata/api.rs:992`), so the only thing needed was for that value to
+survive the app-level `json_content_charset` rewrite. The seam is a wire-invisible axum response
+extension:
+
+- `routes/json_charset.rs:12` declares `BareContentType` and `:14` `mark_bare_content_type` inserts
+  it into the response extensions; the middleware skips the rewrite when the marker is present
+  (`routes/json_charset.rs:32`, next to the existing `keeps_bare_content_type` exemption).
+- `metadata/api.rs:541` wraps the body of `credential_rejection` (`:532`) in that marker, so every
+  bearer the metadata plane rejects keeps the writer's bare header — including the expired case,
+  which reaches the same single return path from `auth/jwt_service.rs:178` through
+  `AuthContext::from_request_parts` (`metadata/api.rs:268-271`, `:399-402`).
+- Pins: `metadata/api.rs:1263` `every_credential_rejection_marks_the_bare_content_type` asserts
+  status 200, the bare header from the writer, and the marker for the missing-token, invalid and
+  wrong-type variants; `routes/json_charset.rs:113`
+  `a_marked_writer_leg_keeps_the_bare_content_type` asserts the middleware honours the marker, and
+  `:106`/`:122` keep the `/graphql*`, `/rest/*` and `/metadata`-validation exemptions as they were.
+- Flip evidence: `logs/flip-content-type-2026-12-04.log`, group `content-type`, two mutants —
+  `rejection-marker-removed` and `charset-layer-ignores-marker` — each `RC=101` with
+  `COMPILE_ERRORS=0`, `FAILED_LEGS=1`, the panic naming its own leg and `RESTORE_MATCH=1`.
+
+The core-plane rows are untouched by this: `/graphql` is exempt from the middleware, so their
+header comes from `query/entry/graphql.rs:94` and no edit in this lane's files can move them.
+
+## Items this block leaves open
+
+1. `error-contentType` `:core/contentType` (5 rows): `query/entry/graphql.rs:94` `SERIALISED_JSON`
    against `:95` `TRANSPORT_JSON`; `/graphql` is exempt from the middleware, so that value reaches
    the wire unchanged and the fix is on the core plane. `core-error-leg.sh` holds the two-sided
    capture. Note that the ledger prints `metadata/api.rs:991` for all of these because
    `error_field_anchor()` cites one anchor per kind; the rows' own `surface` fields separate them
    (`metadata/error/error-contentType` vs `core/error/error-contentType` in
    `rust/parity/backend/api-surface-diff-2026-12-04-e6fe9923-auth-transport.json`).
-3. `introspection` (1 row): `const SCHEMA_FIELD` now sits at `selection.rs:12697` (it was `:12651`
+2. `introspection` (1 row): `const SCHEMA_FIELD` now sits at `selection.rs:12697` (it was `:12651`
    in the AA artifact; `api-surface-diff.py` re-derives the anchor at measure time, so the row
    self-heals). The row is emitted unconditionally: `tools/api-surface-diff.py:3982` is a statement
    in `main()`'s body at indent 4, not inside the `for` at `:3937` (which ends before the `def`s at
@@ -211,4 +240,4 @@ Two harness corrections landed with the re-run on the formatted tree:
    what the block after this one is about. What is not true is the dispatch's premise that the port
    rejects `__schema` and `__type` as unknown root fields: `__type` is answered, and the `__schema`
    refusal is the disabled-introspection contract, not an unknown-field rejection.
-4. `error-envelope` (2 rows): the expired-token probe gap, task #219, is the differ's.
+3. `error-envelope` (2 rows): the expired-token probe gap, task #219, is the differ's.

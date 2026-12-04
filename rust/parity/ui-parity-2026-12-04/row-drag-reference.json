@@ -1,0 +1,1119 @@
+{
+  "target": "reference",
+  "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "route": "/objects/probes",
+  "capturedAt": "2026-12-04T10:27:12.124Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "handle": "{\"x\":227,\"y\":137.5,\"w\":12,\"h\":33,\"cls\":\"table-cell record-table-column-drag-and-drop s1e51d2w\"}",
+  "steps": [
+    {
+      "name": "idle",
+      "state": {
+        "url": "/objects/probes",
+        "rowCount": 1,
+        "rows": [
+          {
+            "cls": [
+              "slojy2m"
+            ],
+            "attrs": {
+              "data-active": "false",
+              "data-focused": "false",
+              "data-testid": "row-id-0ea25fc9-1957-4db4-ba9e-07ea246b1f6b",
+              "data-selectable-id": "0ea25fc9-1957-4db4-ba9e-07ea246b1f6b"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 1213,
+              "h": 33
+            },
+            "style": {
+              "position": "relative",
+              "zIndex": "auto",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "auto",
+              "display": "flex",
+              "pointerEvents": "auto"
+            },
+            "text": "FfgasdfsdDec 2, 2026 3:47 PMPP",
+            "handles": [
+              {
+                "cls": [
+                  "table-cell",
+                  "record-table-column-drag-and-drop",
+                  "s1e51d2w"
+                ],
+                "attrs": {
+                  "data-without-right-border": "true",
+                  "data-without-bottom-border": "true",
+                  "data-select-disable": "true"
+                },
+                "rect": {
+                  "x": 221,
+                  "y": 121,
+                  "w": 12,
+                  "h": 33
+                },
+                "style": {
+                  "position": "sticky",
+                  "zIndex": "8",
+                  "opacity": "1",
+                  "transform": "none",
+                  "transition": "all",
+                  "background": "color(display-p3 0.09 0.09 0.09)",
+                  "boxShadow": "none",
+                  "borderRadius": "0px",
+                  "height": "33px",
+                  "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+                  "cursor": "auto",
+                  "display": "block",
+                  "pointerEvents": "auto"
+                }
+              }
+            ]
+          }
+        ],
+        "indicators": [
+          {
+            "cls": [
+              "header-cell",
+              "record-table-column-drag-and-drop",
+              "s107y1s8"
+            ],
+            "attrs": {},
+            "rect": {
+              "x": 221,
+              "y": 88,
+              "w": 12,
+              "h": 32
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "14",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "32px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "pointer",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "table-cell",
+              "record-table-column-drag-and-drop",
+              "s1e51d2w"
+            ],
+            "attrs": {
+              "data-without-right-border": "true",
+              "data-without-bottom-border": "true",
+              "data-select-disable": "true"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 12,
+              "h": 33
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "8",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "auto",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "record-table-column-drag-and-drop",
+              "s1fq0cyi"
+            ],
+            "attrs": {},
+            "rect": {
+              "x": 221,
+              "y": 154,
+              "w": 12,
+              "h": 32
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "32px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "pointer",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          }
+        ],
+        "active": {
+          "tag": "body",
+          "cls": [],
+          "attrs": {},
+          "style": {
+            "position": "static",
+            "zIndex": "auto",
+            "opacity": "1",
+            "transform": "none",
+            "transition": "all",
+            "background": "color(display-p3 0.114 0.114 0.114)",
+            "boxShadow": "none",
+            "borderRadius": "0px",
+            "height": "900px",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "cursor": "auto",
+            "display": "block",
+            "pointerEvents": "auto"
+          }
+        },
+        "bodyCursor": "auto"
+      }
+    },
+    {
+      "name": "pointerdown",
+      "state": {
+        "url": "/objects/probes",
+        "rowCount": 1,
+        "rows": [
+          {
+            "cls": [
+              "slojy2m"
+            ],
+            "attrs": {
+              "data-active": "false",
+              "data-focused": "false",
+              "data-testid": "row-id-0ea25fc9-1957-4db4-ba9e-07ea246b1f6b",
+              "data-selectable-id": "0ea25fc9-1957-4db4-ba9e-07ea246b1f6b"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 1213,
+              "h": 33
+            },
+            "style": {
+              "position": "relative",
+              "zIndex": "auto",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "auto",
+              "display": "flex",
+              "pointerEvents": "auto"
+            },
+            "text": "FfgasdfsdDec 2, 2026 3:47 PMPP",
+            "handles": [
+              {
+                "cls": [
+                  "table-cell",
+                  "record-table-column-drag-and-drop",
+                  "s1e51d2w"
+                ],
+                "attrs": {
+                  "data-without-right-border": "true",
+                  "data-without-bottom-border": "true",
+                  "data-select-disable": "true"
+                },
+                "rect": {
+                  "x": 221,
+                  "y": 121,
+                  "w": 12,
+                  "h": 33
+                },
+                "style": {
+                  "position": "sticky",
+                  "zIndex": "8",
+                  "opacity": "1",
+                  "transform": "none",
+                  "transition": "all",
+                  "background": "color(display-p3 0.09 0.09 0.09)",
+                  "boxShadow": "none",
+                  "borderRadius": "0px",
+                  "height": "33px",
+                  "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+                  "cursor": "auto",
+                  "display": "block",
+                  "pointerEvents": "auto"
+                }
+              }
+            ]
+          }
+        ],
+        "indicators": [
+          {
+            "cls": [
+              "header-cell",
+              "record-table-column-drag-and-drop",
+              "s107y1s8"
+            ],
+            "attrs": {},
+            "rect": {
+              "x": 221,
+              "y": 88,
+              "w": 12,
+              "h": 32
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "14",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "32px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "pointer",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "table-cell",
+              "record-table-column-drag-and-drop",
+              "s1e51d2w"
+            ],
+            "attrs": {
+              "data-without-right-border": "true",
+              "data-without-bottom-border": "true",
+              "data-select-disable": "true"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 12,
+              "h": 33
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "8",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "auto",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "record-table-column-drag-and-drop",
+              "s1fq0cyi"
+            ],
+            "attrs": {},
+            "rect": {
+              "x": 221,
+              "y": 154,
+              "w": 12,
+              "h": 32
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "32px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "pointer",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          }
+        ],
+        "active": {
+          "tag": "div",
+          "cls": [
+            "s1f5mhhy"
+          ],
+          "attrs": {
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-2",
+            "aria-pressed": "false",
+            "aria-grabbed": "false",
+            "aria-disabled": "false"
+          },
+          "style": {
+            "position": "static",
+            "zIndex": "30",
+            "opacity": "1",
+            "transform": "none",
+            "transition": "all",
+            "background": "rgba(0, 0, 0, 0)",
+            "boxShadow": "none",
+            "borderRadius": "0px",
+            "height": "32px",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "cursor": "grab",
+            "display": "flex",
+            "pointerEvents": "auto"
+          }
+        },
+        "bodyCursor": "auto"
+      }
+    },
+    {
+      "name": "dragging",
+      "state": {
+        "url": "/objects/probes",
+        "rowCount": 2,
+        "rows": [
+          {
+            "cls": [
+              "slojy2m"
+            ],
+            "attrs": {
+              "data-active": "false",
+              "data-focused": "false",
+              "data-testid": "row-id-0ea25fc9-1957-4db4-ba9e-07ea246b1f6b",
+              "data-selectable-id": "0ea25fc9-1957-4db4-ba9e-07ea246b1f6b"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 1213,
+              "h": 33
+            },
+            "style": {
+              "position": "relative",
+              "zIndex": "auto",
+              "opacity": "0.3",
+              "transform": "none",
+              "transition": "all",
+              "background": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "grabbing",
+              "display": "flex",
+              "pointerEvents": "auto"
+            },
+            "text": "FfgasdfsdDec 2, 2026 3:47 PMPP",
+            "handles": [
+              {
+                "cls": [
+                  "table-cell",
+                  "record-table-column-drag-and-drop",
+                  "s1e51d2w"
+                ],
+                "attrs": {
+                  "data-without-right-border": "true",
+                  "data-without-bottom-border": "true",
+                  "data-select-disable": "true"
+                },
+                "rect": {
+                  "x": 221,
+                  "y": 121,
+                  "w": 12,
+                  "h": 33
+                },
+                "style": {
+                  "position": "sticky",
+                  "zIndex": "8",
+                  "opacity": "1",
+                  "transform": "none",
+                  "transition": "all",
+                  "background": "color(display-p3 0.09 0.09 0.09)",
+                  "boxShadow": "none",
+                  "borderRadius": "0px",
+                  "height": "33px",
+                  "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+                  "cursor": "grabbing",
+                  "display": "block",
+                  "pointerEvents": "auto"
+                }
+              }
+            ]
+          },
+          {
+            "cls": [
+              "table-row",
+              "slojy2m"
+            ],
+            "attrs": {
+              "data-active": "false",
+              "data-focused": "false",
+              "data-testid": "row-id-0ea25fc9-1957-4db4-ba9e-07ea246b1f6b",
+              "data-selectable-id": "0ea25fc9-1957-4db4-ba9e-07ea246b1f6b"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 1213,
+              "h": 35
+            },
+            "style": {
+              "position": "relative",
+              "zIndex": "auto",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.106 0.106 0.106)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "35px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "grabbing",
+              "display": "flex",
+              "pointerEvents": "none"
+            },
+            "text": "FfgasdfsdDec 2, 2026 3:47 PMPP",
+            "handles": [
+              {
+                "cls": [
+                  "table-cell",
+                  "record-table-column-drag-and-drop",
+                  "s1e51d2w"
+                ],
+                "attrs": {
+                  "data-dragging": "true",
+                  "data-without-right-border": "true",
+                  "data-without-bottom-border": "true",
+                  "data-select-disable": "true"
+                },
+                "rect": {
+                  "x": 221,
+                  "y": 122,
+                  "w": 12,
+                  "h": 33
+                },
+                "style": {
+                  "position": "sticky",
+                  "zIndex": "8",
+                  "opacity": "1",
+                  "transform": "none",
+                  "transition": "all",
+                  "background": "rgba(0, 0, 0, 0)",
+                  "boxShadow": "none",
+                  "borderRadius": "0px",
+                  "height": "33px",
+                  "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+                  "cursor": "grabbing",
+                  "display": "block",
+                  "pointerEvents": "none"
+                }
+              }
+            ]
+          }
+        ],
+        "indicators": [
+          {
+            "cls": [
+              "header-cell",
+              "record-table-column-drag-and-drop",
+              "s107y1s8"
+            ],
+            "attrs": {},
+            "rect": {
+              "x": 221,
+              "y": 88,
+              "w": 12,
+              "h": 32
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "14",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "32px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "grabbing",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "table-cell",
+              "record-table-column-drag-and-drop",
+              "s1e51d2w"
+            ],
+            "attrs": {
+              "data-without-right-border": "true",
+              "data-without-bottom-border": "true",
+              "data-select-disable": "true"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 12,
+              "h": 33
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "8",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "grabbing",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "record-table-column-drag-and-drop",
+              "s1fq0cyi"
+            ],
+            "attrs": {},
+            "rect": {
+              "x": 221,
+              "y": 162,
+              "w": 12,
+              "h": 32
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "32px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "grabbing",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "table-cell",
+              "record-table-column-drag-and-drop",
+              "s1e51d2w"
+            ],
+            "attrs": {
+              "data-dragging": "true",
+              "data-without-right-border": "true",
+              "data-without-bottom-border": "true",
+              "data-select-disable": "true"
+            },
+            "rect": {
+              "x": 221,
+              "y": 122,
+              "w": 12,
+              "h": 33
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "8",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "grabbing",
+              "display": "block",
+              "pointerEvents": "none"
+            }
+          }
+        ],
+        "active": {
+          "tag": "div",
+          "cls": [
+            "s1f5mhhy"
+          ],
+          "attrs": {
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-2",
+            "aria-pressed": "true",
+            "aria-grabbed": "true",
+            "aria-disabled": "false"
+          },
+          "style": {
+            "position": "static",
+            "zIndex": "30",
+            "opacity": "1",
+            "transform": "none",
+            "transition": "all",
+            "background": "rgba(0, 0, 0, 0)",
+            "boxShadow": "none",
+            "borderRadius": "0px",
+            "height": "32px",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "cursor": "grabbing",
+            "display": "flex",
+            "pointerEvents": "auto"
+          }
+        },
+        "bodyCursor": "grabbing"
+      }
+    },
+    {
+      "name": "after-drop",
+      "state": {
+        "url": "/objects/probes",
+        "rowCount": 1,
+        "rows": [
+          {
+            "cls": [
+              "slojy2m"
+            ],
+            "attrs": {
+              "data-active": "false",
+              "data-focused": "false",
+              "data-testid": "row-id-0ea25fc9-1957-4db4-ba9e-07ea246b1f6b",
+              "data-selectable-id": "0ea25fc9-1957-4db4-ba9e-07ea246b1f6b"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 1213,
+              "h": 33
+            },
+            "style": {
+              "position": "relative",
+              "zIndex": "auto",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "rgba(0, 0, 0, 0)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "auto",
+              "display": "flex",
+              "pointerEvents": "auto"
+            },
+            "text": "FfgasdfsdDec 2, 2026 3:47 PMPP",
+            "handles": [
+              {
+                "cls": [
+                  "table-cell",
+                  "record-table-column-drag-and-drop",
+                  "s1e51d2w"
+                ],
+                "attrs": {
+                  "data-without-right-border": "true",
+                  "data-without-bottom-border": "true",
+                  "data-select-disable": "true"
+                },
+                "rect": {
+                  "x": 221,
+                  "y": 121,
+                  "w": 12,
+                  "h": 33
+                },
+                "style": {
+                  "position": "sticky",
+                  "zIndex": "8",
+                  "opacity": "1",
+                  "transform": "none",
+                  "transition": "all",
+                  "background": "color(display-p3 0.09 0.09 0.09)",
+                  "boxShadow": "none",
+                  "borderRadius": "0px",
+                  "height": "33px",
+                  "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+                  "cursor": "auto",
+                  "display": "block",
+                  "pointerEvents": "auto"
+                }
+              }
+            ]
+          }
+        ],
+        "indicators": [
+          {
+            "cls": [
+              "header-cell",
+              "record-table-column-drag-and-drop",
+              "s107y1s8"
+            ],
+            "attrs": {},
+            "rect": {
+              "x": 221,
+              "y": 88,
+              "w": 12,
+              "h": 32
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "14",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "32px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "pointer",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "table-cell",
+              "record-table-column-drag-and-drop",
+              "s1e51d2w"
+            ],
+            "attrs": {
+              "data-without-right-border": "true",
+              "data-without-bottom-border": "true",
+              "data-select-disable": "true"
+            },
+            "rect": {
+              "x": 221,
+              "y": 121,
+              "w": 12,
+              "h": 33
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "8",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "33px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "auto",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          },
+          {
+            "cls": [
+              "record-table-column-drag-and-drop",
+              "s1fq0cyi"
+            ],
+            "attrs": {},
+            "rect": {
+              "x": 221,
+              "y": 154,
+              "w": 12,
+              "h": 32
+            },
+            "style": {
+              "position": "sticky",
+              "zIndex": "auto",
+              "opacity": "1",
+              "transform": "none",
+              "transition": "all",
+              "background": "color(display-p3 0.09 0.09 0.09)",
+              "boxShadow": "none",
+              "borderRadius": "0px",
+              "height": "32px",
+              "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+              "cursor": "pointer",
+              "display": "block",
+              "pointerEvents": "auto"
+            }
+          }
+        ],
+        "active": {
+          "tag": "div",
+          "cls": [
+            "s1f5mhhy"
+          ],
+          "attrs": {
+            "tabindex": "0",
+            "role": "button",
+            "aria-roledescription": "draggable",
+            "aria-describedby": "dnd-kit-description-2",
+            "aria-pressed": "false",
+            "aria-grabbed": "false",
+            "aria-disabled": "false"
+          },
+          "style": {
+            "position": "static",
+            "zIndex": "30",
+            "opacity": "1",
+            "transform": "none",
+            "transition": "all",
+            "background": "rgba(0, 0, 0, 0)",
+            "boxShadow": "none",
+            "borderRadius": "0px",
+            "height": "32px",
+            "outline": "color(display-p3 0.922 0.922 0.922) none 3px",
+            "cursor": "grab",
+            "display": "flex",
+            "pointerEvents": "auto"
+          }
+        },
+        "bodyCursor": "auto"
+      }
+    }
+  ],
+  "nonGetRequests": [
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n       "
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Sign in or Create an account\",\"properties\":{\"pathname\":\"/welcome\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigo"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"CheckUserExists\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\"},\"query\":\"query CheckUserExists($email: String!, $captchaToken: String) {\\n  checkUserExists(email: $email, captchaToken: $captchaToken) {\\n    exists\\n    availableWorkspacesCount\\n    isEmailVerified\\n    __typename\\n  }\\n}\"}"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"GetLoginTokenFromCredentials\",\"variables\":{\"email\":\"parity-probe-55ec671a@refhq.test\",\"password\":\"Parity-7dbb68da9b28\",\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"mutation GetLoginTokenFromCredentials($email: String!, $password: String!, $captchaToken: String, $origin: String!) {\\n  getLoginTokenFromCredentials(\\n    email: $email\\n    password: $passw"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"getAuthTokensFromLoginToken\",\"variables\":{\"loginToken\":\"eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6IjgwNDI4M2NjLWMxOWMtNDU3ZC04ODgyLWQ4YmQ4N2M4NmY4MSJ9.eyJ0eXBlIjoiTE9HSU4iLCJzdWIiOiJwYXJpdHktcHJvYmUtNTVlYzY3MWFAcmVmaHEudGVzdCIsIndvcmtzcGFjZUlkIjoiMTQ2ZTI1ZmUtYjdjYS00ZTBkLThlNTktMmM1MWU2M2QyN2UyIiwiYXV0aFByb3ZpZGVyIjoicGFzc3dvcmQiLCJqdGkiOiIwMzMzMzIxYi1iN2YxLTRlZTQtYTMzMi1jOTYyM"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  da"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameter"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typen"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"ObjectMetadataItems\",\"variables\":{},\"query\":\"fragment ObjectMetadataFields on Object {\\n  id\\n  universalIdentifier\\n  nameSingular\\n  namePlural\\n  labelSingular\\n  labelPlural\\n  color\\n  description\\n  icon\\n  isRemote\\n  isActive\\n  isSystem\\n  isAuditLogged\\n  isUIEditable\\n  isUICreatable\\n  createdAt\\n  updatedAt\\n  labelIdentifierFieldMetadataId\\n  imageIdentifierFieldMet"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindAllViews\",\"variables\":{\"viewTypes\":[\"TABLE\",\"KANBAN\",\"CALENDAR\",\"LIST\"]},\"query\":\"query FindAllViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggr"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindFieldsWidgetViews\",\"variables\":{\"viewTypes\":[\"FIELDS_WIDGET\"]},\"query\":\"query FindFieldsWidgetViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTargetFieldMetadataId\\n  position\\n  size\\n  aggre"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindTableWidgetViews\",\"variables\":{\"viewTypes\":[\"TABLE_WIDGET\",\"KANBAN_WIDGET\",\"LIST_WIDGET\",\"CALENDAR_WIDGET\"]},\"query\":\"query FindTableWidgetViews($viewTypes: [ViewType!]) {\\n  getViews(viewTypes: $viewTypes) {\\n    ...ViewFragment\\n    __typename\\n  }\\n}\\n\\nfragment ViewFieldFragment on ViewField {\\n  id\\n  fieldMetadataId\\n  viewId\\n  isVisible\\n  isCanonical\\n  relationTarge"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindAllRecordPageLayouts\",\"variables\":{},\"query\":\"query FindAllRecordPageLayouts {\\n  getPageLayouts(pageLayoutType: RECORD_PAGE) {\\n    ...PageLayoutFragment\\n    __typename\\n  }\\n}\\n\\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  type\\n  objectMetadataId\\n  createdAt\\n  updatedAt\\n  isActi"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindAllRecordFormPageLayouts\",\"variables\":{},\"query\":\"query FindAllRecordFormPageLayouts {\\n  getPageLayouts(pageLayoutType: RECORD_FORM) {\\n    ...PageLayoutFragment\\n    __typename\\n  }\\n}\\n\\nfragment PageLayoutWidgetFragment on PageLayoutWidget {\\n  id\\n  applicationId\\n  universalIdentifier\\n  isSystemSideEffect\\n  title\\n  type\\n  objectMetadataId\\n  createdAt\\n  updatedAt\\n"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindManyLogicFunctions\",\"variables\":{},\"query\":\"query FindManyLogicFunctions {\\n  findManyLogicFunctions {\\n    ...LogicFunctionFields\\n    __typename\\n  }\\n}\\n\\nfragment LogicFunctionFields on LogicFunction {\\n  id\\n  name\\n  description\\n  runtime\\n  timeoutSeconds\\n  executionMode\\n  sourceHandlerPath\\n  handlerName\\n  cronTriggerSettings\\n  databaseEventTriggerSettings\\n  htt"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindManyNavigationMenuItems\",\"variables\":{},\"query\":\"query FindManyNavigationMenuItems {\\n  navigationMenuItems {\\n    ...NavigationMenuItemQueryFields\\n    __typename\\n  }\\n}\\n\\nfragment NavigationMenuItemFields on NavigationMenuItem {\\n  id\\n  type\\n  userWorkspaceId\\n  targetRecordId\\n  targetObjectMetadataId\\n  viewId\\n  parentId\\n  name\\n  link\\n  nativePageKey\\n  builtInSec"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindManyCommandMenuItems\",\"variables\":{},\"query\":\"query FindManyCommandMenuItems {\\n  commandMenuItems {\\n    ...CommandMenuItemFields\\n    __typename\\n  }\\n}\\n\\nfragment CommandMenuItemFields on CommandMenuItem {\\n  id\\n  universalIdentifier\\n  applicationId\\n  coreWorkflowVersionId\\n  workflowVersionId\\n  frontComponentId\\n  frontComponent {\\n    id\\n    name\\n    isHeadless\\n "
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindManyFrontComponents\",\"variables\":{},\"query\":\"query FindManyFrontComponents {\\n  frontComponents {\\n    id\\n    name\\n    applicationId\\n    builtComponentChecksum\\n    builtComponentPath\\n    componentName\\n    createdAt\\n    description\\n    isHeadless\\n    widgetAvailability {\\n      pageLayoutType\\n      objectMetadataId\\n      __typename\\n    }\\n    sourceComponentPath\\n "
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n  "
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"96afdc57-9fe6-4773-b39c-1d8cade53355\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscri"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"96afdc57-9fe6-4773-b39c-1d8cade53355\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "postData": "{\"operationName\":\"AggregateProbes\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateProbes($filter: ProbeFilterInput) {\\n  probes(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "postData": "{\"operationName\":\"FindManyProbes\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyProbes($filter: ProbeFilterInput, $orderBy: [ProbeOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  probes(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      node"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"96afdc57-9fe6-4773-b39c-1d8cade53355\",\"queryId\":\"record-table-empty-probe\",\"operationSignature\":{\"objectNameSingular\":\"probe\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "postData": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            "
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"96afdc57-9fe6-4773-b39c-1d8cade53355\",\"queryId\":\"record-table-virtualized-probe\",\"operationSignature\":{\"objectNameSingular\":\"probe\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/probes\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sess"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"query\":\"subscription OnEventSubscription($eventStreamId: String!) {\\n  onEventSubscription(eventStreamId: $eventStreamId) {\\n    eventStreamId\\n    objectRecordEventsWithQueryIds {\\n      objectRecordEvent {\\n        action\\n        objectNameSingular\\n        recordId\\n        userId\\n        workspaceMemberId\\n        properties {\\n          updatedFields\\n          before\\n          after\\n  "
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"GetCurrentUser\",\"variables\":{},\"query\":\"query GetCurrentUser {\\n  currentUser {\\n    ...UserQueryFragment\\n    __typename\\n  }\\n}\\n\\nfragment WorkspaceMemberQueryFragment on WorkspaceMember {\\n  id\\n  name {\\n    firstName\\n    lastName\\n    __typename\\n  }\\n  colorScheme\\n  uiScale\\n  openRecordIn\\n  avatarUrl\\n  locale\\n  userEmail\\n  userId\\n  userWorkspaceId\\n  timeZone\\n  da"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindMinimalMetadata\",\"variables\":{},\"query\":\"query FindMinimalMetadata {\\n  minimalMetadata {\\n    objectMetadataItems {\\n      id\\n      nameSingular\\n      namePlural\\n      labelSingular\\n      labelPlural\\n      icon\\n      isActive\\n      isSystem\\n      isRemote\\n      __typename\\n    }\\n    views {\\n      id\\n      type\\n      key\\n      objectMetadataId\\n      __typename\\"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"GetPublicWorkspaceDataByDomain\",\"variables\":{\"origin\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001\"},\"query\":\"query GetPublicWorkspaceDataByDomain($origin: String!) {\\n  getPublicWorkspaceDataByDomain(origin: $origin) {\\n    id\\n    logo\\n    displayName\\n    workspaceUrls {\\n      ...WorkspaceUrlsFragment\\n      __typename\\n    }\\n    authProviders {\\n      sso {\\n       "
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"FindManyApplications\",\"variables\":{},\"query\":\"query FindManyApplications {\\n  findManyApplications {\\n    id\\n    name\\n    description\\n    logoUrl\\n    version\\n    universalIdentifier\\n    applicationRegistrationId\\n    applicationRegistration {\\n      id\\n      latestAvailableVersion\\n      sourceType\\n      __typename\\n    }\\n    requestedRoleId\\n    grantRoleId\\n    __typen"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"MyConnectedAccounts\",\"variables\":{},\"query\":\"query MyConnectedAccounts {\\n  myConnectedAccounts {\\n    id\\n    handle\\n    provider\\n    authFailedAt\\n    authFailedReason\\n    archivedAt\\n    scopes\\n    handleAliases\\n    lastSignedInAt\\n    userWorkspaceId\\n    connectionProviderId\\n    applicationId\\n    name\\n    scope\\n    lastCredentialsRefreshedAt\\n    connectionParameter"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"d69d19a8-d413-449e-bfcc-bf887225c195\",\"queryId\":\"agent-chat-thread-participant-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThreadParticipant\",\"variables\":{\"filter\":{\"workspaceMemberId\":{\"eq\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"}}}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscri"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"d69d19a8-d413-449e-bfcc-bf887225c195\",\"queryId\":\"agent-chat-thread-record-operations\",\"operationSignature\":{\"objectNameSingular\":\"agentChatThread\",\"variables\":{}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"TrackAnalytics\",\"variables\":{\"type\":\"PAGEVIEW\",\"name\":\"Twenty\",\"properties\":{\"pathname\":\"/objects/probes\",\"locale\":\"en-US\",\"userAgent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36\",\"href\":\"http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/probes\",\"referrer\":\"\",\"timeZone\":\"Asia/Saigon\",\"sess"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "postData": "{\"operationName\":\"AggregateProbes\",\"variables\":{\"filter\":{}},\"query\":\"query AggregateProbes($filter: ProbeFilterInput) {\\n  probes(filter: $filter) {\\n    totalCount\\n    __typename\\n  }\\n}\"}"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "postData": "{\"operationName\":\"FindManyProbes\",\"variables\":{\"filter\":{},\"limit\":60,\"orderBy\":[{\"position\":\"AscNullsFirst\"}]},\"query\":\"query FindManyProbes($filter: ProbeFilterInput, $orderBy: [ProbeOrderByInput], $lastCursor: String, $limit: Int, $offset: Int) {\\n  probes(\\n    filter: $filter\\n    orderBy: $orderBy\\n    first: $limit\\n    after: $lastCursor\\n    offset: $offset\\n  ) {\\n    edges {\\n      node"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"d69d19a8-d413-449e-bfcc-bf887225c195\",\"queryId\":\"record-table-empty-probe\",\"operationSignature\":{\"objectNameSingular\":\"probe\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\n}\"}"
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql",
+      "postData": "{\"operationName\":\"FindOneWorkspaceMember\",\"variables\":{\"objectRecordId\":\"b7bf8ab6-c78f-4c8b-ae4f-90e0fd366083\"},\"query\":\"query FindOneWorkspaceMember($objectRecordId: UUID!) {\\n  workspaceMember(filter: {id: {eq: $objectRecordId}}) {\\n    __typename\\n    accountOwnerForCompanies {\\n      edges {\\n        node {\\n          __typename\\n          domainName {\\n            primaryLinkUrl\\n            "
+    },
+    {
+      "method": "POST",
+      "url": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/metadata",
+      "postData": "{\"operationName\":\"AddQueryToEventStream\",\"variables\":{\"input\":{\"eventStreamId\":\"d69d19a8-d413-449e-bfcc-bf887225c195\",\"queryId\":\"record-table-virtualized-probe\",\"operationSignature\":{\"objectNameSingular\":\"probe\",\"variables\":{\"filter\":{},\"orderBy\":[{\"position\":\"AscNullsFirst\"}]}}}},\"query\":\"mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {\\n  addQueryToEventStream(input: $input)\\"
+    }
+  ]
+}

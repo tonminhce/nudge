@@ -1,0 +1,42 @@
+{
+  "target": "nudge",
+  "origin": "http://127.0.0.1:3089",
+  "capturedAt": "2026-12-04T10:31:27.086Z",
+  "results": [
+    {
+      "route": "/objects/people",
+      "rows": 1,
+      "withHandle": 1,
+      "url": "/objects/people",
+      "title": "Search⌘ KWWL CookieHomeSettingsOpenedPeopleWorkspaceCompanie"
+    },
+    {
+      "route": "/objects/companies",
+      "rows": 2,
+      "withHandle": 2,
+      "url": "/objects/companies",
+      "title": "Search⌘ KWWL CookieHomeSettingsOpenedCompaniesWorkspaceCompa"
+    },
+    {
+      "route": "/objects/messages",
+      "rows": 0,
+      "withHandle": 0,
+      "url": "/objects/messages",
+      "title": "Search⌘ KWWL CookieHomeSettingsWorkspaceCompaniesDashboardsN"
+    },
+    {
+      "route": "/objects/messageThreads",
+      "rows": 0,
+      "withHandle": 0,
+      "url": "/objects/messageThreads",
+      "title": "Search⌘ KWWL CookieHomeSettingsWorkspaceCompaniesDashboardsN"
+    },
+    {
+      "route": "/objects/messageLists",
+      "rows": 0,
+      "withHandle": 0,
+      "url": "/objects/messageLists",
+      "title": "Search⌘ KWWL CookieHomeSettingsWorkspaceCompaniesDashboardsN"
+    }
+  ]
+}

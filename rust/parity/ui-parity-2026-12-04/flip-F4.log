@@ -1,5 +1,5 @@
    Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.89s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.73s
      Running unittests src/main.rs (/tmp/nudge-target-ui-parity-native/debug/deps/nudge_front_app-1784108bb922ffa0)
 
 running 1 test
@@ -9,7 +9,7 @@ failures:
 
 ---- record_index::tests::the_filter_cta_css_does_not_fade_the_panel stdout ----
 
-thread 'record_index::tests::the_filter_cta_css_does_not_fade_the_panel' (43240791) panicked at crates/front-app/src/record_index.rs:7357:9:
+thread 'record_index::tests::the_filter_cta_css_does_not_fade_the_panel' (43432092) panicked at crates/front-app/src/record_index.rs:7476:9:
 the reference filter dropdown does not fade its panel: .record-index-toolbar-button {
   box-sizing: border-box;
   padding: 0 var(--t-spacing-2);
@@ -129,6 +129,6 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 failures:
     record_index::tests::the_filter_cta_css_does_not_fade_the_panel
 
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 501 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 502 filtered out; finished in 0.00s
 
 error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
