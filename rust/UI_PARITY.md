@@ -12425,13 +12425,13 @@ Instrument: `bash rust/tools/auth-e2e.sh` against the lane server on `:3047` (da
 `nudge_ui_parity`, redis `:6391`). Wire captures under
 `rust/parity/auth-transport-2/legs/` (JWT values and fixture passwords masked, 0 `eyJ` hits).
 
-Counts below are **HTTP call sites**, not assertions. Re-measured on tip `2d272aa1` with a
-request-shaped instrument (a line whose first argument to `post`/`get`/`at_capture`/
-`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`/`sso_get_redirect`/`sso_post_form` is an
-`/auth/**` path): **177 sites, 44 moved to the metadata plane, 133 still REST across 38 distinct
-paths, of which 31 are cookie-carried** (28 through `post_cookie_flow`/`get_cookie_flow`/`imp_post`/
-`imp_get`, 2 passing an explicit `cookie: twenty-session` header, 1 `at_capture` that reads
-`SET_COOKIE`). The figures this section carried before
+Counts below are **HTTP call sites**, not assertions. Re-measured on tip `b0aaf6a2` (first at
+`2d272aa1`) with a request-shaped instrument (a line whose first argument to
+`post`/`get`/`at_capture`/`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`/
+`sso_get_redirect`/`sso_post_form` is an `/auth/**` path): **177 sites, 44 moved to the metadata
+plane, 133 still REST across 38 distinct paths, of which 31 are cookie-carried** (28 through
+`post_cookie_flow`/`get_cookie_flow`/`imp_post`/`imp_get`, 2 passing an explicit
+`cookie: twenty-session` header, 1 `at_capture` that reads `SET_COOKIE`). The figures this section carried before
 (`178 / 30 / 148`) came from an occurrence-shaped census that also counted a path appearing in a
 label or comment on a request line; the moved and blocked counts are superseded by the numbers above,
 and `rust/parity/auth-transport-2/REGISTER-DROP-CENSUS-2026-12-04.md` separately counts 259
@@ -12586,30 +12586,63 @@ legs of its own: `/auth/sign-up` `:100`, `/auth/login-token` `:130` `:149` `:196
 those paths are the ones this lane just moved inside `auth-e2e.sh`, so a registration drop that makes
 `auth-e2e.sh` green still breaks that tool. The drop owner has to take `email-flow-e2e.py` with it.
 
+### Re-probe on the merged tip: which block reasons survive the real roots
+
+`rust/parity/auth-transport-2/legs/block-reason-reprobe-2026-12-04.json` - 28 root names, one
+anonymous `POST /metadata` each on `:3047`, classified from the wire. `STUB_ROOTS` parses to **342**
+entries and none of the six roots `1b3b4a1d` made real is among them; `dispatch_public` carries
+**16** arms (`metadata/api/handlers.rs:1419`-`:1461`). Of the 28 probed names, **5** have a public arm
+(the reset/verification family this lane moved), and for every other name the arm column is `0`:
+
+| anonymous answer class | names | meaning for a moved leg |
+| --- | --- | --- |
+| argument validation error | 19 | the field is typed from the stub table, not served - a leg would carry real arguments into a canned node |
+| `UNAUTHENTICATED` / `Missing authentication token` | 5 | the authenticated plane is reached first, so the public arm does not exist; with a bearer the answer is shape-only (the `getRoles` capture above) |
+| `Cannot query field "X" on type` | 4 | no root on either plane |
+
+So the stub block reason survives in full for invitations, impersonation, roles/api-keys, the 2FA
+family, workspace lifecycle and SSO; only the reset/verification rows left it, and `signUp` moved from
+"stub" to "real root, narrower DTO". Caveat recorded in the artifact: names absent from `STUB_ROOTS`
+were probed with the `mutation` kind, so their message is operation-kind dependent - `getRoles` is a
+Query root dispatched at `metadata/api/handlers.rs:226`, and `validatePasswordResetToken` is
+`OperationKind::Query` (`metadata/api/operation_kind.rs:141`).
+
+The same artifact stamps the REST side: `/auth/email-password-reset-link`,
+`/auth/validate-password-reset-token`, `/auth/update-password-via-reset-token`,
+`/auth/resend-email-verification-token` and `/auth/check-user` answer **404** on the lane build, while
+`/auth/sign-up` (422) and `/auth/workspace-invitations` (401) are still registered.
+
 ### Harness totals as measured
 
-| run | harness tip | server build | checks | failures |
+| run | harness state | server build | checks | failures |
 | --- | --- | --- | --- | --- |
-| default, grace `60s` | `587fc96e` | 20:58, four reset/verification registrations already dropped (those paths answer 404) | 396 | 21 |
-| default, grace `60s` | `587fc96e` | 20:37, same tree, registrations present | 396 | 21 |
-| default, grace `60s` | `36191712` (pre-merge, pre-move) | lane build, 13:xx | 378 | 21 |
-| earlier in this lane, pre-pollution | `36191712` | lane build | 393 | 6 |
+| A | tip `587fc96e` + the 14 reset/verification moves | 20:58, four reset/verification registrations already dropped (those paths answer 404) | 396 | 21 |
+| B | same harness | 20:37, registrations still present | 396 | 21 |
+| C | same tip, before the moves | post-`1b3b4a1d` build | 378 | 21 |
+| D | same harness as C | pre-`1b3b4a1d` build | 378 | 21 |
+| E | `36191712`, before this lane merged | lane build, `nudge_ui_parity` unpolluted | 393 | 6 |
 
-The load-bearing row is the first: the lane server rebuilt at 20:58 answers **404** on
+A and B are the load-bearing pair: the 20:58 build answers **404** on
 `/auth/email-password-reset-link`, `/auth/validate-password-reset-token`,
 `/auth/update-password-via-reset-token`, `/auth/resend-email-verification-token` and
 `/auth/check-user`, and the suite still reports **47 `tokens:` checks with 0 failures** - the moved
-legs do not fall back to REST. `ZEROES=0` in the same run, so no leg failed on a dropped connection.
+legs do not fall back to REST. `ZEROES=0` in run A, so no leg failed on a dropped connection.
 
-The 21 default-mode failures split 15 impersonation legs (`impersonation token exchange`,
+The check total grew 378 → 382 → 396 as the move groups landed, not because a moved leg counts twice:
+the reset block in `rust/tools/e2e/account-tokens.inc.sh` used to be gated on finding the link in the
+server log, which the lane instance never prints (delivery is enqueued and no in-process email worker
+runs there), so 18 legs were silently skipped. Minting a live `PASSWORD_RESET_TOKEN` row the way the
+verification legs mint `EMAIL_VERIFICATION_TOKEN` made that block execute.
+
+The 21 failures split 15 impersonation legs (`impersonation token exchange`,
 `founder impersonates target cross workspace`, `me as impersonated target`, `stop impersonation`,
 `me after restore` and their `check_value` companions), 2 SAML URL legs, and 4 pre-existing
 divergences. All 15 trace to `rust/tools/e2e/impersonation-success.inc.sh:32`-`:35`, which selects the
 admin by earliest `createdAt` among `canImpersonate` users: repeated suite runs by other sessions on
 `nudge_ui_parity` (263 workspaces) moved that row, so the leg authenticates as someone else and gets
-`Missing authentication token`/401. Proven an environment event, not a verdict: the same tree replayed
-against the pre-merge binary produced the identical 21-line fail set (`IDENTICAL_FAIL_SET`), the count
-went 6 → 21 as the database filled rather than as the harness changed, and no assertion was edited to
+`Missing authentication token`/401. C and D are the A/B that proves it - the identical 21-line fail set
+reproduces against a binary that predates `1b3b4a1d` on the same tree and database, and the count went
+6 → 21 as the database filled (E vs C) rather than as the harness changed. No assertion was edited to
 get here. The two SAML legs and `rest: unauthenticated list` (port answer 403 where the reference
 answers 401) are carried in `rust/parity/auth-transport-2/` from earlier batches.
 
