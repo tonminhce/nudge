@@ -219,3 +219,34 @@ artefact.
 An earlier attempt at this flip removed the `Err`-arm call and duplicated the `Ok(_)`-arm one, which kept
 the count at three. That cycle was discarded (the pin would have stayed green on broken product code) and
 replaced by the single-line deletion above.
+
+## 7. The account-status migration (`the_account_status_probe_reads_the_metadata_plane_and_labels_its_own_operation`)
+
+`pages/onboarding.rs` already carries the label pin for its own file; `auth.rs` had none, so the
+`checkUserExists` move ships with one. Four product-slice guards: no `"/auth/check-user"` literal, exactly
+one `query CheckUserExists` declaration, exactly one `.operation_name("CheckUserExists")` label, and exactly
+one `response["checkUserExists"]["exists"]` accessor.
+
+    FLIP: label -> "CheckUserExist" (the document still declares CheckUserExists)
+    cargo test -p nudge-front-app --bin nudge-front-app the_account_status_probe -j 2
+      FLIP_RC=101
+      auth::tests::the_account_status_probe_reads_the_metadata_plane_and_labels_its_own_operation ... FAILED
+      panicked at crates/front-app/src/auth.rs:579:9:
+      assertion `left == right` failed: the label sent matches the operation the document declares
+      test result: FAILED. 0 passed; 1 failed; 506 filtered out
+
+    RESTORE: label back
+      FMT_RC=0
+      cargo test -p nudge-front-app --bin nudge-front-app            -> FRONT_RC=0, 506 passed; 0 failed; 1 ignored
+      cargo clippy -j 2 -p nudge-front-app --target wasm32-unknown-unknown --all-targets -- -D warnings -> 0
+
+The flip lands on the label leg rather than the accessor leg, which is the point: this is the exact defect
+that put the invite page on `/welcome`, so the pin is written to fail on it.
+
+**Both-side wire evidence before the move.** `query CheckUserExists($email: String!) { checkUserExists(email:
+$email) { exists availableWorkspacesCount isEmailVerified } }` answers byte-identically on the port
+(`:3067`) and the read-only reference (`:3001`): a known address returns
+`{"data":{"checkUserExists":{"exists":true,"availableWorkspacesCount":1,"isEmailVerified":false}}}` and an
+unknown one `{"exists":false,"availableWorkspacesCount":0,"isEmailVerified":false}`. The REST route was left
+registered — `POST /auth/check-user` still answers `{"exists":true}` `200` on this lane tip — because the
+registrations drop only after the last of the six remaining paths moves.
