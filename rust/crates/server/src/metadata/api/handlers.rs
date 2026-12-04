@@ -1404,9 +1404,7 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     EMAIL_PASSWORD_RESET_LINK_FIELD,
     FIND_WORKSPACE_FROM_INVITE_HASH_FIELD,
     GET_AUTH_TOKENS_FROM_LOGIN_TOKEN_FIELD,
-    "getAuthTokensFromOTP",
     "getAuthTokensFromSSOExchangeToken",
-    "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
     "getAuthorizationUrlForSSO",
     GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD,
     RENEW_TOKEN_FIELD,
@@ -1424,11 +1422,6 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
 pub fn is_public_metadata_root_field(name: &str) -> bool {
     PUBLIC_AUTH_ROOT_FIELDS.contains(&name)
         || matches!(name, PUBLIC_WORKSPACE_DATA_FIELD | TRACK_ANALYTICS_FIELD)
-}
-
-fn anonymous_stub_answer(name: &str) -> Option<Value> {
-    let root = super::service::stub_root(name)?;
-    Some(super::service::stub_root_value(root.return_type))
 }
 
 pub async fn dispatch_public(
@@ -1471,12 +1464,15 @@ pub async fn dispatch_public(
         VERIFY_EMAIL_AND_GET_LOGIN_TOKEN_FIELD => {
             verify_email_and_get_login_token(state, selection, variables).await
         }
-        name => match anonymous_stub_answer(name) {
-            Some(node) => Ok(node),
-            None => Err(GraphQlError::validation(format!(
-                "Cannot query field \"{name}\" on type."
-            ))),
-        },
+        _ => {
+            let mut payload = ResponsePayload::errors(vec![auth_graphql_error(
+                &AuthError::missing_authentication_token(),
+            )]);
+
+            payload.data = Some(Value::Null);
+
+            return payload;
+        }
     };
 
     match result {
@@ -5660,6 +5656,37 @@ mod tests {
     }
 
     #[test]
+    fn the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them() {
+        for root in [
+            "getAuthTokensFromOTP",
+            "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+        ] {
+            assert!(
+                !is_public_metadata_root_field(root),
+                "{root} answers an unauthenticated caller with \
+                 {{\"code\":\"UNAUTHENTICATED\",\"subCode\":\"UNAUTHENTICATED\",\"message\":\
+                 \"Token invalid.\"}} on the reference's /metadata plane, so it is guarded there \
+                 and must not bypass the credential check here"
+            );
+        }
+
+        for root in [
+            "getAuthTokensFromSSOExchangeToken",
+            "getAuthorizationUrlForSSO",
+            "signUpInWorkspace",
+            "verifyEmailAndGetWorkspaceAgnosticToken",
+        ] {
+            assert!(
+                is_public_metadata_root_field(root),
+                "{root} reaches its resolver on the reference without any credential \
+                 (measured frames: BAD_USER_INPUT \"Invalid SSO exchange token\", NOT_FOUND \
+                 \"Identity Provider not found\", BAD_USER_INPUT \"email must be an email\", \
+                 FORBIDDEN \"Invalid email verification token\"), so the port keeps it public"
+            );
+        }
+    }
+
+    #[test]
     fn origin_hostnames_drop_scheme_port_and_path() {
         assert_eq!(
             origin_hostname("http://127.0.0.1:3001/objects/people").as_deref(),
@@ -6616,6 +6643,71 @@ mod tests {
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn a_root_the_reference_guards_is_refused_anonymously_not_answered_with_a_stub() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the anonymous-refusal test state");
+
+        for (document, root) in [
+            (
+                r#"mutation otp { getAuthTokensFromOTP(otp: "000000", loginToken: "not-a-real-login-token", origin: "http://127.0.0.1:3001") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#,
+                "getAuthTokensFromOTP",
+            ),
+            (
+                r#"mutation recovery { getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode: "AAAAAA", loginToken: "not-a-real-login-token", origin: "http://127.0.0.1:3001") { tokens { accessOrWorkspaceAgnosticToken { token } } } }"#,
+                "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
+            ),
+        ] {
+            let selected = selected_root(document);
+            let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+            let rendered = payload.to_json();
+
+            assert_eq!(
+                rendered["data"],
+                Value::Null,
+                "the public dispatch may not answer `{root}` with the stub node any more: the \
+                 reference refuses it, so the port carries a null data node like the reference's \
+                 own refusal frame: {rendered}"
+            );
+            let error = payload
+                .errors
+                .first()
+                .expect("a guarded root answered anonymously is refused, not empty");
+
+            assert_eq!(
+                (error.code, error.message.as_str()),
+                ("UNAUTHENTICATED", "Missing authentication token",),
+                "the reference's credential-less /metadata refusal is UNAUTHENTICATED \
+                 \"Token invalid.\" because its guard reads the loginToken argument; the port's \
+                 refusal for the same guarded root carries the missing-token text the reference \
+                 uses for a header-less caller: {:?}",
+                error
+            );
+            assert_eq!(
+                error.extensions["subCode"],
+                json!("UNAUTHENTICATED"),
+                "the refusal stays identifiable as the credential-less case: {:?}",
+                error.extensions
+            );
+            assert_eq!(
+                error.extensions["userFriendlyMessage"],
+                json!("You must be authenticated to perform this action."),
+                "the reference's friendly text for a credential-less caller, captured verbatim: {:?}",
+                error.extensions
+            );
+        }
     }
 
     #[tokio::test]
