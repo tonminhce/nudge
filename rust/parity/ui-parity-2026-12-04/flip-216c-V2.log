@@ -1,0 +1,33 @@
+   Compiling nudge-front-app v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/ui-parity/rust/crates/front-app)
+warning: unused variable: `roved`
+    --> crates/front-app/src/record_index.rs:1915:9
+     |
+1915 |     let roved = state.focused;
+     |         ^^^^^ help: if this is intentional, prefix it with an underscore: `_roved`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nudge-front-app` (bin "nudge-front-app" test) generated 1 warning (run `cargo fix --bin "nudge-front-app" -p nudge-front-app --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.97s
+     Running unittests src/main.rs (/tmp/nudge-target-ui-parity/debug/deps/nudge_front_app-1784108bb922ffa0)
+
+running 1 test
+test record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list ... FAILED
+
+failures:
+
+---- record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list stdout ----
+
+thread 'record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list' (44434179) panicked at crates/front-app/src/record_index.rs:7359:13:
+assertion `left == right` failed: the reference keeps exactly one tabbable row, the first option, and the rest at -1: <div class="record-column-add-search"><input type="search" autocomplete="off" placeholder="Search fields" aria-label="Search fields" data-dropdown-search="" data-variant="plain" class="record-column-add-search-input"></div><div data-orientation="horizontal" role="separator" aria-orientation="horizontal" class="t-separator"></div><div role="group" data-scrollable="true" class="record-column-add-group"><button type="button" data-dropdown-item="" data-dropdown-option-item="" data-indicator="none" tabindex="-1" class="record-column-add-option"><span aria-hidden="true" class="record-column-add-option-icon"><!></span><span class="record-column-add-option-label">name</span></button><button type="button" data-dropdown-item="" data-dropdown-option-item="" data-indicator="none" tabindex="-1" class="record-column-add-option"><span aria-hidden="true" class="record-column-add-option-icon"><!></span><span class="record-column-add-option-label">company</span></button><!></div><div data-orientation="horizontal" role="separator" aria-orientation="horizontal" class="t-separator"></div><div class="record-column-add-group"><button type="button" data-dropdown-item="" data-indicator="none" tabindex="-1" class="record-column-add-option"><span aria-hidden="true" class="record-column-add-option-icon"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="tabler-icon tabler-icon-settings"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065"></path><path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"></path></svg></span><span class="record-column-add-option-label">Customize fields</span></button></div>
+  left: ["-1", "-1", "-1"]
+ right: ["0", "-1", "-1"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    record_index::tests::the_add_column_popup_moves_the_focus_into_its_option_list
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 522 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-front-app --bin nudge-front-app`
