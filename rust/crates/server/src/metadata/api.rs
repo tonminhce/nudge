@@ -268,7 +268,9 @@ fn unaccepted_type_word(value: &Value) -> Option<&'static str> {
 }
 
 fn form_field(raw: &str) -> String {
-    raw.to_string()
+    percent_encoding::percent_decode_str(&raw.replace('+', " "))
+        .decode_utf8_lossy()
+        .into_owned()
 }
 
 fn form_payload(bytes: &[u8], headers: &HeaderMap) -> RequestPayload {
