@@ -2,14 +2,14 @@
   "scenario": "command-menu",
   "theme": "light",
   "nodeCount": {
-    "ref": 578,
-    "port": 358
+    "ref": 114,
+    "port": 223
   },
   "rect": {
     "ref": {
-      "x": 0,
+      "x": 1040,
       "y": 0,
-      "w": 1440,
+      "w": 400,
       "h": 900
     },
     "port": {
@@ -33,11 +33,11 @@
   ],
   "style": {
     "compared": 42,
-    "same": 27,
+    "same": 34,
     "differing": [
       {
         "prop": "position",
-        "ref": "static",
+        "ref": "relative",
         "port": "fixed",
         "deltaPx": null
       },
@@ -48,64 +48,16 @@
         "deltaPx": null
       },
       {
-        "prop": "inset",
-        "ref": "auto",
-        "port": "0px 0px 0px 1040px",
-        "deltaPx": null
-      },
-      {
-        "prop": "top",
-        "ref": "auto",
-        "port": "0px",
-        "deltaPx": null
-      },
-      {
-        "prop": "right",
-        "ref": "auto",
-        "port": "0px",
-        "deltaPx": null
-      },
-      {
-        "prop": "bottom",
-        "ref": "auto",
-        "port": "0px",
-        "deltaPx": null
-      },
-      {
         "prop": "left",
-        "ref": "auto",
+        "ref": "0px",
         "port": "1040px",
-        "deltaPx": null
-      },
-      {
-        "prop": "width",
-        "ref": "1440px",
-        "port": "400px",
-        "deltaPx": -1040
+        "deltaPx": 1040
       },
       {
         "prop": "max-width",
         "ref": "none",
         "port": "1440px",
         "deltaPx": null
-      },
-      {
-        "prop": "display",
-        "ref": "block",
-        "port": "flex",
-        "deltaPx": null
-      },
-      {
-        "prop": "flex-direction",
-        "ref": "row",
-        "port": "column",
-        "deltaPx": null
-      },
-      {
-        "prop": "background-color",
-        "ref": "rgba(0, 0, 0, 0)",
-        "port": "color(display-p3 1 1 1)",
-        "deltaPx": 3
       },
       {
         "prop": "transform",
@@ -124,23 +76,29 @@
         "ref": "0s",
         "port": "0.3s",
         "deltaPx": 0.3
+      },
+      {
+        "prop": "overflow",
+        "ref": "hidden",
+        "port": "visible",
+        "deltaPx": null
       }
     ]
   },
   "timing": {
     "enterMs": {
-      "ref": null,
-      "port": 300.9,
-      "delta": null
+      "ref": 300.1,
+      "port": 315.5,
+      "delta": 15.4
     },
     "exitMs": {
-      "ref": 324.3,
-      "port": 308.1,
-      "delta": -16.2
+      "ref": 309.8,
+      "port": 310.4,
+      "delta": 0.6
     },
     "sampleMedianMs": {
-      "ref": 6.1,
-      "port": 5.7
+      "ref": 5.7,
+      "port": 6.3
     },
     "transition": {
       "ref": "all / 0s / ease",
@@ -182,6 +140,7 @@
       "FindAllViews",
       "FindFieldsWidgetViews",
       "FindTableWidgetViews",
+      "FindManyCommandMenuItems",
       "FindManyPeople",
       "AggregatePeople",
       "OnEventSubscription",
@@ -201,39 +160,30 @@
       "/objects/people"
     ],
     "recordMode": {
-      "ref": [
-        "SIDE_PANEL",
-        "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-      ],
-      "port": "SIDE_PANEL"
+      "ref": null,
+      "port": null
     },
     "timingPath": "open/exit-frames",
     "refShapes": {
-      "/objects/people": 5
+      "/objects/people": 2
     },
     "portShapes": {
-      "/objects/people": 5
+      "/objects/people": 2
     },
     "refOk": true,
     "portOk": true,
     "refLandedUrls": [
       "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-      "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
       "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
     ],
     "portLandedUrls": [
-      "http://127.0.0.1:3081/objects/people",
-      "http://127.0.0.1:3081/objects/people",
-      "http://127.0.0.1:3081/objects/people",
-      "http://127.0.0.1:3081/objects/people",
-      "http://127.0.0.1:3081/objects/people"
+      "http://127.0.0.1:3041/objects/people",
+      "http://127.0.0.1:3041/objects/people"
     ],
     "refOffRoute": [],
     "portOffRoute": [],
     "refCapSources": [
-      "fallback:portal-root-of-focused-input"
+      "primary"
     ],
     "portCapSources": [
       "primary"
