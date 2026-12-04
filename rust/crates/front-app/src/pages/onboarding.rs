@@ -73,7 +73,26 @@ pub const LOGIN_TOKEN_EXCHANGE_MUTATION: &str = r#"mutation GetAuthTokensFromLog
   }
 }"#;
 
-pub const VERIFY_EMAIL_REST_PATH: &str = "/auth/verify-email";
+pub const VERIFY_EMAIL_OPERATION: &str = "VerifyEmailAndGetLoginToken";
+pub const VERIFY_EMAIL_MUTATION: &str = r#"
+mutation VerifyEmailAndGetLoginToken($email: String!, $emailVerificationToken: String!, $origin: String!) {
+  verifyEmailAndGetLoginToken(email: $email, emailVerificationToken: $emailVerificationToken, origin: $origin) {
+    loginToken {
+      token
+    }
+    workspaceUrls {
+      subdomainUrl
+      customUrl
+    }
+  }
+}"#;
+pub const PUBLIC_WORKSPACE_OPERATION: &str = "GetPublicWorkspaceDataByDomain";
+pub const PUBLIC_WORKSPACE_QUERY: &str = r#"
+query GetPublicWorkspaceDataByDomain($origin: String!) {
+  getPublicWorkspaceDataByDomain(origin: $origin) {
+    id
+  }
+}"#;
 pub const RESEND_VERIFICATION_OPERATION: &str = "ResendEmailVerificationToken";
 pub const RESEND_VERIFICATION_QUERY: &str = r#"
 mutation ResendEmailVerificationToken($email: String!, $origin: String!) {
@@ -353,25 +372,13 @@ const EMAIL_VERIFICATION_FRIENDLY_MESSAGES: &[(&str, &str)] = &[
     ),
 ];
 
-fn email_verification_friendly_message(error: &ClientError) -> Option<String> {
-    let ClientError::Response { code, .. } = error else {
-        return None;
-    };
-    code.as_deref().and_then(|code| {
+fn friendly_message_for_code(code: Option<&str>) -> Option<String> {
+    code.and_then(|code| {
         EMAIL_VERIFICATION_FRIENDLY_MESSAGES
             .iter()
             .find(|(name, _)| *name == code)
             .map(|(_, message)| (*message).to_string())
     })
-}
-
-async fn post_email_verification_json(path: &str, body: Value) -> Result<Value, String> {
-    BrowserGraphQLClient::new()
-        .post_json(&server_url(), path, body)
-        .await
-        .map_err(|error| {
-            email_verification_friendly_message(&error).unwrap_or_else(|| auth_error_message(error))
-        })
 }
 
 async fn execute_metadata(operation: &str, query: &str, variables: Value) -> Result<Value, String> {
@@ -443,14 +450,7 @@ async fn metadata_flow_node(
         .map_err(auth_error_message)?;
     let data = response.into_data().map_err(|error| {
         metadata_user_friendly_message(&error)
-            .or_else(|| {
-                metadata_error_code(&error).and_then(|code| {
-                    EMAIL_VERIFICATION_FRIENDLY_MESSAGES
-                        .iter()
-                        .find(|(name, _)| *name == code)
-                        .map(|(_, message)| (*message).to_string())
-                })
-            })
+            .or_else(|| friendly_message_for_code(metadata_error_code(&error)))
             .unwrap_or_else(|| auth_error_message(error))
     })?;
     data.get(root)
@@ -478,6 +478,13 @@ async fn apply_login_token(login_token: &str) -> Result<String, String> {
     )
     .await?;
     access_token_from(&exchanged).ok_or_else(|| String::from("Unable to sign in to this workspace"))
+}
+
+fn workspace_id_from(node: &Value) -> Option<String> {
+    node.get("id")
+        .and_then(Value::as_str)
+        .filter(|id| !id.is_empty())
+        .map(str::to_string)
 }
 
 async fn apply_session(auth: AuthState, token: String, workspace_id: String) {
@@ -713,9 +720,24 @@ pub fn VerifyEmailPage() -> impl IntoView {
         let auth = auth.clone();
         let navigate = navigate.clone();
         spawn_scoped(async move {
-            let result = post_email_verification_json(
-                VERIFY_EMAIL_REST_PATH,
-                json!({ "email": email_value, "emailVerificationToken": token_value }),
+            let workspace_id = metadata_flow_node(
+                PUBLIC_WORKSPACE_OPERATION,
+                PUBLIC_WORKSPACE_QUERY,
+                "getPublicWorkspaceDataByDomain",
+                json!({ "origin": current_origin() }),
+            )
+            .await
+            .ok()
+            .and_then(|workspace| workspace_id_from(&workspace));
+            let result = metadata_flow_node(
+                VERIFY_EMAIL_OPERATION,
+                VERIFY_EMAIL_MUTATION,
+                "verifyEmailAndGetLoginToken",
+                json!({
+                    "email": email_value,
+                    "emailVerificationToken": token_value,
+                    "origin": current_origin()
+                }),
             )
             .await;
             match result {
@@ -727,15 +749,12 @@ pub fn VerifyEmailPage() -> impl IntoView {
                         .and_then(Value::as_str)
                         .unwrap_or_default()
                         .to_string();
-                    let workspace_id = data
-                        .get("workspace")
-                        .and_then(|workspace| workspace.get("id"))
-                        .and_then(Value::as_str)
-                        .unwrap_or_default()
-                        .to_string();
-                    if login_token.is_empty() || workspace_id.is_empty() {
+                    if login_token.is_empty() {
                         return;
                     }
+                    let Some(workspace_id) = workspace_id else {
+                        return;
+                    };
                     if let Ok(access_token) = apply_login_token(&login_token).await {
                         apply_session(auth.clone(), access_token, workspace_id).await;
                         navigate(REJECT_TARGET, Default::default());
@@ -1069,25 +1088,35 @@ mod tests {
             code: Some(code.to_string()),
         };
         assert_eq!(
-            email_verification_friendly_message(&response("INVALID_TOKEN")).as_deref(),
+            friendly_message_for_code(Some("INVALID_TOKEN")).as_deref(),
             Some("There is an issue with your token. Please try again.")
         );
         assert_eq!(
-            email_verification_friendly_message(&response("TOKEN_EXPIRED")).as_deref(),
+            friendly_message_for_code(Some("TOKEN_EXPIRED")).as_deref(),
             Some("There is an issue with your token. Please try again.")
         );
         assert_eq!(
-            email_verification_friendly_message(&response("RATE_LIMIT_EXCEEDED")).as_deref(),
+            friendly_message_for_code(Some("RATE_LIMIT_EXCEEDED")).as_deref(),
             Some("Too many requests. Please try again later.")
         );
         assert_eq!(
-            email_verification_friendly_message(&response("PASSWORD_TOO_SHORT")).as_deref(),
+            friendly_message_for_code(Some("PASSWORD_TOO_SHORT")),
             None,
             "a code outside the upstream email-verification table must fall through to the server message"
         );
         assert_eq!(
             auth_error_message(response("INVALID_TOKEN")),
             "Invalid email verification token"
+        );
+        let source = include_str!("onboarding.rs");
+        let product = &source[..source.find("#[cfg(test)]").expect("test module boundary")];
+        assert!(
+            product.contains("friendly_message_for_code(metadata_error_code(&error))"),
+            "the metadata error path no longer consults the upstream email-verification table"
+        );
+        assert!(
+            !product.contains("post_email_verification_json"),
+            "a REST caller for the verify-email flow is back"
         );
     }
 
@@ -1277,7 +1306,9 @@ mod tests {
     fn the_redirect_targets_match_the_reference_routes() {
         assert_eq!(INVALID_LINK_TARGET, "/welcome");
         assert_eq!(REJECT_TARGET, "/");
-        assert_eq!(VERIFY_EMAIL_REST_PATH, "/auth/verify-email");
+        assert!(VERIFY_EMAIL_MUTATION.contains(
+            "verifyEmailAndGetLoginToken(email: $email, emailVerificationToken: $emailVerificationToken, origin: $origin)"
+        ));
         assert!(RESEND_VERIFICATION_QUERY
             .contains("resendEmailVerificationToken(email: $email, origin: $origin)"));
         assert!(VALIDATE_RESET_QUERY
@@ -1288,8 +1319,10 @@ mod tests {
         let source = include_str!("onboarding.rs");
         let product = &source[..source.find("#[cfg(test)]").expect("test module boundary")];
         assert!(product.contains("findWorkspaceFromInviteHash(inviteHash: $inviteHash)"));
+        assert!(product.contains("getPublicWorkspaceDataByDomain(origin: $origin)"));
         assert!(!product.contains("WORKSPACE_FROM_INVITE_REST_PATH"));
         for retired in [
+            "/auth/verify-email",
             "/auth/resend-email-verification-token",
             "/auth/validate-password-reset-token",
             "/auth/update-password-via-reset-token",
@@ -1313,6 +1346,8 @@ mod tests {
         assert_eq!(declared, WORKSPACE_FROM_INVITE_OPERATION);
         assert_eq!(WORKSPACE_FROM_INVITE_OPERATION, REFERENCE_INVITE_DOCUMENT);
         for (document, label) in [
+            (VERIFY_EMAIL_MUTATION, VERIFY_EMAIL_OPERATION),
+            (PUBLIC_WORKSPACE_QUERY, PUBLIC_WORKSPACE_OPERATION),
             (RESEND_VERIFICATION_QUERY, RESEND_VERIFICATION_OPERATION),
             (VALIDATE_RESET_QUERY, VALIDATE_RESET_OPERATION),
             (UPDATE_PASSWORD_QUERY, UPDATE_PASSWORD_OPERATION),
