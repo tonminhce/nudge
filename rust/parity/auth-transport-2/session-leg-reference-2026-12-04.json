@@ -1,0 +1,57 @@
+{
+ "side": "reference",
+ "base": "http://127.0.0.1:3001",
+ "checks": [
+  {
+   "check": "metadata_sign_in",
+   "http": 200,
+   "hasData": true,
+   "errorCodes": [],
+   "workspaces": 1,
+   "loginTokenLen": 471,
+   "loginTokenSha": "a073cbbedd"
+  },
+  {
+   "check": "metadata_exchange",
+   "http": 200,
+   "hasData": true,
+   "errorCodes": [],
+   "accessTokenLen": 668,
+   "accessTokenSha": "487192c99e"
+  },
+  {
+   "check": "rest_me_with_token",
+   "http": 404,
+   "bodyLen": 70,
+   "bodyKeys": [
+    "error",
+    "message",
+    "statusCode"
+   ]
+  },
+  {
+   "check": "rest_me_without_token",
+   "http": 404,
+   "bodyLen": 70
+  },
+  {
+   "check": "rest_me_tampered_token",
+   "http": 404,
+   "bodyLen": 70
+  },
+  {
+   "check": "metadata_sign_in_bad_password",
+   "http": 200,
+   "errorCodes": [
+    "FORBIDDEN"
+   ],
+   "hasData": false
+  },
+  {
+   "check": "metadata_anonymous_typename",
+   "http": 200,
+   "errorCodes": [],
+   "hasData": true
+  }
+ ]
+}

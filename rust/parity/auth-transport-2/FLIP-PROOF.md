@@ -130,3 +130,92 @@ only this lane's intended `+` lines, and `GREEN RC=0` with
 (`auth::error` + `auth::middleware`) is green in `/tmp/pins-run.log`:
 `PINS_RC=0`, `33 passed; 0 failed; 0 ignored; 0 measured; 2581 filtered out`, `ENOSPC_HITS=0`.
 
+
+---
+
+## 4. The invite operation label (`GetWorkspaceFromInviteHash`)
+
+The SPA reached `/welcome` on a valid invite hash even though `POST /metadata` answered `200` with the
+workspace node. The accessor was not at fault: `execute_data` → `into_data` (front-core
+`client.rs:274` → `:135`) unwraps `data` and turns a non-empty `errors` array into `Err`, and the page's
+`Ok(data) if workspace_exists(...)` guard reads `data["findWorkspaceFromInviteHash"]` correctly.
+
+The request itself was rejected before resolution. The page labelled the call
+`FindWorkspaceFromInviteHash` while its document declared `query findWorkspaceFromInviteHash`, and the
+metadata plane honours `operationName` strictly:
+
+```
+label FindWorkspaceFromInviteHash  ->  {"errors":[{"message":"Unknown operation named \"FindWorkspaceFromInviteHash\".","extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+label GetWorkspaceFromInviteHash   ->  {"data":{"findWorkspaceFromInviteHash":{"id":"94442198-…","displayName":"Invite Test"}}}
+```
+
+So `into_data` produced `Err`, the page took its `Err(message)` arm and navigated to `INVALID_LINK_TARGET`.
+Both the document and the label now read `GetWorkspaceFromInviteHash`, which is the reference's own name for
+the document (`twenty-front/src/modules/workspace/graphql/queries/getWorkspaceFromInviteHash.ts:4`). The
+three wire legs behind this are tracked in `invite-operation-label-2026-12-04.json` with the invite hash
+replaced by its sha256 prefix `4195c98dc1dc`.
+
+Pin: `every_metadata_label_names_an_operation_its_document_declares`
+(`front-app/src/pages/onboarding.rs:1210`; the deciding assert is at `:1218`). It derives the declared operation name out of the document
+string and compares it with the label constant, so it fails on either side drifting, and it keeps the
+reference-name equality and the two other literal labels in the file honest.
+
+```
+green   test result: ok. 1 passed; 502 filtered out                      RESTORE_RC=0
+flip    query GetWorkspaceFromInviteHash -> findWorkspaceFromInviteHash
+        panicked at crates/front-app/src/pages/onboarding.rs:1191:9   (that line is :1218 on the current tip)
+        assertion `left == right` failed, left: "findWorkspaceFromInviteHash"
+        test result: FAILED. 0 passed; 1 failed; 502 filtered out         FLIP_RC=101
+restore test result: ok. 1 passed; 502 filtered out                       RESTORE_RC=0
+```
+
+`cargo test -p nudge-front-app --bin nudge-front-app …` is the invocation: the crate is bin-only
+(`front-app/Cargo.toml:9` declares `[[bin]]`, no `[lib]`), so `-p nudge-front-app --lib` exits 101 with
+`no library targets found` and a `-p nudge-server` filter compiles the server and matches **0** tests, which
+reads green without running anything.
+
+## 5. The `pub(crate)` visibility grant (no pin — behaviour-preserving by construction)
+
+16 `async fn` → `pub(crate) async fn` in `auth/account_tokens.rs` (`:287`, `:303`, `:532`, `:649`, `:851`,
+`:941`, `:974`, `:1267`, `:1497`, `:1528`, `:1550`, `:1598`, `:1623`) and `auth/workspace_lifecycle.rs`
+(`:1015`, `:1238`, `:1496`). The first clippy run answered 13 `private_interfaces` errors: a `pub(crate)`
+function whose argument or return type is a module-private struct leaks it, so 11 input/output structs and
+their 19 fields also went from private to `pub(crate)`
+(`EmailVerificationTokenRow` (`:240`), `AppTokenRow` (`:250`), `VerifyEmailInput` (`:525`),
+`ResendEmailVerificationTokenInput` (`:590`), `EmailPasswordResetLinkInput` (`:732`),
+`ValidatePasswordResetTokenInput` (`:917`), `UpdatePasswordViaResetTokenInput` (`:969`),
+`SendInvitationsInput` (`:1094`), `AppTokenIdInput` (`:1102`), `AcceptInvitationInput` (`:1108`),
+`InvitationOutcome` (`:1226`), `InvitationSender` (`:1230`). `AppTokenRow` was the third run's single
+remaining leak (`InvitationOutcome::row`), and both row types already had `pub` fields, so no field of
+theirs needed widening.
+No body, signature, query, error or transaction was touched — the diff is keyword-only, and the existing
+auth suite is the behaviour proof.
+
+## 6. The toast hand-off (`a_stashed_toast_survives_the_redirect_to_the_auth_page`)
+
+The pin's deciding guard is the call-site census at `pages/onboarding.rs:1248`
+(`one writer plus the workspace-not-found and error arms`): the product slice — everything before the
+`#[cfg(test)]` boundary at `:947` — must contain `stash_toast` exactly three times, the writer plus the
+two `InvitePage` error arms. A call that vanishes from either arm is invisible to a browser check (the
+toast still renders in the pre-unmount frame) but loses the message after `navigate`, so the count is the
+leg that carries the fix.
+
+    FLIP: delete `stash_toast(&message, ToastTone::Error);` from the `Err(message)` arm (`:921`)
+    cargo test -p nudge-front-app --bin nudge-front-app toast -j 2
+      FLIP_RC=101
+      pages::onboarding::tests::a_stashed_toast_survives_the_redirect_to_the_auth_page ... FAILED
+      panicked at crates/front-app/src/pages/onboarding.rs:1248:9:
+      assertion `left == right` failed: one writer plus the workspace-not-found and error arms
+      test result: FAILED. 0 passed; 1 failed; 0 ignored; 503 filtered out
+
+The failure names the pin and points at the count line, so the flip is decisive rather than an ordering
+artefact.
+
+    RESTORE: call back in place
+      FMT_RC=0
+      cargo test -p nudge-front-app --bin nudge-front-app toast -j 2  -> 1 passed; 0 failed
+      cargo test -p nudge-front-app --bin nudge-front-app            -> FRONT_RC=0, 503 passed; 0 failed; 1 ignored
+
+An earlier attempt at this flip removed the `Err`-arm call and duplicated the `Ok(_)`-arm one, which kept
+the count at three. That cycle was discarded (the pin would have stayed green on broken product code) and
+replaced by the single-line deletion above.
