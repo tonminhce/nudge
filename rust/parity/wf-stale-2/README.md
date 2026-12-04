@@ -52,6 +52,14 @@ Reference path root, abbreviated `REF` below:
   Kept as-is deliberately — in the port the same call decides whether recovery runs at all, and a
   cache outage should not stop a stuck run from being finalised. Worth a second look if the
   flag map ever becomes load-bearing for correctness rather than for repeat warnings.
+* A refused enqueue terminalises the run: `handle_staled_runs_for_workspace` calls
+  `fail_workflow_run` when `queue.enqueue` errors (`recovery.rs:357-376`). The reference has no
+  such branch — the claim already stamped `ENQUEUED`/`enqueuedAt`, so a rejected
+  `messageQueueService.add` (`workspace-service.ts:118-127`, no `catch`) rejects the job, the queue
+  retries it, and the row only turns stale again an hour later. This is pre-existing port
+  behaviour carried over from the old `dispatcher.rs` reconcile path, and `dispatcher.rs:2316`
+  (`a_stale_run_with_a_refused_job_is_marked_failed`) pins it, so the lane kept the contract rather
+  than changing a pinned behaviour as a side effect. Recorded as the row 9 residual.
 * The reference compares the staled threshold as a bound `timestamptz`
   (`cron.job.ts:160`, `"enqueuedAt" < $3` with a JS `Date`); the port computes the cutoff in
   SQL with `make_interval(secs => $2::double precision)` (`repository.rs:353`). Same predicate
