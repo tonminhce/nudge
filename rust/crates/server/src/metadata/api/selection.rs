@@ -11631,11 +11631,27 @@ fn known_type_names() -> Vec<&'static str> {
     names
 }
 
-fn unknown_type_error(name: &str) -> GraphQlError {
-    GraphQlError::validation(format!(
+fn unknown_type_error(name: &str, position: Option<(usize, usize)>) -> GraphQlError {
+    let error = GraphQlError::validation(format!(
         "Unknown type \"{name}\".{}",
         did_you_mean(name, &known_type_names())
-    ))
+    ));
+
+    match position {
+        Some((line, column)) => error.with_locations(&[(line, column)]),
+        None => error,
+    }
+}
+
+fn type_condition_position(
+    raw: &str,
+    condition: &str,
+    field: &FieldSelection,
+) -> Option<(usize, usize)> {
+    let before = field_start_offset(raw, field.line, field.column)?;
+    let found = raw.get(..before)?.rfind(&format!("on {condition}"))?;
+
+    Some(source_position(raw, found + 3))
 }
 
 fn child_type(children: ChildList, field: &str) -> Option<&'static str> {
@@ -12193,7 +12209,7 @@ fn validate_selection(
     errors: &mut Vec<GraphQlError>,
 ) {
     if let Some(members) = union_members(type_name) {
-        validate_union_selection(selection, type_name, members, errors);
+        validate_union_selection(selection, type_name, members, raw, errors);
 
         return;
     }
@@ -12209,7 +12225,10 @@ fn validate_selection(
 
         if let Some(condition) = field.type_condition.as_deref() {
             if !known_type(condition) {
-                errors.push(unknown_type_error(condition));
+                errors.push(unknown_type_error(
+                    condition,
+                    type_condition_position(raw, condition, field),
+                ));
                 continue;
             }
         }
@@ -12276,6 +12295,7 @@ fn validate_union_selection(
     selection: &[FieldSelection],
     type_name: &str,
     members: &'static [UnionMember],
+    raw: &str,
     errors: &mut Vec<GraphQlError>,
 ) {
     for field in selection {
@@ -12301,7 +12321,10 @@ fn validate_union_selection(
 
         let Some((_, member_fields)) = members.iter().find(|(name, _)| *name == condition) else {
             if !known_type(condition) {
-                errors.push(unknown_type_error(condition));
+                errors.push(unknown_type_error(
+                    condition,
+                    type_condition_position(raw, condition, field),
+                ));
             } else {
                 errors.push(GraphQlError::validation(format!(
                     "Fragment cannot be spread here as objects of type \"{type_name}\" \
@@ -12517,6 +12540,8 @@ fn validate_input_object(
     }
 
     for (key, item_value) in object {
+        let child = lit.fields.iter().find(|(name, _)| name == key);
+
         let Some(&(_, field_type, _, field_kind)) =
             fields.iter().find(|(name, _, _, _)| *name == key)
         else {
@@ -12527,15 +12552,20 @@ fn validate_input_object(
                     "Field \"{key}\" is not defined by type \"{input_name}\".{}",
                     did_you_mean(key, &known)
                 ),
-                None,
+                child.and_then(|(_, lit)| lit.key_position()),
             );
             continue;
         };
 
-        match lit.fields.iter().find(|(name, _)| name == key) {
-            Some((_, child)) => {
-                validate_input_value(child, field_type, field_kind, from_var, None, outcome)
-            }
+        match child {
+            Some((_, lit)) => validate_input_value(
+                lit,
+                field_type,
+                field_kind,
+                from_var,
+                lit.position(),
+                outcome,
+            ),
             None => validate_input_value(
                 &lit_from_json(item_value),
                 field_type,
@@ -12868,9 +12898,10 @@ fn introspection_errors_inner(
             return Vec::new();
         }
 
-        let mut errors = vec![GraphQlError::validation(
-            ANONYMOUS_SUBSCRIPTION_INTROSPECTION,
-        )];
+        let mut errors = vec![
+            GraphQlError::validation(ANONYMOUS_SUBSCRIPTION_INTROSPECTION)
+                .with_locations(&[(field.line, field.column)]),
+        ];
 
         if root_field != TYPENAME {
             errors.push(
@@ -17820,5 +17851,93 @@ mod tests {
             registry_members, 34,
             "total members across the declared unions"
         );
+    }
+    #[test]
+    fn every_reference_located_metadata_error_reports_the_same_line_and_column() {
+        let union = |root: &str, field: &str| {
+            format!("query{{ {root}{{ {field} {{ ... on Nope {{ x }} }} }} }}")
+        };
+        let page_layout = "getPageLayoutWidget(id:\"11111111-1111-1111-1111-111111111111\")";
+        let unknown_type = "Unknown type \"Nope\". Did you mean \"Role\"?";
+
+        for (query, message, column) in [
+            (
+                "query{ objects(paging: { bogusZzz: 1 }){ edges{ node{ id } } } }".to_string(),
+                "Field \"bogusZzz\" is not defined by type \"CursorPaging\".".to_string(),
+                26,
+            ),
+            (
+                "query{ objects(paging: { first: \"one\" }){ edges{ node{ id } } } }".to_string(),
+                "Int cannot represent non-integer value: \"one\"".to_string(),
+                33,
+            ),
+            (union(page_layout, "position"), unknown_type.to_string(), 90),
+            (
+                union(page_layout, "configuration"),
+                unknown_type.to_string(),
+                95,
+            ),
+            (
+                union("commandMenuItems", "payload"),
+                unknown_type.to_string(),
+                43,
+            ),
+            (
+                "query{ objects(paging:{first:1}){ edges { node { ... on Nope { id } } } } }"
+                    .to_string(),
+                unknown_type.to_string(),
+                57,
+            ),
+        ] {
+            let outcome = outcome_of(&query, json!({}));
+            let first = outcome
+                .errors
+                .first()
+                .expect("each reference-located document answers an error");
+
+            assert_eq!(first.message, message, "first error of {query}");
+            assert_eq!(
+                first.locations.as_deref(),
+                Some(&json!([
+                    { "line": 1, "column": column }
+                ])),
+                "the error must carry the reference location for {query}"
+            );
+        }
+
+        let subscription = "subscription { __schema { queryType { name } } }";
+        let (field, kind) = selected_operation(subscription);
+        let errors = introspection_errors(&field, kind);
+        let first = errors
+            .first()
+            .expect("the anonymous subscription introspection refusal is the first error");
+
+        assert_eq!(
+            first.message, ANONYMOUS_SUBSCRIPTION_INTROSPECTION,
+            "first error of {subscription}"
+        );
+        assert_eq!(
+            first.locations.as_deref(),
+            Some(&json!([
+                { "line": 1, "column": 16 }
+            ])),
+            "the introspection refusal locates the top level field the way the reference does"
+        );
+    }
+
+    #[test]
+    fn the_metadata_plane_keeps_the_roots_the_reference_declares_on_metadata() {
+        for (root, caller) in [
+            ("currentWorkspace", "server/src/query/entry/graphql.rs:3729"),
+            ("recordPermissions", "front-app/src/record_merge.rs:250"),
+            ("completeFileUpload", "front-core/src/file_upload.rs:258"),
+            ("createFileUpload", "front-core/src/file_upload.rs:246"),
+        ] {
+            assert!(
+                ROOT_FIELDS.iter().any(|(name, _type_name)| *name == root),
+                "{root} is declared by the live reference /metadata and reached through {caller}, \
+                 so it stays in ROOT_FIELDS even though the reference core /graphql omits it"
+            );
+        }
     }
 }

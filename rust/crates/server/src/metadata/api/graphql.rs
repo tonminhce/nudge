@@ -50,12 +50,26 @@ impl FieldSelection {
     }
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Lit {
     pub value: Value,
     pub quoted: bool,
     pub items: Vec<Lit>,
     pub fields: Vec<(String, Lit)>,
+    pub line: usize,
+    pub column: usize,
+    pub key_line: usize,
+    pub key_column: usize,
+}
+
+impl Lit {
+    pub fn position(&self) -> Option<(usize, usize)> {
+        (self.line > 0).then(|| (self.line, self.column))
+    }
+
+    pub fn key_position(&self) -> Option<(usize, usize)> {
+        (self.key_line > 0).then(|| (self.key_line, self.key_column))
+    }
 }
 
 pub fn lit_from_json(value: &Value) -> Lit {
@@ -65,6 +79,7 @@ pub fn lit_from_json(value: &Value) -> Lit {
             quoted: false,
             items: items.iter().map(lit_from_json).collect(),
             fields: Vec::new(),
+            ..Lit::default()
         },
         Value::Object(map) => Lit {
             value: value.clone(),
@@ -74,12 +89,14 @@ pub fn lit_from_json(value: &Value) -> Lit {
                 .iter()
                 .map(|(key, item)| (key.clone(), lit_from_json(item)))
                 .collect(),
+            ..Lit::default()
         },
         other => Lit {
             value: other.clone(),
             quoted: false,
             items: Vec::new(),
             fields: Vec::new(),
+            ..Lit::default()
         },
     }
 }
@@ -1278,11 +1295,16 @@ impl<'a> Parser<'a> {
     ) -> Result<Lit, GraphQlError> {
         self.skip_insignificant();
 
+        let (line, column) = self.line_column(self.position);
+
         let scalar = |value: Value, quoted: bool| Lit {
             value,
             quoted,
             items: Vec::new(),
             fields: Vec::new(),
+            line,
+            column,
+            ..Lit::default()
         };
 
         match self.peek_byte() {
@@ -1347,6 +1369,9 @@ impl<'a> Parser<'a> {
                             quoted: false,
                             items,
                             fields: Vec::new(),
+                            line,
+                            column,
+                            ..Lit::default()
                         });
                     }
 
@@ -1375,14 +1400,28 @@ impl<'a> Parser<'a> {
                             quoted: false,
                             items: Vec::new(),
                             fields,
+                            line,
+                            column,
+                            ..Lit::default()
                         });
                     }
+
+                    let (key_line, key_column) = self.line_column(self.position);
 
                     let name = self.read_name()?;
 
                     self.expect_byte(b':')?;
 
-                    let value = self.parse_lit(variables, allow_unresolved, scope_variables)?;
+                    self.skip_insignificant();
+
+                    let (value_line, value_column) = self.line_column(self.position);
+
+                    let mut value = self.parse_lit(variables, allow_unresolved, scope_variables)?;
+
+                    value.key_line = key_line;
+                    value.key_column = key_column;
+                    value.line = value_line;
+                    value.column = value_column;
 
                     fields.push((name, value));
                 }
