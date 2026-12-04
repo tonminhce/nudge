@@ -1,0 +1,121 @@
+{
+ "/auth/check-user": {
+  "op": "checkUserExists",
+  "answer": {
+   "data": {
+    "checkUserExists": {
+     "exists": true,
+     "isEmailVerified": false,
+     "availableWorkspacesCount": 1
+    }
+   }
+  },
+  "verdict": "FIELD-LEVEL: exists=true, isEmailVerified=false, availableWorkspacesCount=1",
+  "note": "count:select count(*) from core.workspace"
+ },
+ "/auth/sign-up": {
+  "op": "signUp",
+  "answer": {
+   "data": {
+    "signUp": {
+     "availableWorkspaces": null
+    }
+   }
+  },
+  "verdict": "FIELD-LEVEL: all null/empty",
+  "note": "count:select count(*) from core.\"user\" where email='authlane-rt@parity.test'"
+ },
+ "/auth/login-token": {
+  "op": "getLoginTokenFromCredentials",
+  "answer": {
+   "data": null,
+   "errors": [
+    {
+     "message": "Workspace not found",
+     "extensions": {
+      "subCode": "WORKSPACE_NOT_FOUND",
+      "code": "UNAUTHENTICATED"
+     }
+    }
+   ]
+  },
+  "verdict": "ERROR: Workspace not found",
+  "note": "len:loginToken"
+ },
+ "/auth/email-password-reset-link": {
+  "op": "emailPasswordResetLink",
+  "answer": {
+   "data": {
+    "emailPasswordResetLink": {
+     "__typename": "EmailPasswordResetLink"
+    }
+   }
+  },
+  "verdict": "FIELD-LEVEL: __typename=\"EmailPasswordResetLink\"",
+  "note": "count:select count(*) from core.\"appToken\" at join core.\"appAuthToken\" aat on aat.\"appTokenId\"=at.id where aat.\"tokenType\"='PASSWORD_RESET_TOKEN'"
+ },
+ "/auth/validate-password-reset-token": {
+  "op": "validatePasswordResetToken",
+  "answer": {
+   "data": {
+    "validatePasswordResetToken": {
+     "email": null,
+     "hasPassword": null,
+     "id": null
+    }
+   }
+  },
+  "verdict": "FIELD-LEVEL: all null/empty",
+  "note": "shape"
+ },
+ "/auth/update-password-via-reset-token": {
+  "op": "updatePasswordViaResetToken",
+  "answer": {
+   "data": {
+    "updatePasswordViaResetToken": {
+     "__typename": "InvalidatePassword"
+    }
+   }
+  },
+  "verdict": "FIELD-LEVEL: __typename=\"InvalidatePassword\"",
+  "note": "shape"
+ },
+ "/auth/verify-email": {
+  "op": "verifyEmailAndGetLoginToken",
+  "answer": {
+   "data": {
+    "verifyEmailAndGetLoginToken": {
+     "loginToken": null,
+     "workspaceUrls": null
+    }
+   }
+  },
+  "verdict": "FIELD-LEVEL: all null/empty",
+  "note": "shape"
+ },
+ "/auth/resend-email-verification-token": {
+  "op": "resendEmailVerificationToken",
+  "answer": {
+   "data": {
+    "resendEmailVerificationToken": {
+     "__typename": "ResendEmailVerificationToken"
+    }
+   }
+  },
+  "verdict": "FIELD-LEVEL: __typename=\"ResendEmailVerificationToken\"",
+  "note": "shape"
+ },
+ "/auth/workspace-from-invite-hash": {
+  "op": "findWorkspaceFromInviteHash",
+  "answer": {
+   "data": {
+    "findWorkspaceFromInviteHash": {
+     "id": "225e7928-607e-438c-b6c2-950a7b675206",
+     "displayName": "My Workspace"
+    }
+   }
+  },
+  "verdict": "FIELD-LEVEL: id=\"225e7928-607e-438c-b6c2-950a7b675206\", displayName=\"My Workspace\"",
+  "note": "shape"
+ }
+}
