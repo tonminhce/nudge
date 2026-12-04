@@ -11549,6 +11549,13 @@ fn union_member_fields(type_name: &str) -> Option<&'static [&'static str]> {
         .map(|(_, fields)| *fields)
 }
 
+/// The member type names of a declared union, the list `__Type.possibleTypes`
+/// answers. Names live inside `(name, fields)` tuples, so the list is collected
+/// rather than borrowed. `None` means the name is not a union at all.
+pub fn union_member_types(type_name: &str) -> Option<Vec<&'static str>> {
+    union_members(type_name).map(|members| members.iter().map(|(name, _)| *name).collect())
+}
+
 /// Name the `WidgetConfiguration` member a stored `configurationType` resolves
 /// to, the same way the reference's `resolveType` reads the discriminator. The
 /// candidate is checked against the union registry so a configuration type the
@@ -17634,6 +17641,63 @@ mod tests {
                 "crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY".to_string(),
             ],
             "inventoried reads whose invented subfield the validator leaves unreported"
+        );
+    }
+
+    #[test]
+    fn a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing() {
+        assert_eq!(
+            union_member_types("CommandMenuItemPayload"),
+            Some(vec![
+                "ObjectMetadataCommandMenuItemPayload",
+                "PathCommandMenuItemPayload"
+            ]),
+            "CommandMenuItemPayload keeps both members in registry order"
+        );
+        assert_eq!(
+            union_member_types("PageLayoutWidgetPosition"),
+            Some(vec![
+                "PageLayoutWidgetCanvasPosition",
+                "PageLayoutWidgetGridPosition",
+                "PageLayoutWidgetVerticalListPosition"
+            ]),
+            "PageLayoutWidgetPosition keeps its three position members"
+        );
+        let widget_members = union_member_types("WidgetConfiguration")
+            .expect("WidgetConfiguration is a declared union");
+        assert_eq!(
+            widget_members.len(),
+            29,
+            "the registry carries 29 WidgetConfiguration members"
+        );
+        assert_eq!(widget_members[0], "AggregateChartConfiguration");
+        assert_eq!(widget_members[28], "WorkflowVersionConfiguration");
+
+        assert_eq!(
+            union_member_types("Person"),
+            None,
+            "an object type is not a union"
+        );
+        assert_eq!(
+            union_member_types("BarChartConfiguration"),
+            None,
+            "a member answers as a member, not as a union of itself"
+        );
+
+        let mut registry_members = 0usize;
+        for &(union, members) in UNION_REGISTRY {
+            let resolved =
+                union_member_types(union).expect("every registry union resolves by name");
+            assert_eq!(
+                resolved,
+                members.iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+                "{union} answers its members in registry order"
+            );
+            registry_members += resolved.len();
+        }
+        assert_eq!(
+            registry_members, 34,
+            "total members across the declared unions"
         );
     }
 }

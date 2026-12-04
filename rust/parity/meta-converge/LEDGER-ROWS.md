@@ -300,3 +300,17 @@ Artefacts: `rust/parity/search-vector-gin-160-2026-12-04/` — `SEARCH-VECTOR-GI
 | the index uid is NOT two-sided | OPEN, blocked on the reference | `:3001` reads `http 000` / `curl rc 7`, no listener, docker socket `rc 28`. `the_search_vector_index_identifier_is_keyed_by_object_and_generated_name` pins port-side digest equality against upstream `get-index-universal-identifier.util.ts` + `compute-deterministic-uuid.util.ts` only — a source-equality pin with red/green proof, not a wire match |
 | residual 2 (extra outbox event per custom create) | still OPEN, and this change widens it | the seeder now adds a third action to the same batch, so the port side gains one more `indexMetadata:created`; closing the row needs a reference event-set capture, which requires writing to the reference — out of bounds |
 | residual 3 (label-identifier moves on update) | untouched | `seed_search_field_metadata` is still called from the create normaliser only and skips non-`Create` actions |
+
+## #304a — the union member list behind `__Type.possibleTypes` (meta-converge, 2026-12-04)
+
+Artefacts: `rust/parity/possible-types-304a-2026-12-04/` (`POSSIBLE-TYPES-304A-2026-12-04.md`,
+`FLIP-MARKERS.txt`, `corrupt.py`, `flip-304a-possible-types.sh`). Coordinator split: `#304a` here,
+`#304b` (the answering arm) to `core-introspection` after this lands on main.
+
+| row | status | evidence |
+| --- | --- | --- |
+| #304a: publish the member list the registry already knows | LANDED on this branch | `pub fn union_member_types` `selection.rs:11555` resolving off `UNION_REGISTRY` (`:2621`) through `union_members` (`:11538`); pin `a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing` `:17648` — goldens `:17649`/`:17657`, `WidgetConfiguration` 29/first/last `:17667`-`:17674`, negatives `Person` `:17676` and `BarChartConfiguration` `:17681`, registry walk summing to 34 `:17688`-`:17698`. `PRE_GREEN_RC=0`; f1 `None` / f2 fixed-union / f3 dropped member / f4 `Some([])` for a non-union / f5 `.rev()` all `FLIP_RED_RC=101` with `RED_LEG_COMPILE_ERRORS=0`; every `RESTORED_DIFF_LINES=0`; `FINAL_GREEN_RC=0`; `FMT_CHECK_RC=0`; `cargo clippy -j 2 --workspace --all-targets -- -D warnings` rc 0, 0 error, 0 warning lines; module leg `META_RC=0` prints **359** passed against 358 before the pin, `FLIP_DONE=2026-12-04T04:00:48Z` |
+| why the signature is `Option<Vec<&'static str>>` and not the borrowed slice proposed in the routing note | stated | `UnionMember = (&'static str, &'static [UnionField])`, so member names are interleaved with each member's field list — no contiguous `&'static [&'static str]` exists to borrow |
+| the port's `/metadata` wire answer | OPEN, not this lane | `"possibleTypes" => Value::Null` at `query/entry/graphql.rs:5617`, inside the arm loop at `:5598`/`:5600` over `spec`; schema side declares it at `:4297`, my registry row is `selection.rs:12677`. Handoff shape in `POSSIBLE-TYPES-304A-2026-12-04.md` |
+| what Twenty answers for `possibleTypes` | OPEN, blocked on the reference | `:3001` reads `http 000` / `curl rc 7`, no listener, docker socket `rc 28`; no two-sided claim made or possible from this branch |
+| interfaces' `possibleTypes` (implementors) | OPEN by construction | the port has no interface registry, so the fn covers unions only and the non-union `None` is the current answer rather than a finished contract |
