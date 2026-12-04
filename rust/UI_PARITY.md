@@ -11500,3 +11500,61 @@ not an ownership question: it needs a seeded agent in the reference workspace, w
 constraint puts on the coordinator. Rows i–k are the chat surface's missing data/reactive layer and
 need the `pages/chat.rs` owner plus the metadata-plane lanes (28 of the `/metadata` AI roots behind
 `BLOCKED-STUB`). Row h is a routing decision for the coordinator: one addressing form, not both.
+
+### `framing:POST /rest/ai/generate-text` is a seeded-role asymmetry, not a guard-order bug (2026-12-04, `feature/rest-dispatch-2`)
+
+The post-AM ledger reports `| rest-framing | framing | framing | http 400 ct=application/json;
+charset=utf-8 len=111/111 | http 200 ... len=103/103 | routes/mod.rs:45 | 2 |` and the batch-AM
+artifact carries the second case:
+
+```
+{"path": "/rest/ai/generate-text", "method": "post", "cause": "guard-order",
+ "reference": "http 403 ct=application/json; charset=utf-8 len=131/131",
+ "port":      "http 400 ct=application/json; charset=utf-8 len=99/99"}
+```
+
+`rust/parity/backend/api-surface-diff-2026-12-04-7d8973f0-seeded.json` (gitignored; measured 2026-12-04
+17:27 local on the tree that already contains `694da39d`, binary mtime 17:22:38).
+
+**The `guard-order` label does not describe this pair.** `framing_cause`
+(`rust/tools/api-surface-diff.py:5983`) returns `guard-order` for any case where the reference answers
+a guard status and the port answers a parse-ish 400. The port's mount never parses a body: the handler
+is `takes_over` → permission-flag check → deny-or-delegate
+(`rust/crates/server/src/routes/rest_app/ai_generate_text.rs:41-58`), the credential is extracted
+before the handler runs (`AuthContext` is an extractor argument, and the no-auth frame is produced in
+`auth/middleware.rs:407-453`), and the 400/99 byte body is the record dispatcher's
+`BadRequestException: 'generate-text' is not a valid entity name` — the same 99-byte shape measured
+for the reference's own `GET /rest/ai/generate-text`.
+
+**Measured cause chain.**
+
+| link | evidence |
+| --- | --- |
+| the framing leg is credentialed on both sides | `run_rest_framing(add, ref_creds, ref_token, port_token)` at `rust/tools/api-surface-diff.py:6070`, probes at `:6084-6086` with `framing_headers(origin, token, method)`, body `{}` at `:164` |
+| the port probe identity is the parity Admin | `rust/tools/mint-port-token.py:54,86-88` signs in the `nudge-parity-creds` user in workspace `225e7928-607e-438c-b6c2-950a7b675206` (the `WS` the measure script pins at `measure-batch-ledger.sh:22`) |
+| `AI` is a tool-bucket flag | `"AI"` is the first entry of `TOOL_PERMISSION_FLAGS`, `rust/crates/server/src/permissions/model.rs:44` |
+| tool-bucket flags are granted by the wide-access boolean | `has_permission_flag` = explicit row `|| role.can_access_all_tools`, `rust/crates/server/src/permissions/settings.rs:25-32`; per-role set built at `permissions/loader.rs:393,418`; consumed by `current_user_workspace_permissions_for_auth` at `settings.rs:184-196` |
+| the port's Admin has that boolean ON | `psql nudge_ui_parity`: `Admin canAccessAllTools=true canUpdateAllSettings=true`, `Member ...=false` (workspace `225e7928-…`, 2 rows) |
+| the reference's Admin has it OFF | `POST /metadata` `query { currentUser { workspaceMembers { roles { label canAccessAllTools } } } }` → `Admin canAccessAllTools:false` on all three members (measured 2026-12-04, reference read-only, a query not a mutation) |
+| the rules themselves agree | upstream `has-role-wide-access-to-permission-flag.util.ts` is `TOOL_PERMISSION_FLAGS.includes(flag) ? canAccessAllTools : canUpdateAllSettings`, and `is-permission-flag-granted-to-flat-role.util.ts` ORs it with the explicit rows - the port's `settings.rs:25-32` is that same expression |
+
+So the port's AI gate is behaving as both stacks' code says it should: the credential carries a role
+with `canAccessAllTools=true`, therefore `permissionFlags` includes `AI`, therefore the mount delegates
+and the dispatcher answers 400/99. The reference denies because its Admin role carries
+`canAccessAllTools=false` - a seed difference, not a route difference.
+
+**What would close the row, and who owns it.** Either the parity fixture's Admin role matches the
+reference deployment (`canAccessAllTools=false`, `rust/tools/seed-parity-fixture.py` - shared by every
+lane, so the coordinator's call, and it moves other flag-gated legs), or the ledger annotates this case
+as probe-identity-dependent. What will NOT close it honestly is a route-level override inside
+`ai_generate_text.rs` that ignores the port's own `permissionFlags` payload: that would make this one
+leg agree while every other AI-flag surface keeps the engine's answer, and it would be a route
+contradicting the permissions engine rather than parity.
+
+**Still unmeasured here** (environment, not scope): the port half of the two-sided capture for the
+credentialed POST. This lane's build target `/tmp/nudge-target-rest-dispatch-2` was deleted mid-turn
+10:15-10:18Z and `df -k /` has since hovered at 7.2-9.6 GiB against the 8,000,000 KiB floor, so a cold
+`cargo build -p nudge-server -j 2` was not started and no flip was run against a mount-less or
+flag-widened binary. The flip table for the denial legs is in
+`rust/parity/rest-dispatch-2/ai-294-2026-12-04/README.md`.
+ f773c3fb
