@@ -1,0 +1,1137 @@
+{
+  "count": 32,
+  "portBase": "http://127.0.0.1:3091",
+  "readsOnly": true,
+  "referenceBase": "http://127.0.0.1:3001",
+  "referenceHostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+  "types": {
+    "ActorFilterInput": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "source:INPUT_OBJECT:ActorSourceEnumFilter",
+          "workspaceMemberId:INPUT_OBJECT:UUIDFilter",
+          "name:INPUT_OBJECT:StringFilter",
+          "context:INPUT_OBJECT:RawJsonFilter"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "source:INPUT_OBJECT:ActorSourceEnumFilter",
+          "workspaceMemberId:INPUT_OBJECT:UUIDFilter",
+          "name:INPUT_OBJECT:StringFilter",
+          "context:INPUT_OBJECT:RawJsonFilter"
+        ],
+        "present": true
+      }
+    },
+    "ActorSourceEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:ActorSourceEnum",
+          "neq:ENUM:ActorSourceEnum",
+          "in:LIST:[ActorSourceEnum]",
+          "containsAny:LIST:[ActorSourceEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:ActorSourceEnum",
+          "gte:ENUM:ActorSourceEnum",
+          "lt:ENUM:ActorSourceEnum",
+          "lte:ENUM:ActorSourceEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:ActorSourceEnum",
+          "neq:ENUM:ActorSourceEnum",
+          "in:LIST:[ActorSourceEnum]",
+          "containsAny:LIST:[ActorSourceEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:ActorSourceEnum",
+          "gte:ENUM:ActorSourceEnum",
+          "lt:ENUM:ActorSourceEnum",
+          "lte:ENUM:ActorSourceEnum"
+        ],
+        "present": true
+      }
+    },
+    "AddressFilterInput": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "addressStreet1:INPUT_OBJECT:StringFilter",
+          "addressStreet2:INPUT_OBJECT:StringFilter",
+          "addressCity:INPUT_OBJECT:StringFilter",
+          "addressPostcode:INPUT_OBJECT:StringFilter",
+          "addressState:INPUT_OBJECT:StringFilter",
+          "addressCountry:INPUT_OBJECT:StringFilter",
+          "addressLat:INPUT_OBJECT:BigFloatFilter",
+          "addressLng:INPUT_OBJECT:BigFloatFilter"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "addressStreet1:INPUT_OBJECT:StringFilter",
+          "addressStreet2:INPUT_OBJECT:StringFilter",
+          "addressCity:INPUT_OBJECT:StringFilter",
+          "addressPostcode:INPUT_OBJECT:StringFilter",
+          "addressState:INPUT_OBJECT:StringFilter",
+          "addressCountry:INPUT_OBJECT:StringFilter",
+          "addressLat:INPUT_OBJECT:BigFloatFilter",
+          "addressLng:INPUT_OBJECT:BigFloatFilter"
+        ],
+        "present": true
+      }
+    },
+    "AgentChatThreadConversationTypeEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:AgentChatThreadConversationTypeEnum",
+          "neq:ENUM:AgentChatThreadConversationTypeEnum",
+          "in:LIST:[AgentChatThreadConversationTypeEnum]",
+          "containsAny:LIST:[AgentChatThreadConversationTypeEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:AgentChatThreadConversationTypeEnum",
+          "gte:ENUM:AgentChatThreadConversationTypeEnum",
+          "lt:ENUM:AgentChatThreadConversationTypeEnum",
+          "lte:ENUM:AgentChatThreadConversationTypeEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:AgentChatThreadConversationTypeEnum",
+          "neq:ENUM:AgentChatThreadConversationTypeEnum",
+          "in:LIST:[AgentChatThreadConversationTypeEnum]",
+          "containsAny:LIST:[AgentChatThreadConversationTypeEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:AgentChatThreadConversationTypeEnum",
+          "gte:ENUM:AgentChatThreadConversationTypeEnum",
+          "lt:ENUM:AgentChatThreadConversationTypeEnum",
+          "lte:ENUM:AgentChatThreadConversationTypeEnum"
+        ],
+        "present": true
+      }
+    },
+    "ArrayFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "containsIlike:SCALAR:String",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "containsIlike:SCALAR:String",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean"
+        ],
+        "present": true
+      }
+    },
+    "AttachmentFileCategoryEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:AttachmentFileCategoryEnum",
+          "neq:ENUM:AttachmentFileCategoryEnum",
+          "in:LIST:[AttachmentFileCategoryEnum]",
+          "containsAny:LIST:[AttachmentFileCategoryEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:AttachmentFileCategoryEnum",
+          "gte:ENUM:AttachmentFileCategoryEnum",
+          "lt:ENUM:AttachmentFileCategoryEnum",
+          "lte:ENUM:AttachmentFileCategoryEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:AttachmentFileCategoryEnum",
+          "neq:ENUM:AttachmentFileCategoryEnum",
+          "in:LIST:[AttachmentFileCategoryEnum]",
+          "containsAny:LIST:[AttachmentFileCategoryEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:AttachmentFileCategoryEnum",
+          "gte:ENUM:AttachmentFileCategoryEnum",
+          "lt:ENUM:AttachmentFileCategoryEnum",
+          "lte:ENUM:AttachmentFileCategoryEnum"
+        ],
+        "present": true
+      }
+    },
+    "BigFloatFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:SCALAR:BigFloat",
+          "gt:SCALAR:BigFloat",
+          "gte:SCALAR:BigFloat",
+          "in:LIST:[BigFloat!]",
+          "lt:SCALAR:BigFloat",
+          "lte:SCALAR:BigFloat",
+          "neq:SCALAR:BigFloat",
+          "is:ENUM:FilterIs",
+          "gtField:SCALAR:String",
+          "gteField:SCALAR:String",
+          "ltField:SCALAR:String",
+          "lteField:SCALAR:String"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:SCALAR:BigFloat",
+          "gt:SCALAR:BigFloat",
+          "gte:SCALAR:BigFloat",
+          "in:LIST:[BigFloat!]",
+          "lt:SCALAR:BigFloat",
+          "lte:SCALAR:BigFloat",
+          "neq:SCALAR:BigFloat",
+          "is:ENUM:FilterIs",
+          "gtField:SCALAR:String",
+          "gteField:SCALAR:String",
+          "ltField:SCALAR:String",
+          "lteField:SCALAR:String"
+        ],
+        "present": true
+      }
+    },
+    "BlocklistScopeEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:BlocklistScopeEnum",
+          "neq:ENUM:BlocklistScopeEnum",
+          "in:LIST:[BlocklistScopeEnum]",
+          "containsAny:LIST:[BlocklistScopeEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:BlocklistScopeEnum",
+          "gte:ENUM:BlocklistScopeEnum",
+          "lt:ENUM:BlocklistScopeEnum",
+          "lte:ENUM:BlocklistScopeEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:BlocklistScopeEnum",
+          "neq:ENUM:BlocklistScopeEnum",
+          "in:LIST:[BlocklistScopeEnum]",
+          "containsAny:LIST:[BlocklistScopeEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:BlocklistScopeEnum",
+          "gte:ENUM:BlocklistScopeEnum",
+          "lt:ENUM:BlocklistScopeEnum",
+          "lte:ENUM:BlocklistScopeEnum"
+        ],
+        "present": true
+      }
+    },
+    "BooleanFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:SCALAR:Boolean",
+          "is:ENUM:FilterIs"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:SCALAR:Boolean",
+          "is:ENUM:FilterIs"
+        ],
+        "present": true
+      }
+    },
+    "CalendarEventParticipantResponseStatusEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "neq:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "in:LIST:[CalendarEventParticipantResponseStatusEnum]",
+          "containsAny:LIST:[CalendarEventParticipantResponseStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "gte:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "lt:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "lte:ENUM:CalendarEventParticipantResponseStatusEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "neq:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "in:LIST:[CalendarEventParticipantResponseStatusEnum]",
+          "containsAny:LIST:[CalendarEventParticipantResponseStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "gte:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "lt:ENUM:CalendarEventParticipantResponseStatusEnum",
+          "lte:ENUM:CalendarEventParticipantResponseStatusEnum"
+        ],
+        "present": true
+      }
+    },
+    "CallRecordingRecordingRequestStatusEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "neq:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "in:LIST:[CallRecordingRecordingRequestStatusEnum]",
+          "containsAny:LIST:[CallRecordingRecordingRequestStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "gte:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "lt:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "lte:ENUM:CallRecordingRecordingRequestStatusEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "neq:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "in:LIST:[CallRecordingRecordingRequestStatusEnum]",
+          "containsAny:LIST:[CallRecordingRecordingRequestStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "gte:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "lt:ENUM:CallRecordingRecordingRequestStatusEnum",
+          "lte:ENUM:CallRecordingRecordingRequestStatusEnum"
+        ],
+        "present": true
+      }
+    },
+    "CallRecordingStatusEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:CallRecordingStatusEnum",
+          "neq:ENUM:CallRecordingStatusEnum",
+          "in:LIST:[CallRecordingStatusEnum]",
+          "containsAny:LIST:[CallRecordingStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:CallRecordingStatusEnum",
+          "gte:ENUM:CallRecordingStatusEnum",
+          "lt:ENUM:CallRecordingStatusEnum",
+          "lte:ENUM:CallRecordingStatusEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:CallRecordingStatusEnum",
+          "neq:ENUM:CallRecordingStatusEnum",
+          "in:LIST:[CallRecordingStatusEnum]",
+          "containsAny:LIST:[CallRecordingStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:CallRecordingStatusEnum",
+          "gte:ENUM:CallRecordingStatusEnum",
+          "lt:ENUM:CallRecordingStatusEnum",
+          "lte:ENUM:CallRecordingStatusEnum"
+        ],
+        "present": true
+      }
+    },
+    "ConnectionCursor": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "SCALAR",
+        "members": [],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "SCALAR",
+        "members": [],
+        "present": true
+      }
+    },
+    "CurrencyFilterInput": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "amountMicros:INPUT_OBJECT:BigFloatFilter",
+          "currencyCode:INPUT_OBJECT:StringFilter"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "amountMicros:INPUT_OBJECT:BigFloatFilter",
+          "currencyCode:INPUT_OBJECT:StringFilter"
+        ],
+        "present": true
+      }
+    },
+    "Cursor": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "SCALAR",
+        "members": [],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "SCALAR",
+        "members": [],
+        "present": true
+      }
+    },
+    "EmailsFilterInput": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "primaryEmail:INPUT_OBJECT:StringFilter",
+          "additionalEmails:INPUT_OBJECT:RawJsonFilter"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "primaryEmail:INPUT_OBJECT:StringFilter",
+          "additionalEmails:INPUT_OBJECT:RawJsonFilter"
+        ],
+        "present": true
+      }
+    },
+    "FloatFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:SCALAR:Float",
+          "gt:SCALAR:Float",
+          "gte:SCALAR:Float",
+          "in:LIST:[Float!]",
+          "lt:SCALAR:Float",
+          "lte:SCALAR:Float",
+          "neq:SCALAR:Float",
+          "is:ENUM:FilterIs",
+          "gtField:SCALAR:String",
+          "gteField:SCALAR:String",
+          "ltField:SCALAR:String",
+          "lteField:SCALAR:String"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:SCALAR:Float",
+          "gt:SCALAR:Float",
+          "gte:SCALAR:Float",
+          "in:LIST:[Float!]",
+          "lt:SCALAR:Float",
+          "lte:SCALAR:Float",
+          "neq:SCALAR:Float",
+          "is:ENUM:FilterIs",
+          "gtField:SCALAR:String",
+          "gteField:SCALAR:String",
+          "ltField:SCALAR:String",
+          "lteField:SCALAR:String"
+        ],
+        "present": true
+      }
+    },
+    "FullNameFilterInput": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "firstName:INPUT_OBJECT:StringFilter",
+          "lastName:INPUT_OBJECT:StringFilter"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "firstName:INPUT_OBJECT:StringFilter",
+          "lastName:INPUT_OBJECT:StringFilter"
+        ],
+        "present": true
+      }
+    },
+    "IntFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:SCALAR:Int",
+          "gt:SCALAR:Int",
+          "gte:SCALAR:Int",
+          "in:LIST:[Int!]",
+          "lt:SCALAR:Int",
+          "lte:SCALAR:Int",
+          "neq:SCALAR:Int",
+          "is:ENUM:FilterIs",
+          "gtField:SCALAR:String",
+          "gteField:SCALAR:String",
+          "ltField:SCALAR:String",
+          "lteField:SCALAR:String"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:SCALAR:Int",
+          "gt:SCALAR:Int",
+          "gte:SCALAR:Int",
+          "in:LIST:[Int!]",
+          "lt:SCALAR:Int",
+          "lte:SCALAR:Int",
+          "neq:SCALAR:Int",
+          "is:ENUM:FilterIs",
+          "gtField:SCALAR:String",
+          "gteField:SCALAR:String",
+          "ltField:SCALAR:String",
+          "lteField:SCALAR:String"
+        ],
+        "present": true
+      }
+    },
+    "LinksFilterInput": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "primaryLinkLabel:INPUT_OBJECT:StringFilter",
+          "primaryLinkUrl:INPUT_OBJECT:StringFilter",
+          "secondaryLinks:INPUT_OBJECT:RawJsonFilter"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "primaryLinkLabel:INPUT_OBJECT:StringFilter",
+          "primaryLinkUrl:INPUT_OBJECT:StringFilter",
+          "secondaryLinks:INPUT_OBJECT:RawJsonFilter"
+        ],
+        "present": true
+      }
+    },
+    "MessageCampaignStatusEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:MessageCampaignStatusEnum",
+          "neq:ENUM:MessageCampaignStatusEnum",
+          "in:LIST:[MessageCampaignStatusEnum]",
+          "containsAny:LIST:[MessageCampaignStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:MessageCampaignStatusEnum",
+          "gte:ENUM:MessageCampaignStatusEnum",
+          "lt:ENUM:MessageCampaignStatusEnum",
+          "lte:ENUM:MessageCampaignStatusEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:MessageCampaignStatusEnum",
+          "neq:ENUM:MessageCampaignStatusEnum",
+          "in:LIST:[MessageCampaignStatusEnum]",
+          "containsAny:LIST:[MessageCampaignStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:MessageCampaignStatusEnum",
+          "gte:ENUM:MessageCampaignStatusEnum",
+          "lt:ENUM:MessageCampaignStatusEnum",
+          "lte:ENUM:MessageCampaignStatusEnum"
+        ],
+        "present": true
+      }
+    },
+    "MessageChannelMessageAssociationDirectionEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "neq:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "in:LIST:[MessageChannelMessageAssociationDirectionEnum]",
+          "containsAny:LIST:[MessageChannelMessageAssociationDirectionEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "gte:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "lt:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "lte:ENUM:MessageChannelMessageAssociationDirectionEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "neq:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "in:LIST:[MessageChannelMessageAssociationDirectionEnum]",
+          "containsAny:LIST:[MessageChannelMessageAssociationDirectionEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "gte:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "lt:ENUM:MessageChannelMessageAssociationDirectionEnum",
+          "lte:ENUM:MessageChannelMessageAssociationDirectionEnum"
+        ],
+        "present": true
+      }
+    },
+    "MessageParticipantRoleEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:MessageParticipantRoleEnum",
+          "neq:ENUM:MessageParticipantRoleEnum",
+          "in:LIST:[MessageParticipantRoleEnum]",
+          "containsAny:LIST:[MessageParticipantRoleEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:MessageParticipantRoleEnum",
+          "gte:ENUM:MessageParticipantRoleEnum",
+          "lt:ENUM:MessageParticipantRoleEnum",
+          "lte:ENUM:MessageParticipantRoleEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:MessageParticipantRoleEnum",
+          "neq:ENUM:MessageParticipantRoleEnum",
+          "in:LIST:[MessageParticipantRoleEnum]",
+          "containsAny:LIST:[MessageParticipantRoleEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:MessageParticipantRoleEnum",
+          "gte:ENUM:MessageParticipantRoleEnum",
+          "lt:ENUM:MessageParticipantRoleEnum",
+          "lte:ENUM:MessageParticipantRoleEnum"
+        ],
+        "present": true
+      }
+    },
+    "OpportunityStageEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:OpportunityStageEnum",
+          "neq:ENUM:OpportunityStageEnum",
+          "in:LIST:[OpportunityStageEnum]",
+          "containsAny:LIST:[OpportunityStageEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:OpportunityStageEnum",
+          "gte:ENUM:OpportunityStageEnum",
+          "lt:ENUM:OpportunityStageEnum",
+          "lte:ENUM:OpportunityStageEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:OpportunityStageEnum",
+          "neq:ENUM:OpportunityStageEnum",
+          "in:LIST:[OpportunityStageEnum]",
+          "containsAny:LIST:[OpportunityStageEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:OpportunityStageEnum",
+          "gte:ENUM:OpportunityStageEnum",
+          "lt:ENUM:OpportunityStageEnum",
+          "lte:ENUM:OpportunityStageEnum"
+        ],
+        "present": true
+      }
+    },
+    "PhonesFilterInput": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "primaryPhoneNumber:INPUT_OBJECT:StringFilter",
+          "primaryPhoneCountryCode:INPUT_OBJECT:StringFilter",
+          "primaryPhoneCallingCode:INPUT_OBJECT:StringFilter",
+          "additionalPhones:INPUT_OBJECT:RawJsonFilter"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "primaryPhoneNumber:INPUT_OBJECT:StringFilter",
+          "primaryPhoneCountryCode:INPUT_OBJECT:StringFilter",
+          "primaryPhoneCallingCode:INPUT_OBJECT:StringFilter",
+          "additionalPhones:INPUT_OBJECT:RawJsonFilter"
+        ],
+        "present": true
+      }
+    },
+    "RawJsonFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "is:ENUM:FilterIs",
+          "like:SCALAR:String",
+          "ilike:SCALAR:String"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "is:ENUM:FilterIs",
+          "like:SCALAR:String",
+          "ilike:SCALAR:String"
+        ],
+        "present": true
+      }
+    },
+    "TSVectorFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "search:SCALAR:String"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "search:SCALAR:String"
+        ],
+        "present": true
+      }
+    },
+    "TaskStatusEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:TaskStatusEnum",
+          "neq:ENUM:TaskStatusEnum",
+          "in:LIST:[TaskStatusEnum]",
+          "containsAny:LIST:[TaskStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:TaskStatusEnum",
+          "gte:ENUM:TaskStatusEnum",
+          "lt:ENUM:TaskStatusEnum",
+          "lte:ENUM:TaskStatusEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:TaskStatusEnum",
+          "neq:ENUM:TaskStatusEnum",
+          "in:LIST:[TaskStatusEnum]",
+          "containsAny:LIST:[TaskStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:TaskStatusEnum",
+          "gte:ENUM:TaskStatusEnum",
+          "lt:ENUM:TaskStatusEnum",
+          "lte:ENUM:TaskStatusEnum"
+        ],
+        "present": true
+      }
+    },
+    "WorkflowRunStatusEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:WorkflowRunStatusEnum",
+          "neq:ENUM:WorkflowRunStatusEnum",
+          "in:LIST:[WorkflowRunStatusEnum]",
+          "containsAny:LIST:[WorkflowRunStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:WorkflowRunStatusEnum",
+          "gte:ENUM:WorkflowRunStatusEnum",
+          "lt:ENUM:WorkflowRunStatusEnum",
+          "lte:ENUM:WorkflowRunStatusEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:WorkflowRunStatusEnum",
+          "neq:ENUM:WorkflowRunStatusEnum",
+          "in:LIST:[WorkflowRunStatusEnum]",
+          "containsAny:LIST:[WorkflowRunStatusEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:WorkflowRunStatusEnum",
+          "gte:ENUM:WorkflowRunStatusEnum",
+          "lt:ENUM:WorkflowRunStatusEnum",
+          "lte:ENUM:WorkflowRunStatusEnum"
+        ],
+        "present": true
+      }
+    },
+    "WorkspaceMemberDateFormatEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:WorkspaceMemberDateFormatEnum",
+          "neq:ENUM:WorkspaceMemberDateFormatEnum",
+          "in:LIST:[WorkspaceMemberDateFormatEnum]",
+          "containsAny:LIST:[WorkspaceMemberDateFormatEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:WorkspaceMemberDateFormatEnum",
+          "gte:ENUM:WorkspaceMemberDateFormatEnum",
+          "lt:ENUM:WorkspaceMemberDateFormatEnum",
+          "lte:ENUM:WorkspaceMemberDateFormatEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:WorkspaceMemberDateFormatEnum",
+          "neq:ENUM:WorkspaceMemberDateFormatEnum",
+          "in:LIST:[WorkspaceMemberDateFormatEnum]",
+          "containsAny:LIST:[WorkspaceMemberDateFormatEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:WorkspaceMemberDateFormatEnum",
+          "gte:ENUM:WorkspaceMemberDateFormatEnum",
+          "lt:ENUM:WorkspaceMemberDateFormatEnum",
+          "lte:ENUM:WorkspaceMemberDateFormatEnum"
+        ],
+        "present": true
+      }
+    },
+    "WorkspaceMemberNumberFormatEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:WorkspaceMemberNumberFormatEnum",
+          "neq:ENUM:WorkspaceMemberNumberFormatEnum",
+          "in:LIST:[WorkspaceMemberNumberFormatEnum]",
+          "containsAny:LIST:[WorkspaceMemberNumberFormatEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:WorkspaceMemberNumberFormatEnum",
+          "gte:ENUM:WorkspaceMemberNumberFormatEnum",
+          "lt:ENUM:WorkspaceMemberNumberFormatEnum",
+          "lte:ENUM:WorkspaceMemberNumberFormatEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:WorkspaceMemberNumberFormatEnum",
+          "neq:ENUM:WorkspaceMemberNumberFormatEnum",
+          "in:LIST:[WorkspaceMemberNumberFormatEnum]",
+          "containsAny:LIST:[WorkspaceMemberNumberFormatEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:WorkspaceMemberNumberFormatEnum",
+          "gte:ENUM:WorkspaceMemberNumberFormatEnum",
+          "lt:ENUM:WorkspaceMemberNumberFormatEnum",
+          "lte:ENUM:WorkspaceMemberNumberFormatEnum"
+        ],
+        "present": true
+      }
+    },
+    "WorkspaceMemberTimeFormatEnumFilter": {
+      "agree": true,
+      "port": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:WorkspaceMemberTimeFormatEnum",
+          "neq:ENUM:WorkspaceMemberTimeFormatEnum",
+          "in:LIST:[WorkspaceMemberTimeFormatEnum]",
+          "containsAny:LIST:[WorkspaceMemberTimeFormatEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:WorkspaceMemberTimeFormatEnum",
+          "gte:ENUM:WorkspaceMemberTimeFormatEnum",
+          "lt:ENUM:WorkspaceMemberTimeFormatEnum",
+          "lte:ENUM:WorkspaceMemberTimeFormatEnum"
+        ],
+        "present": true
+      },
+      "reference": {
+        "defaults": [],
+        "deprecated": [],
+        "http": 200,
+        "kind": "INPUT_OBJECT",
+        "members": [
+          "eq:ENUM:WorkspaceMemberTimeFormatEnum",
+          "neq:ENUM:WorkspaceMemberTimeFormatEnum",
+          "in:LIST:[WorkspaceMemberTimeFormatEnum]",
+          "containsAny:LIST:[WorkspaceMemberTimeFormatEnum]",
+          "is:ENUM:FilterIs",
+          "isEmptyArray:SCALAR:Boolean",
+          "gt:ENUM:WorkspaceMemberTimeFormatEnum",
+          "gte:ENUM:WorkspaceMemberTimeFormatEnum",
+          "lt:ENUM:WorkspaceMemberTimeFormatEnum",
+          "lte:ENUM:WorkspaceMemberTimeFormatEnum"
+        ],
+        "present": true
+      }
+    }
+  }
+}
