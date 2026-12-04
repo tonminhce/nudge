@@ -1,0 +1,7 @@
+da3c6f82 Merge commit '6047d0f1'
+6047d0f1 Record the two-sided upload-root census behind #289 and why the core roots stay
+d97b6e5e Track the #290 flip suite, the 15/15 two-sided re-capture and the RichText wire proof
+2b8a9792 Drop the two clippy op_ref warnings the framing guard introduced
+ffce9cb2 #290: give a rejected filter leg the reference's field type, path and allowed list
+468a1605 Track the 62-row re-measure on this branch and the instrument gap behind the two type-absent rows
+8319222b Move the earlier ten-leg operator probe into the #290 evidence directory
