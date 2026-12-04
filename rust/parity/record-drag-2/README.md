@@ -1,3 +1,9 @@
+> **File-location note (Task #302):** the "decision layer" block below still says the six
+> row fns live in `records.rs` — after batch Y's hold they live in `record_index.rs`
+> (`records.rs` == main). Upstream Twenty mapping and the divergences/blocked-legs sections
+> remain accurate. Current pin lines + flip markers: `../record-drag/flip-pins.md`;
+> merge/static legs: `../record-drag/gate-302.md`; #221 open legs: `../record-drag/221-open.md`.
+
 # Record-row drag reorder — behavior port (task #221)
 
 Branch `feature/record-drag-2`. Scope: the record table row drag now *reorders

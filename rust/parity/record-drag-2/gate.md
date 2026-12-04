@@ -1,3 +1,13 @@
+> **SUPERSEDED by Task #302 (this section's records.rs resolution is the OLD
+> outcome and is no longer true).** Batch Y held `90cabc50` OUT deliberately, so the
+> branch now resolves `records.rs` toward MAIN (it is byte-identical to `375821ff`,
+> adding zero defs) and the six row helpers + their pins were relocated into
+> `record_index.rs`. The merge described below (`eafdb22e`, "restore whole file to
+> my side / 268 lines back") did NOT survive to the pushed tip. Authoritative merge +
+> static-leg markers: `../record-drag/gate-302.md`. Authoritative pin file:line and
+> flip RED/GREEN: `../record-drag/flip-pins.md`. Current merge tip `081dd589`
+> (batch Y `375821ff`), branch tip `f43c3fbd`.
+
 # Gate results
 
 All numbers below are cargo/clippy/rustfmt exit codes echoed into the run logs

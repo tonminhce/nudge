@@ -1,3 +1,9 @@
+> **SUPERSEDED (Task #302).** The `records::tests::*` file:line paths below predate the
+> relocation — the six decision fns and their pins are now in `record_index.rs`, and the
+> post-relocation flip evidence (18 pins, per-anchor RED rc 101 / GREEN rc 0, byte-exact
+> restore) is in `../record-drag/flip-pins.md`. The `records.rs` decision-fn flips here no
+> longer exist on the branch (`records.rs` == main).
+
 # Non-vacuous pin evidence
 
 Every behavioral pin was proven by breaking the product predicate, observing a
