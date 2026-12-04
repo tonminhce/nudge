@@ -1,0 +1,67 @@
+FLIP_START=2026-12-04T11:33:21Z
+GROUP=auth-renew TEST_FILTER=the_renew_token_root MUTANTS=renew-arm-removed renew-argument-renamed renew-error-mapped-to-internal renew-token-echoed-not-rotated 
+FLIP_FILES=handlers.rs 
+TIP=714d71bf WORKTREE_DIRTY=6
+ANCHOR charset-layer-ignores-marker hits=1 reverse_hits=0 file=crates/server/src/routes/json_charset.rs
+ANCHOR check-user-empty-allowed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR check-user-malformed-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR core-plane-bare-downgrade-removed hits=1 reverse_hits=0 file=crates/server/src/routes/json_charset.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR rejection-marker-removed hits=1 reverse_hits=5 file=crates/server/src/metadata/api.rs
+ANCHOR rejection-marks-the-credential-less-leg hits=1 reverse_hits=1 file=crates/server/src/metadata/api.rs
+ANCHOR renew-argument-renamed hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR renew-arm-removed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR renew-error-mapped-to-internal hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR renew-token-echoed-not-rotated hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-argument hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-arm-removed hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-input-field hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-list-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-non-null-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-root-texts hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-scalar-table-fallback hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=172
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2639 filtered out; finished in 0.39s
+BASE_COMPILE_ERRORS=0
+APPLY renew-arm-removed crates/server/src/metadata/api/handlers.rs
+FLIP_renew-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="Cannot query field"
+FLIP_renew-arm-removed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_renew-arm-removed_EXPECT_HITS=1
+FLIP_renew-arm-removed_PANIC=thread 'metadata::api::handlers::tests::the_renew_token_root_rotates_the_pair_and_refuses_a_bogus_app_token' (43817925) panicked at crates/server/src/metadata/api/handlers.rs:6369:9: assertion `left == right` failed: the reference refuses a bogus renewToken appToken with UNAUTHENTICATED Token invalid. 
+FLIP_renew-arm-removed_RESTORE_MATCH=1
+APPLY renew-argument-renamed crates/server/src/metadata/api/handlers.rs
+FLIP_renew-argument-renamed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="appToken is required"
+FLIP_renew-argument-renamed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_renew-argument-renamed_EXPECT_HITS=1
+FLIP_renew-argument-renamed_PANIC=thread 'metadata::api::handlers::tests::the_renew_token_root_rotates_the_pair_and_refuses_a_bogus_app_token' (43824616) panicked at crates/server/src/metadata/api/handlers.rs:6370:9: assertion `left == right` failed: the reference refuses a bogus renewToken appToken with UNAUTHENTICATED Token invalid. 
+FLIP_renew-argument-renamed_RESTORE_MATCH=1
+APPLY renew-error-mapped-to-internal crates/server/src/metadata/api/handlers.rs
+FLIP_renew-error-mapped-to-internal_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="INTERNAL_SERVER_ERROR"
+FLIP_renew-error-mapped-to-internal_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_renew-error-mapped-to-internal_EXPECT_HITS=1
+FLIP_renew-error-mapped-to-internal_PANIC=thread 'metadata::api::handlers::tests::the_renew_token_root_rotates_the_pair_and_refuses_a_bogus_app_token' (43826182) panicked at crates/server/src/metadata/api/handlers.rs:6370:9: assertion `left == right` failed: the reference refuses a bogus renewToken appToken with UNAUTHENTICATED Token invalid. 
+FLIP_renew-error-mapped-to-internal_RESTORE_MATCH=1
+APPLY renew-token-echoed-not-rotated crates/server/src/metadata/api/handlers.rs
+FLIP_renew-token-echoed-not-rotated_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="rotates the refresh token instead of echoing"
+FLIP_renew-token-echoed-not-rotated_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_renew-token-echoed-not-rotated_EXPECT_HITS=1
+FLIP_renew-token-echoed-not-rotated_PANIC=thread 'metadata::api::handlers::tests::the_renew_token_root_rotates_the_pair_and_refuses_a_bogus_app_token' (43828157) panicked at crates/server/src/metadata/api/handlers.rs:6414:9: assertion `left != right` failed: renewToken rotates the refresh token instead of echoing the presented one 
+FLIP_renew-token-echoed-not-rotated_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=172
+RESTORED_PATCH_LINES=172 BASELINE_PATCH_LINES=172
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2639 filtered out; finished in 0.36s
+FLIP_DONE=2026-12-04T11:37:34Z

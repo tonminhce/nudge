@@ -1,0 +1,13 @@
+renewToken                             http=200 data_keys=- code=UNAUTHENTICATED message=Token invalid.
+getAuthTokensFromSSOExchangeToken      http=200 data_keys=getAuthTokensFromSSOExchangeToken[tokens] code=- message=-
+generateApiKeyToken                    http=200 data_keys=generateApiKeyToken[token] code=- message=-
+revokeApiKey                           http=200 data_keys=revokeApiKey code=- message=-
+createApiKey                           http=200 data_keys=createApiKey[id] code=- message=-
+signUp                                 http=200 data_keys=signUp[availableWorkspaces] code=- message=-
+emailPasswordResetLink                 http=200 data_keys=emailPasswordResetLink[success] code=- message=-
+validatePasswordResetToken             http=200 data_keys=validatePasswordResetToken[id] code=- message=-
+impersonate                            http=200 data_keys=impersonate[loginToken] code=- message=-
+stopImpersonation                      http=200 data_keys=stopImpersonation[canRestoreImpersonatorSession] code=- message=-
+apiKey                                 http=200 data_keys=apiKey code=- message=-
+apiKeys                                http=200 data_keys=apiKeys code=- message=-
+currentWorkspace                       http=200 data_keys=currentWorkspace[displayName,id] code=- message=-

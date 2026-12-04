@@ -1,0 +1,24 @@
+# port plane content types (this worktree's build, port 3051, tip 714d71bf)
+# every document is a read or a refusal by construction; no credential text appears here
+missing-token:metadata: status=200 content_type=application/json; charset=utf-8 bodyLen=209 UNAUTHENTICATED/Missing_authentication_token
+malformed-bearer:metadata: status=200 content_type=application/json bodyLen=209 UNAUTHENTICATED/Token_invalid.
+good:metadata: status=200 content_type=application/json; charset=utf-8 bodyLen=87 data=set
+missing-token:core: status=200 content_type=application/json bodyLen=218 UNAUTHENTICATED/Authentication_required
+good:core: status=200 content_type=application/json bodyLen=86 data=set
+unknown-field-under-connection-node:core: status=200 content_type=application/json bodyLen=102 data=set
+missing-required-argument:core: status=200 content_type=application/json bodyLen=211 BAD_USER_INPUT/Missing_required_argument:_"id"_(UUID)
+typename-alongside-root-field:core: status=200 content_type=application/json bodyLen=155 BAD_USER_INPUT/This_query_cannot_be_executed_as_a_sin
+page-layout-create-bad-payload:core: status=200 content_type=application/json bodyLen=214 BAD_USER_INPUT/Missing_required_argument:_"data"_(obj
+page-layout-destroy-bad-payload:core: status=200 content_type=application/json bodyLen=211 BAD_USER_INPUT/Missing_required_argument:_"id"_(UUID)
+
+# reference plane content types (http://127.0.0.1:3001, Host: the reference origin)
+missing-token:metadata: status=200 content_type=application/json; charset=utf-8 bodyLen=209 UNAUTHENTICATED/Missing_authentication_token
+malformed-bearer:metadata: status=200 content_type=application/json bodyLen=209 UNAUTHENTICATED/Token_invalid.
+good:metadata: status=200 content_type=application/json; charset=utf-8 bodyLen=87 data=set
+missing-token:core: status=200 content_type=application/json bodyLen=218 UNAUTHENTICATED/Authentication_required
+good:core: status=200 content_type=application/json bodyLen=86 data=set
+unknown-field-under-connection-node:core: status=200 content_type=application/json bodyLen=102 data=set
+missing-required-argument:core: status=200 content_type=application/json bodyLen=211 BAD_USER_INPUT/Missing_required_argument:_"id"_(UUID)
+typename-alongside-root-field:core: status=200 content_type=application/json bodyLen=155 BAD_USER_INPUT/This_query_cannot_be_executed_as_a_sin
+page-layout-create-bad-payload:core: status=200 content_type=application/json bodyLen=214 BAD_USER_INPUT/Missing_required_argument:_"data"_(obj
+page-layout-destroy-bad-payload:core: status=200 content_type=application/json bodyLen=211 BAD_USER_INPUT/Missing_required_argument:_"id"_(UUID)

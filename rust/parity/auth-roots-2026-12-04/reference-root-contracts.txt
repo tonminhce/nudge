@@ -1,0 +1,22 @@
+/metadata Query apiKey(input: GetApiKeyInput!) -> ApiKey
+/metadata Query apiKeys() -> [?!]!
+/metadata Query currentWorkspace() -> Workspace!
+/metadata Query validatePasswordResetToken(passwordResetToken: String!) -> ValidatePasswordResetToken!
+/metadata Query findWorkspaceInvitations() -> [?!]!
+/metadata Mutation renewToken(appToken: String!) -> AuthTokens!
+/metadata Mutation signUp(email: String!, password: String!, captchaToken: String, locale: String, verifyEmailRedirectPath: String, affiliatePartnerName: String) -> AvailableWorkspacesAndAccessTokens!
+/metadata Mutation signUpInWorkspace(email: String!, password: String!, workspaceId: UUID, workspaceInviteHash: String, workspacePersonalInviteToken: String, captchaToken: String, locale: String, verifyEmailRedirectPath: String) -> SignUp!
+/metadata Mutation getAuthTokensFromSSOExchangeToken(ssoExchangeToken: String!) -> AuthTokens!
+/metadata Mutation getAuthTokensFromLoginToken(loginToken: String!, origin: String!) -> AuthTokens!
+/metadata Mutation getAuthTokensFromOTP(otp: String!, loginToken: String!, captchaToken: String, origin: String!) -> AuthTokens!
+/metadata Mutation getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCode: String!, loginToken: String!, captchaToken: String, origin: String!) -> TwoFactorAuthenticationRecoveryCodeRedemption!
+/metadata Mutation createApiKey(input: CreateApiKeyInput!) -> ApiKey!
+/metadata Mutation revokeApiKey(input: RevokeApiKeyInput!) -> ApiKey
+/metadata Mutation generateApiKeyToken(apiKeyId: UUID!, expiresAt: String!) -> ApiKeyToken!
+/metadata Mutation activateWorkspace(data: ActivateWorkspaceInput!) -> Workspace!
+/metadata Mutation impersonate(userId: UUID!, workspaceId: UUID!) -> Impersonate!
+/metadata Mutation stopImpersonation() -> StopImpersonation!
+/metadata Mutation emailPasswordResetLink(email: String!, workspaceId: UUID, captchaToken: String) -> EmailPasswordResetLink!
+/metadata Mutation updatePasswordViaResetToken(passwordResetToken: String!, newPassword: String!) -> InvalidatePassword!
+/metadata Mutation resendEmailVerificationToken(email: String!, affiliatePartnerName: String, origin: String!) -> ResendEmailVerificationToken!
+/metadata Mutation verifyEmailAndGetLoginToken(emailVerificationToken: String!, email: String!, captchaToken: String, origin: String!) -> VerifyEmailAndGetLoginToken!

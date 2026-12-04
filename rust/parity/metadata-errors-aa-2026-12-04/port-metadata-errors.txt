@@ -1,6 +1,7 @@
 connect=http://127.0.0.1:3049/metadata host_header=(none) login_token=present
 malformed-bearer                               http=200 contentType=application/json               hasLocations=False locations=- code=UNAUTHENTICATED message=Token invalid.
 wrong-token-type                               http=200 contentType=application/json               hasLocations=False locations=- code=UNAUTHENTICATED message=Token invalid.
+no-credential                                  http=200 contentType=application/json; charset=utf-8 hasLocations=False locations=- code=UNAUTHENTICATED message=Missing authentication token
 unknown-argument                               http=200 contentType=application/json; charset=utf-8 hasLocations=True locations=[{"line": 1, "column": 26}] code=GRAPHQL_VALIDATION_FAILED message=Field "bogusZzz" is not defined by type "CursorPaging".
 wrong-argument-type                            http=200 contentType=application/json; charset=utf-8 hasLocations=True locations=[{"line": 1, "column": 33}] code=GRAPHQL_VALIDATION_FAILED message=Int cannot represent non-integer value: "one"
 anonymous-subscription-introspection           http=200 contentType=application/json; charset=utf-8 hasLocations=True locations=[{"line": 1, "column": 16}] code=GRAPHQL_VALIDATION_FAILED message=Anonymous Subscription must not select an introspection top level field.

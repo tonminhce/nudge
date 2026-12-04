@@ -1376,6 +1376,7 @@ pub const TRACK_ANALYTICS_FIELD: &str = "trackAnalytics";
 pub const CHECK_WORKSPACE_INVITE_HASH_IS_VALID_FIELD: &str = "checkWorkspaceInviteHashIsValid";
 pub const FIND_WORKSPACE_FROM_INVITE_HASH_FIELD: &str = "findWorkspaceFromInviteHash";
 pub const SIGN_OUT_FIELD: &str = "signOut";
+pub const RENEW_TOKEN_FIELD: &str = "renewToken";
 const MIN_INVITE_HASH_LENGTH: usize = 10;
 
 pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
@@ -1389,7 +1390,7 @@ pub const PUBLIC_AUTH_ROOT_FIELDS: &[&str] = &[
     "getAuthTokensFromTwoFactorAuthenticationRecoveryCode",
     "getAuthorizationUrlForSSO",
     GET_LOGIN_TOKEN_FROM_CREDENTIALS_FIELD,
-    "renewToken",
+    RENEW_TOKEN_FIELD,
     SIGN_IN_FIELD,
     SIGN_OUT_FIELD,
     "signUp",
@@ -1433,6 +1434,7 @@ pub async fn dispatch_public(
             find_workspace_from_invite_hash(state, selection, variables).await
         }
         SIGN_OUT_FIELD => sign_out(state, selection, variables).await,
+        RENEW_TOKEN_FIELD => renew_token(state, selection, variables).await,
         name => match anonymous_stub_answer(name) {
             Some(node) => Ok(node),
             None => Err(GraphQlError::validation(format!(
@@ -1788,6 +1790,29 @@ async fn get_auth_tokens_from_login_token(
     )
     .await
     .map_err(|error| auth_graphql_error(&error))?;
+
+    Ok(json!({
+        "tokens": token_pair_node(
+            issued.access_token,
+            issued.refresh_token,
+            state.config.access_token_expires_in_secs,
+            state.config.refresh_token_expires_in_secs,
+        ),
+    }))
+}
+
+async fn renew_token(
+    state: &AppState,
+    selection: &FieldSelection,
+    variables: &Value,
+) -> Result<Value, GraphQlError> {
+    let app_token = public_argument_text(selection, variables, "appToken")
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| GraphQlError::user_input("appToken is required"))?;
+
+    let issued = crate::auth::service::renew_token(state, &app_token)
+        .await
+        .map_err(|error| auth_graphql_error(&error))?;
 
     Ok(json!({
         "tokens": token_pair_node(
@@ -6305,6 +6330,102 @@ mod tests {
             payload.errors.is_empty(),
             "the matching workspace subdomain origin serves the token: {:?}",
             payload.errors
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_renew_token_root_rotates_the_pair_and_refuses_a_bogus_app_token() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the renew-token test state");
+
+        let (email, _password, workspace_id, _subdomain, user_id) =
+            seed_sign_in_workspace(&state.core_pool).await;
+
+        let bogus = selected_root(
+            r#"mutation bogus { renewToken(appToken: "not-a-real-refresh-token") { tokens { accessOrWorkspaceAgnosticToken { token expiresAt } refreshToken { token expiresAt } } } }"#,
+        );
+        let payload = dispatch_public(&state, &bogus.field, &json!({})).await;
+
+        assert!(
+            payload.data.is_none(),
+            "a renewToken document whose appToken cannot verify must not answer the stub shape"
+        );
+        let error = payload
+            .errors
+            .first()
+            .expect("a bogus appToken is refused rather than answered");
+
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Token invalid."),
+            "the reference refuses a bogus renewToken appToken with UNAUTHENTICATED Token invalid."
+        );
+
+        let refresh_token = crate::auth::tokens::issue_refresh_token(
+            &state,
+            user_id,
+            Some(workspace_id),
+            crate::auth::tokens::AuthProvider::Password,
+            TokenType::Access,
+        )
+        .await
+        .expect("minting the fixture refresh token");
+
+        let document = format!(
+            r#"mutation renew {{ renewToken(appToken: "{refresh_token}") {{ tokens {{ accessOrWorkspaceAgnosticToken {{ token expiresAt }} refreshToken {{ token expiresAt }} }} }} }}"#
+        );
+        let selected = selected_root(&document);
+        let payload = dispatch_public(&state, &selected.field, &json!({})).await;
+
+        assert!(
+            payload.errors.is_empty(),
+            "a renewable refresh token must be rotated rather than refused: {:?}",
+            payload.errors
+        );
+        let renewed = payload.data.expect("renewToken answers data")["renewToken"].clone();
+        let access = &renewed["tokens"]["accessOrWorkspaceAgnosticToken"];
+        let rotated = &renewed["tokens"]["refreshToken"];
+
+        assert!(
+            !access["token"].as_str().unwrap_or_default().is_empty()
+                && !rotated["token"].as_str().unwrap_or_default().is_empty(),
+            "the reference declares AuthTokens.tokens as an AuthTokenPair of non-empty AuthToken values"
+        );
+
+        for expiry in [&access["expiresAt"], &rotated["expiresAt"]] {
+            assert!(
+                chrono::DateTime::parse_from_rfc3339(expiry.as_str().unwrap_or_default()).is_ok(),
+                "the reference declares expiresAt: DateTime! on every AuthToken of the pair"
+            );
+        }
+
+        assert_ne!(
+            rotated["token"].as_str().unwrap_or_default(),
+            refresh_token.as_str(),
+            "renewToken rotates the refresh token instead of echoing the presented one"
+        );
+
+        let claims = state
+            .jwt
+            .verify_typed(access["token"].as_str().unwrap(), TokenType::Access)
+            .await
+            .expect("the rotated access token verifies as an Access token");
+        assert_eq!(
+            claims["workspaceId"],
+            json!(workspace_id.to_string()),
+            "the rotated access token stays scoped to the workspace the refresh token carried"
         );
 
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;

@@ -11682,6 +11682,116 @@ clear a ledger line without the feature, which is the failure mode the whole bat
 | success body | unmeasurable on this deployment: the reference workspace's `dashboard` table is empty, so no source row exists to duplicate | n/a |
 | who should take it | the coordinator - the work spans `modules/dashboard/**` equivalents (record insert + page-layout copy + rollback), i.e. a runner feature, not a route | - |
 
+## Auth roots on the metadata plane: wired, wireable, and blocked on visibility (2026-12-04)
+
+The 35 `route-extra` rows are the port's REST `/auth/**` routes (`auth/routes.rs:21-31`,
+`auth/account_tokens.rs:58-87`, `auth/two_factor.rs:1845-1853`, `auth/workspace_lifecycle.rs:1577-1581`,
+`auth/sso.rs:135`). They cannot be deleted while the matching GraphQL root is a `STUB_ROOTS` fallback,
+because that would turn "reachable over the wrong transport" into "capability missing". This is the
+per-root state as measured on `feature/meta-converge-2` at `714d71bf`.
+
+The root names come from a read-only `__type` census of the reference on both planes, kept in
+`rust/parity/auth-roots-2026-12-04/reference-metadata-all-roots.txt` and
+`reference-core-all-roots.txt` (`enumerate-reference-roots.py`). Two premises corrected by that census:
+
+- The reference declares these roots on the **metadata plane**. Of `renewToken`, `signUp`,
+  `getAuthTokensFromSSOExchangeToken`, `createApiKey`, `generateApiKeyToken`, `revokeApiKey`,
+  `apiKey`, `apiKeys`, `activateWorkspace`, `impersonate`, `stopImpersonation`,
+  `emailPasswordResetLink`, `validatePasswordResetToken`, `updatePasswordViaResetToken`,
+  `resendEmailVerificationToken`, `verifyEmailAndGetLoginToken`, `findWorkspaceInvitations` and the
+  nine `getAuthTokensFromOTP`/`initiateOTPProvisioning`-style two-factor roots, **none is declared on
+  `/graphql`** (`reference-core-all-roots.txt` answers 0 for every one of them). An earlier reading of
+  this block said the reference declares none of them; that came from a stale schema artifact, not the
+  live reference.
+- The port's two tables already declare **exactly** the 477 roots the reference declares
+  (`root-table-census.py` → `REF_ONLY_MISSING_FROM_PORT=0`), 134 of them real and 348 as
+  `STUB_ROOTS`. So no `route-extra` row can be closed by declaring a root; a row closes when the
+  route is deleted **and** its root is real, which is why wiring and deletion are two edits in two
+  lanes.
+
+Already answered by a real resolver in `metadata/api/handlers.rs` (`dispatch_public`, `:1412-1450`), so
+their REST route is droppable today: `checkUserExists` (`:1926`), `getLoginTokenFromCredentials`,
+`getAuthTokensFromLoginToken` (`:1766`), `signIn` (`:1637`), `signOut`, `currentUser` (which is what
+`/auth/me` re-implements inline at `auth/routes.rs:313`), `getRoles` (which is what `/auth/roles`
+re-implements through `api_keys::roles_json` at `auth/routes.rs:199`), `findWorkspaceFromInviteHash`,
+`checkWorkspaceInviteHashIsValid` - covering `/auth/check-user`, `/auth/login-token`, `/auth/tokens`,
+`/auth/sign-out`, `/auth/me`, `/auth/roles`.
+
+`renewToken` became real on this branch: `ROOT_KINDS` carries it at
+`metadata/api/operation_kind.rs:103`, the `STUB_ROOTS` entry is deleted, and the resolver calls the
+already-public `auth/service.rs:517 renew_token`. `/auth/token` (`auth/routes.rs:25`) is therefore
+droppable too.
+
+Wireable with no grant, because the implementation is already `pub` in `auth/**` (the metadata plane
+only calls it): `signUp` → `auth/service.rs:95`, `getAuthTokensFromSSOExchangeToken` →
+`auth/sso/flow.rs:146`, `revokeApiKey` → `auth/api_keys.rs:272`, `generateApiKeyToken` →
+`auth/api_keys.rs:166`, and the OTP family → `auth/two_factor.rs:638` (`initiate_provisioning`), `:769`
+(`validate_strategy`), `:898` (`issue_backup_codes`), `:939` (`remaining_backup_code_count`), `:969`
+(`delete_method`), `:1248` (`get_auth_tokens_from_otp`), `:1279` (`redeem_recovery_code`), `:1472`
+(`generate_recovery_code_for_target`). All nine `/auth/otp/**` routes map to roots the reference
+declares, and each of those roots is currently a `STUB_ROOTS` shape.
+
+BLOCKED-ON-VISIBILITY - the implementation exists but every entry point is private, so the metadata
+plane cannot reach it without editing `auth/**`, which the auth-transport lane owns this cycle. Each
+row is the function that must become `pub`, not a missing feature:
+
+| root | function that must be exposed | file:line | REST route it blocks |
+| --- | --- | --- | --- |
+| `emailPasswordResetLink` | `email_password_reset_link` | `auth/account_tokens.rs:851` | `/auth/email-password-reset-link` (`:63`) |
+| `validatePasswordResetToken` | `validate_password_reset_token` | `auth/account_tokens.rs:941` | `/auth/validate-password-reset-token` (`:67`) |
+| `updatePasswordViaResetToken` | `update_password_via_reset_token` | `auth/account_tokens.rs:974` | `/auth/update-password-via-reset-token` (`:71`) |
+| `resendEmailVerificationToken` | `resend_email_verification_token` | `auth/account_tokens.rs:649` | `/auth/resend-email-verification-token` (`:59`) |
+| `verifyEmailAndGetLoginToken` | `verify_email_login_token` | `auth/account_tokens.rs:532` | `/auth/verify-email` (`:58`) |
+| `verifyEmailAndGetWorkspaceAgnosticToken` | `verify_email_login_token` | `auth/account_tokens.rs:532` | (same route) |
+| `findWorkspaceInvitations` | `find_workspace_invitations` | `auth/account_tokens.rs:1528` | `/auth/workspace-invitations` (`:75`) |
+| `resendWorkspaceInvitation` | `resend_workspace_invitation` | `auth/account_tokens.rs:1550` | `/auth/workspace-invitations/resend` (`:79`) |
+| `deleteWorkspaceInvitation` | `delete_workspace_invitation` | `auth/account_tokens.rs:1598` | `/auth/workspace-invitations/delete` (`:83`) |
+| (accept flow) | `accept_workspace_invitation` | `auth/account_tokens.rs:1623` | `/auth/workspace-invitations/accept` (`:87`) - no reference root of that name exists |
+| `activateWorkspace` | `activate_workspace` | `auth/workspace_lifecycle.rs:1015` | `/auth/workspace/activate` (`:1578`) |
+| `impersonate` | `impersonate` | `auth/workspace_lifecycle.rs:1238` | `/auth/impersonate` (`:1579`) |
+| (impersonation token pair) | `impersonation_tokens` | `auth/workspace_lifecycle.rs:1378` | `/auth/impersonation/tokens` (`:1580`) - no reference root of that name exists |
+| `stopImpersonation` | `stop_impersonation` | `auth/workspace_lifecycle.rs:1496` | `/auth/stop-impersonation` (`:1581`) |
+| (workspace read) | `create_workspace` | `auth/workspace_lifecycle.rs:915` | `/auth/workspace` (`:1577`) - no reference root of that name exists |
+| `createApiKey` | shape block, not visibility: `create_api_key` is `pub` but `ApiKeyRow` selects four columns | `auth/api_keys.rs:193`, `:38`, `:77` | `/auth/api-keys` (`auth/routes.rs:29`) |
+| `apiKey` | `fetch_api_key` is private | `auth/api_keys.rs:71` | - |
+| `apiKeys` | no list function exists (the module's only row queries are `fetch_api_key` and `validate_api_key_for_minting`) | `auth/api_keys.rs:71`, `:131` | - |
+
+`account_tokens.rs` and `workspace_lifecycle.rs` declare `pub fn router()` and nothing else public
+(`account_tokens.rs:56`, `workspace_lifecycle.rs:1575`): 56 and 42 private functions respectively. The
+metadata plane can run its own SQL - `handlers.rs:1856` does exactly that inside
+`find_workspace_from_invite_hash` - but a second copy of that SQL is how the two planes drift, so these
+rows wait on the grant rather than on a rewrite.
+
+Granted 2026-12-04 (coordinator relay to the auth-transport lane, not yet landed): `fetch_email_verification_token`
+(`auth/account_tokens.rs:287`), `validate_email_verification_token` (`:303`), `verify_email_login_token`
+(`:532`), `resend_email_verification_token` (`:649`), `email_password_reset_link` (`:851`),
+`validate_password_reset_token` (`:941`), `update_password_via_reset_token` (`:974`),
+`create_workspace_invitation` (`:1267`), `send_invitations` (`:1497`), `find_workspace_invitations`
+(`:1528`), `resend_workspace_invitation` (`:1550`), `delete_workspace_invitation` (`:1598`),
+`accept_workspace_invitation` (`:1623`), `activate_workspace` (`auth/workspace_lifecycle.rs:1015`),
+`impersonate` (`:1238`) and the stop-impersonation fn after it become `pub(crate)` so the metadata plane
+can call them. Until that commit is on this branch the rows above stay BLOCKED-ON-VISIBILITY, and this
+lane does not edit `auth/**` to get ahead of it.
+
+The three api-key roots are a shape block as well as a visibility block: the reference answers
+`ApiKey! { id, name, expiresAt, revokedAt, createdAt, updatedAt, role: Role! }`
+(`reference-root-shapes.txt`) while the port's `ApiKeyRow` selects four columns (`auth/api_keys.rs:42`)
+and `api_key_json` answers those four (`:64`). Wiring them before the `role` join exists would publish
+a shape the reference does not have, which is the drift this lane is meant to remove rather than add.
+
+Three `/auth/**` routes have no metadata root on either plane in the reference at all
+(`/auth/workspace`, `/auth/workspace-invitations/accept`, `/auth/impersonation/tokens`). Their behaviour
+reaches the reference through other roots - an invitation is accepted by
+`signUpInWorkspace(workspaceInviteHash, workspacePersonalInviteToken)`, an impersonation token pair by
+`impersonate -> Impersonate! { loginToken, workspace }` - so those three rows need a decision about
+where the capability belongs, not a grant and not a wire.
+
+Probe note: `activateWorkspace(data: {displayName: "x"})` was removed from the two-sided battery
+because the reference answered it with `data` instead of refusing it, so the case was a live mutation
+rather than a by-construction refusal. The follow-up read-only `currentWorkspace` showed `displayName`
+still `My Workspace` and `activationStatus` still `ACTIVE`, so nothing was renamed - but a probe that
+depends on a mutation being idempotent is not a probe.
+
 
 
 
