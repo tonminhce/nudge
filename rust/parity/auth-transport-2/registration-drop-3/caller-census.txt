@@ -1,0 +1,20 @@
+=== registrations on the merged tip ===
+      33
+=== registrations per file ===
+11 crates/server/src/auth/routes.rs
+8 crates/server/src/auth/sso.rs
+9 crates/server/src/auth/two_factor.rs
+5 crates/server/src/auth/workspace_lifecycle.rs
+=== /auth path references in front-app product code (outside cfg(test)) ===
+crates/front-app/src/auth.rs:387 "/auth/sign-up"
+=== /auth/verify-email references anywhere in rust/ (excluding dist, target) ===
+crates/front-app/src/pages/onboarding.rs:1325:            "/auth/verify-email",
+crates/server/src/auth/account_tokens.rs:2039:                "/auth/verify-email",
+tools/email-flow-e2e.py:136:        status, body = request("/auth/verify-email", {
+tools/build-rest-route-artifact.py:35:    "/auth/verify-email/workspace-agnostic-token",
+tools/build-rest-route-artifact.py:63:    "/auth/verify-email": "verifyEmailAndGetLoginToken",
+tools/build-rest-route-artifact.py:64:    "/auth/verify-email/workspace-agnostic-token": "verifyEmailAndGetWorkspaceAgnosticToken",
+../rust/parity/auth-transport-2/probe-port-roots.py:15: "/auth/verify-email": ["verifyEmailAndGetLoginToken"],
+../rust/parity/auth-transport-2/probe-ref-probe.json:79: "/auth/verify-email": {
+../rust/parity/auth-transport-2/probe-ref-probe.json:83:   "head": "{\"message\":\"Cannot POST /auth/verify-email\",\"error\":\"Not Found\",\"statusCode\":404}"
+../rust/parity/auth-transport-2/REGISTRATION-DROP-2026-12-04.md:70:| `/auth/verify-email` | 1 | 1 | 0 |
