@@ -71,6 +71,13 @@
   some other port is not part of the environment contract — that is how 16 redis legs went red on a
   healthy gate. `Connection refused (os error 61)` in a harness log is the test redis, not the code;
   `HARNESS_REDIS_REFUSALS=` stamps it, and it reads `0` on every green run.
+- Reading a variable the harness never exports is the same bug as hardcoding the port. The harness
+  exports exactly `TEST_REDIS_URL`, `TEST_METADATA_REDIS_URL`, `NUDGE_TEST_DATABASE_URL` and
+  `NUDGE_REQUIRE_REDIS_TESTS` (`rust/tools/test-workspace.sh`); `NUDGE_TEST_REDIS_URL` is not one of them,
+  and a fixture that reads it always falls through to its literal — which stayed green for whole published
+  gates only while some unrelated `redis-server` happened to own that literal port. When a test fixture
+  needs a service, read the exported name, and when a red harness leg cites `(os error 61)` check
+  `lsof -nP -iTCP -sTCP:LISTEN` for the literal before blaming the code under test.
 - A red harness leg is only a code verdict when the stamps say the environment held: `db_state=reachable`
   at the precheck, no `DB_TRANSITION=down@` line, `HARNESS_DB_STATE=reachable` at the end, and a `0` in
   `HARNESS_DB_LOSS_LINES`. Any of those wrong is an environment event — `docker start infra-db-1

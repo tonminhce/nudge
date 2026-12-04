@@ -6084,7 +6084,8 @@ mod tests {
             server_url: "http://127.0.0.1:3040".to_string(),
             pg_database_url: "postgres://localhost/default".to_string(),
             pg_pool_max_connections: 4,
-            redis_url: std::env::var("NUDGE_TEST_REDIS_URL")
+            redis_url: std::env::var("TEST_METADATA_REDIS_URL")
+                .or_else(|_| std::env::var("TEST_REDIS_URL"))
                 .unwrap_or_else(|_| "redis://127.0.0.1:6380".to_string()),
             redis_cache_prefix: String::new(),
             app_secret: "integration-test-secret".to_string(),
