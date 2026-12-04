@@ -55,6 +55,53 @@ meta_post() {
   BODY="${response%$'\n'*}"
 }
 
+# The metadata plane always answers HTTP 200 and carries the failure inside errors[], so a leg
+# that moves off REST /auth/** keeps its decision by naming the error code instead of the status.
+graphql_error_code() {
+  printf '%s' "$BODY" | grep -o '"code":"[^"]*"' | head -1 | cut -d'"' -f4
+}
+
+md_token_field() {
+  printf '%s' "$BODY" | grep -o "\"$1\":{\"token\":\"[^\"]*\"" | head -1 | cut -d'"' -f6
+}
+
+md_login_token_for_workspace() {
+  printf '%s' "$BODY" \
+    | grep -o "\"id\":\"$1\",\"displayName\":\"[^\"]*\",\"loginToken\":\"[^\"]*\"" \
+    | sed -n 's/.*"loginToken":"\([^"]*\)".*/\1/p'
+}
+
+CHECK_USER_QUERY='{"query":"query($email: String!) { checkUserExists(email: $email) { exists availableWorkspacesCount isEmailVerified } }","variables":{"email":"%s"}}'
+CURRENT_USER_QUERY='{"query":"query { currentUser { id email currentWorkspace { id subdomain } workspaces { id } } }"}'
+SIGN_IN_QUERY='{"query":"mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } availableWorkspaces { availableWorkspacesForSignIn { id displayName loginToken } } } }","variables":{"email":"%s","password":"%s"}}'
+EXCHANGE_QUERY='{"query":"mutation($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"loginToken":"%s","origin":"%s"}}'
+RENEW_QUERY='{"query":"mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }","variables":{"appToken":"%s"}}'
+SIGN_OUT_QUERY='{"query":"mutation($refreshToken: String) { signOut(refreshToken: $refreshToken) }","variables":{"refreshToken":"%s"}}'
+
+md_check_user() {
+  meta_post "$(printf "$CHECK_USER_QUERY" "$1")"
+}
+
+md_current_user() {
+  meta_post "$CURRENT_USER_QUERY" "${@:1}"
+}
+
+md_sign_in() {
+  meta_post "$(printf "$SIGN_IN_QUERY" "$1" "$2")"
+}
+
+md_exchange() {
+  meta_post "$(printf "$EXCHANGE_QUERY" "$1" "${2:-$BASE}")"
+}
+
+md_renew() {
+  meta_post "$(printf "$RENEW_QUERY" "$1")"
+}
+
+md_sign_out() {
+  meta_post "$(printf "$SIGN_OUT_QUERY" "$1")"
+}
+
 error_sub_code() {
   printf '%s' "$BODY" | grep -o '"subCode":"[^"]*"' | head -1 | cut -d'"' -f4
 }
@@ -104,11 +151,11 @@ check_value "  admin role target created" "$([ "$(e2e_psql_tA "SELECT count(*) F
 SIGNUP_SCHEMA="$(e2e_psql_tA "SELECT \"databaseSchema\" FROM core.workspace WHERE id = '$WORKSPACE_ID'")"
 check_value "  workspace member row created" "$([ "$(e2e_psql_tA "SELECT count(*) FROM \"$SIGNUP_SCHEMA\".\"workspaceMember\" WHERE \"userEmail\" = '$EMAIL'")" = 1 ] && echo 1 || echo 0)"
 
-post /auth/check-user "{\"email\":\"$EMAIL\"}"
+md_check_user "$EMAIL"
 check "check user exists" 200 "$STATUS"
 check_value "  exists is true" "$(printf '%s' "$BODY" | grep -c '"exists":true')"
 
-post /auth/check-user "{\"email\":\"not-an-email\"}"
+md_check_user "not-an-email"
 check "check user with invalid email" 200 "$STATUS"
 check_value "  invalid email is treated as new" "$(printf '%s' "$BODY" | grep -c '"exists":false')"
 
@@ -116,48 +163,63 @@ post /auth/sign-up "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\",\"subdomain
 check "duplicate sign up rejected" 403 "$STATUS"
 check_value "  error code" "$([ "$(error_code)" = "USER_ALREADY_EXISTS" ] && echo 1 || echo 0)"
 
-get /auth/me -H "authorization: Bearer $ACCESS_TOKEN"
+md_current_user -H "authorization: Bearer $ACCESS_TOKEN"
 check "me with access token" 200 "$STATUS"
 check_value "  returns the user" "$(printf '%s' "$BODY" | grep -c "\"email\":\"$EMAIL\"")"
 
-get /auth/me
-check "me without token" 401 "$STATUS"
+md_current_user
+check "me without token" 200 "$STATUS"
+check_value "  unauthenticated without token" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
-get /auth/me -H "authorization: Bearer ${ACCESS_TOKEN}x"
-check "me with tampered token" 401 "$STATUS"
+md_current_user -H "authorization: Bearer ${ACCESS_TOKEN}x"
+check "me with tampered token" 200 "$STATUS"
+check_value "  unauthenticated subCode" "$([ "$(error_sub_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
-post /auth/login-token "{\"email\":\"$EMAIL\",\"password\":\"WrongPass123\",\"workspaceId\":\"$WORKSPACE_ID\"}"
-check "login token wrong password" 401 "$STATUS"
+md_sign_in "$EMAIL" "WrongPass123"
+check "login token wrong password" 200 "$STATUS"
+check_value "  unauthenticated on wrong password" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
-post /auth/login-token "{\"email\":\"$EMAIL\",\"password\":\"$PASSWORD\",\"workspaceId\":\"$WORKSPACE_ID\"}"
+md_sign_in "$EMAIL" "$PASSWORD"
 check "login token with right password" 200 "$STATUS"
-LOGIN_TOKEN="$(extract loginToken)"
+LOGIN_TOKEN="$(md_login_token_for_workspace "$WORKSPACE_ID")"
 check_value "  login token present" "$([ -n "$LOGIN_TOKEN" ] && echo 1 || echo 0)"
 
-post /auth/tokens "{\"loginToken\":\"$LOGIN_TOKEN\",\"workspaceId\":\"$WORKSPACE_ID\"}"
+md_exchange "$LOGIN_TOKEN"
 check "exchange login token" 200 "$STATUS"
-REFRESH_TOKEN="$(extract refreshToken)"
+REFRESH_TOKEN="$(md_token_field refreshToken)"
 check_value "  refresh token present" "$([ -n "$REFRESH_TOKEN" ] && echo 1 || echo 0)"
 
-post /auth/tokens "{\"loginToken\":\"$LOGIN_TOKEN\",\"workspaceId\":\"$WORKSPACE_ID\"}"
-check "login token is single use" 401 "$STATUS"
+md_exchange "$LOGIN_TOKEN"
+check "login token is single use" 200 "$STATUS"
+check_value "  replay rejected as unauthenticated" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
-post /auth/token "{\"refreshToken\":\"$REFRESH_TOKEN\"}"
+md_renew "$REFRESH_TOKEN"
 check "renew refresh token" 200 "$STATUS"
-NEW_REFRESH_TOKEN="$(extract refreshToken)"
+NEW_REFRESH_TOKEN="$(md_token_field refreshToken)"
 check_value "  new refresh token present" "$([ -n "$NEW_REFRESH_TOKEN" ] && echo 1 || echo 0)"
 
-post /auth/token "{\"refreshToken\":\"$REFRESH_TOKEN\"}"
-check "rotated refresh token" "$EXPECT_ROTATED_REUSE" "$STATUS"
+md_renew "$REFRESH_TOKEN"
+check "rotated refresh token" 200 "$STATUS"
+if [ "$EXPECT_ROTATED_REUSE" = "401" ]; then
+  check_value "  rotated reuse rejected" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
+else
+  check_value "  rotated reuse still answers" "$([ -n "$(md_token_field refreshToken)" ] && echo 1 || echo 0)"
+fi
 
-post /auth/token "{\"refreshToken\":\"$NEW_REFRESH_TOKEN\"}"
+md_renew "$NEW_REFRESH_TOKEN"
 check "new refresh token works" 200 "$STATUS"
 
-post /auth/sign-out "{\"refreshToken\":\"$NEW_REFRESH_TOKEN\"}"
+md_sign_out "$NEW_REFRESH_TOKEN"
 check "sign out" 200 "$STATUS"
+check_value "  sign out reports true" "$(printf '%s' "$BODY" | grep -c '"signOut":true')"
 
-post /auth/token "{\"refreshToken\":\"$NEW_REFRESH_TOKEN\"}"
-check "signed out token beyond grace" "$EXPECT_ROTATED_REUSE" "$STATUS"
+md_renew "$NEW_REFRESH_TOKEN"
+check "signed out token beyond grace" 200 "$STATUS"
+if [ "$EXPECT_ROTATED_REUSE" = "401" ]; then
+  check_value "  signed out token rejected" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
+else
+  check_value "  signed out token still answers" "$([ -n "$(md_token_field refreshToken)" ] && echo 1 || echo 0)"
+fi
 
 HDRS="$(mktemp)"
 COOKIE_EMAIL="cookies-$SUFFIX@nudge.test"
@@ -285,8 +347,9 @@ check "api key token minted" 200 "$STATUS"
 API_KEY_TOKEN="$(extract token)"
 check_value "  token present" "$([ -n "$API_KEY_TOKEN" ] && echo 1 || echo 0)"
 
-get /auth/me -H "authorization: Bearer $API_KEY_TOKEN"
-check "me rejects api key context" 401 "$STATUS"
+md_current_user -H "authorization: Bearer $API_KEY_TOKEN"
+check "me rejects api key context" 200 "$STATUS"
+check_value "  unauthenticated for api key" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
 
 get /auth/roles -H "authorization: Bearer $API_KEY_TOKEN"
 check "roles with api key token" 200 "$STATUS"

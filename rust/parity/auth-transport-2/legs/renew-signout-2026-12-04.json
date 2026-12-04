@@ -1,0 +1,95 @@
+{
+ "group": "renew-signout",
+ "base": "http://127.0.0.1:3047",
+ "legs": [
+  {
+   "setup": {
+    "rest sign-up": {
+     "http": 201,
+     "workspaceId": "5c09708c-3299-449b-b6d6-27dbb3aa81e2",
+     "accessToken": "<token len=590>",
+     "refreshToken": "<token len=614>"
+    }
+   }
+  },
+  {
+   "leg": "renew refresh token",
+   "replaces": "POST /auth/token",
+   "request": {
+    "query": "mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }"
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "renewToken": {
+      "tokens": {
+       "accessOrWorkspaceAgnosticToken": {
+        "token": "<token len=590>"
+       },
+       "refreshToken": {
+        "token": "<token len=614>"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "leg": "rotated refresh token (grace open)",
+   "replaces": "POST /auth/token",
+   "request": {
+    "query": "mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }"
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "renewToken": {
+      "tokens": {
+       "accessOrWorkspaceAgnosticToken": {
+        "token": "<token len=590>"
+       },
+       "refreshToken": {
+        "token": "<token len=614>"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "leg": "sign out",
+   "replaces": "POST /auth/sign-out",
+   "request": {
+    "query": "mutation($refreshToken: String) { signOut(refreshToken: $refreshToken) }"
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "signOut": true
+    }
+   }
+  },
+  {
+   "leg": "signed out token beyond grace (grace open)",
+   "replaces": "POST /auth/token",
+   "request": {
+    "query": "mutation($appToken: String!) { renewToken(appToken: $appToken) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }"
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "renewToken": {
+      "tokens": {
+       "accessOrWorkspaceAgnosticToken": {
+        "token": "<token len=590>"
+       },
+       "refreshToken": {
+        "token": "<token len=614>"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

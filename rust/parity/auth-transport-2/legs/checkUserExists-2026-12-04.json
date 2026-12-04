@@ -1,0 +1,56 @@
+{
+ "group": "checkUserExists",
+ "base": "http://127.0.0.1:3047",
+ "legs": [
+  {
+   "setup": {
+    "rest sign-up": {
+     "http": 201,
+     "workspaceId": "e119a040-a281-4bcb-8253-7cec9474f485",
+     "accessToken": "<token len=590>",
+     "refreshToken": "<token len=614>"
+    }
+   }
+  },
+  {
+   "leg": "checkUserExists exists",
+   "replaces": "POST /auth/check-user",
+   "request": {
+    "query": "query($email: String!) { checkUserExists(email: $email) { exists availableWorkspacesCount isEmailVerified } }",
+    "variables": {
+     "email": "legs-1796389663@nudge.test"
+    }
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "checkUserExists": {
+      "exists": true,
+      "availableWorkspacesCount": 1,
+      "isEmailVerified": false
+     }
+    }
+   }
+  },
+  {
+   "leg": "checkUserExists invalid email",
+   "replaces": "POST /auth/check-user",
+   "request": {
+    "query": "query($email: String!) { checkUserExists(email: $email) { exists availableWorkspacesCount isEmailVerified } }",
+    "variables": {
+     "email": "not-an-email"
+    }
+   },
+   "http": 200,
+   "response": {
+    "data": {
+     "checkUserExists": {
+      "exists": false,
+      "availableWorkspacesCount": 0,
+      "isEmailVerified": false
+     }
+    }
+   }
+  }
+ ]
+}
