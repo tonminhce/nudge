@@ -1,0 +1,41 @@
+REF_TOKEN_LEN=668 PORT_TOKEN_LEN=590
+REF_CENSUS_BEFORE=objects=38 sum=11 sha=188dd26dfce8
+CASE single-named-no-operation-name
+  ref  status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+  port status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+CASE two-anonymous-operations
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE two-named-no-operation-name
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE two-named-unknown-operation-name
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE two-named-matching-operation-name
+  ref  status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+  port status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+CASE operation-name-number
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE operation-name-null
+  ref  status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+  port status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+CASE operation-name-boolean
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE operation-name-object
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE operation-name-array
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE operation-name-number-two-anonymous
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+CASE empty-operation-name
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+REF_CENSUS_AFTER=objects=38 sum=11 sha=188dd26dfce8
+DIVERGENT_STATUS=
+DIVERGENT_FRAME_ONLY=

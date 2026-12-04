@@ -1,0 +1,13 @@
+PLANES ref  /metadata query via=__schema total=162 hit={'currentWorkspace': 'NON_NULLWorkspace', 'recordPermissions': 'NON_NULLLISTNone'}
+PLANES ref  /metadata query absent=['completeFileUpload', 'createFileUpload', 'abortFileUpload', 'search', 'resolveFileUpload', 'uploadFile']
+PLANES ref  /metadata mutation via=__schema total=299 hit={'completeFileUpload': 'NON_NULLFileWithSignedUrl', 'createFileUpload': 'NON_NULLFileUploadTarget'}
+PLANES ref  /metadata mutation absent=['abortFileUpload', 'currentWorkspace', 'recordPermissions', 'search', 'resolveFileUpload', 'uploadFile']
+PLANES ref  /graphql query via=__schema total=116 hit={}
+PLANES ref  /graphql query absent=['completeFileUpload', 'createFileUpload', 'abortFileUpload', 'currentWorkspace', 'recordPermissions', 'search', 'resolveFileUpload', 'uploadFile']
+PLANES ref  /graphql mutation via=__schema total=418 hit={}
+PLANES ref  /graphql mutation absent=['completeFileUpload', 'createFileUpload', 'abortFileUpload', 'currentWorkspace', 'recordPermissions', 'search', 'resolveFileUpload', 'uploadFile']
+PLANES port /metadata -> {"errors": [{"message": "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".", "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}}, {"message": "GraphQL introspection has b
+PLANES port /graphql query via=__schema total=119 hit={'currentWorkspace': 'NON_NULLWorkspace', 'recordPermissions': 'NON_NULLLISTNone', 'search': 'NON_NULLSearchResultConnection'}
+PLANES port /graphql query absent=['completeFileUpload', 'createFileUpload', 'abortFileUpload', 'resolveFileUpload', 'uploadFile']
+PLANES port /graphql mutation via=__schema total=421 hit={'completeFileUpload': 'NON_NULLFileWithSignedUrl', 'createFileUpload': 'NON_NULLFileUploadTarget', 'abortFileUpload': 'NON_NULLBoolean'}
+PLANES port /graphql mutation absent=['currentWorkspace', 'recordPermissions', 'search', 'resolveFileUpload', 'uploadFile']

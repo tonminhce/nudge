@@ -1,0 +1,41 @@
+REF_TOKEN_LEN=668 PORT_TOKEN_LEN=590
+REF_CENSUS_BEFORE=non_json
+CASE single-named-no-operation-name
+  ref  status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE two-anonymous-operations
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE two-named-no-operation-name
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE two-named-unknown-operation-name
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE two-named-matching-operation-name
+  ref  status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE operation-name-number
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE operation-name-null
+  ref  status=200 ct=application/json; charset=utf-8 te=None cl=31 body={"data":{"__typename":"Query"}}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE operation-name-boolean
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE operation-name-object
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE operation-name-array
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE operation-name-number-two-anonymous
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+CASE empty-operation-name
+  ref  status=400 ct=application/json; charset=utf-8 te=None cl=126 body={"errors":[{"message":"Could not determine what operation to execute.","extensions":{"code":"OPERATION_RESOLUTION_FAILURE"}}]}
+  port status=ERR ct=None te=None cl=None body=<urlopen error [Errno 61] Connection refused>
+REF_CENSUS_AFTER=non_json
+DIVERGENT_STATUS=single-named-no-operation-name two-anonymous-operations two-named-no-operation-name two-named-unknown-operation-name two-named-matching-operation-name operation-name-number operation-name-null operation-name-boolean operation-name-object operation-name-array operation-name-number-two-anonymous empty-operation-name
+DIVERGENT_FRAME_ONLY=

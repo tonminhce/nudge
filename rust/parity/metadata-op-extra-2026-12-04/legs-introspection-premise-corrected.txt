@@ -1,0 +1,15 @@
+REF_CENSUS_BEFORE={"objectRecordCounts": [{"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {
+REF_TOKEN_LEN=668
+ref/metadata __schema    status=200 ct=application/json; charset=utf-8 cl=None top=['data'] type_count=730 type_field_count=- errors=-
+ref/metadata __type      status=200 ct=application/json; charset=utf-8 cl=None top=['data'] type_count=0 type_field_count=61 errors=-
+ref/graphql __schema     status=200 ct=None cl=None top=['data'] type_count=664 type_field_count=- errors=-
+ref/graphql __type       status=200 ct=None cl=None top=['data'] type_count=0 type_field_count=- errors=-
+ref/metadata anon        status=200 ct=application/json; charset=utf-8 cl=None top=['errors'] type_count=0 type_field_count=- errors=[{"message": "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".", "locations": [{"line": 1, "column": 9}], "extensions": 
+ref/graphql anon         status=200 ct=None cl=None top=['errors'] type_count=0 type_field_count=- errors=[{"message": "Authentication required", "extensions": {"subCode": "UNAUTHENTICATED", "userFriendlyMessage": {"id": "z+7x/s", "message": "You must be authenticated to perf
+REF_CENSUS_AFTER={"objectRecordCounts": [{"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {"totalCount": 0}, {
+PORT_TOKEN_LEN=590
+port/metadata __schema   status=200 ct=None cl=None top=['errors'] type_count=0 type_field_count=- errors=[{"message": "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".", "extensions": {"code": "GRAPHQL_VALIDATION_FAILED"}}, {
+port/metadata __type     status=200 ct=None cl=None top=['data'] type_count=0 type_field_count=61 errors=-
+port/graphql __schema    status=200 ct=None cl=None top=['data'] type_count=680 type_field_count=- errors=-
+port/graphql anon        status=200 ct=None cl=None top=['errors'] type_count=0 type_field_count=- errors=[{"message": "Authentication required", "extensions": {"subCode": "UNAUTHENTICATED", "userFriendlyMessage": {"id": "z+7x/s", "message": "You must be authenticated to perf
+PREMISE_RC=0
