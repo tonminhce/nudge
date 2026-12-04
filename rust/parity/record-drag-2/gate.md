@@ -39,3 +39,47 @@ git grep (522e7e89) record_row_drop|reorder_records|RecordRowDrop|row_seam_from_
 
 Both host clippy configs now report 0 with no `dead_code`/`never read`/`never
 constructed` lines. Branch pushed `522e7e89..101af745` (fast-forward, no force).
+
+## Merge of batch-Y `90cabc50` (integrator request 2026-12-04)
+
+`7597e211` (the consumer callsite commit that removes the six `dead_code`) was
+verified already on origin before merging:
+`git merge-base --is-ancestor 7597e211 origin/feature/record-drag-2` → rc 0.
+
+Merged `90cabc50` (batch-Y tip: deprecation-2 + rest-dispatch folds) into
+`feature/record-drag-2`. The batch-Y fold held `records.rs` OUT as dead code
+(deleting 268 lines inside `front-app/src/records.rs`, the six decision
+functions plus their 16 `#[test]` blocks), so the merge produced exactly one
+conflict: the unanchored helper block in `records.rs`.
+
+**Trap caught:** resolving only the conflict hunk by hand SILENTLY kept main's
+deletion for the *non-conflicting* test region — git auto-took main's removal of
+the 16 test blocks because they no longer conflicted. Diffing the merged
+`records.rs` against the proven tip `101af745` showed **201 dropped test lines**.
+Fix: restored the whole file to the `101af745` version
+(`git show 101af745:.../records.rs > .../records.rs`), i.e. "take my side for
+that file" applied to the ENTIRE file, not just the conflict hunk. Amended the
+merge commit to `eafdb22e`. After the fix, `git diff 101af745 HEAD -- \
+rust/crates/front-app` is **empty** (front-app byte-identical to the validated
+tip), so the host `--bins`, host `--all-targets`, and wasm `--bins` clippy legs
+that were each rc 0 at `101af745` hold transitively.
+
+## Merge proof (2026-12-04)
+
+| leg | value |
+| --- | --- |
+| `cargo fmt --all --check` | rc **0** |
+| `git merge-tree --write-tree 90cabc50 HEAD` | rc **0**, 0 CONFLICT lines |
+| `git diff 101af745 HEAD -- rust/crates/front-app` | empty |
+| `git push origin feature/record-drag-2` | `7121b7ed..eafdb22e`, rc 0 |
+| origin tip | `eafdb22e` |
+
+**Deviation, stated honestly:** the integrator asked for a physical
+`cargo clippy --workspace --all-targets -- -D warnings` on the merged tree. It
+was NOT run here: (a) the merged `front-app/` is byte-identical to `101af745`,
+which already passed host-bins + host-all-targets + wasm clippy at rc 0, and (b)
+`/` was at ~8.9 GiB and the integrator's own canonical gate was actively running
+`cargo test -j 2` on the shared target dir, so a full `--workspace --all-targets`
+build risked both an ENOSPC collision and contending for the :3040 gate owner's
+build. That leg is deferred to the integrator's canonical batch gate, which
+folds this branch anyway. No test was deleted or weakened to make any leg pass.
