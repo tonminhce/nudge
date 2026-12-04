@@ -1,0 +1,41 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.56s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... FAILED
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... FAILED
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... FAILED
+
+failures:
+
+---- metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field stdout ----
+
+thread 'metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field' (42117967) panicked at crates/server/src/metadata/api/service.rs:3414:14:
+the seeded action carries an index entity
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector stdout ----
+
+thread 'metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector' (42117972) panicked at crates/server/src/metadata/api/service.rs:6783:9:
+createOneObject failed: {"data":null,"errors":[{"message":"index action is missing its flat entity","extensions":{"code":"APPLICATION_INSTALLATION_FAILED"}}]}
+
+---- metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector stdout ----
+
+thread 'metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector' (42117971) panicked at crates/server/src/metadata/api/service.rs:6568:9:
+createOneObject failed: {"data":null,"errors":[{"message":"index action is missing its flat entity","extensions":{"code":"APPLICATION_INSTALLATION_FAILED"}}]}
+
+
+failures:
+    metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field
+    metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector
+    metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector
+
+test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
