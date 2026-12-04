@@ -1,0 +1,76 @@
+HTTP/1.1 200 OK
+content-type: application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"; charset=utf-8
+vary: Origin
+cache-control: public, max-age=3600
+etag: W/"5e9-xGTgRQd0JGUUk1U1qd9ZZTWSbjk"
+content-length: 1513
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+x-powered-by: Express
+date: Thu, 03 Dec 2026 13:24:02 GMT
+
+{
+  "linkset": [
+    {
+      "anchor": "http://127.0.0.1:3093/rest",
+      "service-desc": [
+        {
+          "href": "http://127.0.0.1:3093/rest/open-api/core",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.twenty.com/developers/extend/api",
+          "type": "text/html"
+        }
+      ],
+      "service-meta": [
+        {
+          "href": "http://127.0.0.1:3093/.well-known/oauth-protected-resource",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "http://127.0.0.1:3093/rest/metadata",
+      "service-desc": [
+        {
+          "href": "http://127.0.0.1:3093/rest/open-api/metadata",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.twenty.com/developers/extend/api",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "http://127.0.0.1:3093/graphql",
+      "service-doc": [
+        {
+          "href": "https://docs.twenty.com/developers/extend/api",
+          "type": "text/html"
+        }
+      ]
+    },
+    {
+      "anchor": "http://127.0.0.1:3093/mcp",
+      "service-desc": [
+        {
+          "href": "http://127.0.0.1:3093/.well-known/mcp/server-card.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://docs.twenty.com/user-guide/ai/capabilities/mcp",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}

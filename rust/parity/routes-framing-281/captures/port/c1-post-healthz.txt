@@ -1,0 +1,12 @@
+HTTP/1.1 404 Not Found
+content-type: application/json; charset=utf-8
+etag: W/"47-H2iUXXJ/sN/6ZIsErGshXAHUOVs"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+content-length: 71
+date: Thu, 03 Dec 2026 13:23:32 GMT
+
+{"message":"Cannot POST /healthz","error":"Not Found","statusCode":404}

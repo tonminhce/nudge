@@ -1,0 +1,4 @@
+FAIL fidelity: a fixture control that diverges left the run usable, so a harness comparing two different fixtures would publish framing parity
+FAIL fidelity: a fixture control that was never probed reads as usable, so an empty sample would clear the leg
+FAIL fidelity: a diverging fixture control does not file the row as a measurement gap naming the control: ''
+differ-fidelity-selftest: 3 check(s) failed

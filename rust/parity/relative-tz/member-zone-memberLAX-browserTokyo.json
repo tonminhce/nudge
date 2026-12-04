@@ -1,0 +1,132 @@
+{
+  "target": "nudge",
+  "origin": "http://127.0.0.1:3155",
+  "route": "/objects/people",
+  "timezoneOverride": "Asia/Tokyo",
+  "loaded": true,
+  "capturedAt": "2026-12-03T14:32:46.604Z",
+  "row": "Bob Diaz",
+  "columns": {
+    "Creation date": {
+      "header": {
+        "x": 1099,
+        "y": 96,
+        "w": 83.66,
+        "h": 16
+      },
+      "cell": {
+        "text": "5 days ago",
+        "rect": {
+          "x": 1079,
+          "y": 129,
+          "w": 67.34,
+          "h": 16
+        },
+        "tag": "span",
+        "cls": ""
+      }
+    }
+  },
+  "headers": [
+    "Opened",
+    "M",
+    "Home",
+    "My Workspace",
+    "People",
+    "All People",
+    "Name",
+    "· 1",
+    "Emails",
+    "Created by",
+    "Company",
+    "Phones",
+    "Creation date",
+    "Job Title",
+    "Filter",
+    "Sort",
+    "Options",
+    "Linkedin"
+  ],
+  "anchorChain": [
+    "span.t-chip-label",
+    "div.t-chip",
+    "div.record-table-cell-inner",
+    "div.record-table-cell-display",
+    "div.record-table-cell-content",
+    "div.record-table-cell.table-cell"
+  ],
+  "rowCells": [
+    {
+      "text": "People",
+      "rect": {
+        "x": 37,
+        "y": 132,
+        "w": 42.7,
+        "h": 16
+      },
+      "cls": ""
+    },
+    {
+      "text": "B",
+      "rect": {
+        "x": 276.7,
+        "y": 131,
+        "w": 6.58,
+        "h": 12
+      },
+      "cls": "t-avatar-fallback"
+    },
+    {
+      "text": "Bob Diaz",
+      "rect": {
+        "x": 291,
+        "y": 129,
+        "w": 54.94,
+        "h": 16
+      },
+      "cls": "t-chip-label"
+    },
+    {
+      "text": "-",
+      "rect": {
+        "x": 633.69,
+        "y": 131,
+        "w": 4.63,
+        "h": 12
+      },
+      "cls": "t-avatar-fallback"
+    },
+    {
+      "text": "5 days ago",
+      "rect": {
+        "x": 1079,
+        "y": 129,
+        "w": 67.34,
+        "h": 16
+      },
+      "cls": ""
+    }
+  ],
+  "clock": {
+    "resolvedZone": "Asia/Tokyo",
+    "browserOffset": 540,
+    "hoChiMinh": {
+      "label": "GMT+07:00",
+      "wall": "112820262344"
+    },
+    "tokyo": {
+      "label": "GMT+09:00",
+      "wall": "112920260144"
+    },
+    "newYork": {
+      "label": "GMT-05:00",
+      "wall": "112820261144"
+    },
+    "utc": {
+      "label": "GMT+00:00",
+      "wall": "112820261644"
+    }
+  },
+  "bodyText": "M\nMy Workspace\nHome\nSettings\nOpened\nPeople\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nPeople\nAll People\n· 1\nFilter\nSort\nOptions\nName\nEmails\nCreated by\nCompany\nPhones\nCreation date\nJob Title\nLinkedin\nB\nBob Diaz\n-\n5 days ago\nAdd New\nCalculate\nUnique of Emails\n0\nEmpty of Phones\n100%\nEarliest of Creation date\n5 days ago",
+  "url": "http://127.0.0.1:3155/objects/people"
+}

@@ -1,0 +1,12 @@
+HTTP/1.1 200 OK
+content-type: application/json; charset=utf-8
+etag: W/"3bd-KBcImQU8Ooj1DPItV4IBqa6T3KA"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+content-length: 957
+date: Thu, 03 Dec 2026 12:24:05 GMT
+
+{"data":{"people":[{"searchVector":"'bob':1 'diaz':2","updatedAt":"2026-11-28T16:44:12.635Z","jobTitle":"","emails":{"primaryEmail":"","additionalEmails":[]},"position":0,"avatarUrl":"","deletedAt":null,"avatarFile":null,"id":"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed","createdAt":"2026-11-28T16:44:12.635Z","updatedBy":{"source":"MANUAL","workspaceMemberId":null,"name":"System","context":null},"name":{"firstName":"Bob","lastName":"Diaz"},"phones":{"primaryPhoneNumber":"","primaryPhoneCountryCode":"","primaryPhoneCallingCode":"","additionalPhones":[]},"createdBy":{"source":"MANUAL","workspaceMemberId":null,"name":"","context":null},"linkedinLink":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"companyId":null}]},"totalCount":1,"pageInfo":{"startCursor":"eyJpZCI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9","endCursor":"eyJpZCI6ImJjNDFhNDk4LTljM2ItNDRiNy1hN2I0LTI5ZDNiMzFhZjJlZCJ9","hasNextPage":false,"hasPreviousPage":false}}

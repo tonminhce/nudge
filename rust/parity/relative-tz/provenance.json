@@ -1,11 +1,11 @@
 {
   "writtenAt": "2026-12-03T11:39:51.489Z",
-  "updatedAt": "2026-12-03T12:24:06.000Z",
-  "lane": "feature/relative-tz",
-  "laneTipSha": "631c7e8c",
+  "updatedAt": "2026-12-04T00:45:26.000Z",
+  "lane": "feature/relative-tz-2",
+  "laneTipSha": "65a03cc7e7eb6776e22445b4da08d2d2e3e22b19 (feature/tz-source-wiring after merging origin/main 8cfadf7a; the census artifact now carries this portSha)",
   "probeCommitSha": "cb9e30f0b5414aa3f4a72bca15c676c6db35ef64",
-  "laneBaseSha": "7e378b07",
-  "originMainAtWrite": "a6320560b0ceb9b0ea77c5cb2d693690106d306e",
+  "laneBaseSha": "17e5b1cc (origin/main when the branch was cut)",
+  "originMainAtWrite": "21d21b5afefd1b64b22b5991df339b2b540a64b9 (batch V; merged into this branch as 8935035e)",
   "originMainAtDomLeg": "c1ff5f85",
   "mainStateAtHandoff": {
     "localMain": "e682bb29",
@@ -13,7 +13,10 @@
     "threadingRevertedIn": "e682bb29",
     "replacementPin": "main rust/crates/front-core/src/date_format.rs:533 the_relative_label_takes_no_viewer_timezone",
     "branchAddsNoRust": true,
-    "branchStillUnlanded": ["a152e6ff (DOM-leg evidence)", "631c7e8c (write audit + ledger section)"],
+    "branchStillUnlanded": [
+      "a152e6ff (DOM-leg evidence)",
+      "631c7e8c (write audit + ledger section)"
+    ],
     "mergeTreeVsMain": "conflict in rust/FEATURE-PARITY.md only (both sides append at EOF); keep main's #276/#280/#281 sections and this lane's #271 section",
     "branchLineMap": "on main: relative_distance :249 (2 args), relative_distance_in_zone :253, its call in format_date_time_at :213, format_distance :281, format_date :225, set_user_timezone :184, core_index.rs :1438 and :1634; record_fields.rs :316 and :349 identical on both"
   },
@@ -32,7 +35,46 @@
       "/tmp/reltz/ref-Asia_Tokyo.log REF_Asia_Tokyo_RC=0",
       "/tmp/reltz/ref-Asia_Ho_Chi_Minh.log REF_Asia_Ho_Chi_Minh_RC=0",
       "/tmp/reltz/ref-America_Los_Angeles.log REF_America_Los_Angeles_RC=0"
-    ]
+    ],
+    "mergedPreGate": [
+      "MERGED_TIP=65a03cc7 /tmp/tz285-merged-gate.log",
+      "FMT_RC=0 /tmp/tz285-merged-fmt.log",
+      "WASM_CLIPPY_RC[nudge-front-core --lib]=0 checked=1 /tmp/tz285-merged-wasm-nudge-front-core.log",
+      "WASM_CLIPPY_RC[nudge-front-ui --lib]=0 checked=1 /tmp/tz285-merged-wasm-nudge-front-ui.log",
+      "WASM_CLIPPY_RC[nudge-front-app --bins]=0 checked=1 /tmp/tz285-merged-wasm-nudge-front-app.log",
+      "CORE_TESTS_RC=0 163 passed 0 failed /tmp/tz285-merged-core-tests.log",
+      "APP_TESTS_RC=0 474 passed 0 failed /tmp/tz285-merged-app-tests.log",
+      "CENSUS_RC=0 /tmp/tz285-merged-census.log",
+      "TRUNK_RC=0 /tmp/tz285-trunk-merged.log (bundle nudge-front-app-81f29a1de3da8a6e_bg.wasm)"
+    ],
+    "intlFixLegs": {
+      "run": "/tmp/tz285-all10 (marker dump committed as member-zone-dom-pair.markers.txt)",
+      "ranAt": "2026-12-03T14:30:32Z-14:34:15Z, after the coordinator cleared the 13:20Z-13:40Z volume-full window",
+      "FREE_KIB_START": "31508796 AT=2026-12-03T14:30:32Z",
+      "FMT_RC": "0 diffs=0",
+      "CLIPPY_WASM_RC[nudge-front-core]": "0 checked=1",
+      "CLIPPY_WASM_RC[nudge-front-app]": "0 checked=1",
+      "CLIPPY_WASM_RC[nudge-front-ui]": "0 checked=0",
+      "CLIPPY_HOST_CORE_RC": "0 checked=1",
+      "CORE_TESTS_RC": "0",
+      "TRUNK_RC": "0",
+      "FINAL_WASM_SHA": "02c77f98b63d4e3e",
+      "FREE_KIB_AFTER_GATE": "29944824 AT=2026-12-03T14:32:29Z",
+      "FREE_KIB_END": "28317256 AT=2026-12-03T14:34:15Z",
+      "FINAL_DB_ROW": "system",
+      "coreTestsLine": "test result: ok. 163 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s",
+      "note": "front-ui reports checked=0 because nothing in the crate changed; the wasm legs are the canonical three (core --lib, ui --lib, app --bins on --target wasm32-unknown-unknown), not --all-targets, because front-core's tokio dev-dep hits compile_error! on wasm32",
+      "appLegRun": "/tmp/tz285-all11 (14:38:25Z-14:39:12Z, port 3156, same bundle)",
+      "CLIPPY_HOST_APP_RC": "0 checked=1 (host app clippy, all11)",
+      "APP_TESTS_RC": "0",
+      "appTestsLine": "test result: ok. 474 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s",
+      "SERVED_WASM": "nudge-front-app-4c911957ee5b391d_bg.wasm",
+      "SERVED_WASM_SHA": "02c77f98b63d4e3e",
+      "FREE_KIB_END_all11": "28374684 AT=2026-12-03T14:39:12Z",
+      "headShaDuringRun": "cd5ea6b747a14aed2f12118bc952a9ae66ea1b0a",
+      "dirtyPathsDuringRun": "14",
+      "appTestsNote": "APP_TESTS_RC and CLIPPY_HOST_APP_RC come from all11, which read the same working tree (HEAD_SHA plus the same dirty paths) and served the same bundle, so FINAL_WASM_SHA equals SERVED_WASM_SHA"
+    }
   },
   "upstreamAnchors": {
     "labelPath": "twenty-front/src/utils/date-utils.ts:96-120 beautifyPastDateRelativeToNow (formatDistanceToNow, includeSeconds:true, no timeZone parameter)",
@@ -66,10 +108,26 @@
     },
     "rowIdentity": "grid-row-identity.json: reference bc41a498-9c3b-44b7-a7b4-29d3b31af2ed and port 8136c07b-d9fe-4972-ba5e-a44ae47ae287, both createdAt 2026-11-28T16:44:12.635Z, totalCount 1 on each side",
     "result": {
-      "UTC": { "port": "5 days ago", "reference": "5 days ago", "agree": true },
-      "Asia/Tokyo": { "port": "4 days ago", "reference": "4 days ago", "agree": true },
-      "Asia/Ho_Chi_Minh": { "port": "5 days ago", "reference": "5 days ago", "agree": true },
-      "America/Los_Angeles": { "port": "5 days ago", "reference": "5 days ago", "agree": true }
+      "UTC": {
+        "port": "5 days ago",
+        "reference": "5 days ago",
+        "agree": true
+      },
+      "Asia/Tokyo": {
+        "port": "4 days ago",
+        "reference": "4 days ago",
+        "agree": true
+      },
+      "Asia/Ho_Chi_Minh": {
+        "port": "5 days ago",
+        "reference": "5 days ago",
+        "agree": true
+      },
+      "America/Los_Angeles": {
+        "port": "5 days ago",
+        "reference": "5 days ago",
+        "agree": true
+      }
     },
     "elapsedAtCapture": "4d19h25m (port) / 4d19h26-27m (reference)",
     "surfaceCovered": "People record-index grid Creation date cell: record_fields.rs:349 display_date_time -> date_format.rs:212-213 format_date_time_at -> relative_distance_in_zone:259-276",
@@ -100,5 +158,395 @@
       },
       "onlyWritesObserved": "13 rows added to core.userSession between 2026-12-03T11:47Z and 2026-12-03T12:13Z, one per sign-in (1152 for this user across all time); sign-in is the mutation the brief authorises"
     }
+  },
+  "bandRewrite": {
+    "measuredAt": "2026-12-03T13:05:00.000Z",
+    "branch": "feature/relative-tz-2",
+    "branchBase": "17e5b1cc (origin/main, batch U published)",
+    "branchTip": "3e3a545a (the band rewrite plus its evidence); this file is stamped by the follow-up commit",
+    "previousBranch": "feature/relative-tz tip 8648e5d3 - carries the e682bb29-reverted threading as history, git diff origin/main...8648e5d3 -- rust/crates is empty so nothing code-wise was unlanded there",
+    "scope": "make the label path reproduce the reference band table (re-scoped #271), plus the field-display 24h gate found by the same instrument",
+    "changedFiles": [
+      "rust/crates/front-core/src/date_format.rs",
+      "rust/parity/relative-tz/label-band-census.py",
+      "rust/parity/relative-tz/reference-band-table-extended.json",
+      "rust/parity/relative-tz/reference-band-table-edge-bases.json",
+      "rust/parity/relative-tz/port-band-table.json",
+      "rust/parity/relative-tz/label-band-census-main.json",
+      "rust/parity/relative-tz/README.md",
+      "rust/parity/relative-tz/provenance.json",
+      "rust/FEATURE-PARITY.md"
+    ],
+    "rustSurface": {
+      "relative_distance": "date_format.rs:252 - elapsed only, includeSeconds tiers, no pre-bucket, zone-free",
+      "relative_distance_in_zone": "date_format.rs:267 - pre-bucket requires local date difference AND |elapsed| >= MILLISECONDS_PER_DAY, no seconds tiers",
+      "relative_distance_days": "date_format.rs:295 - now takes the two dates for the calendar-month term",
+      "whole_months_between": "date_format.rs:309 - the differenceInMonths term behind the 2-month and year bands",
+      "format_distance": "date_format.rs:323 - date-fns 4.4.0 bands with include_seconds",
+      "constants": "date_format.rs:15-19 MILLISECONDS_PER_DAY, MINUTES_IN_DAY 1440, MINUTES_IN_ALMOST_TWO_DAYS 2520, MINUTES_IN_MONTH 43200"
+    },
+    "pins": {
+      "added": [
+        "the_relative_label_matches_every_moving_anchor_reference_band (date_format.rs:715, 37 rows)",
+        "the_relative_label_matches_every_fixed_base_reference_band (date_format.rs:737, 74 rows)",
+        "the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers (date_format.rs:761, 74 rows x 4 zones + no-tier assertion)"
+      ],
+      "instrument": "dumps_the_port_band_table_for_the_census (date_format.rs:814, #[ignore]) is the census port side",
+      "untouched": [
+        "the_relative_label_takes_no_viewer_timezone (main's replacement pin, :620 here, :533 on e682bb29)",
+        "the_viewer_timezone_moves_the_relative_day_boundary",
+        "a_date_cell_never_moves_with_the_viewer_timezone",
+        "the five formats_a_relative_date_time_* pins",
+        "record_fields.rs:1272 and record_aggregates.rs:851/:855 band assertions"
+      ]
+    },
+    "gateMarkers": {
+      "red": "RED_RC=101 /tmp/reltz-red-1.log - 17 passed / 3 failed against main's code, first failure left \"less than a minute ago\" right \"less than 10 seconds ago\" at 5s",
+      "green": "20 passed / 0 failed / 1 ignored in /tmp/reltz-green-3.log after the rewrite",
+      "coreTests": "CORE_RC=0 /tmp/reltz-legs.log - 163 passed / 0 failed / 1 ignored",
+      "clippyCore": "CLIPPY_RC=0 /tmp/reltz-legs.log",
+      "frontApp": "APPSRC_RC=0 /tmp/reltz-app-legs.log - 469 passed / 0 failed / 1 ignored",
+      "clippyApp": "APPCLIPPY_RC=0 /tmp/reltz-app-legs.log",
+      "wasmCore": "WASM_RC=0 /tmp/reltz-legs.log (cargo check -p nudge-front-core --target wasm32-unknown-unknown)",
+      "census": "CENSUS_RC=0 /tmp/reltz-census-6.log on the committed tree 3e3a545a, portWorktreeDirty false - compared 259, labelDivergent 0, fieldDivergent 0, fieldCellsScored 296, portDistinctLabels 42, portDistinctFieldCells 38, preRewriteLabelDivergent 110 with preRewriteLegacyLabelDivergent 15 (reproduces main@e682bb29's own census count), preRewriteFieldDivergent 19. /tmp/reltz-census-4.log is the same measurement with the artifact written while the tree was dirty.",
+      "censusInstrumentRed": "CENSUS_RC=1 /tmp/reltz-census-2.log PORT_DUMP_RC=101 - the dump guard fired on a real defect (baseIso read from the legacy table) before it was fixed",
+      "notRun": "rust/tools/test-workspace.sh (port 3040 is the batch gate mutex)"
+    },
+    "mergeOntoMain": {
+      "mainMovedTo": "1b2daa0c while this branch sat on 17e5b1cc (the rest-dispatch batch: #280, #251, #252)",
+      "mergeCommit": "04599ec7",
+      "mergeConflicts": "0 - git merge --no-edit origin/main reported MERGE_RC=0 in /tmp/reltz-merge.log",
+      "mainTouchedNoFrontCore": "17e5b1cc..1b2daa0c changed only server/src/file/mod.rs, server/src/query/entry/rest.rs, server/src/query/entry/graphql.rs and tools/api-surface-diff.py",
+      "serverAndToolingDiffAfterMerge": "git diff origin/main HEAD -- rust/crates/server rust/tools is 0 lines",
+      "featureParityDiffAfterMerge": "git diff --numstat origin/main HEAD -- rust/FEATURE-PARITY.md = 82 added / 0 deleted",
+      "pinCheckAfterMerge": "the_relative_label_takes_no_viewer_timezone is byte-identical to origin/main's copy (640 characters compared)",
+      "legsReRunOnMergedTree": {
+        "coreTests": "CORE_RC=0 - 163 passed / 0 failed / 1 ignored, /tmp/reltz-merged-legs.log",
+        "clippyCore": "CLIPPY_RC=0 - /tmp/reltz-merged-legs.log",
+        "wasmCore": "WASM_RC=0 - /tmp/reltz-merged-legs.log",
+        "census": "CENSUS_RC=0 - /tmp/reltz-merged-legs.log, labelDivergent 0 over 259 rows, fieldDivergent 0 over 296 cells, preRewriteLabelDivergent 110, preRewriteLegacyLabelDivergent 15, preRewriteFieldDivergent 19, portWorktreeDirty false, portSha 04599ec7",
+        "frontApp": "APPSRC_RC=0 - 469 passed / 0 failed / 1 ignored, /tmp/reltz-merged-app-legs.log",
+        "clippyApp": "APPCLIPPY_RC=0 - /tmp/reltz-merged-app-legs.log"
+      }
+    },
+    "claimsThisBranchDoesNotMake": [
+      "no DOM pair exists for the label path: core_index.rs:1438/:1634 sit behind /workflow/:id and /agent/:id, which hold zero rows on both sides",
+      "the field-display gate change is node-side only - the six affected spans (5h, 12h, 20h, 22h, 23h, 23h59m) need a row created inside 24h and the reference holds none",
+      "no claim about the persisted workspace-member viewer zone: it is not readable over GraphQL and writing it is out of bounds"
+    ],
+    "mergeOntoBatchV": {
+      "mainMovedTo": "21d21b5a (batch V re-measure: FEATURE-PARITY +34, UI_PARITY 7/7, the 1b2daa0c seeded artifacts, measure-batch-ledger.sh)",
+      "mergeCommit": "8935035e993463729b92188e2d19131eebca51d3",
+      "batchVTouchedNoRust": "git diff --numstat 1b2daa0c 21d21b5a -- rust/crates is empty",
+      "conflict": "rust/FEATURE-PARITY.md only (both sides appended at EOF); resolved keeping main s #287 section and this lane s #271 section",
+      "featureParityDiffAfterMerge": "git diff --cached --numstat origin/main -- rust/FEATURE-PARITY.md = 82 added / 0 deleted, 0 conflict markers left",
+      "mainFilesUntouched": "git diff origin/main HEAD -- rust/UI_PARITY.md rust/tools rust/parity/backend rust/crates/server = empty",
+      "branchDeltaVsMain": "9 files: date_format.rs (+324/-30), FEATURE-PARITY.md (+82/-0), README.md, label-band-census.py, label-band-census-main.json, port-band-table.json, provenance.json, reference-band-table-extended.json, reference-band-table-edge-bases.json",
+      "legsOnMergedTip": "CORE_RC=0 (163 passed/0 failed/1 ignored) CLIPPY_RC=0 WASM_RC=0 CENSUS_RC=0 APPSRC_RC=0 (469/0/1) APPCLIPPY_RC=0 - /tmp/reltz-final-legs.log, markers /tmp/reltz-final-legs.log.markers",
+      "censusOnMergedTip": "labelDivergent 0 over 259 rows, fieldDivergent 0 over 296 cells, preRewriteLabelDivergent 110, preRewriteLegacyLabelDivergent 15, preRewriteFieldDivergent 19, portDistinctLabels 42, portDistinctFieldCells 38, portWorktreeDirty false"
+    },
+    "oldBranchHygiene": {
+      "remoteTip": "dfef4654",
+      "localUnpushedTip": "8648e5d3",
+      "threadingAlreadyReverted": "origin/main and feature/relative-tz have identical blobs for date_format.rs (c71023d5) and core_index.rs (d4176464); the old branch call sites read relative_distance(created, now) at :1438 and :1634",
+      "domLegAlreadyInMain": "dom-leg.md, grid-zone-comparison.json, grid-row-identity.json and the four port-grid-*/reference-grid-* json+png pairs are all in origin/main and byte-identical to the branch copies",
+      "staleDocAlreadyGone": "browser-capture-blocked.md is absent from origin/main and from the branch",
+      "onlyUnlandedContent": "reference-band-table-extended.json, whose blob 38e6ee0b is identical on feature/relative-tz-2",
+      "verdict": "no revert commit was added - it would be an empty commit; the old branch is 9 commits behind main and merging it would revert the 1b2daa0c seeded artifacts and measure-batch-ledger.sh"
+    },
+    "flipInstrument": {
+      "measuredAt": "2026-12-03T13:38:00.000Z",
+      "script": "/tmp/reltz-flip-bands.py",
+      "log": "/tmp/reltz-flip-bands.log",
+      "markers": "/tmp/reltz-flip-bands.log.markers",
+      "method": "one arm textually removed from date_format.rs in the worktree (python replace, occurrence count asserted to 1), then cargo test -j 2 -p nudge-front-core --lib -- the_, then the baseline file copied back; RESTORE_DIFF_RC=0 proves the tree matches HEAD again",
+      "markerConvention": "both FLIP_RED_<leg>_RC= and the coordinator grep convention FLIP_RED_RC[<leg>]= are stamped in the markers file",
+      "legs": {
+        "seconds_tiers": "FLIP_RED_RC[seconds_tiers]=101 - relative_distance passes include_seconds false at date_format.rs:258; failed the_relative_label_matches_every_moving_anchor_reference_band + the_relative_label_matches_every_fixed_base_reference_band; the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers and the_relative_label_takes_no_viewer_timezone stayed green",
+        "utc_calendar_prebucket": "FLIP_RED_RC[utc_calendar_prebucket]=101 - the calendar-date pre-bucket re-added to relative_distance; both label pins failed, field pin and zone pin green",
+        "hours_to_days_hold": "FLIP_RED_RC[hours_to_days_hold]=101 - MINUTES_IN_ALMOST_TWO_DAYS 2_520 to 1_440; both label pins, the field pin AND main s the_relative_label_takes_no_viewer_timezone failed",
+        "month_prefix": "FLIP_RED_RC[month_prefix]=101 - the about prefix dropped from the 2-60 day band; fixed-base pin and field pin failed, the moving-anchor pin green because its offsets never reach that band",
+        "field_24h_gate": "FLIP_RED_RC[field_24h_gate]=101 - the MILLISECONDS_PER_DAY term dropped from the field pre-bucket gate at date_format.rs:275; only the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers failed, both label pins green"
+      },
+      "greenRestored": "FLIP_GREEN_RC=0 - all 16 the_* pins pass with the baseline restored",
+      "rustfmtApplied": "b4f947fe collapses the band_documents helper; legs re-run on that tip: CORE_RC=0 (163 passed/0 failed/1 ignored), CLIPPY_RC=0, WASM_RC=0, FMT_RC=0, CENSUS_RC=0 with labelDivergent 0 and fieldDivergent 0 - /tmp/reltz-fmt-legs.log and /tmp/reltz-fmt-legs.log.markers",
+      "notRun": "rust/tools/test-workspace.sh (port 3040 is the batch-gate mutex)"
+    },
+    "finalTip": "6f38ebe4e5fed2d196cf0ca532503facaefdf256",
+    "perPinExactLegs": {
+      "measuredAt": "2026-12-03T13:55:00.000Z",
+      "why": "the coordinator read /tmp/reltz-green-3.log as vacuous - that log ends on the live_reference binary (0 tests, 1 filtered out) after a lib leg that printed 20 passed; these legs name each pin by full path with --exact so the count is unambiguous",
+      "command": "cargo test -j 2 -p nudge-front-core --lib -- --exact date_format::tests::<pin>",
+      "log": "/tmp/reltz-pin-legs.log",
+      "markers": "/tmp/reltz-pin-legs.log.markers",
+      "script": "/tmp/reltz-pin-legs.py",
+      "legs": {
+        "the_relative_label_matches_every_moving_anchor_reference_band": "FLIP_RED_RC[.]=101 with TESTS_RUN=1 PASSED=0 FAILED=1 after passing include_seconds false at date_format.rs:258; FLIP_GREEN_RC[.]=0 with TESTS_RUN=1 PASSED=1 after restore",
+        "the_relative_label_matches_every_fixed_base_reference_band": "FLIP_RED_RC[.]=101 (TESTS_RUN=1) after dropping the about prefix at date_format.rs:378; FLIP_GREEN_RC[.]=0 (TESTS_RUN=1)",
+        "the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers": "FLIP_RED_RC[.]=101 (TESTS_RUN=1) after dropping the MILLISECONDS_PER_DAY term at date_format.rs:275; FLIP_GREEN_RC[.]=0 (TESTS_RUN=1)"
+      },
+      "restore": "RESTORE_DIFF_RC=0 - date_format.rs matches HEAD again after the legs",
+      "note": "the first marker pass unpacked the cargo summary groups wrongly (its PASSED/FAILED columns were the failed/ignored counts); these markers were recomputed from the raw leg output, no leg was re-run for them"
+    },
+    "openRowsStamped": "rust/FEATURE-PARITY.md gains a field-side open row for the six sub-24h spans (5h, 12h, 20h, 22h, 23h, 23h59m) and an acceptance paragraph naming the artifact and tree; ledger diff vs origin/main is +100 / -0"
+  },
+  "previousLaneHeader": {
+    "lane": "feature/relative-tz",
+    "laneTipSha": "631c7e8c",
+    "laneBaseSha": "7e378b07",
+    "originMainAtWrite": "a6320560b0ceb9b0ea77c5cb2d693690106d306e",
+    "writtenAt": "2026-12-03T11:39:51.489Z",
+    "updatedAt": "2026-12-03T12:24:06.000Z",
+    "note": "the DOM-leg era of this evidence set, before the band rewrite"
+  },
+  "stampedByCommit": "eeeb08cdff76d7811d47ec0bb32fbfb5801da74c plus the follow-up commit that writes this file",
+  "originMainAtMerge": "8cfadf7a",
+  "deliverableBranch": {
+    "branch": "feature/tz-source-wiring",
+    "supersedes": "feature/relative-tz-2 at 760d0219",
+    "why": "every Rust change that branch carried is already shipped: date_format.rs is the same blob (3e8f50a4) at origin/main 8cfadf7a, at relative-tz-2 and here, and `git cherry` marks its rustfmt commit b4f947fe patch-equivalent to main. Comparing the trees directly (`git diff --stat origin/main..feature/relative-tz-2`) shows 40,185 deleted lines, all in other lanes' parity artifacts, because that branch sits on the batch V base - folding it would remove them",
+    "carriedForward": "e7cae04a / 061902bc / ba91769d / 7872e6fe are the cherry-picks of e9fd1713 / 6f38ebe4 / eeeb08cd / 760d0219",
+    "correction285": "the why field's claim that date_format.rs is the same blob as origin/main stopped holding at this commit: 3e8f50a4 (main 8cfadf7a) -> 1588d641 (HEAD 097394eb), and record_index.rs d3a15c2b -> e27b7227"
+  },
+  "bandReachability": {
+    "question": "is relative_distance_in_zone reachable from a shipped caller, or dead port code",
+    "answer": "reachable on the shipped tree; the dead-code reading was true only of the pre-rewrite base",
+    "lineNumbers": {
+      "shipped origin/main 8cfadf7a": "relative_distance :252, relative_distance_in_zone :267, its call inside format_date_time_at :216, format_date_time_at :203",
+      "the :253 in the brief": "relative_distance_in_zone :253 is its position on 7e378b07, the pre-change base README.md:13 already records; on the shipped tree :252-253 is inside relative_distance"
+    },
+    "thread": [
+      "front-app/src/records.rs:621, record_views.rs:147/150, record_merge.rs:350/1274, record_aggregates.rs:291, record_field_editor.rs:300 -> record_fields.rs:292 display_field_value",
+      "record_fields.rs:293 -> display_field_value_at :312 -> display_field_value_in :316 with GridTimezone::viewer() (:313)",
+      "record_fields.rs:341 DATE_TIME arm -> display_date_time :351 -> date_format.rs:203 format_date_time_at",
+      "date_format.rs:215-216 is_relative(settings) -> relative_distance_in_zone (:267)"
+    ],
+    "viewerResolution": "date_format.rs:163-170 GridTimezone::viewer() takes user_timezone() (the member zone the #285 commit stores) and otherwise the browser zone",
+    "otherLiveEntry": "date_format.rs:199-200 format_date_time, used by record_aggregates.rs:284 and :430, threads the same viewer zone into the same function",
+    "feedCallSites": "core_index.rs:1438 and :1634 call relative_distance (no zone), which is the behaviour the reference label path pins"
+  },
+  "staleStampCorrection": {
+    "whatWasStale": "the ledger band block in main is stamped to 7b520042, and this file said the census carried b4f947fe",
+    "reMeasuredAt": "65a03cc7 (origin/main 8cfadf7a merged with the #285 wiring commit)",
+    "result": "comparedOffsets 259, labelRowsScored 259, labelDivergent 0, fieldRowsScored 74, 296 field cells, fieldDivergent 0, portDistinctLabels 42, portDistinctFieldCells 38, labelZoneDependentOffsets 2, preRewriteLabelDivergent 110, preRewriteFieldDivergent 19, preRewriteLegacyLabelDivergent 15, labelByCause {} and fieldByCause {}",
+    "coverage": "none of CENSUS_COVERAGE_REDUCED, CENSUS_BASELINE_MISMATCH, CENSUS_VACUOUS_PORT_DUMP, PORT_DUMP_RC, PORT_DUMP_INCOMPLETE, PORT_DUMP_NO_CARGO fired",
+    "threeRowCensus": "the moving-anchor leg the 0/37 claim rests on is the_relative_label_matches_every_moving_anchor_reference_band (date_format.rs:715, 37 rows); it ran inside CORE_TESTS_RC=0 (163 passed, 0 failed) on the merged tree, and the census scores the same 37 offsets x 2 option sets from reference-band-table.json with 0 divergent"
+  },
+  "domLeg285": {
+    "row": "#285 (closes #271b) — give the frontend the workspace-member timeZone and prove the band in the browser",
+    "answer": "the source is currentUser.workspaceMember.timeZone over /graphql, selected at front-app/src/auth.rs:487, applied by apply_workspace_member_timezone (auth.rs:509, called from current_user_from_response at auth.rs:504) through set_user_timezone at auth.rs:514; the branch's own measurement is that the wiring alone did not move a single band, because intl_date_time_format handed the options object to Intl.DateTimeFormat's locales slot, so no timeZoneName part existed, browser::timezone_offset returned None and GridTimezone::offset_minutes fell through to the browser offset for every Iana zone",
+    "defectFixedAt": "rust/crates/front-core/src/date_format.rs:33 (proof: /tmp/tz285-intlcheck.out, Chrome/158)",
+    "reactivityFixedAt": "rust/crates/front-app/src/record_index.rs:1389",
+    "upstreamPrecedenceAnchors": [
+      "twenty-v2.61.0 getTimeZoneFromWorkspaceMember.ts:5-11 ('system'/empty -> detectTimeZone())",
+      "twenty-v2.61.0 useInitializeFormatPreferences.ts:13-22 (member zone written into preference atoms the UI reads reactively)"
+    ],
+    "instrument": "rust/tools/capture-date-timezone.mjs with CAPTURE_TZ (CDP Emulation.setTimezoneOverride) against a second read-only nudge-server on the private db nudge_tz285, port 3155, NUDGE_FRONTEND_DIST = this worktree's trunk bundle (nudge-front-app-4c911957ee5b391d_bg.wasm, sha256/16 02c77f98b63d4e3e)",
+    "legs": [
+      {
+        "leg": "memberLAX-browserTokyo",
+        "dbRowTimeZone": "America/Los_Angeles",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "capturedAt": "2026-12-03T14:32:46.604Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberTOKYO-browserLA",
+        "dbRowTimeZone": "Asia/Tokyo",
+        "browserZoneForced": "America/Los_Angeles",
+        "cellBand": "4 days ago",
+        "cellWidthPx": "68.02",
+        "footerBand": "Earliest of Creation date = 4 days ago",
+        "capturedAt": "2026-12-03T14:33:05.687Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberUTC-browserTokyo",
+        "dbRowTimeZone": "UTC",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "capturedAt": "2026-12-03T14:33:24.802Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberSYSTEM-browserTokyo",
+        "dbRowTimeZone": "system",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "4 days ago",
+        "cellWidthPx": "68.02",
+        "footerBand": "Earliest of Creation date = 4 days ago",
+        "capturedAt": "2026-12-03T14:33:43.896Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberSYSTEM-browserLA",
+        "dbRowTimeZone": "system",
+        "browserZoneForced": "America/Los_Angeles",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "capturedAt": "2026-12-03T14:33:57.772Z",
+        "legRc": "0"
+      },
+      {
+        "leg": "SAMEBOOT-system-to-LAX-browserTokyo",
+        "dbRowTimeZone": "America/Los_Angeles",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "capturedAt": "2026-12-03T14:34:11.934Z",
+        "legRc": "0"
+      }
+    ],
+    "expectationSource": "bandIfMemberZoneUsed / bandIfBrowserZoneUsed are calendar-day buckets computed independently in Python with zoneinfo for instant 2026-11-28T16:44:12.635Z at each leg's capturedAt, so the expectation never comes from the code under test",
+    "discriminatingLegs": [
+      "intlfix-SAMEBOOT-system-to-LAX-browserTokyo",
+      "intlfix-memberLAX-browserTokyo",
+      "intlfix-memberTOKYO-browserLA",
+      "intlfix-memberUTC-browserTokyo"
+    ],
+    "referencePairing": "the live reference workspace member row holds timeZone=system (rust/parity/relative-tz/dom-leg.md:94, reference-write-audit.json), so the shipped reference-grid-*.json artifacts pair only the browser-fallback branch; the member-zone-wins branch cannot be captured on the reference without a write, which the brief forbids, and 127.0.0.1:3001 refuses connections. referenceBandForSameBrowserZone is that shipped reference band for the same forced browser zone, independent of when the reference artifact was captured.",
+    "referenceFallbackAgreement": [
+      {
+        "agree": true,
+        "leg": "intlfix-memberSYSTEM-browserLA",
+        "portCell": "5 days ago",
+        "referenceCellForSameBrowserZone": "5 days ago"
+      },
+      {
+        "agree": true,
+        "leg": "intlfix-memberSYSTEM-browserTokyo",
+        "portCell": "4 days ago",
+        "referenceCellForSameBrowserZone": "4 days ago"
+      }
+    ],
+    "beforeFix": {
+      "bundleShaUnderTest": "2b19a8071ff21062",
+      "legs": [
+        {
+          "bandIfBrowserZoneUsed": "4 days ago",
+          "browserZoneForced": "Asia/Tokyo",
+          "capturedAt": "2026-12-03T14:10:36.001Z",
+          "cellBandBeforeFix": "4 days ago",
+          "leg": "fix-memberLAX-browserTokyo",
+          "wireTimeZoneAtThatBoot": "America/Los_Angeles"
+        },
+        {
+          "bandIfBrowserZoneUsed": "5 days ago",
+          "browserZoneForced": "America/Los_Angeles",
+          "capturedAt": "2026-12-03T14:10:56.096Z",
+          "cellBandBeforeFix": "5 days ago",
+          "leg": "fix-memberTOKYO-browserLA",
+          "wireTimeZoneAtThatBoot": "Asia/Tokyo"
+        },
+        {
+          "bandIfBrowserZoneUsed": "4 days ago",
+          "browserZoneForced": "Asia/Tokyo",
+          "capturedAt": "2026-12-03T14:11:15.585Z",
+          "cellBandBeforeFix": "4 days ago",
+          "leg": "fix-memberSYSTEM-browserTokyo",
+          "wireTimeZoneAtThatBoot": "system"
+        },
+        {
+          "bandIfBrowserZoneUsed": "4 days ago",
+          "browserZoneForced": "Asia/Tokyo",
+          "capturedAt": "2026-12-03T14:11:29.787Z",
+          "cellBandBeforeFix": "4 days ago",
+          "leg": "fix-SAMEBOOT-system-to-LAX-browserTokyo",
+          "wireTimeZoneAtThatBoot": "America/Los_Angeles"
+        }
+      ],
+      "note": "each leg booted a server whose /graphql currentUser answer already carried the member zone (SERVER_CURRENT_USER lines) while the painted cell followed the forced browser zone; wireTimeZoneAtThatBoot is that answer, so the wire was never the failure",
+      "run": "/tmp/tz285-dom4/markers.txt"
+    },
+    "artifacts": [
+      "rust/parity/relative-tz/member-zone-dom-pair.json",
+      "rust/parity/relative-tz/member-zone-dom-pair.markers.txt",
+      "rust/parity/relative-tz/member-zone-memberLAX-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-memberTOKYO-browserLA.json",
+      "rust/parity/relative-tz/member-zone-memberUTC-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-memberSYSTEM-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-memberSYSTEM-browserLA.json",
+      "rust/parity/relative-tz/member-zone-SAMEBOOT-system-to-LAX-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-memberLAX-browserTokyo.png",
+      "rust/parity/relative-tz/member-zone-memberSYSTEM-browserTokyo.png",
+      "rust/parity/relative-tz/member-zone-recheck-memberLAX-browserTokyo.json",
+      "rust/parity/relative-tz/member-zone-recheck-memberSYSTEM-browserTokyo.json"
+    ],
+    "stillOpenAfterThis": {
+      "formatDateBucket": "format_date (rust/crates/front-core/src/date_format.rs:228) still buckets DATE cells on the UTC now date while formatDateISOStringToRelativeDate.ts:23-45 uses Temporal.Now.plainDateISO(timeZone)",
+      "nonGridLabels": "core_index.rs:1438/:1634 render Created <label> on /workflow/:coreWorkflowId and /agent/:id with no live row on either side (coreWorkflows totalCount 0, reference findManyAgents PERMISSION_DENIED), so that surface has a code twin and no DOM twin",
+      "memberZoneWinsReferenceTwin": "unreachable: the live reference member row holds timeZone=system and 127.0.0.1:3001 refused connections throughout, so only the browser-fallback branch has a reference twin"
+    },
+    "recheckLegs": [
+      {
+        "leg": "memberLAX-browserTokyo",
+        "dbRowTimeZone": "America/Los_Angeles",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "5 days ago",
+        "cellWidthPx": "67.34",
+        "footerBand": "Earliest of Creation date = 5 days ago",
+        "legRc": "0"
+      },
+      {
+        "leg": "memberSYSTEM-browserTokyo",
+        "dbRowTimeZone": "system",
+        "browserZoneForced": "Asia/Tokyo",
+        "cellBand": "4 days ago",
+        "cellWidthPx": "68.02",
+        "footerBand": "Earliest of Creation date = 4 days ago",
+        "legRc": "0"
+      }
+    ],
+    "markerDump": "rust/parity/relative-tz/member-zone-dom-pair.markers.txt holds both runs' raw marker lines",
+    "bundleProvenance": {
+      "sourceMtimes": [
+        "2026-12-03T21:30:07 date_format.rs",
+        "2026-12-03T21:24:47 record_index.rs"
+      ],
+      "bundleBuiltAt": "2026-12-03T21:32:29 (dist/index.html and nudge-front-app-4c911957ee5b391d_bg.wasm)",
+      "claim": "stat -f shows both edited sources older than the trunk bundle, and dist/index.html references only that wasm, so every leg in this run read the bytes being committed",
+      "measuredWith": "/usr/bin/stat -f %Sm (local time, UTC+7)"
+    },
+    "carriedByCommit": "097394eb5fd328046f7f78145ab7770188e1029b"
+  },
+  "stampedByCommit285": "097394eb5fd328046f7f78145ab7770188e1029b carries both Rust edits, the ## #285 section and the member-zone-* artifacts",
+  "mergeResolution20261204": {
+    "merged": "feature/relative-tz 8648e5d3 into batch Y main 90cabc50 (this merge commit)",
+    "whyTheBranchWasStillOpen": "the branch carried the two-sided DOM leg write-up and the 111-offset pre-rewrite census run; batch U folded only the rust/parity/relative-tz/** artifacts of the earlier tip d8c8f46b",
+    "rustDelta": "git diff --name-only 90cabc50...8648e5d3 -- rust/crates prints nothing, and the merged tree's .rs blobs equal 90cabc50's, so this merge moves no code and no test",
+    "keptFromMain": [
+      "rust/FEATURE-PARITY.md: every section added by batches V/U/X/Y, including ## #271 (relative-tz-2 band rewrite), ## #228 and ## #285",
+      "rust/parity/relative-tz/README.md: the post-rewrite artifact table, the Two-questions section and the closed/open item list",
+      "rust/parity/relative-tz/label-band-census.py: the version that scores the shipped Rust through dumps_the_port_band_table and carries the preRewrite* transcription columns",
+      "rust/parity/relative-tz/label-band-census-main.json: the 259-row run (labelDivergent 0, fieldDivergent 0, preRewriteLabelDivergent 110, preRewriteLegacyLabelDivergent 15)",
+      "rust/parity/relative-tz/provenance.json: this file, whose 186 extra keys include bandRewrite and domLeg285; the branch added no key main does not already have"
+    ],
+    "keptFromBranch": [
+      "the ## #271 (full write-up) section appended to rust/FEATURE-PARITY.md, retitled so it does not read as a second open row, with its stale base-7e378b07 quotes corrected in place",
+      "label-band-census-pre-rewrite-branch.json: the branch's own 111-row run, kept for the per-row current/proposed columns, the per-zone labelPathByZone / portFieldCurrentByZone / referenceFieldByZone breakdown and mainLabelPinCheck, none of which main's artifact stores at row level",
+      "the branch scalars recorded in branchRunSuperseded below"
+    ],
+    "branchRunSuperseded": {
+      "lane": "feature/relative-tz",
+      "tipAtMerge": "8648e5d3",
+      "base": "7e378b07",
+      "updatedAtOnBranch": "2026-12-03T12:24:06.000Z",
+      "measuredAt": "2026-12-03T12:34:44.016Z",
+      "portSha": "dfef4654d3e577224194cbbb09a9aaab40f50f25",
+      "comparedOffsets": 111,
+      "labelCurrentDivergent": 33,
+      "fieldCurrentDivergent": 6,
+      "labelProposedDivergent": 0,
+      "fieldProposedDivergent": 0,
+      "supersededBecause": "it mirrors date_format.rs at the pre-rewrite tip; main's census scores the shipped Rust over 259 rows and reproduces the branch's legacy figure as preRewriteLegacyLabelDivergent 15"
+    },
+    "notReRun": "cargo legs were not run for this merge: the merged tree's Rust blobs are identical to 90cabc50, so main's gate numbers and its census artifact apply unchanged"
   }
 }

@@ -6,6 +6,7 @@ use front_core::metadata_store::RecordViewMetadata;
 use front_core::projection::FieldMetadata;
 use front_core::projection::ObjectMetadata;
 use front_core::record_fields::create_default_value;
+use front_core::record_fields::display_field_value;
 use front_core::record_fields::editable_fields;
 use front_core::record_fields::field_label;
 use front_core::record_fields::fields_for_view;
@@ -1385,7 +1386,20 @@ pub fn record_table_cell(
 ) -> AnyView {
     let value = record[field.name.as_str()].clone();
     let inner = match record_cell_content(&field, &value, &record, is_label_identifier) {
-        CellContent::Text(text) => view! { <span>{text}</span> }.into_any(),
+        CellContent::Text(text) => {
+            let zone_field = field.clone();
+            let zone_value = value.clone();
+            match (field.field_type.as_str(), use_context::<AuthState>()) {
+                ("DATE_TIME", Some(auth)) => view! {
+                    <span>{move || {
+                        let _ = auth.user.get();
+                        display_field_value(&zone_field, &zone_value)
+                    }}</span>
+                }
+                .into_any(),
+                _ => view! { <span>{text}</span> }.into_any(),
+            }
+        }
         CellContent::Chip(chip) => {
             let name = chip.name.clone();
             let image_url = chip.avatar_url.clone();

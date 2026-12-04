@@ -16,10 +16,26 @@ touch those files (the batch chain stages a separate ledger patch, and a hand ed
   were probed argument-less; 24 are `FORBIDDEN` on the reference's fixture workspace and cannot be
   compared read-only; 9 are rejected there; 6 are resolver-internal failures; 4 return real rows;
   2 have an argument *rule* the port does not implement.
-- Remains open: `findOneApplication` and `findClaimableApplicationRegistration` answer by **argument
-  name**, not return type, and the port's table has no name-keyed shape. Not implemented in this
-  batch — needs a payload path that carries `data` **and** `errors`, which `ResponsePayload::errors`
-  cannot (it forces `data: null`).
+- Landed 2026-12-03 (this branch): the two argument-rule roots now answer by **argument name**.
+  `stub_argument_rule` + `stub_root_outcome` (`service.rs`, after `stub_root_value`) hold the
+  reference's measured rule table for `findOneApplication` (arg-less → `BAD_USER_INPUT`/`INVALID_INPUT`
+  "applicationId or applicationUniversalIdentifier is required unless the caller is an application";
+  `id`/`universalIdentifier` supplied → `NOT_FOUND`/`APPLICATION_NOT_FOUND` with the id/undefined
+  message template) and `findClaimableApplicationRegistration` (none → exclusivity `BAD_USER_INPUT`;
+  `sourcePackage` only → null without error; `universalIdentifier` not a UUID → "universalIdentifier
+  must be a UUID" with no subCode, evaluated **before** the exclusivity rule — measured on the
+  both-supplied leg). `handlers.rs` `stub_root` delegates kind gating + rule + generic default to
+  `stub_root_outcome`; the data/nulling shape derives from declared nullability through the existing
+  dispatch match (`Application!` → `data: null` whole, nullable root → field-keyed null + errors).
+  The earlier "needs a payload path that carries data and errors" premise is **stale**: the H2
+  nullable-Err arm in `handlers.rs` dispatch already carries both. Pin:
+  `service.rs db_tests::the_application_roots_answer_by_argument_name_not_by_return_type`
+  (6 legs, wire-shaped through real `dispatch`); flips `flip-154-argument-rules.sh` f1-f4 all
+  RED 101 → GREEN 0, log `/tmp/mc-flip-154.log`.
+- Stays open: 24 `FORBIDDEN` roots (need per-family permission checks, not a stub table), the 4
+  row-bearing roots (need resolvers), the 6 resolver-internal errors (deployment bugs — do not copy),
+  the UUID-coercion error-code mapping (reference `BAD_USER_INPUT` vs port `GRAPHQL_VALIDATION_FAILED`
+  — error-contract owner), `locations` on error rows (#249).
 
 **#136 — `__typename` beside a root field on `/metadata`.** Closed with no source change and now closed at
 the response level too. main already implements it (`graphql.rs:275` `select_metadata_root` excludes
@@ -89,7 +105,8 @@ dispatch by design, pinned at `service.rs:8881-8897`.
   that is a fixture difference, not a DTO divergence. This confirms the GraphQL-plane edit in this lane
   does not move the REST passthrough shape; the `workspaceId: null` residual still sits in
   `rest_metadata/**`.
-- #154 name-keyed argument rules for the two application roots.
+- #154 name-keyed argument rules for the two application roots — **LANDED 2026-12-03**, see the
+  #154 row above (`stub_argument_rule`/`stub_root_outcome` in `service.rs`, flips f1-f4 red/green).
 - #160's four search-vector residuals — **re-measured**, verdicts in
   `search-vector-residuals-160-2026-12-03.md`. Residual 4 is closed as "no divergence" (the standard
   seed's 10 searchVector GIN identifiers are exactly the reference's, `STANDARD_GIN_SETS_IDENTICAL=1`);
@@ -177,7 +194,7 @@ logged `UI_PARITY.md not found; skipping ledger sync` and `rust/UI_PARITY.md` is
   applies null propagation across them. This blocks measuring the sibling-data half of H2(a) on the
   port side, and it is the same seam `#136` was measured next to. Owner: whoever takes
   `metadata/api/graphql.rs` root-count validation.
-* Carried from the earlier drafts, unchanged: #154 name-keyed argument rules, #160 residuals 1–3,
+* Carried from the earlier drafts, unchanged: #160 residuals 1–3,
   #168 `workspaceId: null` inside `rest_metadata/**`, #168-d, #227's behavioural test.
 
 ## Task #227 — the 19 public auth roots on `/metadata` (meta-converge, 2026-12-03)
@@ -189,7 +206,7 @@ reference-side capture). Flips: `rust/parity/meta-converge/flip-227-auth-roots.s
 
 | row | status | evidence |
 | --- | --- | --- |
-| the salvaged slice compiles | CLOSED | `stub_root` `service.rs:13646` and `stub_root_value` `service.rs:13650` are `pub`; `cargo clippy -p nudge-server --all-targets` rc 0 and `--bin nudge-server` build rc 0 on this branch |
+| the salvaged slice compiles | CLOSED | `stub_root` `service.rs:13646` and `stub_root_value` `service.rs:13650` are `pub`; `cargo clippy -p nudge-server --all-targets` rc 0 and `--bin nudge-server` build rc 0 on this branch. Clippy caveat (recorded 2026-12-03): that leg ran **without** `-D warnings` (`/tmp/mc-227-leg-c.log`, 08:20Z) and the flag-bearing tree prints 597 `result_large_err` mentions at warn level; the only `-D warnings`-claimed leg (`/tmp/mc-clippy.log`, 06:59:34Z) predates `bff1124b` and the 128-byte struct, so it never saw the lint. Superseded on main by the `extensions: Box<Value>` repair (`89d0dd71`) |
 | #227 and #154 share one stub mechanism | CLOSED (no second path added) | `handlers.rs:1420 anonymous_stub_answer` → `STUB_ROOTS` `service.rs:11898`; the name/argument blindness is recorded once, in #154 |
 | `checkWorkspaceInviteHashIsValid` answers the lookup, not a stub | CLOSED, two-sided | `handlers.rs:1841`; `POSITIVE checkWorkspaceInviteHashIsValid` matches in `public-roots-after.txt` with the live hash read from each side's own workspace and masked |
 | `findWorkspaceFromInviteHash` answers the node + the miss envelope | CLOSED, two-sided | `handlers.rs:1862`; `FIELD`/`ALIAS`/`POSITIVE` and the `Workspace does not exist.` miss rows match |
@@ -222,3 +239,18 @@ Artefacts: `rust/parity/meta-converge/cmd-menu-233/` (`COMMAND-MENU-VALIDATION.m
 | task #233 (a `commandMenuItems` root on the CORE plane) | WITHDRAWN, not implemented | `commandMenuItems` is absent from the vendored core-plane documents (`twenty-v2.61.0/packages/twenty-front/src/generated/schema.ts`, `generated/graphql.ts`) and present only in `generated-metadata/*`; upstream's query `findManyCommandMenuItems.ts:7` is argless and metadata-plane. Landing it would have published a root the reference does not have |
 | task #136 (`__typename` beside a root field) | CLOSED on this tree, both levels | response level: 8/8 two-sided identical (`typename-beside-root-136-2026-12-03.md`, capture `reference-captures-2026-12-03/mc-136-typename-two-sided.json`); validator level: the front-app's exact document passes `selection::validate` (`selection.rs:12768`), because `validate_selection` (`selection.rs:11915`) skips `TYPENAME` siblings — the Subscription-gated `introspection_errors` branch (`selection.rs:12494`/`:12497`) is not the mechanism, and the leaf rule was not loosened |
 | a document that OMITS the non-null `inviteHash` | OPEN — `locations` only | measured two-sided in `auth-roots-227/missing-arg-two-sided.txt`: same message and `GRAPHQL_VALIDATION_FAILED` on both sides, but the reference publishes a top-level `locations` array and the port does not. Both roots are validated roots (`selection.rs:4105`/`:5702`, `:4164`/`:5827`), so validation precedes dispatch — the `ok_or_else("inviteHash should not be empty")` branch at `handlers.rs:1819-1822` is unreachable through `/metadata` and stays defensive-only. The error-contract lane added `locations` to the core plane only |
+
+## #267 — `/metadata` introspection for a token holder (meta-converge, 2026-12-03)
+
+Artefact: `rust/parity/workflow-wake/wait-contract-2026-12-03.json` (7 legs, two-sided). Decision
+row added by the lane the introspection refusal blocks; measured before any code move.
+
+| row | status | evidence |
+| --- | --- | --- |
+| decision: `/metadata` should answer introspection for a token holder like the reference | OPEN — two-stage landing recorded, not yet implemented | the refusal fires unconditionally in `introspection_errors` (`metadata/api/selection.rs:12494`, push at `:12526`) while the handler branches on credential only to hide suggestions (`metadata/api.rs:264-266`), never to answer; both `has_bearer_token` (`api.rs:222`) and `authenticated` (`:221`) are already in scope at the call site |
+| the credential-LESS refusal already matches the reference | CLOSED | pins `selection.rs:15396` (`__schema`) and `:15408` (`__type`) answer the reference's `GraphQL introspection has been disabled, but the requested query contained the field "…".`; the reference sends the same message without a credential (UI_PARITY.md:6368) |
+| the reference ANSWERS for a token holder | CLOSED, measured | `__schema { types { kind name } }` on `/metadata` = 40,226 B, 730 entries (722 named: OBJECT 378 / INPUT_OBJECT 225 / ENUM 112 / SCALAR 12 / UNION 3); `__type(name:"WorkflowActionType") { kind name enumValues { name } }` = 643 B with the full value list (`wait-contract-2026-12-03.json` reference side) |
+| stage 1: answer `__type` for a token holder from the existing tables | OPEN — lane's next implementation slice | the enum VALUES already live in the port's tables (`selection.rs:8683` `WorkflowActionType`); unblocks the 643 B `workflow-action-type-enum` leg; until the registry below lands, `__schema` keeps the token-holder refusal and the leg stays DIFF — recorded, not hidden |
+| stage 2: the `__schema.types` registry | OPEN — bigger, separable | 632/722 reference names appear in `selection.rs`; 90 missing (Billing*, SSO*, ClientConfig*, Marketplace*, Usage*, AuthProviders, Support, Sentry, Captcha, ApiConfig families) — measured by string scan of the reference's 722 names against the file; ordering of the reference answer (insertion-order of upstream's schema map, starts `Links, String, SecondaryLink, …`) is not reproduced by any port table; unblocks the 40,226 B `wake-up-surface` leg |
+| the two CORE-plane DIFF legs are scoreable now and NOT this lane's file | OPEN — handoff rows | `core-wake-up-surface` (`__schema` on `/graphql`): port 629 entries vs reference 664; port-only 21 including the meta-field names `queryType/mutationType/subscriptionType/types/directives` leaked into the type list plus `Date/RawJson/User/UserWorkspace/Search*/ObjectRecordFilterInput/RecordPermissions*`; reference-only ~56 (Filter inputs, `Boolean/Float/Int/ID`, `Cursor/ConnectionCursor`, `ActorFilterInput`…); order differs. `workflow-run-shape` (`__type(name:"WorkflowRun")` on `/graphql`): the only delta is `status` — port `String` scalar vs reference `NON_NULL → ENUM WorkflowRunStatusEnum` (18 fields, no other name or type diff). Both are `query/entry/**` |
+| wake-contract scoring impact | 3 MATCH / 2 DIFF blocked / 2 DIFF scoreable | `wake-up-type-on-core` 26/26 B, `workflow-run-read` 41/41 B, `workflow-run-status-enum` 241/241 B match byte-for-byte; `wake-up-surface` (509 B errors vs 40,226 B data) and `workflow-action-type-enum` (512 B errors vs 643 B data) are the refusal-blocked pair |

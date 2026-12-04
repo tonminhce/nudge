@@ -4415,13 +4415,36 @@ provenance stamp exists to prevent, so the round-2 artifacts stay on the branch.
   Group (b) is the only one a viewer zone could touch, and only in the wrong direction. Fixing (a)–(d) is a
   band-function rewrite in `format_distance` (`date_format.rs:281`) plus removing the pre-bucket from the label
   path only — the field-display path (`format_date_time_at`, `date_format.rs:200-223`) must keep its zone and
-  must NOT gain the seconds tiers. Still unmeasured, and needed before either path can be called closed: a
-  live cell-text pair from both sides within a day of local midnight, and a DOM pair (the lane's
-  `rust/parity/relative-tz/browser-capture-blocked.md` records why its CDP capture produced no pixels).
-- #271b — the viewer zone is not the workspace-member preference. `set_user_timezone` at
-  `rust/crates/front-core/src/date_format.rs:184` has no production caller, so every zone-aware format falls
-  back to browser detection, while the reference prefers `getTimeZoneFromWorkspaceMember.ts:8-10` and only then
-  `detectTimeZone.ts:5`. Needs the member `timeZone` read into the front-core settings signal.
+  must NOT gain the seconds tiers. The live DOM pair this row used to ask for exists now:
+  `rust/parity/relative-tz/dom-leg.md` plus eight captures (4 viewer zones x 2 sides) of the People grid
+  `Creation date` cell for one instant, `createdAt 2026-11-28T16:44:12.635Z`, one row on each side
+  (`grid-row-identity.json`: reference `bc41a498-9c3b-44b7-a7b4-29d3b31af2ed`, port
+  `8136c07b-d9fe-4972-ba5e-a44ae47ae287`). Both sides agree in all four zones — UTC, Asia/Ho_Chi_Minh and
+  America/Los_Angeles `5 days ago`, Asia/Tokyo `4 days ago` (`grid-zone-comparison.json`), including the Tokyo
+  boundary where raw elapsed is `4d19h` and both shorten to `4 days ago` rather than the elapsed-based answer.
+  Markers `PORT_<zone>_RC=0` and `REF_<zone>_RC=0` x4 (`/tmp/reltz/port-<zone>.log`,
+  `/tmp/reltz/ref-<zone>.log`) are carried in `provenance.json`. The viewer zone therefore already behaves on
+  the field-display path; what is left in #271 is the band function and the label pre-bucket, not a threading
+  task. What still has no live twin is the label surface itself: `core_index.rs:1439`/`:1635` render
+  `Created <label>` on `/workflow/:coreWorkflowId` and `/agent/:agentId`, and `coreWorkflows.totalCount = 0` on
+  both sides while the reference answers `findManyAgents` with `PERMISSION_DENIED` for this credential — no row
+  was written to manufacture one, and the reference read-back is SELECT-only psql showing nothing beyond
+  `core.userSession` sign-in rows (`reference-write-audit.json`). The lane branch is NOT mergeable and was not
+  merged: `feature/relative-tz` tip `d8c8f46b` still carries the reverted threading (`date_format.rs` +83,
+  `core_index.rs` +5) and lacks batch U's workflow legs, so only its `rust/parity/relative-tz/**` evidence
+  landed here; its own `#271` ledger section, which says `11 of the 37 offsets`, is superseded by the census
+  number above (`band-function-vs-datefns.json` counted the seconds family separately).
+- #271b — CLOSED by #285 on this branch (`## #285` below); the row was accurate for `origin/main`
+  `8cfadf7a`, where the line number is `187` rather than the `184` this bullet originally recorded. At that
+  tip `set_user_timezone` has no production caller (`git grep -c apply_workspace_member_timezone
+  origin/main -- rust/crates/front-app/src/auth.rs` prints nothing), so every zone-aware format falls back
+  to browser detection, while the reference prefers `getTimeZoneFromWorkspaceMember.ts:8-10` and only then
+  `detectTimeZone.ts:5`. The member read landed here at `auth.rs:487` → `auth.rs:504` → `auth.rs:514`
+  (`3b4e6ddb`), and measuring it in a browser exposed a second defect behind the missing caller:
+  `intl_date_time_format` (`date_format.rs:33`) passed the options object as `Intl.DateTimeFormat`'s first
+  (locales) argument, so no `timeZoneName` part existed, `browser::timezone_offset` returned `None`, and
+  every `GridTimezone::Iana` viewer zone became the browser offset regardless of wiring. Both halves are
+  measured in `rust/parity/relative-tz/member-zone-dom-pair.json`.
 - #272 — CLOSED as already measured, not by this sweep. `abort_files_field_upload`
   (`origin/feature/file-attachment-hardening-gpt:rust/crates/server/src/file/upload.rs:1348`) looked like the
   one symbol with no main counterpart, but main already settled both halves of it. The branch's abort idea is
@@ -4506,6 +4529,79 @@ with `id`, `createdBy`, `createdAt`); that belongs to the declared-order family,
 in source at `965dc9b0` and therefore stand as live defects; the counts must be re-run against the batch tip, with
 the port rebuilt from the tree being scored, before anyone uses 664 as an acceptance target.
 
+## Stage-1 signed `__type` on /metadata is answered with the credential-LESS refusal intact (#268 stage 1, measured 2026-12-03, base `517e48a5`)
+
+The port's `/metadata` plane now resolves `__type(name: ...)` for token holders the way the reference's signed
+introspection does: `kind`/`name` per selection, `enumValues` answered as ENUM-shaped objects filtered by
+`includeDeprecated` against the measured ENUM_VALUES set (the one `@deprecated` entry,
+PageLayoutTabLayoutMode/CANVAS, stays hidden until asked), scalars answered `SCALAR`, unknown names `null` in
+`data.__type` rather than an error. The credential-LESS refusal is byte-identical to before: an unsigned
+`__type { kind name }` still produces the two `disabled()` errors (root + meta-typed subfield) the reference
+emits at the 497-byte shape, and the six credential-boundary pins keep their original assertions. The answer
+layer is `rust/crates/server/src/metadata/api.rs` (`IntrospectionOutcome::Answer` for signed Query roots whose
+name is `__type`, gate `has_bearer_token`) + `rust/crates/server/src/metadata/api/selection.rs`
+(`type_introspection_root`, `introspection_type_answer`, `enum_values_answer`, `resolve_introspected_type`,
+`enum_value_answer`, plus `collect_meta_errors` threading the refuse flag so the unsigned path is unchanged).
+Non-vacuity: `FLIP_RED_RC[f1-signed-type-answer-branch]=101` names
+`a_signed_introspection_outcome_answers_the_type_root`; `FLIP_RED_RC[f2-enum-values-answer-arm]=101` names the
+two enumValues-arm consumers; both GREEN at 0 with `RESTORED_DIFF_LINES=0`, re-proven on the merged tree
+(`/tmp/mc-flip-267.log`, post-merge aggregate `RED_PAIRS=13 RED_101=13 GREEN_0=13 RESTORED_NONZERO=0
+PATCH_FAIL_COUNT=0` in `/tmp/mc-post-merge-flips.log`). Open for stage 2: the full `__schema` document (the
+reference's complete GraphiQL document measures 1,649 B with 23 enumValues, captured by
+`rust/parity/meta-converge/capture-introspection-268.py` once the port binary is rebuilt from this tree), and
+the two wake-contract legs re-run by `rust/parity/meta-converge/capture-wait-contract-rerun.py`.
+
+## #273 upload-guard asymmetry closes as a premise correction: upstream's create root is NOT flag-free (measured 2026-12-03, upstream checkout `twenty-v2.61.0`)
+
+The ruling premise was that upstream declares `createFileUpload` with `requiredPermissionFlags: []` while
+`completeFileUpload` requires `[PermissionFlagType.UPLOAD_FILE]`, so the port's create guard is a wrong
+contract. Measured against the actual v2.61.0 layout
+(`packages/twenty-server/src/engine/core-modules/file/file-upload/` — not the older `modules/core/` path): the
+create root carries TWO guards — `AccessPolicyGuard({..., requiredPermissionFlags: []})` at
+`file-upload.resolver.ts:33-47` **plus** `CreateFileUploadPermissionGuard` at `:48` — and the dedicated guard
+(`guards/create-file-upload-permission.guard.ts:30-63`) imposes the real requirement: AppTarball with a scoped
+calling application is denied, PENDING_CREATION/ONGOING_CREATION workspaces are allowed without flags, and
+otherwise `fileFolder === CorePicture` accepts ANY of
+`[UPLOAD_FILE, WORKSPACE, WORKSPACE_MEMBERS, PROFILE_INFORMATION]`
+(`constants/core-picture-upload-permission-flags.constant.ts`) while every other folder requires UPLOAD_FILE.
+The port's `require_file_upload_permission` (`rust/crates/server/src/query/entry/graphql.rs:3715-3772`)
+implements all four behaviours with the same OR-of-flags semantics, and the dispatch calls it on
+`createFileUpload` at `:3652` (folder + activation bypass), `completeFileUpload` at `:3663` and
+`abortFileUpload` at `:3667` (UPLOAD_FILE only). The battery's create refusal assertion (`:5811`) therefore
+matches the measured upstream contract, and it already asserts shape rather than absence of an error:
+`:5841-5844` checks `code == FORBIDDEN` and `extensions["subCode"] == "PERMISSION_DENIED"` on all three
+errors and `:5845-5852` pins the no-row-written invariant — nothing to re-point, nothing to soften, no
+product-code change proposed. Additionally `abortFileUpload` has no upstream anchor to re-point at: a search
+of the v2.61.0 checkout for `abortFileUpload` returns zero hits in both `packages/twenty-server` and
+`packages/twenty-front` (rg rc=1), so the root is port-only and its guard half stays as-is; the #272
+abort-vs-cancel closure is untouched.
+
+## #268 deliverables (a)+(d) measured two-sided: the complete document and the wake-contract legs (2026-12-03, port sha `b2cd9792`)
+
+Stage-1 legs answer identically on the wire (`rust/parity/backend/introspection-2026-12-03-stage1.json`):
+`WorkflowActionType` full enum reads 1,649 B with 23 enumValues on BOTH sides; PageLayoutTabLayoutMode reads
+124 B/2 values with `includeDeprecated` omitted and 336 B/3 values with it set (the CANVAS entry stays hidden
+until asked); unknown `__type` names answer `null` on both. Stage-2 scope is now measured, not estimated: the
+reference's complete GraphiQL-style introspection document answers 1,067,276 B with 730 types and 5
+directives, while the port refuses it with `Too many nested fragment spreads.` (110 B) — a document-depth
+limit in the metadata parser blocks the reference's document shape before introspection is even evaluated —
+and a signed `__schema { queryType { name } }` still returns the two `disabled()` errors (339 B), the stage-2
+placeholder. The wake-contract rerun (`rust/parity/meta-converge/wait-contract-rerun-2026-12-03.json`, port
+sha `b2cd9792` stamped by the capture script): `workflow-run-read` 38/38 B, `workflow-run-status-enum`
+221/221 B with 7 enumValues, `workflow-action-type-enum` 591/591 B with 23 enumValues — the two legs that
+#268 unblocked are CLOSED. `wake-up-surface` (on /metadata) still carries the two-error refusal and stays
+blocked until the full `__schema` executor lands. `core-wake-up-surface` measures 38,599 B reference vs
+36,532 B port with 629 types — the #276 type-list rows stand.
+
+## #277 re-measured on the merged tree: `WorkflowRun.status` is already `NON_NULL → WorkflowRunStatusEnum` on both sides (2026-12-03, port sha `b2cd9792`)
+
+The two-sided `__type(name: "WorkflowRun")` capture has identical field-type objects for all 18 fields,
+including `status` = `{"kind": "NON_NULL", "ofType": {"kind": "ENUM", "name": "WorkflowRunStatusEnum"}}` on
+both the reference and the port (the earlier SCALAR-String row was measured against a pre-batch-T port). The
+only remaining `workflow-run-shape` divergence is field DECLARATION ORDER (reference leads `updatedBy`,
+`state`, `status`; port leads `id`, `createdBy`, `createdAt`), which belongs to the declared-order family.
+No `query/entry/**` edit is proposed for the status type; the 629-vs-664 type-list gap stays with #278.
+
 ## REST batch segment order is inverted against the reference (#280)
 
 Measured 2026-12-03T11:58Z, read-only GET legs on both sides, no request bodies, no row written
@@ -4551,12 +4647,43 @@ Two consequences the fix must carry, not just the swap:
   batch rule is its first-segment counterpart and the two should be ported as one parse, otherwise a
   path with three segments still diverges.
 
-Instrument gap, recorded as part of this row: `rust/tools/api-surface-diff.py` has no batch-route leg
-at all — a grep for `batch` over the tool returns only comment prose, and zero rows in
-`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json` mention batch. So the 139-row
-ledger count does not contain this divergence; it is invisible to the instrument, not passing. A
-differ leg that probes both spellings on both sides has to land with the fix, otherwise the closing
-measurement is an assertion rather than a capture.
+Instrument gap, recorded as part of this row: `rust/tools/api-surface-diff.py` had no batch-route leg —
+a grep for `batch` over the tool returned only comment prose, and zero rows in the pre-fix ledger
+mentioned batch. So the 139-row count did not contain this divergence; it was invisible to the
+instrument, not passing. That leg landed before the fix: `e9982f7e` probes both spellings on both
+sides, and `100d9de3` reads the response *body* as well as the status, so a same-status refusal on one
+spelling cannot hide the other divergence. The batch U re-measure (`/tmp/measure-batchU2.log`,
+`MEASURE_RC=0`, 2026-12-03T12:30:39Z, artifact
+`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`) reports `rest batch-route
+comparisons: 2 (2 divergent)` and emits exactly two rows of the new family
+`rest-batch-route/rest-batch-segment-order`, both anchored at
+`rust/crates/server/src/query/entry/rest.rs:378`:
+
+- `GET /rest/batch/companies` — reference 200 `application/json` len 1917 (`{"data":{"companies":…}`),
+  port 400 `{"statusCode":400,"error":"BadRequestException","messages":["object 'batch' not found. eg:"]}`.
+- `GET /rest/companies/batch` — reference 400 `"'batch' is not a valid UUID"`, port 405
+  `MethodNotAllowedException` with len 91. The status halves differ *and* the bodies differ, which is
+  the case `100d9de3` exists to catch.
+
+Ledger movement is fully attributed to that leg: 139→141 rows, 130→132 `apiDivergences`, 92→93
+groups, `dataDerived` 0 and `measurementGaps` 9 unchanged, and a row-level diff of the two committed
+artifacts gives ADDED 2 / CLOSED 0 — both additions in `rest-batch-segment-order`. So the count went
+up because the instrument can now see a divergence, not because the port regressed. The one other
+number that moved is accounting: `metaFieldsExcluded.portCore.types` went 0→8 (the port's core schema
+now names 8 `__`-prefixed types, which the exclusion drops from every denominator, as it already did
+for the reference's 8); `portCoreTypes` raw 637 → 629 after the drop, `portCoreRootFields` 540
+unchanged, and core coverage still reads 534/534 ops, 15226/15226 DTO fields, 534/534 DTO types with 0
+rows. Closing #280 now needs only the parse fix, and its closing measurement is a capture.
+
+The run is reproducible without a `/tmp` recipe: `sh rust/tools/measure-batch-ledger.sh` builds
+`-j 2 -p nudge-server`, seeds on `$SEED_PORT` (3027) with its own instance, then measures on
+`$MEAS_PORT` (3021) through `rust/tools/differ-fidelity-run.sh`, and stamps `BUILD_RC`, `BIN_FRESH`,
+`SEED_READY`, `SEED_RC`, `MEASURE_RC` into its log. Its staleness guard reads the linker's dependency
+list (`rust/target/debug/nudge-server.d`, 314 sources) instead of scanning `rust/crates`, which is what
+rejected the batch U run: `find rust/crates -name '*.rs' -newer <bin>` reported 2 files, both frontend
+(`front-app/src/pages/core_index.rs`, `front-core/src/date_format.rs`), neither of which links into the
+server binary. Proven non-vacuous — touching `crates/core/src/ids.rs` makes the guard name that path,
+restoring its mtime returns it to zero.
 
 ## The twelve rest-framing rows decompose into four causes, only two of them framing (#281)
 
@@ -4617,6 +4744,111 @@ Ownership: `rust/crates/server/src/routes/**` is currently claimed by no live la
 are both inside it (`routes/mod.rs`, `routes/json_etag.rs`), so this cluster is the first block that can
 go to a fresh lane the moment a slot frees.
 
+## The 8 error-contentType rows are not built by the metadata plane's writer (#297 attribution, measured 2026-12-03, port `:3051`)
+
+The seeded ledger (`rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json`, 8 rows of kind
+`error-contentType`) anchors every row at `metadata/api.rs:949` — the `graphql_json_response` builder — but
+that anchor does not hold mechanically. The in-process response is already bare: the 405 leg goes through the
+same builder and the unit test at `metadata/api.rs:1976-1980` asserts bare `application/json` with the note
+"the charset is added by the response layer, not here". On the wire the split is measurable on `:3051`: the
+metadata auth-rejection answers `application/json; charset=utf-8` while the core `/graphql` unknown-field arm
+answers bare.
+
+Cause A — the three metadata rows (`malformed-bearer`, `expired-token`, `wrong-token-type`): the qualifier is
+`rust/crates/server/src/routes/json_charset.rs::json_content_charset`, mounted at `routes/mod.rs:87`. It
+qualifies every bare `application/json` response EXCEPT `/graphql`+`/graphql/*` and `/rest/*` refusals with
+401/403 (`keeps_bare_content_type`, json_charset.rs:11-18); `/metadata` error legs are not exempted, so the
+bare writer's output is re-qualified in transit. `routes/**` belongs to the rest-dispatch lane, and its
+unpushed tip `6ee7237b` (`592f79dd`) claims the charset/etag/framing trio moved inside the planes with the
+framing axes 8→0 — reconcile that tip before touching anything here.
+
+Cause B — the five core rows (`unknown-field-under-connection-node`, `missing-required-argument`,
+`typename-alongside-root-field`, `page-layout-create-bad-payload`, `page-layout-destroy-bad-payload`): the
+core plane does NOT reuse `graphql_json_response` (grep: `query/entry/graphql.rs` imports only
+`GraphQlError`/parser items from `metadata::api`), and its writer declares
+`SERIALISED_JSON = "application/json; charset=utf-8"` at `query/entry/graphql.rs:93`, used at :483 and :626.
+Some core arms answer bare (probe measured), the five ledger cases reach charset arms. `query/entry/**`
+belongs to the core-introspection lane.
+
+Open tasks: the exempt-or-rework decision sits with the coordinator against rest-dispatch's unpushed tip;
+the five `op-extra` roots of #297 (currentWorkspace, recordPermissions, completeFileUpload, createFileUpload,
+search) each still need a live `/metadata` probe against the reference — `:3001` was down at capture time
+(no listener; sign-in fails), so both the 17-leg `hasLocations` capture and the root probes are queued for
+the reference's return.
+
+## Variable-mismatch validation errors carry the reference's definition+use locations, and a list variable at a scalar position is refused (#249, measured 2026-12-03, base `b6f6fe6b`)
+
+The port's variable-validation arm in `rust/crates/server/src/metadata/api/selection.rs` now reproduces the
+reference's two-location contract: a variable whose declared type does not fit the argument position produces
+`GRAPHQL_VALIDATION_FAILED` with locations `[(definition line, column), (use line, column)]` — the `$` of the
+variable DEFINITION and the `$` of its USE, 1-based. `query($id: UUID!){getPageLayout(id:$id){id}}` measures
+`[(1,7),(1,36)]` byte-identical on the reference (`:3001` `/metadata`) and the port (`:3051` `/metadata`, built
+from `23c887c6`), and the
+same holds for the null, absent, Int-at-String and list cases in the rerun artifact
+`rust/parity/meta-converge/uuid-var-264/probe-264-rerun-2026-12-03.json` — 7/7 matched, the four location rows
+byte-identical. The mechanics: `variable_argument`/`declared_type` return the byte offset of each `$`,
+`source_position` converts offset to (line, column), and the mismatch error attaches both.
+
+The second half closes #264's transport residual: a LIST-declared variable at a scalar position
+(`query($id: [String!]!){getPageLayout(id:$id){id}}` on `/metadata`) now answers `GRAPHQL_VALIDATION_FAILED` over
+HTTP 200 like
+the reference, where the port previously answered `BAD_USER_INPUT`/400. Root cause measured in source: the old
+`type_compatible` resolved both sides through `element_type`, which erases list-ness, so the list variable
+collapsed to a scalar-vs-scalar check, passed, and the array value then failed scalar coercion into a transport
+error. The new check rejects a list-declared variable at any non-list position before coercion is consulted.
+
+Non-vacuity: `rust/parity/meta-converge/flip-249.sh` — `FLIP_RED_RC[f1-locations-attachment]=101` names
+`variable_type_mismatches_carry_the_definition_and_use_locations`, `FLIP_RED_RC[f2-list-declared-rejection]=101`
+names `a_list_variable_at_a_scalar_position_carries_the_type_mismatch_refusal`, both GREEN 0 after restore with
+`RESTORED_DIFF_LINES=0`, `ALL_NEW_TESTS_RC=0` (`/tmp/mc-flip-249.log`, stamps 2026-12-03T12:11:59Z).
+
+Open residual for #249: locations on the OTHER validation error kinds — unknown-argument, missing-required and
+the scalar-coercion refusals still answer location-less while the reference attaches a root-field location; the
+command-menu family rows recorded near the top of this file (`root-field position locations`) need a fresh
+two-sided capture before that half can close.
+
+## Top-level validation errors carry the reference's token positions on /metadata (#249 residual, measured 2026-12-03, port `:3051` from the working tree)
+
+The eleven remaining measured kinds now answer the same 1-based (line, column) token as the reference, and the
+two-sided capture `rust/parity/meta-converge/loc-249/loc-capture-2026-12-03.json` shows 11 of 12 legs identical
+on http/code/message/locations/dataKey. The token rules measured off `:3001`: unknown-argument points at the
+argument NAME (1,38 for `bogusArg` on getPageLayout); missing-required at the FIELD name (1,7); scalar coercion
+("String cannot represent...") at the VALUE token (1,24 for `id:5`, `id:null`, and the list literal `id:["x"]`
+which is NOT recursed into); enum literals at the VALUE (1,24/1,29/1,30); unknown-field at the FIELD name
+(1,38); must-have-selection at the FIELD name (1,7); must-NOT-have-selection at the SELECTION-SET `{` (1,21 for
+`query{currentUser{id{x}}}` — graphql-js locates the selectionSet node, not the field name); variable-mismatch
+keeps its two-location definition+use form from the half landed at `23c887c6`. The unknown-fragment-spread leg
+is the neutral control (both sides answer a data error, both location-less) — its agreement voids the verdict
+if either side's fixture drifts.
+
+Mechanics: the parser already records every argument as an `ArgumentNode` (name, value, line, column,
+value_line, value_column — `metadata/api/graphql.rs`), so argument-level arms locate themselves; the
+selection-set position is NOT stored on `FieldSelection` because that struct is constructed in
+`query/entry/graphql.rs` (core-introspection's file) and adding fields would break their builds. Instead
+`validate_selection` threads the raw document and `selection_set_offset` (in `metadata/api/selection.rs`) scans
+from the field's recorded offset — skipping the alias/`:`, the argument group (string-aware, so `)` inside a
+literal cannot unbalance it), and directives — to the field's own `{`, converted back to a (line, column) via
+the existing `source_position`. A scan miss degrades to a location-less error rather than a wrong one. The
+`push` helper attaches a location only when it is not a variable-coercion transport (`BAD_USER_INPUT`), keeping
+the #249 variable-half contract intact.
+
+Non-vacuity: `rust/parity/meta-converge/flip-249.sh` grew three legs (log `/tmp/mc-flip-249.log`).
+`FLIP_RED_RC[f3-unknown-argument-position]=101` and `FLIP_RED_RC[f4-nested-unknown-field-position]=101` each
+name `validation_errors_carry_the_reference_positions`. The first F5 attempt
+(`FLIP_RED_RC[f5-must-not-selection-scan]=0`, stamp 12:57:47Z) flipped the ROOT-level must-not arm in
+`validate()` and went vacuous — a measured dead end, not a bug: `currentUser` does not resolve through
+`ROOT_TYPE_TEXTS` (selection.rs:4579), so the (1,21) pin is produced entirely by the nested must-not site in
+`validate_selection`. The corrected `FLIP_RED_RC[f5-nested-must-not-selection-scan]=101` (stamp 12:59:45Z)
+removes that site's scan and the test fails exactly on `query{currentUser{id{x}}}` — `left: Some([])` vs
+`right: Some([{"line":1,"column":21}])` — then restores with `RESTORED_DIFF_LINES=0` and GREEN 0. The dead-end
+leg and its correction are both in the log.
+
+Open divergence recorded, deliberately NOT changed in this batch: `mutation{trackAnalytics(type:5)}` — the
+reference answers TWO errors (must-have-selection at (1,10) for the Analytics object root + the enum refusal
+at (1,30)) while the port answers only the enum refusal at (1,30), because `trackAnalytics` is absent from
+`ROOT_TYPE_TEXTS` (`selection.rs:4579`). Adding it changes `root_declares_nullable_data` and
+`is_validated_root` semantics — a separate concern with its own flip. The capture row
+`enum-literal-int-track` is the 1 differing leg of 12.
 ## Core-plane introspection legs (#277, #278) — measured 2026-12-03, lane `feature/core-introspection`
 
 Instrument: `rust/parity/core-introspection/capture-core-schema.py` (new here; main's capture
@@ -4695,6 +4927,22 @@ compile error.
 1. `__schema.directives` answers `[]` on the port against the reference's
    `include, skip, deprecated, specifiedBy, oneOf` (`graphql.rs:5376`). Out of scope for these legs;
    no pin asserts a contents beyond `is_array`.
+2. #282 — a list supplied to a scalar-typed variable. Measured pair: the port answers code
+   `BAD_USER_INPUT` over HTTP 400, the reference answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200.
+   On main the mapper is `error_response_with` (`graphql.rs:450`), which returns `StatusCode::OK` and
+   drops the `data` key only when every error carries `GRAPHQL_VALIDATION_FAILED` or
+   `GRAPHQL_PARSE_FAILED` (`:457-464`), while the arm that currently wins for this input is
+   `:546-557` (`BAD_USER_INPUT` / `INVALID_INPUT` / `DUPLICATE_ENTRY_DETECTED`). The fix belongs at the
+   variable-coercion raise site, not in that match arm — folding it into the mapper would relabel
+   genuine user-input rejections. `GRAPHQL_VALIDATION_FAILED` lives in `metadata/api/errors`, owned by
+   the meta-converge lane: read it, do not edit it. Assigned to the sole owner of `query/entry/graphql.rs`.
+3. #283 — 43 reference-only type names remain after leg 4 (`57` in the table above minus the 14
+   `Probe*` names, which are workspace rows in the reference DB rather than contract). The buckets are
+   the filter/relation input families (`Filter`, `OrderBy`, `WhereInput`, `ConnectInput`,
+   `RelationInput`, `WhereUniqueInput` per object) and the two cursor types (`Cursor`,
+   `ConnectionCursor`). Nothing to measure here until the differ can enumerate the reference's
+   per-object input names; the port's own `types` list is already name-clean at
+   `port_duplicate_names=0` across all four legs.
 2. `Date` and `RawJson` are port-only scalars and this lane did not touch them. Evidence:
    `graphql.rs:4386` publishes `Date, DateTime, JSON, RawJson, UUID` as SCALAR specs; `:5324` maps
    `FieldMetadataType::Date` to `Date`; `:5326` maps `FieldMetadataType::RawJson` to `JSON`, so no
@@ -4712,12 +4960,2034 @@ compile error.
 4. Field declaration order on `WorkflowRun` (reference leads `updatedBy, state, status`; the port
    leads `id, createdBy, createdAt`) stays in the declared-order family from #276.
 
-## #271 — the DOM pair the open row calls unmeasured now exists, and the blocked-capture note is retracted (measured 2026-12-03, lane `feature/relative-tz`, base `7e378b07`)
+## The REST path parses its batch segment, its identifier and its export claim before it looks up an object (#251, #252, #280)
 
-The open row above ends with "Still unmeasured, and needed before either path can be called
-closed: a live cell-text pair from both sides within a day of local midnight, and a DOM pair (the
-lane's `rust/parity/relative-tz/browser-capture-blocked.md` records why its CDP capture produced no
-pixels)". Both halves of that closing sentence are stale.
+Closed on `feature/rest-dispatch` as two commits: `be032844` (#251, #252) and `b211d6ff` (#280). Each
+leg is a RED/GREEN pair on the same test filter, markers in `/tmp/rd/flip-251.log`,
+`/tmp/rd/flip-252.log`, `/tmp/rd/flip-280.log`: `FLIP_RED_RC[251-core-path]=101` with 5 named
+failures then `FLIP_GREEN_RC[251-core-path]=0` / `test result: ok. 33 passed; 0 failed`;
+`FLIP_RED_RC[252-export-refusal]=101` with 4 named failures then `FLIP_GREEN_RC[252-export-refusal]=0`
+/ `test result: ok. 32 passed; 0 failed`; `FLIP_RED_RC[280-batch-order]=101` with 4 named failures
+then `FLIP_GREEN_RC[280-batch-order]=0` / `test result: ok. 39 passed; 0 failed`. Wire evidence is
+the two-sided capture pair in `rust/parity/rest-dispatch/` (`SUMMARY-before.json` measured
+2026-12-03T12:16:42Z against `055d0e53`, `SUMMARY.json` measured 2026-12-03T12:24:04Z against
+`b211d6ff`, both with `productFilesDirtyAtCapture: false` and the node-count guard held, raw
+request/response headers and bodies under `captures-before/` and `captures/`, reference side read-only).
+Batch U merged these two commits into `origin/main` as `a8b01ed1` (+ `fe50e964`, three needless-borrow
+clippy fixes on the batch-path tests), and the published ledger
+(`rust/parity/backend/api-surface-diff-2026-12-03-batchU-seeded.json`, 139 rows) carries the
+`rest-batch-route` / `rest-batch-segment-order` family `04b4f8d1` added for this divergence; that
+family is what the post-merge re-measure through `rust/tools/measure-batch-ledger.sh` has to drop.
+
+**#280 — the batch segment is the FIRST path segment, for every method.** `batch_prefix` at
+`rust/crates/server/src/query/entry/rest.rs:1655` matches the exact lowercase literal `batch` as
+`path[0]`, `core_segments` at `:1659` returns the tail after it, and the dispatch at `:376` reads the
+object name from that tail, so `POST /rest/batch` keeps the create-many contract (`:378`) while
+`GET /rest/batch/<object>/[duplicates|groupBy|merge]` and
+`DELETE /rest/batch/<object>` reach the batch handlers instead of resolving an object named `batch`.
+The literal is case-sensitive and exact: `Batch`, `batchs` and `/rest/x/batch` are ordinary object
+routes, asserted by `the_reserved_batch_word_matches_only_the_exact_lowercase_literal`.
+
+**#251 — the trailing identifier is validated before the object lookup.** The parse in
+`core_segments`/`:1676` applies the upstream UUID shape to the last segment first, so
+`GET /rest/people/not-a-uuid` answers the reference's identifier refusal rather than
+"object not found", and `PATCH .../restore` still allows its third segment. The rule is the upstream
+`isUuid` shape, not UUIDv4-only (`the_identifier_rule_is_the_upstream_uuid_shape_and_not_version_four_only`).
+
+**#252 — the record-export claim is checked where the route answers.**
+`record_export_request` (`rust/crates/server/src/file/mod.rs:368`) and `record_export_download`
+(`:429`) now reject a missing or malformed claim through `record_export_error` (`:646`) with the
+reference's envelope, and the object key is built at `:462` as `record-export/<file_id>.csv`, so the
+leg does not fall through to the avatar guard.
+
+The core-plane half of the same divergence was handed to the integrator because
+`rust/crates/server/src/query/entry/graphql.rs` belonged to another lane; batch V applied it on main as
+`&["batch", "companies"],` (`rust/crates/server/src/query/entry/graphql.rs:9506` in this merge), so the
+dispatch order and the REST parse now agree. Still open from this block:
+`/rest/open-api/core` differs in document size (port 5,038 bytes vs reference 894,909), the
+`updateMany`/`deleteMany` batch spellings were not probed because the reference answers them only
+with a credentialed mutation, and `GET /file/avatar/<uuid>` differs for a route reason (reference 403
+over 69 bytes, tagged; port 404 over 0 bytes), not a framing one.
+
+## #281 Causes 1 and 2: the method mismatch answers the not-found envelope, and the tag follows the charset
+
+Closed on `feature/rest-dispatch`, files `rust/crates/server/src/routes/mod.rs`,
+`rust/crates/server/src/routes/json_etag.rs` and `rust/crates/server/src/routes/json_charset.rs`. Evidence: RED pins on the pre-fix tree named in
+`/tmp/rd/red281-names.txt` (5 failures, `FLIP_RED_RC[281-method-and-etag]=101`,
+`test result: FAILED. 175 passed; 5 failed; 0 measured; 2316 filtered out`), GREEN in
+`/tmp/rd/flip-281.log` (`FLIP_GREEN_RC[281-method-and-etag]=0, test result: ok. 180 passed; 0 failed`). The first green attempt failed
+to compile (`error[E0433]: cannot find type HeaderName`, `/tmp/rd/flip-281.log:249`), which is not a
+verdict; the retry is the recorded GREEN leg. A second RED/GREEN pair (`/tmp/rd/flip-281-head.log`,
+`/tmp/rd/flip-281-head-green.log`, markers quoted below) closes the HEAD-tag regression that the first
+placement of the layers introduced. Two-sided raw captures live in
+`rust/parity/routes-framing-281/` (`SUMMARY-refonly.json`, `SUMMARY-before.json` captured
+2026-12-03T12:25:28Z against `b211d6ff`, `SUMMARY.json` captured 2026-12-03T13:23:01Z against
+`592f79dd` with `productFilesDirtyAtCapture: false`, each with the port git sha and
+`capturedAtUtc` inside, reference side read-only under `captures-refonly/` and `captures-before/ref/`).
+The intermediate capture that still carried the regression is kept at `/tmp/rd/SUMMARY-after-v1.json`.
+
+**Cause 1 — a matched path with the wrong method.** Axum answers a method mismatch inside the
+`MethodRouter`, and its `RouteFuture` adds the `Allow` header on the way out, so the router-level
+`.fallback(not_found_fallback)` never saw the request. Stripping the header from a layer cannot work
+either: the header is written by the outermost route future, after every router layer has already
+returned. `router()` (`routes/mod.rs:45`) is therefore split in two. `planes` (`:55-94`) keeps every
+route, nest, merge, the csrf layer (`:82`) and `not_found_fallback` (`:86`), and carries the framing
+trio *inside* it — `json_content_charset`, `json_entity_tag`, `json_body_framing` (`:91-93`). The
+outer router serves those planes with `Router::new().fallback_service(planes)` (`:96-97`) and wraps
+them with `method_mismatch_as_not_found` (`:98`), `cors_headers` (`:99`) and `powered_by_header`
+(`:100`), innermost-first. The guard belongs above the planes because it replaces an answer the plane
+already stamped; the trio belongs below it because Axum's route future empties a HEAD body on the way
+out, and a tag layer placed outside that point only ever sees zero bytes. So `cannot_route_response`
+(`routes/mod.rs:103`) builds the whole envelope itself — the reference's 404 JSON body, the shared
+`CHARSET_JSON` spelling (`json_charset.rs:8`) and `entity_tag` (`json_etag.rs:89`) over the exact
+serialized bytes — since no layer under the guard can reach a response the guard produces.
+`method_mismatch_as_not_found` (`:133`) replaces the answer only when it is the declaration-shaped
+refusal — 405, no `content-type`, an exact empty body (`answered_without_a_body`, `:127`). A handler
+that wrote its own refusal keeps it: `/mcp` answers `GET /mcp` with 405, `allow: POST` and a jsonrpc
+body (`rust/crates/server/src/routes/discovery/mcp.rs:56`), which the guard leaves alone — asserted by `a_handler_answered_refusal_keeps_its_own_status_and_declaration`.
+Moving `cors_headers` outside the planes is also what removes the spurious declaration from the
+preflight: pre-fix, `OPTIONS /healthz` short-circuited inside a `MethodRouter`-layered chain and the
+outer route future stamped `allow: GET,HEAD` on the 204 (measured in the RED failure message); now the
+preflight never reaches a `MethodRouter`, so `access-control-allow-methods` survives and `allow` does
+not appear.
+
+**The first placement cost the HEAD tag, and the pin that caught it.** The layer set above landed
+once with all four layers outside the planes, and the re-capture showed a divergence the pre-fix
+capture did not have: `HEAD /healthz` answered 200 with `content-length: 49` and no `etag`, while the
+reference tags the same leg `W/"31-dxKeoZI+mvmnahNSR0ys2MInE1I"`. That is `json_entity_tag`'s
+`size == 0` early return (`json_etag.rs:36`) acting on the body Axum had already emptied, so the trio
+moved back inside `planes`. `a_head_leg_on_a_registered_route_keeps_the_tag_of_its_get_body` is RED on
+that tree — `FLIP_RED_RC[head-leg-tag]=101`, `test result: FAILED. 180 passed; 1 failed; 0 measured;
+2316 filtered out` (`/tmp/rd/flip-281-head.log`), the etag assertions the only failures — and GREEN
+after the move: `FMT_CHECK_RC=1` cleared by `FMT_APPLY_RC=0` (38 lines), `FLIP_GREEN_RC[head-leg-tag]=0`,
+`test result: ok. 181 passed; 0 failed`, `COMPILE_ERROR_LINES=0` (`/tmp/rd/flip-281-head-green.log`).
+The pin asserts the head leg's `etag` and `content-length` equal its GET leg's and that the head body
+is empty, so it cannot be satisfied by a tag the response does not carry.
+
+**A mismatch shape that must keep its own declaration.** The battery gained `c1-put-metadata`
+(`PUT /metadata`, bodyless) to test the guard against a raw-plane method refusal rather than a
+route-level one. Both sides answer 405 with `allow: GET, POST`,
+`content-type: application/json; charset=utf-8` and an exact 107-byte body, untagged, so that refusal
+comes from the metadata plane's own `MethodRouter`, never from `cannot_route_response`, and no
+`UNTAGGED_PREFIXES` case is needed in the hand-framed envelope.
+
+The re-pointed existing pin is `a_write_method_outside_the_graphql_plane_answers_the_not_found_envelope`
+(formerly `a_write_method_outside_the_graphql_plane_is_still_refused`, which asserted 405). It now runs
+against the live `crate::routes::router(...)` instead of a one-route fixture and asserts 404, the
+absence of `allow`, and the exact 70-byte body, at the same strictness: the measured leg is
+`PUT /healthz` → reference 404 over 70 bytes, `content-type: application/json; charset=utf-8`,
+`etag: W/"46-WgVdFOiLf2cwNX7F+fjtyST1E3A"`, port pre-fix 405 with `allow: GET,HEAD` and no body.
+`every_method_reaches_the_graphql_endpoint_without_a_method_declaration` is untouched: the guard
+narrows only 405-shaped answers, so the `/graphql` nest still carries POST/PUT/PATCH/DELETE into the
+endpoint.
+
+Live confirmation, from the port instance itself rather than a fixture
+(`rust/parity/routes-framing-281/captures/port/c1-*.txt`): `POST /healthz` 404 over 71 bytes tagged
+`W/"47-H2iUXXJ/sN/6ZIsErGshXAHUOVs"`, `PUT /healthz` 404 over 70 bytes `W/"46-WgVdFOiLf2cwNX7F+fjtyST1E3A"`,
+`DELETE /healthz` 404 over 73 bytes `W/"49-furdN0GoeaBuoJY/OlXCtphcq9M"`, `GET /oauth/introspect` 404 over
+79 bytes `W/"4f-HlLLg6o6WjX7tXkk+Y7rkOM0Rb8"`, `POST /auth/apps/authorize` 404 over 83 bytes
+`W/"53-y7Zqy9KZUw9MhlxIy9onsnJvoPY"` — each byte-identical to the reference capture of the same leg in
+`captures/ref/`, each with `content-type: application/json; charset=utf-8` and no `allow` line.
+`OPTIONS /healthz` answers 204 over 0 bytes with no `allow`. `GET /metadata` still answers 200 with
+`allow: GET, POST`, the declaration the reference itself sends.
+
+**Battery census after both legs.** `rust/parity/routes-framing-281/probe.py` now runs 29 legs (was
+28; the addition is `c1-put-metadata`), two-sided, every method-mismatch leg uncredentialed and
+bodyless, with the people/companies `totalCount` guard held on both sides before and after
+(`nodeCountGuardHeld: true`), so no leg can write. Divergences by axis, pre-fix → post-fix, over the
+fields the ledger's framing leg scores: status 7 → 2, content-type 7 → 2, entity tag 9 → 2 on the
+literal and 9 → 1 on presence, `allow` 8 → 0, declared length 9 → 4. The residuals are four legs, and
+each belongs to a different cause: `c1-post-metadata` (reference 415 over no body, port 200 over 117
+bytes) is Cause 3, the request content-type dispatch of #181; `c2-get-file-avatar` (reference 403 over
+69 tagged bytes, port 404 over 0) is route work; `c2-get-api-catalog` diverges on the tag literal and
+the length only because the two linkset documents differ in size (1745 vs 1513) — Cause 4, both sides
+tag it; `c2-get-frontend-nope` diverges on declared length alone (103,235 vs 6,433), the shell body.
+An axis the instrument never compares: `header_order` differs on all 29 legs, the reference answering
+with `connection`/`keep-alive` trailing and the port answering in hyper's order with neither. No
+framing row turns on header order, so it is recorded here as measured rather than claimed as parity.
+
+**Cause 2 — which legs get an entity tag.** `is_taggable` (`routes/json_etag.rs:58`) dropped the
+`application/json` MIME equality and now tags any response whose `content-type` carries a `charset=`
+parameter, while the streamed shell stays untagged because the reference serves it through the static
+handler that sets `CDN-Cache-Control`/`Cloudflare-CDN-Cache-Control` (`STREAMED_SHELL_MARKERS`,
+`routes/json_etag.rs:22`). `UNTAGGED_PREFIXES` (`/graphql`, `/metadata`) is unchanged — both sides
+emit no tag there. Measured legs, all reference-side reads: `GET /emailing/unsubscribe` → 400 over
+685 bytes tagged `W/"2ad-IfyMsx4P6aJ0dGwzCJxbQOtCE4g"` (text/html + charset, port pre-fix untagged);
+`GET /.well-known/api-catalog` → 200 over 1745 bytes tagged
+`W/"6d1-QXeE2yAG06+oKYz1P4TgLkMiFyI"` (application/linkset+json + charset, port untagged);
+`GET /nope-frontend-xyz` → 200 over 103235 bytes with the two CDN markers and no tag (the port's own shell leg carries `cdn-cache-control` and `cloudflare-cdn-cache-control` over an exact 6,433-byte `content-length`, so the marker rule — not the size guard — is what keeps it untagged); bare
+`application/json` writers (`/rest` refusals) stay untagged on both sides, which is why
+`a_leg_written_without_a_charset_parameter_carries_no_tag` stays. The tag FORM needed no change —
+`entity_tag` already reproduces the npm `etag` weak form byte-for-byte.
+
+Ceilings recorded with the row: `c2-problem-json-accept` in
+`rust/parity/routes-framing-281/captures-before/ref/` shows the reference answers an
+`Accept: application/problem+json` request with `application/json; charset=utf-8` over 49 bytes, tagged
+`W/"31-dxKeoZI+mvmnahNSR0ys2MInE1I"`, so no `problem+json` rule is needed; a taggable reference body
+above `MAX_TAGGED_BODY_BYTES` could not be reached on any shipped route, so that constant stays a
+port-side buffer guard rather than a parity claim. Cause 3
+(`POST /graphql` 400-vs-200, `POST /metadata` 415-vs-200, `GET /graphql` body length) is the
+request content-type dispatch of #181 and Cause 4 (api-catalog 1745 vs 1513 body bytes) is the
+discovery/linkset content family — neither moves with this commit. `GET /file/avatar/<uuid>`
+(reference 403 over 69 bytes, tagged; port 404 over 0 bytes) is still open as route-port work.
+
+## Batch V re-measure: two rows closed for real, one row closed by the instrument (#287, measured 2026-12-03, main `1b2daa0c`)
+
+Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 groups, **0 rows added**. Runner
+`sh rust/tools/measure-batch-ledger.sh`, run log `/tmp/measure-ledger-125958.log`, artifacts
+`rust/parity/backend/api-surface-diff-2026-12-03-1b2daa0c-seeded.{json,md}`.
+
+- Closed by the port: both `rest-batch-segment-order` rows (`batch-route:GET /rest/batch/companies`
+  and `batch-route:GET /rest/companies/batch`), i.e. #280. The differ's batch leg anchors at
+  `rust/crates/server/src/query/entry/rest.rs:1656` (was `:378`) and now carries a neutral control leg
+  on `/rest/companies` (`restBatchRoute.control.axis = null`), so a fixture difference voids the
+  verdict instead of manufacturing a close.
+- Re-opened as #287 — the third dropped row is not parity. `missing-route:/rest/ai/generate-text`
+  moved out of `rest.catchAllCoveredMissing` (old entry
+  `{"mount":"/rest","portHttp":400,"probed":true}`) into `rest.dispatchCoveredMissing` (new entry
+  `{"handler":"handler http 400","evidence":"{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}","staticDispatcher":false}`),
+  and the generated line "route-missing resolved by the port's own behaviour" went 31 → 32. The port
+  answers only because the record dispatcher reads `ai` as an object plural and `generate-text` as a
+  record identifier; the reference has a real AI REST route there. Two defects, one per side:
+  1. Instrument: the REST leg clears a reference-declared path as soon as any port handler answers,
+     without comparing that answer to the reference's status and envelope for the same method. The
+     same-status-refusal rule commit `100d9de3` added for the batch leg was never applied to the
+     dispatcher-clearing bucket (`rust/tools/api-surface-diff.py`, `dispatch_covered` → the summary
+     written at `:4648`, read back at `:1659`). Until this leg lands, read 138 as one row optimistic.
+  2. Port: the `/rest/ai/*` route family does not exist, so the catch-all record mount shadows it.
+     Rides #215 rather than being a new row family.
+- Why the first re-measure failed, recorded so the next batch does not repeat it: the runner sourced
+  `/tmp/nudge-server.env`, which pins `NODE_PORT=3000`, launched the seed instance with that value,
+  and only checked that :3027 was free. The seed died on `Error: binding 0.0.0.0:3000 / Address
+  already in use`, and the run reported `SEED_READY=0` with no reason. The runner now sets
+  `NODE_PORT`/`SERVER_URL`/`FRONTEND_URL`/`NUDGE_FRONTEND_DIST`/`SKIP_MIGRATIONS` for the seed leg the
+  way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
+  env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
+  answers, so a port collision is self-evident instead of looking like a stale build.
+
+## #270 — the CODE / LOGIC_FUNCTION steps refuse at a disabled driver, and the code never reaches the step envelope (measured 2026-12-03, lane `feature/wf-steps-2` at `20a683a6`, ledger text read at main `29de65da`)
+
+This closes the two step types #269 left in the live fall-through arm. Before this section the port
+answered a `CODE` or `LOGIC_FUNCTION` step with its own build-gap blob (`"<TYPE> <WORKFLOW_ACTION_UNAVAILABLE>"`);
+it now answers with the driver refusal the reference produces on an instance with no logic-function
+builder, and `MCP_TOOL` stays in the fall-through arm as a measured ceiling.
+
+**The refusal is a deployment property, not a code gap.** `LOGIC_FUNCTION_TYPE` defaults to `DISABLED`
+unless `NODE_ENV` is development — `packages/twenty-server/src/engine/core-modules/twenty-config/config-variables.ts:811-814`
+— and the driver factory builds a `DisabledDriver` for that value at
+`engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory.ts:55-60`.
+The instance answers `NODE_ENV=production` with `LOGIC_FUNCTION_TYPE` unset
+(`rust/parity/workflow-steps-2/reference-config-270.json`, `driverEnv`), so on this reference every
+logic-function call lands on the disabled driver.
+
+**Two messages, because two driver methods are reached.** `CODE` with a source builds before it runs:
+`modules/workflow/workflow-executor/workflow-actions/code/code.workflow-action.ts:108-116` sends a defined
+`code` to `CodeStepRunnerService.run`, whose `getOrBuild` calls `logicFunctionExecutorService.transpile`
+(`.../code/services/code-step-runner.service.ts:117-124`) and the executor forwards it to
+`driver.transpile` (`logic-function-executor.service.ts:382-387`), which throws
+`Logic function transpilation is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.`
+(`logic-function-drivers/drivers/disabled.driver.ts:34-39`). A `CODE` step without a source, and every
+`LOGIC_FUNCTION` step, reaches `driver.execute` instead (`logic-function-executor.service.ts:348`) and
+throws `Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable.`
+(`disabled.driver.ts:27-32`). The port models exactly that pair as `DisabledDriverCall::{Transpile, Execute}`
+with `disabled_driver_message` selecting the text — `crates/server/src/workflow/actions/exec.rs:3099-3115`.
+
+**What to grep on the port side is the pair of sentence constants, not the code name.** The literal
+`LOGIC_FUNCTION_DISABLED` appears nowhere under `rust/crates/server/src/workflow/` — on main and on this branch — because
+the reference keeps that string inside its exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`)
+and hands the runner only the message. The observable the port emits is `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE`
+(`crates/server/src/workflow/actions/exec.rs:3064`) and `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE` (`:3065`);
+`DisabledDriverCall::{Transpile, Execute}` (`:3099-3108`) decides which one, and `disabled_driver_message` (`:3110-3115`)
+is the single reader. `tests.rs:4039-4061` (`the_disabled_driver_refusal_text_matches_the_reference`) pins both sentences and
+the three guard texts against the literals byte for byte, so a rename on either side goes red. Anyone following the ledger title
+should search for `LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE` / `LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE`, or for the driver
+sentence text, rather than for `LOGIC_FUNCTION_DISABLED`.
+
+**`LOGIC_FUNCTION_DISABLED` is not part of the step output.** That string is a
+member of the exception enum (`engine/metadata-modules/logic-function/logic-function.exception.ts:23`) with its
+own shortened friendly message (`:61-62`), and the exception is what the driver throws. The executor's
+`executeAdmitted` catch logs it and **rethrows** (`logic-function-executor.service.ts:357-368`), so it stays an
+exception until `executeStep` catches it and flattens it to `{ error: error.message ?? '…', isUserError }`
+(`modules/workflow/workflow-executor/workspace-services/workflow-executor.workspace-service.ts:635-653`).
+`WorkflowActionOutput` has no `code` field at all (`.../workflow-executor/types/workflow-action-output.type.ts:3-14`),
+and what is persisted for the failed step is `{ status: FAILED, error: <message string> }`
+(`workflow-executor.workspace-service.ts:512-517`; `:495-516` is the whole `stepInfo` assembly and no branch
+of it adds a code). So the observable contract is the message text plus one
+boolean, and the code string is an internal classification. This is a premise correction against the ledger row
+as written: #270 asked where the code sits in the envelope, and the measured answer is that it sits nowhere in it.
+
+**Where the code does ride is a different plane, and the port has no handler there.** The GraphQL API surface wraps
+the same exception as `ForbiddenError`, whose base constructor writes
+`extensions = { subCode: exception.code, userFriendlyMessage, code }` (`engine/core-modules/graphql/utils/graphql-errors.util.ts:70`,
+with `ErrorCode.FORBIDDEN` at `engine/core-modules/graphql/utils/graphql-errors.util.ts:164-173`); the logic-function handler routes `LOGIC_FUNCTION_DISABLED` to that class
+(`engine/metadata-modules/logic-function/utils/logic-function-graphql-api-exception-handler.utils.ts:41-44`), and the status map
+turns it into HTTP 403 (`engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-exception-http-status.util.ts:31-33`).
+So the string belongs to a **root** response, never to a step record. The port already uses that `subCode` convention
+(`crates/server/src/file/upload.rs:157`, `crates/server/src/api_rate_limit/error.rs:48`), but there is nothing to attach it to:
+`executeOneLogicFunction` is only a declared stub root (`crates/server/src/metadata/api/service.rs:12924-12928`,
+`kind: StubRootKind::Mutation`) with no handler anywhere in `query/entry/graphql.rs`. Putting the code on `ActionOutput` would add
+a field the reference does not have and change what the runner persists, so it was not done; the API half is recorded as a
+ceiling rather than ported.
+
+**The boolean is where the code does its work.** `isUserFacingWorkflowExecutorError` treats a
+`LogicFunctionException` as user-facing only for `LOGIC_FUNCTION_FORBIDDEN` and
+`LOGIC_FUNCTION_WORKSPACE_SUSPENDED`
+(`modules/workflow/workflow-executor/utils/is-user-facing-workflow-executor-error.util.ts:47-53`), so
+`LOGIC_FUNCTION_DISABLED` yields `isUserError: false`, and a defined error with `!isUserError` schedules a step
+retry rather than ending the run (`workflow-executor.workspace-service.ts:188-206`). The port reproduces this by
+mapping the driver call onto `ActionOutput::system_failure` — `crates/server/src/workflow/actions/live.rs:912-925`
+with the dispatch arms at `:1050-1051` — which is the same shape the CLASSIFY and AI_AGENT legs already use.
+
+**Author mistakes stay author mistakes.** Three refusals on these two types are `INVALID_STEP_TYPE` or
+`INVALID_STEP_INPUT`, both user-facing (`is-user-facing-workflow-executor-error.util.ts:15-20`), so they arrive
+as `isUserError: true` and the run is not retried: the type guard `Step is not a code action`
+(`code.workflow-action.ts:52-57`) and `Step is not a logic function action`
+(`.../logic-function/logic-function.workflow-action.ts:41-46`), `Code step has neither code nor a logic function`
+(`code.workflow-action.ts:141-146`), and `Logic function with id ${id} not found`
+(`logic-function.workflow-action.ts:63-73`). The last one is a template string, so the rendering of the
+missing id is part of the contract: `undefined` for an absent key, `null`, the empty string, `42`, `true`,
+`[object Object]` and the `Array.prototype.join` form `1,,a` for the shapes a workflow author can save. The port
+renders them through the same JS coercion helpers it already used for the AI_AGENT step-name message —
+`exec.rs:3090-3096` with the pinned table in `crates/server/src/workflow/actions/tests.rs:3960-3996`.
+
+Two resolution rules also come from the source rather than from what the port already does: `CODE` resolves **only**
+`logicFunctionInput`, because the inline source must reach the builder verbatim
+(`code.workflow-action.ts:59-63`, and `:71-72` reads `code` and `logicFunctionId` straight off
+`step.settings.input`), while `LOGIC_FUNCTION` resolves the **whole** `settings.input`
+(`logic-function.workflow-action.ts:48-51`). `exec.rs:3124-3171` and `:3173-3200` carry that split, and
+`tests.rs:3858-3880` pins it — a `{{trigger.object.id}}` inside `logicFunctionInput` becomes its value while the
+same token in `code` does not.
+
+**What is measured live versus what is anchored in source.** The read-only reference gives the type half and the
+deployment premise: `rust/parity/workflow-steps-2/reference-probe-270.json` (730 `/metadata` types, captured with
+`mutation: false`) shows that no step-input DTO exists on the wire at all — there is no `WorkflowCodeStep`,
+`WorkflowLogicFunctionStep` or `McpToolStepInput` type to introspect, because step settings are stored as
+arbitrary JSON; the types the step could be built from are `LogicFunction`, `ExecuteOneLogicFunctionInput`
+(`id`, `payload`) and `LogicFunctionExecutionResult` (`data`, `logs`, `duration`, `status`, `error`), and the MCP
+half is `McpServer` / `McpServerTool` plus their CRUD inputs. `reference-config-270.json` adds `NODE_ENV`,
+the absent `LOGIC_FUNCTION_TYPE`, and the two `publicFeatureFlags` this instance serves on `appVersion v2.61.0`.
+**The behavioural half is NOT measured**: producing a wire answer for a disabled `CODE` step requires creating
+and running a workflow on the reference, which the read-only rule forbids. Every claim about what the reference
+*answers* above is therefore anchored to the file:line of the code that produces it, and nothing in this section
+should be read as a live capture of the disabled response.
+
+**Deviation recorded: the existing fall-through pin moved type.**
+`a_live_step_of_a_type_held_for_a_user_decision_reports_the_build_gap` (`live.rs:1576`) was written against a
+`CODE` step because `CODE` was the type that demonstrated the build-gap arm. Porting `CODE` makes that
+fixture a contract this section voids, so the pin now runs a `MCP_TOOL` step and asserts
+`"MCP_TOOL {WORKFLOW_ACTION_UNAVAILABLE}"` with the same strictness — full literal, `result == None`,
+`wait.is_none()`, `!is_user_error`. Nothing was relaxed; the assertion moved to the type that still falls through.
+Its input fixture uses the measured field names `mcpServerId` / `toolName` / `toolInput`
+(`live.rs:1591-1596`), which are the three keys the reference declares for the step and the same three
+the port's own validator checks at `crates/server/src/workflow/actions/settings.rs:1861-1869`. The
+placeholder the old fixture carried (`serverId`) is gone.
+
+**MCP_TOOL stays open, with the reason measured.** The step is not missing a dispatch arm only — the port has no
+outbound MCP client to dispatch onto. Upstream needs four things this repo does not ship: the server lookup and
+call (`.../mcp-tool/services/mcp-tool-call.service.ts:21` `findServerTool`, `:67-90` `callTool`), which delegates
+to `engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service.ts:40,65`, which in turn needs
+`mcp-server-client.service.ts` — the JSON-RPC client. `grep -rn "tools/call\|McpClient\|call_tool" rust/crates/server/src`
+returns nothing; the only MCP file in the port is `crates/server/src/routes/discovery/mcp.rs`, an **inbound**
+well-known-endpoint responder, and the `McpServer` surface elsewhere is metadata CRUD roots. Per the instruction
+to record a ceiling instead of inventing a responder, no `McpToolCall` path was fabricated and `MCP_TOOL` keeps
+the build-gap arm.
+
+One adjacent refusal is knowable but was deliberately not ported here: `MCP_TOOL` is one of only two feature-flag
+gated step types (`twenty-shared/src/workflow/constants/WorkflowActionFeatureFlags.ts:4-10`, gated on
+`IS_MCP_SERVERS_ENABLED`), and `assertActionTypeEnabled` raises `WorkflowActionType 'MCP_TOOL' is not enabled`
+as `INVALID_STEP_TYPE` — a user error, so a run on this instance would stop rather than retry
+(`workflow-executor.workspace-service.ts:391-411`, and the capture shows `IS_MCP_SERVERS_ENABLED` absent from the
+flags this instance serves). The port already carries the mapping —
+`crates/server/src/workflow/actions/action_type.rs:118-124` returns `IS_MCP_SERVERS_ENABLED` for `McpTool` and
+`IS_AI_CHAT_INBOX_ENABLED` for `SendChatMessage`, exactly the two entries the reference declares, and
+`tests.rs:233-248` pins that table — but nothing consults it: `feature_flag_key` appears in the crate only at its
+definition and inside that test, so no dispatch site asks whether the workspace has the flag. Wiring the refusal
+would mean inventing the gate's consumer (which feature-flag source it reads, per workspace or per run) rather than
+porting one, so it stays in this row.
+
+Ledger: #159's residue is now down to one type (`MCP_TOOL`) with a measured reason; #270 is closed as a
+source-anchored contract with the envelope question corrected above. Measured on the dispatch block itself
+(`live.rs:1024-1056` against the 23 names declared in `action_type.rs`): **22 of the 23 step types dispatch**, and
+`MCP_TOOL` is the only one left in the build-gap arm. The two types #269 held for a user decision were
+`CODE` and `LOGIC_FUNCTION`, and both are now ported, so #269's carve-out and #159's residual collapse into the
+single `MCP_TOOL` row above.
+
+**Non-vacuity is measured per arm, on two trees.** `rust/parity/workflow-steps-2/flip.sh <TYPE> <test>` deletes one
+dispatch arm from `live.rs`, runs `cargo test -j 2 -p nudge-server --lib workflow::actions` before and after the
+deletion, and restores through its traps. `LOGIC_FUNCTION` on lane tip `18df3bb7` (`/tmp/wf2-hold-then-legs.log`, `130 passed; 1 failed; 2416 filtered out`
+red and `131 passed; 0 failed` green) and again on the batch W tree (`8cfadf7a`, branch tip `5d2ed590`,
+`/tmp/wf2-8cf-legs.log`, `130 passed; 1 failed; 2419 filtered out` red and `131 passed; 0 failed` green) reads
+`FLIP_RED_RC[LOGIC_FUNCTION]=101` naming
+`a_live_logic_function_step_refuses_at_the_disabled_driver ... FAILED`, then
+`FLIP_GREEN_RC[LOGIC_FUNCTION]=0` with the same pin `ok`,
+`RESTORED_DIFF_LINES[LOGIC_FUNCTION]=0 identical_to_pre_flip=yes`. `CREATE_CALENDAR_EVENT`, `CLASSIFY`, `AI_AGENT`
+and `CODE` carry the same marker shape in `/tmp/wf2-merged-legs.log`, each `LEG[<TYPE>]_RC=0`. One merged-tree
+attempt at `48ed460d` scored `FLIP_VERDICT[LOGIC_FUNCTION]=SUSPECT red_ok=0 green_ok=0` because the volume filled
+mid-run — its red log had no `test result:` line at all, so that attempt measured nothing, and the restore failure
+that left the arm cut is why `flip.sh` now keeps the backup and aborts instead of scoring a stale log.
+
+## #271 — the label path now reproduces the reference band table; the census scores the shipped Rust, not a mirror (measured 2026-12-03, lane `feature/relative-tz-2`, base `17e5b1cc`)
+
+Main's row above counts 15 divergent offsets of 37 and asks for a band rewrite. This section
+records that rewrite landing, and retires two claims in that row: that the lane branch is not
+mergeable, and that the census's port columns are a python transcription.
+
+**Instrument first.** `rust/parity/relative-tz/label-band-census.py` no longer models the port in
+python. It runs the ignored test `dumps_the_port_band_table_for_the_census`
+(`rust/crates/front-core/src/date_format.rs:814`) and scores the rows that test prints
+(`rust/parity/relative-tz/port-band-table.json`), so the port side is the product code. Guards:
+`PORT_DUMP_NO_CARGO`, `PORT_DUMP_RC`, `PORT_DUMP_INCOMPLETE`, `CENSUS_COVERAGE_REDUCED`,
+`CENSUS_BASELINE_MISMATCH`, `CENSUS_VACUOUS_PORT_DUMP`, and a printed `CENSUS_RED` while any row
+diverges. The `preRewrite*` columns are a transcription of the reverted state main@`e682bb29`
+(`relative_distance :249`, `relative_distance_in_zone :253`, `relative_distance_days :272`,
+`format_distance :281`) and reproduce that revision's own number exactly: **15 of the 37 legacy
+offsets**, which is how the new instrument was validated against main's run before it was trusted.
+
+**What proves acceptance, and on which tree.** `rust/parity/relative-tz/label-band-census-main.json`
+carries `portSha b4f947fe` with `portWorktreeDirty false`, and `origin/main 21d21b5a` is an ancestor
+of that sha, so the reading below is a merged-tree reading, not a pre-batch-V one. Against
+the 37 legacy offsets of `reference-band-table.json` it reports `labelDivergent 0` with
+`labelByCause {}`; the same key over the whole denominator is `labelDivergent 0` of 259 rows, and the
+field side is `fieldDivergent 0` of 296 cells. An empty `labelByCause` is a statement about the label
+columns only, so the field-side residuals are recorded as their own row below rather than implied.
+
+**Denominator.** Three reference captures, all taken inside `twenty-ref` against its own date-fns
+4.4.0: `reference-band-table.json` (37 offsets, moving anchor), `reference-band-table-extended.json`
+(74 offsets, fixed base `2026-12-03T11:18:17.975Z`, four zones, and the reference's own
+`formatDateISOStringToRelativeDate` re-implemented with temporal-polyfill 0.3.0), and the new
+`reference-band-table-edge-bases.json` (148 offsets over bases `2027-01-31T09:00:00.000Z` and
+`2027-02-28T23:59:59.000Z`, chosen so every band crosses the late-January and February month-end
+edges that drive the `differenceInMonths` term; label column only, single zone).
+
+| column | rows scored | pre-rewrite (`e682bb29`) | shipped on this branch |
+| --- | --- | --- | --- |
+| label, all three tables | 259 | 110 divergent | **0 divergent** |
+| label, legacy 37 only | 37 | 15 divergent (main's count) | 0 |
+| field display × 4 zones | 74 rows / 296 cells | 19 rows divergent | **0 rows, 0 cells** |
+| distinct strings the port actually produced | 42 labels / 38 field cells | — | proves the dump is not constant |
+
+The `preRewrite*` column above is what the committed artifact writes. Two earlier logs
+(`/tmp/reltz-census-3.log`, `/tmp/reltz-census-4.log`) printed `baselineLabelDivergent 68` and
+`baselineFieldDivergent 6` from a python model of the reference algorithm rather than of main's
+shipped code, and `/tmp/reltz-census-run.log` printed `labelCurrentByCause {13, 4, 10, 6}` when the
+port column was still a python transcription; those keys are not in the committed JSON and the two
+readings should not be averaged together.
+
+**Rust that changed** (`rust/crates/front-core/src/date_format.rs`, zero added comments):
+`relative_distance` `:252` now formats the elapsed span only, with the `includeSeconds` tiers, and
+never consults a calendar date, so it stays zone-free as main's pin requires;
+`relative_distance_in_zone` `:267` keeps the viewer zone and the tiers off, and gates its
+pre-bucket on a local date difference **and** `|elapsed| >= MILLISECONDS_PER_DAY`;
+`relative_distance_days` `:295` carries the two dates into the band function; the new
+`whole_months_between` `:309` is the calendar-month term behind the 2-month and year bands;
+`format_distance` `:323` takes `include_seconds` and reproduces date-fns 4.4.0's band selection,
+with `MINUTES_IN_DAY 1440` / `MINUTES_IN_ALMOST_TWO_DAYS 2520` / `MINUTES_IN_MONTH 43_200` at
+`:16-18`. Main's four groups (seconds tiers, the label pre-bucket, the `hours→days` carry, the
+`about` prefix) are each represented in the pinned rows and all four now score 0 divergent, which
+is what closes the row.
+
+**Pins.** Three tests were written first and measured RED against main's code:
+`the_relative_label_matches_every_moving_anchor_reference_band` `:715`,
+`the_relative_label_matches_every_fixed_base_reference_band` `:737`,
+`the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers` `:761` (74 rows × 4 zones
+plus an explicit assertion that the same sub-60 s span still renders `less than a minute ago` on
+the field path). Markers: `RED_RC=101` `/tmp/reltz-red-1.log` (17 passed / 3 failed, first failure
+left `"less than a minute ago"` right `"less than 10 seconds ago"` at `5s`); after the rewrite
+`/tmp/reltz-green-3.log` 20 passed / 0 failed, `CORE_RC=0` (163 passed / 0 failed / 1 ignored) and
+`CLIPPY_RC=0` / `WASM_RC=0` in `/tmp/reltz-legs.log`, `APPSRC_RC=0` (469 passed / 0 failed) and
+`APPCLIPPY_RC=0` in `/tmp/reltz-app-legs.log`, `CENSUS_RC=0` `/tmp/reltz-census-5.log`.
+`the_relative_label_takes_no_viewer_timezone` was not moved or relaxed; it is at `:620` here and
+passes. `the_viewer_timezone_moves_the_relative_day_boundary` `:586`,
+`a_date_cell_never_moves_with_the_viewer_timezone` `:600`, the five `formats_a_relative_date_time_*`
+pins, `record_fields.rs:1272` and `record_aggregates.rs:851`/`:855` all stay green. The census
+instrument also caught its own bug first: `CENSUS_RC=1` `PORT_DUMP_RC=101`
+`/tmp/reltz-census-2.log` when the dump read `baseIso` from the legacy table, before that was fixed.
+
+**Out of scope, and not claimed.** No DOM pair exists for the label path: `core_index.rs:1438` and
+`:1634` render `Created <label>` on `/workflow/:coreWorkflowId` and `/agent/:id`, and
+`grid-row-identity.json` holds `coreWorkflows totalCount 0` on both sides with reference
+`findManyAgents` answering `PERMISSION_DENIED`. The field-display gate change is node-side only for
+the same reason as before: the affected spans (5 h, 12 h, 20 h, 22 h, 23 h, 23 h 59 m) need a row
+created inside 24 h and the reference holds none. Nothing was written to the reference for this
+work; the band tables come from `date-fns`/`temporal-polyfill` running inside its container
+(`/tmp/reltz-bands-extended.mjs`, `docker cp`'d to `twenty-ref:/tmp/reltz-bands-extended.mjs`), and
+`rust/tools/test-workspace.sh` was not run (port 3040 is the batch gate mutex).
+
+**Still open after this lands.** #271b was a measurement ceiling rather than an unimplemented branch, and
+only for the reference half: the member read landed here (`auth.rs:487` selects
+`workspaceMember { … timeZone … }`, `auth.rs:504` calls `apply_workspace_member_timezone`, `auth.rs:514`
+calls `set_user_timezone`) and the painted band now follows it — see `## #285` and
+`rust/parity/relative-tz/member-zone-dom-pair.json`. What stays unreachable is a reference twin for the
+member-zone-wins branch: the reference's persisted member zone cannot be read back over GraphQL (`User`
+rejects `timeZone` and `userPreferences`, `__type(name:"User")` returns an empty fieldList) without writing
+to a read-only system — `reference-write-audit.json` is the SELECT-only evidence, and the live member row
+holds `timeZone = system` — so of the six legs only the two `member=system` legs pair against a shipped
+reference artifact. Separately, `format_date` (`:228` at `8cfadf7a`, `:224` on this tree) still buckets
+`DATE` cells on the UTC `now_millis` date while `formatDateISOStringToRelativeDate.ts:23-45` uses
+`Temporal.Now.plainDateISO(timeZone)`; the band function it shares is now reference-exact, the bucket date
+is not. That is a new row for the coordinator to number.
+
+**Field-side scope note, not a separate row.** The shipped field path gates its calendar pre-bucket on
+a 24 h span, so six spans that the reverted state bucketed as `1 day ago` now render an hour band:
+5 h, 12 h, 20 h, 22 h, 23 h and 23 h 59 m (the `sub-day-date-diff-prebucket` group,
+`baselineFieldDivergent 6` in `/tmp/reltz-census-3.log`). All six are inside the 74 rows × 4 zones the
+committed artifact scores to `fieldDivergent 0`, against the reference's own
+`formatDateISOStringToRelativeDate` output (`relativeFieldDateByZone`), so the gate change is measured
+rather than argued. What is not measured is a live paint of those six: the reference holds no person
+row created inside the last 24 h, and the captured DOM pair sits at 4 d 19 h
+(`grid-zone-comparison.json`, 4/4 zones agreeing).
+
+## #282 — the core-plane connection-argument shape family (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The row as written does not reproduce, and the correction changes what had to be fixed.** The
+ledger says the port answers a list value at a scalar-typed variable with `BAD_USER_INPUT` over
+HTTP 400 while the reference answers `GRAPHQL_VALIDATION_FAILED` over HTTP 200. Measured on the
+core plane before any change (`rust/parity/core-introspection/var-coercion-2026-12-03-before.json`,
+26 legs, port build `lane-da9d5494` / binary `8927a1a8bc08`, git sha `da9d5494` stamped in the
+artifact):
+
+- Neither side returns 400. Every `/graphql` responder in this file answers `StatusCode::OK`
+  (`graphql.rs:450-478` `error_response_with`, which drops `data` only for
+  `GRAPHQL_VALIDATION_FAILED`/`GRAPHQL_PARSE_FAILED`); the only BAD_USER_INPUT→400 mapping in the
+  crate is `rust/crates/server/src/rest_metadata/mod.rs:920`, i.e. the metadata/REST plane. So the
+  `graphql.rs:546-557` arm named in the row is not reachable as a 400 on this plane.
+- The reference does not answer `GRAPHQL_VALIDATION_FAILED` for these legs either. For a list at a
+  scalar-declared variable it answers HTTP 200, `extensions.code: BAD_USER_INPUT`,
+  `extensions.subCode: INVALID_QUERY_INPUT`, `userFriendlyMessage: "An error occurred."`,
+  `message: Invalid argument: "<arg>" must be a number|a string|an object|an array`,
+  `locations: null`, `data` present with the root null, and content-type `application/json`.
+  `GRAPHQL_VALIDATION_FAILED` appears only where the document itself is invalid (the
+  `fileFolder` leg below).
+- What actually diverged: the port coerced nothing. It read `first`/`last`/`offset` with
+  `optional_usize`, `before`/`after` with `optional_string_arg` and `filter` verbatim, so a list or
+  a string at a numeric argument was silently discarded and the request answered rows. 20 of the
+  26 legs diverged on `status`/`code`/`data` for that reason.
+- Where the row's 400 comes from: `GraphQlError::variable_coercion`
+  (`rust/crates/server/src/metadata/api/errors.rs:99`) stamps `extensions.http.status: 400` on a
+  `BAD_USER_INPUT`, and it is raised only from the metadata plane — `metadata/api/graphql.rs:531`,
+  `:537`, `:614`. Nothing on `/graphql` reaches it, which is why the core-plane legs answer 200.
+  `GRAPHQL_VALIDATION_FAILED` on the core plane is a document-validity family: it is what
+  `error_response_with` (`graphql.rs:450-478`) keys the `data`-dropping arm on, and the reference
+  uses it for unknown fields, not for scalar-shaped variable values.
+
+**Product change.** `graphql.rs:1599` `CONNECTION_ARGUMENT_SHAPES` and `:1608`
+`validate_connection_arguments`, called from `find_many_root` at `:1245` immediately before the
+`FindManyArgs` literal, so the raise site is the argument read rather than the error mapper
+(`find_many_root` has one caller, `:817`, so the blast radius is the `/graphql` record-list roots).
+Messages reuse the in-file idiom already raised at `:1549-1591` and `:2054`, and the envelope is
+composed from the public constructors in `metadata/api/errors.rs` — `with_sub_code` (`:60`) and
+`with_user_friendly_message` (`:79`) — so a rejection answers `code: BAD_USER_INPUT`,
+`subCode: INVALID_QUERY_INPUT`, `userFriendlyMessage: "An error occurred."` exactly as the reference
+does. `error_response_with` serialises `extensions` verbatim, so `data` stays present with the root
+null. No file outside this lane was edited.
+
+The check order is not document order — nine two-bad-argument probes on the reference fix the
+precedence as `first > last > filter > before > after > offset` (`/tmp/ci2-order.txt`,
+`/tmp/ci2-order2.txt`); `people(last:"x", filter:5)` reports `last` while
+`people(before:[1], filter:5)` reports `filter`. Null and absent stay accepted, so the nullable
+`Int`/`String` declarations and the `first: null` leg keep answering rows.
+
+**Result, re-scored from the committed pair.** `/tmp/ci282-pair-score.py` over
+`var-coercion-2026-12-03-{before,after}.json` scores each leg on the six flattened keys
+(`code`, `subCode`, `message`, `status`, `hasDataKey`, `locations`):
+**5/26 before → 23/26 after, 18 legs moved, 0 legs regressed.** The before side is stamped
+`da9d5494` / build `lane-da9d5494` at 12:14:18Z, the after side `8f10f267` / `ci283-8f10f267` at
+12:42:51Z — two different builds, and the reference column of the two files is byte-identical
+(`json.dumps(..., sort_keys=True)` equality of the whole 26-leg reference dict), so the delta cannot
+come from the reference moving. The 18 are `bool-at-first`, `int-var-at-filter-position`,
+`list-at-filter`, `list-at-int-bang-in-first`, `list-at-offset`, `list-at-string-bang-in-after`,
+`list-at-uuid-bang-in-after`, `literal-list-at-{after,before,first,last}`,
+`literal-string-at-first`, `numeric-string-at-first`, `order-{after,filter,last}-and-first-both-bad`,
+`string-at-filter`, `string-var-at-first-position` — each now answering the reference's
+`BAD_USER_INPUT` / `INVALID_QUERY_INPUT` over HTTP 200 instead of rows. Per key:
+`code` 6→24, `subCode` 8→26, `message` 5→23, `status` 26→26, `hasDataKey` 25→25, `locations` 25→25.
+The three legs still diverging, and the keys each one diverges on, are `float-at-first`
+(`code`, `message` — #288), `list-at-string-bang-in-file-folder` (`code`, `message`, `hasDataKey`,
+`locations` — #289) and `string-var-at-composite-name-position` (`message` only — #290). Only
+`float-at-first` and `null-at-first` answer rows on the after side.
+
+**Provenance correction.** The numbers this section originally cited (measured 12:30:08Z, build
+`ci282-after`, binary `28dce1939c87`, "20 divergences → 2", "22 of 24 message pairs byte-identical,
+up from 4", "`subCode` on all 24, up from 6") were measured by `/tmp/ci2-final.sh` into
+`var-coercion-2026-12-03-after.json`, and `/tmp/ci2-postmerge.sh` later rewrote that same path from
+the post-merge build at 12:42:51Z. The 12:30 capture survives only in `/tmp/ci2-final.log`; the file
+in the tree is the 12:42 run, and the paragraph above is scored from what is actually committed.
+The type set is untouched by this fix: `core-schema-2026-12-03-leg5.json` still
+answers port 623 / reference 664, ref-only 57, port-only 16.
+
+**Non-vacuity.** `/tmp/ci2-final.log`: with `if !conforms {` temporarily rewritten to
+`if !conforms && false {`, `FLIP_RED_RC[#282b]=101` and the leg names the assertion, not a compile
+error — `test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2477 filtered out`
+panicking at `graphql.rs:8665` with `first: ()`, the `expect_err` on the Ok the neutered guard
+returns. After `RESTORED_DIFF_LINES=0`, `FLIP_GREEN_RC[#282b]=0` with
+`test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2477 filtered out`. Pin:
+`connection_argument_shapes_match_the_measured_core_plane_contract` (`graphql.rs:8592`), 3 accept
+cases, 10 reject cases asserting message text, `code`, `subCode` and `userFriendlyMessage`, and 10
+precedence pairs. `PIN_RC=0`, `FMT_RC=0`, `CLIPPY_RC=0`.
+
+**Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
+-- --test-threads=1` against a throwaway database: `test result: FAILED. 64 passed; 1 failed`.
+The one failure is `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`, and
+it is not this change: with the `find_many_root` call line deleted (`/tmp/ci2-bulk.log`,
+`CALL_REMOVED`, `RESTORED_DIFF_LINES=0`) the same leg fails at the same assertion —
+`waiting for bulk webhook delivery: Elapsed(())` at `graphql.rs:9611` — so it is a timing failure
+under the concurrent `cargo test --workspace` batch-U gate leg, and it passed earlier in this lane
+(`/tmp/ci-module.log:19`). The second half of that control script is void as evidence: it dropped
+the test database before re-running, so `WITHFIX_BULK_RC=101` panicked in
+`query/runner/test_support.rs:95` instead of the webhook assertion.
+
+**Open rows this section does not close.**
+1. `subCode` now matches for the 18 shape legs this change closes, and `first: null` / the two
+   already-agreeing `orderBy` legs keep matching it. It is still absent where the reference raises a
+   *different* stage: `INVALID_ARGS_FIRST` for a negative `first`, `INVALID_ARGS_DATA` for the ORM
+   data errors, and no `subCode` at all for the Postgres bigint-coercion text below. Those are not
+   this validator's stage, and `graphql.rs:11157` pins one of them as deliberately subCode-free.
+2. Content-type framing on these legs: reference `application/json`, port
+   `application/json; charset=utf-8` (`graphql.rs:93-94`). Known family, tracked by the envelope
+   rules; unchanged here.
+3. `first: 1.5` / `last: 2.5` / `offset: 1.5` still diverge. The reference's argument processor
+   accepts a non-integer (no shape error) and the value reaches Postgres:
+   `invalid input syntax for type bigint: "2.5"` with `BAD_USER_INPUT`, no `subCode` and
+   `userFriendlyMessage: "Invalid input provided."`. Matching that means letting a non-integer
+   through to the SQL layer, and the reference's own message quotes a different number than the one
+   sent, so it needs its own measurement before anyone copies the text.
+4. Negative values are a second reference stage, not the shape stage: `first: -5` answers
+   `First argument must be non-negative` with `subCode: INVALID_ARGS_FIRST`, and `offset: -2`
+   answers `Data validation error.` with `code: INTERNAL_SERVER_ERROR`. The port folds both onto
+   `optional_usize`/`as_i64` and answers rows.
+5. `mutation($f:String!){ createFileUpload(...) fileFolder:$f }` diverges for an unrelated reason:
+   the reference answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on
+   type "Mutation".` while the port serves the root and answers `Argument "fileFolder" is required`.
+   That belongs to the mutation-root family from #273, not to argument coercion.
+6. `filter: {name:$s}` with a plain string still differs in text only: reference
+   `Sub field "0" not found for composite type: FULL_NAME. Available sub fields: firstName,
+   lastName.` against the port's `Filter for field "name" must have exactly one operator`
+   (both `BAD_USER_INPUT`, both HTTP 200 with `data`).
+7. `graphql.rs:8592`'s pin covers the root connection arguments only. The root's own `first`/`last`
+   still pass through `optional_usize` (`:3594`) at `:1249-1250`, which is after the guard at `:1245`,
+   so a shape error wins there; but nested relation selections read `first` inline with
+   `Value::as_u64` at `graphql.rs:3506` inside `nested_relations` (`:3462`) and are not validated, and
+   the `groupBy` roots keep their own validator at `:1514`.
+
+## #283 — the morph-target relation-input family on the core plane (measured 2026-12-03, lane `feature/core-introspection`)
+
+**Scope, narrowed by measurement.** #277's residual census is 43 core-plane type names the reference
+publishes and the port does not (`rust/parity/core-introspection/ref-only-types-2026-12-03-before.json`,
+re-stamped on the merged build `pm-8f10f267`; the census itself is unchanged by the merge). The 43
+split by family, measured name-by-name with `__type` documents rather than inferred: 8 `scalar_filter`,
+16 `enum_filter`, 8 `composite_filter_input`, 9 `morph_relation_input`, 2 `cursor`. This section closes
+the 9 and no more. The 43 reconciles with the row's "57 minus 14 `Probe*`" framing by name, not by
+count: the census enumerates five name patterns, and the 14 `Probe*` specs — which *are* in the
+reference's `/graphql` type list — match none of them. See the reconciliation below for the live
+figures on `2596bd37`.
+
+**Root cause of the 9.** The three relation-input specs were pushed for an object only when the object
+name was in `relation_targets`, built from `relation_target_names` (`query/entry/schema.rs:1127`), which
+collects targets of relation-like fields and then filters out `"JSON"`. `relation_target_name`
+(`schema.rs:925`) folds an unresolvable target to `"JSON"`, and `is_relation_like` (`schema.rs:909`)
+admits a `MorphRelation` field only when `relation_target_object_metadata_id` is set. A workspace whose
+object is reached only *as the source* of a morph relation — `CampaignDelivery`, `MessageSuppression`,
+`ShortLink` — is therefore never a member of the set, so it got no `RelationInput`, no `ConnectInput`,
+no `WhereUniqueInput`. The reference has no such condition: it publishes the family for every record
+object, which is what the two other families in this census (the filter inputs and cursors) also come
+down to.
+
+**Product change** (`query/entry/graphql.rs`, one file): the `let relation_targets = ...` binding that
+fed that condition is gone, and the three pushes in the object loop are unconditional
+(`graphql.rs:5306-5318`). The sibling input specs (`CreateInput`/`UpdateInput`, `graphql.rs:5297-5305`)
+were already unconditional, so this makes the relation family
+behave like the rest of the loop rather than adding a new rule.
+
+**Why this cannot mint port-only names.** Composite pseudo-types (`RichText`, `Link`, `FullAddress`, …)
+are emitted from the `group_by_composite_types` loop (`graphql.rs:4628`), never from `schema.objects()`,
+so widening a condition inside the object loop cannot attach the family to a value type. The reference
+follows the same rule for the same reason: a composite is not an object. Pinned both ways in
+`every_record_object_publishes_the_relation_input_family` (`graphql.rs:7397`) — an object nothing points
+at still declares `TaskRelationInput`/`TaskConnectInput`/`TaskWhereUniqueInput`, `NoteRelationInput`
+survives on a workspace with a composite field, and `RichTextRelationInput`/`RichTextConnectInput`/
+`RichTextWhereUniqueInput` do not appear.
+
+**Result.** `core-schema-2026-12-03-leg7.json` and `ref-only-types-2026-12-03-after.json` (port build
+`ci283-8f10f267`, measured `2026-12-03T12:43:10Z`, `readsOnly: true` on both sides): port type count
+623 → 632, reference 664 unchanged, raw set-difference ref-only 57 → 48, port-only 16 unchanged. The
+tracked census in the same instrument moves 43 → 34. These counts come
+from this lane's seeded workspace on `:3091`, so they do not line up with the differ's published
+`portCoreTypes` figures — the ledger's own measurement stays authoritative for the published set. The 9
+closed names are
+`CampaignDelivery`/`MessageSuppression`/`ShortLink` × `RelationInput`/`ConnectInput`/`WhereUniqueInput`.
+The `var-coercion-2026-12-03-after.json` re-stamp on that same binary scores **23/26** exact on the six
+flattened keys, so #282 did not move.
+
+**Which side of the ref-only pair is stamped wrongly — and it is not the one it looks like.**
+`ref-only-types-2026-12-03-before.json` (12:36:13Z, `pm-8f10f267`) and `-after.json` (12:43:10Z,
+`ci283-8f10f267`) both carry `portGitSha=8f10f267`, so the pair cannot on its own say which binary
+answered. Reading the source at each commit settles it: at `8f10f267` the three pushes are still inside
+`if relation_targets.contains(&type_name)` and the `let relation_targets = super::schema::relation_target_names(schema)`
+binding is still there; `git diff -U18 8f10f267 2596bd37 -- query/entry/graphql.rs` shows both lines
+removed and the pushes hoisted to the loop body. So a true `8f10f267` build publishes **623** types and
+leaves all 43 census names `__type: null` — which is exactly what the *before* file records, and its
+stamp is honest. The *after* file records 632 published and 9 answering, which requires the ungated
+code, and that code was first committed as `2596bd37`. The `after` side was therefore measured against
+`8f10f267` plus the uncommitted hoist; its `portGitSha` names the checkout, not the binary. The
+`/tmp` logs carry the binary hashes that show the two runs were different executables:
+`ci2-postmerge.log` `SERVER_BUILD_RC=0 BIN_SHA=ee4d71a4441a PROBE_TYPES= 623` versus
+`ci2-283.log` `BIN_SHA=82f1f919fb76 PROBE_TYPES= 632`.
+No re-run is needed to make the delta attributable: `ref-only-types-2026-12-03-pm.json`
+(13:02:42Z, `pm-2596bd37`, `portGitSha=2596bd37`) reproduces the after side exactly — same 43 names,
+same 9 answering, 34 null — so the provable pair is **before `8f10f267` (43) × pm `2596bd37` (34)**,
+two distinct commits each with a matching build, and the `-after.json` label should be read as
+"the hoist, pre-commit".
+
+**The 43 census is a subset of the 48, and the difference is a whole unpicked family.** On
+`2596bd37` (`/tmp/ci-refonly-reconcile.log`): the type-list set difference is 48 ref-only names, the
+census probes 43 of them, and the 9 now-published names are consequently in the census but no longer
+in the list difference. The 14 names the list difference contains and the census does not are
+`Probe`, `ProbeConnectInput`, `ProbeConnection`, `ProbeCreateInput`, `ProbeEdge`, `ProbeFilterInput`,
+`ProbeGroupByConnection`, `ProbeGroupByInput`, `ProbeOrderByInput`, `ProbeOrderByWithGroupByAggregateInput`,
+`ProbeOrderByWithGroupByInput`, `ProbeRelationInput`, `ProbeUpdateInput`, `ProbeWhereUniqueInput` — one
+custom object and its 13 derived specs. They are not excluded by design; the census enumerates five
+families and `Probe*` matches none of their name patterns. So the correct open figure is **34 inside
+the probed families plus 14 `Probe*` names = 48 unpublished**, and the earlier wording here ("the 14
+`Probe*` rows never enter the core-plane census because the census is taken over the reference's own
+`/graphql` type list") is wrong: they are in that list, which is how the 48 counts them.
+
+**Two shape residuals remain inside the closed names**, and the field-level check is what found them —
+presence was not enough:
+
+1. Nested input-object references report the wrong `kind`. For `TaskRelationInput.connect` the
+   reference answers `type.kind: INPUT_OBJECT` and the port answers `OBJECT`; the same pair shows on
+   `TaskConnectInput.where`, `CompanyRelationInput.connect`, `CompanyWhereUniqueInput.domainName`,
+   `PersonWhereUniqueInput.emails`, `NoteRelationInput.connect` (`/tmp/ci283-control.txt`), so this is
+   repo-wide and pre-existing, inherited by the 9 names rather than introduced here. Source:
+   `input_type_ref` (`graphql.rs:4137-4152`) maps any non-scalar name through
+   `_ => named_type(type_name)` at `:4150`, which emits `kind: OBJECT`. Fixing it means classifying
+   input-object names inside the input type ref, which touches every input spec in the schema — its own
+   row, not this one.
+2. Two of the 9 `WhereUniqueInput`s are field-short. Measured reference lists: `CampaignDeliveryWhereUniqueInput`
+   = `id, providerMessageId, campaignId, personId` against the port's 2 (`campaignId`, `personId`
+   missing); `MessageSuppressionWhereUniqueInput` = `id, emailAddress, unsubscribeTopicId` against 1;
+   `ShortLinkWhereUniqueInput` = `id, templateAndResolvedUrlHash` matches at 2 exactly. The reference publishes the join-table
+   columns that are unique per parent as identifiers; `record_where_unique_fields` (called at
+   `graphql.rs:5316`, defined in `query/entry/schema.rs`) only publishes the primary key. That builder
+   is outside this lane's file, so it is an open row.
+
+**Paired gate left in place deliberately.** `query/entry/schema.rs:455` carries the identical
+`if relation_targets.contains(&type_name)` condition for the SDL text of the same family, and
+`schema.rs` is not this lane's file. Landing only `graphql.rs` means `__schema.types` publishes the
+family for a morph-only object while `sdl()` does not. That divergence is not reachable at runtime
+today: all 12 `.sdl()` call sites in the crate are inside test functions (9 in `schema.rs`, 2 in
+`graphql.rs`, none in the router), verified by grep after this change. Recorded here so the next lane
+that edits `schema.rs:455` knows the two views must flip together.
+
+**Merged-tree confirmation.** After merging batch V (`1b2daa0c` → `2596bd37`) the same instrument was
+re-run against a rebuilt binary (`/tmp/ci-restart.log`: `SERVER_BUILD_RC=0`, `BIN_SHA=ece5ef2ca8a2`,
+capture label `pm-2596bd37`): `core-schema-2026-12-03-leg8.json` answers port 632 / reference 664 with
+**no name added and none removed** versus `leg7`, so the `file/mod.rs` growth in batch V did not move the
+core-plane type set; `ref-only-types-2026-12-03-pm.json` re-counts the tracked census at **34** with
+`morph_relation_input` at 0 absent; `var-coercion-2026-12-03-pm.json` still reads `DIVERGES_ONE=2` /
+`DIVERGES_ZERO=24`. That capture also records the reference's operator lists for the 34 open rows, which
+is the input a later lane needs: `StringFilter` = `eq,gt,gte,in,lt,lte,neq,startsWith,endsWith,like,ilike,
+regex,iregex,is`; `IntFilter`/`FloatFilter`/`BigFloatFilter` = `eq,gt,gte,in,lt,lte,neq,is` plus the
+`*Field` comparison operators; `BooleanFilter` = `eq,is`; `ArrayFilter` = `containsIlike,is,isEmptyArray`;
+`RawJsonFilter` = `is,like,ilike`; `TSVectorFilter` = `search`; and each `<Enum>EnumFilter` =
+`eq,neq,in,containsAny,is,isEmptyArray,gt,gte,lt,lte`. `FMT_RC=0`, `CLIPPY_RC=0` on the merged tree
+(`/tmp/ci283-pm.log`), with `MODULE_RC=101` reading `test result: FAILED. 66 passed; 1 failed` — 66, one
+more passing test than the pre-merge 65, and the single failure again
+`bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`.
+
+**Non-vacuity.** `/tmp/ci2-283.log`: `PIN283_RC=0` on
+`every_record_object_publishes_the_relation_input_family`; with the three pushes conditioned back to
+never run, `FLIP_RED_RC[#283]=101` and the failure names the constraint rather than a compile error —
+`test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2518 filtered out`, panicking on
+`an object nothing points at still declares RelationInput`. After `RESTORED_DIFF_LINES=0`,
+`FLIP_GREEN_RC[#283]=0`.
+
+Re-proven on the merged tree `4a80b5ad`, where the recipe above no longer applies: the
+`{type_name}WhereUniqueInput` push has an extra argument line now, so an end anchor computed as
+`+2` from the format string lands inside the call and wraps unbalanced parentheses. Deleting the
+whole three-push range instead (`/tmp/ci283-red2.log`: `DELETED_RELATION_PUSHES lines=5345..5356`)
+gives `RED_283_RC=101`, `test result: FAILED. 0 passed; 1 failed`, the same
+`an object nothing points at still declares RelationInput` assertion, and `SRC_RESTORED_RC=0`.
+
+**Module regression.** `cargo test -p nudge-server --lib query::entry::graphql::tests
+-- --test-threads=1` on a throwaway database: `test result: FAILED. 65 passed; 1 failed`, up from 64
+passed with the same single failure `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`
+(`graphql.rs:9611`), which the #282 section already attributes to webhook timing under the concurrent
+gate legs with a no-fix control leg (`/tmp/ci2-bulk.log`, `NOFIX_BULK_RC=101` at the same assertion).
+No introspection test broke when the gate widened. `FMT_RC=0`, `CLIPPY_RC=0` (`/tmp/ci2-283.log`).
+
+**Open rows this section does not close.**
+1. The 34 remaining reference-only names, by family: 8 `scalar_filter` (`ArrayFilter`,
+   `BigFloatFilter`, `BooleanFilter`, `FloatFilter`, `IntFilter`, `RawJsonFilter`, `StringFilter`,
+   `TSVectorFilter` — one per scalar *type*, and four of those types the port does not have at all);
+   16 `enum_filter` (`<EnumName>EnumFilter`, one per enum type, e.g. `ActorSourceEnumFilter`,
+   `BlocklistScopeEnumFilter`); 8 `composite_filter_input` (`ActorFilterInput`, `AddressFilterInput`,
+   `EmailsFilterInput`, `FullNameFilterInput`, `LinksFilterInput`, `PhonesFilterInput`,
+   `RichTextFilterInput`, `CurrencyFilterInput` — the reference filters a composite value through a
+   per-field object); and 2 cursor scalars (`Cursor`, `ConnectionCursor`, both `kind: SCALAR` with
+   `specifiedByURL: null` in the reference) where the port types the cursor as `String` instead
+   (`graphql.rs:5181` for the edge field, `schema.rs:262` for `PageInfo.startCursor`). The 32
+   filter-family names need generation keyed off the enum and scalar *type* sets, which the differ
+   cannot enumerate per object yet (#277's blocker), so they stay census rows rather than guesses.
+2. Nested `inputFields` type refs answering `kind: OBJECT` where the reference answers `INPUT_OBJECT`
+   (`input_type_ref`, `graphql.rs:4150`), repo-wide across every input family.
+3. `CampaignDeliveryWhereUniqueInput` and `MessageSuppressionWhereUniqueInput` field lists, in
+   `record_where_unique_fields` (`query/entry/schema.rs`, called from `graphql.rs:5316`).
+4. `query/entry/schema.rs:455` — the SDL-side half of the gate flipped in this section.
+
+## #264 — a `UUID!` variable in a `String!` position on the core plane (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The row does not reproduce, measured rather than argued.** Six legs against the merged build
+(`SERVER_BUILD_RC=0`, `BIN_SHA=ece5ef2ca8a2`, label `pm-2596bd37`, raw `/tmp/ci264-probe.json`;
+reference side read-only on `:3001`). The row asks that a `UUID!` variable in a `String!` position be
+*refused*, which presumes the port accepts it. It does not, and the claim is scoped to these six legs:
+three (`first`, `after`, `orderBy.field`) are refused by both sides with the same `code`, the same
+`subCode` and the same message, over HTTP 200 with `data` present; one (`filter.firstName`) shares the
+`code` and `subCode` but not the message; two (`filter.id` under `UUID!` and `String!`) are accepted by
+both. No leg of this probe shows the port accepting where the reference refuses.
+
+**Wider battery, restated from the same artifact after a re-read.** That sentence covers the six legs
+above, not the 26-leg coercion battery the probe grew out of, and the battery is not unanimous: scored
+on `(code, subCode, message, status, hasDataKey, locations)` it is **23 exact / 3 diverging**
+(`/tmp/ci288-float-recheck.py`-style leg scoring over the raw `/tmp/vc.json`, label `pm-2596bd37`,
+`measuredAt 2026-12-03T13:02:27Z`, which is the run that produced
+`var-coercion-2026-12-03-pm.json`). Note each leg is stored FLATTENED, so a comparison written against
+`errors[]` reads `None` on both sides and reports a false 26/26. The three divergences, each with the
+key set that differs:
+
+| leg | keys that differ | what it actually is |
+| --- | --- | --- |
+| `float-at-first` | `code`, `message` | a real divergence in this family, filed as **#288** and now closed on the port side — see the next section |
+| `list-at-string-bang-in-file-folder` | `code`, `message`, `hasDataKey`, `locations` | not coercion: the reference has no `createFileUpload` on core `Mutation` at all and answers `GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` with `locations [{line:1,column:23}]` and `hasDataKey:false`, while the port publishes that root and answers `BAD_USER_INPUT` / `Argument "fileFolder" is required` — filed as **#289**, the sibling of the `extra-op:abortFileUpload` row |
+| `string-var-at-composite-name-position` | `message` only | same `code` and `subCode` on both sides, but the port's composite shape guard (`query/filter/model.rs:923`, "not an object" before any sub-field lookup) answers `Filter for field "name" must have exactly one operator` where the reference enumerates the scalar's keys and reports its first one (`Sub field "0" not found for composite type: FULL_NAME…`) — filed as **#290**, confirmed live and fixed in this lane; see the #290 section |
+
+| leg | reference | port |
+| --- | --- | --- |
+| `people(first: $v)` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_QUERY_INPUT` / `Invalid argument: "first" must be a number` | identical text |
+| `people(after: $v)` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_CURSOR` / `Invalid cursor: 3fa85f64-…` | identical text |
+| `people(orderBy: [{ field: $v }])` with `$v: UUID!` | `BAD_USER_INPUT` / `FIELD_NOT_FOUND` / `Field "field" does not exist or is not sortable` | identical text |
+| `people(filter: { firstName: { eq: $v } })` with `$v: UUID!` | `BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / `Object person doesn't have any "firstName" field. Filter keys must be field names or a…` | `BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / `Field metadata not found for field: firstName` |
+| `people(filter: { id: { eq: $v } })` with `$v: UUID!` | accepted, rows | accepted, rows |
+| same leg with `$v: String!` | accepted, rows | accepted, rows |
+
+The last two rows are the reason the coercion reading is wrong rather than merely incomplete: the
+reference does not type-check a `UUID!` against a `String!`-shaped filter operand at all — it forwards
+the value, and the leg is only refused downstream where the value reaches the cursor or the field-name
+lookup. So there is no variable-coercion gap here for this lane to close; `graphql.rs` was not edited
+for #264.
+
+**One residual, and it is the filter-error text family, not coercion.** `person.firstName` is a sub-field
+of the composite `name`, not a top-level field, so both sides reach the same conclusion (the key is not a
+filterable field) and only the wording differs. That belongs to the error-contract family (#246 and the
+`INVALID_ARGS_FILTER` wording tracked there), not to this lane's connection-argument work. Recorded here
+so the ledger does not count #264 as an open coercion row.
+
+## Batch V re-measure: two rows closed for real, one row closed by the instrument (#287, measured 2026-12-03, main `1b2daa0c`)
+
+Ledger moved 141 → 138 rows (132 → 129 API, 0 data-derived), 93 → 92 groups, **0 rows added**. Runner
+`sh rust/tools/measure-batch-ledger.sh`, run log `/tmp/measure-ledger-125958.log`, artifacts
+`rust/parity/backend/api-surface-diff-2026-12-03-1b2daa0c-seeded.{json,md}`.
+
+- Closed by the port: both `rest-batch-segment-order` rows (`batch-route:GET /rest/batch/companies`
+  and `batch-route:GET /rest/companies/batch`), i.e. #280. The differ's batch leg anchors at
+  `rust/crates/server/src/query/entry/rest.rs:1656` (was `:378`) and now carries a neutral control leg
+  on `/rest/companies` (`restBatchRoute.control.axis = null`), so a fixture difference voids the
+  verdict instead of manufacturing a close.
+- Re-opened as #287 — the third dropped row is not parity. `missing-route:/rest/ai/generate-text`
+  moved out of `rest.catchAllCoveredMissing` (old entry
+  `{"mount":"/rest","portHttp":400,"probed":true}`) into `rest.dispatchCoveredMissing` (new entry
+  `{"handler":"handler http 400","evidence":"{\"statusCode\":400,\"error\":\"BadRequestException\",\"messages\":[\"'generate-text' is not a valid UUID\"]}","staticDispatcher":false}`),
+  and the generated line "route-missing resolved by the port's own behaviour" went 31 → 32. The port
+  answers only because the record dispatcher reads `ai` as an object plural and `generate-text` as a
+  record identifier; the reference has a real AI REST route there. Two defects, one per side:
+  1. Instrument: the REST leg clears a reference-declared path as soon as any port handler answers,
+     without comparing that answer to the reference's status and envelope for the same method. The
+     same-status-refusal rule commit `100d9de3` added for the batch leg was never applied to the
+     dispatcher-clearing bucket (`rust/tools/api-surface-diff.py`, `dispatch_covered` → the summary
+     written at `:4648`, read back at `:1659`). Until this leg lands, read 138 as one row optimistic.
+  2. Port: the `/rest/ai/*` route family does not exist, so the catch-all record mount shadows it.
+     Rides #215 rather than being a new row family.
+- Why the first re-measure failed, recorded so the next batch does not repeat it: the runner sourced
+  `/tmp/nudge-server.env`, which pins `NODE_PORT=3000`, launched the seed instance with that value,
+  and only checked that :3027 was free. The seed died on `Error: binding 0.0.0.0:3000 / Address
+  already in use`, and the run reported `SEED_READY=0` with no reason. The runner now sets
+  `NODE_PORT`/`SERVER_URL`/`FRONTEND_URL`/`NUDGE_FRONTEND_DIST`/`SKIP_MIGRATIONS` for the seed leg the
+  way `rust/tools/differ-fidelity-run.sh:31` does, stamps `SEED_BIND=node_port=3027
+  env_node_port=NODE_PORT=3000`, and tails the seed log into the run log when the instance never
+  answers, so a port collision is self-evident instead of looking like a stale build.
+
+## `bulk_graphql_and_rest_mutations_publish_after_commit_to_sse_and_webhooks`: the red is a shared-Redis collision, not a timing flake (measured 2026-12-03, lane `feature/core-introspection`, merged tree `629e694f`)
+
+The leg in `/tmp/ci2-283.log` ended with this test failing on a wait
+(`panicked at graphql.rs:9543`/`:9609` `waiting for bulk webhook delivery: Elapsed(())` and
+`:9759`/`:9825` `webhook receiver signal: RecvError(())`), and the coordinator read it as a timing
+event behind four concurrent builds. Reproducing it on the merged tree contradicts that reading, so
+neither the label nor a timeout change applies.
+
+| run | redis | foreign builds / load | result |
+| --- | --- | --- | --- |
+| `/tmp/ci283-flip.log` | shared `redis://127.0.0.1:6380/21` + `/22` | n/a | `BULK_RC=101`, FAILED |
+| `/tmp/ci283-bulk3.log` | shared `redis://127.0.0.1:6380/21` + `/22` | `foreign_builds=0`, load `6.14` | `test result: FAILED. 0 passed; 1 failed` |
+| `/tmp/ci283-bulk-priv.log` RUN=1 | private `redis://127.0.0.1:6411/0` + `/1` | `foreign_builds=3`, load `8.10` | `test result: ok. 1 passed` in `3.07s` |
+| `/tmp/ci283-bulk-priv.log` RUN=2 | private `redis://127.0.0.1:6411/0` + `/1` | `foreign_builds=4`, load `7.69` | `test result: ok. 1 passed` in `2.51s` |
+
+Both runs used the same binary (`/tmp/nudge-target-core-introspection/debug/deps/nudge_server-7a0bfcf78fe21c65`),
+the same `cargo -j 2`, the same merged tree containing batch V's `&["batch", "companies"]` call site, and
+`NUDGE_REQUIRE_REDIS_TESTS=1`. The receiver binds `TcpListener::bind("127.0.0.1:0")`, so the failing waits
+cannot be a port collision. What separates the two groups is the Redis instance, and it separates them in
+the opposite direction from the contention story: the private instance passed while three to four foreign
+cargo/rustc processes were running at load 8.1, the shared instance failed with zero foreign builds.
+
+Consequence: the test asserts through main's flipped batch argument and passes in 2.5-3.1 s whenever it
+owns its queue instance. `rust/tools/test-workspace.sh` already avoids this by starting a dedicated Redis
+and pointing `TEST_REDIS_URL` at it, and `crates/server/src/test_support.rs:1-21` returns `Some(url)` for
+any non-empty `TEST_REDIS_URL` — so any ad-hoc leg that reuses `:6380` shares the queue with every other
+consumer on that instance, including this lane's own parity server (`/tmp/ci-server.env` sets
+`REDIS_URL="redis://127.0.0.1:6380"`).
+
+Open, unmeasured: which consumer on `:6380` drains the pending webhook jobs. The legs used db indices 21/22
+while the lane server uses the default db, so the thief is not this lane's server and is not identified.
+Do not record this test as flaky; record it as needing an exclusive Redis instance.
+
+The full `query::entry::graphql::tests` module on the same merged tree and the same private instance
+(`/tmp/ci283-modpriv.log`, tip `629e694f`) is `test result: ok. 67 passed; 0 failed; ... finished in
+66.65s`, `MODULE_RC=0`, `DROPDB_RC=0`. That replaces the `MODULE_RC=101` in `/tmp/ci2-283.log`, which was
+this same collision rather than a code failure.
+
+One further clean run on the merged tree `4a80b5ad` (`/tmp/ci288-w.log`, `cargo test -j 2
+-p nudge-server --lib bulk_graphql_and_rest_mutations_publish`, private `redis://127.0.0.1:6411`):
+`GREEN_BULK_RC=0` with `test result: ok. 1 passed; 0 failed; ... finished in 3.77s`. No `Elapsed(())`
+and no assertion fired, and the timing sits in the same 2.51-3.77 s band as the earlier private
+passes, so the `:6380` classification is unchanged by this run.
+
+## #288 — a non-integral value at an integer connection position (measured 2026-12-03, lane `feature/core-introspection`)
+
+**The hole is the position, not the argument name and not the literal syntax.** `validate_connection_arguments`
+(`graphql.rs:1608`) checked `value.is_number()` for `first` / `last` / `offset`, so `1.5` conformed and
+`optional_usize` (`graphql.rs:3633`, `Value::as_u64`) returned `None` — the port dropped the argument and
+answered a default page. Nineteen legs against the live reference on `:3001` and the lane server on
+`:3091`, each labelled with its own argument and value in the output (`/tmp/ci288-probe.json`, raw text
+`/tmp/ci288-probe2.txt` for the nine both-sides pairs and `/tmp/ci288-probe3.txt` + `/tmp/ci288-cases.json`
+for the ten integral/edge pairs; the first pass ran with the port instance down so the port column of
+`ci288-probe.txt` is void) give:
+
+| position (leg id) | reference | port before |
+| --- | --- | --- |
+| `first: 1.5` → `"2.5"`, `2.5` → `"3.5"`, `1.25` → `"2.25"` (`first-1.5`, `first-2.5`, `first-1.25`, probe2) | HTTP 200, `BAD_USER_INPUT`, **no `subCode`**, `userFriendlyMessage: "Invalid input provided."`, message `invalid input syntax for type bigint: "<value + 1>"`, `data.people: null` | no error, one row returned |
+| `first: 0.5` → `"1.5"`, `last: 0.5` → `"1.5"` (`first-0.5`, `last-0.5`, probe3) | same family | no error, rows |
+| `last: 1.5` → `"2.5"` (`last-1.5`, probe2) | same family, same `<value + 1>` derivation | no error, rows |
+| `offset: 1.5` → `"1.5"`, `offset: 9.75` → `"9.75"` (`offset-1.5`, `offset-9.75`, probe2) | same family, message carries the value **verbatim** (no `+ 1`) | no error, rows |
+| `first: 2.0`, `offset: 2.0`, `first: 1e20`, `first: 1e21` (`first-2.0`, `offset-2.0`, `first-1e20`, `first-1e21`, probe3) | accepted, rows | accepted, rows — so the rule is about the fractional part, not about the `Float` type |
+| `query($n: Float!){ people(first: $n) }` with `n = 1.5` (`first-var-float`, probe2) and with `n = 2.0` (`var-float-2.0`), `$n: Int!` with `n = 2` (`var-int-2`, probe3) | same `bigint` family for the fractional variable; the integral ones accepted | no error either way — so the rule is about the value, not the literal |
+| `after: 1.5` (`after-float-lit`, probe2) | `BAD_USER_INPUT` / `INVALID_CURSOR` / `Invalid cursor: 1.5` | identical already, `SAME=True` (this is the #282 shape family) |
+| `companies` `first: 1.5` (`companies-first-1.5`, probe2) | same text as `people` | no error — one rule, not one object |
+| `filter: { createdBy: { fullname: { firstName: 1.5 } } }` (`int-at-float-pos`, probe3) | accepted, rows | accepted, rows — the guard is scoped to the connection positions, and the reference is too |
+
+`opportunities first: 1.5` and `first: 0` are **not** in either probe file, so they are not claimed
+here; the zero-limit case needs a reference read and the reference is down (see below).
+
+The `+ 1` is the reference's own `take + 1` lookahead: `1.5 → "2.5"`, `2.5 → "3.5"`, `1.25 → "2.25"`,
+`0.5 → "1.5"`, while `offset` reaches the SQL untouched. The reference reaches this text through
+PostgreSQL (its `LIMIT` is interpolated, not bound); the port interpolates the same way
+(`runner/find_many.rs:275` builds `LIMIT {page_size + 1}`), so the message is reproduced from the same
+derivation rather than invented: `first`/`last` render `value + 1.0`, `offset` renders the value, and
+`user_input` without `with_sub_code` is what omits the key (`metadata/api/errors.rs:35` starts with empty
+extensions).
+
+**The `2.5` in the coercion battery belongs to `first: 1.5`, and the pairing is checkable.** Scoring the
+26-leg battery (`/tmp/vc.json`, the raw run behind `var-coercion-2026-12-03-pm.json`) the `float-at-first`
+leg stores its own `query` (`query{ people(first:1.5){ edges { node { id } } } }`) alongside the untouched
+reference body `{"data":{"people":null},"errors":[{"message":"invalid input syntax for type bigint: \"2.5\"",
+"extensions":{"userFriendlyMessage":"Invalid input provided.","code":"BAD_USER_INPUT"}}]}`, and
+`float-at-first` is the **only** leg on either side of that capture whose message contains a fractional
+literal — so neither a cross-leg transcription nor a mis-paired dict explains the `+ 1`. It is the
+reference's own rendering, and the ambiguity is inherent to the message: `first-1.5`, `last-1.5`,
+`companies-first-1.5` and `first-var-float` all answer `"2.5"`, which is why the legs are labelled with
+their argument and value. Re-measured on the port after the guard landed: `people(first:1.5)` now returns
+`BAD_USER_INPUT` / no `subCode` / HTTP 200 / `hasDataKey: true` / `data.people: null` /
+`invalid input syntax for type bigint: "2.5"` — every scored key equal to the stored reference leg,
+`FLOAT_LEG_MATCH_RC=0`, with `first: 2` still returning rows. `last: 1.5` and `offset: 2.5` echo `"2.5"`
+for their own reasons (lookahead vs verbatim). The reference could **not** be re-read during that run:
+`127.0.0.1:3001` has no listener, so `rust/parity/core-introspection/float-at-first-recheck-2026-12-03.json`
+keeps the reference column as the 13:02:27Z capture with `referenceReachableNow: false` rather than
+pretending both sides are same-minute.
+
+**Precedence is measured, not assumed.** Two probes fix the order the checks must run in
+(`/tmp/ci288-probe.txt` last block): with `first: 1.5` and a mis-shaped `filter`/`after` in the same
+selection the reference answers the **shape** error (`Invalid argument: "filter" must be an object`), and
+with `first: 1.5, last: 1` it answers `BAD_USER_INPUT` / `ARGS_CONFLICT` / `Cannot provide both first and
+last`. So the shape pass runs over all six arguments first, the both-present case is left to the existing
+`ARGS_CONFLICT` path, and only then does the integer pass run. `first: 2.5` with `offset: 1.5` answers
+`"3.5"`, so `first` precedes `offset` inside that pass.
+
+**Two neighbours found by the same probe set, NOT fixed here.** Negative values are a different family and
+the port is open on them too: `first: -1` / `first: -0.5` → reference `BAD_USER_INPUT` /
+`INVALID_ARGS_FIRST` / `First argument must be non-negative` (port: rows), `last: -1` / `last: -1.5` →
+`INVALID_ARGS_LAST` / `Last argument must be non-negative` (port: rows), and `offset: -1` → reference
+`INTERNAL_SERVER_ERROR` / `Data validation error.` with no `subCode` while the port leaks
+`error returned from database: OFFSET must not be negative at line 373` plus a `subCode`. The negative
+check runs before the integer one in the reference (`first: -1.5` answers `INVALID_ARGS_FIRST`, not the
+`bigint` text). These need their own rows; #288 is the fractional case.
+
+**Fix and proof.** `validate_connection_integer_arguments` (`graphql.rs:1630`) plus the unit pin
+`a_fractional_integer_connection_argument_answers_the_measured_database_text` and the live envelope pin
+`a_fractional_connection_limit_answers_the_measured_database_envelope`. Markers: `/tmp/ci288-w.log`
+on the merged tree `4a80b5ad` (which contains `cd88fb8b`, `FMT_RC=0`) -
+`GREEN_288_UNIT_RC=0` with `test result: ok. 1 passed; 0 failed` and
+`GREEN_288_LIVE_RC=0` with `test result: ok. 1 passed; 0 failed; ... finished in 1.88s`. The RED pair
+drops the guard's result (`let _ = validate_connection_integer_arguments(field); Ok(())`):
+`RED_288_UNIT_RC=101` and `RED_288_LIVE_RC=101`, each `test result: FAILED. 0 passed; 1 failed`, so
+both pins bite on the guard rather than on a compile event. The #282/#283 legs re-ran on the same
+tree: `GREEN_282_UNIT_RC=0` (1 passed), `GREEN_282_LIVE_RC=0` (1 passed, 2.36s), `GREEN_283_RC=0`
+(1 passed); with `NEUTERED_282` (`if !conforms && false`) the pair reads `RED_282_UNIT_RC=101` and
+`RED_282_LIVE_RC=101` (0 passed / 1 failed each). #283's flip needed a correction: the original
+recipe in `/tmp/ci283-w.sh` computed its end anchor two lines short because the
+`{type_name}WhereUniqueInput` push gained an argument line on the merged tree, so its own
+`AssertionError` fired (`/tmp/ci288-w.log`) and `run RED_283` executed the *unflipped* source and
+returned `RED_283_RC=0` - a false green, not a verdict. Deleting the three relation-input pushes
+wholesale (`/tmp/ci283-red2.log`, `DELETED_RELATION_PUSHES lines=5345..5356`) gives
+`RED_283_RC=101` with `test result: FAILED. 0 passed; 1 failed` and the assertion
+`an object nothing points at still declares RelationInput` at `graphql.rs:7561`;
+`SRC_RESTORED_RC=0` after each flip. Crate legs on the same tree: `MODULE_RC=0`
+(`graphql::` - 138 passed / 0 failed / 23.60s) and `CLIPPY_RC=0`.
+
+## #230 — the 47 metadata `@deprecated` rows have no port-side responder to feed (measured 2026-12-03, lane `feature/core-introspection`, merged tree `4a80b5ad`)
+
+**Ledger state.** `rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json` (138 rows,
+129 api divergences) carries 47 `*-deprecated` rows plus 9 `deprecation-unmeasurable` markers. The
+47 split as the brief said: `field-deprecated` 28, `root-field-deprecated` 11,
+`input-field-deprecated` 7, `argument-deprecated` 1. Every one of the 47 pairs against a reference
+`/metadata` deprecation in `rust/parity/deprecation/reference-live-2026-12-03.json`
+(30 object fields, 11 root fields, 8 input fields, 1 argument, 1 enum value = 51), so the reason
+text is wire-derived, not invented. Three of those 51 produce no row: `IndexFilter.isCustom`,
+`ObjectMetadataCommandMenuItemPayload.objectMetadataItemId` and `RichTextBody.blocknote` are
+reference types the port does not declare, and the leg routes them to `type-absent:*` markers
+instead of counting the same gap twice.
+
+**Why a table alone moves no row.** `deprecation_divergence()` (`rust/tools/api-surface-diff.py:1356`)
+returns early when `port_has_column` is False, and the metadata plane is called with exactly that
+(`api-surface-diff.py:3669` passes `None, False` for `port_arg_depr`/`has_column`), emitting the fixed
+literal `"port declares the member in a registry that carries no deprecation column"`
+(`api-surface-diff.py:1369`). The instrument never compares a port value for these four classes, so
+whatever `selection.rs` declares is unread to it. The four `port-side-source:*` marker rows already
+say this in their own words. `ENUM_VALUE_DEPRECATIONS` closes enum rows only because the differ
+parses that constant by name (`api-surface-diff.py:667`); there is no equivalent reader for fields,
+root fields, input fields or arguments.
+
+**Why the responders named in the brief are not there.** On this tree the field-level core emitter
+`field_entry` (`query/entry/graphql.rs:4159`) emits `name`/`type`/`args` and no `isDeprecated` key at
+all; `input_object_spec` (`:4193`) already consults `schema::input_field_deprecation` for the
+`RichText*blocknote` family, which is the only deprecation the port publishes anywhere; and the
+metadata plane has no introspection responder to project onto — `introspection_disabled`
+(`metadata/api/selection.rs:12421`) refuses `__schema`/`__type` outright. Measured against the
+running port (`:3091`, binary `ece5ef2ca8a2`): `POST /metadata` with `__type(name:"Agent")` answers
+`GRAPHQL_VALIDATION_FAILED` / `GraphQL introspection has been disabled, but the requested query
+contained the field "__type".`, and on `POST /graphql` all 20 probed metadata types (`Agent`,
+`View`, `Object`, `Field`, `Index`, `Workspace`, `MarketplaceAppDetail`, `EnqueueJobsInput`,
+`ListAppConnectionsInput`, `RunAgentInput`, `NavigationMenuItem`, `PageLayoutWidget`,
+`TimelineActivityType`, `AppConnection`, `ConnectedAccountPublicDTO`, …) return `__type: null`, while
+the core roots (116 Query, 410 Mutation) contain none of `uploadAppTarball`, `listPlans`,
+`enqueueJob`, `installMarketplaceApp`. Zero of the 47 members are reachable from
+`query/entry/graphql.rs`, so #230 cannot be landed there in any form that shows on the wire.
+Evidence: `rust/parity/core-introspection/metadata-deprecation-surface-2026-12-03.json`.
+
+**What would actually close them, in dependency order.** (1) Instrument: add source readers for
+`FIELD_DEPRECATIONS` / `ROOT_FIELD_DEPRECATIONS` / `INPUT_FIELD_DEPRECATIONS` /
+`ARGUMENT_DEPRECATIONS` mirroring `api-surface-diff.py:667`, pass those maps plus
+`port_has_column=True` at the metadata call site `:3669`, and extend `DEPRECATION_SELECTIONS`
+(`:262`) and the selftest that guards it. Owned by the differ-fidelity/rest-dispatch lane, not this
+one. (2) Product: the tables in `metadata/api/selection.rs` (granted for this task only) become a
+production read, not a declaration, once the `/metadata` plane serves introspection — the
+`introspection-surface` row, whose responder sits in `metadata/api/graphql.rs` (meta-converge's
+file). Doing (1) without (2) yields a registry with no caller, which is the residual the differ
+already criticises for enum values at `api-surface-diff.py:1753-1757`.
+
+**Provenance caveat.** `127.0.0.1:3001` refused connections while this ran (`referenceReachableNow`
+in the artifact), so the reason strings come from the 18:27 live capture of the reference rather than
+a fresh read of my own. Re-verify the 51 pairs against a live reference before landing the tables.
+
+## Merged-tree re-run of every leg, plus the `__schema.directives` wire check (measured 2026-12-03, lane `feature/core-introspection`, merged tree `4a80b5ad`)
+
+All legs were re-run against the tree after `3ff8cfd0` was merged in, so the numbers above are not
+from the pre-merge bases. Each rc marker is echoed into the log the leg wrote; `MODULE_RC` is the
+whole `metadata::api::selection` plus `query::entry::graphql` filter, `CLIPPY_RC` the host clippy leg.
+
+| leg | green rc | red rc | red evidence |
+| --- | --- | --- | --- |
+| `#282` unit | 0 | `RED_282_UNIT_RC=101` | 1 failed — the shape pin |
+| `#282` live | 0 | `RED_282_LIVE_RC=101` | 1 failed, `test result: 1 measured` |
+| `#283` | 0 | `RED_283_RC=101` | `0 passed; 1 failed` — `an object nothing points at still declares RelationInput` at `graphql.rs:7561` |
+| `#288` unit | 0 | `RED_288_UNIT_RC=101` | 1 failed — the non-integer pin |
+| `#288` live | 0 | `RED_288_LIVE_RC=101` | 1 failed |
+| directives | 0 (`GREEN_DIR`, 2 passed) | `RED_DIR_RC=101` | the `__schema.directives` pins refuse when the arm is emptied |
+
+`FMT_RC=0`, `MODULE_RC=0` (138 passed, 0 failed, 23.60 s), `CLIPPY_RC=0`, `SRC_RESTORED_RC=0`, and the
+bulk test green `ok. 1 passed; 0 failed; … finished in 3.77s`.
+
+**The stale #283 flip recipe produced a false green and was rewritten.** `ci283-red.sh` deletes the
+relation-input pushes from the line `grep` reports through the first line ending `));`. On the merged
+tree the `WhereUniqueInput` push gained an argument line, so the end-marker test failed, the script
+would have run the suite against *unflipped* source, and the earlier `RED_283_RC=0` was that vacuity —
+not a missing failure. The corrected flip deletes the whole three-push range (`5345..5356`), reports
+`DELETED_RELATION_PUSHES lines=…`, and returns 101 with the assertion named above. Do not reuse the
+old recipe.
+
+**Directives, wire-verified against the reference's own answer.** The port's `__schema.directives` now
+matches the live reference capture field by field: same 5 directives in the same order
+(`include, skip, deprecated, specifiedBy, oneOf`), and for each — `description`, `isRepeatable`,
+`locations` (order included) and the full arg list with `defaultValue` / `isDeprecated` /
+`deprecationReason` / nested `type`. `DIR_MATCH_RC=0`.
+`rust/parity/core-introspection/core-schema-2026-12-03-leg9.json` records the sides; the port side was
+read fresh against the rebuilt `:3091` binary (`BUILD_RC=0`), the reference side is reused from the
+13:14:11Z capture under `provenanceSplit` because `:3001` refused connections during this run — the
+artifact does not pretend both sides were read at the same minute.
+
+**No ledger row moves for the directives fix.** The differ parses the reference's `__schema` only for
+`types` and root fields; nothing anchors a `directives` selection (`grep -n directives
+rust/tools/api-surface-diff.py` returns only the `includeDeprecated` machinery). `__Schema.directives`
+is present and non-null on both planes, so no row is expected — and the instrument cannot see the
+difference this work removed. That blind spot is a differ-fidelity item, recorded here rather than
+scored.
+
+## #289 — `createFileUpload` is a metadata-plane root in the reference and a core-plane root here, and the port's metadata copy is a stub (measured 2026-12-03, lane `feature/core-introspection`, tree `bd826627`)
+
+The `list-at-string-bang-in-file-folder` divergence in the #264 battery is plane placement, not coercion.
+Three independent readings:
+
+- **Reference wire.** Core `Mutation` refuses the field outright: `GRAPHQL_VALIDATION_FAILED` /
+  `Cannot query field "createFileUpload" on type "Mutation".` with `locations [{line:1,column:23}]` and
+  `hasDataKey: false` (leg `list-at-string-bang-in-file-folder` in the 13:02:27Z capture, label
+  `pm-2596bd37`). The port answers `BAD_USER_INPUT` / `Argument "fileFolder" is required`, i.e. it found
+  the root and got as far as argument processing.
+- **Reference source.** `engine/core-modules/file/file-upload/resolvers/file-upload.resolver.ts:28` is
+  `@MetadataResolver()`, with `createFileUpload` at `:50` and `completeFileUpload` at `:95` — one resolver,
+  mounted on the metadata plane. The port's own vendored SDK asset agrees:
+  `routes/rest_app/assets/twenty-client-sdk-metadata.mjs:8915` issues `createFileUpload` through the
+  metadata client.
+- **Port wire, both planes.** `POST /graphql mutation{ createFileUpload{ fileId } }` reaches the real
+  handler (`BAD_USER_INPUT` / `Argument "fileFolder" is required`), and `POST /metadata` for the same root
+  reaches a *different* implementation: `completeFileUpload(fileId: 00000000-…)` answers
+  `{"data":{"completeFileUpload":{"id":null,"url":null}}}` with no `errors` key, while the same mutation
+  on `/graphql` answers `PERMISSION_DENIED` / `Entity performing the request does not have permission`.
+  The null-with-no-error shape is the stub: `metadata/api/handlers.rs:267` routes any name in
+  `STUB_ROOTS` to `stub_root` (`:295`), which returns `stub_root_value(root.return_type)` (`:315`) without
+  touching storage, and `createFileUpload` is declared there as a `StubRoot` in
+  `metadata/api/service.rs:12665`.
+
+So the port carries the root twice: the working implementation on core (`query/entry/graphql.rs:3659` in
+the root-name list, `:3713` the dispatch arm, `:5037` the `Mutation` `field_entry`, plus
+`query/entry/schema.rs:523` and its SDL pin at `:1469`) and a placeholder on metadata. The sibling is
+worse: `abortFileUpload` exists on core and is refused on `/metadata`
+(`Cannot query field "abortFileUpload" on type "Mutation".`), so two of the three file roots sit on the
+plane the reference does not use. The 2026-12-01 probe recorded in `rust/UI_PARITY.md:9655-9663` already
+accepted these as port-only core surface; #289 is that decision revisited with the reference's own
+decorator as evidence.
+
+**Why nothing was changed here.** Deleting the core declaration is not a rename — it moves uploads onto
+the stub. `front-core/src/file_upload.rs:246`, `:258`, `:265` build their requests with
+`RequestOptions::new(Endpoint::Core)`, and `front-core/src/client.rs:16-20` maps `Endpoint::Core` to
+`/graphql` (`Endpoint::Metadata` → `/metadata`, already used by `front-app/src/auth_pages.rs:368`). A
+core-side removal alone would make every files-field upload receive a null `FileUploadTarget` instead of
+an `uploadUrl`. The order that keeps the feature working is: (1) implement the three roots in the
+metadata plane (`metadata/api/handlers.rs`, `metadata/api/service.rs` — meta-converge's files, and
+`STUB_ROOTS` must stop claiming them); (2) drop the core `field_entry`, the dispatch arm, the root-name
+entry, the SDL line and the two pins here; (3) repoint the three `RequestOptions::new` calls; (4) verify
+the upload flow in a browser plus `build-frontend.sh` and a wasm-clippy leg, since step 3 is
+`cfg(target_arch = "wasm32")` code the host lint cannot see. Steps 2 and 3 are this lane's and the
+frontend's; step 1 is not, so #289 stays open pending the metadata handlers rather than being half-landed.
+
+**Coordinator's re-scope (2026-12-03, batch-W follow-up): #289 is now the CORE plane only.** The row evidence
+separates by file, so this lane owns exactly the two `extra-op` rows whose surface lives in
+`query/entry/graphql.rs` — `extra-op:abortFileUpload` and `extra-op:createFileUpload` — and the five
+`/metadata`-plane op-extra rows (`currentWorkspace` `metadata/api/handlers.rs:251`, `recordPermissions`
+`metadata/api/selection.rs:422`, `completeFileUpload` `selection.rs:427`, `createFileUpload`
+`selection.rs:430`, `search` `metadata/api/builders.rs:96`) plus the eight `error-contentType` rows at
+`metadata/api/api.rs:949` moved to meta-converge under #297. `metadata/api/**` is therefore out of scope
+here by instruction, not just by ownership, which is also why step 1 above cannot be done from this lane.
+The re-scope does not change what is measured: the port-side pins and the live reference contrast stay as
+written. It does change who can close the row — the core roots cannot be dropped until meta-converge's
+metadata handlers answer `createFileUpload`/`abortFileUpload` for real, so the hand-off is now explicit in
+both directions rather than implied.
+
+**One instrument note while this was measured.** None of the three extra-op anchors points at the code that
+emits the row. `extra-op:completeFileUpload` (`metadata/api/selection.rs:4279` — verified: that line is
+the metadata `ROOT_FIELDS` tuple `("completeFileUpload", "FileWithSignedUrl")`) and
+`extra-op:createFileUpload` (`metadata/api/selection.rs:4308`, same registry) are scored on surface
+`core/Mutation` with a `portFileLine` in the **metadata** registry, and `extra-op:abortFileUpload`
+(`query/entry/graphql.rs:3590`) lands inside an argument-reading helper — `git show
+origin/main:…/graphql.rs` at that line is `field.argument(name).and_then(Value::as_str)`. The actual core
+emitters for the three are `graphql.rs:3659`/`:3661` (root-name list), `:3713`/`:3737` (dispatch arm) and
+`:5037`/`:5055` (`field_entry` on the `Mutation` spec). So a reviewer following any of these anchors lands
+on a declaration that is not the emitting code, and deleting the core `field_entry` would leave all three
+describing the wrong site. That is a differ-fidelity attribution item, not a reason to leave #289 open.
+
+**The `:3590` → `:3622` shift does not need a hand re-point, and editing it by hand would be wrong.** The
+published ledger's line for all three rows is *derived*, not stored: `rust/tools/api-surface-diff.py:313-314`
+computes it as `head = src.index("const CORE_ROOT_FIELDS:")` then `line = src[:head].count("\n") + 1`, so
+every `extra-op` core row's `portFileLine` is the line of that one `const`, and `parse_core_root_fields`
+re-reads it from whatever tree the measure run checks out. The `:3590` recorded before batch W and the
+`:3622` the coordinator measured after the #282/#283 merge are therefore the same measurement on two
+trees (`git show origin/main:…/graphql.rs` puts `const CORE_ROOT_FIELDS: [&str; 8]` at `:3616` on main
+versus `:3655` on this branch, and `"abortFileUpload"` — the string the row is named for — at `:3622` /
+`:3661`), and the next `measure-batch-ledger.sh` regenerates it on its own. Splicing a line number into a
+`GENERATED api-surface-diff` block by hand would be overwritten by that same run. No test resolves source
+line numbers either: `grep -rn 'line!\(\)'` over the worktree's `.rs` files returns **0 matches**, so the
+only consumers of these anchors are prose and the differ's own derived output.
+
+## Flip legs re-run on the folded tree (measured 2026-12-03, lane `feature/core-introspection`, tree `bd826627`)
+
+The lane merged `origin/main` at `bd826627`, so the tree now carries batch W's `cd88fb8b` **and**
+`8cfadf7a`; `git diff 4a80b5ad bd826627 -- '*.rs'` is empty, the merge moved only
+`rust/tools/gate-batch.sh`. Re-run over `/tmp/ci2823-bd.sh` with the merged tree clean at start
+(`CLEAN_START_RC=0`) and a freshly created harness DB (`DB_READY=0`): `FMT_RC=0`,
+`GREEN_282_UNIT_RC=0`, `GREEN_282_LIVE_RC=0`, `GREEN_283_RC=0` (1 passed, 0.75s), `GREEN_DIR_RC=0`
+(2 passed), then each flip — `NEUTERED_282` gives `RED_282_UNIT_RC=101` and `RED_282_LIVE_RC=101`
+(0 passed / 1 failed each, the live half naming `the live people(first) envelope diverged:
+{"data":{"people":{"edges":[]}}}`), `EMPTIED_DIRECTIVES` gives `RED_DIR_RC=101` (1 passed / 1 failed),
+the corrected three-push deletion `DELETED_RELATION_PUSHES lines=5345..5356` gives `RED_283_RC=101`
+(0 passed / 1 failed), and the source came back byte-identical each time (`RESTORE_282_RC=0`,
+`RESTORE_DIR_RC=0`, `SRC_RESTORED_RC=0`). Crate legs: `MODULE_RC=0` (138 passed / 0 failed / 11.44s)
+and `CLIPPY_RC=0`.
+
+**One attempt was discarded as an environment event, and it is worth recording why.** The first pass of
+the same script reported `GREEN_282_LIVE_RC=101` and `MODULE_RC=101` with 122 passed / 16 failed in
+0.07s. There was no guard failure in it: `/tmp/ci288-w.sh` ends with
+`dropdb … nudge_ci288_test`, and this script reused that database name without creating it, so every
+DB-backed leg died in `runner/test_support.rs:95` on
+`database "nudge_ci288_test" does not exist`. A green marker missing and a red marker appearing from a
+dropped fixture look identical to real verdicts in the log tail — the fix was the `DB_READY` stamp above,
+not a change to any assertion.
+
+## Re-score of the committed pairs, the six-leg core-plane residual, and the stamp guard (measured 2026-12-03, lane `feature/core-introspection`, tree `4a80b5ad`)
+
+No cargo in this pass and no new product code: everything here is scored from artifacts already on this
+branch, plus the live read-only port probe in `core-schema-2026-12-03-leg9.json`. `:3001` still refuses
+connections, so no fresh reference leg was possible and none is claimed.
+
+**The scoring definition, so 12/19 is reproducible.** `/tmp/ci-leg-score.py` treats a leg as agreeing
+only when the six envelope keys match *and* the parsed JSON bodies are equal under
+`json.dumps(..., sort_keys=True)`. Envelope-only agreement is 19/19 on every build, because a
+successful introspection read has no error envelope — the body comparison is the only one that can fail.
+
+| artifact | port git sha | label | legs shared | envelope | envelope+body |
+| --- | --- | --- | --- | --- | --- |
+| `core-schema-2026-12-03-leg5.json` | `da9d5494` | `ci282-after` | 19 | 19/19 | **12/19** |
+| `core-schema-2026-12-03-leg7.json` | `8f10f267` | `ci283-8f10f267` | 19 | 19/19 | **12/19** |
+| `core-schema-2026-12-03-leg8.json` | `2596bd37` | `pm-2596bd37` | 19 | 19/19 | **12/19** |
+
+The divergent seven are identical on all three builds —
+`core-schema-directives`, `core-schema-types`, `meta-__DirectiveLocation`, `meta-__TypeKind`,
+`scalar-Date`, `scalar-RawJson`, `workflow-run-shape` — so neither #282 nor #283 moved a single
+core-plane introspection leg. The "13/13 flipped" prose in the flip sections is about the flip-proving
+legs, not about this 12/19; both numbers stand and the seven are open.
+
+**One of the seven closes on the folded tree.** `core-schema-2026-12-03-leg9.json` (port `4a80b5ad`,
+binary `44d3f4ab6584`, 632 published types, measured 13:46:40Z) has a reference column only for
+`core-schema-directive-shapes`, which is body-equal — that is the 1/1. For `core-schema-directives` the
+reference side was never re-read (`:3001` down), and `/tmp/ci-leg9-cross.py` scores the fresh port read
+against the reference column stored in leg7 and leg8 instead. The split is disclosed inside the artifact
+under `provenanceSplit`, and the answer is the same against both columns: fresh port read **matches**,
+previous build read **does not**. So `core-schema-directives` retires from the residual and the folded-tree
+figure is **13 of 19**, with six legs open.
+
+**What the six remaining legs actually are** (`/tmp/ci-residual-detail.log`, scored on `2596bd37`):
+
+1. `core-schema-types` — 48 reference type names the port does not publish (34 inside the five probed
+   families + the 14 unpicked `Probe*` specs) and 16 names the port publishes that the reference does
+   not: `Date`, `FileUploadTarget`, `FileWithSignedUrl`, `ObjectRecordFilterInput`,
+   `ObjectRecordsPermissions`, `RawJson`, `RecordPermissionsDTO`, `RecordPermissionsResult`,
+   `RecordTargetInput`, `RowLevelRecordsPermissions`, `SearchRecord`, `SearchResultConnection`,
+   `SearchResultEdge`, `SearchResultPageInfo`, `User`, `UserWorkspace`.
+2. `meta-__TypeKind` and 3. `meta-__DirectiveLocation` — one key each: `interfaces` is `[]` on the port
+   and `null` on the reference. Same class as the meta-type null-vs-empty residuals already tracked for
+   `enumValues`/`possibleTypes`; these two names were not previously listed.
+4. `scalar-Date` and 5. `scalar-RawJson` — the divergence runs the other way from the census: the port
+   answers `{"kind":"SCALAR","name":"Date"}` where the reference answers `__type: null`, i.e. these are
+   two of the 16 port-only names, not missing types. Closing them removes them from the type list, which
+   is a registry decision outside this file.
+6. `workflow-run-shape` — the field sets differ, not the envelope: the reference's `__type(name:
+   "WorkflowRunDTO")` leads with `updatedBy` (`NON_NULL OBJECT Actor`) and `state`, the port's with
+   `id`/`startedAt` and a `UUID` scalar. Field-by-field diff belongs to the workflow DTO family.
+
+**#288's fix site is settled by the port's own types, not by the prose.** The coordinator's hypothesis
+holds and the reference legs that prove it are already stored: `people(first:1.5)` →
+`invalid input syntax for type bigint: "2.5"` and `people(first:2.5)` → `…: "3.5"`
+(`/tmp/ci288-probe2.txt`, both live reads against `:3001`), i.e. the echo is always the sent value plus
+one, and `offset` echoes verbatim (`offset-1.5` → `"1.5"`, `offset-9.75` → `"9.75"`). The port *cannot*
+reproduce that by forwarding the float: `FindManyArgs.first`/`last` are `Option<usize>` and
+`offset` is `Option<i64>` (`query/runner/find_many.rs:44-48`), `page_size` returns `Result<usize,
+RunnerError>` (`:458`), and the `+1` for `hasNextPage` is `page_size.saturating_add(1)` (`:268`) — an
+integer that was never a float. So the refusal is emulated one layer up:
+`validate_connection_integer_arguments` (`query/entry/graphql.rs:1630-1667`) renders `number + 1.0` for
+`first`/`last` and the raw number for `offset` into `GraphQlError::user_input` with
+`userFriendlyMessage: "Invalid input provided."` and no `subCode`. That is the same shape the reference
+produces for a different reason, and it is why the guard sits after the shape pass and before the
+integer pass.
+
+**The stamp guard.** `rust/parity/core-introspection/capture-core-schema.py` now stamps
+`portTypeCount` — the published `__schema.types` count of the binary that answered — into all three
+artifacts it writes, and exits 6 with `CLOBBER_REFUSED <path> stamped <sha>/<label> but this run is
+<sha>/<label>` when a run would overwrite an artifact measured by a different build
+(`ALLOW_CLOBBER=1` to intend it). Both halves were self-tested without a server:
+`/tmp/ci-guard-test.py` execs the module with its trailing `main()` call removed and prints
+`GUARD_MATCHING_STAMP=passed_through`, `GUARD_mismatched_sha=exit_6`,
+`GUARD_mismatched_label=exit_6`, `GUARD_ALLOW_CLOBBER=passed_through` against the committed
+`ref-only-types-2026-12-03-before.json`; `python3 -m py_compile` → `SYNTAX_RC=0`. The field is forward
+only: no committed artifact was edited to add it, because a retro-stamped provenance is the thing being
+fixed.
+
+**#297's core-plane half is now this lane's, and it measures larger than one leg.** In
+`var-coercion-2026-12-03-after.json` the port answers `application/json; charset=utf-8` on all 26 legs,
+while the reference answers bare `application/json` on **25 of 26** and
+`application/json; charset=utf-8` on exactly one (`list-at-string-bang-in-file-folder`, the
+`GRAPHQL_VALIDATION_FAILED` leg where `data` is dropped). 23 of the 25 bare legs already agree on all six
+envelope keys, so the framing gap is the only thing separating them — this is the `graphql.rs:93-94`
+writer, not a per-root change, and the one charset exception has to survive whatever replaces it.
+Recorded as open; not touched in this pass.
+
+**#230 is split as instructed, and the brief's line ranges are stale.** #230a (the deprecation table in
+`metadata/api/selection.rs`) is meta-converge's and this lane has not edited that file — it is still
+0 lines changed there. #230b is the emitter plus the selectors here, and the sites the brief named
+(`:5509-5514`, `:5539-5540`, `:5565-5566`) are not where the code now is on `4a80b5ad`: the projection
+selectors read `:5675-5736`, `field_entry` (`:4159`) still emits no `isDeprecated` key at all,
+`input_object_spec` (`:4193`) is the one place that consults a table
+(`super::schema::input_field_deprecation`, `:4200-4205`), and the metadata-plane meta readers hardcode
+false at `meta_field` `:4247-4248` and `meta_enum_values` `:4262-4263`, with the directive args doing the
+same at `directive_arg_spec` `:5468-5469`. **Correction, measured after this paragraph was written:** the
+"nothing to copy yet" half was wrong. `rust/parity/deprecation/reference-live-2026-12-03.json` is a tracked
+live capture of the reference's own introspection, and its `planes["/graphql"]` (core) deprecation surface
+is only **4 members**: `objectFields` 1 (`RichText.blocknote`) and `inputFields` 3
+(`RichTextCreateInput.blocknote`, `RichTextUpdateInput.blocknote`, `RichTextFilterInput.blocknote`), all four
+carrying the same reason text ("Use markdown or tiptap instead. This value is cleared whenever the field is
+written in another format."), with `rootFields`, `arguments` and `enumValues` empty and `total: 4`. The other
+**51** (`/metadata`: `objectFields` 30, `rootFields` 11, `inputFields` 8, `arguments` 1, `enumValues` 1) are
+meta-converge's #230a, and all 51 already have their exact `referenceReason` in
+`rust/parity/core-introspection/metadata-deprecation-surface-2026-12-03.json` (`referenceMetadataPairs` = 51,
+51 with a reason, `rowsWithoutReferencePair` = 0). So #230b is **not** blocked on `:3001` returning: the
+core-plane half has four known strings to emit, and the only real dependency is that the metadata-side table
+must not be re-derived here.
+
+## #290 confirmed live and fixed, #288's pin rewritten to carry the rule, #289 pinned where it stands (measured 2026-12-03, lane `feature/core-introspection`, tree `d2a5ed9b`)
+
+The coordinator's batch-W brief asked for five things in order: prove or kill #288's `+1`, re-stamp the
+ref-only pair, resolve #289, fix #290's message order, then #230b. Two environment facts changed the route,
+and both are measured rather than assumed. `:3001` has **no listener** (`lsof -nP -iTCP:3001 -sTCP:LISTEN`
+empty, `curl` → `code=000`), so no fresh reference probe was possible in this pass; and the root volume fell
+to `avail_kb=243784` (~238 MiB), under the gate's 8,000,000 KiB floor, which any cargo leg would trip.
+Pruning this lane's own disposable `/tmp/nudge-target-core-introspection/debug/incremental` (8.4 GB,
+`du -sh` measured before removal) raised it to `avail_kb=5168776` and then `6275380`; nothing outside this
+lane's target directory was touched.
+
+**#290 was provable without a new probe, and the brief's mechanism was wrong while its behaviour claim was
+right.** The three committed `var-coercion-2026-12-03-{before,after,pm}.json` captures each contain the leg
+`string-var-at-composite-name-position` — `query($s:String!){ people(filter:{name:$s}, first:1){ edges { node
+{ id } } } }` with `variables {"s": "x"}` — and all three agree on the reference: `code BAD_USER_INPUT`,
+`subCode INVALID_ARGS_FILTER`, `status 200`, `hasDataKey true`, `locations null`, message
+`Sub field "0" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.`, while
+the port answered `Filter for field "name" must have exactly one operator`. So the row needs no `:3001`.
+But `model.rs:194` and `model.rs:209` named in the brief are arms of `FilterError::message()` — a lookup, not
+a sequence, so their order cannot decide anything (a `match` arm is chosen by the variant, not by position).
+The actual decision site is `compile_composite_filter`: the port failed a shape guard ("the value is not an
+object") before it ever looked up sub-field names. The reference has no such guard. Upstream
+`filter-arg-processor.service.ts` `validateAndTransformCompositeFieldFilter` goes straight to
+`for (const [subFieldKey, subFieldFilter] of Object.entries(filterValue))` and throws the sub-field message
+at `:439` on the first key, and the string `"x"` enumerates as key `"0"` in JavaScript — which is exactly the
+`"0"` the reference reports. The `must have exactly one operator` text lives in
+`validate-and-transform-operator-and-value.util.ts:32`, the per-sub-field operator validator called *inside*
+that loop, so on the reference it can only be reached after the sub-field name check passes.
+
+**Fix landed as key enumeration, not as a message swap.** `composite_filter_entries` reproduces
+`Object.entries` for the three JSON shapes that have keys — object pairs, string characters indexed by
+position, array elements indexed by position — and `compile_composite_filter` now consults it before the
+shape guard, so the first key (`"0"`) hits the existing `UnknownSubField` arm and gets the reference's text,
+`composite_type_name(FullName)` rendering `FULL_NAME` and `subCode INVALID_ARGS_FILTER` unchanged
+(`model.rs:174-179` already maps that variant there, which is why the subCode never distinguished the two
+messages). Deliberately **not** changed: a value with no keys at all (number, boolean, null, `""`, `[]`)
+still answers `Filter for field "<name>" must have exactly one operator`. The reference reaches no throw at
+all for those (`Object.entries(5)` is `[]`, so the loop body never runs and `transformedFilter` is empty),
+but no committed capture has that leg, so the port keeps its refusal rather than gaining a silent
+match-everything filter from a guess. That residual is an open sub-leg needing one `:3001` probe each of
+`{fullName: 5}`, `{fullName: true}`, `{fullName: ""}` and `{fullName: []}`.
+
+**Legs (cargo `-j 2`, `CARGO_TARGET_DIR=/tmp/nudge-target-core-introspection`, run from `<wt>/rust`).**
+Green: `TEST_RC=0` at `14:25:00Z`, `test result: ok. 4 passed; 0 failed; 2549 filtered out`, covering
+`query::filter::model::tests::filter_tree_walk_reports_the_captured_errors` (three new cases:
+`composite_scalar_operand` `"x"`, `composite_multi_char_scalar` `"acme"`, `composite_list_operand`
+`["a","b"]`), `query::entry::graphql::tests::a_fractional_integer_connection_argument_answers_the_measured_database_text`,
+`...graphql::tests::a_fractional_connection_limit_answers_the_measured_database_envelope` and
+`metadata::api::graphql::tests::a_fractional_int_variable_and_a_mistyped_named_variable_keep_their_values`.
+Non-vacuity: with only the production guard reverted and the pins kept
+(`/tmp/ci290-red.log`), `RED_RC=101` at `14:25:59Z`, `FAILED. 3 passed; 1 failed`, panicking at
+`model.rs:1252` with a real assertion diff — `composite_scalar_operand`, left
+`"Filter for field \"fullName\" must have exactly one operator"`, right
+`"Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName."`.
+`rustfmt --edition 2021 --check` on both edited files: `RUSTFMT_RC=0`, and `cargo clippy -j 2 -p nudge-server --lib` after both commits: `CLIPPY_RC=0` at `14:30:00Z` with zero warnings in `/tmp/ci290-clippy.log`.
+
+**#288's assertion now encodes the rule.** The unit table listed `(name, value, rendered)` triples and
+compared the error against the copied literal, so it proved five coincidences instead of one invariant. The
+loop now derives the expected text itself — `number + 1.0` for `first`/`last`, verbatim for `offset` — and
+asserts that derived string against the measured value before using it, so a change to the offset in the
+product code fails the comparison and a change to the rule inside the test fails the `measured` comparison.
+The measured set is unchanged (`1.5→2.5`, `2.5→3.5`, `0.5→1.5`, `1.25→2.25`, `last 1.5→2.5`,
+`offset 1.5→1.5`, `offset 9.75→9.75`), and every one of those reference texts is in the committed captures,
+so no fresh probe was needed to justify the `+1`.
+
+**#289 stays open and is now pinned where it stands.** No code changed: removing the core root needs the
+metadata plane to answer it first (`metadata/api/**` is meta-converge's, and the `/metadata` copy is a
+`STUB_ROOTS` entry) plus the three `RequestOptions::new` repoints in `front-core/src/file_upload.rs`, so
+half-landing it would break the port's own upload flow. The port-side surface is pinned in four places —
+`graphql.rs:6178`, `:6422`, `:6910`, `:12149` (membership) and `:7607-7621` (the published shape:
+`NON_NULL` `FileUploadTarget` and the five-argument order `filename`, `size`, `fileFolder`,
+`fieldMetadataId`, `fieldMetadataUniversalIdentifier`) — so a future removal is a deliberate edit to five
+tests rather than a silent drop. The live contrast that keeps the row honest is in
+`var-coercion-2026-12-03-{before,after,pm}.json`, leg `list-at-string-bang-in-file-folder`: reference
+`GRAPHQL_VALIDATION_FAILED` / `Cannot query field "createFileUpload" on type "Mutation".` /
+`hasDataKey:false` / `locations [{line:1,column:23}]`; port `BAD_USER_INPUT` / `Argument "fileFolder" is
+required` / `hasDataKey:true`.
+
+**The ref-only re-stamp cannot be done, and the coordinator's attribution is inverted.** Re-capturing the
+before half from "a real pre-#282 build" needs the reference's type list from `:3001`, which has no listener,
+so any new pair would have a live port side and a dead reference side. The existing pair does not need the
+re-run for the claim it supports: `git diff -U18 8f10f267 2596bd37 -- rust/crates/server/src/query/entry/graphql.rs`
+shows the three `input_object_spec` pushes hoisted **out** of the `if relation_targets.contains(...)` gate,
+i.e. the gate was still live at `8f10f267`, so the `before` file (623 published / 43 ref-only-null) is an
+honest `8f10f267` measurement and the `after` file — stamped `8f10f267` but labelled `ci283-8f10f267` and
+reading 632/34 — measured the uncommitted hoist. The provable pair is therefore `before` (`8f10f267`) ×
+`pm` (`2596bd37`), which the `pm` capture already provides; `43 → 34` should be cited with that pairing, not
+as "an unproven before-side stamp".
+
+**Wire leg on the rebuilt binary closes the row end to end.** `SERVER_BUILD_RC=0`, new
+`BIN_SHA=a1d269ba9f85`, `READY_AFTER=1s`, and the post-restart introspection probe reads `PROBE_TYPES=632`
+— the same published count the `after`/`pm` captures recorded, so the change moved no schema surface. Against
+`:3091` (`/tmp/ci290-wire.log`), the exact reference query
+`query($s:String!){ people(filter:{name:$s}, first:1){ edges { node { id } } } }` with `{"s":"x"}` now answers
+`BAD_USER_INPUT` / `INVALID_ARGS_FILTER` / status 200 / `hasDataKey true` / `locations null` /
+`data.people: null` with the reference's message verbatim: **all six scored keys match**
+(`SIX_KEY_MATCH=True`), leaving `contentType` as the only difference — the port's `application/json;
+charset=utf-8` against the reference's bare `application/json`, which is **#297** and not this row. Two
+extra port-side legs on the same binary: `$s = "acme"` gives the identical `"0"` message (so the rule is
+first-key, not whole-value, as `Object.entries` implies), and the two deliberately-unchanged shapes still
+refuse — `$n = 5` and `$s = ""` both answer `Filter for field "name" must have exactly one operator`.
+
+## #230b re-scoped on the live lane binary: the core-plane emitter already exists, and the two rows that remain are not deprecation rows (measured 2026-12-03, tree `691fae0e`, `BIN_SHA=a1d269ba9f85`)
+
+The brief listed #230b as "deprecation emitter + selector half in `graphql.rs`", held behind #230a and behind
+`:3001`. Both premises are wrong, and neither needed a fresh reference probe: the reference's live core-plane
+deprecation surface is already in a tracked capture. `rust/parity/deprecation/reference-live-2026-12-03.json`
+(`referenceOrigin http://127.0.0.1:3001`) records `planes["/graphql"]` with `total: 4` — `objectFields` 1
+(`RichText.blocknote`), `inputFields` 3 (`RichTextCreateInput`/`RichTextUpdateInput`/`RichTextFilterInput`,
+all `.blocknote`), and `rootFields`, `arguments`, `enumValues` empty — each with the reason text. The 51-row
+family in the same file's `/metadata` plane is #230a, and all 51 already carry their exact `referenceReason`
+inside `metadata-deprecation-surface-2026-12-03.json` (`referenceMetadataPairs` = 51, `rowsWithoutReferencePair`
+= 0), so nothing about #230b waits on the reference coming back.
+
+**What the port actually answers today** (`/tmp/ci230b-probe.log`, `/tmp/ci-richtext-data.log`, all legs
+read-only against `:3091`):
+
+| reference core member | port answer on `a1d269ba9f85` | verdict |
+| --- | --- | --- |
+| `RichTextCreateInput.blocknote` | `isDeprecated: true`, `deprecationReason` byte-identical to the reference | **closed** |
+| `RichTextUpdateInput.blocknote` | `isDeprecated: true`, same reason | **closed** |
+| `RichTextFilterInput` | `__type: null` — the type is not published at all | open, **not** a deprecation row |
+| `RichText.blocknote` (object field) | `fields(includeDeprecated: true)` returns `markdown`, `tiptap` only, both `isDeprecated: false` | open, **not** a deprecation row |
+
+So the emitter half of #230b is already on main: `input_object_spec` (`query/entry/graphql.rs:4193`) consults
+`super::schema::input_field_deprecation` (`query/entry/schema.rs:1160-1166`, a `field_name == "blocknote" &&
+type_name.starts_with("RichText")` rule feeding `RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON`), and the projection
+selectors resolve `isDeprecated`/`deprecationReason` from whatever the spec carries rather than hardcoding
+anything — `:5675-5680` (object fields), `:5705-5710`, `:5731-5736`. The existing pin
+`introspection_marks_blocknote_input_fields_deprecated` (`:7514`, asserting `blocknote["isDeprecated"] ==
+true` at `:7536` and the SDL suffix at `:7556`) already covers the input side. Two of the four rows therefore
+closed themselves before this pass began, and no code was needed.
+
+**Why nothing landed for the other two.** Neither is a deprecation gap, and dressing them up as one would
+create fake surface. `RichTextFilterInput` is missing type publication: the port has the same
+`FieldMetadataType::RichText => &[("blocknote","String"),("markdown","String"),("tiptap","String")]` sub-field
+table used for the Create/Update inputs (`query/entry/schema.rs:881-885`), yet no filter-input spec reaches
+`__type`, so that row belongs with the filter-input family already tracked as a differ gap, not here. The
+object-field row is a publication choice with a data dependency: `composite_filter`-adjacent code does model
+`blocknote` (`workspace_migrations/column_defs/composite_types.rs:236` and `:423`,
+`workflow/expression/fields.rs:61` lists all three sub-fields), but the port's `RichText` object spec
+(`query/entry/graphql.rs:4557-4564`) declares only `markdown` and `tiptap`, and the only RichText columns in
+this seeded workspace — `notes.body`, `tasks.body` — return `edges: []`, so there is **no live row proving the
+runner returns a `blocknote` value**. Adding `field_entry("blocknote", …)` to the object spec without that
+proof would advertise a field that answers null for every record, which is the opposite of parity. Closing it
+needs one seeded RichText row plus the read, then the entry plus an `isDeprecated` stamp on the object path.
+
+**Coordinator's ENOSPC window (volume 100% full, ~3.4 GiB free, 13:20Z–13:40Z) checked against this lane's
+evidence.** Every cargo leg reported above ran after the window: green `TEST_RC=0` at `14:25:00Z`, red
+`RED_RC=101` at `14:25:59Z`, `SERVER_BUILD_RC=0` and the clippy leg ending `CLIPPY_RC=0` at `14:30:00Z`, the
+wire legs at `~14:35Z`. The working tree carries no half-reverted edit either — the red leg's revert and
+restore both happened inside `14:25:59Z`–`14:26Z`, the restored guard was re-grepped (`model.rs:943` and
+`:945`) before the commit, and `git status --short` is empty at the pushed tip. **One committed artifact of
+this lane was written inside the window**: `metadata-deprecation-surface-2026-12-03.json`, `measuredAt
+2026-12-03T13:38:51Z`. It was therefore re-shot on the current binary (`RESHOOT_RC=0`, disk at
+`avail_kb=29576360`) and every derived quantity reconciles against the committed file: pairs 51 = 51, reasons
+with text 51 = 51, `ledgerRow` true 47 = 47, `rowsWithoutReferencePair` 0 = 0, ledger `rows` 138 = 138,
+`apiDivergences` 129 = 129, `deprecationRows` 47 = 47, and `byKind`
+`{argument-deprecated: 1, field-deprecated: 28, input-field-deprecated: 7, root-field-deprecated: 11}` byte-
+equal. Only the two provenance stamps differ, as they must: `portGitSha 4a80b5ad → 6185e78a` and
+`portServingBinarySha ece5ef2ca8a2 → a1d269ba9f85`. So that artifact is not an environment casualty, and the
+#230b counts additionally stand on the outside-window live capture
+`rust/parity/deprecation/reference-live-2026-12-03.json`, whose `/metadata` plane sums to the same 51
+(`objectFields 30 + rootFields 11 + inputFields 8 + arguments 1 + enumValues 1`, `total: 51`). The fresh
+re-shoot was kept in `/tmp` rather than committed, because retro-stamping a committed measurement is exactly
+the defect the `CLOBBER_REFUSED` guard exists to prevent.
+
+## #228 — the auth transport repoint: the plane gate is already open, the resolver depth is not (measured 2026-12-03, lane `feature/tz-source-wiring`, main `8cfadf7a`)
+
+No product code changed for this row; the frontend still calls REST `/auth/*`. What landed here is
+the capture and the plan, plus a correction to the blocker the row was parked behind.
+
+**The parked blocker no longer holds.** The row was held because "the port's metadata plane refuses 19
+auth roots the reference answers anonymously", evidenced by the `== PORT /metadata` block in
+`rust/parity/auth-transport/verb-matrix.txt`. Re-measured: `def539ff` is an ancestor of `origin/main`,
+and the shipped guard `is_public_metadata_root_field` (`rust/crates/server/src/metadata/api/handlers.rs:1415`,
+list at `:1393-1413`) already names 18 anonymous auth roots, so the refusals in that artifact came from
+processes that predate it — the `:3000` server (started 06:15 local) and the `:3026` server (binary
+`rust/target/debug/nudge-server` from 13:27 local) still answer `Missing authentication token`
+(`UNAUTHENTICATED`) for `findWorkspaceFromInviteHash`, `signUp` and `emailPasswordResetLink`, while a
+binary from 15:49 local (`:3142`) answers all three anonymously. Same tree, three answers: the artifact
+measures deployments, not the branch.
+
+**What is actually open is depth.** `rust/parity/auth-transport/public-root-anonymous-pair.json`
+(repro `python3 /tmp/tz228-pair.py`, anonymous on both sides, invalid-by-construction arguments, the
+reference never written) pairs 11 roots reference-vs-port. Six of the eleven differ on the error code;
+of the five that match, only `checkUserExists` matches on the value too. The reason for the rest is
+uniform: the public roots are answered by the stub table
+(`handlers.rs:1420 anonymous_stub_answer` → `service.rs:13646 stub_root`, `:13650 stub_root_value`), so
+the port returns an all-null shell where the reference runs its resolver and returns either data
+(`emailPasswordResetLink {success: true}` against the port's `{success: null}`,
+`checkWorkspaceInviteHashIsValid {isValid: false}` against `{isValid: null}`) or its domain error
+(`FORBIDDEN` / `Token is invalid`, `BAD_USER_INPUT` / `Workspace does exist`,
+`BAD_USER_INPUT` / `Password too weak`). One root is still genuinely gated: `resendEmailVerificationToken`
+appears zero times in `handlers.rs`, so the port answers `UNAUTHENTICATED` where the reference answers
+`BAD_USER_INPUT` / `EMAIL_VERIFICATION_NOT_REQUIRED`. `signIn` and `getAuthTokensFromLoginToken` already
+refuse the same way the reference does for bad credentials, so nothing in this row asks for a stub there.
+
+**Shapes captured for the repoint.** `rust/parity/auth-transport/reference-graphql-auth-shapes.json`
+holds `__type(name:"Query")` (162 fields) and `__type(name:"Mutation")` (299 fields) from the live
+reference plus every payload object the eight app roots return, with the capture commands and the read
+bounds in the artifact itself. `rust/parity/auth-transport/repoint-plan.md` maps each of the eight port
+call sites to its reference root and to the upstream client document that fixes the selection set, and
+records the two traps the shapes settle: there is no `accessToken` field (the session token is
+`tokens.accessOrWorkspaceAgnosticToken.token` or `loginToken.token`), and the sign-up page belongs to
+`signUpInWorkspace` (`SignUp {loginToken, workspace{id}}`), not `signUp`
+(`AvailableWorkspacesAndAccessTokens`). The 37 `route-extra` rows stay open until the transport moves
+and the stub-backed roots answer for real.
+
+## #285 — the viewer zone is the workspace member's, and no Iana zone ever resolved in the browser (measured 2026-12-03, lane `feature/tz-source-wiring`, main `8cfadf7a`)
+
+**The named source.** `currentUser.workspaceMember.timeZone`, read over `/graphql` by the app's own
+current-user document: `front-app/src/auth.rs:487` selects `workspaceMember { … timeZone … }`,
+`auth.rs:504` hands the payload to `apply_workspace_member_timezone` (`auth.rs:509`), and `auth.rs:514`
+calls `front_core::date_format::set_user_timezone`, which stores it in the `USER_TIMEZONE` thread_local
+(`date_format.rs:183` on this tree). That is the field the reference resolves its own client from:
+`getTimeZoneFromWorkspaceMember.ts:5-11` returns the member value and only falls back to
+`detectTimeZone.ts:5` when it is `system` or empty, and `useInitializeFormatPreferences.ts:13-22` writes it
+into preference atoms that the UI reads reactively. The port's `set_user_timezone` filters `system` and
+empty strings, so the fallback branch is the reference's branch, not a reimplementation of it.
+
+**The wiring was not the failure.** The pre-fix run `/tmp/tz285-dom4/markers.txt` (bundle
+`2b19a8071ff21062`, reactivity fix only) recorded what the server answered on each boot —
+`SERVER_CURRENT_USER[LAX]={"data":{"currentUser":{…"timeZone":"America/Los_Angeles"}}}` — while the painted
+cell under a forced `Asia/Tokyo` browser read `4 days ago`. Three of those four legs were discriminating
+(the member band and the browser band differ) and all three painted the browser band.
+
+**Root cause, measured in Chrome rather than reasoned about.** `intl_date_time_format`
+(`front-core/src/date_format.rs:33`) constructed the formatter with
+`Reflect.construct(Intl.DateTimeFormat, [options])`, i.e. the options object in the *locales* slot. Chrome
+ignores that slot, so `formatToParts` yields no `timeZoneName` part at all; with `[undefined, options]` the
+same call yields `timeZoneName=GMT-08:00` (`/tmp/tz285-intlcheck.out`, Chrome/158, byte dump
+`71 77 84 45 48 56 58 48 48`). `browser::timezone_offset` (`:95`) therefore returned `None` for every
+`GridTimezone::Iana`, and `offset_minutes` (`:172` at `8cfadf7a`) fell through to the browser offset. So
+#271b's "no production caller" understated the gap: with the caller present the feature still could not
+render. `settings.rs:1423` already passed `(locale, options)`, which is why the Settings preview clocks were
+never affected and the defect stayed inside `date_format.rs`.
+
+**Two edits, both small.** `date_format.rs:33` pushes `JsValue::UNDEFINED` before the options object.
+`record_index.rs:1389` renders the `DATE_TIME` text arm through a closure that reads `AuthState.user`
+(`:1393`) so the cell recomputes when the member lands after the first paint, which is the reactive-cell
+shape the reference's preference atoms give it. The rendered node is unchanged in shape: every leg reports
+tag `span`, empty class, rect `x:1079 y:129 h:16`, width `67.34` px for `5 days ago` and `68.02` px for
+`4 days ago`.
+
+**The DOM pair.** Six legs, every `LEG_RC=0`, against a second read-only server (private db `nudge_tz285`,
+ports 3155/3156, `NUDGE_FRONTEND_DIST` = this worktree's bundle
+`nudge-front-app-4c911957ee5b391d_bg.wasm`, sha256/16 `02c77f98b63d4e3e`, and `dist/index.html` references
+exactly that file). Row `Bob Diaz`, column `Creation date`, instant 2026-11-28T16:44:12.635Z. Expected bands
+are calendar-day buckets computed in Python with `zoneinfo` at each leg's own `capturedAt`, so the
+expectation never comes from the code under test. Artifacts:
+`rust/parity/relative-tz/member-zone-dom-pair.json`, the raw dump
+`member-zone-dom-pair.markers.txt`, and the six per-leg captures `member-zone-*.json`.
+
+| member `timeZone` (psql read-back) | forced browser zone | band if member wins | band if browser wins | painted cell | footer aggregate |
+| --- | --- | --- | --- | --- | --- |
+| `America/Los_Angeles` | `Asia/Tokyo` | 5 days ago | 4 days ago | **5 days ago** | `Earliest of Creation date = 5 days ago` |
+| `Asia/Tokyo` | `America/Los_Angeles` | 4 days ago | 5 days ago | **4 days ago** | `= 4 days ago` |
+| `UTC` | `Asia/Tokyo` | 5 days ago | 4 days ago | **5 days ago** | `= 5 days ago` |
+| `system` | `Asia/Tokyo` | fallback → 4 | 4 days ago | **4 days ago** | `= 4 days ago` |
+| `system` | `America/Los_Angeles` | fallback → 5 | 5 days ago | **5 days ago** | `= 5 days ago` |
+| `system` → `America/Los_Angeles` between boot and capture, one server process | `Asia/Tokyo` | 5 days ago | 4 days ago | **5 days ago** | `= 5 days ago` |
+
+The four discriminating rows settle the precedence question; the two `system` rows settle the fallback and
+are the legs with a reference counterpart, agreeing with the shipped
+`reference-grid-Asia_Tokyo.json` (`4 days ago`) and `reference-grid-America_Los_Angeles.json`
+(`5 days ago`). The last row is the reactivity proof: one server process stays up, the member row moves from
+`system` to `America/Los_Angeles`, and the next boot's cell follows the wire answer without a rebuild.
+`/tmp/tz285-all11` re-ran the decisive row and the `system` row on a second server (port 3156) and got the
+same cells and the same widths (`5 days ago` `67.34`, `4 days ago` `68.02`).
+
+**Gate markers.** Runs `/tmp/tz285-all10` (14:30:32Z–14:34:15Z) and `/tmp/tz285-all11`
+(14:38:25Z–14:39:12Z), both after the coordinator cleared the 13:20Z–13:40Z volume-full window:
+`FMT_RC=0 diffs=0`; `CLIPPY_WASM_RC[nudge-front-core]=0 checked=1`; `CLIPPY_WASM_RC[nudge-front-app]=0
+checked=1`; `CLIPPY_WASM_RC[nudge-front-ui]=0 checked=0` (nothing in that crate changed, so nothing was
+re-checked); `CLIPPY_HOST_CORE_RC=0 checked=1`; `CLIPPY_HOST_APP_RC=0 checked=1`; `CORE_TESTS_RC=0` —
+`163 passed; 0 failed; 1 ignored`; `APP_TESTS_RC=0` — `474 passed; 0 failed; 1 ignored`; `TRUNK_RC=0`;
+`FINAL_WASM_SHA=02c77f98b63d4e3e`. Free space held 28.3–31.5 GiB across both runs. The three wasm32 legs
+matter here rather than being ceremony: `intl_date_time_format` sits inside
+`#[cfg(target_arch = "wasm32")]`, so host clippy never compiles the function that was broken. No assertion
+was edited, weakened or re-pointed, and the census dump test (`dumps_the_port_band_table_for_the_census`,
+`date_format.rs:809`) drives fixed `OffsetMinutes` zones, so the #271 census result is unaffected.
+
+**Not claimed.** There is no reference twin for the member-zone-wins branch: the live reference member row
+holds `timeZone = system` (`dom-leg.md:94`, `reference-write-audit.json` is SELECT-only evidence), the
+reference's persisted member zone is not readable back over GraphQL, and `127.0.0.1:3001` refused
+connections for the whole session — manufacturing that twin would need a write to a read-only system, which
+the brief forbids. Still open: `format_date` (`:224` on this tree, `:228` at `8cfadf7a`) buckets `DATE`
+cells on the UTC `now_millis` date while `formatDateISOStringToRelativeDate.ts:23-45` uses
+`Temporal.Now.plainDateISO(timeZone)`; and `core_index.rs:1438`/`:1634` (`Created <label>` on
+`/workflow/:coreWorkflowId`, `/agent/:id`) still have no live row on either side (`coreWorkflows totalCount
+0`, reference `findManyAgents` → `PERMISSION_DENIED`), so that surface has a code twin and no DOM twin.
+`rust/tools/test-workspace.sh` was not run (port 3040 is the batch gate mutex) and no file under
+`rust/crates/server` changed.
+
+## The differ carries one REST batch leg, and its row family is renamed (`17a131bb`)
+
+The batch V ledger closes two `rest-batch-route` / `rest-batch-segment-order` rows for #280, and those
+rows came from a leg added for exactly this divergence. `feature/rest-dispatch` had already added a
+second leg probing the same two spellings, so the instrument held two legs for one divergence — two row
+families per hit, and only one of the two could tell a parser defect from an unseeded workspace.
+`17a131bb` deletes the older leg and keeps the gated one.
+
+Deleted symbols: `REST_BATCH_ROUTE_PATHS`, `REST_BATCH_ROUTE_SURFACE`, `REST_BATCH_ROUTE_KIND`,
+`batch_route_side_line`, `batch_route_message`, `batch_route_axis`, `run_rest_batch_route`,
+`batch_route_selftest`, the `run_rest_batch_route` call site and its
+`rest batch-route comparisons` log line, the `restBatchRoute` artifact key, the `--batch-route-selftest`
+dispatch branch, and the `rest_batch` entry in `ANCHORS.update({...})` (182 lines). Kept: `BATCH_LEGS`
+(prefix / suffix / control), `batch_signal`, `batch_leg_verdicts`, `batch_anchor`, `run_rest_batch`,
+the `restBatch` artifact key, surface `rest-batch`, kind `batch-route-order`, and the four scenario
+assertions inside `--route-selftest`.
+
+**What the next re-measure must be read as.** The kept leg answers a different surface/kind pair, so the
+`rest-batch-route` / `rest-batch-segment-order` family leaves the ledger with no row replacing it — that
+is closure plus a rename, not a lost divergence: #280's product half landed in `a8b01ed1` and both
+spellings now agree on both sides, which is what `rust/parity/rest-dispatch/SUMMARY.json` measured
+(reference `GET /rest/batch/companies` 200 list, `GET /rest/companies/batch` 400 `'batch' is not a valid
+UUID`; port now the same). Net expectation: two rows down, zero added.
+
+**Proof without a server**, because the batch reseed owns the shared measure ports: `PYCOMPILE_RC=0`,
+`ROUTE_SELFTEST_RC=0`, `FIDELITY_SELFTEST_RC=0` before the merge (`/tmp/rd/differ-swap-real.log`) and
+again on the merged tree (`MERGED_PYCOMPILE_RC=0`, `MERGED_ROUTE_SELFTEST_RC=0`,
+`MERGED_FIDELITY_SELFTEST_RC=0`, `/tmp/rd/selftest-postmerge.log`, `/tmp/rd/fidelity-postmerge.log`).
+`--route-selftest` prints nothing on success — it logs `FAIL` lines and a count only when the list is
+non-empty — so the silence is the instrument's own contract, not a skipped leg. Non-vacuity is measured
+by degrading the classifier on a scratch copy (`/tmp/rd/mut.py`, `RESTORED_IDENTICAL=True` after the
+three runs): a status-only `batch_signal` gives `MUT=status-only rc=1` with the prefix-refusal-text,
+suffix-identifier-message and same-status-equality assertions among the failures; dropping the control
+gate gives `MUT=no-control-gate rc=1` with "a diverging control leg still let batch rows out"; removing
+the leg gives `MUT=no-leg rc=1` with "the batch leg does not see the measured #280 inversion". Those
+mutants also report the collector's catch-all/alias failures and an unresolved batch anchor, because the
+copy runs outside the source tree and its relative scan finds no Rust inputs — the batch-named failures
+are the decision-bearing ones. `BATCH_ROUTE_SELFTEST_RC(before deletion)=0` was read before the flag was
+removed (`/tmp/rd/pre-swap-check.log`); the flag no longer exists, so invoking it now falls through to a
+full live run against the shared ports, which is why it is not part of any gate from here on.
+
+## The batch leg's owner flipped back to main, so the rename above is superseded (a84d63b7)
+
+That section deleted main's leg and published mine. The integrator's batch U message reverses the
+decision: main's leg (`e9982f7e` plus the `100d9de3` error-body read) is the one the published ledger's
+`rest-batch-route` rows were measured against, so this branch now carries main's file byte for byte
+(`diff_vs_main=0` on `rust/tools/api-surface-diff.py`, commit `a84d63b7`). Merging first: `git merge
+origin/main` gave `MERGE_RC=0` with no conflicted files, +4,655/−13 across 10 files, merge commit
+`daf7a0e5` (`/tmp/rd/merge-X.log`). The requested `git merge 5b013384` was a
+no-op here - `5b013384_already_in_HEAD=yes`, because this branch's earlier merge `3ffbc668` of
+`5f802c1a` already carried batch U - so the merge took the then-current `origin/main` `8cfadf7a`
+instead.
+
+The capability comparison was made before dropping my copies, as required. Main's leg already holds the
+decision-bearing parts: the plain-object control gates row emission through
+`batch_route_rows(results, control_axis)` (`api-surface-diff.py:5037-5043`, `usable: control_axis is
+None`), the same-status refusal is separated by reading the body in `batch_route_axis` →
+`batch_route_message` (`:5030-5033`), a 200-vs-200 row difference stays silent because a batched read is
+a data comparison, and the control is pinned out of the batched path list so it cannot re-probe an order
+it holds constant. Mine added nothing to those rules; the two deltas were cosmetic - my legs carried
+`?limit=1` (a smaller read) and my artifact carried `rowsEmitted`/`reason` while the log line names
+`rowsEmitted`. Consequence for the ledger: the row family stays `rest-batch-route` /
+`rest-batch-segment-order` (`REST_BATCH_ROUTE_SURFACE`/`REST_BATCH_ROUTE_KIND`, `:4988-4989`), so the
+batch V "ADDED 2, CLOSED 0" reading keeps its original explanation and the "closure plus rename" wording
+in the section above does not describe the shipped instrument.
+
+Both selftests run on the merged tree with the restored leg
+(`/tmp/rd/selftests-main-leg.log`): `ROUTE_SELFTEST_RC=0`, `BATCH_ROUTE_SELFTEST_RC=0`. The
+`--batch-route-selftest` success path prints its one summary line naming the pins and the anchor
+(`rust/crates/server/src/query/entry/rest.rs:1656`), so that line plus the rc is the positive marker.
+Non-vacuity of the CONTROL leg is measured by degrading main's classifier on a scratch copy and restoring
+afterwards (`/tmp/rd/mut-main-batch.sh`, `/tmp/rd/batch-route-selftest-mutants-main.log`,
+`RESTORED_IDENTICAL=True`, `RESTORED_batch_route_selftest_rc=0`, `RESTORED_route_selftest_rc=0`):
+removing the control gate (`if control_axis:` neutered) gives `M1_rc=1` with "a diverging plain-object
+control still let batch rows out, so an unseeded or unauthenticated workspace would read as a parser
+defect"; making the classifier status-only (`if ref["status"] >= 400:` neutered) gives `M2_rc=1` with
+"two http 400 refusals saying different things produced no axis"; replacing the second batched order with
+a plain path gives `M4_rc=1` with both "batch route sample lost one of the two orders" and "the
+plain-object control re-probes an order it holds constant". Two mutants stay green and are recorded as
+the selftest's boundaries rather than as passes: `M3_rc=0` (pointing `REST_BATCH_ROUTE_CONTROL` at
+`/rest/people`) because the fixture only pins that the control is not one of the batched orders, not that
+it names a route the seeded workspace can serve; `M5_rc=0` (the call site at `:3700` replaced by an
+empty result of the same shape) because `batch_route_selftest` is fixture-only and returns before any
+probe, so live wiring is evidenced by the call site, the log line at `:3702` and the `restBatchRoute`
+artifact key at `:3849` - not by that selftest.
+
+The two evidence directories the batch W exclusion named are tracked:
+`git ls-files rust/parity/rest-dispatch rust/parity/routes-framing-281 | wc -l` = 281. Only
+`rust/parity/user-workspace-decode-254/` remains untracked, pending the #254 run.
+
+The first gate leg on the merged tip read `TEST_RC=101` with `test_result_lines=1`, and the log names
+three failures rather than a compile error:
+`query::entry::rest::db_tests::rest_group_by_rejects_unreadable_dimensions_and_aggregates_before_sql`
+(`rest.rs:2721`), `rest_group_by_request_mirrors_the_upstream_parameter_surface` (`:2828`) and
+`rest_group_by_samples_ranked_records_and_defaults_to_fifty_groups` (`:2963`), each panicking with
+"rest database tests require the isolated workspace test database: NotPresent". That is this gate's
+missing env, not a product red: the tests read `NUDGE_TEST_DATABASE_URL` and refuse to invent a workspace
+without it. The gate script now builds the same isolation the canonical harness builds - `createdb`
+against `postgres://postgres:postgres@127.0.0.1:5444/postgres`, a `redis-server` on a free port from
+6385 up, metadata redis on `:6380/15`, plus `NUDGE_REQUIRE_REDIS_TESTS=1` and `--test-threads=1` - and
+still never binds port 3040 or runs `rust/tools/test-workspace.sh` (`/tmp/rd/gate-db.sh`).
+
+## #287: a dispatch answer only clears when it matches the reference (54bd584d)
+
+The defect was measured on the published seeded artifact this branch now carries
+(`rust/parity/backend/api-surface-diff-2026-12-03-dcaf4d79-seeded.json`): `rest.dispatchCoveredMissing`
+held 32 paths, 30 of them `staticDispatcher` entries from the `/rest/metadata` entity list and 2 answered
+by a live handler - `/rest/ai/generate-text` at `400 {"statusCode":400,"error":"BadRequestException",
+"messages":["'generate-text' is not a valid UUID"]}` and `/rest/dashboards/{}/duplicate` at `400` with a
+`Query path '/rest/dashboards/…'` refusal - while the whole artifact carried exactly one `route-missing`
+row. The bucket asked the port alone whether something answered, so a path the record dispatcher
+swallowed was indistinguishable from a path the port implements. The artifact also stored no reference
+half for those paths, which is why the false clear could not be seen after the fact.
+
+The rule now lives in four pieces. `envelope_shape` (`api-surface-diff.py:4665`) walks a body head with a
+container stack so it reports the top-level keys only - a brace inside a string value moves nothing, and
+an unterminated root is reported as partial rather than guessed. `dispatch_clear_verdict` (`:4712`)
+requires the same status class, an identical code for an error pair, and equal visible top-level key sets;
+it returns `(clears, axis, detail)` with `refShape`/`portShape`/`refHttp`/`portHttp`/`refPartial`/
+`portPartial` so the artifact carries both halves of the comparison, not just the port's.
+`dispatch_clear_control` (`:4754`) probes the untouched sibling `/rest/companies` the same way, and
+`dispatch_clear_outcome` (`:4766`) is the two-input truth table the loop applies at `:4869`: a path
+reaches `dispatchCoveredMissing` (`:4910`) only when its own answer matched and the control matched,
+otherwise it falls through to the existing `route-missing` row with the axis quoted in the port-side
+text, and the same record lands in the new `dispatchGapMissing` bucket (`:4911`). The ledger reads all
+three back (`:1659-1660`, `dispatchControl`) and the old "they are counted here instead of being reported
+as gaps" sentence is gone: the clearing rule and the control's state are now stated in the markdown, plus
+a bullet naming the re-opened paths.
+
+Truncation decided the shape of that rule and it was found from the artifact, not assumed. The probes
+read 200 and 240 bytes (`get` at `:114`, `http_probe` at `:128`) while that same run recorded the
+`/rest/companies` control at 1,917 bytes on the reference and 1,864 on the port - both sides truncate,
+and both still open with `{"data":{"companies":[`. An earlier cut of the rule vetoed any partial head,
+which would have voided the control and turned all 32 cleared paths into rows on a fixture artefact. So a
+2xx pair may clear on its visible keys with `refPartial`/`portPartial` recorded, and an error pair may not:
+error bodies are small enough that a refusal truncated before its root closes is not evidence of the same
+refusal (`:4748-4751`).
+
+`python3 rust/tools/api-surface-diff.py --dispatch-clear-selftest` is server-free and green
+(`DISPATCH_CLEAR_SELFTEST_RC=0`, `PYCOMPILE_RC=0`, `/tmp/rd/dispatch-clear-selftest.log`): 7 unmatched
+pairs must stay rows - the measured `/rest/ai/generate-text` pair, a same-400 `message`-vs-`messages`
+envelope delta, a 404-vs-400 pair, an html-vs-json pair, a 200 pair whose closed side carries a key the
+other head never reaches, and a truncated error head - and 5 pairs must clear, including the verbatim
+control heads from the published artifact and a 201-vs-200 success pair. `--route-selftest`,
+`--batch-route-selftest` and `--differ-fidelity-selftest` stay `RC=0` on the same file. Non-vacuity is
+eight mutants, each restored before the next (`/tmp/rd/mut-287.sh`,
+`/tmp/rd/dispatch-clear-mutants.log`, `RESTORED_IDENTICAL=True`, all four selftests back to 0): removing
+every guard (the pre-#287 behaviour) gives `M1_rc=1` with 15 failures; ignoring the key-set comparison
+gives `M2_rc=1`; replacing the truth table's conjunction with `True` gives `M3_rc=1` on all three
+non-`(True, True)` rows; demanding an exact status even for successes gives `M4_rc=1` including "a success
+pair one step apart in code failed to clear"; deleting the gap bullet gives `M5_rc=1`; dropping
+`dispatch_control_note` from the ledger text gives `M5b_rc=1`; counting nested keys as top-level gives
+`M6_rc=1`; allowing a truncated error head to clear gives `M7_rc=1`; and letting 404 and 400 agree gives
+`M8_rc=1`. The boundary that remains: `dispatch_clear_control` performs live GETs, so the selftest pins
+the control *pair* as a fixture and the truth table, not the probe itself - the wiring is evidenced at
+`:4805` and in the artifact key.
+
+The live consequence is not measured yet. The reference is not running (`/usr/sbin/lsof -nP -iTCP:3001
+-sTCP:LISTEN` returned nothing at 2026-12-03T13:52:06Z), and the seeded runner's ports belong to the
+integrator, so the expectation is recorded instead: on the next re-measure `dispatchCoveredMissing`
+should drop by at least the two handler-answered paths if their reference answers differ, and
+`/rest/ai/generate-text` should reappear as a `route-missing` row whose port text names the #251
+last-segment cause. The `/rest/ai/*` family still rides #215. No Rust file changed in `54bd584d`, so the
+gate stamped above (`FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC=0`, "test result: ok. 215 passed; 0 failed; 0
+ignored; 0 measured; 2341 filtered out") still describes this tree; the next Rust change re-runs it.
+
+## #253: the collector read one enum, so it invented `/file` and lost the route behind it (090a451b, 81285126)
+
+The row said the port lacks a reference route. Both published seeded artifacts carry it:
+`missing-route:/file`, reference side "reference declares /file
+(src/engine/core-modules/file/controllers/file.controller.ts, http 404 on the reference)", port side "port
+answers http 404 via cannot-route". The reference's own answer is the framework's refusal, which is what a
+path with no handler at all looks like, so the claim was never about the port. Upstream
+`file.controller.ts:195` declares ``@Get(`${ApiPath.File}/${FileFolder.RecordExport}/:id`)`` — two enums.
+`upstream_api_paths` loaded only `ApiPath.ts`, so the template lost its second half, and the caller's
+bare-reference fallback then handed back the first constant alone as if it were the whole path.
+
+The resolver now reads every string enum member under `twenty-shared/src/types` (`:5743`), keys them
+qualified and bare, and withdraws a bare name two files claim rather than guessing — 51 of the 52 real
+collisions are withdrawn, while `ApiPath` keeps its bare spelling because the fallback looks names up that
+way (`AdminPanel` is the one colliding member that stays). Lookups are qualified-first (`:5781`). The
+fallback runs only for an argument that *is* a lone reference (`:5735`, gates at `:5826` and `:5860`), and
+an argument that still cannot be resolved contributes no path and is recorded in `REF_SCAN_UNRESOLVED`
+(`:5738`) → `summary["referenceUnresolvedDecoratorPaths"]` (`:5015`). Measured against the real upstream
+tree: the harvest holds 101 distinct paths before and after, `REMOVED=["/file"]`,
+`ADDED=["/file/record-export/{}"]`, `referenceUnresolvedDecoratorPaths` empty. The port declares
+`/file-upload/{}` and `/file/{}/ {}` only, and answers the recovered path through the folder branch at
+`rust/crates/server/src/file/mod.rs:170`, so the live verdict on it belongs to the #287 rule, not to this
+commit.
+
+The second half is the guard that would have caught the phantom on its own: a harvested reference path
+whose live answer is the framework's `Cannot GET` or the SPA shell is filed as `reference-scan-miss`
+(`:4960`) with the note `measurement gap:`, in `summary["referenceScanMisses"]` (`:5014`) and a ledger
+bullet (`:1975`) that names the collector at an anchor resolved at import time from `collect_reference_routes.__code__.co_firstlineno`
+(`REF_SCAN_ANCHOR`, `:5946`; it currently reads `rust/tools/api-surface-diff.py:5885`, the collector's own
+`def` line), so the anchor cannot rot. The classifier
+keeps the refusal apart from a real handler's 404: `{"message":"Cannot GET /file"}` reads
+`(False, "cannot-route")` while `{"message":"Export not found."}` reads `(True, "handler http 404")`, so
+the rule can fire without turning every not-found into an instrument defect.
+
+`ROUTE_SELFTEST_RC=0` (`/tmp/rd/route-selftest-253c.log`) and the siblings stay green:
+`--dispatch-clear-selftest`, `--batch-route-selftest`, `--enum-selftest`, `--deprecation-selftest` all RC=0.
+`--fidelity-selftest` is RC=1 on this tree *and* on `HEAD:rust/tools/api-surface-diff.py`
+(`/tmp/rd/fidelity-head.log`) for the same reason — it fetches reference `/metadata` introspection and
+aborts at `reference/metadata: introspection failed http 0`, so it is blocked by the environment, not by
+these edits. `--route-selftest` carries the #253 pins (`:2149`), including a vacuity guard that fails
+loudly when `upstream_api_paths` or `collect_reference_routes` returns nothing. Mutant evidence, each from
+`/tmp/rd/mut-253.log` and `/tmp/rd/mut-253b.log` with the file restored from a pristine copy
+(`RESTORED_IDENTICAL=1`, finals 0): an ungated bare-reference fallback gives `M1_RC=1`
+(`unresolvable-template-contributes-nothing`, `unresolvable-verb-path-recorded`); an `ApiPath`-only loader
+gives `M2_RC=1` (`enum-qualified-second-file`, `two-enum-template-not-truncated: got [] want
+['file/record-export/:id']`, `record-export-harvested`, `reference-decorators-all-resolved`); letting a
+collision withdraw `ApiPath`'s own spelling gives `M3_RC=1` (`enum-api-path-keeps-bare-spelling`); not
+recording an unresolvable decorator gives `M4_RC=1` (`unresolvable-verb-path-recorded`); and the full
+pre-#253 state — both halves together, which is what the published row was built from — gives `M6_RC=1`
+including `phantom-base-absent: got True want False` and `two-enum-template-not-truncated: got ['file']`.
+For the scan-miss rule: deleting the branch gives `M7_RC=1` (four wiring fragments reported missing),
+renaming the artifact key in the writer gives `M8_RC=1` (`the REST leg files referenceScanMisses 0 time(s)`),
+dropping the ledger bullet gives `M9_RC=1` (bullet absent and anchor unnamed), and narrowing the trigger to
+`cannot-route` alone gives `M10_RC=1`. Two boundaries stay open: `M5_RC=0`, because no upstream enum member
+is double-quoted, so the quote widening is not observable from this tree; and `decorator_bases`' `where=short`
+has no mutant of its own — the real tree yields no unresolved controller base, so only the synthetic
+`unresolvable-controller-base-recorded` case pins that record path.
+
+Nothing here was measured on the wire: at 2026-12-03T14:04:25Z `/usr/sbin/lsof -nP` shows no listener on
+3001, 3021 or 3027. The expectation for the next re-measure is `missing-route:/file` gone (a phantom closed,
+not port surface gained), `/file/record-export/{}` present as either a `dispatchCoveredMissing` entry or a
+`route-missing` row carrying a #287 `gapAxis`, and `referenceScanMisses` reading "none on this run" — a
+non-empty bucket there means the resolver still invents paths. No Rust file changed in `090a451b` or
+`81285126`, so the gate stamped on `a84d63b7` (`FMT_RC=0`, `CLIPPY_RC=0`, `TEST_RC=0`, "test result: ok. 215
+passed; 0 failed; 0 ignored; 0 measured; 2341 filtered out") still describes this tree.
+
+## #281 closes on the live router, and the routes leg builds the router once per test (measured 2026-12-03T14:25:03Z–14:37:36Z, lane `feature/rest-dispatch`, base tip `11ae90cb`)
+
+The battery is `rust/parity/rest-dispatch/gate-2026-12-03/flip-281-batchX2.log`. It replicates the
+canonical harness env inside its own wrapper — `CREATEDB_RC=0 DB=nudge_lane_rd2_82352`,
+`DB_REACHABLE=1`, `REDIS_MAIN=PONG`, `REDIS_META=PONG`, `NUDGE_TEST_DATABASE_URL`, `TEST_REDIS_URL`,
+`TEST_METADATA_REDIS_URL` — and never binds 3040. Disk moved from `avail_KiB=8868560` at start to
+`avail_KiB=35019928` at 14:27:52Z once the coordinator's orphaned target was removed, so every leg
+below ran on the usable volume, not the 100%-full one.
+
+- `BASELINE_RC=0` over `-- routes::` ("test result: ok. 181 passed; 0 failed", `BASELINE_ELAPSED_S=169`,
+  `BASELINE_SLOW_WARN=0`) with the neutral sibling leg `BASELINE_CONTROL_RC=0` over
+  `-- query::entry::rest::` (34 passed).
+- `FLIP_A_APPLIED=pre-fix router plus pre-fix tag layer, flattened tests` → `RED_A_RC=101`,
+  `RED_A_RESULT="test result: FAILED. 175 passed; 5 failed"`, `RED_A_COULD_NOT_COMPILE=0`,
+  `RED_A_ERROR_CODE_LINES=0`, `RED_A_PANIC_LINES=5`, and the leg names its five failures:
+  `routes::json_etag::tests::a_linkset_leg_with_a_charset_parameter_carries_the_weak_tag`,
+  `routes::json_etag::tests::an_html_leg_with_a_charset_parameter_carries_the_weak_tag`,
+  `routes::tests::a_live_preflight_leg_carries_no_method_declaration`,
+  `routes::tests::a_method_mismatch_on_a_live_route_answers_the_not_found_envelope`,
+  `routes::tests::a_write_method_outside_the_graphql_plane_answers_the_not_found_envelope`.
+  The sibling stayed green under the same flip: `RED_A_CONTROL_RC=0`.
+- `RESTORE_RC[A]=0 mod_matches_head=yes etag_matches_head=yes` → `GREEN_A_RC=0` (181 passed).
+- `FLIP_B_APPLIED=framing trio outside planes` → `RED_B_RC=101` naming exactly one test,
+  `routes::tests::a_head_leg_on_a_registered_route_keeps_the_tag_of_its_get_body`, with
+  `RED_B_CONTROL_RC=0`; restore → `GREEN_B_RC=0` (181 passed).
+- The combined leg the coordinator asked for: `TEST_COMBINED_RC=0` over `-- routes:: query::entry::rest::`
+  ("test result: ok. 215 passed; 0 failed; 2341 filtered out", 99.27s, `TEST_COMBINED_SLOW_WARN=0`),
+  `FMT_CHECK_RC=0`, `FINAL_DIRTY_LINES=2` (the router and the differ), `DROPDB_RC=0`.
+
+The slow-leg fix is in `rust/crates/server/src/routes/mod.rs`: `live_leg` now takes `&Router` and each
+of the five live tests calls `live_app()` once (`MOD_LIVE_APP_BUILDS=5`), so a case loop no longer
+rebuilds the production router per request. No assertion changed — the same five body/etag/allow
+pins run, and `SLOW_WARN=0` on both the baseline and the combined leg is what the change buys. The
+fixtures used for the flips were regenerated from `/tmp/rd/flatten.patch` so the red legs test the
+pre-fix product code against the post-fix tests rather than a drifted copy.
+
+## The framing leg now gates itself, and the gate's own pins are gated (same run, `rust/tools/api-surface-diff.py`)
+
+`run_rest_framing` used to certify its own verdict: it emitted a `rest-framing` row for every
+divergence it observed with nothing checking that the two sides were compared over the same fixture.
+The leg now defers emission (`pending`) until `framing_fixture_control` has read the two pins it
+always probes — `GET /healthz` and `GET /totally-made-up-xyz` — and any divergence there turns every
+framing row of the run into `measurement gap: the framing fixture control diverged (...)`
+(`rowsReleased`/`rowsVoided` in `summary.restFraming`, and the ledger sentence at
+`render_ledger`'s framing paragraph). The pins were chosen because the published measure shows both
+clean on both sides, while `POST /healthz` and `OPTIONS /healthz` are genuine findings the leg must
+keep.
+
+Mutant battery `rust/parity/rest-dispatch/gate-2026-12-03/mut-framing-ctrl.log`: M1 (control
+hardcoded usable) RC=1, M2 (`note=row_note` → `None`) RC=1, M3 (a row emitted inside the probe loop)
+RC=1, M4 (ledger stops reporting the control) RC=1, M5 (empty pin list) RC=1; after restore
+`RESTORED_IDENTICAL=1`, `FINAL_FIDELITY_SELFTEST_RC=0`, `FINAL_ROUTE_SELFTEST_RC=0`,
+`FINAL_BATCH_ROUTE_SELFTEST_RC=0`, `FINAL_DISPATCH_CLEAR_SELFTEST_RC=0`.
+
+Two disclosures about how that battery was run. The first pass used `--route-selftest`, which returns
+at `main`'s flag dispatch (`api-surface-diff.py:3387`) and never reaches `fidelity_selftest`
+(`:2255`) where these pins live — all five mutants read RC=0, which was a measurement of the wrong
+function, not a vacuous gate (`gate-2026-12-03/mut-framing-ctrl-wrongflag.log`). Re-running against
+`--differ-fidelity-selftest` is the table above. Second, the pre-existing pin that was supposed to
+prove the summary reaches the artifact read
+`if 'summary["restFraming"]' not in differ_src` — the searched literal sits inside the check's own
+source, so that pin can never fail. It now matches the write site with a whitespace-tolerant regex
+(`"restFraming":\s*framing_leg`), and the coercion pins below were written the same way to avoid
+inheriting the defect.
+
+## #294: the coercion leg probes the payloads, and the tracked float answer is not attributable (`graphql-coercion`)
+
+The differ carried no coercion leg at all (`grep -n -i 'coercion' rust/tools/api-surface-diff.py`
+returned nothing before this change), so nothing in the published ledger answered what the reference
+does for `people(first: 2.5)`. The new
+`run_graphql_coercion` posts a fixed case list at both core endpoints — `float-at-first`
+(`first:2.5`), `literal-list-at-first` (`first:[1,2]`), `list-at-offset` (`offset:[1,2], first:1`) —
+plus two harness controls (`control-null-at-first`, `control-valid-first`), compares
+status/`extensions.code`/`subCode`/message/`data`-key presence (`COERCION_SHAPE_KEYS`), and emits a
+row per divergence only when the controls agree. When a responder is unreachable it falls back to the
+newest tracked two-sided capture and stamps `source=tracked-capture:<file>@<sha>`; when neither a
+live pair nor a capture exists it files a `coercion:unmeasured` gap row, so the leg cannot go quiet.
+Anchors resolve through `text_line`, so a moved shape-check literal yields `...graphql.rs:0` and the
+pin refuses it rather than publishing a stale citation: `float-at-int` cites the `is_number` arm
+(`rust/crates/server/src/query/entry/graphql.rs:1614`), the list family cites
+`fn validate_connection_arguments` (`:1608`).
+
+What the tracked captures already say, measured over their own payloads
+(`rust/parity/core-introspection/var-coercion-2026-12-03-{before,after}.json`, port shas `da9d5494`
+at 12:14:18Z and `8f10f267` at 12:42:51Z): 26 legs, **21 divergent before, 3 divergent after**, i.e.
+the shape family closes but three residuals remain — `float-at-first`, `list-at-string-bang-in-file-folder`,
+`string-var-at-composite-name-position`. The float residual is the interesting one: the reference answers
+HTTP 200 `BAD_USER_INPUT` with `invalid input syntax for type bigint: "2.5"` (the value reaches SQL and
+Postgres rejects it) while the port returns rows, because `validate_connection_arguments` accepts any
+`is_number()`, including a fraction. **Those files cannot carry the #294 claim as filed**: the leg named
+`float-at-first` stores the query `people(first:1.5)` in both captures while its reference answer quotes
+`"2.5"`, so the payload and the answer do not belong to the same request. `coercion_payload_consistency`
+is in the instrument precisely to refuse that pairing — it reports the offender and turns its row into a
+`measurement gap`, which is why no coercion closure is claimed from these artifacts.
+
+Live re-capture is blocked, not skipped: a `curl -X POST` against
+`ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/graphql/metadata` returned `REF_HTTP=000` during this
+battery window (14:25:03Z–14:37:36Z) and `lsof -nP -iTCP` showed no listener on 3021 or 3027, so
+neither side of the pair is reachable from this tree. The
+leg is therefore exercised against the tracked capture, and its selftest pins (`gate-2026-12-03/coercion-selftest-2.log`,
+`FIDELITY_RC=0`) plus the mutant battery (`gate-2026-12-03/mut-coercion.log`, `mut-coercion-r2.log`:
+C1 control hardcoded usable RC=1 with 3 coercion-named failures, C2 float payload dropped RC=1,
+C3 list payloads dropped RC=1, C4 unreachable made silent RC=1, C5 status-only comparator RC=1,
+C6 summary not archived RC=1, C7 anchor literal moved RC=1, C8 renderer silenced RC=1) are what
+currently stands behind it. The count change for the published ledger cannot be stamped until a
+seeded run reaches both cores; the expectation for that run is `summary.graphqlCoercion.source=live`
+and `payloadMismatch=[]`.
+
+## What #281 actually moves in the published ledger (measured against `api-surface-diff-2026-12-03-dcaf4d79-seeded.json`, 138 rows)
+
+The attribution below reads the artifact's own `restFraming.divergentDetails` rather than the row
+notes, because the notes collapse four different causes into one `framing` kind. The 12 `framing` rows
+split 3/3/4/2:
+
+- **`method-dispatch` — 3 rows close.** `POST /auth/apps/authorize`, `POST /healthz`,
+  `GET /oauth/introspect`, each carrying all three axes at once: `status ref=404 port=405`,
+  `content-type ref='application/json; charset=utf-8' port=None`, and `port-only=['allow']`. Those are
+  the three assertions of `routes::tests::a_method_mismatch_on_a_live_route_answers_the_not_found_envelope`
+  (`rust/crates/server/src/routes/mod.rs:265`), which is red under flip A and green on the tip.
+- **`caching-header` — 3 rows close.** `GET /.well-known/api-catalog`, `GET /emailing/unsubscribe`,
+  `POST /emailing/unsubscribe`, each diverging only by `header names ref-only=['etag']`. The two
+  `routes::json_etag::tests::*_with_a_charset_parameter_carries_the_weak_tag` legs that name the html
+  and linkset media types are in `RED_A_FAILED_NAMES`, so the +108-line `json_etag.rs` delta is what
+  those rows are waiting on.
+- **`header-set` — 3 of 4 close.** `OPTIONS /auth/apps/authorize`, `OPTIONS /healthz`,
+  `OPTIONS /oauth/introspect` diverge solely by `port-only=['allow']`, which the guard removes. The
+  fourth, `GET /graphql`, is the reverse: `ref-only=['allow']` — the reference declares a method set
+  the port does not emit on a 200. Nothing in this branch adds it, so that row stays open and needs a
+  route-level decision (it is a `routes/**` change, so this lane can take it, but it is not part of
+  #281's scope as filed).
+- **`empty-body-acceptance` — 2 rows stay open.** `POST /graphql` and `POST /metadata` read
+  `status ref=400 port=200`: the reference rejects an empty JSON body at parse time. That is
+  entry-layer behaviour in `query/entry/graphql.rs` and `metadata/api/**`, both outside this lane.
+- **`missing-route:/file` — 1 row closes on measure.** The collector fix is already landed
+  (`090a451b`, `81285126`); the artifact predates a re-measure, and `referenceScanMisses` already reads
+  empty in it.
+
+So the framing family contributes **9, not 12**, and this lane's ledger delta is **−10 rows**
+(9 framing + 1 route-missing), not −13. Two further counts a fold cannot see from this artifact:
+
+- `54bd584d` (a dispatch path clears only when the reference answers the same way) is **not an ancestor
+  of the artifact's build sha `dcaf4d79`** — `git merge-base --is-ancestor` reads false. In the published
+  run `/rest/ai/generate-text` sits in `dispatchCoveredMissing` and produces no row; once the rule
+  executes against a live reference it becomes a `route-missing` row if the reference diverges, so the
+  expectation is **+1**, not a closure.
+- `rust/crates/server/src/routes/json_charset.rs` differs from `origin/main` by one visibility line
+  (`git diff --stat` → 1 file, 2 lines), so #297's three `metadata/error` `error-contentType` rows
+  (`ref=application/json` vs `port=application/json; charset=utf-8`, all anchored at
+  `metadata/api.rs:949`) stay open on this branch.
+
+## Fold gate on `acb0f8d6` (log: `rust/parity/rest-dispatch/gate-2026-12-03/gate-rd-fold.log`)
+
+`START=2026-12-03T14:40:29Z TIP=acb0f8d6`, env replicated (`CREATEDB_RC=0 DB=nudge_gate_rd_98875`,
+`DB_REACHABLE=1`, `REDIS_MAIN=PONG`, `REDIS_META=PONG`), port 3040 never bound:
+`FMT_RC=0` (0 output lines), `CLIPPY_RC=0` with `CLIPPY_CHECKING_SERVER=1` over 98 Checking lines and
+`CLIPPY_ERROR_TAGS=0`/`CLIPPY_WARNING_LINES=0`, `TEST_RC=0` over `-- routes:: query::entry::rest::`
+("test result: ok. 215 passed; 0 failed; 2341 filtered out", `TEST_ELAPSED_S=108`,
+`TEST_SLOW_WARN=0`), and the three wasm32 legs each proving they compiled the crate they name —
+`WASM_CLIPPY_RC[nudge-front-core --lib]=0` (`WASM_CHECKING=1`, 30 Checking lines),
+`WASM_CLIPPY_RC[nudge-front-ui --lib]=0` (`1`, 82), `WASM_CLIPPY_RC[nudge-front-app --bins]=0`
+(`1`, 23), all with 0 error and 0 warning lines. Teardown: `DROPDB_RC=0`, `FINAL_DIRTY_LINES=0`,
+`GATE_DONE=2026-12-03T14:44:58Z`. Fold cleanliness re-measured against the live remote afterwards:
+`origin/main 8cfadf7a` × `acb0f8d6` → `git merge-tree --write-tree` rc=0, one line of output (the tree
+oid), zero conflict entries; 316 files changed, +19,481/−72.
+
+## App-behavior command-menu DOM pair re-run and folded (`c3d95a41`, zero Rust)
+
+`feature/app-behavior-captures` carried one commit re-running the two-sided command-menu popover
+capture with the instrument that no longer pins the panel at `(0,0)`. The fold landed 129 files
+(+252,552/−203,711) and `staged_rs=0` was measured on the staged set before committing, so the
+merge touches no Rust and rides the batch X verdict on `babc01ee` rather than needing its own
+gate leg. It conflicted on 75 paths; `outside_artifacts=0` confirmed all 75 sat under
+`rust/parity/app-behavior-2/`, and each resolved to the lane's side because that run is the later
+pair. The superseded pre-fix artifacts are not silently replaced: the crashed and blocked runs
+remain tracked beside the accepted set in `command-menu/_raw/blocked-first-attempt/` and
+`command-menu/_recap-tool-port-run/`.
+
+Two things this fold does not settle. First, it is a DOM/pixel pair and must not be read as the
+`root-field position locations` capture named in the #249 residual above — those are wire-level
+error locations on `/metadata`, and that half still has no fresh two-sided run. Second, #216(c)
+focus timing and #216(d) side-panel mode remain open rows: the `ref-*` halves of this set were
+taken while `:3001` answered, and as of 2026-12-04T00:21Z `curl http://127.0.0.1:3001/healthz`
+returns rc=7 with no body file written and the Docker socket not replying, so neither those rows
+nor the batch X ledger re-measure can be re-derived until the reference is back up.
+
+## #271 (full write-up) — the two-sided DOM leg, the retired blocked-capture note and the reference write audit (measured 2026-12-03, lane `feature/relative-tz`, base `7e378b07`)
+
+The condensed numbers from this leg are already carried in the `#271` bullet and in `## #271 — the label path now reproduces the reference band table` above; this is the write-up that stayed on `feature/relative-tz` when only `rust/parity/relative-tz/**` was folded. Read it with two corrections: the band groups (a)-(d) it cites were the pre-rewrite census and are closed by `3e3a545a` (census `labelDivergent 0`, `fieldDivergent 0` over 259 label rows and 74 field rows x 4 zones), and the `#271b` ceiling it describes is closed by `## #285`.
+
+At the branch base `7e378b07` the open row ended with "Still unmeasured, and needed before either
+path can be called closed: a live cell-text pair from both sides within a day of local midnight, and
+a DOM pair (the lane's `rust/parity/relative-tz/browser-capture-blocked.md` records why its CDP
+capture produced no pixels)". Both halves of that sentence are stale here: the pair below is the
+measurement, and `browser-capture-blocked.md` no longer exists in the tree.
 
 **The pair.** Eight captures of the People record-index `Creation date` cell, four viewer zones on
 each side, one shared instant `createdAt = 2026-11-28T16:44:12.635Z` held as exactly one row on each
@@ -4747,8 +7017,8 @@ only.
 tool one: `coreWorkflows.totalCount = 0` on the port **and** on the reference, and the reference
 answers `findManyAgents` with `FORBIDDEN / PERMISSION_DENIED` for this credential
 (`grid-row-identity.json`). Making one would mean writing a workflow or agent row into the shared
-reference database, which its read-only rule forbids. Groups (a)-(d) stay what the census says they
-are; nothing in the DOM leg rescues or contradicts `reference-band-table.json`.
+reference database, which its read-only rule forbids. Groups (a)-(d) were what the pre-rewrite census said they
+are (closed by `3e3a545a`); nothing in the DOM leg rescues or contradicts `reference-band-table.json`.
 
 **The retired note.** `browser-capture-blocked.md` no longer exists — `git mv` in `a152e6ff`
 replaced it with `dom-leg.md`. Its host-block claim was wrong: the Chrome-for-Testing build
@@ -4768,8 +7038,8 @@ reachable over the API — `POST /metadata` rejects `timeZone` on `User`, `POST 
 `currentUser`, `__type(name:"User")` returns an empty `fieldList` — which is also the ceiling #271b
 runs into.
 
-**Line map, branch vs main.** This section and `rust/parity/relative-tz/README.md` cite the probe
-commit `cb9e30f0`. On `main` `e682bb29` the same surface reads `relative_distance` `:249` (two args,
+**Line map, branch vs main.** This section cites the probe
+commit `cb9e30f0`; `rust/parity/relative-tz/README.md` carries the post-rewrite line numbers. On `main` `e682bb29` the same surface reads `relative_distance` `:249` (two args,
 unthreaded), `relative_distance_in_zone` `:253`, its call inside `format_date_time_at` `:213`,
 `format_distance` `:281`, `format_date` `:225`, `set_user_timezone` `:184`, `core_index.rs:1438` and
 `:1634`. `record_fields.rs:316`/`:349` are identical on both sides. `the_relative_label_takes_no_viewer_timezone`

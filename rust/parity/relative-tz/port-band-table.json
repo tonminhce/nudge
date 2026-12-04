@@ -1,0 +1,3373 @@
+{
+ "generatedBy": "cargo test -j 2 -p nudge-front-core dumps_the_port_band_table -- --ignored --nocapture",
+ "portColumns": "relative_distance for label, format_date_time_at at fixed offsets UTC 0 / Asia_Tokyo 540 / Asia_Saigon 420 / America_Los_Angeles -480 for fieldByZone",
+ "rows": [
+  {
+   "table": "legacy",
+   "offset": "5s",
+   "targetIso": "2026-12-03T11:18:12.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 10 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "10s",
+   "targetIso": "2026-12-03T11:18:07.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 20 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "20s",
+   "targetIso": "2026-12-03T11:17:57.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "40s",
+   "targetIso": "2026-12-03T11:17:37.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "59s",
+   "targetIso": "2026-12-03T11:17:18.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "90s",
+   "targetIso": "2026-12-03T11:16:47.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 minutes ago",
+   "fieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "44m",
+   "targetIso": "2026-12-03T10:34:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "44 minutes ago",
+   "fieldByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "89m",
+   "targetIso": "2026-12-03T09:49:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "5h",
+   "targetIso": "2026-12-03T06:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 5 hours ago",
+   "fieldByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "12h",
+   "targetIso": "2026-12-02T23:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 12 hours ago",
+   "fieldByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "20h",
+   "targetIso": "2026-12-02T15:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 20 hours ago",
+   "fieldByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "22h",
+   "targetIso": "2026-12-02T13:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 22 hours ago",
+   "fieldByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "52h",
+   "targetIso": "2026-12-01T07:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "3d",
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "3 days ago",
+   "fieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "5d",
+   "targetIso": "2026-11-28T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "5 days ago",
+   "fieldByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "13d",
+   "targetIso": "2026-11-20T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "13 days ago",
+   "fieldByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "23h",
+   "targetIso": "2026-12-02T12:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 23 hours ago",
+   "fieldByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "23h59m",
+   "targetIso": "2026-12-02T11:19:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 24 hours ago",
+   "fieldByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "24h",
+   "targetIso": "2026-12-02T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "26h",
+   "targetIso": "2026-12-02T09:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "30h",
+   "targetIso": "2026-12-02T05:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "35h",
+   "targetIso": "2026-12-02T00:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "36h",
+   "targetIso": "2026-12-01T23:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "41h",
+   "targetIso": "2026-12-01T18:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "41h59m",
+   "targetIso": "2026-12-01T17:19:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "42h",
+   "targetIso": "2026-12-01T17:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "48h",
+   "targetIso": "2026-12-01T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "72h",
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "3 days ago",
+   "fieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "7d",
+   "targetIso": "2026-11-26T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "7 days ago",
+   "fieldByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "20d",
+   "targetIso": "2026-11-13T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "20 days ago",
+   "fieldByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "25d",
+   "targetIso": "2026-11-08T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "25 days ago",
+   "fieldByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "30d",
+   "targetIso": "2026-11-03T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 month ago",
+   "fieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "60d",
+   "targetIso": "2026-10-04T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 months ago",
+   "fieldByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "2 months ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "300d",
+   "targetIso": "2026-02-06T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "10 months ago",
+   "fieldByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "365d",
+   "targetIso": "2025-12-03T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "400d",
+   "targetIso": "2025-10-29T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "legacy",
+   "offset": "800d",
+   "targetIso": "2024-09-24T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 2 years ago",
+   "fieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "0s",
+   "targetIso": "2026-12-03T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "1s",
+   "targetIso": "2026-12-03T11:18:16.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "4s",
+   "targetIso": "2026-12-03T11:18:13.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "5s",
+   "targetIso": "2026-12-03T11:18:12.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 10 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "9s",
+   "targetIso": "2026-12-03T11:18:08.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 10 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "10s",
+   "targetIso": "2026-12-03T11:18:07.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 20 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "19s",
+   "targetIso": "2026-12-03T11:17:58.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than 20 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "20s",
+   "targetIso": "2026-12-03T11:17:57.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "30s",
+   "targetIso": "2026-12-03T11:17:47.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "39s",
+   "targetIso": "2026-12-03T11:17:38.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "40s",
+   "targetIso": "2026-12-03T11:17:37.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "59s",
+   "targetIso": "2026-12-03T11:17:18.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "less than a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "60s",
+   "targetIso": "2026-12-03T11:17:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "89s",
+   "targetIso": "2026-12-03T11:16:48.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "90s",
+   "targetIso": "2026-12-03T11:16:47.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 minutes ago",
+   "fieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "1m",
+   "targetIso": "2026-12-03T11:17:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "2m",
+   "targetIso": "2026-12-03T11:16:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 minutes ago",
+   "fieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "44m",
+   "targetIso": "2026-12-03T10:34:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "44 minutes ago",
+   "fieldByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "45m",
+   "targetIso": "2026-12-03T10:33:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "89m",
+   "targetIso": "2026-12-03T09:49:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "90m",
+   "targetIso": "2026-12-03T09:48:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 2 hours ago",
+   "fieldByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "1h",
+   "targetIso": "2026-12-03T10:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "5h",
+   "targetIso": "2026-12-03T06:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 5 hours ago",
+   "fieldByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "12h",
+   "targetIso": "2026-12-02T23:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 12 hours ago",
+   "fieldByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "20h",
+   "targetIso": "2026-12-02T15:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 20 hours ago",
+   "fieldByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "22h",
+   "targetIso": "2026-12-02T13:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 22 hours ago",
+   "fieldByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "23h",
+   "targetIso": "2026-12-02T12:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 23 hours ago",
+   "fieldByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "23h59m",
+   "targetIso": "2026-12-02T11:19:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 24 hours ago",
+   "fieldByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "24h",
+   "targetIso": "2026-12-02T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "25h",
+   "targetIso": "2026-12-02T10:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "30h",
+   "targetIso": "2026-12-02T05:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "35h",
+   "targetIso": "2026-12-02T00:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "36h",
+   "targetIso": "2026-12-01T23:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "41h",
+   "targetIso": "2026-12-01T18:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "41h59m",
+   "targetIso": "2026-12-01T17:19:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "42h",
+   "targetIso": "2026-12-01T17:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "47h59m",
+   "targetIso": "2026-12-01T11:19:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "48h",
+   "targetIso": "2026-12-01T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "52h",
+   "targetIso": "2026-12-01T07:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "72h",
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "3 days ago",
+   "fieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "3d",
+   "targetIso": "2026-11-30T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "3 days ago",
+   "fieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "5d",
+   "targetIso": "2026-11-28T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "5 days ago",
+   "fieldByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "7d",
+   "targetIso": "2026-11-26T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "7 days ago",
+   "fieldByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "13d",
+   "targetIso": "2026-11-20T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "13 days ago",
+   "fieldByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "20d",
+   "targetIso": "2026-11-13T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "20 days ago",
+   "fieldByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "25d",
+   "targetIso": "2026-11-08T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "25 days ago",
+   "fieldByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "28d",
+   "targetIso": "2026-11-05T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "28 days ago",
+   "fieldByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "29d",
+   "targetIso": "2026-11-04T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "29 days ago",
+   "fieldByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "30d",
+   "targetIso": "2026-11-03T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 month ago",
+   "fieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "31d",
+   "targetIso": "2026-11-02T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 month ago",
+   "fieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "45d",
+   "targetIso": "2026-10-19T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 2 months ago",
+   "fieldByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "59d",
+   "targetIso": "2026-10-05T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 2 months ago",
+   "fieldByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "60d",
+   "targetIso": "2026-10-04T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "2 months ago",
+   "fieldByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "2 months ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "90d",
+   "targetIso": "2026-09-04T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "3 months ago",
+   "fieldByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "180d",
+   "targetIso": "2026-06-06T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "6 months ago",
+   "fieldByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "300d",
+   "targetIso": "2026-02-06T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "10 months ago",
+   "fieldByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "364d",
+   "targetIso": "2025-12-04T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "12 months ago",
+   "fieldByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "365d",
+   "targetIso": "2025-12-03T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "400d",
+   "targetIso": "2025-10-29T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "450d",
+   "targetIso": "2025-09-09T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "480d",
+   "targetIso": "2025-08-10T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "over 1 year ago",
+   "fieldByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "550d",
+   "targetIso": "2025-06-01T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "over 1 year ago",
+   "fieldByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "650d",
+   "targetIso": "2025-02-21T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "almost 2 years ago",
+   "fieldByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "700d",
+   "targetIso": "2025-01-02T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "almost 2 years ago",
+   "fieldByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "750d",
+   "targetIso": "2024-11-13T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 2 years ago",
+   "fieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "800d",
+   "targetIso": "2024-09-24T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 2 years ago",
+   "fieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "900d",
+   "targetIso": "2024-06-16T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "over 2 years ago",
+   "fieldByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "1000d",
+   "targetIso": "2024-03-08T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "over 2 years ago",
+   "fieldByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "1100d",
+   "targetIso": "2023-11-29T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 3 years ago",
+   "fieldByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "1300d",
+   "targetIso": "2023-05-13T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "over 3 years ago",
+   "fieldByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "1500d",
+   "targetIso": "2022-10-25T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "about 4 years ago",
+   "fieldByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "2000d",
+   "targetIso": "2021-06-12T11:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "over 5 years ago",
+   "fieldByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "1d4h-cross",
+   "targetIso": "2026-12-02T07:18:17.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "extended",
+   "offset": "23h59m59s",
+   "targetIso": "2026-12-02T11:18:18.975Z",
+   "nowIso": "2026-12-03T11:18:17.975Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "0s",
+   "targetIso": "2027-01-31T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "1s",
+   "targetIso": "2027-01-31T08:59:59.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "4s",
+   "targetIso": "2027-01-31T08:59:56.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "5s",
+   "targetIso": "2027-01-31T08:59:55.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than 10 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "9s",
+   "targetIso": "2027-01-31T08:59:51.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than 10 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "10s",
+   "targetIso": "2027-01-31T08:59:50.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than 20 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "19s",
+   "targetIso": "2027-01-31T08:59:41.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than 20 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "20s",
+   "targetIso": "2027-01-31T08:59:40.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "30s",
+   "targetIso": "2027-01-31T08:59:30.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "39s",
+   "targetIso": "2027-01-31T08:59:21.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "40s",
+   "targetIso": "2027-01-31T08:59:20.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "59s",
+   "targetIso": "2027-01-31T08:59:01.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "less than a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "60s",
+   "targetIso": "2027-01-31T08:59:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "89s",
+   "targetIso": "2027-01-31T08:58:31.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "90s",
+   "targetIso": "2027-01-31T08:58:30.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "2 minutes ago",
+   "fieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "1m",
+   "targetIso": "2027-01-31T08:59:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "2m",
+   "targetIso": "2027-01-31T08:58:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "2 minutes ago",
+   "fieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "44m",
+   "targetIso": "2027-01-31T08:16:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "44 minutes ago",
+   "fieldByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "45m",
+   "targetIso": "2027-01-31T08:15:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "89m",
+   "targetIso": "2027-01-31T07:31:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "90m",
+   "targetIso": "2027-01-31T07:30:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 2 hours ago",
+   "fieldByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "1h",
+   "targetIso": "2027-01-31T08:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "5h",
+   "targetIso": "2027-01-31T04:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 5 hours ago",
+   "fieldByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "12h",
+   "targetIso": "2027-01-30T21:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 12 hours ago",
+   "fieldByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "20h",
+   "targetIso": "2027-01-30T13:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 20 hours ago",
+   "fieldByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "22h",
+   "targetIso": "2027-01-30T11:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 22 hours ago",
+   "fieldByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "23h",
+   "targetIso": "2027-01-30T10:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 23 hours ago",
+   "fieldByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "23h59m",
+   "targetIso": "2027-01-30T09:01:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 24 hours ago",
+   "fieldByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "24h",
+   "targetIso": "2027-01-30T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "25h",
+   "targetIso": "2027-01-30T08:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "30h",
+   "targetIso": "2027-01-30T03:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "35h",
+   "targetIso": "2027-01-29T22:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "36h",
+   "targetIso": "2027-01-29T21:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "41h",
+   "targetIso": "2027-01-29T16:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "41h59m",
+   "targetIso": "2027-01-29T15:01:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "42h",
+   "targetIso": "2027-01-29T15:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "47h59m",
+   "targetIso": "2027-01-29T09:01:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "48h",
+   "targetIso": "2027-01-29T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "52h",
+   "targetIso": "2027-01-29T05:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "72h",
+   "targetIso": "2027-01-28T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "3 days ago",
+   "fieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "3d",
+   "targetIso": "2027-01-28T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "3 days ago",
+   "fieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "5d",
+   "targetIso": "2027-01-26T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "5 days ago",
+   "fieldByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "7d",
+   "targetIso": "2027-01-24T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "7 days ago",
+   "fieldByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "13d",
+   "targetIso": "2027-01-18T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "13 days ago",
+   "fieldByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "20d",
+   "targetIso": "2027-01-11T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "20 days ago",
+   "fieldByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "25d",
+   "targetIso": "2027-01-06T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "25 days ago",
+   "fieldByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "28d",
+   "targetIso": "2027-01-03T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "28 days ago",
+   "fieldByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "29d",
+   "targetIso": "2027-01-02T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "29 days ago",
+   "fieldByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "30d",
+   "targetIso": "2027-01-01T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 1 month ago",
+   "fieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "31d",
+   "targetIso": "2026-12-31T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 1 month ago",
+   "fieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "45d",
+   "targetIso": "2026-12-17T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 2 months ago",
+   "fieldByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "59d",
+   "targetIso": "2026-12-03T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 2 months ago",
+   "fieldByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "60d",
+   "targetIso": "2026-12-02T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "2 months ago",
+   "fieldByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "2 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "90d",
+   "targetIso": "2026-11-02T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "3 months ago",
+   "fieldByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "180d",
+   "targetIso": "2026-08-04T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "6 months ago",
+   "fieldByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "300d",
+   "targetIso": "2026-04-06T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "10 months ago",
+   "fieldByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "364d",
+   "targetIso": "2026-02-01T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "12 months ago",
+   "fieldByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "365d",
+   "targetIso": "2026-01-31T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "400d",
+   "targetIso": "2025-12-27T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "450d",
+   "targetIso": "2025-11-07T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "480d",
+   "targetIso": "2025-10-08T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "over 1 year ago",
+   "fieldByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "550d",
+   "targetIso": "2025-07-30T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "over 1 year ago",
+   "fieldByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "650d",
+   "targetIso": "2025-04-21T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "almost 2 years ago",
+   "fieldByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "700d",
+   "targetIso": "2025-03-02T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "almost 2 years ago",
+   "fieldByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "750d",
+   "targetIso": "2025-01-11T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 2 years ago",
+   "fieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "800d",
+   "targetIso": "2024-11-22T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 2 years ago",
+   "fieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "900d",
+   "targetIso": "2024-08-14T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "over 2 years ago",
+   "fieldByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "1000d",
+   "targetIso": "2024-05-06T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "over 2 years ago",
+   "fieldByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "1100d",
+   "targetIso": "2024-01-27T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 3 years ago",
+   "fieldByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "1300d",
+   "targetIso": "2023-07-11T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "over 3 years ago",
+   "fieldByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "1500d",
+   "targetIso": "2022-12-23T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "about 4 years ago",
+   "fieldByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "2000d",
+   "targetIso": "2021-08-10T09:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "over 5 years ago",
+   "fieldByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "1d4h-cross",
+   "targetIso": "2027-01-30T05:00:00.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-01-31T09:00:00.000Z",
+   "offset": "23h59m59s",
+   "targetIso": "2027-01-30T09:00:01.000Z",
+   "nowIso": "2027-01-31T09:00:00.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "0s",
+   "targetIso": "2027-02-28T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "1s",
+   "targetIso": "2027-02-28T23:59:58.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "4s",
+   "targetIso": "2027-02-28T23:59:55.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than 5 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "5s",
+   "targetIso": "2027-02-28T23:59:54.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than 10 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "9s",
+   "targetIso": "2027-02-28T23:59:50.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than 10 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "10s",
+   "targetIso": "2027-02-28T23:59:49.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than 20 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "19s",
+   "targetIso": "2027-02-28T23:59:40.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than 20 seconds ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "20s",
+   "targetIso": "2027-02-28T23:59:39.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "less than a minute ago",
+    "Asia_Tokyo": "less than a minute ago",
+    "Asia_Saigon": "less than a minute ago",
+    "America_Los_Angeles": "less than a minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "30s",
+   "targetIso": "2027-02-28T23:59:29.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "39s",
+   "targetIso": "2027-02-28T23:59:20.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "half a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "40s",
+   "targetIso": "2027-02-28T23:59:19.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "59s",
+   "targetIso": "2027-02-28T23:59:00.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "less than a minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "60s",
+   "targetIso": "2027-02-28T23:58:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "89s",
+   "targetIso": "2027-02-28T23:58:30.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "90s",
+   "targetIso": "2027-02-28T23:58:29.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "2 minutes ago",
+   "fieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "1m",
+   "targetIso": "2027-02-28T23:58:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 minute ago",
+   "fieldByZone": {
+    "UTC": "1 minute ago",
+    "Asia_Tokyo": "1 minute ago",
+    "Asia_Saigon": "1 minute ago",
+    "America_Los_Angeles": "1 minute ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "2m",
+   "targetIso": "2027-02-28T23:57:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "2 minutes ago",
+   "fieldByZone": {
+    "UTC": "2 minutes ago",
+    "Asia_Tokyo": "2 minutes ago",
+    "Asia_Saigon": "2 minutes ago",
+    "America_Los_Angeles": "2 minutes ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "44m",
+   "targetIso": "2027-02-28T23:15:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "44 minutes ago",
+   "fieldByZone": {
+    "UTC": "44 minutes ago",
+    "Asia_Tokyo": "44 minutes ago",
+    "Asia_Saigon": "44 minutes ago",
+    "America_Los_Angeles": "44 minutes ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "45m",
+   "targetIso": "2027-02-28T23:14:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "89m",
+   "targetIso": "2027-02-28T22:30:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "90m",
+   "targetIso": "2027-02-28T22:29:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 2 hours ago",
+   "fieldByZone": {
+    "UTC": "about 2 hours ago",
+    "Asia_Tokyo": "about 2 hours ago",
+    "Asia_Saigon": "about 2 hours ago",
+    "America_Los_Angeles": "about 2 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "1h",
+   "targetIso": "2027-02-28T22:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 1 hour ago",
+   "fieldByZone": {
+    "UTC": "about 1 hour ago",
+    "Asia_Tokyo": "about 1 hour ago",
+    "Asia_Saigon": "about 1 hour ago",
+    "America_Los_Angeles": "about 1 hour ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "5h",
+   "targetIso": "2027-02-28T18:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 5 hours ago",
+   "fieldByZone": {
+    "UTC": "about 5 hours ago",
+    "Asia_Tokyo": "about 5 hours ago",
+    "Asia_Saigon": "about 5 hours ago",
+    "America_Los_Angeles": "about 5 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "12h",
+   "targetIso": "2027-02-28T11:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 12 hours ago",
+   "fieldByZone": {
+    "UTC": "about 12 hours ago",
+    "Asia_Tokyo": "about 12 hours ago",
+    "Asia_Saigon": "about 12 hours ago",
+    "America_Los_Angeles": "about 12 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "20h",
+   "targetIso": "2027-02-28T03:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 20 hours ago",
+   "fieldByZone": {
+    "UTC": "about 20 hours ago",
+    "Asia_Tokyo": "about 20 hours ago",
+    "Asia_Saigon": "about 20 hours ago",
+    "America_Los_Angeles": "about 20 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "22h",
+   "targetIso": "2027-02-28T01:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 22 hours ago",
+   "fieldByZone": {
+    "UTC": "about 22 hours ago",
+    "Asia_Tokyo": "about 22 hours ago",
+    "Asia_Saigon": "about 22 hours ago",
+    "America_Los_Angeles": "about 22 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "23h",
+   "targetIso": "2027-02-28T00:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 23 hours ago",
+   "fieldByZone": {
+    "UTC": "about 23 hours ago",
+    "Asia_Tokyo": "about 23 hours ago",
+    "Asia_Saigon": "about 23 hours ago",
+    "America_Los_Angeles": "about 23 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "23h59m",
+   "targetIso": "2027-02-28T00:00:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 24 hours ago",
+   "fieldByZone": {
+    "UTC": "about 24 hours ago",
+    "Asia_Tokyo": "about 24 hours ago",
+    "Asia_Saigon": "about 24 hours ago",
+    "America_Los_Angeles": "about 24 hours ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "24h",
+   "targetIso": "2027-02-27T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "25h",
+   "targetIso": "2027-02-27T22:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "30h",
+   "targetIso": "2027-02-27T17:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "35h",
+   "targetIso": "2027-02-27T12:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "36h",
+   "targetIso": "2027-02-27T11:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "41h",
+   "targetIso": "2027-02-27T06:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "41h59m",
+   "targetIso": "2027-02-27T06:00:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "42h",
+   "targetIso": "2027-02-27T05:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "47h59m",
+   "targetIso": "2027-02-27T00:00:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "48h",
+   "targetIso": "2027-02-26T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "52h",
+   "targetIso": "2027-02-26T19:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "2 days ago",
+   "fieldByZone": {
+    "UTC": "2 days ago",
+    "Asia_Tokyo": "2 days ago",
+    "Asia_Saigon": "2 days ago",
+    "America_Los_Angeles": "2 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "72h",
+   "targetIso": "2027-02-25T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "3 days ago",
+   "fieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "3d",
+   "targetIso": "2027-02-25T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "3 days ago",
+   "fieldByZone": {
+    "UTC": "3 days ago",
+    "Asia_Tokyo": "3 days ago",
+    "Asia_Saigon": "3 days ago",
+    "America_Los_Angeles": "3 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "5d",
+   "targetIso": "2027-02-23T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "5 days ago",
+   "fieldByZone": {
+    "UTC": "5 days ago",
+    "Asia_Tokyo": "5 days ago",
+    "Asia_Saigon": "5 days ago",
+    "America_Los_Angeles": "5 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "7d",
+   "targetIso": "2027-02-21T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "7 days ago",
+   "fieldByZone": {
+    "UTC": "7 days ago",
+    "Asia_Tokyo": "7 days ago",
+    "Asia_Saigon": "7 days ago",
+    "America_Los_Angeles": "7 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "13d",
+   "targetIso": "2027-02-15T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "13 days ago",
+   "fieldByZone": {
+    "UTC": "13 days ago",
+    "Asia_Tokyo": "13 days ago",
+    "Asia_Saigon": "13 days ago",
+    "America_Los_Angeles": "13 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "20d",
+   "targetIso": "2027-02-08T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "20 days ago",
+   "fieldByZone": {
+    "UTC": "20 days ago",
+    "Asia_Tokyo": "20 days ago",
+    "Asia_Saigon": "20 days ago",
+    "America_Los_Angeles": "20 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "25d",
+   "targetIso": "2027-02-03T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "25 days ago",
+   "fieldByZone": {
+    "UTC": "25 days ago",
+    "Asia_Tokyo": "25 days ago",
+    "Asia_Saigon": "25 days ago",
+    "America_Los_Angeles": "25 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "28d",
+   "targetIso": "2027-01-31T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "28 days ago",
+   "fieldByZone": {
+    "UTC": "28 days ago",
+    "Asia_Tokyo": "28 days ago",
+    "Asia_Saigon": "28 days ago",
+    "America_Los_Angeles": "28 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "29d",
+   "targetIso": "2027-01-30T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "29 days ago",
+   "fieldByZone": {
+    "UTC": "29 days ago",
+    "Asia_Tokyo": "29 days ago",
+    "Asia_Saigon": "29 days ago",
+    "America_Los_Angeles": "29 days ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "30d",
+   "targetIso": "2027-01-29T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 1 month ago",
+   "fieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "31d",
+   "targetIso": "2027-01-28T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 1 month ago",
+   "fieldByZone": {
+    "UTC": "about 1 month ago",
+    "Asia_Tokyo": "about 1 month ago",
+    "Asia_Saigon": "about 1 month ago",
+    "America_Los_Angeles": "about 1 month ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "45d",
+   "targetIso": "2027-01-14T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 2 months ago",
+   "fieldByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "59d",
+   "targetIso": "2026-12-31T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 2 months ago",
+   "fieldByZone": {
+    "UTC": "about 2 months ago",
+    "Asia_Tokyo": "about 2 months ago",
+    "Asia_Saigon": "about 2 months ago",
+    "America_Los_Angeles": "about 2 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "60d",
+   "targetIso": "2026-12-30T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "2 months ago",
+   "fieldByZone": {
+    "UTC": "2 months ago",
+    "Asia_Tokyo": "2 months ago",
+    "Asia_Saigon": "2 months ago",
+    "America_Los_Angeles": "2 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "90d",
+   "targetIso": "2026-11-30T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "3 months ago",
+   "fieldByZone": {
+    "UTC": "3 months ago",
+    "Asia_Tokyo": "3 months ago",
+    "Asia_Saigon": "3 months ago",
+    "America_Los_Angeles": "3 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "180d",
+   "targetIso": "2026-09-01T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "6 months ago",
+   "fieldByZone": {
+    "UTC": "6 months ago",
+    "Asia_Tokyo": "6 months ago",
+    "Asia_Saigon": "6 months ago",
+    "America_Los_Angeles": "6 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "300d",
+   "targetIso": "2026-05-04T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "10 months ago",
+   "fieldByZone": {
+    "UTC": "10 months ago",
+    "Asia_Tokyo": "10 months ago",
+    "Asia_Saigon": "10 months ago",
+    "America_Los_Angeles": "10 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "364d",
+   "targetIso": "2026-03-01T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "12 months ago",
+   "fieldByZone": {
+    "UTC": "12 months ago",
+    "Asia_Tokyo": "12 months ago",
+    "Asia_Saigon": "12 months ago",
+    "America_Los_Angeles": "12 months ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "365d",
+   "targetIso": "2026-02-28T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "400d",
+   "targetIso": "2026-01-24T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "450d",
+   "targetIso": "2025-12-05T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 1 year ago",
+   "fieldByZone": {
+    "UTC": "about 1 year ago",
+    "Asia_Tokyo": "about 1 year ago",
+    "Asia_Saigon": "about 1 year ago",
+    "America_Los_Angeles": "about 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "480d",
+   "targetIso": "2025-11-05T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "over 1 year ago",
+   "fieldByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "550d",
+   "targetIso": "2025-08-27T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "over 1 year ago",
+   "fieldByZone": {
+    "UTC": "over 1 year ago",
+    "Asia_Tokyo": "over 1 year ago",
+    "Asia_Saigon": "over 1 year ago",
+    "America_Los_Angeles": "over 1 year ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "650d",
+   "targetIso": "2025-05-19T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "almost 2 years ago",
+   "fieldByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "700d",
+   "targetIso": "2025-03-30T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "almost 2 years ago",
+   "fieldByZone": {
+    "UTC": "almost 2 years ago",
+    "Asia_Tokyo": "almost 2 years ago",
+    "Asia_Saigon": "almost 2 years ago",
+    "America_Los_Angeles": "almost 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "750d",
+   "targetIso": "2025-02-08T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 2 years ago",
+   "fieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "800d",
+   "targetIso": "2024-12-20T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 2 years ago",
+   "fieldByZone": {
+    "UTC": "about 2 years ago",
+    "Asia_Tokyo": "about 2 years ago",
+    "Asia_Saigon": "about 2 years ago",
+    "America_Los_Angeles": "about 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "900d",
+   "targetIso": "2024-09-11T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "over 2 years ago",
+   "fieldByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "1000d",
+   "targetIso": "2024-06-03T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "over 2 years ago",
+   "fieldByZone": {
+    "UTC": "over 2 years ago",
+    "Asia_Tokyo": "over 2 years ago",
+    "Asia_Saigon": "over 2 years ago",
+    "America_Los_Angeles": "over 2 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "1100d",
+   "targetIso": "2024-02-24T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 3 years ago",
+   "fieldByZone": {
+    "UTC": "about 3 years ago",
+    "Asia_Tokyo": "about 3 years ago",
+    "Asia_Saigon": "about 3 years ago",
+    "America_Los_Angeles": "about 3 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "1300d",
+   "targetIso": "2023-08-08T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "over 3 years ago",
+   "fieldByZone": {
+    "UTC": "over 3 years ago",
+    "Asia_Tokyo": "over 3 years ago",
+    "Asia_Saigon": "over 3 years ago",
+    "America_Los_Angeles": "over 3 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "1500d",
+   "targetIso": "2023-01-20T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "about 4 years ago",
+   "fieldByZone": {
+    "UTC": "about 4 years ago",
+    "Asia_Tokyo": "about 4 years ago",
+    "Asia_Saigon": "about 4 years ago",
+    "America_Los_Angeles": "about 4 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "2000d",
+   "targetIso": "2021-09-07T23:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "over 5 years ago",
+   "fieldByZone": {
+    "UTC": "over 5 years ago",
+    "Asia_Tokyo": "over 5 years ago",
+    "Asia_Saigon": "over 5 years ago",
+    "America_Los_Angeles": "over 5 years ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "1d4h-cross",
+   "targetIso": "2027-02-27T19:59:59.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  },
+  {
+   "table": "edge-bases:2027-02-28T23:59:59.000Z",
+   "offset": "23h59m59s",
+   "targetIso": "2027-02-28T00:00:00.000Z",
+   "nowIso": "2027-02-28T23:59:59.000Z",
+   "label": "1 day ago",
+   "fieldByZone": {
+    "UTC": "1 day ago",
+    "Asia_Tokyo": "1 day ago",
+    "Asia_Saigon": "1 day ago",
+    "America_Los_Angeles": "1 day ago"
+   }
+  }
+ ]
+}

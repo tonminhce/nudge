@@ -1,489 +1,5 @@
 [
   {
-    "scenario": "command-menu",
-    "theme": "light",
-    "nodeCount": {
-      "ref": 578,
-      "port": 358
-    },
-    "rect": {
-      "ref": {
-        "x": 0,
-        "y": 0,
-        "w": 1440,
-        "h": 900
-      },
-      "port": {
-        "x": 1040,
-        "y": 0,
-        "w": 400,
-        "h": 900
-      }
-    },
-    "attrs": [
-      {
-        "attr": "data-state",
-        "ref": null,
-        "port": "open"
-      },
-      {
-        "attr": "data-click-outside-id",
-        "ref": null,
-        "port": "command-menu"
-      }
-    ],
-    "style": {
-      "compared": 42,
-      "same": 27,
-      "differing": [
-        {
-          "prop": "position",
-          "ref": "static",
-          "port": "fixed",
-          "deltaPx": null
-        },
-        {
-          "prop": "z-index",
-          "ref": "auto",
-          "port": "21",
-          "deltaPx": null
-        },
-        {
-          "prop": "inset",
-          "ref": "auto",
-          "port": "0px 0px 0px 1040px",
-          "deltaPx": null
-        },
-        {
-          "prop": "top",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "right",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "bottom",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "left",
-          "ref": "auto",
-          "port": "1040px",
-          "deltaPx": null
-        },
-        {
-          "prop": "width",
-          "ref": "1440px",
-          "port": "400px",
-          "deltaPx": -1040
-        },
-        {
-          "prop": "max-width",
-          "ref": "none",
-          "port": "1440px",
-          "deltaPx": null
-        },
-        {
-          "prop": "display",
-          "ref": "block",
-          "port": "flex",
-          "deltaPx": null
-        },
-        {
-          "prop": "flex-direction",
-          "ref": "row",
-          "port": "column",
-          "deltaPx": null
-        },
-        {
-          "prop": "background-color",
-          "ref": "rgba(0, 0, 0, 0)",
-          "port": "color(display-p3 1 1 1)",
-          "deltaPx": 3
-        },
-        {
-          "prop": "transform",
-          "ref": "none",
-          "port": "matrix(1, 0, 0, 1, 0, 0)",
-          "deltaPx": null
-        },
-        {
-          "prop": "transition-property",
-          "ref": "all",
-          "port": "transform",
-          "deltaPx": null
-        },
-        {
-          "prop": "transition-duration",
-          "ref": "0s",
-          "port": "0.3s",
-          "deltaPx": 0.3
-        }
-      ]
-    },
-    "timing": {
-      "enterMs": {
-        "ref": null,
-        "port": 300.9,
-        "delta": null
-      },
-      "exitMs": {
-        "ref": 324.3,
-        "port": 308.1,
-        "delta": -16.2
-      },
-      "sampleMedianMs": {
-        "ref": 6.1,
-        "port": 5.7
-      },
-      "transition": {
-        "ref": "all / 0s / ease",
-        "port": "transform / 0.3s / ease"
-      }
-    },
-    "wire": {
-      "refOps": [
-        "GetPublicWorkspaceDataByDomain",
-        "TrackAnalytics",
-        "CheckUserExists",
-        "GetLoginTokenFromCredentials",
-        "getAuthTokensFromLoginToken",
-        "GetCurrentUser",
-        "MyConnectedAccounts",
-        "FindMinimalMetadata",
-        "FindManyApplications",
-        "ObjectMetadataItems",
-        "FindAllViews",
-        "FindFieldsWidgetViews",
-        "FindTableWidgetViews",
-        "FindAllRecordPageLayouts",
-        "FindAllRecordFormPageLayouts",
-        "FindManyLogicFunctions",
-        "FindManyNavigationMenuItems",
-        "FindManyCommandMenuItems",
-        "FindManyFrontComponents",
-        "OnEventSubscription",
-        "AddQueryToEventStream",
-        "AggregateProbes",
-        "FindManyProbes",
-        "FindOneWorkspaceMember",
-        "AggregatePeople",
-        "FindManyPeople"
-      ],
-      "portOps": [
-        "PublicWorkspaceData",
-        "GetPublicWorkspaceDataByDomain",
-        "FindAllViews",
-        "FindFieldsWidgetViews",
-        "FindTableWidgetViews",
-        "FindManyPeople",
-        "AggregatePeople",
-        "OnEventSubscription",
-        "AddQueryToEventStream",
-        "Search"
-      ],
-      "refMutations": [],
-      "portMutations": []
-    },
-    "topNode": {
-      "ref": null,
-      "port": null
-    },
-    "route": {
-      "expected": "/objects/people",
-      "legal": [
-        "/objects/people"
-      ],
-      "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
-      },
-      "timingPath": "open/exit-frames",
-      "refShapes": {
-        "/objects/people": 5
-      },
-      "portShapes": {
-        "/objects/people": 5
-      },
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people"
-      ],
-      "refOffRoute": [],
-      "portOffRoute": [],
-      "refCapSources": [
-        "fallback:portal-root-of-focused-input"
-      ],
-      "portCapSources": [
-        "primary"
-      ]
-    }
-  },
-  {
-    "scenario": "command-menu",
-    "theme": "dark",
-    "nodeCount": {
-      "ref": 578,
-      "port": 358
-    },
-    "rect": {
-      "ref": {
-        "x": 0,
-        "y": 0,
-        "w": 1440,
-        "h": 900
-      },
-      "port": {
-        "x": 1040,
-        "y": 0,
-        "w": 400,
-        "h": 900
-      }
-    },
-    "attrs": [
-      {
-        "attr": "data-state",
-        "ref": null,
-        "port": "open"
-      },
-      {
-        "attr": "data-click-outside-id",
-        "ref": null,
-        "port": "command-menu"
-      }
-    ],
-    "style": {
-      "compared": 42,
-      "same": 27,
-      "differing": [
-        {
-          "prop": "position",
-          "ref": "static",
-          "port": "fixed",
-          "deltaPx": null
-        },
-        {
-          "prop": "z-index",
-          "ref": "auto",
-          "port": "21",
-          "deltaPx": null
-        },
-        {
-          "prop": "inset",
-          "ref": "auto",
-          "port": "0px 0px 0px 1040px",
-          "deltaPx": null
-        },
-        {
-          "prop": "top",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "right",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "bottom",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "left",
-          "ref": "auto",
-          "port": "1040px",
-          "deltaPx": null
-        },
-        {
-          "prop": "width",
-          "ref": "1440px",
-          "port": "400px",
-          "deltaPx": -1040
-        },
-        {
-          "prop": "max-width",
-          "ref": "none",
-          "port": "1440px",
-          "deltaPx": null
-        },
-        {
-          "prop": "display",
-          "ref": "block",
-          "port": "flex",
-          "deltaPx": null
-        },
-        {
-          "prop": "flex-direction",
-          "ref": "row",
-          "port": "column",
-          "deltaPx": null
-        },
-        {
-          "prop": "background-color",
-          "ref": "rgba(0, 0, 0, 0)",
-          "port": "color(display-p3 0.09 0.09 0.09)",
-          "deltaPx": 3
-        },
-        {
-          "prop": "transform",
-          "ref": "none",
-          "port": "matrix(1, 0, 0, 1, 0, 0)",
-          "deltaPx": null
-        },
-        {
-          "prop": "transition-property",
-          "ref": "all",
-          "port": "transform",
-          "deltaPx": null
-        },
-        {
-          "prop": "transition-duration",
-          "ref": "0s",
-          "port": "0.3s",
-          "deltaPx": 0.3
-        }
-      ]
-    },
-    "timing": {
-      "enterMs": {
-        "ref": null,
-        "port": 317.3,
-        "delta": null
-      },
-      "exitMs": {
-        "ref": 332.6,
-        "port": 312,
-        "delta": -20.6
-      },
-      "sampleMedianMs": {
-        "ref": 5.9,
-        "port": 6.3
-      },
-      "transition": {
-        "ref": "all / 0s / ease",
-        "port": "transform / 0.3s / ease"
-      }
-    },
-    "wire": {
-      "refOps": [
-        "GetPublicWorkspaceDataByDomain",
-        "TrackAnalytics",
-        "CheckUserExists",
-        "GetLoginTokenFromCredentials",
-        "getAuthTokensFromLoginToken",
-        "GetCurrentUser",
-        "MyConnectedAccounts",
-        "FindMinimalMetadata",
-        "FindManyApplications",
-        "ObjectMetadataItems",
-        "FindAllViews",
-        "FindFieldsWidgetViews",
-        "FindTableWidgetViews",
-        "FindAllRecordPageLayouts",
-        "FindAllRecordFormPageLayouts",
-        "FindManyLogicFunctions",
-        "FindManyNavigationMenuItems",
-        "FindManyCommandMenuItems",
-        "FindManyFrontComponents",
-        "OnEventSubscription",
-        "AddQueryToEventStream",
-        "AggregateProbes",
-        "FindManyProbes",
-        "FindOneWorkspaceMember",
-        "AggregatePeople",
-        "FindManyPeople"
-      ],
-      "portOps": [
-        "PublicWorkspaceData",
-        "GetPublicWorkspaceDataByDomain",
-        "FindAllViews",
-        "FindFieldsWidgetViews",
-        "FindTableWidgetViews",
-        "FindManyPeople",
-        "AggregatePeople",
-        "OnEventSubscription",
-        "AddQueryToEventStream",
-        "Search"
-      ],
-      "refMutations": [],
-      "portMutations": []
-    },
-    "topNode": {
-      "ref": null,
-      "port": null
-    },
-    "route": {
-      "expected": "/objects/people",
-      "legal": [
-        "/objects/people"
-      ],
-      "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
-      },
-      "timingPath": "open/exit-frames",
-      "refShapes": {
-        "/objects/people": 5
-      },
-      "portShapes": {
-        "/objects/people": 5
-      },
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people"
-      ],
-      "refOffRoute": [],
-      "portOffRoute": [],
-      "refCapSources": [
-        "fallback:portal-root-of-focused-input"
-      ],
-      "portCapSources": [
-        "primary"
-      ]
-    }
-  },
-  {
     "scenario": "modal",
     "theme": "light",
     "nodeCount": {
@@ -507,7 +23,7 @@
     "attrs": [
       {
         "attr": "aria-labelledby",
-        "ref": "base-ui-_r_4i_",
+        "ref": "base-ui-_r_39_",
         "port": "t-popover-5-trigger"
       },
       {
@@ -576,9 +92,9 @@
         },
         {
           "prop": "opacity",
-          "ref": "0.844348",
-          "port": "0.924374",
-          "deltaPx": 0.08
+          "ref": "0.924646",
+          "port": "0.924629",
+          "deltaPx": 0
         },
         {
           "prop": "overflow",
@@ -590,18 +106,18 @@
     },
     "timing": {
       "enterMs": {
-        "ref": 181.6,
-        "port": 164.3,
-        "delta": -17.3
+        "ref": 174.8,
+        "port": 166.7,
+        "delta": -8.1
       },
       "exitMs": {
-        "ref": 171.5,
-        "port": 162.6,
-        "delta": -8.9
+        "ref": 170.1,
+        "port": 154.5,
+        "delta": -15.6
       },
       "sampleMedianMs": {
-        "ref": 6.1,
-        "port": 5.8
+        "ref": 6.5,
+        "port": 5.9
       },
       "transition": {
         "ref": "opacity / 0.15s / ease-out",
@@ -610,20 +126,36 @@
     },
     "wire": {
       "refOps": [
-        "OnEventSubscription",
-        "GetCurrentUser",
-        "FindMinimalMetadata",
         "GetPublicWorkspaceDataByDomain",
-        "FindManyApplications",
-        "MyConnectedAccounts",
-        "AddQueryToEventStream",
         "TrackAnalytics",
+        "CheckUserExists",
+        "GetLoginTokenFromCredentials",
+        "getAuthTokensFromLoginToken",
+        "GetCurrentUser",
+        "MyConnectedAccounts",
+        "FindMinimalMetadata",
+        "FindManyApplications",
+        "ObjectMetadataItems",
+        "FindAllViews",
+        "FindFieldsWidgetViews",
+        "FindTableWidgetViews",
+        "FindAllRecordPageLayouts",
+        "FindAllRecordFormPageLayouts",
+        "FindManyLogicFunctions",
+        "FindManyNavigationMenuItems",
+        "FindManyCommandMenuItems",
+        "FindManyFrontComponents",
+        "OnEventSubscription",
+        "AddQueryToEventStream",
+        "AggregateProbes",
+        "FindManyProbes",
+        "FindOneWorkspaceMember",
         "AggregatePeople",
-        "FindManyPeople",
-        "FindOneWorkspaceMember"
+        "FindManyPeople"
       ],
       "portOps": [
         "PublicWorkspaceData",
+        "GetPublicWorkspaceDataByDomain",
         "FindAllViews",
         "FindFieldsWidgetViews",
         "FindTableWidgetViews",
@@ -638,50 +170,6 @@
     "topNode": {
       "ref": null,
       "port": null
-    },
-    "route": {
-      "expected": "/objects/people",
-      "legal": [
-        "/objects/people"
-      ],
-      "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
-      },
-      "timingPath": "open/exit-frames",
-      "refShapes": {
-        "/objects/people": 5
-      },
-      "portShapes": {
-        "/objects/people": 5
-      },
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people"
-      ],
-      "refOffRoute": [],
-      "portOffRoute": [],
-      "refCapSources": [
-        "primary"
-      ],
-      "portCapSources": [
-        "primary"
-      ]
     }
   },
   {
@@ -708,7 +196,7 @@
     "attrs": [
       {
         "attr": "aria-labelledby",
-        "ref": "base-ui-_r_6k_",
+        "ref": "base-ui-_r_22_",
         "port": "t-popover-5-trigger"
       },
       {
@@ -777,8 +265,8 @@
         },
         {
           "prop": "opacity",
-          "ref": "0.844089",
-          "port": "0.924469",
+          "ref": "0.924522",
+          "port": "1",
           "deltaPx": 0.08
         },
         {
@@ -791,228 +279,63 @@
     },
     "timing": {
       "enterMs": {
-        "ref": 188.8,
-        "port": 151.9,
-        "delta": -36.9
+        "ref": 179,
+        "port": 166.7,
+        "delta": -12.3
       },
       "exitMs": {
-        "ref": 166.4,
-        "port": 162.5,
-        "delta": -3.9
-      },
-      "sampleMedianMs": {
-        "ref": 5.5,
-        "port": 6.3
-      },
-      "transition": {
-        "ref": "opacity / 0.15s / ease-out",
-        "port": "opacity / 0.15s / ease-out"
-      }
-    },
-    "wire": {
-      "refOps": [
-        "OnEventSubscription",
-        "GetCurrentUser",
-        "FindMinimalMetadata",
-        "GetPublicWorkspaceDataByDomain",
-        "FindManyApplications",
-        "MyConnectedAccounts",
-        "AddQueryToEventStream",
-        "TrackAnalytics",
-        "AggregatePeople",
-        "FindManyPeople",
-        "FindOneWorkspaceMember"
-      ],
-      "portOps": [
-        "PublicWorkspaceData",
-        "FindAllViews",
-        "FindFieldsWidgetViews",
-        "FindTableWidgetViews",
-        "FindManyPeople",
-        "AggregatePeople",
-        "OnEventSubscription",
-        "AddQueryToEventStream"
-      ],
-      "refMutations": [],
-      "portMutations": []
-    },
-    "topNode": {
-      "ref": null,
-      "port": null
-    },
-    "route": {
-      "expected": "/objects/people",
-      "legal": [
-        "/objects/people"
-      ],
-      "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
-      },
-      "timingPath": "open/exit-frames",
-      "refShapes": {
-        "/objects/people": 5
-      },
-      "portShapes": {
-        "/objects/people": 5
-      },
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people"
-      ],
-      "refOffRoute": [],
-      "portOffRoute": [],
-      "refCapSources": [
-        "primary"
-      ],
-      "portCapSources": [
-        "primary"
-      ]
-    }
-  },
-  {
-    "scenario": "side-panel",
-    "theme": "light",
-    "nodeCount": {
-      "ref": 60,
-      "port": 124
-    },
-    "rect": {
-      "ref": {
-        "x": 1040,
-        "y": 0,
-        "w": 400,
-        "h": 900
-      },
-      "port": {
-        "x": 1040,
-        "y": 0,
-        "w": 400,
-        "h": 900
-      }
-    },
-    "attrs": [
-      {
-        "attr": "data-state",
-        "ref": null,
-        "port": "open"
-      }
-    ],
-    "style": {
-      "compared": 42,
-      "same": 34,
-      "differing": [
-        {
-          "prop": "position",
-          "ref": "static",
-          "port": "fixed",
-          "deltaPx": null
-        },
-        {
-          "prop": "z-index",
-          "ref": "auto",
-          "port": "21",
-          "deltaPx": null
-        },
-        {
-          "prop": "inset",
-          "ref": "auto",
-          "port": "0px 0px 0px 1040px",
-          "deltaPx": null
-        },
-        {
-          "prop": "top",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "right",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "bottom",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        },
-        {
-          "prop": "left",
-          "ref": "auto",
-          "port": "1040px",
-          "deltaPx": null
-        },
-        {
-          "prop": "min-height",
-          "ref": "auto",
-          "port": "0px",
-          "deltaPx": null
-        }
-      ]
-    },
-    "timing": {
-      "enterMs": {
-        "ref": 277.2,
-        "port": 314.2,
-        "delta": 37
-      },
-      "exitMs": {
-        "ref": 299,
-        "port": 293.8,
-        "delta": -5.2
+        "ref": 170.1,
+        "port": 161.8,
+        "delta": -8.3
       },
       "sampleMedianMs": {
         "ref": 6.3,
         "port": 5.5
       },
       "transition": {
-        "ref": "width / 0.3s / ease",
-        "port": "width / 0.3s / ease"
+        "ref": "opacity / 0.15s / ease-out",
+        "port": "opacity / 0.15s / ease-out"
       }
     },
     "wire": {
       "refOps": [
-        "OnEventSubscription",
-        "GetCurrentUser",
-        "FindMinimalMetadata",
         "GetPublicWorkspaceDataByDomain",
-        "FindManyApplications",
-        "MyConnectedAccounts",
-        "AddQueryToEventStream",
         "TrackAnalytics",
-        "AggregatePeople",
-        "FindManyPeople",
+        "CheckUserExists",
+        "GetLoginTokenFromCredentials",
+        "getAuthTokensFromLoginToken",
+        "GetCurrentUser",
+        "MyConnectedAccounts",
+        "FindMinimalMetadata",
+        "FindManyApplications",
+        "ObjectMetadataItems",
+        "FindAllViews",
+        "FindFieldsWidgetViews",
+        "FindTableWidgetViews",
+        "FindAllRecordPageLayouts",
+        "FindAllRecordFormPageLayouts",
+        "FindManyLogicFunctions",
+        "FindManyNavigationMenuItems",
+        "FindManyCommandMenuItems",
+        "FindManyFrontComponents",
+        "OnEventSubscription",
+        "AggregateProbes",
+        "FindManyProbes",
+        "AddQueryToEventStream",
         "FindOneWorkspaceMember",
-        "FindOnePerson",
-        "RemoveQueryFromEventStream"
+        "AggregatePeople",
+        "FindManyPeople"
       ],
       "portOps": [
         "PublicWorkspaceData",
+        "GetPublicWorkspaceDataByDomain",
         "FindAllViews",
         "FindFieldsWidgetViews",
         "FindTableWidgetViews",
         "FindManyPeople",
         "AggregatePeople",
-        "AddQueryToEventStream",
-        "RemoveQueryFromEventStream",
-        "OnEventSubscription"
+        "OnEventSubscription",
+        "AddQueryToEventStream"
       ],
       "refMutations": [],
       "portMutations": []
@@ -1020,59 +343,14 @@
     "topNode": {
       "ref": null,
       "port": null
-    },
-    "route": {
-      "expected": "/objects/people",
-      "legal": [
-        "/objects/people",
-        "/objects/people/:id"
-      ],
-      "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
-      },
-      "timingPath": "open/exit-frames",
-      "refShapes": {
-        "/objects/people": 5
-      },
-      "portShapes": {
-        "/objects/people/:id": 5
-      },
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
-      ],
-      "refOffRoute": [],
-      "portOffRoute": [],
-      "refCapSources": [
-        "primary"
-      ],
-      "portCapSources": [
-        "primary"
-      ]
     }
   },
   {
     "scenario": "side-panel",
-    "theme": "dark",
+    "theme": "light",
     "nodeCount": {
       "ref": 60,
-      "port": 124
+      "port": 266
     },
     "rect": {
       "ref": {
@@ -1151,17 +429,17 @@
     },
     "timing": {
       "enterMs": {
-        "ref": 276.8,
-        "port": 315,
-        "delta": 38.2
+        "ref": 284.7,
+        "port": 309.1,
+        "delta": 24.4
       },
       "exitMs": {
-        "ref": 296.3,
-        "port": 293.1,
-        "delta": -3.2
+        "ref": 293.3,
+        "port": 315.6,
+        "delta": 22.3
       },
       "sampleMedianMs": {
-        "ref": 5.3,
+        "ref": 5.2,
         "port": 6
       },
       "transition": {
@@ -1202,51 +480,338 @@
     "topNode": {
       "ref": null,
       "port": null
+    }
+  },
+  {
+    "scenario": "side-panel",
+    "theme": "dark",
+    "nodeCount": {
+      "ref": 60,
+      "port": 266
     },
-    "route": {
-      "expected": "/objects/people",
-      "legal": [
-        "/objects/people",
-        "/objects/people/:id"
-      ],
-      "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
+    "rect": {
+      "ref": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
       },
-      "timingPath": "open/exit-frames",
-      "refShapes": {
-        "/objects/people": 5
-      },
-      "portShapes": {
-        "/objects/people/:id": 5
-      },
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-        "http://127.0.0.1:3081/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
-      ],
-      "refOffRoute": [],
-      "portOffRoute": [],
-      "refCapSources": [
-        "primary"
-      ],
-      "portCapSources": [
-        "primary"
+      "port": {
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
+      }
+    },
+    "attrs": [
+      {
+        "attr": "data-state",
+        "ref": null,
+        "port": "open"
+      }
+    ],
+    "style": {
+      "compared": 42,
+      "same": 34,
+      "differing": [
+        {
+          "prop": "position",
+          "ref": "static",
+          "port": "fixed",
+          "deltaPx": null
+        },
+        {
+          "prop": "z-index",
+          "ref": "auto",
+          "port": "21",
+          "deltaPx": null
+        },
+        {
+          "prop": "inset",
+          "ref": "auto",
+          "port": "0px 0px 0px 1040px",
+          "deltaPx": null
+        },
+        {
+          "prop": "top",
+          "ref": "auto",
+          "port": "0px",
+          "deltaPx": null
+        },
+        {
+          "prop": "right",
+          "ref": "auto",
+          "port": "0px",
+          "deltaPx": null
+        },
+        {
+          "prop": "bottom",
+          "ref": "auto",
+          "port": "0px",
+          "deltaPx": null
+        },
+        {
+          "prop": "left",
+          "ref": "auto",
+          "port": "1040px",
+          "deltaPx": null
+        },
+        {
+          "prop": "min-height",
+          "ref": "auto",
+          "port": "0px",
+          "deltaPx": null
+        }
       ]
+    },
+    "timing": {
+      "enterMs": {
+        "ref": 269,
+        "port": 309.1,
+        "delta": 40.1
+      },
+      "exitMs": {
+        "ref": 307.9,
+        "port": 312.1,
+        "delta": 4.2
+      },
+      "sampleMedianMs": {
+        "ref": 5.3,
+        "port": 5.9
+      },
+      "transition": {
+        "ref": "width / 0.3s / ease",
+        "port": "width / 0.3s / ease"
+      }
+    },
+    "wire": {
+      "refOps": [
+        "OnEventSubscription",
+        "GetCurrentUser",
+        "FindMinimalMetadata",
+        "GetPublicWorkspaceDataByDomain",
+        "FindManyApplications",
+        "MyConnectedAccounts",
+        "TrackAnalytics",
+        "AddQueryToEventStream",
+        "AggregatePeople",
+        "FindManyPeople",
+        "FindOneWorkspaceMember",
+        "FindOnePerson",
+        "RemoveQueryFromEventStream"
+      ],
+      "portOps": [
+        "PublicWorkspaceData",
+        "FindAllViews",
+        "FindFieldsWidgetViews",
+        "FindTableWidgetViews",
+        "FindManyPeople",
+        "AggregatePeople",
+        "AddQueryToEventStream",
+        "RemoveQueryFromEventStream",
+        "OnEventSubscription"
+      ],
+      "refMutations": [],
+      "portMutations": []
+    },
+    "topNode": {
+      "ref": null,
+      "port": null
+    }
+  },
+  {
+    "scenario": "toast",
+    "theme": "light",
+    "nodeCount": {
+      "ref": 19,
+      "port": 19
+    },
+    "rect": {
+      "ref": {
+        "x": 1132,
+        "y": 834,
+        "w": 296,
+        "h": 54
+      },
+      "port": {
+        "x": 1132,
+        "y": 834,
+        "w": 296,
+        "h": 54
+      }
+    },
+    "attrs": [
+      {
+        "attr": "tabindex",
+        "ref": null,
+        "port": "-1"
+      }
+    ],
+    "style": {
+      "compared": 42,
+      "same": 41,
+      "differing": [
+        {
+          "prop": "z-index",
+          "ref": "10002",
+          "port": "2147483647",
+          "deltaPx": 2147473645
+        }
+      ]
+    },
+    "timing": {
+      "enterMs": {
+        "ref": 506.5,
+        "port": 507.8,
+        "delta": 1.3
+      },
+      "exitMs": {
+        "ref": 536,
+        "port": 513.6,
+        "delta": -22.4
+      },
+      "sampleMedianMs": {
+        "ref": 5.9,
+        "port": 6.1
+      },
+      "transition": {
+        "ref": "all / 0s / ease",
+        "port": "all / 0s / ease"
+      }
+    },
+    "wire": {
+      "refOps": [
+        "RemoveQueryFromEventStream",
+        "OnEventSubscription",
+        "GetCurrentUser",
+        "GetPublicWorkspaceDataByDomain",
+        "MyConnectedAccounts",
+        "FindMinimalMetadata",
+        "FindManyApplications",
+        "AddQueryToEventStream",
+        "AggregateProbes",
+        "FindManyProbes",
+        "TrackAnalytics",
+        "FindOneWorkspaceMember",
+        "CheckUserExists",
+        "EmailPasswordResetLink",
+        "GetLoginTokenFromCredentials",
+        "getAuthTokensFromLoginToken"
+      ],
+      "portOps": [
+        "PublicWorkspaceData",
+        "GetPublicWorkspaceDataByDomain",
+        "FindAllViews",
+        "FindFieldsWidgetViews",
+        "FindTableWidgetViews",
+        "FindManyPeople",
+        "AggregatePeople",
+        "OnEventSubscription",
+        "AddQueryToEventStream"
+      ],
+      "refMutations": [],
+      "portMutations": []
+    },
+    "topNode": {
+      "ref": null,
+      "port": null
+    }
+  },
+  {
+    "scenario": "toast",
+    "theme": "dark",
+    "nodeCount": {
+      "ref": 19,
+      "port": 19
+    },
+    "rect": {
+      "ref": {
+        "x": 1132,
+        "y": 834,
+        "w": 296,
+        "h": 54
+      },
+      "port": {
+        "x": 1132,
+        "y": 834,
+        "w": 296,
+        "h": 54
+      }
+    },
+    "attrs": [
+      {
+        "attr": "tabindex",
+        "ref": null,
+        "port": "-1"
+      }
+    ],
+    "style": {
+      "compared": 42,
+      "same": 41,
+      "differing": [
+        {
+          "prop": "z-index",
+          "ref": "10002",
+          "port": "2147483647",
+          "deltaPx": 2147473645
+        }
+      ]
+    },
+    "timing": {
+      "enterMs": {
+        "ref": 517.6,
+        "port": 520.1,
+        "delta": 2.5
+      },
+      "exitMs": {
+        "ref": 506.5,
+        "port": 514.2,
+        "delta": 7.7
+      },
+      "sampleMedianMs": {
+        "ref": 6.1,
+        "port": 5.9
+      },
+      "transition": {
+        "ref": "all / 0s / ease",
+        "port": "all / 0s / ease"
+      }
+    },
+    "wire": {
+      "refOps": [
+        "GetCurrentUser",
+        "GetPublicWorkspaceDataByDomain",
+        "MyConnectedAccounts",
+        "FindMinimalMetadata",
+        "FindManyApplications",
+        "AddQueryToEventStream",
+        "AggregateProbes",
+        "FindManyProbes",
+        "TrackAnalytics",
+        "CheckUserExists",
+        "EmailPasswordResetLink",
+        "GetLoginTokenFromCredentials",
+        "getAuthTokensFromLoginToken",
+        "OnEventSubscription",
+        "FindOneWorkspaceMember"
+      ],
+      "portOps": [
+        "PublicWorkspaceData",
+        "GetPublicWorkspaceDataByDomain",
+        "FindAllViews",
+        "FindFieldsWidgetViews",
+        "FindTableWidgetViews",
+        "FindManyPeople",
+        "AggregatePeople",
+        "OnEventSubscription",
+        "AddQueryToEventStream"
+      ],
+      "refMutations": [],
+      "portMutations": []
+    },
+    "topNode": {
+      "ref": null,
+      "port": null
     }
   },
   {
@@ -1351,11 +916,11 @@
       },
       "exitMs": {
         "ref": null,
-        "port": 13.2,
+        "port": 15.2,
         "delta": null
       },
       "sampleMedianMs": {
-        "ref": 5.8,
+        "ref": 5.9,
         "port": 6.1
       },
       "transition": {
@@ -1371,10 +936,10 @@
         "GetPublicWorkspaceDataByDomain",
         "FindManyApplications",
         "MyConnectedAccounts",
-        "AddQueryToEventStream",
         "TrackAnalytics",
         "AggregatePeople",
         "FindManyPeople",
+        "AddQueryToEventStream",
         "FindOneWorkspaceMember"
       ],
       "portOps": [
@@ -1443,46 +1008,6 @@
         "tier": 6,
         "rank": "top"
       }
-    },
-    "route": {
-      "expected": "/objects/people",
-      "legal": [
-        "/objects/people"
-      ],
-      "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
-      },
-      "timingPath": "open/exit-frames",
-      "refShapes": {
-        "/objects/people": 5
-      },
-      "portShapes": {
-        "/objects/people": 5
-      },
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people"
-      ],
-      "refOffRoute": [],
-      "portOffRoute": [],
-      "refCapSources": [],
-      "portCapSources": []
     }
   },
   {
@@ -1587,12 +1112,12 @@
       },
       "exitMs": {
         "ref": null,
-        "port": 6.2,
+        "port": 5,
         "delta": null
       },
       "sampleMedianMs": {
-        "ref": 5.8,
-        "port": 6.4
+        "ref": 6,
+        "port": 5.9
       },
       "transition": {
         "ref": "none / 0s / ease",
@@ -1607,10 +1132,10 @@
         "GetPublicWorkspaceDataByDomain",
         "FindManyApplications",
         "MyConnectedAccounts",
-        "AddQueryToEventStream",
         "TrackAnalytics",
         "AggregatePeople",
         "FindManyPeople",
+        "AddQueryToEventStream",
         "FindOneWorkspaceMember"
       ],
       "portOps": [
@@ -1679,46 +1204,6 @@
         "tier": 6,
         "rank": "top"
       }
-    },
-    "route": {
-      "expected": "/objects/people",
-      "legal": [
-        "/objects/people"
-      ],
-      "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
-      },
-      "timingPath": "open/exit-frames",
-      "refShapes": {
-        "/objects/people": 5
-      },
-      "portShapes": {
-        "/objects/people": 5
-      },
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people",
-        "http://127.0.0.1:3081/objects/people"
-      ],
-      "refOffRoute": [],
-      "portOffRoute": [],
-      "refCapSources": [],
-      "portCapSources": []
     }
   },
   {
@@ -1730,20 +1215,9 @@
       "port": 15
     },
     "matchingHops": {
-      "tagMatch": 7,
+      "tagMatch": 8,
       "exact": 0,
       "total": 15
-    },
-    "route": {
-      "expected": "/objects/people",
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-9c3b-44b7-a7b4-29d3b31af2ed"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people"
-      ]
     },
     "totalHops": 15,
     "initial": {
@@ -1817,8 +1291,8 @@
       {
         "hop": 10,
         "ref": "modal-open:input._input_9s89k_1 _md_9s89k_68 _search_wvat8_100",
-        "port": "modal-open:button.t-popover-trigger",
-        "tagMatch": false,
+        "port": "modal-open:input.record-column-add-search-input",
+        "tagMatch": true,
         "exactMatch": false
       },
       {
@@ -1886,7 +1360,7 @@
         "describedby": [
           {
             "cls": "s1ahrbok",
-            "id": "_r_3j_"
+            "id": "_r_2n_"
           },
           {
             "cls": "s15hjodz",
@@ -1894,7 +1368,7 @@
           },
           {
             "cls": "s1ahrbok",
-            "id": "_r_3n_"
+            "id": "_r_2r_"
           },
           {
             "cls": "s15hjodz",
@@ -1902,7 +1376,7 @@
           },
           {
             "cls": "s1ahrbok",
-            "id": "_r_3r_"
+            "id": "_r_2v_"
           },
           {
             "cls": "s15hjodz",
@@ -1916,7 +1390,7 @@
         "grid": 0,
         "ariaActive": [],
         "tabbable": 26,
-        "tabbableMinus1": 57,
+        "tabbableMinus1": 55,
         "dragHandles": 7,
         "handlesTabindex": [
           "0",
@@ -1976,17 +1450,6 @@
       "exact": 0,
       "total": 15
     },
-    "route": {
-      "expected": "/objects/people",
-      "refOk": true,
-      "portOk": true,
-      "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
-      ],
-      "portLandedUrls": [
-        "http://127.0.0.1:3081/objects/people"
-      ]
-    },
     "totalHops": 15,
     "initial": {
       "ref": "body.",
@@ -2128,7 +1591,7 @@
         "describedby": [
           {
             "cls": "s1ahrbok",
-            "id": "_r_57_"
+            "id": "_r_2n_"
           },
           {
             "cls": "s15hjodz",
@@ -2136,7 +1599,7 @@
           },
           {
             "cls": "s1ahrbok",
-            "id": "_r_5b_"
+            "id": "_r_2r_"
           },
           {
             "cls": "s15hjodz",
@@ -2144,7 +1607,7 @@
           },
           {
             "cls": "s1ahrbok",
-            "id": "_r_5f_"
+            "id": "_r_2v_"
           },
           {
             "cls": "s15hjodz",
@@ -2158,7 +1621,7 @@
         "grid": 0,
         "ariaActive": [],
         "tabbable": 26,
-        "tabbableMinus1": 57,
+        "tabbableMinus1": 55,
         "dragHandles": 7,
         "handlesTabindex": [
           "0",
@@ -2206,83 +1669,140 @@
     }
   },
   {
-    "scenario": "toast",
+    "scenario": "command-menu",
     "theme": "light",
     "nodeCount": {
-      "ref": 19,
-      "port": 19
+      "ref": 114,
+      "port": 223
     },
     "rect": {
       "ref": {
-        "x": 1132,
-        "y": 834,
-        "w": 296,
-        "h": 54
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
       },
       "port": {
-        "x": 1132,
-        "y": 834,
-        "w": 296,
-        "h": 54
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
       }
     },
     "attrs": [
       {
-        "attr": "tabindex",
+        "attr": "data-state",
         "ref": null,
-        "port": "-1"
+        "port": "open"
+      },
+      {
+        "attr": "data-click-outside-id",
+        "ref": null,
+        "port": "command-menu"
       }
     ],
     "style": {
       "compared": 42,
-      "same": 41,
+      "same": 34,
       "differing": [
         {
+          "prop": "position",
+          "ref": "relative",
+          "port": "fixed",
+          "deltaPx": null
+        },
+        {
           "prop": "z-index",
-          "ref": "10002",
-          "port": "2147483647",
-          "deltaPx": 2147473645
+          "ref": "auto",
+          "port": "21",
+          "deltaPx": null
+        },
+        {
+          "prop": "left",
+          "ref": "0px",
+          "port": "1040px",
+          "deltaPx": 1040
+        },
+        {
+          "prop": "max-width",
+          "ref": "none",
+          "port": "1440px",
+          "deltaPx": null
+        },
+        {
+          "prop": "transform",
+          "ref": "none",
+          "port": "matrix(1, 0, 0, 1, 0, 0)",
+          "deltaPx": null
+        },
+        {
+          "prop": "transition-property",
+          "ref": "all",
+          "port": "transform",
+          "deltaPx": null
+        },
+        {
+          "prop": "transition-duration",
+          "ref": "0s",
+          "port": "0.3s",
+          "deltaPx": 0.3
+        },
+        {
+          "prop": "overflow",
+          "ref": "hidden",
+          "port": "visible",
+          "deltaPx": null
         }
       ]
     },
     "timing": {
       "enterMs": {
-        "ref": 517.9,
-        "port": 523.5,
-        "delta": 5.6
+        "ref": 300.1,
+        "port": 315.5,
+        "delta": 15.4
       },
       "exitMs": {
-        "ref": 524.4,
-        "port": 509.1,
-        "delta": -15.3
+        "ref": 309.8,
+        "port": 310.4,
+        "delta": 0.6
       },
       "sampleMedianMs": {
-        "ref": 5.9,
-        "port": 6
+        "ref": 5.7,
+        "port": 6.3
       },
       "transition": {
         "ref": "all / 0s / ease",
-        "port": "all / 0s / ease"
+        "port": "transform / 0.3s / ease"
       }
     },
     "wire": {
       "refOps": [
-        "RemoveQueryFromEventStream",
-        "OnEventSubscription",
-        "GetCurrentUser",
         "GetPublicWorkspaceDataByDomain",
+        "TrackAnalytics",
+        "CheckUserExists",
+        "GetLoginTokenFromCredentials",
+        "getAuthTokensFromLoginToken",
+        "GetCurrentUser",
         "MyConnectedAccounts",
         "FindMinimalMetadata",
         "FindManyApplications",
+        "ObjectMetadataItems",
+        "FindAllViews",
+        "FindFieldsWidgetViews",
+        "FindTableWidgetViews",
+        "FindAllRecordPageLayouts",
+        "FindAllRecordFormPageLayouts",
+        "FindManyLogicFunctions",
+        "FindManyNavigationMenuItems",
+        "FindManyCommandMenuItems",
+        "FindManyFrontComponents",
+        "OnEventSubscription",
         "AddQueryToEventStream",
         "AggregateProbes",
         "FindManyProbes",
         "FindOneWorkspaceMember",
-        "TrackAnalytics",
-        "CheckUserExists",
-        "EmailPasswordResetLink",
-        "GetLoginTokenFromCredentials",
-        "getAuthTokensFromLoginToken"
+        "AggregatePeople",
+        "FindManyPeople"
       ],
       "portOps": [
         "PublicWorkspaceData",
@@ -2290,10 +1810,12 @@
         "FindAllViews",
         "FindFieldsWidgetViews",
         "FindTableWidgetViews",
+        "FindManyCommandMenuItems",
         "FindManyPeople",
         "AggregatePeople",
         "OnEventSubscription",
-        "AddQueryToEventStream"
+        "AddQueryToEventStream",
+        "Search"
       ],
       "refMutations": [],
       "portMutations": []
@@ -2303,39 +1825,30 @@
       "port": null
     },
     "route": {
-      "expected": "/welcome",
+      "expected": "/objects/people",
       "legal": [
-        "/welcome"
+        "/objects/people"
       ],
       "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
+        "ref": null,
+        "port": null
       },
       "timingPath": "open/exit-frames",
       "refShapes": {
-        "/welcome": 5
+        "/objects/people": 2
       },
       "portShapes": {
-        "/welcome": 5
+        "/objects/people": 2
       },
       "refOk": true,
       "portOk": true,
       "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome"
+        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
       ],
       "portLandedUrls": [
-        "http://127.0.0.1:3081/welcome",
-        "http://127.0.0.1:3081/welcome",
-        "http://127.0.0.1:3081/welcome",
-        "http://127.0.0.1:3081/welcome",
-        "http://127.0.0.1:3081/welcome"
+        "http://127.0.0.1:3041/objects/people",
+        "http://127.0.0.1:3041/objects/people"
       ],
       "refOffRoute": [],
       "portOffRoute": [],
@@ -2348,83 +1861,140 @@
     }
   },
   {
-    "scenario": "toast",
+    "scenario": "command-menu",
     "theme": "dark",
     "nodeCount": {
-      "ref": 19,
-      "port": 19
+      "ref": 114,
+      "port": 223
     },
     "rect": {
       "ref": {
-        "x": 1132,
-        "y": 834,
-        "w": 296,
-        "h": 54
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
       },
       "port": {
-        "x": 1132,
-        "y": 834,
-        "w": 296,
-        "h": 54
+        "x": 1040,
+        "y": 0,
+        "w": 400,
+        "h": 900
       }
     },
     "attrs": [
       {
-        "attr": "tabindex",
+        "attr": "data-state",
         "ref": null,
-        "port": "-1"
+        "port": "open"
+      },
+      {
+        "attr": "data-click-outside-id",
+        "ref": null,
+        "port": "command-menu"
       }
     ],
     "style": {
       "compared": 42,
-      "same": 41,
+      "same": 34,
       "differing": [
         {
+          "prop": "position",
+          "ref": "relative",
+          "port": "fixed",
+          "deltaPx": null
+        },
+        {
           "prop": "z-index",
-          "ref": "10002",
-          "port": "2147483647",
-          "deltaPx": 2147473645
+          "ref": "auto",
+          "port": "21",
+          "deltaPx": null
+        },
+        {
+          "prop": "left",
+          "ref": "0px",
+          "port": "1040px",
+          "deltaPx": 1040
+        },
+        {
+          "prop": "max-width",
+          "ref": "none",
+          "port": "1440px",
+          "deltaPx": null
+        },
+        {
+          "prop": "transform",
+          "ref": "none",
+          "port": "matrix(1, 0, 0, 1, 0, 0)",
+          "deltaPx": null
+        },
+        {
+          "prop": "transition-property",
+          "ref": "all",
+          "port": "transform",
+          "deltaPx": null
+        },
+        {
+          "prop": "transition-duration",
+          "ref": "0s",
+          "port": "0.3s",
+          "deltaPx": 0.3
+        },
+        {
+          "prop": "overflow",
+          "ref": "hidden",
+          "port": "visible",
+          "deltaPx": null
         }
       ]
     },
     "timing": {
       "enterMs": {
-        "ref": 491.8,
-        "port": 514.7,
-        "delta": 22.9
+        "ref": 294.6,
+        "port": 301,
+        "delta": 6.4
       },
       "exitMs": {
-        "ref": 503.6,
-        "port": 493,
-        "delta": -10.6
+        "ref": 316.9,
+        "port": 311.6,
+        "delta": -5.3
       },
       "sampleMedianMs": {
-        "ref": 5.9,
-        "port": 6
+        "ref": 5.6,
+        "port": 5.5
       },
       "transition": {
         "ref": "all / 0s / ease",
-        "port": "all / 0s / ease"
+        "port": "transform / 0.3s / ease"
       }
     },
     "wire": {
       "refOps": [
-        "RemoveQueryFromEventStream",
-        "OnEventSubscription",
-        "GetCurrentUser",
         "GetPublicWorkspaceDataByDomain",
+        "TrackAnalytics",
+        "CheckUserExists",
+        "GetLoginTokenFromCredentials",
+        "getAuthTokensFromLoginToken",
+        "GetCurrentUser",
         "MyConnectedAccounts",
         "FindMinimalMetadata",
         "FindManyApplications",
+        "ObjectMetadataItems",
+        "FindAllViews",
+        "FindFieldsWidgetViews",
+        "FindTableWidgetViews",
+        "FindAllRecordPageLayouts",
+        "FindAllRecordFormPageLayouts",
+        "FindManyLogicFunctions",
+        "FindManyNavigationMenuItems",
+        "FindManyCommandMenuItems",
+        "FindManyFrontComponents",
+        "OnEventSubscription",
         "AddQueryToEventStream",
         "AggregateProbes",
         "FindManyProbes",
         "FindOneWorkspaceMember",
-        "TrackAnalytics",
-        "CheckUserExists",
-        "EmailPasswordResetLink",
-        "GetLoginTokenFromCredentials",
-        "getAuthTokensFromLoginToken"
+        "AggregatePeople",
+        "FindManyPeople"
       ],
       "portOps": [
         "PublicWorkspaceData",
@@ -2432,10 +2002,12 @@
         "FindAllViews",
         "FindFieldsWidgetViews",
         "FindTableWidgetViews",
+        "FindManyCommandMenuItems",
         "FindManyPeople",
         "AggregatePeople",
         "OnEventSubscription",
-        "AddQueryToEventStream"
+        "AddQueryToEventStream",
+        "Search"
       ],
       "refMutations": [],
       "portMutations": []
@@ -2445,39 +2017,30 @@
       "port": null
     },
     "route": {
-      "expected": "/welcome",
+      "expected": "/objects/people",
       "legal": [
-        "/welcome"
+        "/objects/people"
       ],
       "recordMode": {
-        "ref": [
-          "SIDE_PANEL",
-          "USER_CHOICE|SIDE_PANEL|RECORD_PAGE"
-        ],
-        "port": "SIDE_PANEL"
+        "ref": null,
+        "port": null
       },
       "timingPath": "open/exit-frames",
       "refShapes": {
-        "/welcome": 5
+        "/objects/people": 2
       },
       "portShapes": {
-        "/welcome": 5
+        "/objects/people": 2
       },
       "refOk": true,
       "portOk": true,
       "refLandedUrls": [
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome",
-        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/welcome"
+        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people",
+        "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/people"
       ],
       "portLandedUrls": [
-        "http://127.0.0.1:3081/welcome",
-        "http://127.0.0.1:3081/welcome",
-        "http://127.0.0.1:3081/welcome",
-        "http://127.0.0.1:3081/welcome",
-        "http://127.0.0.1:3081/welcome"
+        "http://127.0.0.1:3041/objects/people",
+        "http://127.0.0.1:3041/objects/people"
       ],
       "refOffRoute": [],
       "portOffRoute": [],

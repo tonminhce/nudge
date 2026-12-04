@@ -1,0 +1,708 @@
+{
+  "legs": {
+    "port": {
+      "bool-at-first": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(first:true){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "float-at-first": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(first:1.5){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "int-var-at-filter-position": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query($f:Int!){ people(filter:$f){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {
+          "f": 5
+        }
+      },
+      "list-at-filter": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(filter:[1,2]){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "list-at-int-bang-in-first": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query($n:Int!){ people(first:$n){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {
+          "n": [
+            1,
+            2
+          ]
+        }
+      },
+      "list-at-offset": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(offset:[1,2], first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "list-at-string-bang-in-after": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query($x:String!){ people(after:$x, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {
+          "x": [
+            1,
+            2
+          ]
+        }
+      },
+      "list-at-string-bang-in-file-folder": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Argument \"fileFolder\" is required",
+        "query": "mutation($f:String!){ createFileUpload(filename:\"x.txt\", size:1.0, fileFolder:$f){ id } }",
+        "raw": "{\"data\":{\"createFileUpload\":null},\"errors\":[{\"message\":\"Argument \\\"fileFolder\\\" is required\",\"extensions\":{\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": null,
+        "variables": {
+          "f": [
+            "uploads"
+          ]
+        }
+      },
+      "list-at-string-bang-in-filter": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Sub field \"is\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.",
+        "query": "query($s:String!){ people(filter:{name:{is:$s}}, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Sub field \\\"is\\\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.\",\"extensions\":{\"userFriendlyMessage\":\"An error occurred.\",\"subCode\":\"INVALID_ARGS_FILTER\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_ARGS_FILTER",
+        "variables": {
+          "s": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "list-at-uuid-bang-in-after": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query($id:UUID!){ people(after:$id, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {
+          "id": [
+            1,
+            2
+          ]
+        }
+      },
+      "literal-list-at-after": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(after:[1,2], first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "literal-list-at-before": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(before:[1,2], first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "literal-list-at-first": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(first:[1,2]){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "literal-list-at-last": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(last:[1,2]){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "literal-string-at-first": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(first:\"one\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "null-at-first": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(first:null){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "numeric-string-at-first": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(first:\"10\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "order-after-and-first-both-bad": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(after:[1], first:\"x\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "order-filter-and-first-both-bad": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(filter:5, first:\"x\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "order-last-and-first-both-bad": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(last:\"x\", first:\"y\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "scalar-at-order-by": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"orderBy\" must be an array",
+        "query": "query{ people(orderBy:5, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"orderBy\\\" must be an array\",\"extensions\":{\"userFriendlyMessage\":\"An error occurred.\",\"subCode\":\"INVALID_QUERY_INPUT\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "scalar-at-uuid-bang-in-after": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid cursor: b7f2c1d0-1111-4aaa-8bbb-0123456789ab",
+        "query": "query($id:UUID!){ people(after:$id, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid cursor: b7f2c1d0-1111-4aaa-8bbb-0123456789ab\",\"extensions\":{\"userFriendlyMessage\":\"An error occurred.\",\"subCode\":\"INVALID_CURSOR\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_CURSOR",
+        "variables": {
+          "id": "b7f2c1d0-1111-4aaa-8bbb-0123456789ab"
+        }
+      },
+      "string-at-filter": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(filter:\"x\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "string-at-order-by": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"orderBy\" must be an array",
+        "query": "query{ people(orderBy:\"name\", first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"orderBy\\\" must be an array\",\"extensions\":{\"userFriendlyMessage\":\"An error occurred.\",\"subCode\":\"INVALID_QUERY_INPUT\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "string-var-at-composite-name-position": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Filter for field \"name\" must have exactly one operator",
+        "query": "query($s:String!){ people(filter:{name:$s}, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Filter for field \\\"name\\\" must have exactly one operator\",\"extensions\":{\"userFriendlyMessage\":\"An error occurred.\",\"subCode\":\"INVALID_ARGS_FILTER\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_ARGS_FILTER",
+        "variables": {
+          "s": "x"
+        }
+      },
+      "string-var-at-first-position": {
+        "code": null,
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query($n:String!){ people(first:$n){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"8136c07b-d9fe-4972-ba5e-a44ae47ae287\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {
+          "n": "one"
+        }
+      }
+    },
+    "reference": {
+      "bool-at-first": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query{ people(first:true){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "float-at-first": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "invalid input syntax for type bigint: \"2.5\"",
+        "query": "query{ people(first:1.5){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"invalid input syntax for type bigint: \\\"2.5\\\"\",\"extensions\":{\"userFriendlyMessage\":\"Invalid input provided.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "int-var-at-filter-position": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"filter\" must be an object",
+        "query": "query($f:Int!){ people(filter:$f){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"filter\\\" must be an object\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {
+          "f": 5
+        }
+      },
+      "list-at-filter": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"filter\" must be an object",
+        "query": "query{ people(filter:[1,2]){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"filter\\\" must be an object\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "list-at-int-bang-in-first": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query($n:Int!){ people(first:$n){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {
+          "n": [
+            1,
+            2
+          ]
+        }
+      },
+      "list-at-offset": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"offset\" must be a number",
+        "query": "query{ people(offset:[1,2], first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"offset\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "list-at-string-bang-in-after": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"after\" must be a string",
+        "query": "query($x:String!){ people(after:$x, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"after\\\" must be a string\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {
+          "x": [
+            1,
+            2
+          ]
+        }
+      },
+      "list-at-string-bang-in-file-folder": {
+        "code": "GRAPHQL_VALIDATION_FAILED",
+        "contentType": "application/json; charset=utf-8",
+        "hasDataKey": false,
+        "locations": [
+          {
+            "column": 23,
+            "line": 1
+          }
+        ],
+        "message": "Cannot query field \"createFileUpload\" on type \"Mutation\".",
+        "query": "mutation($f:String!){ createFileUpload(filename:\"x.txt\", size:1.0, fileFolder:$f){ id } }",
+        "raw": "{\"errors\":[{\"message\":\"Cannot query field \\\"createFileUpload\\\" on type \\\"Mutation\\\".\",\"locations\":[{\"line\":1,\"column\":23}],\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]}",
+        "status": 200,
+        "subCode": null,
+        "variables": {
+          "f": [
+            "uploads"
+          ]
+        }
+      },
+      "list-at-string-bang-in-filter": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Sub field \"is\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.",
+        "query": "query($s:String!){ people(filter:{name:{is:$s}}, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Sub field \\\"is\\\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.\",\"extensions\":{\"subCode\":\"INVALID_ARGS_FILTER\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_ARGS_FILTER",
+        "variables": {
+          "s": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "list-at-uuid-bang-in-after": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"after\" must be a string",
+        "query": "query($id:UUID!){ people(after:$id, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"after\\\" must be a string\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {
+          "id": [
+            1,
+            2
+          ]
+        }
+      },
+      "literal-list-at-after": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"after\" must be a string",
+        "query": "query{ people(after:[1,2], first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"after\\\" must be a string\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "literal-list-at-before": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"before\" must be a string",
+        "query": "query{ people(before:[1,2], first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"before\\\" must be a string\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "literal-list-at-first": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query{ people(first:[1,2]){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "literal-list-at-last": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"last\" must be a number",
+        "query": "query{ people(last:[1,2]){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"last\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "literal-string-at-first": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query{ people(first:\"one\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "null-at-first": {
+        "code": null,
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": null,
+        "query": "query{ people(first:null){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":{\"edges\":[{\"node\":{\"id\":\"bc41a498-9c3b-44b7-a7b4-29d3b31af2ed\"}}]}}}",
+        "status": 200,
+        "subCode": null,
+        "variables": {}
+      },
+      "numeric-string-at-first": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query{ people(first:\"10\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "order-after-and-first-both-bad": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query{ people(after:[1], first:\"x\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "order-filter-and-first-both-bad": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query{ people(filter:5, first:\"x\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "order-last-and-first-both-bad": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query{ people(last:\"x\", first:\"y\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "scalar-at-order-by": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"orderBy\" must be an array",
+        "query": "query{ people(orderBy:5, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"orderBy\\\" must be an array\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "scalar-at-uuid-bang-in-after": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid cursor: b7f2c1d0-1111-4aaa-8bbb-0123456789ab",
+        "query": "query($id:UUID!){ people(after:$id, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid cursor: b7f2c1d0-1111-4aaa-8bbb-0123456789ab\",\"extensions\":{\"subCode\":\"INVALID_CURSOR\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_CURSOR",
+        "variables": {
+          "id": "b7f2c1d0-1111-4aaa-8bbb-0123456789ab"
+        }
+      },
+      "string-at-filter": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"filter\" must be an object",
+        "query": "query{ people(filter:\"x\"){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"filter\\\" must be an object\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "string-at-order-by": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"orderBy\" must be an array",
+        "query": "query{ people(orderBy:\"name\", first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"orderBy\\\" must be an array\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {}
+      },
+      "string-var-at-composite-name-position": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Sub field \"0\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.",
+        "query": "query($s:String!){ people(filter:{name:$s}, first:1){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Sub field \\\"0\\\" not found for composite type: FULL_NAME. Available sub fields: firstName, lastName.\",\"extensions\":{\"subCode\":\"INVALID_ARGS_FILTER\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_ARGS_FILTER",
+        "variables": {
+          "s": "x"
+        }
+      },
+      "string-var-at-first-position": {
+        "code": "BAD_USER_INPUT",
+        "contentType": "application/json",
+        "hasDataKey": true,
+        "locations": null,
+        "message": "Invalid argument: \"first\" must be a number",
+        "query": "query($n:String!){ people(first:$n){ edges { node { id } } } }",
+        "raw": "{\"data\":{\"people\":null},\"errors\":[{\"message\":\"Invalid argument: \\\"first\\\" must be a number\",\"extensions\":{\"subCode\":\"INVALID_QUERY_INPUT\",\"userFriendlyMessage\":\"An error occurred.\",\"code\":\"BAD_USER_INPUT\"}}]}",
+        "status": 200,
+        "subCode": "INVALID_QUERY_INPUT",
+        "variables": {
+          "n": "one"
+        }
+      }
+    }
+  },
+  "measuredAt": "2026-12-03T12:14:18.607474+00:00",
+  "portBase": "http://127.0.0.1:3091",
+  "portBuildLabel": "lane-da9d5494",
+  "portGitSha": "da9d5494e329053d0380c45b4a41969b3f093a3c",
+  "readsOnly": true,
+  "referenceBase": "http://127.0.0.1:3001",
+  "referenceHostHeader": "ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001"
+}

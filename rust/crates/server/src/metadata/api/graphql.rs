@@ -85,6 +85,16 @@ pub fn lit_from_json(value: &Value) -> Lit {
 }
 
 #[derive(Debug, Clone, PartialEq)]
+pub struct ArgumentNode {
+    pub name: String,
+    pub value: Lit,
+    pub line: usize,
+    pub column: usize,
+    pub value_line: usize,
+    pub value_column: usize,
+}
+
+#[derive(Debug, Clone, PartialEq)]
 pub struct VariableDefinition {
     pub name: String,
     pub type_ref: String,
@@ -123,7 +133,7 @@ pub struct FragmentDefinition {
 pub struct ParsedDocument {
     pub operations: Vec<ParsedOperation>,
     pub fragments: HashMap<String, FragmentDefinition>,
-    pub root_arg_lits: Vec<(String, Vec<(String, Lit)>)>,
+    pub root_arg_lits: Vec<(String, Vec<ArgumentNode>)>,
     pub unresolved_variables: Vec<UnresolvedVariable>,
 }
 
@@ -241,7 +251,7 @@ fn integral_int_variable_rewrites(
 pub struct SelectedOperation {
     pub kind: OperationKind,
     pub field: FieldSelection,
-    pub arg_lits: Vec<(String, Lit)>,
+    pub arg_lits: Vec<ArgumentNode>,
 }
 
 pub fn select_operation(request: &ExecutionRequest) -> Result<SelectedOperation, GraphQlError> {
@@ -658,7 +668,7 @@ fn parse_document(
 struct Parser<'a> {
     input: &'a [u8],
     position: usize,
-    field_lits: Vec<(String, Vec<(String, Lit)>)>,
+    field_lits: Vec<(String, Vec<ArgumentNode>)>,
     lenient_variables: bool,
     unresolved_variables: Vec<UnresolvedVariable>,
     used_variables: Vec<String>,
@@ -1182,11 +1192,11 @@ impl<'a> Parser<'a> {
         let mut arguments: Vec<(String, Value)> = Vec::new();
 
         if self.peek_byte_after_skipping() == Some(b'(') {
-            let lits = self.parse_arguments(variables, false, &scope.variables)?;
-            self.field_lits.push((name.clone(), lits.clone()));
-            arguments = lits
+            let nodes = self.parse_arguments(variables, false, &scope.variables)?;
+            self.field_lits.push((name.clone(), nodes.clone()));
+            arguments = nodes
                 .into_iter()
-                .map(|(arg, lit)| (arg, lit.value))
+                .map(|node| (node.name, node.value.value))
                 .collect();
         }
 
@@ -1226,7 +1236,7 @@ impl<'a> Parser<'a> {
         variables: &Value,
         allow_unresolved: bool,
         scope_variables: &[(String, Value)],
-    ) -> Result<Vec<(String, Lit)>, GraphQlError> {
+    ) -> Result<Vec<ArgumentNode>, GraphQlError> {
         self.expect_byte(b'(')?;
 
         let mut arguments = Vec::new();
@@ -1240,13 +1250,23 @@ impl<'a> Parser<'a> {
                 return Ok(arguments);
             }
 
+            let (line, column) = self.line_column(self.position);
             let name = self.read_name()?;
 
             self.expect_byte(b':')?;
+            self.skip_insignificant();
 
+            let (value_line, value_column) = self.line_column(self.position);
             let value = self.parse_lit(variables, allow_unresolved, scope_variables)?;
 
-            arguments.push((name, value));
+            arguments.push(ArgumentNode {
+                name,
+                value,
+                line,
+                column,
+                value_line,
+                value_column,
+            });
         }
     }
 

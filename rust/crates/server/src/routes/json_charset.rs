@@ -5,7 +5,7 @@ use axum::http::StatusCode;
 use axum::http::{HeaderValue, Response};
 use axum::middleware::Next;
 
-const CHARSET_JSON: &str = "application/json; charset=utf-8";
+pub(crate) const CHARSET_JSON: &str = "application/json; charset=utf-8";
 const BARE_JSON: &str = "application/json";
 
 fn keeps_bare_content_type(path: &str, status: StatusCode) -> bool {

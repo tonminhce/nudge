@@ -1,0 +1,14 @@
+HTTP/1.1 200 OK
+X-Powered-By: Express
+Vary: Origin
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: WWW-Authenticate
+Content-Type: application/json; charset=utf-8
+Content-Length: 1917
+ETag: W/"77d-GMPy2sQT8tCN7RFUHx+g2qEAmDw"
+Date: Thu, 03 Dec 2026 12:24:04 GMT
+Connection: keep-alive
+Keep-Alive: timeout=65
+
+{"data":{"companies":[{"id":"5ce57075-dffa-4c86-9703-1b6cf6c5fdf7","updatedBy":{"source":"MANUAL","workspaceMemberId":"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1","name":" ","context":{}},"domainName":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"name":"Initech","accountOwnerId":null,"address":{"addressStreet1":"","addressStreet2":"","addressCity":"","addressPostcode":"","addressState":"","addressCountry":"","addressLat":null,"addressLng":null},"linkedinLink":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"createdBy":{"source":"MANUAL","workspaceMemberId":"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1","name":" ","context":{}},"annualRevenue":{"amountMicros":null,"currencyCode":null},"deletedAt":null,"updatedAt":"2026-11-28T16:44:12.611Z","position":-1,"searchVector":"'initech':1","createdAt":"2026-11-28T16:44:12.611Z"},{"id":"f9f99349-5a48-4c52-8482-b64b8a501b0a","updatedBy":{"source":"MANUAL","workspaceMemberId":"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1","name":" ","context":{}},"domainName":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"name":"Acme Corp","accountOwnerId":null,"address":{"addressStreet1":"","addressStreet2":"","addressCity":"","addressPostcode":"","addressState":"","addressCountry":"","addressLat":null,"addressLng":null},"linkedinLink":{"primaryLinkLabel":"","primaryLinkUrl":"","secondaryLinks":[]},"createdBy":{"source":"MANUAL","workspaceMemberId":"6e5b7f0a-8832-4b66-8452-e7f3309ba7d1","name":" ","context":{}},"annualRevenue":{"amountMicros":null,"currencyCode":null},"deletedAt":null,"updatedAt":"2026-11-28T16:44:12.596Z","position":0,"searchVector":"'acme':1 'corp':2","createdAt":"2026-11-28T16:44:12.596Z"}]},"totalCount":2,"pageInfo":{"startCursor":"eyJpZCI6IjVjZTU3MDc1LWRmZmEtNGM4Ni05NzAzLTFiNmNmNmM1ZmRmNyJ9","endCursor":"eyJpZCI6ImY5Zjk5MzQ5LTVhNDgtNGM1Mi04NDgyLWI2NGI4YTUwMWIwYSJ9","hasNextPage":false,"hasPreviousPage":false}}

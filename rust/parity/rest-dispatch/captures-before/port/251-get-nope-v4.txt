@@ -1,0 +1,12 @@
+HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+etag: W/"66-WudY6YQ1YBMnEg9a/AAorhjmOsI"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+content-length: 102
+date: Thu, 03 Dec 2026 12:16:43 GMT
+
+{"statusCode":400,"error":"BadRequestException","messages":["object 'nope' not found. eg: companies"]}

@@ -212,6 +212,50 @@ async fn graphql_get_response(
     .await
 }
 
+pub(crate) enum IntrospectionOutcome {
+    Errors(Vec<Value>),
+    Answer(Value),
+    None,
+}
+
+pub(crate) fn introspection_outcome(
+    field: &FieldSelection,
+    kind: OperationKind,
+    signed: bool,
+) -> IntrospectionOutcome {
+    let mut errors = if signed {
+        selection::introspection_errors_signed(field, kind)
+    } else {
+        selection::introspection_errors(field, kind)
+    };
+
+    if !errors.is_empty() {
+        if !signed {
+            selection::hide_suggestions(&mut errors);
+        }
+
+        return IntrospectionOutcome::Errors(
+            errors
+                .iter()
+                .map(GraphQlError::to_json)
+                .collect::<Vec<Value>>(),
+        );
+    }
+
+    if signed && kind == OperationKind::Query && selection::type_introspection_root(field) {
+        return IntrospectionOutcome::Answer(json!({
+            "data": {
+                field.response_key(): selection::introspection_type_answer(
+                    field.argument("name"),
+                    &field.selection,
+                )
+            }
+        }));
+    }
+
+    IntrospectionOutcome::None
+}
+
 async fn execute_metadata_request(
     state: AppState,
     mut parts: axum::http::request::Parts,
@@ -254,24 +298,22 @@ async fn execute_metadata_request(
     let type_names = root.type_names;
     let selected = root.root;
     let typename_root = selection::is_root_typename(&selected.field, selected.kind);
+    let signed = has_bearer_token(&parts.headers);
     let mut field_errors: Vec<Value> = Vec::new();
 
     if !typename_root {
-        let mut introspection_errors =
-            selection::introspection_errors(&selected.field, selected.kind);
-
-        if !introspection_errors.is_empty() {
-            if !has_bearer_token(&parts.headers) {
-                selection::hide_suggestions(&mut introspection_errors);
+        match introspection_outcome(&selected.field, selected.kind, signed) {
+            IntrospectionOutcome::Errors(errors) => field_errors = errors,
+            IntrospectionOutcome::Answer(body) => {
+                return graphql_json_response(StatusCode::OK, &parts.headers, body);
             }
-
-            field_errors = introspection_errors
-                .iter()
-                .map(GraphQlError::to_json)
-                .collect::<Vec<Value>>();
-        } else if !operation_kind::serves_root(&selected.field.name, selected.kind) {
-            field_errors =
-                vec![unknown_root_rejection(&selected.field, selected.kind)["errors"][0].clone()];
+            IntrospectionOutcome::None => {
+                if !operation_kind::serves_root(&selected.field.name, selected.kind) {
+                    field_errors = vec![unknown_root_rejection(&selected.field, selected.kind)
+                        ["errors"][0]
+                        .clone()];
+                }
+            }
         }
     }
 
@@ -989,6 +1031,87 @@ mod tests {
     use super::*;
     use crate::metadata::api::graphql::parse_request;
     use crate::metadata::api::graphql::select_operation;
+
+    fn selected_field(query: &str) -> FieldSelection {
+        let request = parse_request(GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: None,
+            variables: Some(json!({})),
+            extensions: None,
+        })
+        .expect("parse");
+        select_operation(&request).expect("select").field
+    }
+
+    #[test]
+    fn a_signed_introspection_outcome_answers_the_type_root() {
+        let field = selected_field(
+            "query T { __type(name: \"WorkflowActionType\") { kind name enumValues { name } } }",
+        );
+
+        let IntrospectionOutcome::Answer(body) =
+            introspection_outcome(&field, OperationKind::Query, true)
+        else {
+            panic!("the signed type root answers");
+        };
+
+        let Value::Object(data) = &body else {
+            panic!("the answer carries data");
+        };
+        let Value::Object(inner) = &data["data"] else {
+            panic!("the answer nests under data");
+        };
+        let Value::Object(answered) = &inner["__type"] else {
+            panic!("the answer nests under __type");
+        };
+        assert_eq!(answered["kind"], json!("ENUM"));
+        assert_eq!(answered["name"], json!("WorkflowActionType"));
+        let values = answered["enumValues"].as_array().expect("enum values");
+        assert_eq!(values.len(), 23);
+        assert_eq!(values[0], json!({"name": "CODE"}));
+        assert_eq!(values[22], json!({"name": "WAIT_FOR_EVENT"}));
+
+        let unknown = selected_field("query T { __type(name: \"NotARealTypeZzz\") { kind name } }");
+        let IntrospectionOutcome::Answer(miss) =
+            introspection_outcome(&unknown, OperationKind::Query, true)
+        else {
+            panic!("the unknown name still answers");
+        };
+        assert_eq!(miss["data"]["__type"], Value::Null);
+    }
+
+    #[test]
+    fn the_introspection_outcome_keeps_the_credential_boundaries() {
+        let unsigned =
+            selected_field("query T { __type(name: \"WorkflowActionType\") { kind name } }");
+        let IntrospectionOutcome::Errors(errors) =
+            introspection_outcome(&unsigned, OperationKind::Query, false)
+        else {
+            panic!("the credential-less refusal stands");
+        };
+        assert_eq!(errors.len(), 2);
+        assert_eq!(
+            errors[0]["message"],
+            json!("GraphQL introspection has been disabled, but the requested query contained the field \"__type\".")
+        );
+        assert_eq!(
+            errors[1]["message"],
+            json!("GraphQL introspection has been disabled, but the requested query contained the field \"kind\".")
+        );
+
+        let schema = selected_field("query T { __schema { queryType { name } } }");
+        assert!(matches!(
+            introspection_outcome(&schema, OperationKind::Query, true),
+            IntrospectionOutcome::Errors(_)
+        ));
+
+        let mutation =
+            selected_field("mutation M { __type(name: \"WorkflowActionType\") { name } }");
+        assert!(matches!(
+            introspection_outcome(&mutation, OperationKind::Mutation, true),
+            IntrospectionOutcome::None
+        ));
+    }
 
     fn rejected_root_message(root: &str, kind: OperationKind) -> String {
         let field = FieldSelection {

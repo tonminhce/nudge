@@ -1,0 +1,17 @@
+=== C1-control-always-usable ===
+RC=1 fail_lines=6
+FAIL fidelity: a fixture control that diverges left the run usable, so a harness comparing two different fixtures would publish framing parity
+FAIL fidelity: a fixture control that was never probed reads as usable, so an empty sample would clear the leg
+FAIL fidelity: a diverging fixture control does not file the row as a measurement gap naming the control: ''
+C1-control-always-usable_RC=1
+=== C4-unreachable-silent ===
+RC=1 fail_lines=1
+FAIL fidelity: the coercion leg either emits rows outside the control gate or stays quiet when neither responder answered: 2 add call(s)
+C4-unreachable-silent_RC=1
+RESTORED_IDENTICAL=1
+FINAL_FIDELITY_SELFTEST_RC=0
+FINAL_ROUTE_SELFTEST_RC=0
+FINAL_BATCH_ROUTE_SELFTEST_RC=0
+FINAL_DISPATCH_CLEAR_SELFTEST_RC=0
+FINAL_DIFFER_DIRTY_LINES=1
+MUTC_DONE=2026-12-03T14:37:28Z

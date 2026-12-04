@@ -193,8 +193,6 @@ pub fn Toast(
     let toast_id = next_dom_id("toast");
     #[cfg(target_arch = "wasm32")]
     if let Some(on_dismiss) = on_dismiss {
-        let exiting = exiting;
-        let is_paused = is_paused;
         let duration = countdown_duration;
         let performance = web_sys::window()
             .and_then(|window| window.performance())

@@ -1,0 +1,3 @@
+FAIL fidelity: a coercion answer differing only in extensions.code is not reported as a code divergence: []
+FAIL fidelity: a coercion answer differing in status and message reports ['status ref=200 port=400'], so a message-only divergence could hide behind the status
+differ-fidelity-selftest: 2 check(s) failed

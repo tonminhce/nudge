@@ -1,0 +1,12 @@
+HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+etag: W/"df-FxZMY/uUUxDEdq6yATIKSOaFhFk"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+content-length: 223
+date: Thu, 03 Dec 2026 12:24:05 GMT
+
+{"statusCode":400,"error":"BadRequestException","messages":["Query path '/rest/batch/companies/a2d3a72a-ef7e-4bd4-948d-66bab379e0cc' invalid. Valid examples: /rest/companies/id or /rest/companies or /rest/batch/companies"]}

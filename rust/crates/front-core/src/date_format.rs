@@ -13,6 +13,9 @@ const MONTH_ABBREVIATIONS: [&str; 12] = [
 ];
 
 const MILLISECONDS_PER_DAY: i64 = 86_400_000;
+const MINUTES_IN_DAY: i64 = 1_440;
+const MINUTES_IN_ALMOST_TWO_DAYS: i64 = 2_520;
+const MINUTES_IN_MONTH: i64 = 43_200;
 const SYSTEM_TIMEZONE: &str = "system";
 
 #[cfg(target_arch = "wasm32")]
@@ -33,18 +36,14 @@ mod browser {
             .ok()?
             .dyn_into::<js_sys::Function>()
             .ok()?;
-        let argv = js_sys::Array::new();
-        if !pairs.is_empty() {
-            let options = js_sys::Object::new();
-            for (key, value) in pairs {
-                let _ = js_sys::Reflect::set(
-                    &options,
-                    &JsValue::from_str(key),
-                    &JsValue::from_str(value),
-                );
-            }
-            argv.push(&options.into());
+        let options = js_sys::Object::new();
+        for (key, value) in pairs {
+            let _ =
+                js_sys::Reflect::set(&options, &JsValue::from_str(key), &JsValue::from_str(value));
         }
+        let argv = js_sys::Array::new();
+        argv.push(&JsValue::UNDEFINED);
+        argv.push(&options.into());
         js_sys::Reflect::construct(&constructor, &argv)
             .ok()?
             .dyn_into::<js_sys::Object>()
@@ -235,7 +234,7 @@ pub fn format_date(settings: Option<&Value>, value: &str, now_millis: i64) -> St
             0 => String::from("Today"),
             1 => String::from("Yesterday"),
             -1 => String::from("Tomorrow"),
-            _ => relative_distance_days(days_in_past),
+            _ => relative_distance_days(days_in_past, date, now),
         };
     }
     format!(
@@ -247,7 +246,18 @@ pub fn format_date(settings: Option<&Value>, value: &str, now_millis: i64) -> St
 }
 
 pub fn relative_distance(target: DateTime<Utc>, now: DateTime<Utc>) -> String {
-    relative_distance_in_zone(target, now, target, now)
+    let milliseconds = (now - target).num_milliseconds();
+    let distance = format_distance(
+        milliseconds.abs(),
+        target.date_naive(),
+        now.date_naive(),
+        true,
+    );
+    if milliseconds < 0 {
+        format!("in {distance}")
+    } else {
+        format!("{distance} ago")
+    }
 }
 
 fn relative_distance_in_zone(
@@ -256,12 +266,21 @@ fn relative_distance_in_zone(
     local_target: DateTime<Utc>,
     local_now: DateTime<Utc>,
 ) -> String {
-    let days_in_past = (local_now.date_naive() - local_target.date_naive()).num_days();
-    if days_in_past.abs() >= 1 {
-        return relative_distance_days(days_in_past);
-    }
     let milliseconds = (now - target).num_milliseconds();
-    let distance = format_distance(milliseconds.abs());
+    let days_in_past = (local_now.date_naive() - local_target.date_naive()).num_days();
+    if days_in_past.abs() >= 1 && milliseconds.abs() >= MILLISECONDS_PER_DAY {
+        return relative_distance_days(
+            days_in_past,
+            local_target.date_naive(),
+            local_now.date_naive(),
+        );
+    }
+    let distance = format_distance(
+        milliseconds.abs(),
+        local_target.date_naive(),
+        local_now.date_naive(),
+        false,
+    );
     if milliseconds < 0 {
         format!("in {distance}")
     } else {
@@ -269,8 +288,13 @@ fn relative_distance_in_zone(
     }
 }
 
-fn relative_distance_days(days_in_past: i64) -> String {
-    let distance = format_distance(days_in_past.abs() * MILLISECONDS_PER_DAY);
+fn relative_distance_days(days_in_past: i64, left: NaiveDate, right: NaiveDate) -> String {
+    let distance = format_distance(
+        days_in_past.abs() * MILLISECONDS_PER_DAY,
+        left,
+        right,
+        false,
+    );
     if days_in_past < 0 {
         format!("in {distance}")
     } else {
@@ -278,12 +302,50 @@ fn relative_distance_days(days_in_past: i64) -> String {
     }
 }
 
-fn format_distance(milliseconds: i64) -> String {
-    let minutes = (milliseconds as f64 / 60_000.0).round() as i64;
-    if minutes < 1 {
-        return String::from("less than a minute");
+fn whole_months_between(left: NaiveDate, right: NaiveDate) -> i64 {
+    let (earlier, later) = if left <= right {
+        (left, right)
+    } else {
+        (right, left)
+    };
+    let mut months = (later.year() as i64 - earlier.year() as i64) * 12
+        + (later.month() as i64 - earlier.month() as i64);
+    if (later.day() as i64) < (earlier.day() as i64) {
+        months -= 1;
     }
+    months.abs()
+}
+
+fn format_distance(
+    milliseconds: i64,
+    left: NaiveDate,
+    right: NaiveDate,
+    include_seconds: bool,
+) -> String {
+    let seconds = milliseconds / 1_000;
+    let minutes = (seconds as f64 / 60.0).round() as i64;
     if minutes < 2 {
+        if include_seconds {
+            if seconds < 5 {
+                return String::from("less than 5 seconds");
+            }
+            if seconds < 10 {
+                return String::from("less than 10 seconds");
+            }
+            if seconds < 20 {
+                return String::from("less than 20 seconds");
+            }
+            if seconds < 40 {
+                return String::from("half a minute");
+            }
+            if seconds < 60 {
+                return String::from("less than a minute");
+            }
+            return String::from("1 minute");
+        }
+        if minutes < 1 {
+            return String::from("less than a minute");
+        }
         return String::from("1 minute");
     }
     if minutes < 45 {
@@ -292,30 +354,51 @@ fn format_distance(milliseconds: i64) -> String {
     if minutes < 90 {
         return String::from("about 1 hour");
     }
-    let hours = (minutes as f64 / 60.0).round() as i64;
-    if hours < 24 {
-        return format!("about {hours} hours");
+    if minutes < MINUTES_IN_DAY {
+        return format!("about {} hours", (minutes as f64 / 60.0).round() as i64);
     }
-    let days = (hours as f64 / 24.0).round() as i64;
-    if days <= 1 {
+    if minutes < MINUTES_IN_ALMOST_TWO_DAYS {
         return String::from("1 day");
     }
-    if days < 30 {
-        return format!("{days} days");
+    if minutes < MINUTES_IN_MONTH {
+        return format!(
+            "{} days",
+            (minutes as f64 / MINUTES_IN_DAY as f64).round() as i64
+        );
     }
-    if days < 365 {
-        let months = (days as f64 / 30.0).round() as i64;
-        return if months <= 1 {
-            String::from("about 1 month")
-        } else {
-            format!("about {months} months")
-        };
+    if minutes < MINUTES_IN_MONTH * 2 {
+        let months = (minutes as f64 / MINUTES_IN_MONTH as f64).round() as i64;
+        if months < 2 {
+            return String::from("about 1 month");
+        }
+        return format!("about {months} months");
     }
-    let years = (days as f64 / 365.0).round() as i64;
-    if years <= 1 {
-        String::from("about 1 year")
+    if whole_months_between(left, right) < 12 {
+        return format!(
+            "{} months",
+            (minutes as f64 / MINUTES_IN_MONTH as f64).round() as i64
+        );
+    }
+    let months = whole_months_between(left, right);
+    let years = months / 12;
+    let rest = months % 12;
+    if rest < 3 {
+        if years < 2 {
+            return String::from("about 1 year");
+        }
+        return format!("about {years} years");
+    }
+    if rest < 9 {
+        if years < 2 {
+            return String::from("over 1 year");
+        }
+        return format!("over {years} years");
+    }
+    let almost = years + 1;
+    if almost < 2 {
+        String::from("almost 1 year")
     } else {
-        format!("about {years} years")
+        format!("almost {almost} years")
     }
 }
 
@@ -546,6 +629,211 @@ mod tests {
                 "label band at {target}"
             );
         }
+    }
+
+    const REFERENCE_ZONES: [(&str, i64); 4] = [
+        ("UTC", 0),
+        ("Asia_Tokyo", 540),
+        ("Asia_Saigon", 420),
+        ("America_Los_Angeles", -480),
+    ];
+
+    fn band_rows(source: &str) -> Vec<Value> {
+        serde_json::from_str::<Value>(source).expect("reference band table json")["rows"]
+            .as_array()
+            .expect("reference band table rows")
+            .clone()
+    }
+
+    fn band_documents() -> Vec<(String, Value)> {
+        let legacy = serde_json::from_str::<Value>(include_str!(
+            "../../../parity/relative-tz/reference-band-table.json"
+        ))
+        .expect("legacy band table json");
+        let extended = serde_json::from_str::<Value>(include_str!(
+            "../../../parity/relative-tz/reference-band-table-extended.json"
+        ))
+        .expect("extended band table json");
+        let edges = serde_json::from_str::<Value>(include_str!(
+            "../../../parity/relative-tz/reference-band-table-edge-bases.json"
+        ))
+        .expect("edge band tables json");
+        let mut documents = vec![
+            (String::from("legacy"), legacy),
+            (String::from("extended"), extended),
+        ];
+        for entry in edges["tables"].as_array().expect("edge tables") {
+            let base = entry["baseIso"].as_str().expect("edge baseIso").to_string();
+            documents.push((format!("edge-bases:{base}"), entry.clone()));
+        }
+        documents
+    }
+
+    fn band_dump(table: &str, row: &Value, now: DateTime<Utc>) -> Value {
+        let (target, text) = row_target(row);
+        let settings = relative_settings();
+        let mut zones = serde_json::Map::new();
+        for (zone, offset) in REFERENCE_ZONES.iter() {
+            zones.insert(
+                String::from(*zone),
+                Value::String(format_date_time_at(
+                    Some(&settings),
+                    text,
+                    now.timestamp_millis(),
+                    &viewer(*offset),
+                )),
+            );
+        }
+        json!({
+            "table": table,
+            "offset": row["offset"],
+            "targetIso": text,
+            "nowIso": now.to_rfc3339_opts(chrono::SecondsFormat::Millis, true),
+            "label": relative_distance(target, now),
+            "fieldByZone": Value::Object(zones),
+        })
+    }
+
+    fn row_millis(row: &Value) -> i64 {
+        row["offsetMillis"].as_i64().expect("offsetMillis")
+    }
+
+    fn row_target(row: &Value) -> (DateTime<Utc>, &str) {
+        let text = row["targetIso"].as_str().expect("targetIso");
+        (instant(text), text)
+    }
+
+    fn row_offset(row: &Value) -> String {
+        row["offset"].as_str().unwrap_or("?").to_string()
+    }
+
+    #[test]
+    fn the_relative_label_matches_every_moving_anchor_reference_band() {
+        let rows = band_rows(include_str!(
+            "../../../parity/relative-tz/reference-band-table.json"
+        ));
+        assert!(
+            rows.len() >= 37,
+            "reference band rows measured: {}",
+            rows.len()
+        );
+        for row in rows {
+            let (target, _) = row_target(&row);
+            let expected = row["labelPath"].as_str().expect("labelPath");
+            assert_eq!(
+                relative_distance(target, target + Duration::milliseconds(row_millis(&row))),
+                expected,
+                "label band at {}",
+                row_offset(&row)
+            );
+        }
+    }
+
+    #[test]
+    fn the_relative_label_matches_every_fixed_base_reference_band() {
+        let table = serde_json::from_str::<Value>(include_str!(
+            "../../../parity/relative-tz/reference-band-table-extended.json"
+        ))
+        .expect("extended band table json");
+        let base = instant(table["baseIso"].as_str().expect("baseIso"));
+        let rows = table["rows"].as_array().expect("extended rows").clone();
+        assert!(
+            rows.len() >= 74,
+            "extended band rows measured: {}",
+            rows.len()
+        );
+        for row in rows {
+            let (target, _) = row_target(&row);
+            assert_eq!(
+                relative_distance(target, base),
+                row["labelPath"].as_str().expect("labelPath"),
+                "extended label band at {}",
+                row_offset(&row)
+            );
+        }
+    }
+
+    #[test]
+    fn the_field_display_bands_follow_the_viewer_zone_without_seconds_tiers() {
+        let table = serde_json::from_str::<Value>(include_str!(
+            "../../../parity/relative-tz/reference-band-table-extended.json"
+        ))
+        .expect("extended band table json");
+        let base = instant(table["baseIso"].as_str().expect("baseIso"));
+        let rows = table["rows"].as_array().expect("extended rows").clone();
+        let mut scored = 0_usize;
+        for row in rows.iter() {
+            let (target, text) = row_target(row);
+            let field = &row["relativeFieldDateByZone"];
+            if field.is_null() {
+                continue;
+            }
+            scored += 1;
+            for (zone, offset) in REFERENCE_ZONES.iter() {
+                assert_eq!(
+                    format_date_time_at(
+                        Some(&relative_settings()),
+                        text,
+                        base.timestamp_millis(),
+                        &viewer(*offset)
+                    ),
+                    field[*zone].as_str().expect("zone field label"),
+                    "field band at {} in {zone}",
+                    row_offset(row)
+                );
+            }
+            assert!(
+                target <= base,
+                "field band fixture must be in the past at {}",
+                row_offset(row)
+            );
+        }
+        assert!(scored >= 74, "field band rows scored: {scored}");
+        let sub_minute = rows
+            .iter()
+            .find(|row| row_millis(row) < 60_000)
+            .expect("sub-minute fixture");
+        assert_eq!(
+            format_date_time_at(
+                Some(&relative_settings()),
+                sub_minute["targetIso"].as_str().expect("targetIso"),
+                base.timestamp_millis(),
+                &GridTimezone::Utc
+            ),
+            "less than a minute ago",
+            "the field display path keeps no seconds tiers"
+        );
+    }
+
+    #[test]
+    #[ignore]
+    fn dumps_the_port_band_table_for_the_census() {
+        let mut rows = Vec::new();
+        for (name, table) in band_documents() {
+            let entries = table["rows"].as_array().expect("band table rows").clone();
+            let base = if name == "legacy" {
+                None
+            } else {
+                Some(instant(table["baseIso"].as_str().unwrap_or_else(|| {
+                    panic!("baseIso missing from band table {name}")
+                })))
+            };
+            for row in entries {
+                let now = match base {
+                    Some(base) => base,
+                    None => row_target(&row).0 + Duration::milliseconds(row_millis(&row)),
+                };
+                rows.push(band_dump(&name, &row, now));
+            }
+        }
+        println!(
+            "BAND_DUMP {}",
+            json!({
+                "generatedBy": "cargo test -j 2 -p nudge-front-core dumps_the_port_band_table -- --ignored --nocapture",
+                "portColumns": "relative_distance for label, format_date_time_at at fixed offsets UTC 0 / Asia_Tokyo 540 / Asia_Saigon 420 / America_Los_Angeles -480 for fieldByZone",
+                "rows": rows,
+            })
+        );
     }
 
     #[test]

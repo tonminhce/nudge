@@ -1,0 +1,12 @@
+HTTP/1.1 400 Bad Request
+content-type: application/json; charset=utf-8
+etag: W/"5a-N1dVp9pcVHvgvqXBBoUG46JpVfo"
+access-control-allow-origin: *
+access-control-allow-credentials: true
+access-control-expose-headers: WWW-Authenticate
+vary: Origin
+x-powered-by: Express
+content-length: 90
+date: Thu, 03 Dec 2026 12:16:43 GMT
+
+{"statusCode":400,"error":"BadRequestException","messages":["'nope' is not a valid UUID"]}

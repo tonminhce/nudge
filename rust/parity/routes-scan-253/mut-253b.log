@@ -1,0 +1,27 @@
+=== M7 ===
+M7_RC=1
+M7_FAILS:
+FAIL the reference-side scan check is not wired into the REST leg: missing 'if not ref_ok and ref_why in ("cannot-route", "spa-shell"):'
+FAIL the reference-side scan check is not wired into the REST leg: missing '"reference-scan-miss:%s" % path'
+FAIL the reference-side scan check is not wired into the REST leg: missing 'reference_scan_misses.append('
+FAIL the reference-side scan check is not wired into the REST leg: missing 'note="measurement gap: the reference\'s own answer contradicts the harvested route"'
+=== M8 ===
+M8_RC=1
+M8_FAILS:
+FAIL the REST leg files referenceScanMisses 0 time(s) instead of once
+=== M9 ===
+M9_RC=1
+M9_FAILS:
+FAIL the ledger bullet never names the collector the row is filed against
+FAIL a scan miss has no ledger bullet, so the row would sit in the artifact unseen
+=== M10 ===
+M10_RC=1
+M10_FAILS:
+FAIL the reference-side scan check is not wired into the REST leg: missing 'if not ref_ok and ref_why in ("cannot-route", "spa-shell"):'
+RESTORED_IDENTICAL=1
+FINAL_ROUTE_SELFTEST_RC=0
+dispatch-clear-selftest: 7 unmatched pairs stay rows (the measured #287 swallow, a same-status envelope delta, an error-code delta, an html-vs-json pair, a top-level key delta and a truncated error head), 5 pairs clear (a 200 payload difference, a nested payload difference, two same-shaped 400 refusals and the published /rest/companies control heads), the truth table releases nothing without the control, and the anchor resolves to rust/crates/server/src/routes/mod.rs:45
+FINAL_DISPATCH_RC=0
+batch-route-selftest: a status delta or a differing http 400 body on either order emits exactly one row while the plain-object control agrees, agreement in either direction, a 200-vs-200 body difference and any diverging control emit none, and the anchor resolves to rust/crates/server/src/query/entry/rest.rs:1656
+FINAL_BATCH_RC=0
+BATTERY_DONE=1

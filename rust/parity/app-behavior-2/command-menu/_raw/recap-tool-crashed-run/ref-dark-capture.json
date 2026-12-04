@@ -1,0 +1,66 @@
+{
+  "meta": {
+    "side": "ref",
+    "theme": "dark",
+    "origin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "viewport": {
+      "w": 1440,
+      "h": 900,
+      "dpr": 2
+    },
+    "reps": 2,
+    "at": "2026-12-03T08:00:29.550Z",
+    "tool": "capture-app-behavior-2.mjs",
+    "chrome": "Chrome for Testing (CDP)"
+  },
+  "scenarios": {
+    "command-menu": {
+      "page": "/objects/people",
+      "route": "/objects/people",
+      "sel": ".command-menu-panel,[data-testid=\"command-menu\"],[data-testid=\"command-menu-search\"]",
+      "landedUrls": [
+        null,
+        null
+      ],
+      "landedRoutes": [
+        null,
+        null
+      ],
+      "landedPathnames": [
+        null,
+        null
+      ],
+      "routesAtRest": [
+        null,
+        null
+      ],
+      "routeOk": false,
+      "offRoute": [
+        {
+          "rep": 0,
+          "landed": null,
+          "raw": null,
+          "url": null,
+          "error": "\"[object Object]\" is not valid JSON"
+        },
+        {
+          "rep": 1,
+          "landed": null,
+          "raw": null,
+          "url": null,
+          "error": "\"[object Object]\" is not valid JSON"
+        }
+      ],
+      "reps": [
+        {
+          "rep": 0,
+          "error": "\"[object Object]\" is not valid JSON"
+        },
+        {
+          "rep": 1,
+          "error": "\"[object Object]\" is not valid JSON"
+        }
+      ]
+    }
+  }
+}

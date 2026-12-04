@@ -15,24 +15,28 @@ use super::exec::{
     chat_message_records, chat_thread_id, classify_duplicate_option_message,
     classify_duplicate_question_message, classify_input, classify_missing_instructions_message,
     classify_no_options_message, classify_plan, classify_question_type_message,
-    classify_score_levels_message, compute_workflow_duration_in_ms, is_iso_calendar_date,
-    is_iso_offset_date_time, is_valid_calendar_time_zone, is_wait_event_name, iso_from_epoch_ms,
-    least_loaded_index, missing_create_event_scopes, order_records_by_id,
-    pick_default_calendar_account, pick_record_plan, record_id_text,
+    classify_score_levels_message, code_step_plan, compute_workflow_duration_in_ms,
+    disabled_driver_message, is_iso_calendar_date, is_iso_offset_date_time,
+    is_valid_calendar_time_zone, is_wait_event_name, iso_from_epoch_ms, least_loaded_index,
+    logic_function_not_found_message, logic_function_step_plan, missing_create_event_scopes,
+    order_records_by_id, pick_default_calendar_account, pick_record_plan, record_id_text,
     resolve_conversation_thread_key, round_robin_index, send_chat_message_plan,
     wait_for_event_action_output, AiAgentPersona, AiAgentPlan, CalendarChannelAccount,
     CalendarEventPlan, CalendarToolOutput, ClassifyEvaluationQuestion, ClassifyPlan,
-    PickRecordPlan, AI_AGENT_AUTO_MODEL_ID, AI_AGENT_GENERATE_CONVERSATION_MESSAGE,
-    AI_AGENT_INLINE_CONFIG_MESSAGE, AI_AGENT_NOT_AN_AGENT_ACTION, AI_AGENT_RECIPIENT_MESSAGE,
-    AI_AGENT_SCOPE_REPEATED_MESSAGE, CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE,
-    CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE, CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE,
-    CALENDAR_DATE_TIME_ORDER_MESSAGE, CALENDAR_DATE_TIME_SHAPE_MESSAGE, CALENDAR_DEFAULT_TIME_ZONE,
-    CALENDAR_NOT_A_CALENDAR_ACTION, CALENDAR_TITLE_REQUIRED_MESSAGE,
-    CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE, CHAT_NOT_A_CHAT_ACTION,
-    CHAT_RECIPIENT_NOT_MEMBER_MESSAGE, CHAT_TEXT_REQUIRED_MESSAGE, CLASSIFY_NOT_A_CLASSIFY_ACTION,
-    CLASSIFY_NO_QUESTION_MESSAGE, CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE, CONVERSATION_SCOPE_RUN,
-    DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE, GOOGLE_CALENDAR_EVENTS_SCOPE,
-    INVALID_JS_DATE, LOAD_BALANCED_STRATEGY, MICROSOFT_CALENDARS_READ_WRITE_SCOPE,
+    DisabledDriverCall, PickRecordPlan, AI_AGENT_AUTO_MODEL_ID,
+    AI_AGENT_GENERATE_CONVERSATION_MESSAGE, AI_AGENT_INLINE_CONFIG_MESSAGE,
+    AI_AGENT_NOT_AN_AGENT_ACTION, AI_AGENT_RECIPIENT_MESSAGE, AI_AGENT_SCOPE_REPEATED_MESSAGE,
+    CALENDAR_ACCOUNT_ID_NOT_UUID_MESSAGE, CALENDAR_ALL_DAY_DATE_ORDER_MESSAGE,
+    CALENDAR_ALL_DAY_DATE_SHAPE_MESSAGE, CALENDAR_DATE_TIME_ORDER_MESSAGE,
+    CALENDAR_DATE_TIME_SHAPE_MESSAGE, CALENDAR_DEFAULT_TIME_ZONE, CALENDAR_NOT_A_CALENDAR_ACTION,
+    CALENDAR_TITLE_REQUIRED_MESSAGE, CHAT_CONVERSATION_KEY_REQUIRED_MESSAGE,
+    CHAT_NOT_A_CHAT_ACTION, CHAT_RECIPIENT_NOT_MEMBER_MESSAGE, CHAT_TEXT_REQUIRED_MESSAGE,
+    CLASSIFY_NOT_A_CLASSIFY_ACTION, CLASSIFY_NO_QUESTION_MESSAGE,
+    CLASSIFY_QUESTION_NAME_REQUIRED_MESSAGE, CODE_NOT_A_CODE_ACTION, CODE_WITHOUT_SOURCE_MESSAGE,
+    CONVERSATION_SCOPE_RUN, DURATION_NON_NEGATIVE_MESSAGE, DURATION_ONE_YEAR_MESSAGE,
+    GOOGLE_CALENDAR_EVENTS_SCOPE, INVALID_JS_DATE, LOAD_BALANCED_STRATEGY,
+    LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE, LOGIC_FUNCTION_NOT_A_LOGIC_FUNCTION_ACTION,
+    LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE, MICROSOFT_CALENDARS_READ_WRITE_SCOPE,
     PICK_INVALID_INPUT_MESSAGE, PICK_NOT_A_PICK_ACTION, PICK_NO_CANDIDATES_MESSAGE,
     ROUND_ROBIN_STRATEGY, WAIT_EVENT_SUFFIXES, WAIT_NOT_A_WAIT_ACTION,
     WAIT_UNRESOLVED_RECORD_MESSAGE,
@@ -3793,5 +3797,265 @@ fn an_agent_step_refuses_a_step_of_another_type() {
     assert_eq!(
         missing_type.code,
         WorkflowStepExecutorErrorCode::InvalidStepType
+    );
+}
+
+const LOGIC_FUNCTION_ID: &str = "1a1a1a1a-1a1a-4a1a-8a1a-1a1a1a1a1a1a";
+
+fn code_step(input: Value) -> Value {
+    step("CODE", "Run some code", input)
+}
+
+fn logic_function_step(input: Value) -> Value {
+    step("LOGIC_FUNCTION", "Run the helper", input)
+}
+
+fn code_call(input: Value) -> DisabledDriverCall {
+    code_step_plan(&code_step(input), &trigger_context()).expect("the step should reach the driver")
+}
+
+fn code_refusal(input: Value) -> super::error::WorkflowStepExecutorError {
+    code_step_plan(&code_step(input), &trigger_context())
+        .expect_err("the step should refuse before the driver")
+}
+
+fn logic_function_call(input: Value) -> DisabledDriverCall {
+    logic_function_step_plan(&logic_function_step(input), &trigger_context())
+        .expect("the step should reach the driver")
+}
+
+fn logic_function_refusal(input: Value) -> super::error::WorkflowStepExecutorError {
+    logic_function_step_plan(&logic_function_step(input), &trigger_context())
+        .expect_err("the step should refuse before the driver")
+}
+
+#[test]
+fn a_code_step_with_source_refuses_at_the_transpile_driver() {
+    let source = "export const main = async () => 1;";
+    let call = code_call(json!({ "code": source }));
+
+    assert_eq!(
+        call,
+        DisabledDriverCall::Transpile { payload: None },
+        "a step with inline code is built before it is run"
+    );
+    assert_eq!(
+        disabled_driver_message(&call),
+        LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE,
+        "the build refusal names transpilation"
+    );
+
+    let empty = code_call(json!({ "code": "" }));
+
+    assert_eq!(
+        empty,
+        DisabledDriverCall::Transpile { payload: None },
+        "an empty source is still a source the step asks the driver to build"
+    );
+}
+
+#[test]
+fn a_code_step_resolves_only_the_payload_it_hands_the_function() {
+    let call = code_call(json!({
+        "code": "{{trigger.object.id}}",
+        "logicFunctionInput": { "record": "{{trigger.object.id}}" }
+    }));
+
+    assert_eq!(
+        call,
+        DisabledDriverCall::Transpile {
+            payload: Some(json!({ "record": "company-id" }))
+        },
+        "the step input is resolved while the inline source stays verbatim"
+    );
+
+    let absent = code_call(json!({ "code": "x", "logicFunctionInput": null }));
+
+    assert_eq!(
+        absent,
+        DisabledDriverCall::Transpile { payload: None },
+        "a null payload is the same as no payload for the disabled driver"
+    );
+}
+
+#[test]
+fn a_code_step_without_source_runs_the_named_logic_function() {
+    let call = code_call(json!({ "logicFunctionId": LOGIC_FUNCTION_ID }));
+
+    assert_eq!(
+        call,
+        DisabledDriverCall::Execute {
+            logic_function_id: LOGIC_FUNCTION_ID.to_string(),
+            payload: None,
+        },
+        "a run from before the inline-code sources still names its function"
+    );
+    assert_eq!(
+        disabled_driver_message(&call),
+        LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE,
+        "an existing function is refused at execution, not at the build"
+    );
+
+    let null_source = code_call(json!({
+        "code": null,
+        "logicFunctionId": LOGIC_FUNCTION_ID,
+        "logicFunctionInput": { "a": 1 }
+    }));
+
+    assert_eq!(
+        null_source,
+        DisabledDriverCall::Execute {
+            logic_function_id: LOGIC_FUNCTION_ID.to_string(),
+            payload: Some(json!({ "a": 1 })),
+        },
+        "a source cleared to null is not a defined source"
+    );
+}
+
+#[test]
+fn a_code_step_with_neither_source_nor_function_refuses_its_input() {
+    for input in [
+        json!({}),
+        json!({ "logicFunctionId": "" }),
+        json!({ "logicFunctionId": 12 }),
+        json!({ "logicFunctionId": { "id": LOGIC_FUNCTION_ID } }),
+        json!({ "code": null, "logicFunctionId": null }),
+    ] {
+        let error = code_refusal(input.clone());
+
+        assert_eq!(
+            error.message, CODE_WITHOUT_SOURCE_MESSAGE,
+            "{input} leaves the step with nothing to run"
+        );
+        assert_eq!(
+            error.code,
+            WorkflowStepExecutorErrorCode::InvalidStepInput,
+            "{input} is a bad step input rather than a bad step type"
+        );
+    }
+}
+
+#[test]
+fn a_logic_function_step_refuses_at_the_execute_driver() {
+    let call = logic_function_call(json!({
+        "logicFunctionId": LOGIC_FUNCTION_ID,
+        "logicFunctionInput": { "record": "{{trigger.object.id}}" }
+    }));
+
+    assert_eq!(
+        call,
+        DisabledDriverCall::Execute {
+            logic_function_id: LOGIC_FUNCTION_ID.to_string(),
+            payload: Some(json!({ "record": "company-id" })),
+        },
+        "the whole step input goes through the variable resolver"
+    );
+    assert_eq!(
+        disabled_driver_message(&call),
+        LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE
+    );
+}
+
+#[test]
+fn a_logic_function_step_names_the_function_it_cannot_find() {
+    assert_eq!(
+        logic_function_refusal(json!({})).message,
+        logic_function_not_found_message(None),
+        "a step without an id names the value the template string reads"
+    );
+    assert_eq!(
+        logic_function_not_found_message(None),
+        "Logic function with id undefined not found"
+    );
+
+    for (input, rendered) in [
+        (json!({ "logicFunctionId": null }), "null"),
+        (json!({ "logicFunctionId": "" }), ""),
+        (json!({ "logicFunctionId": 42 }), "42"),
+        (json!({ "logicFunctionId": true }), "true"),
+        (
+            json!({ "logicFunctionId": { "id": LOGIC_FUNCTION_ID } }),
+            "[object Object]",
+        ),
+        (json!({ "logicFunctionId": [1, null, "a"] }), "1,,a"),
+    ] {
+        let error = logic_function_refusal(input.clone());
+
+        assert_eq!(
+            error.message,
+            format!("Logic function with id {rendered} not found"),
+            "{input} cannot match a stored function"
+        );
+        assert_eq!(
+            error.code,
+            WorkflowStepExecutorErrorCode::InvalidStepType,
+            "{input} is the type the executor refuses"
+        );
+    }
+}
+
+#[test]
+fn a_step_of_another_type_is_not_a_code_or_logic_function_step() {
+    let not_code = code_step_plan(
+        &step("HTTP_REQUEST", "Call an api", json!({ "code": "x" })),
+        &trigger_context(),
+    )
+    .expect_err("an http step is not a code step");
+
+    assert_eq!(not_code.message, CODE_NOT_A_CODE_ACTION);
+    assert_eq!(
+        not_code.code,
+        WorkflowStepExecutorErrorCode::InvalidStepType
+    );
+
+    let not_logic_function = logic_function_step_plan(
+        &step("CODE", "Run some code", json!({ "code": "x" })),
+        &trigger_context(),
+    )
+    .expect_err("a code step is not a logic function step");
+
+    assert_eq!(
+        not_logic_function.message,
+        LOGIC_FUNCTION_NOT_A_LOGIC_FUNCTION_ACTION
+    );
+    assert_eq!(
+        not_logic_function.code,
+        WorkflowStepExecutorErrorCode::InvalidStepType
+    );
+
+    let missing_type = code_step_plan(
+        &json!({ "id": STEP_ID, "name": "Run some code", "settings": { "input": {} } }),
+        &trigger_context(),
+    )
+    .expect_err("a step without an action type cannot run");
+
+    assert_eq!(missing_type.message, "Step has no action type");
+    assert_eq!(
+        missing_type.code,
+        WorkflowStepExecutorErrorCode::InvalidStepType
+    );
+}
+
+#[test]
+fn the_disabled_driver_refusal_text_matches_the_reference() {
+    assert_eq!(
+        LOGIC_FUNCTION_TRANSPILE_DISABLED_MESSAGE,
+        "Logic function transpilation is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable."
+    );
+    assert_eq!(
+        LOGIC_FUNCTION_EXECUTION_DISABLED_MESSAGE,
+        "Logic function execution is disabled. Set LOGIC_FUNCTION_TYPE to LOCAL or LAMBDA to enable."
+    );
+    assert_eq!(
+        CODE_NOT_A_CODE_ACTION, "Step is not a code action",
+        "the guard keeps the reference wording"
+    );
+    assert_eq!(
+        LOGIC_FUNCTION_NOT_A_LOGIC_FUNCTION_ACTION,
+        "Step is not a logic function action"
+    );
+    assert_eq!(
+        CODE_WITHOUT_SOURCE_MESSAGE,
+        "Code step has neither code nor a logic function"
     );
 }

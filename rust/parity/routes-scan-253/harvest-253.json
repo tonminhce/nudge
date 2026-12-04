@@ -1,0 +1,77 @@
+{
+  "capturedAtUtc": "2026-12-03T14:05:12Z",
+  "enumMap": {
+    "ApiPath.File": "file",
+    "FileFolder.RecordExport": "record-export",
+    "bareActiveWithdrawn": true,
+    "bareAdminPanel": "admin-panel",
+    "keys": 1055
+  },
+  "phantomEntry": {
+    "declared": "/file",
+    "file": "src/engine/core-modules/file/controllers/file.controller.ts",
+    "methods": [
+      "get"
+    ],
+    "templated": false
+  },
+  "portDeclaredFileRoutes": [
+    "/file-upload/{}",
+    "/file/{}/{}"
+  ],
+  "portGitSha": "b4f52e8c",
+  "publishedPhantomRow": {
+    "case": "missing-route:/file",
+    "port": "port answers http 404 via cannot-route: {\"message\":\"Cannot GET /file\",\"error\":\"Not Found\",\"statusCode\":404}",
+    "reference": "reference declares /file (src/engine/core-modules/file/controllers/file.controller.ts, http 404 on the reference)"
+  },
+  "recoveredEntry": {
+    "declared": "/file/record-export/:id",
+    "file": "src/engine/core-modules/file/controllers/file.controller.ts",
+    "methods": [
+      "get"
+    ],
+    "templated": true
+  },
+  "referenceHarvest": {
+    "added": [
+      "/file/record-export/{}"
+    ],
+    "after": {
+      "distinct": 101,
+      "fileish": [
+        "/file-upload/{}",
+        "/file/record-export/{}",
+        "/file/{}/{}"
+      ]
+    },
+    "before": {
+      "distinct": 101,
+      "fileish": [
+        "/file",
+        "/file-upload/{}",
+        "/file/{}/{}"
+      ]
+    },
+    "removed": [
+      "/file"
+    ]
+  },
+  "scanMissAnchor": "rust/tools/api-surface-diff.py:5885",
+  "scanMissClassification": {
+    "frameworkRefusal": [
+      false,
+      "cannot-route"
+    ],
+    "realHandler404": [
+      true,
+      "handler http 404"
+    ],
+    "spaShell": [
+      false,
+      "spa-shell"
+    ]
+  },
+  "unresolvedAfter": [],
+  "upstreamSrc": "/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src"
+}

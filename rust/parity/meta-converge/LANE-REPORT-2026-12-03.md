@@ -186,3 +186,32 @@ segment for the postfix capture); both tokens re-minted 09:07Z; `LEAK_HITS=0` re
 full token values (the earlier 24-char-prefix scan was meaningless — every HS256 JWT shares its
 header prefix); `git merge-base main HEAD` = `4d11cd2c` (the headline above said `2b0d5f47`; the
 branch has moved since).
+
+## Follow-up 2, 09:40Z — the clippy question: the exact command never ran
+
+The coordinator asked whether `cargo clippy -j 2 --workspace --all-targets -- -D warnings` was ever
+run on `b927f61e`. **No.** The answer comes from the logs, in three parts:
+
+1. No lane log contains the `-D warnings` or `--workspace` strings (`grep -l -- "-D warnings"
+   /tmp/mc-*.log` and the same for `--workspace` both return nothing). The leg table's
+   `-D warnings` claim is not echoed into any capture — cargo logs start at the first `Checking`
+   line — so it rests on the table alone.
+2. The only clippy leg the table reports with `-D warnings` (`/tmp/mc-clippy.log`, `CLIPPY_RC=0`,
+   1m 39s, mtime 06:59:34Z) ran **50 minutes before** `bff1124b` (07:49:04Z) landed
+   `sub_code_for_rest_only` — on the 120-byte `GraphQlError`, where `result_large_err` cannot fire.
+   That rc 0 is real but describes a tree that no longer exists. The flag-bearing tree was never
+   clippy'd with `-D warnings` on this branch, and `b927f61e` (docs-only) was never HEAD for any
+   clippy run at all.
+3. The clippy legs that DID run on the flag-bearing tree — `/tmp/mc-227-leg-c.log` (08:20Z),
+   `/tmp/mc-227-leg-e.log` (08:31Z), `/tmp/mc-233-leg-a.log` (08:34Z), the CHECK_RC legs for the
+   salvaged slice, #227 and the cmd-menu validation — were bare clippy/check runs without
+   `-D warnings`, and each log carries **597** `result_large_err` mentions at warn level
+   (rc 0 anyway). That is the same defect the coordinator measured as 586 on merged main
+   (different trees, different call-site counts), so the branch carried it end-to-end and none of
+   the green clippy lines had the power to see it.
+
+`LEDGER-ROWS.md` row 192 is annotated accordingly: its `cargo clippy -p nudge-server --all-targets
+rc 0` is warn-level evidence only, superseded on main by the `extensions: Box<Value>` repair
+(`89d0dd71`). Nothing else in the lane's evidence chain cites clippy as its basis. Per the
+coordinator's no-push rule for this batch, this section is committed locally and lands with the
+post-stamp rebase.

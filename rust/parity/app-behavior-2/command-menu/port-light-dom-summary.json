@@ -2,944 +2,100 @@
   "meta": {
     "side": "port",
     "theme": "light",
-    "origin": "http://127.0.0.1:3081",
+    "origin": "http://127.0.0.1:3041",
     "viewport": {
       "w": 1440,
       "h": 900,
       "dpr": 2
     },
-    "reps": 5,
-    "at": "2026-12-03T08:41:13.795Z",
-    "tool": "capture-app-behavior-2.mjs",
-    "sha": "8e3c7de9",
+    "reps": 2,
+    "at": "2026-12-03T08:46:25.040Z",
+    "tool": "appbeh2-command-menu-capture.mjs",
+    "sha": null,
     "chrome": "Chrome for Testing (CDP)"
   },
   "scenario": "command-menu",
-  "sel": ".command-menu-panel,[data-testid=\"command-menu\"],[data-testid=\"command-menu-search\"]",
+  "sel": ".command-menu-panel,[data-testid=\"command-menu\"],aside:has([data-testid=\"side-panel-focus\"]),[role=listbox],[role=dialog][data-state=\"open\"],[class*=command-menu],[class*=command][role=dialog],[data-dropdown-content]",
   "route": "/objects/people",
   "routes": [
     "/objects/people"
   ],
   "landedShapeCounts": {
-    "/objects/people": 5
+    "/objects/people": 2
   },
   "timingPath": "open/exit-frames",
-  "recordMode": "SIDE_PANEL",
+  "recordMode": null,
   "routeOk": true,
   "offRoute": [],
   "landedUrls": [
-    "http://127.0.0.1:3081/objects/people",
-    "http://127.0.0.1:3081/objects/people",
-    "http://127.0.0.1:3081/objects/people",
-    "http://127.0.0.1:3081/objects/people",
-    "http://127.0.0.1:3081/objects/people"
+    "http://127.0.0.1:3041/objects/people",
+    "http://127.0.0.1:3041/objects/people"
   ],
   "steps": [
     {
       "rep": 0,
-      "appearedMs": 0,
-      "landedUrl": "http://127.0.0.1:3081/objects/people",
-      "landedRoute": "/objects/people",
-      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
-      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
-      "capSource": "primary",
-      "behindList": null,
-      "settle": {
-        "settledMs": 259,
-        "stable": true,
-        "nodes": 357
-      },
-      "triggerMs": 227,
-      "trigger": {
-        "ok": true,
-        "how": "meta+k",
-        "before": 0,
-        "tried": [
-          {
-            "mods": 4,
-            "n": 1,
-            "focusInput": true
-          }
-        ]
-      },
-      "newNodeCount": 0,
-      "ready": {
-        "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 468,
-        "reauth": "none"
-      },
-      "steps": [
-        {
-          "label": "opened",
-          "found": true,
-          "nodeCount": 358,
-          "rect": {
-            "x": 1040,
-            "y": 0,
-            "w": 400,
-            "h": 900
-          },
-          "attrs": {
-            "class": "command-menu-panel",
-            "data-testid": "command-menu",
-            "data-state": "open",
-            "data-click-outside-id": "command-menu"
-          },
-          "focus": {
-            "tag": "input",
-            "attrs": {
-              "class": "command-menu-input",
-              "aria-label": "Search",
-              "aria-activedescendant": "record:person:bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-              "data-testid": "side-panel-focus",
-              "placeholder": "Type anything...",
-              "type": "text"
-            },
-            "kind": "input[type=text][placeholder=Type anything...]",
-            "cls": "command-menu-input",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": [
-              {
-                "tag": "input",
-                "cls": "command-menu-input",
-                "role": null,
-                "testid": "side-panel-focus"
-              },
-              {
-                "tag": "header",
-                "cls": "command-menu-search",
-                "role": null,
-                "testid": null
-              },
-              {
-                "tag": "aside",
-                "cls": "command-menu-panel",
-                "role": null,
-                "testid": "command-menu"
-              },
-              {
-                "tag": "div",
-                "cls": "command-menu-backdrop",
-                "role": null,
-                "testid": null
-              },
-              {
-                "tag": "div",
-                "cls": "",
-                "role": null,
-                "testid": null
-              }
-            ]
-          },
-          "transition": "transform / 0.3s / ease",
-          "style": {
-            "position": "fixed",
-            "z-index": "21",
-            "inset": "0px 0px 0px 1040px",
-            "top": "0px",
-            "right": "0px",
-            "bottom": "0px",
-            "left": "1040px",
-            "width": "400px",
-            "height": "900px",
-            "max-width": "1440px",
-            "max-height": "none",
-            "min-width": "0px",
-            "min-height": "0px",
-            "margin": "0px",
-            "padding": "0px",
-            "gap": "normal",
-            "display": "flex",
-            "flex-direction": "column",
-            "align-items": "normal",
-            "justify-content": "normal",
-            "border-radius": "0px",
-            "border-top-width": "0px",
-            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
-            "border-top-style": "none",
-            "border-left-width": "1px",
-            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
-            "border-left-style": "solid",
-            "outline-width": "3px",
-            "outline-style": "none",
-            "outline-color": "color(display-p3 0.2 0.2 0.2)",
-            "outline-offset": "0px",
-            "box-shadow": "none",
-            "background-color": "color(display-p3 1 1 1)",
-            "background-image": "none",
-            "color": "color(display-p3 0.2 0.2 0.2)",
-            "font-family": "Inter, sans-serif",
-            "font-size": "13px",
-            "font-weight": "400",
-            "line-height": "normal",
-            "opacity": "1",
-            "transform": "matrix(1, 0, 0, 1, 0, 0)",
-            "transform-origin": "200px 450px",
-            "filter": "none",
-            "backdrop-filter": "none",
-            "visibility": "visible",
-            "overflow": "visible",
-            "overflow-y": "visible",
-            "cursor": "auto",
-            "pointer-events": "auto",
-            "transition-property": "transform",
-            "transition-duration": "0.3s",
-            "transition-delay": "0s",
-            "transition-timing-function": "ease",
-            "animation-name": "none",
-            "animation-duration": "0s",
-            "animation-delay": "0s",
-            "animation-timing-function": "ease",
-            "animation-fill-mode": "none",
-            "animation-play-state": "running"
-          }
-        },
-        {
-          "label": "closing",
-          "found": true,
-          "nodeCount": 349,
-          "rect": {
-            "x": 1055.43,
-            "y": 0,
-            "w": 400,
-            "h": 900
-          },
-          "attrs": {
-            "class": "command-menu-panel",
-            "data-testid": "command-menu",
-            "data-state": "closed",
-            "data-click-outside-id": "command-menu",
-            "inert": ""
-          },
-          "focus": {
-            "tag": "body",
-            "attrs": {},
-            "kind": "body",
-            "cls": "",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": []
-          },
-          "transition": "transform / 0.3s / ease",
-          "style": {
-            "position": "fixed",
-            "z-index": "21",
-            "inset": "0px 0px 0px 1040px",
-            "top": "0px",
-            "right": "0px",
-            "bottom": "0px",
-            "left": "1040px",
-            "width": "400px",
-            "height": "900px",
-            "max-width": "1440px",
-            "max-height": "none",
-            "min-width": "0px",
-            "min-height": "0px",
-            "margin": "0px",
-            "padding": "0px",
-            "gap": "normal",
-            "display": "flex",
-            "flex-direction": "column",
-            "align-items": "normal",
-            "justify-content": "normal",
-            "border-radius": "0px",
-            "border-top-width": "0px",
-            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
-            "border-top-style": "none",
-            "border-left-width": "1px",
-            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
-            "border-left-style": "solid",
-            "outline-width": "3px",
-            "outline-style": "none",
-            "outline-color": "color(display-p3 0.2 0.2 0.2)",
-            "outline-offset": "0px",
-            "box-shadow": "none",
-            "background-color": "color(display-p3 1 1 1)",
-            "background-image": "none",
-            "color": "color(display-p3 0.2 0.2 0.2)",
-            "font-family": "Inter, sans-serif",
-            "font-size": "13px",
-            "font-weight": "400",
-            "line-height": "normal",
-            "opacity": "1",
-            "transform": "matrix(1, 0, 0, 1, 15.4298, 0)",
-            "transform-origin": "200px 450px",
-            "filter": "none",
-            "backdrop-filter": "none",
-            "visibility": "visible",
-            "overflow": "visible",
-            "overflow-y": "visible",
-            "cursor": "auto",
-            "pointer-events": "none",
-            "transition-property": "transform",
-            "transition-duration": "0.3s",
-            "transition-delay": "0s",
-            "transition-timing-function": "ease",
-            "animation-name": "none",
-            "animation-duration": "0s",
-            "animation-delay": "0s",
-            "animation-timing-function": "ease",
-            "animation-fill-mode": "none",
-            "animation-play-state": "running"
-          }
-        },
-        {
-          "label": "closed",
-          "found": false,
-          "nodeCount": 0,
-          "focus": {
-            "tag": "body",
-            "attrs": {},
-            "kind": "body",
-            "cls": "",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": []
-          }
-        }
-      ]
-    },
-    {
-      "rep": 1,
+      "error": null,
       "appearedMs": 1,
-      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedUrl": "http://127.0.0.1:3041/objects/people",
       "landedRoute": "/objects/people",
-      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
-      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "urlBeforeTrigger": "http://127.0.0.1:3041/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3041/objects/people",
       "capSource": "primary",
-      "behindList": null,
-      "settle": {
-        "settledMs": 247,
-        "stable": true,
-        "nodes": 357
-      },
-      "triggerMs": 225,
-      "trigger": {
-        "ok": true,
-        "how": "meta+k",
-        "before": 0,
-        "tried": [
-          {
-            "mods": 4,
-            "n": 1,
-            "focusInput": true
-          }
-        ]
-      },
-      "newNodeCount": 0,
-      "ready": {
-        "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 471,
-        "reauth": "none"
-      },
-      "steps": [
-        {
-          "label": "opened",
-          "found": true,
-          "nodeCount": 358,
-          "rect": {
-            "x": 1040,
-            "y": 0,
-            "w": 400,
-            "h": 900
-          },
-          "attrs": {
-            "class": "command-menu-panel",
-            "data-testid": "command-menu",
-            "data-state": "open",
-            "data-click-outside-id": "command-menu"
-          },
-          "focus": {
-            "tag": "input",
-            "attrs": {
-              "class": "command-menu-input",
-              "aria-label": "Search",
-              "aria-activedescendant": "record:person:bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-              "data-testid": "side-panel-focus",
-              "placeholder": "Type anything...",
-              "type": "text"
-            },
-            "kind": "input[type=text][placeholder=Type anything...]",
-            "cls": "command-menu-input",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": [
-              {
-                "tag": "input",
-                "cls": "command-menu-input",
-                "role": null,
-                "testid": "side-panel-focus"
-              },
-              {
-                "tag": "header",
-                "cls": "command-menu-search",
-                "role": null,
-                "testid": null
-              },
-              {
-                "tag": "aside",
-                "cls": "command-menu-panel",
-                "role": null,
-                "testid": "command-menu"
-              },
-              {
-                "tag": "div",
-                "cls": "command-menu-backdrop",
-                "role": null,
-                "testid": null
-              },
-              {
-                "tag": "div",
-                "cls": "",
-                "role": null,
-                "testid": null
-              }
-            ]
-          },
-          "transition": "transform / 0.3s / ease",
-          "style": {
-            "position": "fixed",
-            "z-index": "21",
-            "inset": "0px 0px 0px 1040px",
-            "top": "0px",
-            "right": "0px",
-            "bottom": "0px",
-            "left": "1040px",
-            "width": "400px",
-            "height": "900px",
-            "max-width": "1440px",
-            "max-height": "none",
-            "min-width": "0px",
-            "min-height": "0px",
-            "margin": "0px",
-            "padding": "0px",
-            "gap": "normal",
-            "display": "flex",
-            "flex-direction": "column",
-            "align-items": "normal",
-            "justify-content": "normal",
-            "border-radius": "0px",
-            "border-top-width": "0px",
-            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
-            "border-top-style": "none",
-            "border-left-width": "1px",
-            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
-            "border-left-style": "solid",
-            "outline-width": "3px",
-            "outline-style": "none",
-            "outline-color": "color(display-p3 0.2 0.2 0.2)",
-            "outline-offset": "0px",
-            "box-shadow": "none",
-            "background-color": "color(display-p3 1 1 1)",
-            "background-image": "none",
-            "color": "color(display-p3 0.2 0.2 0.2)",
-            "font-family": "Inter, sans-serif",
-            "font-size": "13px",
-            "font-weight": "400",
-            "line-height": "normal",
-            "opacity": "1",
-            "transform": "matrix(1, 0, 0, 1, 0, 0)",
-            "transform-origin": "200px 450px",
-            "filter": "none",
-            "backdrop-filter": "none",
-            "visibility": "visible",
-            "overflow": "visible",
-            "overflow-y": "visible",
-            "cursor": "auto",
-            "pointer-events": "auto",
-            "transition-property": "transform",
-            "transition-duration": "0.3s",
-            "transition-delay": "0s",
-            "transition-timing-function": "ease",
-            "animation-name": "none",
-            "animation-duration": "0s",
-            "animation-delay": "0s",
-            "animation-timing-function": "ease",
-            "animation-fill-mode": "none",
-            "animation-play-state": "running"
-          }
-        },
-        {
-          "label": "closing",
-          "found": true,
-          "nodeCount": 349,
-          "rect": {
-            "x": 1055.33,
-            "y": 0,
-            "w": 400,
-            "h": 900
-          },
-          "attrs": {
-            "class": "command-menu-panel",
-            "data-testid": "command-menu",
-            "data-state": "closed",
-            "data-click-outside-id": "command-menu",
-            "inert": ""
-          },
-          "focus": {
-            "tag": "body",
-            "attrs": {},
-            "kind": "body",
-            "cls": "",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": []
-          },
-          "transition": "transform / 0.3s / ease",
-          "style": {
-            "position": "fixed",
-            "z-index": "21",
-            "inset": "0px 0px 0px 1040px",
-            "top": "0px",
-            "right": "0px",
-            "bottom": "0px",
-            "left": "1040px",
-            "width": "400px",
-            "height": "900px",
-            "max-width": "1440px",
-            "max-height": "none",
-            "min-width": "0px",
-            "min-height": "0px",
-            "margin": "0px",
-            "padding": "0px",
-            "gap": "normal",
-            "display": "flex",
-            "flex-direction": "column",
-            "align-items": "normal",
-            "justify-content": "normal",
-            "border-radius": "0px",
-            "border-top-width": "0px",
-            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
-            "border-top-style": "none",
-            "border-left-width": "1px",
-            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
-            "border-left-style": "solid",
-            "outline-width": "3px",
-            "outline-style": "none",
-            "outline-color": "color(display-p3 0.2 0.2 0.2)",
-            "outline-offset": "0px",
-            "box-shadow": "none",
-            "background-color": "color(display-p3 1 1 1)",
-            "background-image": "none",
-            "color": "color(display-p3 0.2 0.2 0.2)",
-            "font-family": "Inter, sans-serif",
-            "font-size": "13px",
-            "font-weight": "400",
-            "line-height": "normal",
-            "opacity": "1",
-            "transform": "matrix(1, 0, 0, 1, 15.3349, 0)",
-            "transform-origin": "200px 450px",
-            "filter": "none",
-            "backdrop-filter": "none",
-            "visibility": "visible",
-            "overflow": "visible",
-            "overflow-y": "visible",
-            "cursor": "auto",
-            "pointer-events": "none",
-            "transition-property": "transform",
-            "transition-duration": "0.3s",
-            "transition-delay": "0s",
-            "transition-timing-function": "ease",
-            "animation-name": "none",
-            "animation-duration": "0s",
-            "animation-delay": "0s",
-            "animation-timing-function": "ease",
-            "animation-fill-mode": "none",
-            "animation-play-state": "running"
-          }
-        },
-        {
-          "label": "closed",
-          "found": false,
-          "nodeCount": 0,
-          "focus": {
-            "tag": "body",
-            "attrs": {},
-            "kind": "body",
-            "cls": "",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": []
-          }
-        }
-      ]
-    },
-    {
-      "rep": 2,
-      "appearedMs": 0,
-      "landedUrl": "http://127.0.0.1:3081/objects/people",
-      "landedRoute": "/objects/people",
-      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
-      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
-      "capSource": "primary",
-      "behindList": null,
+      "capSel": "[data-qcapture=\"1\"]",
       "settle": {
         "settledMs": 248,
         "stable": true,
-        "nodes": 357
+        "nodes": 222
       },
-      "triggerMs": 226,
+      "waitDiag": null,
+      "triggerMs": 237,
       "trigger": {
-        "ok": true,
+        "found": true,
         "how": "meta+k",
-        "before": 0,
-        "tried": [
+        "focus": {
+          "tag": "body",
+          "attrs": {},
+          "kind": "body",
+          "cls": "",
+          "text": "",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": []
+        },
+        "inventory": [
           {
             "mods": 4,
-            "n": 1,
-            "focusInput": true
+            "found": true,
+            "tag": "aside",
+            "cls": "command-menu-panel"
           }
         ]
       },
-      "newNodeCount": 0,
-      "ready": {
-        "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 454,
-        "reauth": "none"
-      },
-      "steps": [
-        {
-          "label": "opened",
-          "found": true,
-          "nodeCount": 358,
-          "rect": {
-            "x": 1040,
-            "y": 0,
-            "w": 400,
-            "h": 900
-          },
-          "attrs": {
-            "class": "command-menu-panel",
-            "data-testid": "command-menu",
-            "data-state": "open",
-            "data-click-outside-id": "command-menu"
-          },
-          "focus": {
-            "tag": "input",
-            "attrs": {
-              "class": "command-menu-input",
-              "aria-label": "Search",
-              "aria-activedescendant": "record:person:bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
-              "data-testid": "side-panel-focus",
-              "placeholder": "Type anything...",
-              "type": "text"
-            },
-            "kind": "input[type=text][placeholder=Type anything...]",
-            "cls": "command-menu-input",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": [
-              {
-                "tag": "input",
-                "cls": "command-menu-input",
-                "role": null,
-                "testid": "side-panel-focus"
-              },
-              {
-                "tag": "header",
-                "cls": "command-menu-search",
-                "role": null,
-                "testid": null
-              },
-              {
-                "tag": "aside",
-                "cls": "command-menu-panel",
-                "role": null,
-                "testid": "command-menu"
-              },
-              {
-                "tag": "div",
-                "cls": "command-menu-backdrop",
-                "role": null,
-                "testid": null
-              },
-              {
-                "tag": "div",
-                "cls": "",
-                "role": null,
-                "testid": null
-              }
-            ]
-          },
-          "transition": "transform / 0.3s / ease",
-          "style": {
-            "position": "fixed",
-            "z-index": "21",
-            "inset": "0px 0px 0px 1040px",
-            "top": "0px",
-            "right": "0px",
-            "bottom": "0px",
-            "left": "1040px",
-            "width": "400px",
-            "height": "900px",
-            "max-width": "1440px",
-            "max-height": "none",
-            "min-width": "0px",
-            "min-height": "0px",
-            "margin": "0px",
-            "padding": "0px",
-            "gap": "normal",
-            "display": "flex",
-            "flex-direction": "column",
-            "align-items": "normal",
-            "justify-content": "normal",
-            "border-radius": "0px",
-            "border-top-width": "0px",
-            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
-            "border-top-style": "none",
-            "border-left-width": "1px",
-            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
-            "border-left-style": "solid",
-            "outline-width": "3px",
-            "outline-style": "none",
-            "outline-color": "color(display-p3 0.2 0.2 0.2)",
-            "outline-offset": "0px",
-            "box-shadow": "none",
-            "background-color": "color(display-p3 1 1 1)",
-            "background-image": "none",
-            "color": "color(display-p3 0.2 0.2 0.2)",
-            "font-family": "Inter, sans-serif",
-            "font-size": "13px",
-            "font-weight": "400",
-            "line-height": "normal",
-            "opacity": "1",
-            "transform": "matrix(1, 0, 0, 1, 0, 0)",
-            "transform-origin": "200px 450px",
-            "filter": "none",
-            "backdrop-filter": "none",
-            "visibility": "visible",
-            "overflow": "visible",
-            "overflow-y": "visible",
-            "cursor": "auto",
-            "pointer-events": "auto",
-            "transition-property": "transform",
-            "transition-duration": "0.3s",
-            "transition-delay": "0s",
-            "transition-timing-function": "ease",
-            "animation-name": "none",
-            "animation-duration": "0s",
-            "animation-delay": "0s",
-            "animation-timing-function": "ease",
-            "animation-fill-mode": "none",
-            "animation-play-state": "running"
-          }
-        },
-        {
-          "label": "closing",
-          "found": true,
-          "nodeCount": 349,
-          "rect": {
-            "x": 1055.33,
-            "y": 0,
-            "w": 400,
-            "h": 900
-          },
-          "attrs": {
-            "class": "command-menu-panel",
-            "data-testid": "command-menu",
-            "data-state": "closed",
-            "data-click-outside-id": "command-menu",
-            "inert": ""
-          },
-          "focus": {
-            "tag": "body",
-            "attrs": {},
-            "kind": "body",
-            "cls": "",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": []
-          },
-          "transition": "transform / 0.3s / ease",
-          "style": {
-            "position": "fixed",
-            "z-index": "21",
-            "inset": "0px 0px 0px 1040px",
-            "top": "0px",
-            "right": "0px",
-            "bottom": "0px",
-            "left": "1040px",
-            "width": "400px",
-            "height": "900px",
-            "max-width": "1440px",
-            "max-height": "none",
-            "min-width": "0px",
-            "min-height": "0px",
-            "margin": "0px",
-            "padding": "0px",
-            "gap": "normal",
-            "display": "flex",
-            "flex-direction": "column",
-            "align-items": "normal",
-            "justify-content": "normal",
-            "border-radius": "0px",
-            "border-top-width": "0px",
-            "border-top-color": "color(display-p3 0.2 0.2 0.2)",
-            "border-top-style": "none",
-            "border-left-width": "1px",
-            "border-left-color": "color(display-p3 0.922 0.922 0.922)",
-            "border-left-style": "solid",
-            "outline-width": "3px",
-            "outline-style": "none",
-            "outline-color": "color(display-p3 0.2 0.2 0.2)",
-            "outline-offset": "0px",
-            "box-shadow": "none",
-            "background-color": "color(display-p3 1 1 1)",
-            "background-image": "none",
-            "color": "color(display-p3 0.2 0.2 0.2)",
-            "font-family": "Inter, sans-serif",
-            "font-size": "13px",
-            "font-weight": "400",
-            "line-height": "normal",
-            "opacity": "1",
-            "transform": "matrix(1, 0, 0, 1, 15.3282, 0)",
-            "transform-origin": "200px 450px",
-            "filter": "none",
-            "backdrop-filter": "none",
-            "visibility": "visible",
-            "overflow": "visible",
-            "overflow-y": "visible",
-            "cursor": "auto",
-            "pointer-events": "none",
-            "transition-property": "transform",
-            "transition-duration": "0.3s",
-            "transition-delay": "0s",
-            "transition-timing-function": "ease",
-            "animation-name": "none",
-            "animation-duration": "0s",
-            "animation-delay": "0s",
-            "animation-timing-function": "ease",
-            "animation-fill-mode": "none",
-            "animation-play-state": "running"
-          }
-        },
-        {
-          "label": "closed",
-          "found": false,
-          "nodeCount": 0,
-          "focus": {
-            "tag": "body",
-            "attrs": {},
-            "kind": "body",
-            "cls": "",
-            "text": "",
-            "insideOverlay": null,
-            "ring": {
-              "outlineWidth": "3px",
-              "outlineStyle": "none",
-              "outlineColor": "color(display-p3 0.2 0.2 0.2)",
-              "outlineOffset": "0px",
-              "boxShadow": "none"
-            },
-            "transition": "all / 0s / ease",
-            "chain": []
-          }
+      "closeHow": "escape",
+      "tagged": {
+        "tagged": true,
+        "tag": "aside",
+        "cls": "command-menu-panel",
+        "rect": {
+          "x": 1059.97,
+          "y": 0,
+          "w": 400,
+          "h": 900
         }
-      ]
-    },
-    {
-      "rep": 3,
-      "appearedMs": 1,
-      "landedUrl": "http://127.0.0.1:3081/objects/people",
-      "landedRoute": "/objects/people",
-      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
-      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
-      "capSource": "primary",
-      "behindList": null,
-      "settle": {
-        "settledMs": 251,
-        "stable": true,
-        "nodes": 357
       },
-      "triggerMs": 225,
-      "trigger": {
-        "ok": true,
-        "how": "meta+k",
-        "before": 0,
-        "tried": [
-          {
-            "mods": 4,
-            "n": 1,
-            "focusInput": true
-          }
-        ]
-      },
-      "newNodeCount": 0,
-      "ready": {
-        "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 461,
-        "reauth": "none"
-      },
+      "ready": true,
       "steps": [
         {
           "label": "opened",
           "found": true,
-          "nodeCount": 358,
+          "nodeCount": 223,
           "rect": {
             "x": 1040,
             "y": 0,
@@ -1073,7 +229,7 @@
         {
           "label": "closing",
           "found": true,
-          "nodeCount": 349,
+          "nodeCount": 200,
           "rect": {
             "x": 1055.29,
             "y": 0,
@@ -1146,7 +302,7 @@
             "font-weight": "400",
             "line-height": "normal",
             "opacity": "1",
-            "transform": "matrix(1, 0, 0, 1, 15.2895, 0)",
+            "transform": "matrix(1, 0, 0, 1, 15.2935, 0)",
             "transform-origin": "200px 450px",
             "filter": "none",
             "backdrop-filter": "none",
@@ -1192,43 +348,69 @@
       ]
     },
     {
-      "rep": 4,
+      "rep": 1,
+      "error": null,
       "appearedMs": 0,
-      "landedUrl": "http://127.0.0.1:3081/objects/people",
+      "landedUrl": "http://127.0.0.1:3041/objects/people",
       "landedRoute": "/objects/people",
-      "urlBeforeTrigger": "http://127.0.0.1:3081/objects/people",
-      "landedUrlAfterClose": "http://127.0.0.1:3081/objects/people",
+      "urlBeforeTrigger": "http://127.0.0.1:3041/objects/people",
+      "landedUrlAfterClose": "http://127.0.0.1:3041/objects/people",
       "capSource": "primary",
-      "behindList": null,
+      "capSel": "[data-qcapture=\"1\"]",
       "settle": {
-        "settledMs": 247,
+        "settledMs": 251,
         "stable": true,
-        "nodes": 357
+        "nodes": 222
       },
-      "triggerMs": 226,
+      "waitDiag": null,
+      "triggerMs": 228,
       "trigger": {
-        "ok": true,
+        "found": true,
         "how": "meta+k",
-        "before": 0,
-        "tried": [
+        "focus": {
+          "tag": "body",
+          "attrs": {},
+          "kind": "body",
+          "cls": "",
+          "text": "",
+          "insideOverlay": null,
+          "ring": {
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          },
+          "transition": "all / 0s / ease",
+          "chain": []
+        },
+        "inventory": [
           {
             "mods": 4,
-            "n": 1,
-            "focusInput": true
+            "found": true,
+            "tag": "aside",
+            "cls": "command-menu-panel"
           }
         ]
       },
-      "newNodeCount": 0,
-      "ready": {
-        "readySel": "[aria-roledescription=\"draggable\"]",
-        "readyMs": 458,
-        "reauth": "none"
+      "closeHow": "escape",
+      "tagged": {
+        "tagged": true,
+        "tag": "aside",
+        "cls": "command-menu-panel",
+        "rect": {
+          "x": 1059.96,
+          "y": 0,
+          "w": 400,
+          "h": 900
+        }
       },
+      "ready": true,
       "steps": [
         {
           "label": "opened",
           "found": true,
-          "nodeCount": 358,
+          "nodeCount": 223,
           "rect": {
             "x": 1040,
             "y": 0,
@@ -1362,9 +544,9 @@
         {
           "label": "closing",
           "found": true,
-          "nodeCount": 349,
+          "nodeCount": 200,
           "rect": {
-            "x": 1055.36,
+            "x": 1040,
             "y": 0,
             "w": 400,
             "h": 900
@@ -1435,7 +617,7 @@
             "font-weight": "400",
             "line-height": "normal",
             "opacity": "1",
-            "transform": "matrix(1, 0, 0, 1, 15.3616, 0)",
+            "transform": "matrix(1, 0, 0, 1, 0, 0)",
             "transform-origin": "200px 450px",
             "filter": "none",
             "backdrop-filter": "none",

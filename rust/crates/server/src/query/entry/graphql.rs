@@ -1242,6 +1242,7 @@ async fn find_many_root(
     } else {
         Vec::new()
     };
+    validate_connection_arguments(field)?;
     let mut args = FindManyArgs {
         filter: field.argument("filter").cloned(),
         order_by: field.argument("orderBy").cloned(),
@@ -1590,6 +1591,76 @@ fn validate_group_by_arguments(field: &FieldSelection) -> Result<(), GraphQlErro
                 "Invalid argument: \"{argument}\" must be a number"
             )));
         }
+    }
+
+    Ok(())
+}
+
+const CONNECTION_ARGUMENT_SHAPES: [(&str, &str); 6] = [
+    ("first", "a number"),
+    ("last", "a number"),
+    ("filter", "an object"),
+    ("before", "a string"),
+    ("after", "a string"),
+    ("offset", "a number"),
+];
+
+fn validate_connection_arguments(field: &FieldSelection) -> Result<(), GraphQlError> {
+    for (argument, shape) in CONNECTION_ARGUMENT_SHAPES {
+        let Some(value) = field.argument(argument).filter(|value| !value.is_null()) else {
+            continue;
+        };
+        let conforms = match argument {
+            "first" | "last" | "offset" => value.is_number(),
+            "before" | "after" => value.is_string(),
+            _ => value.is_object(),
+        };
+        if !conforms {
+            return Err(GraphQlError::user_input(format!(
+                "Invalid argument: \"{argument}\" must be {shape}"
+            ))
+            .with_sub_code("INVALID_QUERY_INPUT")
+            .with_user_friendly_message("An error occurred."));
+        }
+    }
+
+    validate_connection_integer_arguments(field)
+}
+
+fn validate_connection_integer_arguments(field: &FieldSelection) -> Result<(), GraphQlError> {
+    let first = field.argument("first").filter(|value| !value.is_null());
+    let last = field.argument("last").filter(|value| !value.is_null());
+
+    if first.is_some() && last.is_some() {
+        return Ok(());
+    }
+
+    let offset = field
+        .argument("offset")
+        .filter(|value| !value.is_null())
+        .cloned();
+
+    for (argument, value) in [
+        ("first", first.cloned()),
+        ("last", last.cloned()),
+        ("offset", offset),
+    ] {
+        let Some(number) = value.as_ref().and_then(Value::as_f64) else {
+            continue;
+        };
+        if number.fract() == 0.0 {
+            continue;
+        }
+        let rendered = if argument == "offset" {
+            number
+        } else {
+            number + 1.0
+        };
+
+        return Err(GraphQlError::user_input(format!(
+            "invalid input syntax for type bigint: \"{rendered}\""
+        ))
+        .with_user_friendly_message("Invalid input provided."));
     }
 
     Ok(())
@@ -4692,8 +4763,6 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
         String::from("ActorContextInput"),
         vec![(String::from("provider"), String::from("String"))],
     ));
-    let relation_targets = super::schema::relation_target_names(schema);
-
     specs.push(json!({
         "kind": "INPUT_OBJECT",
         "name": "RecordTargetInput",
@@ -5273,20 +5342,18 @@ fn schema_type_specs(schema: &WorkspaceSchema) -> Vec<Value> {
                 super::schema::record_input_fields(schema, &object.name_singular, kind),
             ));
         }
-        if relation_targets.contains(&type_name) {
-            specs.push(input_object_spec(
-                format!("{type_name}RelationInput"),
-                super::schema::record_relation_input_fields(&object.name_singular),
-            ));
-            specs.push(input_object_spec(
-                format!("{type_name}ConnectInput"),
-                super::schema::record_connect_input_fields(&object.name_singular),
-            ));
-            specs.push(input_object_spec(
-                format!("{type_name}WhereUniqueInput"),
-                super::schema::record_where_unique_fields(schema, &object.name_singular),
-            ));
-        }
+        specs.push(input_object_spec(
+            format!("{type_name}RelationInput"),
+            super::schema::record_relation_input_fields(&object.name_singular),
+        ));
+        specs.push(input_object_spec(
+            format!("{type_name}ConnectInput"),
+            super::schema::record_connect_input_fields(&object.name_singular),
+        ));
+        specs.push(input_object_spec(
+            format!("{type_name}WhereUniqueInput"),
+            super::schema::record_where_unique_fields(schema, &object.name_singular),
+        ));
     }
 
     for scalar in ["String", "Boolean", "Int", "Float", "ID"] {
@@ -5373,11 +5440,138 @@ fn introspect_schema(selections: &[FieldSelection], schema: &WorkspaceSchema) ->
                     .map(|spec| introspect_type(Some(spec), &selection.selection))
                     .collect(),
             ),
-            "directives" => Value::Array(vec![]),
+            "directives" => Value::Array(
+                builtin_directive_specs()
+                    .iter()
+                    .map(|spec| introspect_directive(spec, &selection.selection))
+                    .collect(),
+            ),
             _ => Value::Null,
         };
 
         output.insert(selection.response_key().to_string(), value);
+    }
+
+    Value::Object(output)
+}
+
+fn directive_arg_spec(
+    name: &str,
+    description: &str,
+    type_name: &str,
+    default_value: Value,
+) -> Value {
+    json!({
+        "name": name,
+        "description": description,
+        "defaultValue": default_value,
+        "isDeprecated": false,
+        "deprecationReason": Value::Null,
+        "type": input_type_ref(type_name),
+    })
+}
+
+fn directive_spec(name: &str, description: &str, locations: &[&str], args: Vec<Value>) -> Value {
+    json!({
+        "name": name,
+        "description": description,
+        "isRepeatable": false,
+        "locations": locations,
+        "args": args,
+    })
+}
+
+fn builtin_directive_specs() -> Vec<Value> {
+    vec![
+        directive_spec(
+            "include",
+            "Directs the executor to include this field or fragment only when the `if` argument is true.",
+            &["FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT"],
+            vec![directive_arg_spec(
+                "if",
+                "Included when true.",
+                "Boolean!",
+                Value::Null,
+            )],
+        ),
+        directive_spec(
+            "skip",
+            "Directs the executor to skip this field or fragment when the `if` argument is true.",
+            &["FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT"],
+            vec![directive_arg_spec(
+                "if",
+                "Skipped when true.",
+                "Boolean!",
+                Value::Null,
+            )],
+        ),
+        directive_spec(
+            "deprecated",
+            "Marks an element of a GraphQL schema as no longer supported.",
+            &[
+                "FIELD_DEFINITION",
+                "ARGUMENT_DEFINITION",
+                "INPUT_FIELD_DEFINITION",
+                "ENUM_VALUE",
+                "DIRECTIVE_DEFINITION",
+            ],
+            vec![directive_arg_spec(
+                "reason",
+                "Explains why this element was deprecated, usually also including a suggestion for how to access supported similar data. Formatted using the Markdown syntax, as specified by [CommonMark](https://commonmark.org/).",
+                "String",
+                json!("\"No longer supported\""),
+            )],
+        ),
+        directive_spec(
+            "specifiedBy",
+            "Exposes a URL that specifies the behavior of this scalar.",
+            &["SCALAR"],
+            vec![directive_arg_spec(
+                "url",
+                "The URL that specifies the behavior of this scalar.",
+                "String!",
+                Value::Null,
+            )],
+        ),
+        directive_spec(
+            "oneOf",
+            "Indicates exactly one field must be supplied and this field must not be `null`.",
+            &["INPUT_OBJECT"],
+            vec![],
+        ),
+    ]
+}
+
+fn introspect_directive(spec: &Value, selections: &[FieldSelection]) -> Value {
+    let mut output = Map::new();
+
+    for selection in selections {
+        let key = selection.response_key().to_string();
+        let value = match selection.name.as_str() {
+            "name" => spec.get("name").cloned().unwrap_or(Value::Null),
+            "description" => spec.get("description").cloned().unwrap_or(Value::Null),
+            "isRepeatable" => spec
+                .get("isRepeatable")
+                .cloned()
+                .unwrap_or(Value::Bool(false)),
+            "locations" => spec
+                .get("locations")
+                .cloned()
+                .unwrap_or_else(|| Value::Array(vec![])),
+            "args" => spec
+                .get("args")
+                .and_then(Value::as_array)
+                .map(|args| {
+                    args.iter()
+                        .map(|arg| introspect_input_value(arg, &selection.selection))
+                        .collect::<Vec<_>>()
+                })
+                .map(Value::Array)
+                .unwrap_or_else(|| Value::Array(vec![])),
+            _ => Value::Null,
+        };
+
+        output.insert(key, value);
     }
 
     Value::Object(output)
@@ -5502,7 +5696,7 @@ fn introspect_input_value(value: &Value, selections: &[FieldSelection]) -> Value
         let key = selection.response_key().to_string();
         let value = match selection.name.as_str() {
             "name" => value.get("name").cloned().unwrap_or(Value::Null),
-            "description" => Value::Null,
+            "description" => value.get("description").cloned().unwrap_or(Value::Null),
             "defaultValue" => value.get("defaultValue").cloned().unwrap_or(Value::Null),
             "type" => value
                 .get("type")
@@ -7366,6 +7560,36 @@ mod tests {
     }
 
     #[test]
+    fn every_record_object_publishes_the_relation_input_family() {
+        let names = |schema: &WorkspaceSchema| -> std::collections::HashSet<String> {
+            schema_type_specs(schema)
+                .iter()
+                .filter_map(|spec| spec["name"].as_str().map(str::to_string))
+                .collect()
+        };
+        let sibling = names(&relation_sibling_schema());
+
+        for suffix in ["RelationInput", "ConnectInput", "WhereUniqueInput"] {
+            assert!(
+                sibling.contains(&format!("Task{suffix}")),
+                "an object nothing points at still declares {suffix}"
+            );
+        }
+
+        let composite = names(&single_composite_field_schema(FieldMetadataType::RichText));
+        assert!(
+            composite.contains("NoteRelationInput"),
+            "the record object keeps its family"
+        );
+        for suffix in ["RelationInput", "ConnectInput", "WhereUniqueInput"] {
+            assert!(
+                !composite.contains(&format!("RichText{suffix}")),
+                "a composite value type declares no {suffix}"
+            );
+        }
+    }
+
+    #[test]
     fn introspection_declares_the_upload_mutation_contract() {
         let specs = schema_type_specs(&WorkspaceSchema::build(&FlatWorkspaceMaps::default()));
         let mutation = specs
@@ -7767,6 +7991,162 @@ mod tests {
         assert!(
             roots["directives"].is_array(),
             "the directives arm stopped answering: {roots}"
+        );
+    }
+
+    #[test]
+    fn core_schema_publishes_the_five_builtin_directives() {
+        let schema = empty_schema();
+        let answered = core_introspect(
+            &schema,
+            "query { __schema { directives { name description isRepeatable locations args { \
+             name description defaultValue isDeprecated deprecationReason type { kind name ofType \
+             { kind name ofType { kind name } } } } } } }",
+        );
+        let directives = answered["directives"]
+            .as_array()
+            .unwrap_or_else(|| panic!("__schema.directives is not an array: {answered}"));
+
+        assert_eq!(
+            directives
+                .iter()
+                .map(|directive| directive["name"].as_str().unwrap_or_default())
+                .collect::<Vec<&str>>(),
+            vec!["include", "skip", "deprecated", "specifiedBy", "oneOf"],
+            "the emitted directive list diverged from the reference order: {directives:?}"
+        );
+
+        let by_name = directives
+            .iter()
+            .map(|d| {
+                (
+                    d["name"].as_str().unwrap_or_default().to_string(),
+                    d.clone(),
+                )
+            })
+            .collect::<HashMap<String, Value>>();
+
+        for (name, description, locations, arg_name, arg_description, arg_type, arg_non_null) in [
+            (
+                "include",
+                "Directs the executor to include this field or fragment only when the `if` argument is true.",
+                json!(["FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT"]),
+                "if",
+                "Included when true.",
+                "Boolean",
+                true,
+            ),
+            (
+                "skip",
+                "Directs the executor to skip this field or fragment when the `if` argument is true.",
+                json!(["FIELD", "FRAGMENT_SPREAD", "INLINE_FRAGMENT"]),
+                "if",
+                "Skipped when true.",
+                "Boolean",
+                true,
+            ),
+            (
+                "deprecated",
+                "Marks an element of a GraphQL schema as no longer supported.",
+                json!([
+                    "FIELD_DEFINITION",
+                    "ARGUMENT_DEFINITION",
+                    "INPUT_FIELD_DEFINITION",
+                    "ENUM_VALUE",
+                    "DIRECTIVE_DEFINITION"
+                ]),
+                "reason",
+                "Explains why this element was deprecated, usually also including a suggestion for how to access supported similar data. Formatted using the Markdown syntax, as specified by [CommonMark](https://commonmark.org/).",
+                "String",
+                false,
+            ),
+            (
+                "specifiedBy",
+                "Exposes a URL that specifies the behavior of this scalar.",
+                json!(["SCALAR"]),
+                "url",
+                "The URL that specifies the behavior of this scalar.",
+                "String",
+                true,
+            ),
+        ] {
+            let directive = by_name
+                .get(name)
+                .unwrap_or_else(|| panic!("{name} missing from {directives:?}"));
+            assert_eq!(
+                directive["isRepeatable"],
+                Value::Bool(false),
+                "{name} reports itself repeatable"
+            );
+            assert_eq!(
+                directive["description"],
+                json!(description),
+                "{name} description diverged: {directive}"
+            );
+            assert_eq!(
+                directive["locations"],
+                locations,
+                "{name} locations diverged: {directive}"
+            );
+            let args = directive["args"]
+                .as_array()
+                .unwrap_or_else(|| panic!("{name} args are not an array: {directive}"));
+            assert_eq!(args.len(), 1, "{name} carries {} args, expected one", args.len());
+            assert_eq!(args[0]["name"], json!(arg_name), "{name} arg name");
+            assert_eq!(
+                args[0]["description"],
+                json!(arg_description),
+                "{name} {arg_name} description diverged: {args:?}"
+            );
+            assert_eq!(
+                args[0]["type"],
+                if arg_non_null {
+                    json!({
+                        "kind": "NON_NULL",
+                        "name": Value::Null,
+                        "ofType": { "kind": "SCALAR", "name": arg_type, "ofType": Value::Null }
+                    })
+                } else {
+                    json!({
+                        "kind": "SCALAR",
+                        "name": arg_type,
+                        "ofType": Value::Null
+                    })
+                },
+                "{name} {arg_name} type ref diverged: {args:?}"
+            );
+            assert_eq!(
+                args[0]["isDeprecated"],
+                Value::Bool(false),
+                "{name} {arg_name} reports itself deprecated"
+            );
+            assert_eq!(
+                args[0]["deprecationReason"],
+                Value::Null,
+                "{name} {arg_name} carries a deprecation reason"
+            );
+        }
+
+        assert_eq!(
+            by_name["deprecated"]["args"][0]["defaultValue"],
+            json!("\"No longer supported\""),
+            "the deprecated reason default moved: {directives:?}"
+        );
+        assert_eq!(
+            by_name["include"]["args"][0]["defaultValue"],
+            Value::Null,
+            "include(if) gained a default value"
+        );
+        let one_of = &by_name["oneOf"];
+        assert_eq!(
+            one_of["locations"],
+            json!(["INPUT_OBJECT"]),
+            "oneOf locations diverged: {one_of}"
+        );
+        assert_eq!(
+            one_of["args"].as_array().map(Vec::len),
+            Some(0),
+            "oneOf gained an argument: {one_of}"
         );
     }
 
@@ -8528,6 +8908,380 @@ mod tests {
                 "{name}"
             );
         }
+    }
+
+    #[test]
+    fn connection_argument_shapes_match_the_measured_core_plane_contract() {
+        assert!(validate_connection_arguments(&group_by_field(Vec::new())).is_ok());
+        assert!(validate_connection_arguments(&group_by_field(vec![
+            (String::from("first"), json!(10)),
+            (String::from("last"), json!(5)),
+            (String::from("offset"), json!(0)),
+            (String::from("before"), json!("cursor")),
+            (String::from("after"), json!("cursor")),
+            (String::from("filter"), json!({"name": {"eq": "Ada"}})),
+        ]))
+        .is_ok());
+        assert!(validate_connection_arguments(&group_by_field(vec![
+            (String::from("first"), Value::Null),
+            (String::from("filter"), Value::Null),
+        ]))
+        .is_ok());
+
+        for (name, value, message) in [
+            (
+                "first",
+                json!([1, 2]),
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                "first",
+                json!("10"),
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                "first",
+                Value::Bool(true),
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                "last",
+                json!("y"),
+                "Invalid argument: \"last\" must be a number",
+            ),
+            (
+                "offset",
+                json!([1]),
+                "Invalid argument: \"offset\" must be a number",
+            ),
+            (
+                "before",
+                json!([1, 2]),
+                "Invalid argument: \"before\" must be a string",
+            ),
+            (
+                "after",
+                json!({"a": 1}),
+                "Invalid argument: \"after\" must be a string",
+            ),
+            (
+                "filter",
+                json!(5),
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                "filter",
+                json!([]),
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                "filter",
+                json!("name"),
+                "Invalid argument: \"filter\" must be an object",
+            ),
+        ] {
+            let error =
+                validate_connection_arguments(&group_by_field(vec![(name.to_string(), value)]))
+                    .expect_err(name);
+            assert_eq!(error.message, message, "{name}");
+            assert_eq!(error.code, "BAD_USER_INPUT", "{name}");
+            assert_eq!(error.extensions["subCode"], "INVALID_QUERY_INPUT", "{name}");
+            assert_eq!(
+                error.extensions["userFriendlyMessage"], "An error occurred.",
+                "{name}"
+            );
+        }
+
+        for (arguments, winner) in [
+            (
+                vec![("filter", json!(5)), ("first", json!("x"))],
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                vec![("after", json!([1])), ("first", json!("x"))],
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                vec![("last", json!("x")), ("first", json!("y"))],
+                "Invalid argument: \"first\" must be a number",
+            ),
+            (
+                vec![("last", json!("x")), ("filter", json!(5))],
+                "Invalid argument: \"last\" must be a number",
+            ),
+            (
+                vec![("offset", json!("x")), ("last", json!("y"))],
+                "Invalid argument: \"last\" must be a number",
+            ),
+            (
+                vec![("after", json!([1])), ("last", json!("y"))],
+                "Invalid argument: \"last\" must be a number",
+            ),
+            (
+                vec![("before", json!([1])), ("filter", json!(5))],
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                vec![("filter", json!(5)), ("offset", json!("x"))],
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                vec![("before", json!([1])), ("after", json!([2]))],
+                "Invalid argument: \"before\" must be a string",
+            ),
+            (
+                vec![("offset", json!("x")), ("after", json!([1]))],
+                "Invalid argument: \"after\" must be a string",
+            ),
+        ] {
+            let args = arguments
+                .into_iter()
+                .map(|(name, value)| (name.to_string(), value))
+                .collect();
+            let error = validate_connection_arguments(&group_by_field(args)).expect_err("order");
+            assert_eq!(error.message, winner);
+        }
+    }
+
+    #[test]
+    fn a_fractional_integer_connection_argument_answers_the_measured_database_text() {
+        for (name, value, measured) in [
+            ("first", json!(1.5), "2.5"),
+            ("first", json!(2.5), "3.5"),
+            ("first", json!(0.5), "1.5"),
+            ("first", json!(1.25), "2.25"),
+            ("last", json!(1.5), "2.5"),
+            ("offset", json!(1.5), "1.5"),
+            ("offset", json!(9.75), "9.75"),
+        ] {
+            let number = value.as_f64().expect("fractional connection argument");
+            let bumped = if name == "offset" {
+                number
+            } else {
+                number + 1.0
+            };
+            let rendered = format!("{bumped}");
+            assert_eq!(
+                rendered, measured,
+                "{name} {value} does not follow the measured plus-one rule"
+            );
+            let error =
+                validate_connection_arguments(&group_by_field(vec![(name.to_string(), value)]))
+                    .expect_err(name);
+            assert_eq!(
+                error.message,
+                format!("invalid input syntax for type bigint: \"{rendered}\""),
+                "{name}"
+            );
+            assert_eq!(error.code, "BAD_USER_INPUT", "{name}");
+            assert!(
+                error.extensions.get("subCode").is_none(),
+                "{name} carried a subCode: {:?}",
+                error.extensions
+            );
+            assert_eq!(
+                error.extensions["userFriendlyMessage"], "Invalid input provided.",
+                "{name}"
+            );
+        }
+
+        for (name, value) in [
+            ("first", json!(2.0)),
+            ("first", json!(1e20)),
+            ("last", json!(3.0)),
+            ("offset", json!(4.0)),
+            ("offset", json!(0)),
+        ] {
+            let rendered = value.to_string();
+            assert!(
+                validate_connection_arguments(&group_by_field(vec![(name.to_string(), value)]))
+                    .is_ok(),
+                "{name} {rendered} refused although it is a whole number"
+            );
+        }
+
+        for (arguments, winner) in [
+            (
+                vec![("first", json!(1.5)), ("filter", json!(5))],
+                "Invalid argument: \"filter\" must be an object",
+            ),
+            (
+                vec![("first", json!(1.5)), ("after", json!([1]))],
+                "Invalid argument: \"after\" must be a string",
+            ),
+            (
+                vec![("offset", json!(1.5)), ("first", json!(2.5))],
+                "invalid input syntax for type bigint: \"3.5\"",
+            ),
+        ] {
+            let args = arguments
+                .into_iter()
+                .map(|(name, value)| (name.to_string(), value))
+                .collect();
+            let error = validate_connection_arguments(&group_by_field(args)).expect_err("order");
+            assert_eq!(error.message, winner);
+        }
+
+        assert!(validate_connection_arguments(&group_by_field(vec![
+            (String::from("first"), json!(1.5)),
+            (String::from("last"), json!(1)),
+        ]))
+        .is_ok());
+    }
+
+    #[tokio::test]
+    async fn a_mis_shaped_connection_argument_answers_the_measured_response_tuple() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded connection-shape workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        for (root, argument, literal, shape) in [
+            ("people", "first", "[\"x\"]", "a number"),
+            ("people", "filter", "\"x\"", "an object"),
+            ("companies", "after", "[1]", "a string"),
+            ("people", "offset", "[1]", "a number"),
+        ] {
+            let (status, body) = live_graphql_body(
+                &seeded.state,
+                &auth,
+                &format!(
+                    "query {{ {root}({argument}: {literal}) {{ edges {{ node {{ id }} }} }} }}"
+                ),
+            )
+            .await;
+            let first = &body["errors"][0];
+            assert_eq!(
+                (
+                    status,
+                    first["extensions"]["code"].as_str().unwrap_or_default(),
+                    body.get("data").is_some(),
+                ),
+                (StatusCode::OK, "BAD_USER_INPUT", true),
+                "the live {root}({argument}) envelope diverged: {body}"
+            );
+            assert_eq!(
+                first["message"],
+                json!(format!("Invalid argument: \"{argument}\" must be {shape}")),
+                "{root} {argument} message"
+            );
+            assert_eq!(
+                first["extensions"]["subCode"],
+                json!("INVALID_QUERY_INPUT"),
+                "{root} {argument} subCode"
+            );
+            assert_eq!(
+                first["extensions"]["userFriendlyMessage"],
+                json!("An error occurred."),
+                "{root} {argument} userFriendlyMessage"
+            );
+            let data = body["data"]
+                .as_object()
+                .unwrap_or_else(|| panic!("{root} {argument} returned no data object: {body}"));
+            assert_eq!(
+                data.get(root),
+                Some(&Value::Null),
+                "{root} {argument} carried rows instead of a null root: {body}"
+            );
+        }
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_fractional_connection_limit_answers_the_measured_database_envelope() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded fractional-limit workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        for (root, argument, literal, rendered) in [
+            ("people", "first", "1.5", "2.5"),
+            ("companies", "first", "2.5", "3.5"),
+            ("people", "last", "0.5", "1.5"),
+            ("people", "offset", "9.75", "9.75"),
+        ] {
+            let (status, body) = live_graphql_body(
+                &seeded.state,
+                &auth,
+                &format!(
+                    "query {{ {root}({argument}: {literal}) {{ edges {{ node {{ id }} }} }} }}"
+                ),
+            )
+            .await;
+            let first = &body["errors"][0];
+
+            assert_eq!(
+                (
+                    status,
+                    first["extensions"]["code"].as_str().unwrap_or_default(),
+                    body.get("data").is_some(),
+                ),
+                (StatusCode::OK, "BAD_USER_INPUT", true),
+                "the live {root}({argument}) envelope diverged: {body}"
+            );
+            assert_eq!(
+                first["message"],
+                json!(format!(
+                    "invalid input syntax for type bigint: \"{rendered}\""
+                )),
+                "{root} {argument} message"
+            );
+            assert_eq!(
+                first["extensions"]["userFriendlyMessage"],
+                json!("Invalid input provided."),
+                "{root} {argument} userFriendlyMessage"
+            );
+            assert!(
+                first["extensions"].get("subCode").is_none(),
+                "{root} {argument} carried a subCode: {first}"
+            );
+            let data = body["data"]
+                .as_object()
+                .unwrap_or_else(|| panic!("{root} {argument} returned no data object: {body}"));
+            assert_eq!(
+                data.get(root),
+                Some(&Value::Null),
+                "{root} {argument} carried rows instead of a null root: {body}"
+            );
+        }
+
+        for (root, argument, literal) in [("people", "first", "2.0"), ("people", "offset", "1.0")] {
+            let (status, body) = live_graphql_body(
+                &seeded.state,
+                &auth,
+                &format!(
+                    "query {{ {root}({argument}: {literal}) {{ edges {{ node {{ id }} }} }} }}"
+                ),
+            )
+            .await;
+
+            assert_eq!(status, StatusCode::OK, "{root} {argument} {literal}");
+            assert!(
+                body.get("errors").is_none(),
+                "{root} {argument} {literal} refused although it is a whole number: {body}"
+            );
+            assert!(
+                body["data"][root]["edges"].is_array(),
+                "{root} {argument} {literal} lost its edges: {body}"
+            );
+        }
+
+        test_support::drop_workspace(&seeded).await;
     }
 
     #[test]
@@ -9503,7 +10257,7 @@ mod tests {
             &workspace_schema,
             &runner_schema,
             &Method::POST,
-            &["companies", "batch"],
+            &["batch", "companies"],
             &HashMap::new(),
             json!({
                 "data": [

@@ -1,0 +1,33 @@
+{
+ "container": "twenty-ref",
+ "driverEnv": [
+  {
+   "key": "NODE_ENV",
+   "present": true,
+   "rc": 0,
+   "value": "production"
+  },
+  {
+   "key": "LOGIC_FUNCTION_TYPE",
+   "present": false,
+   "rc": 1,
+   "value": null
+  }
+ ],
+ "flags": {
+  "appVersion": "v2.61.0",
+  "canManageFeatureFlags": false,
+  "endpoint": "/client-config publicFeatureFlags",
+  "flagCount": 2,
+  "flags": [
+   "IS_AI_CHAT_INBOX_ENABLED",
+   "IS_REST_METADATA_API_NEW_FORMAT_DIRECT"
+  ],
+  "isMcpServersEnabled": false,
+  "matching": [
+   "IS_AI_CHAT_INBOX_ENABLED"
+  ]
+ },
+ "origin": "http://127.0.0.1:3001",
+ "readOnly": true
+}

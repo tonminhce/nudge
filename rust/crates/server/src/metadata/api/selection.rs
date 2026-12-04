@@ -1,7 +1,8 @@
-use serde_json::Value;
+use serde_json::{json, Map, Value};
 
 use super::errors::GraphQlError;
 use super::graphql::lit_from_json;
+use super::graphql::ArgumentNode;
 use super::graphql::FieldSelection;
 use super::graphql::Lit;
 use super::graphql::OperationKind;
@@ -7820,6 +7821,84 @@ const ENUM_VALUE_DEPRECATIONS: &[(&str, &str, &str)] = &[(
     "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.",
 )];
 
+const FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
+    ("Agent", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("AgentChatChannel", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("AppConnection", "visibility", "Use scope instead."),
+    ("Application", "defaultRoleId", "Use requestedRoleId instead"),
+    ("ApplicationConnectedAccountDTO", "isOwnedByCurrentUser", "Ownership no longer gates connection actions, every application admin manages a workspace-shared connection"),
+    ("ApplicationConnectedAccountDTO", "visibility", "Use scope instead."),
+    ("ConnectedAccountPublicDTO", "visibility", "Use scope instead."),
+    ("Field", "isUIReadOnly", "Use isUIEditable"),
+    ("FrontComponent", "applicationTokenPair", "Use generateFrontComponentApplicationTokenPair"),
+    ("Index", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("MarketplaceAppDetail", "manifest", "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead"),
+    ("MarketplaceAppDetail", "screenshots", "Use galleryImages instead"),
+    ("NavigationMenuItem", "folderId", "Use parentId instead."),
+    ("Object", "isUIReadOnly", "Use isUIEditable"),
+    ("ObjectPermission", "restrictedFields", "Use unreadableFields and uneditableFields"),
+    ("ObjectRecordsPermissions", "restrictedFields", "Use unreadableFields and uneditableFields"),
+    ("PageLayoutTab", "isOverridden", "isOverridden is deprecated"),
+    ("PageLayoutWidget", "gridPosition", "Use `position` instead."),
+    ("PageLayoutWidget", "isOverridden", "isOverridden is deprecated"),
+    ("Skill", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("TimelineActivityType", "action", "Use emit.on"),
+    ("TimelineActivityType", "objectUniversalIdentifier", "Use emit.objectUniversalIdentifier"),
+    ("View", "isCustom", "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."),
+    ("View", "openRecordIn", "Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend."),
+    ("ViewField", "isOverridden", "isOverridden is deprecated"),
+    ("ViewFieldGroup", "isOverridden", "isOverridden is deprecated"),
+    ("Workspace", "isInternalMessagesImportEnabled", "Use isInternalImportEnabled"),
+    ("Workspace", "metadataVersion", "No longer used for metadata cache invalidation, will be removed"),
+];
+
+const ROOT_FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
+    ("Mutation", "enqueueJob", "Use enqueueJobs instead."),
+    ("Mutation", "installMarketplaceApp", "Use installApplication instead"),
+    ("Mutation", "triggerInstallApplicationJob", "Use triggerInstallApplication instead"),
+    ("Mutation", "triggerUninstallApplicationJob", "Use triggerUninstallApplication instead"),
+    ("Mutation", "uploadAppTarball", "Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage."),
+    ("Mutation", "uploadApplicationFile", "Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage."),
+    ("Mutation", "uploadFilesFieldFileByUniversalIdentifier", "Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage."),
+    ("Mutation", "uploadNewWorkspaceLogo", "Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage."),
+    ("Mutation", "uploadWorkspaceLogo", "Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage."),
+    ("Mutation", "uploadWorkspaceMemberProfilePicture", "Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage."),
+    ("Query", "listPlans", "Use billingPlans instead."),
+];
+
+const ARGUMENT_DEPRECATIONS: &[(&str, &str, &str, &str)] = &[(
+    "Mutation",
+    "uploadAppTarball",
+    "universalIdentifier",
+    "Ignored: the application universalIdentifier is read from the tarball manifest.",
+)];
+
+const INPUT_FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
+    (
+        "CreateNavigationMenuItemInput",
+        "folderId",
+        "Use parentId instead.",
+    ),
+    ("EnqueueJobsInput", "payloads", "Use jobs instead."),
+    (
+        "ListAppConnectionsInput",
+        "visibility",
+        "Use scope instead.",
+    ),
+    ("RunAgentInput", "messages", "Use input instead."),
+    ("RunAgentInput", "prompt", "Use input instead."),
+    (
+        "UpdateNavigationMenuItemInput",
+        "folderId",
+        "Use parentId instead.",
+    ),
+    (
+        "UpdateViewFieldGroupInputUpdates",
+        "deletedAt",
+        "Ignored: view field groups are no longer soft-deleted. Use destroyViewFieldGroup instead.",
+    ),
+];
+
 const ENUM_VALUES: &[(&str, &[&str])] = &[
     (
         "PageLayoutType",
@@ -11620,7 +11699,7 @@ pub fn argument_default(root: &str, arg: &str) -> Option<Value> {
     arg_default_text(root, arg).and_then(|text| serde_json::from_str(text).ok())
 }
 
-fn variable_argument(raw: &str, argument: &str) -> Option<String> {
+fn variable_argument(raw: &str, argument: &str) -> Option<(String, usize)> {
     let bytes = raw.as_bytes();
     let mut search = 0;
 
@@ -11641,12 +11720,13 @@ fn variable_argument(raw: &str, argument: &str) -> Option<String> {
                     cursor += 1;
                 }
                 if cursor < bytes.len() && bytes[cursor] == b'$' {
+                    let dollar = cursor;
                     cursor += 1;
                     let name_start = cursor;
                     while cursor < bytes.len() && is_identifier_byte(bytes[cursor]) {
                         cursor += 1;
                     }
-                    return Some(raw[name_start..cursor].to_string());
+                    return Some((raw[name_start..cursor].to_string(), dollar));
                 }
             }
         }
@@ -11661,7 +11741,7 @@ fn from_variable(raw: &str, argument: &str) -> bool {
     variable_argument(raw, argument).is_some()
 }
 
-fn declared_type(raw: &str, variable: &str) -> Option<String> {
+fn declared_type(raw: &str, variable: &str) -> Option<(String, usize)> {
     let mut search = 0;
 
     while let Some(offset) = raw[search..].find('$') {
@@ -11688,13 +11768,128 @@ fn declared_type(raw: &str, variable: &str) -> Option<String> {
                 cursor += 1;
             }
             if cursor > type_start {
-                return Some(raw[type_start..cursor].to_string());
+                return Some((raw[type_start..cursor].to_string(), start));
             }
         }
         search = end;
     }
 
     None
+}
+
+fn source_position(raw: &str, offset: usize) -> (usize, usize) {
+    let before = &raw[..offset];
+    let line = before.matches('\n').count() + 1;
+    let column = before.len() - before.rfind('\n').map(|index| index + 1).unwrap_or(0) + 1;
+    (line, column)
+}
+
+fn field_start_offset(raw: &str, line: usize, column: usize) -> Option<usize> {
+    let mut start = 0;
+    for _ in 1..line {
+        let newline = raw.get(start..)?.find('\n')?;
+        start += newline + 1;
+    }
+    let offset = start + column.saturating_sub(1);
+    if offset > raw.len() {
+        return None;
+    }
+    Some(offset)
+}
+
+fn selection_set_offset(raw: &str, start: usize) -> Option<usize> {
+    let bytes = raw.as_bytes();
+
+    fn skip_insignificant(bytes: &[u8], mut cursor: usize) -> usize {
+        loop {
+            while cursor < bytes.len()
+                && (bytes[cursor].is_ascii_whitespace() || bytes[cursor] == b',')
+            {
+                cursor += 1;
+            }
+            if cursor < bytes.len() && bytes[cursor] == b'#' {
+                while cursor < bytes.len() && bytes[cursor] != b'\n' {
+                    cursor += 1;
+                }
+                continue;
+            }
+            return cursor;
+        }
+    }
+
+    fn skip_name(bytes: &[u8], mut cursor: usize) -> usize {
+        while cursor < bytes.len() && is_identifier_byte(bytes[cursor]) {
+            cursor += 1;
+        }
+        cursor
+    }
+
+    fn skip_string(bytes: &[u8], mut cursor: usize) -> usize {
+        if bytes.get(cursor..cursor + 3) == Some(b"\"\"\"".as_slice()) {
+            cursor += 3;
+            while cursor + 2 < bytes.len() && bytes[cursor..cursor + 3] != *"\"\"\"".as_bytes() {
+                cursor += 1;
+            }
+            return (cursor + 3).min(bytes.len());
+        }
+        cursor += 1;
+        while cursor < bytes.len() {
+            if bytes[cursor] == b'\\' {
+                cursor += 2;
+                continue;
+            }
+            if bytes[cursor] == b'"' {
+                return cursor + 1;
+            }
+            cursor += 1;
+        }
+        cursor
+    }
+
+    fn skip_group(bytes: &[u8], mut cursor: usize, open: u8, close: u8) -> usize {
+        let mut depth = 0;
+        while cursor < bytes.len() {
+            let byte = bytes[cursor];
+            if byte == b'"' {
+                cursor = skip_string(bytes, cursor);
+                continue;
+            }
+            if byte == open {
+                depth += 1;
+            } else if byte == close {
+                depth -= 1;
+                cursor += 1;
+                if depth == 0 {
+                    return cursor;
+                }
+                continue;
+            }
+            cursor += 1;
+        }
+        cursor
+    }
+
+    let mut cursor = skip_name(bytes, start);
+    cursor = skip_insignificant(bytes, cursor);
+    if bytes.get(cursor) == Some(&b':') {
+        cursor = skip_name(bytes, skip_insignificant(bytes, cursor + 1));
+        cursor = skip_insignificant(bytes, cursor);
+    }
+    if bytes.get(cursor) == Some(&b'(') {
+        cursor = skip_insignificant(bytes, skip_group(bytes, cursor, b'(', b')'));
+    }
+    while bytes.get(cursor) == Some(&b'@') {
+        cursor = skip_name(bytes, skip_insignificant(bytes, cursor + 1));
+        cursor = skip_insignificant(bytes, cursor);
+        if bytes.get(cursor) == Some(&b'(') {
+            cursor = skip_insignificant(bytes, skip_group(bytes, cursor, b'(', b')'));
+        }
+    }
+    if bytes.get(cursor) == Some(&b'{') {
+        Some(cursor)
+    } else {
+        None
+    }
 }
 
 fn is_identifier_byte(byte: u8) -> bool {
@@ -11705,6 +11900,13 @@ fn type_compatible(declared: &str, expected: &str) -> bool {
     let declared = declared.trim();
     let expected = expected.trim();
 
+    if is_list_type(expected) {
+        return is_list_type(declared)
+            && type_compatible(element_type(declared), element_type(expected));
+    }
+    if is_list_type(declared) {
+        return false;
+    }
     if is_required(expected) {
         return is_required(declared)
             && type_compatible(element_type(declared), element_type(expected));
@@ -11712,11 +11914,7 @@ fn type_compatible(declared: &str, expected: &str) -> bool {
     if is_required(declared) {
         return type_compatible(bare_type(declared), expected);
     }
-    if is_list_type(expected) {
-        return is_list_type(declared)
-            && type_compatible(element_type(declared), element_type(expected));
-    }
-    !is_list_type(declared) && declared == expected
+    declared == expected
 }
 
 fn position_compatible(declared: &str, expected: &str, location_has_default: bool) -> bool {
@@ -11766,6 +11964,36 @@ fn enum_value_deprecation(enum_name: &str, value: &str) -> Option<&'static str> 
     ENUM_VALUE_DEPRECATIONS
         .iter()
         .find(|(name, entry, _)| *name == enum_name && *entry == value)
+        .map(|(_, _, reason)| *reason)
+}
+
+fn field_deprecation(type_name: &str, field_name: &str) -> Option<&'static str> {
+    FIELD_DEPRECATIONS
+        .iter()
+        .find(|(name, field, _)| *name == type_name && *field == field_name)
+        .map(|(_, _, reason)| *reason)
+}
+
+fn root_field_deprecation(type_name: &str, field_name: &str) -> Option<&'static str> {
+    ROOT_FIELD_DEPRECATIONS
+        .iter()
+        .find(|(name, field, _)| *name == type_name && *field == field_name)
+        .map(|(_, _, reason)| *reason)
+}
+
+fn argument_deprecation(type_name: &str, field_name: &str, arg_name: &str) -> Option<&'static str> {
+    ARGUMENT_DEPRECATIONS
+        .iter()
+        .find(|(name, field, arg, _)| {
+            *name == type_name && *field == field_name && *arg == arg_name
+        })
+        .map(|(_, _, _, reason)| *reason)
+}
+
+fn input_field_deprecation(type_name: &str, field_name: &str) -> Option<&'static str> {
+    INPUT_FIELD_DEPRECATIONS
+        .iter()
+        .find(|(name, field, _)| *name == type_name && *field == field_name)
         .map(|(_, _, reason)| *reason)
 }
 
@@ -11907,17 +12135,30 @@ pub fn hide_suggestions(errors: &mut [GraphQlError]) {
     }
 }
 
-fn push(outcome: &mut ValidationOutcome, from_var: bool, message: String) {
+fn push(
+    outcome: &mut ValidationOutcome,
+    from_var: bool,
+    message: String,
+    location: Option<(usize, usize)>,
+) {
     if from_var {
         outcome.coercion.push(GraphQlError::user_input(message));
+        return;
+    }
+
+    let error = GraphQlError::validation(message);
+
+    if let Some((line, column)) = location {
+        outcome.errors.push(error.with_locations(&[(line, column)]));
     } else {
-        outcome.errors.push(GraphQlError::validation(message));
+        outcome.errors.push(error);
     }
 }
 
 fn validate_selection(
     selection: &[FieldSelection],
     type_name: &str,
+    raw: &str,
     errors: &mut Vec<GraphQlError>,
 ) {
     if let Some(members) = union_members(type_name) {
@@ -11943,37 +12184,52 @@ fn validate_selection(
         }
 
         if !fields.contains(&field.name.as_str()) {
-            errors.push(GraphQlError::validation(format!(
-                "Cannot query field \"{}\" on type \"{type_name}\".{}",
-                field.name,
-                did_you_mean(&field.name, fields)
-            )));
+            errors.push(
+                GraphQlError::validation(format!(
+                    "Cannot query field \"{}\" on type \"{type_name}\".{}",
+                    field.name,
+                    did_you_mean(&field.name, fields)
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
             continue;
         }
 
         if field.selection.is_empty() {
             if let Some(type_text) = object_field_type(type_name, &field.name) {
-                errors.push(GraphQlError::validation(format!(
-                    "Field \"{}\" of type \"{type_text}\" must have a selection of subfields. \
-                     Did you mean \"{} {{ ... }}\"?",
-                    field.name, field.name
-                )));
+                errors.push(
+                    GraphQlError::validation(format!(
+                        "Field \"{}\" of type \"{type_text}\" must have a selection of subfields. \
+                         Did you mean \"{} {{ ... }}\"?",
+                        field.name, field.name
+                    ))
+                    .with_locations(&[(field.line, field.column)]),
+                );
             }
             continue;
         }
 
         if !field.selection.is_empty() {
             if let Some(type_text) = scalar_field_type(type_name, &field.name) {
-                errors.push(GraphQlError::validation(format!(
-                    "Field \"{}\" must not have a selection since type \"{type_text}\" has no subfields.",
-                    field.name
-                )));
+                let locations: Vec<(usize, usize)> =
+                    field_start_offset(raw, field.line, field.column)
+                        .and_then(|start| selection_set_offset(raw, start))
+                        .map(|offset| source_position(raw, offset))
+                        .into_iter()
+                        .collect();
+                errors.push(
+                    GraphQlError::validation(format!(
+                        "Field \"{}\" must not have a selection since type \"{type_text}\" has no subfields.",
+                        field.name
+                    ))
+                    .with_locations(&locations),
+                );
                 continue;
             }
         }
 
         if let Some(child) = child_type(children, &field.name) {
-            validate_selection(&field.selection, child, errors);
+            validate_selection(&field.selection, child, raw, errors);
         }
     }
 }
@@ -11997,12 +12253,18 @@ fn validate_union_selection(
         }
 
         let Some(condition) = field.type_condition.as_deref() else {
-            errors.push(union_field_error(&field.name, type_name, members));
+            errors.push(
+                union_field_error(&field.name, type_name, members)
+                    .with_locations(&[(field.line, field.column)]),
+            );
             continue;
         };
 
         if condition == type_name {
-            errors.push(union_field_error(&field.name, type_name, members));
+            errors.push(
+                union_field_error(&field.name, type_name, members)
+                    .with_locations(&[(field.line, field.column)]),
+            );
             continue;
         }
 
@@ -12019,11 +12281,14 @@ fn validate_union_selection(
         };
 
         if !member_fields.contains(&field.name.as_str()) {
-            errors.push(GraphQlError::validation(format!(
-                "Cannot query field \"{}\" on type \"{condition}\".{}",
-                field.name,
-                did_you_mean(&field.name, member_fields)
-            )));
+            errors.push(
+                GraphQlError::validation(format!(
+                    "Cannot query field \"{}\" on type \"{condition}\".{}",
+                    field.name,
+                    did_you_mean(&field.name, member_fields)
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
         }
     }
 }
@@ -12074,6 +12339,7 @@ fn validate_input_value(
     type_ref: &str,
     kind: &str,
     from_var: bool,
+    position: Option<(usize, usize)>,
     outcome: &mut ValidationOutcome,
 ) {
     if lit.value.is_null() {
@@ -12086,6 +12352,7 @@ fn validate_input_value(
                 } else {
                     format!("Expected value of type \"{type_ref}\", found null.")
                 },
+                position,
             );
         }
 
@@ -12095,10 +12362,17 @@ fn validate_input_value(
     if is_list_type(type_ref) {
         if lit.value.is_array() {
             for item in &lit.items {
-                validate_input_value(item, list_item_type(type_ref), kind, from_var, outcome);
+                validate_input_value(
+                    item,
+                    list_item_type(type_ref),
+                    kind,
+                    from_var,
+                    None,
+                    outcome,
+                );
             }
         } else {
-            validate_input_value(lit, list_item_type(type_ref), kind, from_var, outcome);
+            validate_input_value(lit, list_item_type(type_ref), kind, from_var, None, outcome);
         }
 
         return;
@@ -12114,6 +12388,7 @@ fn validate_input_value(
                         "Enum \"{enum_name}\" cannot represent non-enum value: {}.",
                         lit.value
                     ),
+                    position,
                 );
             } else if !enum_has(enum_name, text) {
                 push(
@@ -12123,6 +12398,7 @@ fn validate_input_value(
                         "Value \"{text}\" does not exist in \"{enum_name}\" enum.{}",
                         enum_suggestion(text, enum_name)
                     ),
+                    position,
                 );
             }
         } else if from_var {
@@ -12133,6 +12409,7 @@ fn validate_input_value(
                     "Enum \"{enum_name}\" cannot represent non-string value: {}.",
                     lit.value
                 ),
+                position,
             );
         } else {
             push(
@@ -12142,6 +12419,7 @@ fn validate_input_value(
                     "Enum \"{enum_name}\" cannot represent non-enum value: {}.",
                     lit.value
                 ),
+                position,
             );
         }
 
@@ -12154,7 +12432,7 @@ fn validate_input_value(
     }
 
     if let Some(message) = scalar_message(named_type(type_ref), &lit.value) {
-        push(outcome, from_var, message);
+        push(outcome, from_var, message, position);
     }
 }
 
@@ -12181,6 +12459,7 @@ fn validate_input_object(
                     lit.value
                 )
             },
+            None,
         );
 
         return;
@@ -12201,6 +12480,7 @@ fn validate_input_object(
                         format!("{input_name}.{name}")
                     }
                 ),
+                None,
             );
         }
     }
@@ -12216,19 +12496,21 @@ fn validate_input_object(
                     "Field \"{key}\" is not defined by type \"{input_name}\".{}",
                     did_you_mean(key, &known)
                 ),
+                None,
             );
             continue;
         };
 
         match lit.fields.iter().find(|(name, _)| name == key) {
             Some((_, child)) => {
-                validate_input_value(child, field_type, field_kind, from_var, outcome)
+                validate_input_value(child, field_type, field_kind, from_var, None, outcome)
             }
             None => validate_input_value(
                 &lit_from_json(item_value),
                 field_type,
                 field_kind,
                 from_var,
+                None,
                 outcome,
             ),
         }
@@ -12240,7 +12522,7 @@ fn validate_arguments(
     is_mutation: bool,
     raw: &str,
     variables: &Value,
-    arg_lits: &[(String, Lit)],
+    arg_lits: &[ArgumentNode],
     outcome: &mut ValidationOutcome,
 ) {
     let Some(spec) = ARG_SPECS
@@ -12255,11 +12537,19 @@ fn validate_arguments(
 
     for (name, _) in &field.arguments {
         if !spec.iter().any(|(arg, ..)| *arg == name) {
-            outcome.errors.push(GraphQlError::validation(format!(
-                "Unknown argument \"{name}\" on field \"{}\".{}",
-                owner(&field.name, is_mutation),
-                did_you_mean(name, &known)
-            )));
+            push(
+                outcome,
+                false,
+                format!(
+                    "Unknown argument \"{name}\" on field \"{}\".{}",
+                    owner(&field.name, is_mutation),
+                    did_you_mean(name, &known)
+                ),
+                arg_lits
+                    .iter()
+                    .find(|node| node.name == *name)
+                    .map(|node| (node.line, node.column)),
+            );
         }
     }
 
@@ -12269,32 +12559,50 @@ fn validate_arguments(
 
         let Some(value) = field.argument(arg) else {
             if *required && arg_default_text(&field.name, arg).is_none() {
-                outcome.errors.push(GraphQlError::validation(format!(
-                    "Field \"{}\" argument \"{arg}\" of type \"{type_ref}\" is required, but it was not provided.",
-                    field.name
-                )));
+                push(
+                    outcome,
+                    false,
+                    format!(
+                        "Field \"{}\" argument \"{arg}\" of type \"{type_ref}\" is required, but it was not provided.",
+                        field.name
+                    ),
+                    Some((field.line, field.column)),
+                );
             }
             continue;
         };
 
+        let inline = arg_lits.iter().find(|node| node.name == *arg);
         let lit = if from_var {
             lit_from_json(value)
         } else {
-            arg_lits
-                .iter()
-                .find(|(name, _)| name == arg)
-                .map(|(_, parsed)| parsed.clone())
+            inline
+                .map(|node| node.value.clone())
                 .unwrap_or_else(|| lit_from_json(value))
         };
+        let literal_position = if from_var {
+            None
+        } else {
+            inline.map(|node| (node.value_line, node.value_column))
+        };
 
-        if let Some(name) = &variable {
-            if let Some(declared) = declared_type(raw, name) {
+        if let Some((name, use_offset)) = &variable {
+            if let Some((declared, definition_offset)) = declared_type(raw, name) {
                 let position_has_default = arg_default_text(&field.name, arg).is_some();
 
                 if !position_compatible(&declared, type_ref, position_has_default) {
-                    outcome.errors.push(GraphQlError::validation(format!(
-                        "Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{type_ref}\"."
-                    )));
+                    let (use_line, use_column) = source_position(raw, *use_offset);
+                    let (definition_line, definition_column) =
+                        source_position(raw, definition_offset);
+                    outcome.errors.push(
+                        GraphQlError::validation(format!(
+                            "Variable \"${name}\" of type \"{declared}\" used in position expecting type \"{type_ref}\"."
+                        ))
+                        .with_locations(&[
+                            (definition_line, definition_column),
+                            (use_line, use_column),
+                        ]),
+                    );
                 }
             }
         }
@@ -12303,10 +12611,13 @@ fn validate_arguments(
             if !is_required(type_ref) {
                 continue;
             }
-            let Some(name) = &variable else {
-                outcome.errors.push(GraphQlError::validation(format!(
-                    "Expected value of type \"{type_ref}\", found null."
-                )));
+            let Some((name, _)) = &variable else {
+                push(
+                    outcome,
+                    false,
+                    format!("Expected value of type \"{type_ref}\", found null."),
+                    literal_position,
+                );
                 continue;
             };
             let message = if variables.get(name).is_some() {
@@ -12318,7 +12629,7 @@ fn validate_arguments(
             continue;
         }
 
-        validate_input_value(&lit, type_ref, kind, from_var, outcome);
+        validate_input_value(&lit, type_ref, kind, from_var, literal_position, outcome);
     }
 }
 
@@ -12448,6 +12759,7 @@ fn meta_leaf_errors(field: &FieldSelection, type_ref: &str) -> Vec<GraphQlError>
 fn collect_meta_errors(
     selection: &[FieldSelection],
     type_name: &str,
+    refuse: bool,
     errors: &mut Vec<GraphQlError>,
 ) {
     let Some(fields) = meta_fields(type_name) else {
@@ -12461,21 +12773,24 @@ fn collect_meta_errors(
         }
 
         let Some((_, type_ref)) = fields.iter().find(|(name, _)| *name == field.name) else {
-            errors.push(GraphQlError::validation(format!(
-                "Cannot query field \"{}\" on type \"{type_name}\".{}",
-                field.name,
-                did_you_mean(&field.name, &names)
-            )));
+            errors.push(
+                GraphQlError::validation(format!(
+                    "Cannot query field \"{}\" on type \"{type_name}\".{}",
+                    field.name,
+                    did_you_mean(&field.name, &names)
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
             continue;
         };
 
         errors.extend(meta_leaf_errors(field, type_ref));
 
-        if is_meta_ref(type_ref) {
+        if refuse && is_meta_ref(type_ref) {
             errors.push(introspection_disabled(field));
         }
 
-        collect_meta_errors(&field.selection, meta_base_type(type_ref), errors);
+        collect_meta_errors(&field.selection, meta_base_type(type_ref), refuse, errors);
     }
 }
 
@@ -12492,6 +12807,29 @@ pub fn is_root_typename(field: &FieldSelection, kind: OperationKind) -> bool {
 }
 
 pub fn introspection_errors(field: &FieldSelection, kind: OperationKind) -> Vec<GraphQlError> {
+    introspection_errors_inner(field, kind, true)
+}
+
+pub fn introspection_errors_signed(
+    field: &FieldSelection,
+    kind: OperationKind,
+) -> Vec<GraphQlError> {
+    if kind == OperationKind::Query && field.name == TYPE_FIELD {
+        introspection_errors_inner(field, kind, false)
+    } else {
+        introspection_errors(field, kind)
+    }
+}
+
+pub fn type_introspection_root(field: &FieldSelection) -> bool {
+    field.name == TYPE_FIELD
+}
+
+fn introspection_errors_inner(
+    field: &FieldSelection,
+    kind: OperationKind,
+    refuse: bool,
+) -> Vec<GraphQlError> {
     let root_field = field.name.as_str();
 
     if kind == OperationKind::Subscription {
@@ -12504,9 +12842,12 @@ pub fn introspection_errors(field: &FieldSelection, kind: OperationKind) -> Vec<
         )];
 
         if root_field != TYPENAME {
-            errors.push(GraphQlError::validation(format!(
-                "Cannot query field \"{root_field}\" on type \"Subscription\"."
-            )));
+            errors.push(
+                GraphQlError::validation(format!(
+                    "Cannot query field \"{root_field}\" on type \"Subscription\"."
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
         }
 
         return errors;
@@ -12523,7 +12864,10 @@ pub fn introspection_errors(field: &FieldSelection, kind: OperationKind) -> Vec<
     };
 
     let mut errors = meta_leaf_errors(field, type_ref);
-    errors.push(introspection_disabled(field));
+
+    if refuse {
+        errors.push(introspection_disabled(field));
+    }
 
     if root_field == TYPE_FIELD && field.argument("name").is_none() {
         errors.push(GraphQlError::validation(
@@ -12531,9 +12875,242 @@ pub fn introspection_errors(field: &FieldSelection, kind: OperationKind) -> Vec<
         ));
     }
 
-    collect_meta_errors(&field.selection, meta_base_type(type_ref), &mut errors);
+    collect_meta_errors(
+        &field.selection,
+        meta_base_type(type_ref),
+        refuse,
+        &mut errors,
+    );
 
     errors
+}
+
+pub fn introspection_type_answer(name: Option<&Value>, selections: &[FieldSelection]) -> Value {
+    let Some((kind, type_name)) = name
+        .and_then(Value::as_str)
+        .and_then(resolve_introspected_type)
+    else {
+        return Value::Null;
+    };
+
+    let mut output = Map::new();
+
+    for selection in selections {
+        let value = match selection.name.as_str() {
+            "kind" => json!(kind),
+            "name" => json!(type_name),
+            "enumValues" if kind == "ENUM" => enum_values_answer(type_name, selection),
+            "fields" if kind == "OBJECT" => type_fields_answer(type_name, selection),
+            "inputFields" if kind == "INPUT_OBJECT" => input_fields_answer(type_name, selection),
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), value);
+    }
+
+    Value::Object(output)
+}
+
+fn resolve_introspected_type(name: &str) -> Option<(&'static str, &'static str)> {
+    if let Some((candidate, _)) = ENUM_VALUES.iter().find(|(candidate, _)| *candidate == name) {
+        return Some(("ENUM", *candidate));
+    }
+
+    if let Some(candidate) = SCALAR_TYPES.iter().find(|candidate| **candidate == name) {
+        return Some(("SCALAR", *candidate));
+    }
+
+    if let Some((candidate, _)) = super::operation_kind::ROOT_TYPE_NAMES
+        .iter()
+        .find(|(candidate, _)| *candidate == name)
+    {
+        return Some(("OBJECT", *candidate));
+    }
+
+    if let Some((candidate, _)) = UNION_REGISTRY
+        .iter()
+        .find(|(candidate, _)| *candidate == name)
+    {
+        return Some(("UNION", *candidate));
+    }
+
+    if let Some((candidate, _, _)) = TYPE_REGISTRY
+        .iter()
+        .find(|(candidate, _, _)| *candidate == name)
+    {
+        return Some(("OBJECT", *candidate));
+    }
+
+    INPUT_TYPES
+        .iter()
+        .find(|(candidate, _)| *candidate == name)
+        .map(|(candidate, _)| ("INPUT_OBJECT", *candidate))
+}
+
+fn include_deprecated(selection: &FieldSelection) -> bool {
+    selection
+        .argument("includeDeprecated")
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
+fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
+    let roots = crate::metadata::api::operation_kind::roots_of_type_name(type_name);
+    let entries: Vec<(&'static str, Option<&'static str>)> = if let Some(names) = roots {
+        names
+            .into_iter()
+            .map(|name| (name, root_field_deprecation(type_name, name)))
+            .collect()
+    } else if let Some((fields, children)) = registry(type_name) {
+        let mut names: Vec<&'static str> = fields.to_vec();
+        for (child, _) in children {
+            if !names.contains(child) {
+                names.push(child);
+            }
+        }
+        names
+            .into_iter()
+            .map(|name| (name, field_deprecation(type_name, name)))
+            .collect()
+    } else {
+        return Value::Null;
+    };
+    let keep = include_deprecated(selection);
+
+    Value::Array(
+        entries
+            .into_iter()
+            .filter(|(_, reason)| keep || reason.is_none())
+            .map(|(name, reason)| {
+                member_answer(name, reason, Some(type_name), &selection.selection)
+            })
+            .collect(),
+    )
+}
+
+fn input_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
+    let Some(fields) = input_fields(type_name) else {
+        return Value::Null;
+    };
+    let keep = include_deprecated(selection);
+
+    Value::Array(
+        fields
+            .iter()
+            .filter(|(name, _, _, _)| keep || input_field_deprecation(type_name, name).is_none())
+            .map(|(name, _, _, _)| {
+                member_answer(
+                    name,
+                    input_field_deprecation(type_name, name),
+                    None,
+                    &selection.selection,
+                )
+            })
+            .collect(),
+    )
+}
+
+fn member_answer(
+    name: &str,
+    reason: Option<&'static str>,
+    root_type: Option<&str>,
+    selections: &[FieldSelection],
+) -> Value {
+    let mut output = Map::new();
+
+    for selection in selections {
+        let field_value = match selection.name.as_str() {
+            "name" => json!(name),
+            "isDeprecated" => json!(reason.is_some()),
+            "deprecationReason" => reason.map(|reason| json!(reason)).unwrap_or(Value::Null),
+            "args" => {
+                let Some(type_name) = root_type else {
+                    output.insert(
+                        selection.response_key().to_string(),
+                        Value::Array(Vec::new()),
+                    );
+                    continue;
+                };
+                field_arguments_answer(type_name, name, selection)
+            }
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), field_value);
+    }
+
+    Value::Object(output)
+}
+
+fn field_arguments_answer(root_name: &str, field_name: &str, selection: &FieldSelection) -> Value {
+    let Some(args) = ARG_SPECS
+        .iter()
+        .find(|(name, _)| *name == field_name)
+        .map(|(_, specs)| *specs)
+    else {
+        return Value::Array(Vec::new());
+    };
+    let keep = include_deprecated(selection);
+
+    Value::Array(
+        args.iter()
+            .filter(|(arg, _, _, _)| {
+                keep || argument_deprecation(root_name, field_name, arg).is_none()
+            })
+            .map(|(arg, _, _, _)| {
+                member_answer(
+                    arg,
+                    argument_deprecation(root_name, field_name, arg),
+                    None,
+                    &selection.selection,
+                )
+            })
+            .collect(),
+    )
+}
+
+fn enum_values_answer(enum_name: &str, selection: &FieldSelection) -> Value {
+    let include_deprecated = include_deprecated(selection);
+    let Some((_, values)) = ENUM_VALUES.iter().find(|(name, _)| *name == enum_name) else {
+        return Value::Null;
+    };
+    let values: &[&str] = values;
+
+    Value::Array(
+        values
+            .iter()
+            .copied()
+            .filter(|value| {
+                include_deprecated
+                    || !ENUM_VALUE_DEPRECATIONS
+                        .iter()
+                        .any(|dep| dep.0 == enum_name && dep.1 == *value)
+            })
+            .map(|value| enum_value_answer(value, enum_name, &selection.selection))
+            .collect(),
+    )
+}
+
+fn enum_value_answer(value: &str, enum_name: &str, selections: &[FieldSelection]) -> Value {
+    let deprecation = ENUM_VALUE_DEPRECATIONS
+        .iter()
+        .find(|dep| dep.0 == enum_name && dep.1 == value);
+    let mut output = Map::new();
+
+    for selection in selections {
+        let field_value = match selection.name.as_str() {
+            "name" => json!(value),
+            "isDeprecated" => json!(deprecation.is_some()),
+            "deprecationReason" => deprecation
+                .map(|(_, _, reason)| json!(reason))
+                .unwrap_or(Value::Null),
+            _ => Value::Null,
+        };
+
+        output.insert(selection.response_key().to_string(), field_value);
+    }
+
+    Value::Object(output)
 }
 
 pub fn is_validated_root(field: &str) -> bool {
@@ -12553,7 +13130,7 @@ pub fn validate(
     kind: OperationKind,
     raw: &str,
     variables: &Value,
-    arg_lits: &[(String, Lit)],
+    arg_lits: &[ArgumentNode],
 ) -> ValidationOutcome {
     let mut outcome = ValidationOutcome {
         errors: Vec::new(),
@@ -12567,17 +13144,28 @@ pub fn validate(
                 .any(|(name, _)| *name == named_type(type_ref));
 
         if field.selection.is_empty() && !leaf {
-            outcome.errors.push(GraphQlError::validation(format!(
-                "Field \"{}\" of type \"{type_ref}\" must have a selection of subfields. Did you mean \"{} {{ ... }}\"?",
-                field.name, field.name
-            )));
+            outcome.errors.push(
+                GraphQlError::validation(format!(
+                    "Field \"{}\" of type \"{type_ref}\" must have a selection of subfields. Did you mean \"{} {{ ... }}\"?",
+                    field.name, field.name
+                ))
+                .with_locations(&[(field.line, field.column)]),
+            );
         }
 
         if !field.selection.is_empty() && leaf {
-            outcome.errors.push(GraphQlError::validation(format!(
-                "Field \"{}\" must not have a selection since type \"{type_ref}\" has no subfields.",
-                field.name
-            )));
+            let locations: Vec<(usize, usize)> = field_start_offset(raw, field.line, field.column)
+                .and_then(|start| selection_set_offset(raw, start))
+                .map(|offset| source_position(raw, offset))
+                .into_iter()
+                .collect();
+            outcome.errors.push(
+                GraphQlError::validation(format!(
+                    "Field \"{}\" must not have a selection since type \"{type_ref}\" has no subfields.",
+                    field.name
+                ))
+                .with_locations(&locations),
+            );
         }
     }
 
@@ -12592,7 +13180,7 @@ pub fn validate(
 
     if !field.selection.is_empty() {
         if let Some((_, type_name)) = ROOT_FIELDS.iter().find(|(name, _)| *name == field.name) {
-            validate_selection(&field.selection, type_name, &mut outcome.errors);
+            validate_selection(&field.selection, type_name, raw, &mut outcome.errors);
         }
     }
 
@@ -12912,6 +13500,91 @@ mod tests {
             ),
             vec!["Variable \"$id\" of type \"UUID!\" used in position expecting type \"String!\"."]
         );
+    }
+
+    #[test]
+    fn a_list_variable_at_a_scalar_position_carries_the_type_mismatch_refusal() {
+        let (codes, coerce) = codes_and_coercion(
+            "mutation D($id: [String!]!){ deleteView(id:$id) }",
+            json!({ "id": ["x"] }),
+        );
+        assert_eq!(codes, vec!["GRAPHQL_VALIDATION_FAILED"]);
+        assert!(!coerce);
+        assert_eq!(
+            messages(
+                "mutation D($id: [String!]!){ deleteView(id:$id) }",
+                json!({ "id": ["x"] })
+            ),
+            vec!["Variable \"$id\" of type \"[String!]!\" used in position expecting type \"String!\"."]
+        );
+    }
+
+    #[test]
+    fn variable_type_mismatches_carry_the_definition_and_use_locations() {
+        let outcome = outcome_of(
+            "query($id: UUID!){getPageLayout(id:$id){id}}",
+            json!({ "id": "not-a-uuid" }),
+        );
+        assert_eq!(outcome.errors.len(), 1);
+        assert_eq!(
+            outcome.errors[0].locations.as_deref(),
+            Some(&json!([
+                { "line": 1, "column": 7 },
+                { "line": 1, "column": 36 }
+            ]))
+        );
+
+        let outcome = outcome_of(
+            "query X(\n  $id: UUID!\n){getPageLayout(id:$id){id}}",
+            json!({ "id": "not-a-uuid" }),
+        );
+        assert_eq!(outcome.errors.len(), 1);
+        assert_eq!(
+            outcome.errors[0].locations.as_deref(),
+            Some(&json!([
+                { "line": 2, "column": 3 },
+                { "line": 3, "column": 20 }
+            ]))
+        );
+    }
+
+    #[test]
+    fn validation_errors_carry_the_reference_positions() {
+        let cases = [
+            (
+                "query{getPageLayout(id:\"not-a-uuid\", bogusArg:1){id}}",
+                1,
+                38,
+            ),
+            (
+                "query{getPageLayout(id:\"x\", pageLayoutType:5){id}}",
+                1,
+                29,
+            ),
+            ("query{getPageLayout{id}}", 1, 7),
+            ("query{getPageLayout(id:5){id}}", 1, 24),
+            ("query{getPageLayout(id:[\"x\"]){id}}", 1, 24),
+            ("query{getPageLayout(id:null){id}}", 1, 24),
+            ("query{getPageLayout(id:\"not-a-uuid\"){bogusField}}", 1, 38),
+            ("query{currentUser}", 1, 7),
+            ("query{currentUser{id{x}}}", 1, 21),
+            ("mutation{trackAnalytics(type:5)}", 1, 30),
+        ];
+
+        for (document, line, column) in cases {
+            let outcome = outcome_of(document, json!({}));
+
+            assert_eq!(
+                outcome.errors.len(),
+                1,
+                "expected exactly one refusal for {document}"
+            );
+            assert_eq!(
+                outcome.errors[0].locations.as_deref(),
+                Some(&json!([{ "line": line, "column": column }])),
+                "location mismatch for {document}"
+            );
+        }
     }
 
     #[test]
@@ -15561,6 +16234,484 @@ mod tests {
         assert!(introspection_errors(&typed, OperationKind::Query).is_empty());
         let (kind_field, _) = selected_operation("{ __TypeKind }");
         assert!(introspection_errors(&kind_field, OperationKind::Query).is_empty());
+    }
+
+    fn signed_type_answer(query: &str) -> Vec<String> {
+        let (field, kind) = selected_operation(query);
+
+        introspection_errors_signed(&field, kind)
+            .iter()
+            .map(|error| error.message.clone())
+            .collect()
+    }
+
+    #[test]
+    fn a_signed_type_root_validates_without_the_disabled_refusal() {
+        assert_eq!(
+            signed_type_answer(
+                "query T { __type(name: \"WorkflowActionType\") { kind name enumValues { name } } }"
+            ),
+            Vec::<String>::new()
+        );
+        assert_eq!(
+            signed_type_answer("query T { __type(name: \"X\") { bogusZzz } }"),
+            vec![msg("Cannot query field \"bogusZzz\" on type \"__Type\".")]
+        );
+        assert_eq!(
+            signed_type_answer("query T { __type { name } }"),
+            vec![msg(
+                "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+            )]
+        );
+        assert_eq!(
+            signed_type_answer("query T { __type }"),
+            vec![
+                msg(
+                    "Field \"__type\" of type \"__Type\" must have a selection of subfields. Did you mean \"__type { ... }\"?"
+                ),
+                msg(
+                    "Field \"__type\" argument \"name\" of type \"String!\" is required, but it was not provided."
+                ),
+            ]
+        );
+        assert_eq!(
+            signed_type_answer("query T { __schema { queryType { name } } }"),
+            vec![disabled("__schema"), disabled("queryType")]
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_carries_the_reference_enum_shape() {
+        let (field, _) = selected_operation(
+            "query T { __type(name: \"WorkflowActionType\") { kind name enumValues { name } } }",
+        );
+
+        assert_eq!(
+            introspection_type_answer(field.argument("name"), &field.selection),
+            json!({
+                "kind": "ENUM",
+                "name": "WorkflowActionType",
+                "enumValues": [
+                    {"name": "CODE"},
+                    {"name": "LOGIC_FUNCTION"},
+                    {"name": "MCP_TOOL"},
+                    {"name": "SEND_EMAIL"},
+                    {"name": "SEND_CHAT_MESSAGE"},
+                    {"name": "DRAFT_EMAIL"},
+                    {"name": "CREATE_CALENDAR_EVENT"},
+                    {"name": "CREATE_RECORD"},
+                    {"name": "UPDATE_RECORD"},
+                    {"name": "DELETE_RECORD"},
+                    {"name": "UPSERT_RECORD"},
+                    {"name": "FIND_RECORDS"},
+                    {"name": "PICK_RECORD"},
+                    {"name": "FORM"},
+                    {"name": "FILTER"},
+                    {"name": "IF_ELSE"},
+                    {"name": "HTTP_REQUEST"},
+                    {"name": "AI_AGENT"},
+                    {"name": "CLASSIFY"},
+                    {"name": "ITERATOR"},
+                    {"name": "EMPTY"},
+                    {"name": "DELAY"},
+                    {"name": "WAIT_FOR_EVENT"},
+                ]
+            })
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_filters_deprecated_enum_values_until_asked() {
+        let (plain, _) = selected_operation(
+            "query T { __type(name: \"PageLayoutTabLayoutMode\") { kind name enumValues { name isDeprecated deprecationReason } } }",
+        );
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"PageLayoutTabLayoutMode\") { enumValues(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+
+        assert_eq!(
+            introspection_type_answer(plain.argument("name"), &plain.selection),
+            json!({
+                "kind": "ENUM",
+                "name": "PageLayoutTabLayoutMode",
+                "enumValues": [
+                    {"name": "GRID", "isDeprecated": false, "deprecationReason": null},
+                    {"name": "VERTICAL_LIST", "isDeprecated": false, "deprecationReason": null},
+                ]
+            })
+        );
+        assert_eq!(
+            introspection_type_answer(asked.argument("name"), &asked.selection),
+            json!({
+                "enumValues": [
+                    {"name": "GRID", "isDeprecated": false, "deprecationReason": null},
+                    {"name": "VERTICAL_LIST", "isDeprecated": false, "deprecationReason": null},
+                    {"name": "CANVAS", "isDeprecated": true, "deprecationReason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior."},
+                ]
+            })
+        );
+    }
+
+    fn deprecated_members(answer: &Value, list: &str) -> Vec<String> {
+        answer[list]
+            .as_array()
+            .unwrap_or(&Vec::new())
+            .iter()
+            .filter(|entry| entry["isDeprecated"] == json!(true))
+            .map(|entry| {
+                format!(
+                    "{}={}",
+                    entry["name"].as_str().unwrap_or_default(),
+                    entry["deprecationReason"].as_str().unwrap_or_default()
+                )
+            })
+            .collect()
+    }
+
+    fn member_entry(answer: &Value, list: &str, name: &str) -> Value {
+        answer[list]
+            .as_array()
+            .expect("the introspected list must be an array")
+            .iter()
+            .find(|entry| entry["name"] == json!(name))
+            .cloned()
+            .unwrap_or(Value::Null)
+    }
+
+    #[test]
+    fn a_signed_type_answer_publishes_object_field_deprecation_on_the_wire() {
+        let (plain, _) = selected_operation(
+            "query T { __type(name: \"View\") { kind name fields { name isDeprecated deprecationReason } } }",
+        );
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"View\") { fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+        assert!(signed_type_answer(
+            "query T { __type(name: \"View\") { fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }"
+        )
+        .is_empty());
+
+        let plain_answer = introspection_type_answer(plain.argument("name"), &plain.selection);
+        assert_eq!(plain_answer["kind"], json!("OBJECT"));
+        assert_eq!(
+            member_entry(&plain_answer, "fields", "isCustom"),
+            Value::Null,
+            "a deprecated field must stay out of the default field list"
+        );
+        assert_eq!(
+            member_entry(&plain_answer, "fields", "key"),
+            json!({"name": "key", "isDeprecated": false, "deprecationReason": null})
+        );
+
+        let asked_answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(
+            member_entry(&asked_answer, "fields", "isCustom"),
+            json!({
+                "name": "isCustom",
+                "isDeprecated": true,
+                "deprecationReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead."
+            })
+        );
+        assert_eq!(
+            deprecated_members(&asked_answer, "fields"),
+            vec![
+                format!(
+                    "isCustom={}",
+                    field_deprecation("View", "isCustom").unwrap_or_default()
+                ),
+                format!(
+                    "openRecordIn={}",
+                    field_deprecation("View", "openRecordIn").unwrap_or_default()
+                ),
+            ]
+        );
+        let plain_count = plain_answer["fields"].as_array().map_or(0, Vec::len);
+        let asked_count = asked_answer["fields"].as_array().map_or(0, Vec::len);
+        assert_eq!(
+            asked_count - plain_count,
+            FIELD_DEPRECATIONS
+                .iter()
+                .filter(|(name, _, _)| *name == "View")
+                .count()
+        );
+        assert!(
+            deprecated_members(&plain_answer, "fields").is_empty(),
+            "the default list must not carry a deprecation pair"
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_publishes_root_field_and_argument_deprecation() {
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"Mutation\") { kind name fields(includeDeprecated: true) { name isDeprecated deprecationReason args(includeDeprecated: true) { name isDeprecated deprecationReason } } } }",
+        );
+        assert!(signed_type_answer(
+            "query T { __type(name: \"Mutation\") { fields(includeDeprecated: true) { name args(includeDeprecated: true) { name isDeprecated deprecationReason } } } }"
+        )
+        .is_empty());
+
+        let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(answer["kind"], json!("OBJECT"));
+        let upload = member_entry(&answer, "fields", "uploadAppTarball");
+        assert_eq!(upload["isDeprecated"], json!(true));
+        assert_eq!(
+            upload["deprecationReason"],
+            json!(root_field_deprecation("Mutation", "uploadAppTarball").unwrap_or_default())
+        );
+        assert_eq!(
+            deprecated_members(&upload, "args"),
+            vec![format!(
+                "universalIdentifier={}",
+                argument_deprecation("Mutation", "uploadAppTarball", "universalIdentifier")
+                    .unwrap_or_default()
+            )]
+        );
+        assert_eq!(
+            member_entry(&answer, "fields", "createOneObject")["isDeprecated"],
+            json!(false)
+        );
+        let (plain, _) =
+            selected_operation("query T { __type(name: \"Mutation\") { fields { name } } }");
+        let plain_answer = introspection_type_answer(plain.argument("name"), &plain.selection);
+        assert_eq!(
+            member_entry(&plain_answer, "fields", "uploadAppTarball"),
+            Value::Null,
+            "a deprecated root must stay out of the default root list"
+        );
+        let plain_len = plain_answer["fields"].as_array().map_or(0, Vec::len);
+        let asked_len = answer["fields"].as_array().map_or(0, Vec::len);
+        let flagged = answer["fields"].as_array().map_or(0, |entries| {
+            entries
+                .iter()
+                .filter(|entry| entry["isDeprecated"] == json!(true))
+                .count()
+        });
+        assert_eq!(plain_len + flagged, asked_len);
+        assert_eq!(
+            flagged,
+            ROOT_FIELD_DEPRECATIONS
+                .iter()
+                .filter(|(name, _, _)| *name == "Mutation")
+                .count()
+        );
+        assert_eq!(
+            crate::metadata::api::operation_kind::roots_of_type_name("Mutation")
+                .map_or(0, |r| r.len()),
+            asked_len
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_publishes_input_field_deprecation() {
+        let (plain, _) = selected_operation(
+            "query T { __type(name: \"RunAgentInput\") { kind name inputFields { name isDeprecated deprecationReason } } }",
+        );
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"RunAgentInput\") { inputFields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+        assert_eq!(
+            introspection_type_answer(plain.argument("name"), &plain.selection)["kind"],
+            json!("INPUT_OBJECT")
+        );
+        assert_eq!(
+            member_entry(
+                &introspection_type_answer(plain.argument("name"), &plain.selection),
+                "inputFields",
+                "prompt"
+            ),
+            Value::Null,
+            "a deprecated input field must stay out of the default input list"
+        );
+
+        let answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(
+            deprecated_members(&answer, "inputFields"),
+            vec![
+                format!(
+                    "messages={}",
+                    input_field_deprecation("RunAgentInput", "messages").unwrap_or_default()
+                ),
+                format!(
+                    "prompt={}",
+                    input_field_deprecation("RunAgentInput", "prompt").unwrap_or_default()
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_names_the_kind_of_every_introspected_type() {
+        for (type_name, kind) in [
+            ("WorkflowActionType", "ENUM"),
+            ("UUID", "SCALAR"),
+            ("Query", "OBJECT"),
+            ("View", "OBJECT"),
+            ("CommandMenuItemPayload", "UNION"),
+            ("RunAgentInput", "INPUT_OBJECT"),
+        ] {
+            let (asked, _) = selected_operation(&format!(
+                "query T {{ __type(name: \"{type_name}\") {{ kind }} }}"
+            ));
+            assert_eq!(
+                introspection_type_answer(asked.argument("name"), &asked.selection)["kind"],
+                json!(kind),
+                "an introspected type must report the kind its registry tables it under"
+            );
+        }
+    }
+
+    #[test]
+    fn every_deprecation_entry_names_a_member_the_port_declares() {
+        let mut dangling = Vec::new();
+
+        for entry in FIELD_DEPRECATIONS {
+            let (type_name, field) = (entry.0, entry.1);
+            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+                dangling.push(format!("FIELD_DEPRECATIONS {type_name}.{field}"));
+            }
+        }
+        for entry in INPUT_FIELD_DEPRECATIONS {
+            let (type_name, field) = (entry.0, entry.1);
+            if !input_fields(type_name)
+                .is_some_and(|fields| fields.iter().any(|(name, _, _, _)| *name == field))
+            {
+                dangling.push(format!("INPUT_FIELD_DEPRECATIONS {type_name}.{field}"));
+            }
+        }
+        for entry in ROOT_FIELD_DEPRECATIONS {
+            let (type_name, field) = (entry.0, entry.1);
+            if !crate::metadata::api::operation_kind::roots_of_type_name(type_name)
+                .is_some_and(|roots| roots.contains(&field))
+            {
+                dangling.push(format!("ROOT_FIELD_DEPRECATIONS {type_name}.{field}"));
+            }
+        }
+        for entry in ARGUMENT_DEPRECATIONS {
+            let (type_name, field, arg) = (entry.0, entry.1, entry.2);
+            let arg_declared = ARG_SPECS
+                .iter()
+                .find(|(root, _)| *root == field)
+                .is_some_and(|(_, specs)| specs.iter().any(|(name, _, _, _)| *name == arg));
+            let root_declared = crate::metadata::api::operation_kind::roots_of_type_name(type_name)
+                .is_some_and(|roots| roots.contains(&field));
+            if !arg_declared || !root_declared {
+                dangling.push(format!("ARGUMENT_DEPRECATIONS {type_name}.{field}.{arg}"));
+            }
+        }
+
+        assert_eq!(
+            dangling,
+            Vec::<String>::new(),
+            "a deprecation entry that names no declared member validates nothing"
+        );
+    }
+
+    #[test]
+    fn the_deprecation_registries_carry_the_reference_capture_verbatim() {
+        let capture: Value = serde_json::from_str(include_str!(
+            "../../../../../parity/deprecation/reference-live-2026-12-03.json"
+        ))
+        .expect("the tracked reference capture must parse");
+        let meta = &capture["planes"]["/metadata"]["deprecations"];
+        let mut mismatched = Vec::new();
+        let mut paired = 0usize;
+
+        for row in meta["objectFields"].as_array().expect("objectFields") {
+            let (Some(type_name), Some(field)) = (row["type"].as_str(), row["field"].as_str())
+            else {
+                continue;
+            };
+            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+                continue;
+            }
+            paired += 1;
+            if field_deprecation(type_name, field) != row["reason"].as_str() {
+                mismatched.push(format!("{type_name}.{field}"));
+            }
+        }
+        for row in meta["rootFields"].as_array().expect("rootFields") {
+            let (Some(type_name), Some(field)) = (row["type"].as_str(), row["field"].as_str())
+            else {
+                continue;
+            };
+            if !crate::metadata::api::operation_kind::roots_of_type_name(type_name)
+                .is_some_and(|roots| roots.contains(&field))
+            {
+                continue;
+            }
+            paired += 1;
+            if root_field_deprecation(type_name, field) != row["reason"].as_str() {
+                mismatched.push(format!("{type_name}.{field}"));
+            }
+        }
+        for row in meta["arguments"].as_array().expect("arguments") {
+            let (Some(type_name), Some(field), Some(arg)) = (
+                row["type"].as_str(),
+                row["field"].as_str(),
+                row["arg"].as_str(),
+            ) else {
+                continue;
+            };
+            let declared = ARG_SPECS
+                .iter()
+                .find(|(root, _)| *root == field)
+                .is_some_and(|(_, specs)| specs.iter().any(|(name, _, _, _)| *name == arg));
+            if !declared {
+                continue;
+            }
+            paired += 1;
+            if argument_deprecation(type_name, field, arg) != row["reason"].as_str() {
+                mismatched.push(format!("{type_name}.{field}/arg:{arg}"));
+            }
+        }
+        for row in meta["inputFields"].as_array().expect("inputFields") {
+            let (Some(type_name), Some(field)) = (row["type"].as_str(), row["inputField"].as_str())
+            else {
+                continue;
+            };
+            if !input_fields(type_name)
+                .is_some_and(|fields| fields.iter().any(|(name, _, _, _)| *name == field))
+            {
+                continue;
+            }
+            paired += 1;
+            if input_field_deprecation(type_name, field) != row["reason"].as_str() {
+                mismatched.push(format!("{type_name}.{field}"));
+            }
+        }
+
+        assert_eq!(
+            mismatched,
+            Vec::<String>::new(),
+            "every reference-deprecated member the port declares must carry the reference reason verbatim"
+        );
+        assert_eq!(paired, 47);
+        assert_eq!(
+            FIELD_DEPRECATIONS.len()
+                + ROOT_FIELD_DEPRECATIONS.len()
+                + ARGUMENT_DEPRECATIONS.len()
+                + INPUT_FIELD_DEPRECATIONS.len(),
+            paired,
+            "the registries must carry no member the reference does not deprecate"
+        );
+    }
+
+    #[test]
+    fn a_signed_type_answer_resolves_scalars_and_nulls_unknown_names() {
+        let (scalar, _) = selected_operation("query T { __type(name: \"UUID\") { kind name } }");
+
+        assert_eq!(
+            introspection_type_answer(scalar.argument("name"), &scalar.selection),
+            json!({"kind": "SCALAR", "name": "UUID"})
+        );
+
+        let (unknown, _) =
+            selected_operation("query T { __type(name: \"NotARealTypeZzz\") { kind name } }");
+
+        assert_eq!(
+            introspection_type_answer(unknown.argument("name"), &unknown.selection),
+            Value::Null
+        );
     }
 
     #[test]

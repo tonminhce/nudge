@@ -300,19 +300,7 @@ async fn stub_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
         )));
     };
 
-    let matches_kind = match root.kind {
-        super::service::StubRootKind::Query => ctx.is_query,
-        super::service::StubRootKind::Mutation => !ctx.is_query,
-        super::service::StubRootKind::Subscription => false,
-    };
-
-    if !matches_kind {
-        return Err(GraphQlError::validation(format!(
-            "Cannot query field \"{operation_name}\" on type."
-        )));
-    }
-
-    Ok(super::service::stub_root_value(root.return_type))
+    super::service::stub_root_outcome(root, ctx.is_query, &ctx.selection.arguments)
 }
 
 async fn add_query_to_event_stream(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
