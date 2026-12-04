@@ -1,6 +1,6 @@
 # Batch AF canonical gate verdict
 
-Instrument: `bash rust/tools/gate-batch.sh AD`. Tip under gate: `c5cf35f8`.
+Instrument: `bash rust/tools/gate-batch.sh AF`. Tip under gate: `c5cf35f8`.
 
 | leg | marker | rc |
 | --- | --- | --- |
