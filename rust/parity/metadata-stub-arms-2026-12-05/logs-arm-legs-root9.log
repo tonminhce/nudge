@@ -1,0 +1,9 @@
+START=2026-12-04T20:49:25Z ROOT=sendInvitations PIN=the_metadata_mutation_root_send_invitations_answers_the_measured_empty_frame
+FMT_RC=0
+CLIPPY_RC=101
+CLIPPY_ERRORS=3
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+REDIS_URL_RESOLVED=redis://127.0.0.1:6379
+DB_RC=101
+DB_FAILED=0
+DONE=2026-12-04T20:49:47Z

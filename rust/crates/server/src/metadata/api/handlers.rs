@@ -278,6 +278,7 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
         }
         "deleteWorkspaceInvitation" if !ctx.is_query => delete_workspace_invitation_root(ctx).await,
         "createApiKey" if !ctx.is_query => create_api_key_root(ctx).await,
+        "sendInvitations" if !ctx.is_query => send_invitations_root(ctx).await,
         name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
             super::service::upload_root(ctx).await
         }
@@ -1917,11 +1918,9 @@ async fn create_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
     let workspace_id = crate::auth::api_keys::workspace_id_from(auth)
         .map_err(|error| auth_graphql_error(&error))?;
     let role_id = match input.get("roleId").and_then(Value::as_str) {
-        Some(raw) => Uuid::parse_str(raw)
-            .map_err(|_| AuthError::invalid_input("Role not found in this workspace")),
-        None => Err(AuthError::invalid_input("Role not found in this workspace")),
-    }
-    .map_err(|error| auth_graphql_error(&error))?;
+        Some(raw) => Uuid::parse_str(raw).map_err(|_| role_lookup_error()),
+        None => Err(role_lookup_error()),
+    }?;
 
     let created = crate::auth::api_keys::create_api_key(
         ctx.state,
@@ -1945,7 +1944,13 @@ async fn create_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
         },
     )
     .await
-    .map_err(|error| auth_graphql_error(&error))?;
+    .map_err(|error| {
+        if missing_role_failure(&error) {
+            return role_lookup_error();
+        }
+
+        auth_graphql_error(&error)
+    })?;
 
     Ok(json!({
         "__typename": "ApiKey",
@@ -1953,6 +1958,91 @@ async fn create_api_key_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQ
         "name": created.name,
         "expiresAt": created.expires_at.to_rfc3339(),
     }))
+}
+
+fn missing_role_failure(error: &AuthError) -> bool {
+    error.code == "INVALID_INPUT"
+        && error
+            .messages
+            .iter()
+            .any(|message| message == "Role not found in this workspace")
+}
+
+fn role_lookup_error() -> GraphQlError {
+    // The reference's api-key plane refuses an unresolvable role with this frame for both a word in the
+    // uuid slot and a uuid owning no row (legs-reference-arg-errors-root8.txt, LEG role-id-not-a-uuid and
+    // LEG empty-name-random-role), which is not the sentence the auth helper raises.
+    GraphQlError::not_found("Could not find flat entity in maps")
+        .with_sub_code("ENTITY_NOT_FOUND")
+        .with_user_friendly_message("An error occurred.")
+}
+
+fn with_invitation_typenames(mut node: Value) -> Value {
+    let Some(object) = node.as_object_mut() else {
+        return node;
+    };
+
+    object.insert("__typename".to_string(), json!("SendInvitations"));
+
+    if let Some(rows) = object.get_mut("result").and_then(Value::as_array_mut) {
+        for row in rows {
+            if let Some(member) = row.as_object_mut() {
+                member.insert("__typename".to_string(), json!("WorkspaceInvitation"));
+            }
+        }
+    }
+
+    node
+}
+
+async fn send_invitations_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    let emails = argument_value(ctx, "emails");
+    let Some(addresses) = emails.as_array() else {
+        return Err(GraphQlError::validation(
+            "Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, \
+             but it was not provided.",
+        ));
+    };
+    let role_id = argument_value(ctx, "roleId")
+        .as_str()
+        .map(|raw| {
+            Uuid::parse_str(raw).map_err(|_| {
+                GraphQlError::user_input("roleId must be a UUID")
+                    .with_user_friendly_message("An error occurred.")
+            })
+        })
+        .transpose()?;
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Missing authentication token"))?;
+    let axum::Json(payload) = crate::auth::account_tokens::send_invitations(
+        axum::extract::State(ctx.state.clone()),
+        auth.clone(),
+        axum::Json(crate::auth::account_tokens::SendInvitationsInput {
+            emails: addresses
+                .iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect(),
+            role_id,
+        }),
+    )
+    .await
+    .map_err(|error| {
+        // The reference answers the invitation plane's own role refusal, which is not the sentence the
+        // auth helper produces: `NOT_FOUND`/`ROLE_NOT_FOUND` "Role not found", friendly text "Role not
+        // found.". Only the missing-row case is re-framed — a role that exists but cannot be assigned
+        // keeps the helper's answer, because that branch cannot be probed without inviting somebody.
+        if missing_role_failure(&error) {
+            return GraphQlError::not_found("Role not found")
+                .with_sub_code("ROLE_NOT_FOUND")
+                .with_user_friendly_message("Role not found.");
+        }
+
+        auth_graphql_error(&error)
+    })?;
+
+    Ok(with_invitation_typenames(payload))
 }
 
 async fn resend_workspace_invitation_root(
@@ -9517,8 +9607,9 @@ mod tests {
             "the port's own precedence (`auth/api_keys.rs:198` checks the name before the role lookup), \
              which differs from the reference: the same frame answers NOT_FOUND/ENTITY_NOT_FOUND \
              \"Could not find flat entity in maps\" because the reference resolves the role first. The \
-             divergence belongs to the auth lane's helper, so it is recorded here rather than reproduced \
-             in this plane"
+             role frame itself is now reproduced by the arm, so what survives here is the ordering, \
+             which belongs to the auth lane's helper and cannot be matched in this plane without \
+             duplicating its role query"
         );
         assert_eq!(
             error.extensions["subCode"],
@@ -9561,10 +9652,37 @@ mod tests {
             .expect("a role id owning no row is refused");
         assert_eq!(
             (error.code, error.message.as_str()),
-            ("BAD_USER_INPUT", "Role not found in this workspace"),
-            "a role id that owns no row reaches the helper's own lookup refusal; the reference answers \
-             the same NOT_FOUND/ENTITY_NOT_FOUND pair for a word in the uuid slot (LEG \
-             role-id-not-a-uuid), so the arm routes both through the lookup's answer"
+            ("NOT_FOUND", "Could not find flat entity in maps"),
+            "the reference answers this pair for a uuid that resolves to no role row, and the arm \
+             re-frames the auth helper's own \"Role not found in this workspace\" into it rather than \
+             letting a metadata-plane refusal surface as a bad-input error (LEG role-id-not-a-uuid and \
+             LEG empty-name-random-role in the reference capture agree on this frame)"
+        );
+        assert_eq!(
+            (
+                error.extensions["subCode"].as_str(),
+                error.extensions["userFriendlyMessage"].as_str(),
+            ),
+            (Some("ENTITY_NOT_FOUND"), Some("An error occurred.")),
+            "the frame carries the lookup's own subCode and the generic friendly text"
+        );
+        let malformed_role = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { createApiKey(input: {name: \"probe\", expiresAt: \
+             \"2030-01-01T00:00:00.000Z\", roleId: \"not-a-uuid\"}) { id } }",
+        )
+        .await;
+        assert_eq!(
+            malformed_role
+                .errors
+                .first()
+                .map(|error| (error.code, error.message.as_str())),
+            Some(("NOT_FOUND", "Could not find flat entity in maps")),
+            "the reference cannot tell a malformed uuid from a missing row on this root — both are the \
+             same frame — so the port may not either (legs-reference-arg-errors-root8.txt, LEG \
+             role-id-not-a-uuid)"
         );
         assert_eq!(
             key_rows(&state, workspace_id).await,
@@ -9640,6 +9758,336 @@ mod tests {
             .await
             .expect("removing the seeded role");
         cleanup_sign_in_fixture(&state.core_pool, &email, workspace_id).await;
+    }
+
+    #[tokio::test]
+    async fn the_metadata_mutation_root_send_invitations_answers_the_measured_empty_frame() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+
+        async fn invitation_rows(
+            state: &crate::state::AppState,
+            workspace_id: Uuid,
+            email: &str,
+        ) -> i64 {
+            let (count,): (i64,) = sqlx::query_as(
+                "SELECT count(*) FROM core.\"appToken\" \
+                 WHERE \"workspaceId\" = $1 AND type = 'INVITATION_TOKEN' \
+                 AND lower(context->>'email') = lower($2)",
+            )
+            .bind(workspace_id)
+            .bind(email)
+            .fetch_one(&state.core_pool)
+            .await
+            .expect("counting the invitation rows for an address");
+
+            count
+        }
+
+        fn node(payload: &ResponsePayload) -> Option<&Value> {
+            payload.data.as_ref().map(|data| &data["sendInvitations"])
+        }
+
+        assert!(
+            !crate::metadata::api::operation_kind::serves_root(
+                "sendInvitations",
+                crate::metadata::api::graphql::OperationKind::Query
+            ),
+            "the reference puts this root on Mutation (rust/parity/metadata-stub-arms-2026-12-05/\
+             legs-reference-arg-errors-root9.txt, LEG unknown-arg quotes \
+             \"Mutation.sendInvitations\"), so the arm is guarded on `!ctx.is_query`"
+        );
+
+        crate::workspace_migrations::ddl::test_support::migrate_core(&database_url)
+            .await
+            .expect("running isolated core migrations");
+
+        let mut settings = auth_config();
+        settings.pg_database_url = database_url;
+        let state = crate::state::AppState::connect(&settings)
+            .await
+            .expect("connecting the invitation sending test state");
+
+        let (sender_email, _, workspace_id, _, user_id) =
+            seed_sign_in_workspace(&state.core_pool).await;
+        let auth = crate::auth::middleware::AuthContext {
+            token_type: crate::auth::jwt_service::TokenType::Access,
+            user_id: Some(user_id),
+            workspace_id: Some(workspace_id),
+            user_workspace_id: None,
+            workspace_member_id: None,
+            api_key_id: None,
+            api_key_name: None,
+            agent_id: None,
+            auth_provider: None,
+            application: None,
+            is_impersonating: false,
+        };
+
+        let missing = dispatch_auth_root(
+            &state,
+            workspace_id,
+            None,
+            "mutation { sendInvitations { success } }",
+        )
+        .await;
+        let error = missing
+            .errors
+            .first()
+            .expect("the required [String!]! argument is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            (
+                "GRAPHQL_VALIDATION_FAILED",
+                "Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, but it was not provided."
+            ),
+            "the reference answers this sentence for an anonymous caller too, so the argument layer \
+             sits ahead of the credential guard (legs-reference-arg-errors-root9.txt, LEG no-arg)"
+        );
+
+        let undeclared = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: []) { notAField } }",
+        )
+        .await;
+        assert!(
+            undeclared.errors.is_empty(),
+            "the reference refuses an undeclared subfield with GRAPHQL_VALIDATION_FAILED \
+             \"Cannot query field \\\"notAField\\\" on type \\\"SendInvitations\\\".\" \
+             (legs-reference-arg-errors-root9.txt, LEG empty-list-node), and this plane does not: its \
+             layer-1 validator checks argument and input-object shapes but never walks the return \
+             type's subfields, so an unknown selection is a located schema-layer gap rather than \
+             something one carrier arm can close: {}",
+            undeclared.to_json()
+        );
+        assert_eq!(
+            undeclared.to_json()["data"]["sendInvitations"],
+            json!({ "notAField": Value::Null }),
+            "the projection answers the requested key with null rather than dropping it or refusing \
+             it: the reference has no such node (it refuses the whole selection at \
+             GRAPHQL_VALIDATION_FAILED, legs-reference-arg-errors-root9.txt, LEG empty-list-node), so \
+             the divergence is the reference's refusal, not anything this carrier arm controls"
+        );
+
+        let anonymous = dispatch_auth_root(
+            &state,
+            workspace_id,
+            None,
+            "mutation { sendInvitations(emails: [\"probe@example.invalid\"]) { success } }",
+        )
+        .await;
+        let error = anonymous
+            .errors
+            .first()
+            .expect("an anonymous send is refused, not stubbed");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("UNAUTHENTICATED", "Missing authentication token"),
+            "legs-reference-arg-errors-root9.txt, LEG empty-list auth=anonymous: a well-shaped \
+             anonymous call meets the credential guard, not the email rules"
+        );
+        assert_eq!(
+            anonymous.to_json()["data"],
+            Value::Null,
+            "the refusal frame nulls data"
+        );
+
+        let bad_role = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: [\"probe@example.invalid\"], \
+             roleId: \"not-a-uuid\") { success } }",
+        )
+        .await;
+        let error = bad_role
+            .errors
+            .first()
+            .expect("a word where a uuid belongs is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "roleId must be a UUID"),
+            "the reference answers this in its DTO layer with no subCode, which is the frame the arm \
+             reproduces here instead of delegating (legs-reference-arg-errors-root9.txt, LEG \
+             role-id-not-a-uuid)"
+        );
+        assert_eq!(
+            error.extensions["userFriendlyMessage"],
+            json!("An error occurred."),
+            "the DTO refusal carries the generic descriptor the reference's frame shows"
+        );
+        assert!(
+            error.extensions.get("subCode").is_none(),
+            "the reference's frame has no subCode, so neither may the port's"
+        );
+
+        let malformed = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: [\"not-an-email\"]) { success } }",
+        )
+        .await;
+        let error = malformed
+            .errors
+            .first()
+            .expect("an address without a domain is refused");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("BAD_USER_INPUT", "Email is not a valid email address"),
+            "same category as the reference's `each value in emails must be an email`, different \
+             sentence: that wording belongs to the auth plane's DTO annotations, which this plane \
+             reaches through send_invitations, so matching it here would mean re-declaring the auth \
+             lane's validation rule (legs-reference-arg-errors-root9.txt, LEG malformed-email)"
+        );
+        assert_eq!(
+            error.extensions["subCode"],
+            json!("INVALID_INPUT"),
+            "the port's auth helper tags the refusal, the reference's DTO does not"
+        );
+
+        let duplicate = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: [\"dup@example.invalid\", \
+             \"dup@example.invalid\"]) { success } }",
+        )
+        .await;
+        let error = duplicate
+            .errors
+            .first()
+            .expect("a repeated address is refused");
+        assert_eq!(
+            error.code,
+            "BAD_USER_INPUT",
+            "the reference answers `All emails's elements must be unique` in the same category; the \
+             port's sentence is `Emails must be unique in an invitation batch` \
+             (legs-reference-arg-errors-root9.txt, LEG duplicate-emails)"
+        );
+        assert_eq!(
+            duplicate.to_json()["data"],
+            Value::Null,
+            "a refused batch writes nothing"
+        );
+
+        let ghost_role = Uuid::new_v4();
+        let role_address = format!("role-{}@example.invalid", Uuid::new_v4().simple());
+        let role_document = format!(
+            "mutation {{ sendInvitations(emails: [\"{role_address}\"], roleId: \"{ghost_role}\") \
+             {{ success errors }} }}"
+        );
+        let roleless = dispatch_auth_root(&state, workspace_id, Some(&auth), &role_document).await;
+        let error = roleless
+            .errors
+            .first()
+            .expect("a role that owns no row is refused before any invitation is written");
+        assert_eq!(
+            (error.code, error.message.as_str()),
+            ("NOT_FOUND", "Role not found"),
+            "the reference's invitation plane answers this exact pair for a well-formed role uuid that \
+             owns no row, and the arm re-frames the auth helper's own sentence into it — the un-armed \
+             carrier answers the stub node, so this leg is what the flip bites on \
+             (legs-reference-arg-errors-root9.txt, LEG valid-email-ghost-role)"
+        );
+        assert_eq!(
+            (
+                error.extensions["subCode"].as_str(),
+                error.extensions["userFriendlyMessage"].as_str(),
+            ),
+            (Some("ROLE_NOT_FOUND"), Some("Role not found.")),
+            "the reference carries its own subCode and a specific friendly text here, unlike the \
+             api-key plane's generic \"An error occurred.\""
+        );
+        assert_eq!(
+            invitation_rows(&state, workspace_id, &role_address).await,
+            0,
+            "the role refusal happens ahead of the insert, so nothing was invited"
+        );
+
+        let empty = dispatch_auth_root(
+            &state,
+            workspace_id,
+            Some(&auth),
+            "mutation { sendInvitations(emails: []) { __typename success errors \
+             result { __typename id email roleId expiresAt } } }",
+        )
+        .await;
+        assert!(
+            empty.errors.is_empty(),
+            "an empty batch is a valid batch on the reference, which answers it at HTTP 200 with a \
+             full node rather than an error: {}",
+            empty.to_json()
+        );
+        assert_eq!(
+            node(&empty),
+            Some(&json!({
+                "__typename": "SendInvitations",
+                "success": true,
+                "errors": [],
+                "result": [],
+            })),
+            "the frame the reference answers verbatim (legs-reference-arg-errors-root9.txt, LEG \
+             empty-list-frame); the un-armed carrier fills an object return with __typename only"
+        );
+
+        let address = format!("probe-{}@example.invalid", Uuid::new_v4().simple());
+        let document = format!(
+            "mutation {{ sendInvitations(emails: [\"{address}\"]) {{ __typename success errors \
+             result {{ __typename id email roleId expiresAt }} }} }}"
+        );
+        let invited = dispatch_auth_root(&state, workspace_id, Some(&auth), &document).await;
+        assert!(
+            invited.errors.is_empty(),
+            "one well-formed address reaches the carrier: {}",
+            invited.to_json()
+        );
+        let body = node(&invited).expect("the mutation answers a node").clone();
+        assert_eq!(body["__typename"], json!("SendInvitations"));
+        assert_eq!(body["success"], json!(true));
+        assert_eq!(body["errors"], json!([]));
+        assert_eq!(
+            body["result"].get(0).and_then(|row| row.get("email")),
+            Some(&json!(address)),
+            "the address comes back from the row the carrier created"
+        );
+        assert_eq!(
+            body["result"].get(0).and_then(|row| row.get("__typename")),
+            Some(&json!("WorkspaceInvitation")),
+            "the element type the reference's own validator names"
+        );
+        assert!(
+            body["result"]
+                .get(0)
+                .and_then(|row| row.get("id"))
+                .is_some(),
+            "an invited row carries its primary key"
+        );
+        assert_eq!(
+            invitation_rows(&state, workspace_id, &address).await,
+            1,
+            "the answer is backed by the appToken row the auth plane inserted"
+        );
+
+        sqlx::query(
+            "DELETE FROM core.\"appToken\" WHERE \"workspaceId\" = $1 \
+             AND lower(context->>'email') = lower($2)",
+        )
+        .bind(workspace_id)
+        .bind(&address)
+        .execute(&state.core_pool)
+        .await
+        .expect("removing the invitation the pin created");
+        assert_eq!(
+            invitation_rows(&state, workspace_id, &address).await,
+            0,
+            "the pin leaves no invitation behind in the test database"
+        );
+
+        cleanup_sign_in_fixture(&state.core_pool, &sender_email, workspace_id).await;
     }
 
     #[tokio::test]

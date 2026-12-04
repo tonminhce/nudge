@@ -216,6 +216,53 @@ CASES = {
             ("bearer",),
         ),
     ],
+    # `sendInvitations` creates an appToken row and mails each address when the list resolves, so the
+    # happy frame is not probed. Every leg below either cannot reach an insert (a shape the validator
+    # refuses, an address normalize_email refuses, a duplicate pair) or iterates over zero addresses.
+    # The `emails: []` leg is the one that can still show a write — an empty list is a valid list — which
+    # is exactly why the invitation census prints on both sides of this root only.
+    "sendInvitations": [
+        ("no-arg", "mutation { sendInvitations { success } }", AUTH_MODES),
+        (
+            "empty-list-node",
+            "mutation { sendInvitations(emails: []) { __typename success errors "
+            "result { __typename id email status } } }",
+            AUTH_MODES,
+        ),
+        (
+            "malformed-email",
+            'mutation { sendInvitations(emails: ["not-an-email"]) { success } }',
+            AUTH_MODES,
+        ),
+        (
+            "duplicate-emails",
+            'mutation { sendInvitations(emails: ["probe@example.invalid", '
+            '"probe@example.invalid"]) { success } }',
+            ("bearer",),
+        ),
+        (
+            "bad-email-unknown-role",
+            'mutation { sendInvitations(emails: ["not-an-email"], '
+            'roleId: "bf29b3b6-9afb-4cf2-a1f2-ce5a509f98a6") { success } }',
+            ("bearer",),
+        ),
+        (
+            "role-id-not-a-uuid",
+            'mutation { sendInvitations(emails: ["probe@example.invalid"], '
+            'roleId: "not-a-uuid") { success } }',
+            ("bearer",),
+        ),
+        (
+            "unknown-subfield",
+            "mutation { sendInvitations(emails: []) { notAField } }",
+            ("bearer",),
+        ),
+        (
+            "unknown-arg",
+            'mutation { sendInvitations(emails: [], bogus: 1) { success } }',
+            ("bearer",),
+        ),
+    ],
 }
 
 
@@ -223,6 +270,26 @@ CASES = {
 def census():
     out = subprocess.run(
         ["psql", "-qtA", "postgres://postgres:postgres@127.0.0.1:5432/twenty_ref", "-c", CENSUS_SQL],
+        capture_output=True,
+        text=True,
+    )
+    return out.stdout.strip() or f"ERR:{out.stderr.strip()[:60]}"
+
+
+def invite_census():
+    """Per-table counts for the rows an invitation would create, so a leaked write names its table."""
+    out = subprocess.run(
+        [
+            "psql",
+            "-qtA",
+            "postgres://postgres:postgres@127.0.0.1:5432/twenty_ref",
+            "-c",
+            "select 'appToken='||(select count(*) from core.\"appToken\") "
+            "|| ' invited='||(select count(*) from core.\"appToken\" where type in "
+            "('INVITATION_TOKEN','ONBOARDING_INVITATION','DEFAULT_INVITE')) "
+            "|| ' user='||(select count(*) from core.\"user\") "
+            "|| ' roleTarget='||(select count(*) from core.\"roleTarget\")",
+        ],
         capture_output=True,
         text=True,
     )
@@ -254,7 +321,7 @@ def send(document, bearer):
 roots = sys.argv[1:] or ["revokeApiKey"]
 secret = token()
 for root in roots:
-    print(f"ROOT={root} CENSUS_BEFORE={census()}")
+    print(f"ROOT={root} CENSUS_BEFORE={census()} INVITES_BEFORE={invite_census()}")
     for label, document, auth_modes in CASES.get(root, []):
         for auth_label in auth_modes:
             bearer = secret if auth_label == "bearer" else None
@@ -274,4 +341,4 @@ for root in roots:
                 f"data={parsed.get('data') if isinstance(parsed, dict) else 'non_json'} err={identity}"
             )
             print(f"  RAW={text[:400]}")
-    print(f"ROOT={root} CENSUS_AFTER={census()}")
+    print(f"ROOT={root} CENSUS_AFTER={census()} INVITES_AFTER={invite_census()}")
