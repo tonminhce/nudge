@@ -4658,8 +4658,8 @@ keyed by workspace and validated by a metadata version token read from Postgres
 (`crates/server/src/query/entry/workspace_cache.rs`). Both entry points take the
 cache: GraphQL (`crates/server/src/query/entry/graphql.rs:231`,
 `graphql.rs:636`) and REST (`crates/server/src/query/entry/rest.rs:256`).
-Invalidation is proven by `query::entry::workspace_cache::tests::
-cached_workspace_is_reused_until_metadata_moves`.
+Invalidation is proven by `query::entry::workspace_cache::db_tests::
+cached_workspace_is_reused_until_metadata_moves`, which the database-gated CI job runs.
 
 Statements per grid page are unchanged from the baseline: two on a cold
 totalCount, one once the count is cached, nested relations batched inside the
