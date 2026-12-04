@@ -1,0 +1,667 @@
+{
+ "origin": "http://127.0.0.1:3041",
+ "theme": "light",
+ "width": 1440,
+ "height": 900,
+ "states": [
+  "idle",
+  "hover",
+  "focus",
+  "active"
+ ],
+ "routes": {
+  "/chat": {
+   "requested": "/chat",
+   "settled": {
+    "surface": true,
+    "first": 287,
+    "second": 287
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat",
+   "landedPath": "/chat",
+   "title": "Nudge",
+   "nodeCount": 288,
+   "visibleCount": 210,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 123,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 400,
+     "realMs": 494,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 233,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1075,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2067,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3858,
+     "url": "http://127.0.0.1:3041/chat",
+     "ready": "complete",
+     "nodes": 287,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nNew chat\nHow can I help you?\nCreate a workflow\nCreate a record\nSee what I can do\nNo AI provider is configured on this instance.\n\n\n\n\nx",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "namedStates": [
+    {
+     "name": "composer-add",
+     "sel": "[aria-label=\"Add files, records or skills\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "composer-dictation",
+     "sel": "[aria-label=\"Start dictation\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "composer-context",
+     "sel": "[aria-label^=\"Context and usage\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "composer-tier",
+     "sel": "[aria-label=\"Fast\"]",
+     "found": true,
+     "changed": []
+    },
+    {
+     "name": "composer-send",
+     "sel": "[aria-label=\"Send message\"]",
+     "found": true,
+     "changed": []
+    },
+    {
+     "name": "composer-editor",
+     "sel": "[data-page-surface=\"main\"] [contenteditable=\"true\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "greeting-h2",
+     "sel": "[data-page-surface=\"main\"] h2",
+     "found": true,
+     "changed": []
+    },
+    {
+     "name": "provider-banner",
+     "sel": "[data-status=\"error\"]",
+     "found": true,
+     "changed": []
+    },
+    {
+     "name": "chip-workflow",
+     "sel": "text:Create a workflow",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "chip-record",
+     "sel": "text:Create a record",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "chip-what-i-can-do",
+     "sel": "text:See what I can do",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "new-chat",
+     "sel": "text:New chat",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "header-home",
+     "sel": "a[role=\"button\"][aria-label=\"Home\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "header-close",
+     "sel": "button[aria-label=\"Close\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "header-command-menu",
+     "sel": "[data-testid=\"page-header-side-panel-button\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "nav-search",
+     "sel": "button[aria-label=\"Search\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-collapse",
+     "sel": "button[aria-label=\"Collapse sidebar\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-home",
+     "sel": "button[aria-label=\"Home\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-settings",
+     "sel": "button[aria-label=\"Settings\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    }
+   ]
+  },
+  "/chat/00000000-0000-4000-8000-000000000000": {
+   "requested": "/chat/00000000-0000-4000-8000-000000000000",
+   "settled": {
+    "surface": true,
+    "first": 185,
+    "second": 185
+   },
+   "landedUrl": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+   "landedPath": "/chat/00000000-0000-4000-8000-000000000000",
+   "title": "Chat",
+   "nodeCount": 186,
+   "visibleCount": 114,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 128,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 400,
+     "realMs": 509,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1086,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 131,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUntitled"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2099,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 3877,
+     "url": "http://127.0.0.1:3041/chat/00000000-0000-4000-8000-000000000000",
+     "ready": "complete",
+     "nodes": 185,
+     "surface": true,
+     "skeleton": 0,
+     "spinner": 0,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUntitled",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "namedStates": [
+    {
+     "name": "composer-add",
+     "sel": "[aria-label=\"Add files, records or skills\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-dictation",
+     "sel": "[aria-label=\"Start dictation\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-context",
+     "sel": "[aria-label^=\"Context and usage\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-tier",
+     "sel": "[aria-label=\"Fast\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-send",
+     "sel": "[aria-label=\"Send message\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-editor",
+     "sel": "[data-page-surface=\"main\"] [contenteditable=\"true\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "greeting-h2",
+     "sel": "[data-page-surface=\"main\"] h2",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "provider-banner",
+     "sel": "[data-status=\"error\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "chip-workflow",
+     "sel": "text:Create a workflow",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "chip-record",
+     "sel": "text:Create a record",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "chip-what-i-can-do",
+     "sel": "text:See what I can do",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "new-chat",
+     "sel": "text:New chat",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "header-home",
+     "sel": "a[role=\"button\"][aria-label=\"Home\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "header-close",
+     "sel": "button[aria-label=\"Close\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "header-command-menu",
+     "sel": "[data-testid=\"page-header-side-panel-button\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-search",
+     "sel": "button[aria-label=\"Search\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-collapse",
+     "sel": "button[aria-label=\"Collapse sidebar\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-home",
+     "sel": "button[aria-label=\"Home\"]",
+     "found": true,
+     "changed": [
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-settings",
+     "sel": "button[aria-label=\"Settings\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    }
+   ]
+  },
+  "/settings/ai#mcp": {
+   "requested": "/settings/ai#mcp",
+   "settled": {
+    "surface": false,
+    "first": 590,
+    "second": 590
+   },
+   "landedUrl": "http://127.0.0.1:3041/settings/ai#mcp",
+   "landedPath": "/settings/ai#mcp",
+   "title": "Nudge",
+   "nodeCount": 591,
+   "visibleCount": 489,
+   "skeletonCount": 0,
+   "loadingSamples": [
+    {
+     "atMs": 120,
+     "realMs": 134,
+     "url": "http://127.0.0.1:3041/settings/ai#mcp",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 400,
+     "realMs": 557,
+     "url": "http://127.0.0.1:3041/settings/ai#mcp",
+     "ready": "complete",
+     "nodes": 536,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintain"
+    },
+    {
+     "atMs": 900,
+     "realMs": 1175,
+     "url": "http://127.0.0.1:3041/settings/ai#mcp",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 1800,
+     "realMs": 2193,
+     "url": "http://127.0.0.1:3041/settings/ai#mcp",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    },
+    {
+     "atMs": 3500,
+     "realMs": 4014,
+     "url": "http://127.0.0.1:3041/settings/ai#mcp",
+     "ready": "complete",
+     "nodes": 590,
+     "surface": false,
+     "skeleton": 0,
+     "spinner": 5,
+     "text": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nMod"
+    }
+   ],
+   "textHead": "W\nWL Cookie\nHome\nSettings\nWorkspace\nCompanies\nDashboards\nNotes\nOpportunities\nPeople\nProbes\nTasks\nUser\nProfile\nExperience\nWorkspace\nGeneral\nData model\nLayout\nMembers\nDevelopers\nApps\nAI\nCommunication\nOther\nCommunity\nDocumentation\nLogout\nWorkspace\n/\nAI\nAI\nMCP\nModels\nSkills\nTools\nUsage\n+5 More\nQuick install\n\nOpen a maintained integration or prefill clients that accept MCP install links.\n\nChatGPT\nOfficial app\nOpen\nOpen Twenty's official ChatGPT integration for your workspace.\nClaude\nPreset link\nInstall\nOpen Claude with the Twenty connector name and MCP URL prefilled.\nManual configuration\n\nAccess yo",
+   "stateTargets": [],
+   "stateDeltas": [],
+   "transitions": [],
+   "namedStates": [
+    {
+     "name": "composer-add",
+     "sel": "[aria-label=\"Add files, records or skills\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-dictation",
+     "sel": "[aria-label=\"Start dictation\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-context",
+     "sel": "[aria-label^=\"Context and usage\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-tier",
+     "sel": "[aria-label=\"Fast\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-send",
+     "sel": "[aria-label=\"Send message\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "composer-editor",
+     "sel": "[data-page-surface=\"main\"] [contenteditable=\"true\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "greeting-h2",
+     "sel": "[data-page-surface=\"main\"] h2",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "provider-banner",
+     "sel": "[data-status=\"error\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "chip-workflow",
+     "sel": "text:Create a workflow",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "chip-record",
+     "sel": "text:Create a record",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "chip-what-i-can-do",
+     "sel": "text:See what I can do",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "new-chat",
+     "sel": "text:New chat",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "header-home",
+     "sel": "a[role=\"button\"][aria-label=\"Home\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "header-close",
+     "sel": "button[aria-label=\"Close\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "header-command-menu",
+     "sel": "[data-testid=\"page-header-side-panel-button\"]",
+     "found": false,
+     "changed": []
+    },
+    {
+     "name": "nav-search",
+     "sel": "button[aria-label=\"Search\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-collapse",
+     "sel": "button[aria-label=\"Collapse sidebar\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-home",
+     "sel": "button[aria-label=\"Home\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    },
+    {
+     "name": "nav-settings",
+     "sel": "button[aria-label=\"Settings\"]",
+     "found": true,
+     "changed": [
+      "hover",
+      "focus",
+      "active"
+     ]
+    }
+   ]
+  }
+ },
+ "themeState": {
+  "rootScheme": null,
+  "rootTheme": null,
+  "bodyBg": "rgb(252, 252, 252)",
+  "stored": null,
+  "storedNudge": "light"
+ }
+}

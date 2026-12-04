@@ -1,0 +1,9 @@
+# plane=Query introspection_http=200 fields=0
+SIGNATURE checkUserExists ABSENT_ON_QUERY
+ROOT checkUserExists argTypes=-
+SIGNATURE validatePasswordResetToken ABSENT_ON_QUERY
+ROOT validatePasswordResetToken argTypes=-
+SIGNATURE findWorkspaceInvitations ABSENT_ON_QUERY
+ROOT findWorkspaceInvitations argTypes=-
+SIGNATURE twoFactorAuthenticationBackupCodeStatus ABSENT_ON_QUERY
+ROOT twoFactorAuthenticationBackupCodeStatus argTypes=-

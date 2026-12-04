@@ -64,6 +64,7 @@ use crate::metadata::api::graphql::OperationKind;
 use crate::metadata::api::graphql::VariableRules;
 use crate::metadata::api::handlers::dispatch;
 use crate::metadata::api::service::OperationContext;
+use crate::routes::json_charset::mark_bare_content_type;
 use crate::state::AppState;
 
 pub const GRAPHQL_RESPONSE_CONTENT_TYPE: &str = "application/graphql-response+json";
@@ -537,7 +538,7 @@ fn credential_rejection(headers: &HeaderMap, error: &AuthError) -> Response {
         }
     }
 
-    graphql_json_response(StatusCode::OK, headers, payload)
+    mark_bare_content_type(graphql_json_response(StatusCode::OK, headers, payload))
 }
 
 async fn record_export_subscription_response(
@@ -1031,6 +1032,7 @@ mod tests {
     use super::*;
     use crate::metadata::api::graphql::parse_request;
     use crate::metadata::api::graphql::select_operation;
+    use crate::routes::json_charset::BareContentType;
 
     fn selected_field(query: &str) -> FieldSelection {
         let request = parse_request(GraphqlRequestBody {
@@ -1255,6 +1257,37 @@ mod tests {
             "Basic dXNlcjpwYXNz".parse().unwrap(),
         );
         assert!(!has_bearer_token(&basic));
+    }
+
+    #[test]
+    fn every_credential_rejection_marks_the_bare_content_type() {
+        let headers = HeaderMap::new();
+
+        for error in [
+            AuthError::missing_authentication_token(),
+            AuthError::unauthenticated("Token invalid."),
+            AuthError::invalid_jwt_token_type("Token invalid."),
+        ] {
+            let response = credential_rejection(&headers, &error);
+
+            assert_eq!(
+                response.status(),
+                StatusCode::OK,
+                "the reference answers a rejected metadata credential with a 200 errors envelope"
+            );
+            assert_eq!(
+                response.headers()[CONTENT_TYPE],
+                JSON_CONTENT_TYPE,
+                "the metadata error writer itself emits the bare subtype"
+            );
+            assert!(
+                response
+                    .extensions()
+                    .get::<BareContentType>()
+                    .is_some(),
+                "the charset layer rewrites every bare /metadata answer, so a credential rejection must carry the marker that keeps it bare"
+            );
+        }
     }
 
     #[test]

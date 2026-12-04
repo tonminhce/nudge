@@ -1,0 +1,50 @@
+FLIP_START=2026-12-04T09:56:36Z
+GROUP=content-type TEST_FILTER=the_bare_content_type MUTANTS=charset-layer-ignores-marker rejection-marker-removed 
+FLIP_FILES=api.rs json_charset.rs 
+TIP=d2ef2ce9 WORKTREE_DIRTY=3
+ANCHOR charset-layer-ignores-marker hits=1 reverse_hits=0 file=crates/server/src/routes/json_charset.rs
+ANCHOR check-user-empty-allowed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR check-user-malformed-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR rejection-marker-removed hits=1 reverse_hits=0 file=crates/server/src/metadata/api.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-argument hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-arm-removed hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-input-field hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-list-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-non-null-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-root-texts hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-scalar-table-fallback hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR_CENSUS_RC=0
+BASELINE_PATCH_LINES=144
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2618 filtered out; finished in 0.01s
+BASE_COMPILE_ERRORS=0
+APPLY charset-layer-ignores-marker crates/server/src/routes/json_charset.rs
+FLIP_charset-layer-ignores-marker_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="must not be rewritten here"
+FLIP_charset-layer-ignores-marker_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_charset-layer-ignores-marker_EXPECT_HITS=1
+FLIP_charset-layer-ignores-marker_PANIC=thread 'routes::json_charset::tests::a_marked_writer_leg_keeps_the_bare_content_type' (43335289) panicked at crates/server/src/routes/json_charset.rs:112:9: assertion `left == right` failed: the reference answers a rejected metadata credential with bare application/json, so a writer that marks its answer must not be rewritten here 
+FLIP_charset-layer-ignores-marker_RESTORE_MATCH=1
+APPLY rejection-marker-removed crates/server/src/metadata/api.rs
+FLIP_rejection-marker-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="must carry the marker that keeps it bare"
+FLIP_rejection-marker-removed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_rejection-marker-removed_EXPECT_HITS=1
+FLIP_rejection-marker-removed_PANIC=thread 'metadata::api::tests::every_credential_rejection_marks_the_bare_content_type' (43337870) panicked at crates/server/src/metadata/api.rs:1283:13: the charset layer rewrites every bare /metadata answer, so a credential rejection must carry the marker that keeps it bare 
+FLIP_rejection-marker-removed_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=144
+RESTORED_PATCH_LINES=144 BASELINE_PATCH_LINES=144
+FLIP_GREEN_RC=0
+GREEN_RESULT=test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2618 filtered out; finished in 0.01s
+FLIP_DONE=2026-12-04T09:59:20Z
+FLIPGRP_RC=0
