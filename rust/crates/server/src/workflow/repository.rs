@@ -417,7 +417,7 @@ pub async fn has_staled_workflow_runs(
     let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
     let where_clause = staled_runs_where(&workflow_run_enum_type(&schema_name, "status"));
 
-    let found: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+    let found: Option<i32> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT 1 FROM {table} WHERE {where_clause} LIMIT 1"
     )))
     .bind(WORKFLOW_RUN_STATUS_ENQUEUED)
@@ -489,8 +489,8 @@ pub async fn stuck_workflow_run_ids(
 
     let ids = sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(format!(
         "SELECT id FROM {table} WHERE {where_clause} \
-         AND ($4::uuid IS NULL OR id > $4) \
-         ORDER BY id ASC LIMIT $5"
+         AND ($3::uuid IS NULL OR id > $3) \
+         ORDER BY id ASC LIMIT $4"
     )))
     .bind(status)
     .bind(older_than_seconds as f64)
@@ -517,7 +517,7 @@ pub async fn has_stuck_workflow_runs(
     let table = format!("{}.\"workflowRun\"", workflow_run_table(&schema_name));
     let where_clause = stuck_runs_where(&workflow_run_enum_type(&schema_name, "status"));
 
-    let found: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+    let found: Option<i32> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT 1 FROM {table} WHERE {where_clause} LIMIT 1"
     )))
     .bind(status)
@@ -605,12 +605,12 @@ pub async fn has_workflow_runs_to_clean(
     let old_exists: Option<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT 1 FROM {table} \
          WHERE status IN ($1::text::{status_type}, $2::text::{status_type}) \
-         AND \"createdAt\" < now() - make_interval(days => $3::double precision) \
+         AND \"createdAt\" < now() - make_interval(days => $3::int) \
          LIMIT 1"
     )))
     .bind(RUN_STATUS_COMPLETED)
     .bind(RUN_STATUS_FAILED)
-    .bind(threshold_days as f64)
+    .bind(threshold_days as i32)
     .fetch_optional(pool)
     .await
     .map_err(|error| WorkflowError::Database(error.to_string()))?;
@@ -650,12 +650,12 @@ pub async fn delete_old_workflow_runs(
         "DELETE FROM {table} WHERE id IN ( \
             SELECT id FROM {table} \
             WHERE status IN ($1::text::{status_type}, $2::text::{status_type}) \
-            AND \"createdAt\" < now() - make_interval(days => $3::double precision) \
+            AND \"createdAt\" < now() - make_interval(days => $3::int) \
             ORDER BY id ASC LIMIT $4) RETURNING id"
     )))
     .bind(RUN_STATUS_COMPLETED)
     .bind(RUN_STATUS_FAILED)
-    .bind(threshold_days as f64)
+    .bind(threshold_days as i32)
     .bind(batch_size)
     .fetch_all(pool)
     .await
@@ -793,13 +793,14 @@ pub async fn persist_workflow_run_progress(
         format!(
             "UPDATE {table} SET status = $1::text::{status_type}, state = $2::jsonb, \
                     \"stepLogs\" = $3::jsonb, \"startedAt\" = COALESCE(\"startedAt\", now()), \
-                    \"endedAt\" = COALESCE(\"endedAt\", now()) \
+                    \"endedAt\" = COALESCE(\"endedAt\", now()), \"updatedAt\" = now() \
              WHERE id = $4"
         )
     } else {
         format!(
             "UPDATE {table} SET status = $1::text::{status_type}, state = $2::jsonb, \
-                    \"stepLogs\" = $3::jsonb, \"startedAt\" = COALESCE(\"startedAt\", now()) \
+                    \"stepLogs\" = $3::jsonb, \"startedAt\" = COALESCE(\"startedAt\", now()), \
+                    \"updatedAt\" = now() \
              WHERE id = $4"
         )
     };

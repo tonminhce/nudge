@@ -871,3 +871,1214 @@ pub async fn run_workflow_run_retention_sweeper(state: AppState, partitions: i64
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use crate::workflow::runner::status::RUN_STATUS_ENQUEUED;
+    use crate::workflow::runner::status::STEP_STATUS_FAILED;
+    use crate::workflow::runner::status::STEP_STATUS_NOT_STARTED;
+    use crate::workflow::runner::status::STEP_STATUS_RUNNING;
+    use crate::workflow::runner::status::STEP_STATUS_SUCCESS;
+
+    use super::*;
+
+    fn run_state(steps: &[Value], infos: &[(&str, &str)]) -> Value {
+        let infos = infos
+            .iter()
+            .map(|(step_id, status)| (step_id.to_string(), json!({ "status": status })))
+            .collect::<serde_json::Map<String, Value>>();
+
+        json!({ "flow": { "steps": steps }, "stepInfos": infos })
+    }
+
+    fn plain_step(step_id: &str) -> Value {
+        json!({ "id": step_id, "type": "CODE" })
+    }
+
+    #[test]
+    fn the_sweep_partitions_the_universe_the_way_the_reference_cron_does() {
+        assert_eq!(next_partition_value(None, WORKFLOW_NUMBER_OF_PARTITIONS), 0);
+        assert_eq!(next_partition_value(Some(0), 10), 1);
+        assert_eq!(next_partition_value(Some(8), 10), 9);
+        assert_eq!(next_partition_value(Some(9), 10), 0);
+        assert_eq!(next_partition_value(Some(4), 0), 0);
+
+        assert!(selects_workspace_for_partition(0, 10, 0));
+        assert!(selects_workspace_for_partition(10, 10, 0));
+        assert!(!selects_workspace_for_partition(3, 10, 0));
+        assert!(!selects_workspace_for_partition(0, 0, 0));
+
+        let universe = (0_u128..23).map(Uuid::from_u128).collect::<Vec<Uuid>>();
+        let mut visited = Vec::new();
+
+        for partition in 0..WORKFLOW_NUMBER_OF_PARTITIONS {
+            visited.extend(partition_of_page(
+                0,
+                universe.as_slice(),
+                WORKFLOW_NUMBER_OF_PARTITIONS,
+                partition,
+            ));
+        }
+
+        assert_eq!(visited.len(), universe.len());
+        assert_eq!(
+            visited.into_iter().collect::<HashSet<Uuid>>().len(),
+            universe.len(),
+            "every workspace is swept exactly once across a full cycle of partitions"
+        );
+
+        let second_page = (23_u128..40).map(Uuid::from_u128).collect::<Vec<Uuid>>();
+        let picked = partition_of_page(23, second_page.as_slice(), 10, 4);
+        let expected = second_page
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| (23 + *index as i64) % 10 == 4)
+            .map(|(_, workspace_id)| *workspace_id)
+            .collect::<Vec<Uuid>>();
+
+        assert_eq!(picked, expected);
+        assert!(!picked.is_empty());
+    }
+
+    #[test]
+    fn the_recovery_cadence_and_thresholds_are_the_reference_constants() {
+        assert_eq!(WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS, 60 * 60);
+        assert_eq!(WORKFLOW_STUCK_RUNNING_RUNS_THRESHOLD_SECONDS, 60 * 60);
+        assert_eq!(WORKFLOW_STUCK_STOPPING_RUNS_THRESHOLD_SECONDS, 60 * 60);
+        assert_eq!(WORKFLOW_RUNS_TO_CLEAN_THRESHOLD_DAYS, 14);
+        assert_eq!(WORKFLOW_NUMBER_OF_RUNS_TO_KEEP, 1000);
+        assert_eq!(WORKFLOW_NUMBER_OF_PARTITIONS, 10);
+        assert_eq!(WORKFLOW_HANDLE_STALED_RUNS_CRON_INTERVAL_SECONDS, 10 * 60);
+        assert_eq!(
+            WORKFLOW_CLEAN_WORKFLOW_RUNS_CRON_INTERVAL_SECONDS,
+            3 * 60 * 60
+        );
+        assert_eq!(WORKFLOW_HANDLE_STALED_RUNS_WORKSPACE_BATCH_SIZE, 50);
+        assert_eq!(WORKFLOW_CLEAN_WORKFLOW_RUNS_WORKSPACE_BATCH_SIZE, 10);
+        assert_eq!(WORKFLOW_RUN_DELETE_BATCH_SIZE, 200);
+    }
+
+    #[test]
+    fn the_recovery_cache_keys_carry_the_reference_job_names() {
+        let workspace_id = Uuid::from_u128(7);
+
+        assert_eq!(
+            last_partition_cache_key(WORKFLOW_HANDLE_STALED_RUNS_LAST_PARTITION_CACHE_KEY),
+            "nudge:module:workflow:workflow-handle-staled-runs:last-partition"
+        );
+        assert_eq!(
+            last_partition_cache_key(WORKFLOW_CLEAN_WORKFLOW_RUNS_LAST_PARTITION_CACHE_KEY),
+            "nudge:module:workflow:workflow-clean-workflow-runs:last-partition"
+        );
+        assert_eq!(
+            stuck_running_runs_monitor_cache_key(workspace_id),
+            format!("nudge:module:workflow:workflow-stuck-running-runs-monitor:{workspace_id}")
+        );
+        assert_ne!(
+            last_partition_cache_key(WORKFLOW_HANDLE_STALED_RUNS_LAST_PARTITION_CACHE_KEY),
+            last_partition_cache_key(WORKFLOW_CLEAN_WORKFLOW_RUNS_LAST_PARTITION_CACHE_KEY)
+        );
+    }
+
+    #[test]
+    fn the_stuck_running_outcome_follows_the_reference_step_state_table() {
+        assert_eq!(
+            compute_stuck_running_run_outcome(RUN_STATUS_ENQUEUED, &json!({})),
+            None
+        );
+        assert_eq!(
+            compute_stuck_running_run_outcome(
+                RUN_STATUS_COMPLETED,
+                &run_state(&[plain_step("a")], &[("a", STEP_STATUS_SUCCESS)])
+            ),
+            None
+        );
+        assert_eq!(
+            compute_stuck_running_run_outcome(RUN_STATUS_RUNNING, &json!({})),
+            Some(RUN_STATUS_FAILED)
+        );
+        assert_eq!(
+            compute_stuck_running_run_outcome(
+                RUN_STATUS_RUNNING,
+                &json!({ "flow": { "steps": [plain_step("a")] } })
+            ),
+            Some(RUN_STATUS_FAILED)
+        );
+        assert_eq!(
+            compute_stuck_running_run_outcome(
+                RUN_STATUS_RUNNING,
+                &run_state(&[plain_step("a")], &[("a", STEP_STATUS_RUNNING)])
+            ),
+            Some(RUN_STATUS_FAILED)
+        );
+        assert_eq!(
+            compute_stuck_running_run_outcome(
+                RUN_STATUS_RUNNING,
+                &run_state(&[plain_step("a")], &[("a", STEP_STATUS_FAILED)])
+            ),
+            Some(RUN_STATUS_FAILED)
+        );
+        assert_eq!(
+            compute_stuck_running_run_outcome(
+                RUN_STATUS_RUNNING,
+                &run_state(
+                    &[plain_step("a"), plain_step("b")],
+                    &[("a", STEP_STATUS_SUCCESS), ("b", STEP_STATUS_PENDING)]
+                )
+            ),
+            None
+        );
+
+        let unfinished_child = run_state(
+            &[
+                json!({ "id": "a", "type": "CODE", "nextStepIds": ["b"] }),
+                plain_step("b"),
+            ],
+            &[("a", STEP_STATUS_SUCCESS), ("b", STEP_STATUS_NOT_STARTED)],
+        );
+
+        assert_eq!(
+            compute_stuck_running_run_outcome(RUN_STATUS_RUNNING, &unfinished_child),
+            Some(RUN_STATUS_FAILED)
+        );
+        assert_eq!(
+            compute_stuck_running_run_outcome(
+                RUN_STATUS_RUNNING,
+                &run_state(
+                    &[
+                        json!({ "id": "a", "type": "CODE", "nextStepIds": ["b"] }),
+                        plain_step("b"),
+                    ],
+                    &[("a", STEP_STATUS_SUCCESS), ("b", STEP_STATUS_SUCCESS)]
+                )
+            ),
+            Some(RUN_STATUS_COMPLETED)
+        );
+    }
+}
+
+#[cfg(test)]
+mod db_tests {
+    use serde_json::json;
+    use serde_json::Value;
+
+    use crate::query::runner::test_support::DB_TEST_LOCK;
+    use crate::workflow::queue::in_flight_workflow_run_ids;
+    use crate::workflow::runner::status::RUN_STATUS_ENQUEUED;
+    use crate::workflow::runner::status::RUN_STATUS_NOT_STARTED;
+    use crate::workflow::runner::status::RUN_STATUS_STOPPED;
+    use crate::workflow::runner::status::STEP_STATUS_RUNNING;
+    use crate::workflow::test_support::drop_workflow_workspace;
+    use crate::workflow::test_support::queued_job_ids;
+    use crate::workflow::test_support::seeded_workflow_workspace;
+    use crate::workflow::test_support::WorkflowWorkspace;
+
+    use super::*;
+
+    fn run_table(workspace: &WorkflowWorkspace) -> String {
+        format!(
+            "{}.\"workflowRun\"",
+            repository::workflow_run_table(workspace.schema_name())
+        )
+    }
+
+    async fn set_activation(workspace: &WorkflowWorkspace, activation: &str) {
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "UPDATE core.\"workspace\" SET \"activationStatus\" = '{activation}' WHERE id = $1"
+        )))
+        .bind(workspace.workspace_id())
+        .execute(workspace.pool())
+        .await
+        .expect("setting the workspace activation status");
+    }
+
+    async fn insert_run(
+        workspace: &WorkflowWorkspace,
+        run_id: Uuid,
+        status: &str,
+        state: &Value,
+        workflow_id: Option<Uuid>,
+    ) {
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "INSERT INTO {} (id, name, status, \"createdBySource\", \"createdByName\", \
+             \"createdByContext\", \"updatedBySource\", \"updatedByName\", \"updatedByContext\", \
+             state, \"coreWorkflowId\", position) \
+             VALUES ($1, 'recovery run', $2::text::{}, 'WORKFLOW', 'recovery run', '{{}}'::jsonb, \
+             'WORKFLOW', 'recovery run', '{{}}'::jsonb, $3::jsonb, $4, 1)",
+            run_table(workspace),
+            repository::workflow_run_enum_type(workspace.schema_name(), "status")
+        )))
+        .bind(run_id)
+        .bind(status)
+        .bind(state)
+        .bind(workflow_id)
+        .execute(workspace.pool())
+        .await
+        .expect("inserting a workflow run row");
+    }
+
+    async fn age_run_column(workspace: &WorkflowWorkspace, run_id: Uuid, column: &str, age: i64) {
+        let table = run_table(workspace);
+
+        if column == "createdAt" {
+            sqlx::query(sqlx::AssertSqlSafe(format!(
+                "UPDATE {table} SET \"createdAt\" = now() - make_interval(days => $2::int) \
+                 WHERE id = $1"
+            )))
+            .bind(run_id)
+            .bind(age as i32)
+            .execute(workspace.pool())
+            .await
+            .expect("aging a workflow run creation day");
+
+            return;
+        }
+
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "UPDATE {table} SET \"{column}\" = now() - \
+             make_interval(secs => $2::double precision) WHERE id = $1",
+            column = column
+        )))
+        .bind(run_id)
+        .bind(age as f64)
+        .execute(workspace.pool())
+        .await
+        .expect("aging a workflow run column");
+    }
+
+    async fn enqueued_age_secs(workspace: &WorkflowWorkspace, run_id: Uuid) -> Option<i64> {
+        let age = sqlx::query_scalar::<_, Option<i64>>(sqlx::AssertSqlSafe(format!(
+            "SELECT EXTRACT(EPOCH FROM (now() - \"enqueuedAt\"))::bigint FROM {} WHERE id = $1",
+            run_table(workspace)
+        )))
+        .bind(run_id)
+        .fetch_optional(workspace.pool())
+        .await
+        .expect("reading the enqueue age of a workflow run");
+
+        age.flatten()
+    }
+
+    async fn read_run(workspace: &WorkflowWorkspace, run_id: Uuid) -> (String, bool, bool) {
+        sqlx::query_as::<_, (String, bool, bool)>(sqlx::AssertSqlSafe(format!(
+            "SELECT status::text, \"enqueuedAt\" IS NOT NULL, \"endedAt\" IS NOT NULL \
+             FROM {} WHERE id = $1",
+            run_table(workspace)
+        )))
+        .bind(run_id)
+        .fetch_one(workspace.pool())
+        .await
+        .expect("reading a workflow run row")
+    }
+
+    async fn present_run_ids(workspace: &WorkflowWorkspace, ids: &[Uuid]) -> HashSet<Uuid> {
+        sqlx::query_scalar::<_, Uuid>(sqlx::AssertSqlSafe(format!(
+            "SELECT id FROM {} WHERE id = ANY($1::uuid[])",
+            run_table(workspace)
+        )))
+        .bind(ids)
+        .fetch_all(workspace.pool())
+        .await
+        .expect("reading which workflow runs are present")
+        .into_iter()
+        .collect::<HashSet<Uuid>>()
+    }
+
+    async fn active_index_of(workspace: &WorkflowWorkspace, workspace_id: Uuid) -> i64 {
+        let mut after = None;
+        let mut index = 0_i64;
+
+        loop {
+            let ids = repository::active_workspace_ids(workspace.pool(), after, 500)
+                .await
+                .expect("listing the active workspaces");
+
+            if let Some(offset) = ids.iter().position(|id| *id == workspace_id) {
+                return index + offset as i64;
+            }
+
+            if ids.is_empty() {
+                panic!("the seeded workspace is not part of the active workspace universe");
+            }
+
+            index += ids.len() as i64;
+            after = ids.last().copied();
+        }
+    }
+
+    async fn prime_partition(workspace: &WorkflowWorkspace, cache_key: &str, target: i64) {
+        write_last_partition(
+            workspace.state.redis.clone(),
+            cache_key,
+            (target - 1).rem_euclid(WORKFLOW_NUMBER_OF_PARTITIONS),
+        )
+        .await
+        .expect("priming the sweep partition");
+    }
+
+    fn running_state() -> Value {
+        json!({
+            "flow": { "steps": [{ "id": "a", "type": "CODE" }] },
+            "stepInfos": { "a": { "status": STEP_STATUS_RUNNING } }
+        })
+    }
+
+    #[tokio::test]
+    async fn the_sweep_only_reaches_the_workspaces_inside_its_partition() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let workspace_id = workspace.workspace_id();
+        let cache_key =
+            last_partition_cache_key(WORKFLOW_HANDLE_STALED_RUNS_LAST_PARTITION_CACHE_KEY);
+        let queue = WorkflowRunQueue::new(workspace.state.redis.clone());
+        let run_id = Uuid::new_v4();
+
+        set_activation(&workspace, "ACTIVE").await;
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_ENQUEUED,
+            &running_state(),
+            None,
+        )
+        .await;
+        age_run_column(
+            &workspace,
+            run_id,
+            "enqueuedAt",
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS + 600,
+        )
+        .await;
+
+        let index = active_index_of(&workspace, workspace_id).await;
+        let jobs_key = run_id.to_string();
+
+        prime_partition(
+            &workspace,
+            cache_key.as_str(),
+            (index + 1) % WORKFLOW_NUMBER_OF_PARTITIONS,
+        )
+        .await;
+        sweep_staled_runs_once(
+            workspace.state.clone(),
+            queue.clone(),
+            WORKFLOW_NUMBER_OF_PARTITIONS,
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+        )
+        .await
+        .expect("the miss sweep");
+
+        assert!(
+            !queued_job_ids(&workspace)
+                .await
+                .iter()
+                .any(|job| job == &jobs_key),
+            "a workspace outside the swept partition must not be visited"
+        );
+        assert!(
+            enqueued_age_secs(&workspace, run_id).await.unwrap_or(0)
+                > WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+            "the missed partition must not claim the run"
+        );
+
+        prime_partition(
+            &workspace,
+            cache_key.as_str(),
+            index % WORKFLOW_NUMBER_OF_PARTITIONS,
+        )
+        .await;
+        let handled = sweep_staled_runs_once(
+            workspace.state.clone(),
+            queue.clone(),
+            WORKFLOW_NUMBER_OF_PARTITIONS,
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+        )
+        .await
+        .expect("the hit sweep");
+
+        assert_eq!(
+            active_index_of(&workspace, workspace_id).await,
+            index,
+            "the active workspace universe moved while the sweep was running"
+        );
+        assert!(handled >= 1);
+        assert!(queued_job_ids(&workspace)
+            .await
+            .iter()
+            .any(|job| job == &jobs_key));
+        assert_eq!(
+            read_last_partition(workspace.state.redis.clone(), cache_key.as_str()).await,
+            Some(index % WORKFLOW_NUMBER_OF_PARTITIONS)
+        );
+
+        set_activation(&workspace, "CREATED").await;
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_workspace_without_any_matching_run_is_never_enqueued() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let queue = WorkflowRunQueue::new(workspace.state.redis.clone());
+        let run_id = Uuid::new_v4();
+        let jobs_key = run_id.to_string();
+
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_ENQUEUED,
+            &running_state(),
+            None,
+        )
+        .await;
+
+        let probe = probe_workspace(&workspace.state, workspace.workspace_id())
+            .await
+            .expect("probing a clean workspace");
+
+        assert_eq!(probe, WorkspaceRecoveryProbe::default());
+        assert!(!probe.any_matched());
+        assert!(
+            !check_and_handle_workspace(
+                &workspace.state,
+                &queue,
+                workspace.workspace_id(),
+                WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS
+            )
+            .await
+            .expect("checking a clean workspace"),
+            "a workspace whose four probes all miss must not be enqueued"
+        );
+        assert!(!queued_job_ids(&workspace)
+            .await
+            .iter()
+            .any(|job| job == &jobs_key));
+
+        age_run_column(
+            &workspace,
+            run_id,
+            "enqueuedAt",
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS + 600,
+        )
+        .await;
+        let probe = probe_workspace(&workspace.state, workspace.workspace_id())
+            .await
+            .expect("probing a stale workspace");
+
+        assert!(probe.has_staled_runs);
+        assert!(probe.any_matched());
+        assert!(check_and_handle_workspace(
+            &workspace.state,
+            &queue,
+            workspace.workspace_id(),
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS
+        )
+        .await
+        .expect("checking a stale workspace"));
+        assert!(queued_job_ids(&workspace)
+            .await
+            .iter()
+            .any(|job| job == &jobs_key));
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_not_started_run_is_matched_through_the_text_status_comparison() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let run_id = Uuid::new_v4();
+
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_NOT_STARTED,
+            &running_state(),
+            None,
+        )
+        .await;
+
+        assert!(repository::has_staled_workflow_runs(
+            workspace.pool(),
+            workspace.workspace_id(),
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS
+        )
+        .await
+        .expect("probing for a not started run"));
+
+        let found = repository::stale_workflow_run_ids(
+            workspace.pool(),
+            workspace.workspace_id(),
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+            None,
+            WORKFLOW_RUN_RECOVERY_BATCH,
+        )
+        .await
+        .expect("listing the staled runs");
+
+        assert_eq!(found, vec![run_id]);
+
+        let claimed = repository::claim_staled_workflow_runs(
+            workspace.pool(),
+            workspace.workspace_id(),
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+            found.as_slice(),
+        )
+        .await
+        .expect("claiming the staled runs");
+
+        assert_eq!(claimed, vec![run_id]);
+
+        let (status, enqueued, ended) = read_run(&workspace, run_id).await;
+
+        assert_eq!(status, RUN_STATUS_ENQUEUED);
+        assert!(enqueued, "the claim must stamp the enqueue time");
+        assert!(!ended);
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn the_hour_threshold_leaves_a_recent_run_and_takes_an_older_one() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let run_id = Uuid::new_v4();
+
+        assert_eq!(WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS, 3_600);
+
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_ENQUEUED,
+            &running_state(),
+            None,
+        )
+        .await;
+        age_run_column(&workspace, run_id, "enqueuedAt", 1_800).await;
+
+        assert!(
+            !repository::has_staled_workflow_runs(
+                workspace.pool(),
+                workspace.workspace_id(),
+                WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS
+            )
+            .await
+            .expect("probing a thirty minute old run"),
+            "a run enqueued half an hour ago is inside the reference threshold"
+        );
+        assert_eq!(
+            repository::stale_workflow_run_ids(
+                workspace.pool(),
+                workspace.workspace_id(),
+                WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+                None,
+                WORKFLOW_RUN_RECOVERY_BATCH,
+            )
+            .await
+            .expect("listing runs at the hour threshold"),
+            Vec::<Uuid>::new()
+        );
+        assert_eq!(
+            repository::stale_workflow_run_ids(
+                workspace.pool(),
+                workspace.workspace_id(),
+                1_800 - 60,
+                None,
+                WORKFLOW_RUN_RECOVERY_BATCH,
+            )
+            .await
+            .expect("listing runs at a shorter threshold"),
+            vec![run_id]
+        );
+
+        age_run_column(&workspace, run_id, "enqueuedAt", 7_200).await;
+
+        assert!(repository::has_staled_workflow_runs(
+            workspace.pool(),
+            workspace.workspace_id(),
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS
+        )
+        .await
+        .expect("probing a two hour old run"));
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_stuck_stopping_run_is_finalized_as_stopped() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let run_id = Uuid::new_v4();
+
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_STOPPING,
+            &running_state(),
+            None,
+        )
+        .await;
+        age_run_column(
+            &workspace,
+            run_id,
+            "updatedAt",
+            WORKFLOW_STUCK_STOPPING_RUNS_THRESHOLD_SECONDS + 600,
+        )
+        .await;
+
+        assert!(repository::has_stuck_workflow_runs(
+            workspace.pool(),
+            workspace.workspace_id(),
+            RUN_STATUS_STOPPING,
+            WORKFLOW_STUCK_STOPPING_RUNS_THRESHOLD_SECONDS
+        )
+        .await
+        .expect("probing for stuck stopping runs"));
+
+        let finalized =
+            handle_stuck_stopping_runs_for_workspace(&workspace.state, workspace.workspace_id())
+                .await
+                .expect("finalizing stuck stopping runs");
+        let (status, _, ended) = read_run(&workspace, run_id).await;
+        let still_stuck = repository::stuck_workflow_run_ids(
+            workspace.pool(),
+            workspace.workspace_id(),
+            RUN_STATUS_STOPPING,
+            WORKFLOW_STUCK_STOPPING_RUNS_THRESHOLD_SECONDS,
+            None,
+            WORKFLOW_RUN_RECOVERY_BATCH,
+        )
+        .await
+        .expect("listing stuck stopping runs after the sweep");
+
+        assert_eq!(finalized, 1);
+        assert_eq!(status, RUN_STATUS_STOPPED);
+        assert!(ended);
+        assert_eq!(still_stuck, Vec::<Uuid>::new());
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_stuck_running_run_is_flagged_and_rechecked_instead_of_finalized() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let workspace_id = workspace.workspace_id();
+        let queue = WorkflowRunQueue::new(workspace.state.redis.clone());
+        let run_id = Uuid::new_v4();
+        let cache_key = stuck_running_runs_monitor_cache_key(workspace_id);
+
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_RUNNING,
+            &running_state(),
+            None,
+        )
+        .await;
+        age_run_column(
+            &workspace,
+            run_id,
+            "updatedAt",
+            WORKFLOW_STUCK_RUNNING_RUNS_THRESHOLD_SECONDS + 600,
+        )
+        .await;
+
+        let first = handle_stuck_running_runs_for_workspace(&workspace.state, &queue, workspace_id)
+            .await
+            .expect("the first stuck running sweep");
+        let (status, _, ended) = read_run(&workspace, run_id).await;
+        let flags =
+            read_flagged_stuck_running_runs(workspace.state.redis.clone(), cache_key.as_str())
+                .await
+                .expect("reading the stuck running flags");
+
+        assert_eq!(first.runs_stuck, 1);
+        assert_eq!(first.runs_flagged, 1);
+        assert_eq!(first.false_positives, 0);
+        assert_eq!(first.flags_written, 1);
+        assert_eq!(
+            status, RUN_STATUS_RUNNING,
+            "the reference only monitors stuck running runs, it never finalizes them"
+        );
+        assert!(!ended);
+        assert!(flags.contains_key(run_id.to_string().as_str()));
+
+        let probe = probe_workspace(&workspace.state, workspace_id)
+            .await
+            .expect("probing a flagged workspace");
+
+        assert!(probe.has_stuck_running_runs);
+        assert!(probe.has_flagged_stuck_running_runs);
+
+        age_run_column(&workspace, run_id, "updatedAt", 0).await;
+        let probe = probe_workspace(&workspace.state, workspace_id)
+            .await
+            .expect("probing a workspace whose run is no longer stuck");
+
+        assert!(
+            !probe.has_stuck_running_runs,
+            "a freshly updated run is inside the stuck running threshold"
+        );
+        assert!(
+            probe.has_flagged_stuck_running_runs && probe.any_matched(),
+            "the fourth probe keeps a flagged workspace inside the sweep"
+        );
+
+        let job = WorkflowRunJobData {
+            workspace_id: workspace_id.to_string(),
+            workflow_run_id: run_id.to_string(),
+            awaited_step_output: None,
+        };
+
+        assert!(queue.enqueue(&job).await.expect("queueing a job"));
+
+        let second =
+            handle_stuck_running_runs_for_workspace(&workspace.state, &queue, workspace_id)
+                .await
+                .expect("the second stuck running sweep");
+        let flags =
+            read_flagged_stuck_running_runs(workspace.state.redis.clone(), cache_key.as_str())
+                .await
+                .expect("reading the stuck running flags again");
+
+        assert_eq!(
+            second.false_positives, 1,
+            "a flagged run that got a queue job of its own disproves the flag"
+        );
+        assert_eq!(second.flags_written, 0);
+        assert!(flags.is_empty());
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn retention_removes_old_runs_then_the_excess_of_each_workflow() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let workspace_id = workspace.workspace_id();
+        let shared_workflow = Uuid::new_v4();
+        let ancient = Uuid::new_v4();
+        let kept = Uuid::new_v4();
+        let excess = Uuid::new_v4();
+        let workflow_less = Uuid::new_v4();
+        let fixture = [ancient, kept, excess, workflow_less];
+
+        for (run_id, workflow_id) in [
+            (ancient, Some(shared_workflow)),
+            (kept, Some(shared_workflow)),
+            (excess, Some(shared_workflow)),
+            (workflow_less, None),
+        ] {
+            insert_run(
+                &workspace,
+                run_id,
+                RUN_STATUS_COMPLETED,
+                &running_state(),
+                workflow_id,
+            )
+            .await;
+        }
+
+        age_run_column(
+            &workspace,
+            ancient,
+            "createdAt",
+            WORKFLOW_RUNS_TO_CLEAN_THRESHOLD_DAYS + 6,
+        )
+        .await;
+        age_run_column(&workspace, excess, "createdAt", 60).await;
+        age_run_column(&workspace, workflow_less, "createdAt", 120).await;
+
+        assert!(repository::has_workflow_runs_to_clean(
+            workspace.pool(),
+            workspace_id,
+            WORKFLOW_RUNS_TO_CLEAN_THRESHOLD_DAYS,
+            WORKFLOW_NUMBER_OF_RUNS_TO_KEEP
+        )
+        .await
+        .expect("probing for runs to clean"));
+
+        let deleted_old = repository::delete_old_workflow_runs(
+            workspace.pool(),
+            workspace_id,
+            WORKFLOW_RUNS_TO_CLEAN_THRESHOLD_DAYS,
+            WORKFLOW_RUN_DELETE_BATCH_SIZE,
+        )
+        .await
+        .expect("deleting the old runs");
+
+        assert_eq!(deleted_old, 1);
+        assert_eq!(
+            present_run_ids(&workspace, &fixture).await,
+            HashSet::from([kept, excess, workflow_less])
+        );
+        assert_eq!(
+            repository::delete_old_workflow_runs(
+                workspace.pool(),
+                workspace_id,
+                WORKFLOW_RUNS_TO_CLEAN_THRESHOLD_DAYS,
+                WORKFLOW_RUN_DELETE_BATCH_SIZE,
+            )
+            .await
+            .expect("deleting a second batch of old runs"),
+            0
+        );
+
+        assert!(
+            !repository::has_workflow_runs_to_clean(workspace.pool(), workspace_id, 14, 3)
+                .await
+                .expect("probing the retention gate at an equal count"),
+            "the reference gate fires on a count strictly above the retained number"
+        );
+        assert!(
+            repository::has_workflow_runs_to_clean(workspace.pool(), workspace_id, 14, 2)
+                .await
+                .expect("probing the retention gate above the retained count")
+        );
+
+        let deleted_excess = repository::delete_excess_workflow_runs(
+            workspace.pool(),
+            workspace_id,
+            1,
+            WORKFLOW_RUN_DELETE_BATCH_SIZE,
+        )
+        .await
+        .expect("deleting the excess runs of each workflow");
+
+        assert_eq!(deleted_excess, 1);
+        assert_eq!(
+            present_run_ids(&workspace, &fixture).await,
+            HashSet::from([kept, workflow_less]),
+            "the newest run of each workflow and every workflow-less run are kept"
+        );
+
+        let outcome = clean_workspace_runs(&workspace.state, workspace_id)
+            .await
+            .expect("running the retention job with the reference thresholds");
+
+        assert_eq!(
+            outcome,
+            WorkflowRunRetentionOutcome::default(),
+            "the reference thresholds leave a small set of recent runs alone"
+        );
+        assert_eq!(
+            present_run_ids(&workspace, &[kept, workflow_less]).await,
+            HashSet::from([kept, workflow_less])
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn the_sweep_universe_holds_active_workspaces_and_pages_without_repeats() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let workspace_id = workspace.workspace_id();
+
+        set_activation(&workspace, "ACTIVE").await;
+        let active = repository::active_workspace_ids(workspace.pool(), None, 500)
+            .await
+            .expect("listing the active workspaces");
+
+        assert!(active.contains(&workspace_id));
+
+        set_activation(&workspace, "CREATED").await;
+        let created = repository::active_workspace_ids(workspace.pool(), None, 500)
+            .await
+            .expect("listing the workspaces of a created workspace");
+
+        assert!(
+            !created.contains(&workspace_id),
+            "the reference cron sweeps activationStatus ACTIVE only"
+        );
+
+        set_activation(&workspace, "INACTIVE").await;
+        let inactive = repository::active_workspace_ids(workspace.pool(), None, 500)
+            .await
+            .expect("listing the workspaces of an inactive workspace");
+
+        assert!(!inactive.contains(&workspace_id));
+
+        set_activation(&workspace, "ACTIVE").await;
+        let mut paged = Vec::new();
+        let mut after = None;
+
+        for _ in 0..24 {
+            let page = repository::active_workspace_ids(workspace.pool(), after, 1)
+                .await
+                .expect("paging the active workspaces one row at a time");
+            let Some(next) = page.first().copied() else {
+                break;
+            };
+            paged.push(next);
+            after = Some(next);
+        }
+
+        assert!(paged.len() > 1);
+        assert!(paged.windows(2).all(|pair| pair[0] < pair[1]));
+        assert_eq!(
+            paged.clone().into_iter().collect::<HashSet<Uuid>>().len(),
+            paged.len(),
+            "the id cursor must never revisit a workspace"
+        );
+        assert_eq!(
+            paged.first().copied(),
+            active.first().copied(),
+            "the paged walk starts from the same workspace as the single query"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn a_run_with_a_live_queue_job_is_left_for_its_job() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let workspace_id = workspace.workspace_id();
+        let queue = WorkflowRunQueue::new(workspace.state.redis.clone());
+        let run_id = Uuid::new_v4();
+        let wake_run_id = Uuid::new_v4();
+        let wake_id = Uuid::new_v4();
+        let not_a_run_id = Uuid::new_v4();
+
+        assert_eq!(
+            in_flight_workflow_run_ids(&[
+                run_id.to_string(),
+                format!("{wake_run_id}:wake:{wake_id}"),
+                format!("{not_a_run_id}-suffix"),
+                String::from("plain"),
+                String::new(),
+            ]),
+            HashSet::from([wake_run_id.to_string(), run_id.to_string()])
+        );
+
+        let job = WorkflowRunJobData {
+            workspace_id: workspace_id.to_string(),
+            workflow_run_id: run_id.to_string(),
+            awaited_step_output: None,
+        };
+
+        assert!(queue.enqueue(&job).await.expect("queueing the live job"));
+
+        let live = queue
+            .in_flight_workflow_run_ids()
+            .await
+            .expect("reading the in-flight run ids");
+
+        assert!(live.contains(run_id.to_string().as_str()));
+
+        insert_run(
+            &workspace,
+            run_id,
+            RUN_STATUS_ENQUEUED,
+            &running_state(),
+            None,
+        )
+        .await;
+        age_run_column(
+            &workspace,
+            run_id,
+            "enqueuedAt",
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS + 600,
+        )
+        .await;
+
+        let lost_run_id = Uuid::new_v4();
+
+        insert_run(
+            &workspace,
+            lost_run_id,
+            RUN_STATUS_ENQUEUED,
+            &running_state(),
+            None,
+        )
+        .await;
+        age_run_column(
+            &workspace,
+            lost_run_id,
+            "enqueuedAt",
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS + 600,
+        )
+        .await;
+
+        let outcome = handle_staled_runs_for_workspace(
+            &workspace.state,
+            &queue,
+            workspace_id,
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+        )
+        .await
+        .expect("reconciling a run whose job is still live");
+        let age_after = enqueued_age_secs(&workspace, run_id).await;
+        let lost_age_after = enqueued_age_secs(&workspace, lost_run_id).await;
+        let jobs = queued_job_ids(&workspace).await;
+        let live_key = run_id.to_string();
+        let lost_key = lost_run_id.to_string();
+
+        assert_eq!(outcome.runs_stale, 2);
+        assert_eq!(
+            outcome.jobs_requeued, 1,
+            "only the run without a queue job is the sweep's to recover"
+        );
+        assert_eq!(outcome.runs_failed, 0);
+        assert!(
+            jobs.iter().any(|job| job == &live_key),
+            "the run that already had a job keeps its own job"
+        );
+        assert!(jobs.iter().any(|job| job == &lost_key));
+        assert!(
+            age_after.unwrap_or(0) > WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+            "the deduped run must keep the enqueue time it already had"
+        );
+        assert!(
+            lost_age_after.unwrap_or(i64::MAX) < 60,
+            "the recovered run must be re-stamped with a fresh enqueue time"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+
+    #[tokio::test]
+    async fn the_claim_reapplies_the_staled_predicate_to_the_batch_it_was_given() {
+        let Some(url) = std::env::var("NUDGE_TEST_DATABASE_URL").ok() else {
+            return;
+        };
+        let _guard = DB_TEST_LOCK.lock().await;
+        let workspace = seeded_workflow_workspace(&url)
+            .await
+            .expect("workflow workspace");
+        let workspace_id = workspace.workspace_id();
+        let stale_enqueued = Uuid::new_v4();
+        let fresh_enqueued = Uuid::new_v4();
+        let not_started = Uuid::new_v4();
+
+        insert_run(
+            &workspace,
+            stale_enqueued,
+            RUN_STATUS_ENQUEUED,
+            &running_state(),
+            None,
+        )
+        .await;
+        insert_run(
+            &workspace,
+            fresh_enqueued,
+            RUN_STATUS_ENQUEUED,
+            &running_state(),
+            None,
+        )
+        .await;
+        insert_run(
+            &workspace,
+            not_started,
+            RUN_STATUS_NOT_STARTED,
+            &running_state(),
+            None,
+        )
+        .await;
+        age_run_column(&workspace, stale_enqueued, "enqueuedAt", 7_200).await;
+        age_run_column(&workspace, not_started, "createdAt", 3).await;
+
+        assert_eq!(
+            repository::claim_staled_workflow_runs(workspace.pool(), workspace_id, 3_600, &[])
+                .await
+                .expect("claiming an empty batch"),
+            Vec::<Uuid>::new()
+        );
+
+        let claimed = repository::claim_staled_workflow_runs(
+            workspace.pool(),
+            workspace_id,
+            WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+            &[fresh_enqueued, stale_enqueued, not_started, Uuid::new_v4()],
+        )
+        .await
+        .expect("claiming a mixed batch");
+        let fresh_age = enqueued_age_secs(&workspace, fresh_enqueued).await;
+
+        assert_eq!(
+            claimed,
+            vec![stale_enqueued, not_started],
+            "the reference re-applies the whole staled predicate inside the update"
+        );
+        assert!(
+            fresh_age.unwrap_or(i64::MAX) < 60,
+            "a run that stopped matching the predicate keeps its own enqueue time"
+        );
+
+        let (stale_status, stale_enqueued_at, stale_ended) =
+            read_run(&workspace, stale_enqueued).await;
+        let (not_started_status, not_started_enqueued_at, not_started_ended) =
+            read_run(&workspace, not_started).await;
+
+        assert_eq!(stale_status, RUN_STATUS_ENQUEUED);
+        assert!(stale_enqueued_at);
+        assert!(!stale_ended);
+        assert_eq!(not_started_status, RUN_STATUS_ENQUEUED);
+        assert!(not_started_enqueued_at);
+        assert!(!not_started_ended);
+
+        assert_eq!(
+            repository::claim_staled_workflow_runs(
+                workspace.pool(),
+                workspace_id,
+                WORKFLOW_STALED_RUNS_THRESHOLD_SECONDS,
+                &[stale_enqueued, not_started],
+            )
+            .await
+            .expect("claiming the same batch twice"),
+            Vec::<Uuid>::new(),
+            "a claimed run no longer matches the staled predicate"
+        );
+
+        drop_workflow_workspace(&workspace).await;
+    }
+}
