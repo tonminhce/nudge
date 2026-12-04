@@ -2358,10 +2358,7 @@ fn parse_search_args(
         .and_then(Value::as_str)
         .ok_or_else(|| GraphQlError::user_input("searchInput is required"))?
         .to_string();
-    let limit = field
-        .argument("limit")
-        .and_then(Value::as_u64)
-        .ok_or_else(|| GraphQlError::user_input("limit is required"))?;
+    let limit = required_int_argument(field, "limit")?;
     if limit > 100 {
         return Err(GraphQlError::user_input("Limit cannot exceed 100 items"));
     }
@@ -3003,11 +3000,7 @@ async fn merge_many_root(
                 .ok_or_else(|| GraphQlError::user_input("ids must contain UUIDs"))
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let conflict_priority_index = field
-        .argument("conflictPriorityIndex")
-        .and_then(Value::as_u64)
-        .and_then(|value| usize::try_from(value).ok())
-        .ok_or_else(|| GraphQlError::user_input("conflictPriorityIndex is required"))?;
+    let conflict_priority_index = required_int_argument(field, "conflictPriorityIndex")? as usize;
     let mut record = merge_many(
         &state.core_pool,
         runner_schema,
@@ -3628,6 +3621,35 @@ fn optional_string_arg(field: &FieldSelection, name: &str) -> Option<String> {
         .argument(name)
         .and_then(Value::as_str)
         .map(str::to_string)
+}
+
+fn non_integer_argument(field: &FieldSelection, value: &Value) -> GraphQlError {
+    GraphQlError::validation(format!("Int cannot represent non-integer value: {value}"))
+        .with_location(field.line, field.column)
+}
+
+fn required_int_argument(field: &FieldSelection, name: &str) -> Result<u64, GraphQlError> {
+    let missing = || GraphQlError::user_input(format!("{name} is required"));
+    let Some(value) = field.argument(name).filter(|value| !value.is_null()) else {
+        return Err(missing());
+    };
+
+    if let Some(number) = value.as_u64() {
+        return Ok(number);
+    }
+
+    if let Some(number) = value.as_f64() {
+        if number.fract() != 0.0 {
+            return Err(non_integer_argument(field, value));
+        }
+        if number < 0.0 {
+            return Err(missing());
+        }
+
+        return u64::try_from(number as i128).map_err(|_| missing());
+    }
+
+    Err(non_integer_argument(field, value))
 }
 
 fn optional_usize(field: &FieldSelection, name: &str) -> Option<usize> {
@@ -9129,6 +9151,103 @@ mod tests {
         .is_ok());
     }
 
+    #[test]
+    fn a_non_integer_literal_at_a_required_int_argument_position_names_the_position_and_its_value()
+    {
+        for (position, literal) in [
+            ("limit", json!(1.5)),
+            ("limit", json!(-0.5)),
+            ("limit", json!("60")),
+            ("limit", json!(true)),
+            ("conflictPriorityIndex", json!(2.25)),
+            ("conflictPriorityIndex", json!([1])),
+        ] {
+            let field = group_by_field(vec![(position.to_string(), literal.clone())]);
+            let error =
+                required_int_argument(&field, position).expect_err("the literal is not an integer");
+            assert_eq!(
+                error.message,
+                format!("Int cannot represent non-integer value: {literal}"),
+                "{position} {literal}"
+            );
+            assert_eq!(
+                error.code, "GRAPHQL_VALIDATION_FAILED",
+                "{position} {literal}"
+            );
+            assert_eq!(
+                *error
+                    .locations
+                    .expect("the refusal names the argument position"),
+                json!([{ "line": 1, "column": 1 }]),
+                "{position} {literal} location"
+            );
+        }
+
+        for (position, literal, expected) in [
+            ("limit", json!(5), 5),
+            ("limit", json!(1.0), 1),
+            ("limit", json!(0), 0),
+            ("conflictPriorityIndex", json!(1), 1),
+            ("conflictPriorityIndex", json!(3.0), 3),
+        ] {
+            let field = group_by_field(vec![(position.to_string(), literal.clone())]);
+            assert_eq!(
+                required_int_argument(&field, position)
+                    .expect("a whole number reaches the argument reader"),
+                expected,
+                "{position} {literal} refused although it is a whole number"
+            );
+        }
+
+        for (position, literal) in [
+            ("limit", None),
+            ("limit", Some(json!(null))),
+            ("limit", Some(json!(-1))),
+            ("conflictPriorityIndex", None),
+            ("conflictPriorityIndex", Some(json!(null))),
+            ("conflictPriorityIndex", Some(json!(-2))),
+        ] {
+            let arguments = literal
+                .into_iter()
+                .map(|value| (position.to_string(), value))
+                .collect();
+            let field = group_by_field(arguments);
+            let error = required_int_argument(&field, position)
+                .expect_err("an absent argument is still reported as absent");
+            assert_eq!(
+                error.message,
+                format!("{position} is required"),
+                "{position}"
+            );
+            assert_eq!(error.code, "BAD_USER_INPUT", "{position}");
+            assert!(error.locations.is_none(), "{position} carried a location");
+        }
+    }
+
+    #[test]
+    fn the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them() {
+        for (root, document) in [
+            (
+                "createFileUpload",
+                "mutation{ createFileUpload(filename: \"a.txt\", size: 1.0, fileFolder: \"FilesField\", \
+                 fieldMetadataId: \"00000000-0000-0000-0000-000000000000\"){ fileId uploadUrl contentType expiresAt } }",
+            ),
+            (
+                "abortFileUpload",
+                "mutation{ abortFileUpload(fileId: \"00000000-0000-0000-0000-000000000000\") }",
+            ),
+        ] {
+            assert!(core_root_field(root), "{root} left the core root catalog");
+            let messages = core_messages(document, RootClassification::Core);
+            assert!(
+                messages
+                    .iter()
+                    .all(|message| !message.starts_with("Cannot query field")),
+                "{root} is catalogued but the entry refuses the field the caller selects: {messages:?}"
+            );
+        }
+    }
+
     #[tokio::test]
     async fn a_mis_shaped_connection_argument_answers_the_measured_response_tuple() {
         let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
@@ -9278,6 +9397,90 @@ mod tests {
             assert!(
                 body["data"][root]["edges"].is_array(),
                 "{root} {argument} {literal} lost its edges: {body}"
+            );
+        }
+
+        test_support::drop_workspace(&seeded).await;
+    }
+
+    #[tokio::test]
+    async fn a_float_literal_at_a_required_int_argument_position_refuses_before_the_handler_runs() {
+        let Ok(database_url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            eprintln!("skipping, NUDGE_TEST_DATABASE_URL is not set");
+            return;
+        };
+        let _guard = crate::query::runner::test_support::DB_TEST_LOCK
+            .lock()
+            .await;
+        let seeded = seeded_workspace(&database_url)
+            .await
+            .expect("seeded integer-argument workspace");
+        let auth = seeded_connection_auth(&seeded).await;
+
+        for (root, argument, literal, column, document) in [
+            (
+                "search",
+                "limit",
+                "1.5",
+                8,
+                "query{ search(searchInput: \"acme\", limit: 1.5){ edges { node { id } } } }",
+            ),
+            (
+                "mergePeople",
+                "conflictPriorityIndex",
+                "2.5",
+                11,
+                "mutation{ mergePeople(ids: [], conflictPriorityIndex: 2.5){ id } }",
+            ),
+        ] {
+            let (status, body) = live_graphql_body(&seeded.state, &auth, document).await;
+            let first = &body["errors"][0];
+
+            assert_eq!(status, StatusCode::OK, "{root}({argument}) status: {body}");
+            assert_eq!(
+                first["message"],
+                json!(format!("Int cannot represent non-integer value: {literal}")),
+                "{root}({argument}) refusal"
+            );
+            assert_eq!(
+                first["extensions"]["code"],
+                json!("GRAPHQL_VALIDATION_FAILED"),
+                "{root}({argument}) code: {body}"
+            );
+            assert!(
+                first["extensions"].get("subCode").is_none(),
+                "{root}({argument}) carried a subCode: {first}"
+            );
+            assert_eq!(
+                first["locations"],
+                json!([{ "line": 1, "column": column }]),
+                "{root}({argument}) location: {body}"
+            );
+            assert!(
+                body.get("data").is_none(),
+                "{root}({argument}) refused after the handler ran: {body}"
+            );
+        }
+
+        for (argument, document) in [
+            (
+                "limit",
+                "query{ search(searchInput: \"acme\", limit: 2){ edges { node { id } } } }",
+            ),
+            (
+                "conflictPriorityIndex",
+                "mutation{ mergePeople(ids: [], conflictPriorityIndex: 1){ id } }",
+            ),
+        ] {
+            let (status, body) = live_graphql_body(&seeded.state, &auth, document).await;
+
+            assert_eq!(status, StatusCode::OK, "integral {argument}: {body}");
+            assert!(
+                !body["errors"][0]["message"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .starts_with("Int cannot represent"),
+                "integral {argument} refused: {body}"
             );
         }
 
