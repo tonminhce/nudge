@@ -631,7 +631,7 @@
   "ASYNC_RC_FIRST_PASS": "101",
   "BULK1_RC": "0",
   "BULK2_RC": "0",
-  "CLIPPY_CHECKING_LINES": "2",
+  "CLIPPY_CHECKING_LINES": "1",
   "CLIPPY_RC": "0",
   "CLIPPY_WARNING_LINES": "0",
   "CREATEDB_RC": "0",
@@ -651,18 +651,19 @@
   "MODULE_START": "2026-12-04T00:34:18Z",
   "PINS_RC": "0",
   "RUSTFMT_RC": "0",
-  "TEST_RC": "0"
+  "TEST_RC": "0",
+  "UPLOAD_PIN_RC": "0"
  },
- "measuredAt": "2026-12-04T00:35:39Z",
+ "measuredAt": "2026-12-04T00:38:03Z",
  "pinNames": [
   "a_non_integer_literal_at_a_required_int_argument_position_names_the_position_and_its_value",
   "the_file_upload_core_roots_stay_served_because_the_shipped_front_caller_reads_them",
   "a_float_literal_at_a_required_int_argument_position_refuses_before_the_handler_runs"
  ],
  "portBase": "http://127.0.0.1:3091",
- "portGitSha": "babc01ee2b79d29752e1e35d92c1def4cc86a15c",
- "portMergeBase": "babc01ee2b79d29752e1e35d92c1def4cc86a15c",
- "portServingBinarySha": "db27fc19f1bc",
+ "portGitSha": "a326a9315b021e3769bda7a3ce0815fe5800cd1f",
+ "portMergeBase": "90cabc50871d8a5e7261b8b270ca29b3ce98c91f",
+ "portServingBinarySha": "edbb9c28ba94",
  "portWorktreeBlob": "b148d42d2d873b9b3a593422e1be5bd575af3b84",
  "probeTypes": null,
  "reference": {
@@ -675,7 +676,7 @@
    "codeDifferingLegs": 15,
    "ownerNote": "workflow/core_list.rs holds the coreWorkflows refusal wording; outside this lane's query/** ownership.",
    "port": 200,
-   "portWriter": "rust/crates/server/src/query/entry/graphql.rs:473:        StatusCode:",
+   "portWriter": "rust/crates/server/src/query/entry/graphql.rs:473",
    "reference": 400,
    "statusDifferingLegs": 32
   },
