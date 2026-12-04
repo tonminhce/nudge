@@ -186,3 +186,50 @@ live and the removal belongs in the same commit as those five tooling references
 `rust/tools/**`. Same shape applies to the other six rows once their roots are real: each needs the
 tooling leg retired in the same step, which is why step 5 says tooling migration is part of the step, not
 a follow-up.
+
+## The 35 rows have a second, larger dependency than the stub roots
+
+Re-verify on the meta-converge lane's own pushed tip (read-only object inspection, nothing merged):
+`origin/feature/meta-converge-2` = `ddb66989`, 3 commits ahead of `origin/main`, and it changes
+`metadata/api/{.rs,handlers.rs,operation_kind.rs,service.rs}` — yet all six roots still read
+`stub=1` in `STUB_ROOTS` there and have **0** dispatch cases (`dispatch_public` moved `:1413` → `:1414`
+and none of the six arms exists). So the roots are not real anywhere yet, and no additional frontend move
+is legal on any current tip.
+
+Separately, census every registered `/auth/**` route in the files this lane owns
+(`grep -rhno '\.route("/auth/[^"]*"' crates/server/src/auth/*.rs`): exactly **35** registrations, which is
+the same count as the `route-extra` rows. Because the reference declares no REST auth surface at all
+(every `/auth/**` path answers 404 on `:3001` — `AUTH-SESSION-RECAPTURE-2026-12-04.md`), a row closes only
+when its registration is deleted, and step 5 forbids deleting a route any caller still uses. Measured
+consumer counts per route (`/tmp/route-census.sh`, `/tmp/tool-legs.sh` on this tip):
+
+* **3** routes have zero `rust/tools` references: `/auth/microsoft/redirect`,
+  `/auth/oidc/login/{identityProviderId}`, `/auth/saml/login/{identityProviderId}`.
+* **32** have at least one. The heaviest: `/auth/workspace` 40, `/auth/token` 28, `/auth/sign-up` 26,
+  `/auth/login-token` 24, `/auth/me` 21, `/auth/tokens` 19.
+* Frontend references are the seven already tabled (`/auth/check-user` 1, `/auth/sign-up` 1,
+  `/auth/verify-email` 2 — the first check-user hit is my own pin literal at `auth.rs:571`, inside
+  `#[cfg(test)]`).
+
+Counting the lines that actually issue a request (`(post |post_cookie_flow |curl |fn("…)`), not the ones
+that merely name a path: `tools/e2e/account-tokens.inc.sh` 43, `tools/auth-e2e.sh` 37,
+`tools/e2e/workspace-lifecycle.inc.sh` 26, `tools/e2e/two-factor.inc.sh` 26,
+`tools/capture-event-bus-two-process.sh` 10, `tools/email-flow-e2e.py` 13,
+`tools/e2e/impersonation-success.inc.sh` 8, `tools/e2e/sso.inc.sh` 5 — **~168 live tooling legs across 8
+files**, with `tools/build-rest-route-artifact.py` (4 refs as live calls, 47 mentions) holding the
+route→root mapping and the per-route `restPort` expectation text that the capture writes.
+
+The differ itself carries hard-coded `/auth` knowledge in 9 places, including selftest legs:
+`api-surface-diff.py:2212` (colon-route normalisation), `:2239` (catch-all mount check), `:2470`/`:3256`
+(`/auth/sign-up` as the "real POST" fixture), `:2563` (a synthetic `/auth/x` row), `:2662`
+(`REST_SURFACE_SAMPLE["paired"]` includes `/auth/apps/authorize`), `:5641`
+(`known_extra = ("/auth/impersonate", "/auth/impersonation/tokens", "/auth/stop-impersonation")`).
+
+**Consequence for the fold order:** moving the last frontend caller does not unlock 35 rows, it unlocks
+the *product* half of 35 rows; the registrations still cannot be deleted while ~168 tooling legs post
+them, and deleting them is what the differ scores. The refs column under-counts any file that builds a
+path from a variable, so treat it as a floor. What this lane needs alongside MC's roots is a
+`rust/tools/**` migration task (mint tokens over `signIn` + `getAuthTokensFromLoginToken`, as
+`cdce8697` already did for the parity token tools; replace the `/auth/me` 401 canary with a metadata-plane
+guard; drop the `restPort` entries for each retired route), owned by whoever owns the tooling —
+`rust/tools/**` is outside this lane's write set.
