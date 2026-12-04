@@ -77,10 +77,33 @@ Battery `/tmp/rd2/ai294-round2.log`. Green before and after with the sources byt
 `GREEN_MODULE=RC=0` (5 passed, 0 `^error` lines), `GREEN_LIVE=RC=0` (1 passed), `GREEN_AFTER=RC=0`
 (5 passed), `SRC_FINAL=identical`, `MNT_FINAL=identical`, `fmt=0`.
 
+### Round 3 - the same battery re-run on the merged tip `6665a4e5`
+
+`/tmp/rd2/ai294-round3.sh` → `/tmp/rd2/ai294-round3.log`, started `11:27:18Z` with `avail_kib=13076980`.
+The green legs and the first two flips completed, then the script's own per-leg floor (6,000,000 KiB,
+stricter than the 8,000,000 KiB standing guard) stopped the rest: free space fell to `5520516` by the
+f3 leg and to `2611912` by `END`, while four other lanes were compiling into their own `/tmp` targets.
+
+| leg | result on the merged tip |
+| --- | --- |
+| `BUILD1` (cargo build --tests) | `0` |
+| `GREEN_MODULE` | `RC=0 ERRS=0` - 5 passed, 0 failed, 2652 filtered out |
+| `GREEN_LIVE` | `RC=0 ERRS=0` - 1 passed |
+| `f1-drop-path` | `APPLIED=1 RC=101 ERRS=1`, fails `the_ai_mount_only_takes_the_shape_the_reference_declares` |
+| `f2-drop-method` | `APPLIED=1 RC=101 ERRS=1`, fails the same pin |
+| `f3,f4,f5,f6,f8,f9,f12,f13,f14` | `SKIPPED_DISK` - not run on this tip |
+| `GREEN_AFTER` | `RC=0 ERRS=0` - 5 passed |
+| `fmt` / `SRC_FINAL` / `MNT_FINAL` / `WORKTREE_DIRTY` | `0` / `identical` / `identical` / `0` |
+
+So the pin set is proven to compile and pass on the merged tree and the two dispatch-shape flips still
+bite there. The other nine rows above keep their round-1/round-2 attribution: `routes/**` is
+byte-identical between those runs and this tip (the lane's `.rs` delta is one file, unchanged), but no
+merged-tip rc was measured for them, and nothing was deleted to make room.
+
 | flip | mutation | rc | failing test(s) | source |
 | --- | --- | --- | --- | --- |
-| f1-drop-path | `method == Method::POST && path == GENERATE_TEXT_PATH` → `method == Method::POST` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares` | round 1 |
-| f2-drop-method | same conjunction → `path == GENERATE_TEXT_PATH` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares` | round 1 |
+| f1-drop-path | `method == Method::POST && path == GENERATE_TEXT_PATH` → `method == Method::POST` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares` | round 1 + round 3 |
+| f2-drop-method | same conjunction → `path == GENERATE_TEXT_PATH` | 101 | `the_ai_mount_only_takes_the_shape_the_reference_declares` | round 1 + round 3 |
 | f3-any-string | `flag.as_str() == Some(AI_PERMISSION_FLAG)` → `flag.is_string()` | 101 | `the_gate_reads_the_granted_flag_list_the_guard_declares` | round 2 |
 | f4-wrong-key | `permissionFlags` → `recordsPermissions` | 101 | `the_gate_reads_the_granted_flag_list_the_guard_declares` | round 1 |
 | f5-nest-frame | `application_error` → `nest_error` | 101 | `the_denied_leg_is_what_the_mount_emits_and_not_a_rewritten_nest_error` | round 1 |
@@ -115,10 +138,9 @@ supposed to be green — that round's numbers are void and are not reproduced ab
 
 ## Still open
 
-- The post-merge re-run of the pin battery: measured on the pre-merge tree `f773c3fb` (the base was
-  `c4004239`), and the merged tip `7c81dcbe` (main `df47c2d7` in) has not been re-tested because
-  `df -k /` reads 7,443,240 KiB free, under the 8,000,000 KiB build guard this lane operates under.
-  `rustfmt --edition 2021 --check` on the three files this lane owns reads rc 0 on the merged tree.
+- Nine flip legs still unmeasured on the merged tip `6665a4e5`: the run stopped itself when free space
+  fell to 5.5 GiB (see "Round 3" above). The three green legs and f1/f2 completed there with the
+  sources restored byte-identical and `fmt=0`. No target dir or artifact was deleted to continue.
 - The AI-granted generation branch: the reference's handler reaches
   `AiDatasourceChatService.streamTextGeneration`, and the refusal for a missing model is
   unmeasurable with a GET-only or rejected-by-construction probe. Owned by the ai lane.
