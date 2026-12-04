@@ -1,0 +1,59 @@
+{
+ "portUrl": "http://127.0.0.1:3067/metadata (anonymous, read-only query)",
+ "document": "query GetWorkspaceFromInviteHash($inviteHash: String!) { findWorkspaceFromInviteHash(inviteHash: $inviteHash) { id displayName } }",
+ "note": "real = the workspace created by this lane via POST /auth/sign-up; hash replaced by its sha256 prefix",
+ "wrongLabelProbe": {
+  "errors": [
+   {
+    "message": "Unknown operation named \"FindWorkspaceFromInviteHash\".",
+    "extensions": {
+     "code": "GRAPHQL_VALIDATION_FAILED"
+    }
+   }
+  ]
+ },
+ "cases": {
+  "real": {
+   "http": 200,
+   "body": {
+    "data": {
+     "findWorkspaceFromInviteHash": {
+      "id": "94442198-0e67-43b7-8b04-1f74dcaa57c9",
+      "displayName": "Invite Test"
+     }
+    }
+   }
+  },
+  "bogus": {
+   "http": 200,
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "message": "Workspace does not exist",
+      "extensions": {
+       "subCode": "INVALID_INPUT",
+       "userFriendlyMessage": "Workspace does not exist.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  },
+  "short": {
+   "http": 200,
+   "body": {
+    "data": null,
+    "errors": [
+     {
+      "message": "inviteHash must be longer than or equal to 10 characters",
+      "extensions": {
+       "userFriendlyMessage": "An error occurred.",
+       "code": "BAD_USER_INPUT"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

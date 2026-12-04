@@ -1,0 +1,58 @@
+{
+ "side": "port",
+ "base": "http://127.0.0.1:3067",
+ "checks": [
+  {
+   "check": "metadata_sign_in",
+   "http": 200,
+   "hasData": true,
+   "errorCodes": [],
+   "workspaces": 1,
+   "loginTokenLen": 467,
+   "loginTokenSha": "6db495b08a"
+  },
+  {
+   "check": "metadata_exchange",
+   "http": 200,
+   "hasData": true,
+   "errorCodes": [],
+   "accessTokenLen": 590,
+   "accessTokenSha": "0640a31c3b"
+  },
+  {
+   "check": "rest_me_with_token",
+   "http": 200,
+   "bodyLen": 14012,
+   "bodyKeys": [
+    "authContext",
+    "permissions",
+    "user",
+    "workspace"
+   ]
+  },
+  {
+   "check": "rest_me_without_token",
+   "http": 401,
+   "bodyLen": 88
+  },
+  {
+   "check": "rest_me_tampered_token",
+   "http": 401,
+   "bodyLen": 74
+  },
+  {
+   "check": "metadata_sign_in_bad_password",
+   "http": 200,
+   "errorCodes": [
+    "UNAUTHENTICATED"
+   ],
+   "hasData": false
+  },
+  {
+   "check": "metadata_anonymous_typename",
+   "http": 200,
+   "errorCodes": [],
+   "hasData": true
+  }
+ ]
+}

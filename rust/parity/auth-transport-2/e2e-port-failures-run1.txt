@@ -1,0 +1,22 @@
+FAIL    mix subCode                     
+FAIL  admin login token for session      HTTP 401 (expected 200)
+FAIL  admin session established          HTTP 401 (expected 200)
+FAIL    admin session cookie            
+FAIL  founder impersonates target cross workspace HTTP 401 (expected 200)
+FAIL  impersonation token exchange       HTTP 401 (expected 200)
+FAIL    impersonation session issued    
+FAIL    founder session parked          
+FAIL  me as impersonated target          HTTP 401 (expected 200)
+FAIL    target email served             
+FAIL    impersonation flagged           
+FAIL  stop impersonation                 HTTP 401 (expected 200)
+FAIL    restore reported                
+FAIL    impersonator cookies cleared    
+FAIL  me after restore                   HTTP 401 (expected 200)
+FAIL    admin identity back             
+FAIL    impersonation cleared           
+FAIL    UNAUTHENTICATED code            
+FAIL    returns person                  
+FAIL  rest: unauthenticated list         HTTP 403 (expected 401)
+FAIL    entity id is the login url      
+FAIL    acs is the callback url         
