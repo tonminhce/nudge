@@ -71,3 +71,30 @@ No pin was added for these legs yet and no port string was changed to match this
 pin `filter_tree_walk_reports_the_captured_errors` (`model.rs:1209`) asserts two of the port strings
 recorded above (`model.rs:1219` for the unsupported-operator text, `model.rs:1229` for
 `Expected non-empty array`), so the message change and that pin land as one component or not at all.
+
+## After the component (same battery, re-measured two-sided)
+
+The paragraph above records the pre-change state and is superseded by this one. `capture-operator-contract.py`
+re-ran the identical fifteen payloads against the reference (`:3001`, read-only) and the lane server rebuilt
+from the tree carrying the change; the result is in `operator-contract-after.json`: **15/15 legs agree on both
+the message text and the wire `extensions.code`**.
+
+Three things the measurement settled:
+
+- **The composite legs do not discriminate the composite arm on the wire.** `bodyV2` is not a `person` filter
+  key in the seeded parity workspace, so `composite scalar`, `composite bogus sub` and `composite text contains`
+  are rejected by both sides at the outer unknown-field step with the identical
+  `Object person doesn't have any "bodyV2" field. …` message. The composite sub-field gate (validate against the
+  sub-field's own type, `model.rs:1052`) is therefore proven by flip M6 against the pin's
+  `composite text contains` leg (`model.rs:1437`), where the fixture does declare `bodyV2.markdown` as TEXT, and
+  not by this wire battery.
+- **The wire code never moved.** Both sides answer `BAD_USER_INPUT` before and after. What changed is the port's
+  internal classification: the rejected-operator legs were raised by a variant whose `code()` was
+  `UNSUPPORTED_OPERATOR`, and they now fall in the `INVALID_ARGS_FILTER` group (`model.rs:225-233`), which is
+  the reference's filter error class.
+- **`UnsupportedOperator` is gone from the enum**, so nothing can raise a field-less operator message any more;
+  every rejection now carries the field path, the field type and the per-type allowed list.
+
+Still unclaimed: the `in: []` leg keeps the port's `Invalid filter value for field {key}. Expected non-empty
+array` wording. No two-sided answer was ever captured for that payload, so it is not asserted as parity.
+
