@@ -1,0 +1,106 @@
+{
+  "capturedAt": "2026-12-04T13:20:32Z",
+  "server": "http://127.0.0.1:3047",
+  "database": "nudge_ui_parity",
+  "roots": [
+    "signIn",
+    "getAuthTokensFromLoginToken"
+  ],
+  "legs": [
+    {
+      "leg": "fixture rest /auth/sign-up (STUB root on metadata, stays REST)",
+      "http": 201,
+      "response": {
+        "user": {
+          "id": "f359007a-19a8-4049-850f-f6a2ca640889"
+        },
+        "workspace": {
+          "id": "b4fafedf-58a0-4354-b504-fbdf341c4a2d"
+        },
+        "workspaceId": "b4fafedf-58a0-4354-b504-fbdf341c4a2d",
+        "accessToken": "<jwt:590ch>",
+        "refreshToken": "<jwt:614ch>"
+      }
+    },
+    {
+      "leg": "moved: account-tokens.inc.sh:70 /auth/login-token(old password) -> signIn",
+      "request": {
+        "query": "mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { availableWorkspaces { availableWorkspacesForSignIn { id displayName loginToken } } } }",
+        "variables": {
+          "email": "at-cap-1796390428@nudge.test",
+          "password": "<wrong-password>"
+        }
+      },
+      "http": 200,
+      "response": {
+        "data": null,
+        "errors": [
+          {
+            "message": "Wrong password.",
+            "extensions": {
+              "subCode": "UNAUTHENTICATED",
+              "userFriendlyMessage": "You must be authenticated to perform this action.",
+              "code": "UNAUTHENTICATED"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "leg": "moved: account-tokens.inc.sh:73,204,228 /auth/login-token -> signIn",
+      "request": {
+        "query": "mutation($email: String!, $password: String!) { signIn(email: $email, password: $password) { availableWorkspaces { availableWorkspacesForSignIn { id displayName loginToken } } } }",
+        "variables": {
+          "email": "at-cap-1796390428@nudge.test",
+          "password": "<fixture-password>"
+        }
+      },
+      "http": 200,
+      "response": {
+        "data": {
+          "signIn": {
+            "availableWorkspaces": {
+              "availableWorkspacesForSignIn": [
+                {
+                  "id": "b4fafedf-58a0-4354-b504-fbdf341c4a2d",
+                  "displayName": "AT CAP",
+                  "loginToken": "<jwt:466ch>"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "loginTokenClaimsForWorkspace": {
+        "sub": "at-cap-1796390428@nudge.test",
+        "workspaceId": "b4fafedf-58a0-4354-b504-fbdf341c4a2d",
+        "type": "LOGIN"
+      }
+    },
+    {
+      "leg": "moved: account-tokens.inc.sh:110 / workspace-lifecycle.inc.sh:35 /auth/tokens -> getAuthTokensFromLoginToken",
+      "request": {
+        "query": "mutation($loginToken: String!, $origin: String!) { getAuthTokensFromLoginToken(loginToken: $loginToken, origin: $origin) { tokens { accessOrWorkspaceAgnosticToken { token } refreshToken { token } } } }",
+        "variables": {
+          "loginToken": "<jwt:loginToken-above>",
+          "origin": "http://127.0.0.1:3047"
+        }
+      },
+      "http": 200,
+      "response": {
+        "data": {
+          "getAuthTokensFromLoginToken": {
+            "tokens": {
+              "accessOrWorkspaceAgnosticToken": {
+                "token": "<jwt:590ch>"
+              },
+              "refreshToken": {
+                "token": "<jwt:614ch>"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

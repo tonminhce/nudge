@@ -67,11 +67,14 @@ if [ -n "$AT_RESET_TOKEN" ]; then
   get /auth/me -H "cookie: twenty-session=$AT_COOKIE" -H "x-twenty-session-cookie: 1"
   check "tokens: sessions revoked on password change" 401 "$STATUS"
 
-  post /auth/login-token "{\"email\":\"$AT_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceId\":\"$AT_OWN_WS_ID\"}"
-  check "tokens: old password rejected" 401 "$STATUS"
+  md_sign_in "$AT_EMAIL" "$PASSWORD"
+  check "tokens: old password rejected" 200 "$STATUS"
+  check_value "  old password unauthenticated" "$([ "$(graphql_error_code)" = "UNAUTHENTICATED" ] && echo 1 || echo 0)"
+  check_value "  no login token for the old password" "$([ -z "$(md_login_token_for_workspace "$AT_OWN_WS_ID")" ] && echo 1 || echo 0)"
 
-  post /auth/login-token "{\"email\":\"$AT_EMAIL\",\"password\":\"$AT_NEW_PASSWORD\",\"workspaceId\":\"$AT_OWN_WS_ID\"}"
+  md_sign_in "$AT_EMAIL" "$AT_NEW_PASSWORD"
   check "tokens: new password accepted" 200 "$STATUS"
+  check_value "  new password mints a login token" "$([ -n "$(md_login_token_for_workspace "$AT_OWN_WS_ID")" ] && echo 1 || echo 0)"
 
   post /auth/validate-password-reset-token "{\"passwordResetToken\":\"$AT_RESET_TOKEN\"}"
   check "tokens: reset token invalidated after use" 403 "$STATUS"
@@ -107,9 +110,9 @@ check_value "  login token issued" "$([ -n "$AT_VERIFY_LOGIN_TOKEN" ] && echo 1 
 check_value "  user verified by the endpoint" "$([ "$(at_db "SELECT \"isEmailVerified\" FROM core.\"user\" WHERE email = '$AT_EMAIL'")" = "t" ] && echo 1 || echo 0)"
 check_value "  token row consumed" "$([ "$(at_db "SELECT count(*) FROM core.\"appToken\" WHERE \"userId\" = '$AT_USER_ID' AND type = 'EMAIL_VERIFICATION_TOKEN'")" = "0" ] && echo 1 || echo 0)"
 
-post /auth/tokens "{\"loginToken\":\"$AT_VERIFY_LOGIN_TOKEN\",\"workspaceId\":\"$AT_OWN_WS_ID\"}"
+md_exchange "$AT_VERIFY_LOGIN_TOKEN"
 check "tokens: verified user exchanges the login token" 200 "$STATUS"
-check_value "  access token present" "$([ -n "$(extract accessToken)" ] && echo 1 || echo 0)"
+check_value "  access token present" "$([ -n "$(md_token_field accessOrWorkspaceAgnosticToken)" ] && echo 1 || echo 0)"
 
 post /auth/verify-email "{\"emailVerificationToken\":\"$AT_VERIFY_TOKEN\",\"email\":\"$AT_EMAIL\"}"
 check "tokens: replay of a used token rejected" 400 "$STATUS"
@@ -201,9 +204,9 @@ check_value "  joins the inviting workspace" "$(printf '%s' "$BODY" | grep -c "\
 post /auth/workspace-invitations/accept "{\"invitationToken\":\"$AT_INVITE_TOKEN\",\"email\":\"$AT_EMAIL\"}"
 check "tokens: accepted invitation is single use" 403 "$STATUS"
 
-post /auth/login-token "{\"email\":\"$AT_EMAIL\",\"password\":\"$AT_LOGIN_PASSWORD\",\"workspaceId\":\"$AT_INV_WS_ID\"}"
+md_sign_in "$AT_EMAIL" "$AT_LOGIN_PASSWORD"
 check "tokens: invited user can log in" 200 "$STATUS"
-check_value "  login token issued" "$([ -n "$(extract loginToken)" ] && echo 1 || echo 0)"
+check_value "  login token issued" "$([ -n "$(md_login_token_for_workspace "$AT_INV_WS_ID")" ] && echo 1 || echo 0)"
 
 AT_INVITEE_EMAIL="cookies-$SUFFIX@nudge.test"
 post /auth/workspace-invitations "{\"emails\":[\"$AT_INVITEE_EMAIL\"]}" -H "authorization: Bearer $AT_INVITER_TOKEN"
@@ -225,8 +228,9 @@ check "tokens: old token rejected after resend" 403 "$STATUS"
 post /auth/workspace-invitations/accept "{\"invitationToken\":\"$AT_SECOND_TOKEN_NEW\",\"email\":\"$AT_INVITEE_EMAIL\"}"
 check "tokens: new token accepted" 200 "$STATUS"
 
-post /auth/login-token "{\"email\":\"$AT_INVITEE_EMAIL\",\"password\":\"$PASSWORD\",\"workspaceId\":\"$AT_INV_WS_ID\"}"
+md_sign_in "$AT_INVITEE_EMAIL" "$PASSWORD"
 check "tokens: resent invitee can log in" 200 "$STATUS"
+check_value "  invitee login token minted" "$([ -n "$(md_login_token_for_workspace "$AT_INV_WS_ID")" ] && echo 1 || echo 0)"
 
 post /auth/workspace-invitations "{\"emails\":[\"third-$SUFFIX@nudge.test\"]}" -H "authorization: Bearer $AT_INVITER_TOKEN"
 check "tokens: third invitation sent" 200 "$STATUS"
