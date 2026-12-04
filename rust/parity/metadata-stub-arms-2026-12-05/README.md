@@ -274,9 +274,9 @@ non-vacuity proof for this root — the pin cannot pass on a stub.
 
 ## Roots 5 to 7, and why the queue order moved
 
-`census-arms.py` reads arms out of `HEAD`, so the count is the committed state: **ARMED 6/19** at
-`bfd2a090` (4 at `8a838861`, 5 at `9dd8afbc`). Three more carriers were measured before writing code,
-and one of them is not armed yet:
+`census-arms.py` reads arms out of `HEAD`, so the count is the committed state: **ARMED 7/19** at
+`64974b97` (6 at `bfd2a090`, 4 at `8a838861`, 5 at `9dd8afbc`). Three more carriers were measured before
+writing code, and one of them is not armed yet:
 
 * **root 5 `activateWorkspace`** — `legs-reference-arg-errors-root5.txt`. The reference requires
   `data: ActivateWorkspaceInput!`, refuses an unknown input field, and refuses an anonymous caller with the
