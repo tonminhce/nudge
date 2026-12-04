@@ -11432,3 +11432,48 @@ The `shift+/` shortcut-help dialog is a **feature gap**, not a defect: the port 
 shortcut-help surface at all. Upstream it is the keyboard-shortcuts dialog; the port's
 `rust/crates/front-app/src/hotkeys.rs` is a parser (`HotkeySpec::parse`) with no help surface, so
 the gap is the absence of a dialog component rather than a wrong binding.
+
+### #221 — the record-row drag: the port is wired, the drag IMAGE now matches, the reorder leg is unobservable on the reference (UI parity lane, 2026-12-04, lane tip `849529cb` + the drag commit)
+
+**Premise correction.** The port's record-row drag is **not** an unwired slice. The cut at
+`4255a549` removed the old position helpers from `rust/crates/front-app/src/record_order.rs`
+(`RecordPosition`, `record_positions`, `row_destination_index`,
+`compute_new_position_of_dragged_record`, `compute_dropped_record_position`); the tree now
+carries a **live** implementation in `rust/crates/front-app/src/record_index.rs` —
+`record_row_drag_enabled` (`:1096`), `record_row_positions` (`:1100`), `dropped_record_position`
+(`:1113`), `record_row_drop` (`:1130`), `reorder_records` (`:1153`), the pointer wiring
+`install_row_drag_listeners` (`:1253`) and the commit handler (`:3825`) that reorders the rows
+optimistically and then writes the new fractional `position` to the server
+(`update_record(&token, &object, &dragged_id, {"position": …})`).
+
+**The pins at `rust/crates/front-app/src/records.rs:2012` / `:2024` / `:2032` / `:2046` are NOT
+row-drag pins.** They pin the **column** drag: `column_drag_destination` (`:925`) and
+`dragged_view_field_position` (`:933`) — the view-field arithmetic. They pin no live record-row
+behaviour, so they cannot close #221.
+
+**Two-sided measurement** (`rust/parity/ui-parity-2026-12-04/row-drag-{reference,port}.json`,
+`row-drag-port-companies.json`, `row-counts-{reference,port}.json`, plus the PNGs), reference
+`/objects/probes` and port `/objects/companies`, same key/pointer sequence
+(idle → pointerdown → dragging → after-drop):
+
+| leg | reference | port (before) | port (after) |
+|---|---|---|---|
+| the drag image | a **clone row** (`table-row` + the row's classes, `pointer-events: none`, opacity 1, the handle cell marked `data-dragging="true"`) follows the pointer | the **original row** was translated with the pointer (`transform: translateY(…)`), no clone | a clone row (`record-table-row-clone`, `pointer-events: none`, opacity 1, the handle marked `data-dragging="true"`) follows the pointer |
+| the dragged source | stays in place, **opacity 0.3** | followed the pointer at opacity 0.6 (the column-drag feedback token) | stays in place at **opacity 0.3** (`--dnd-drag-source-opacity`) |
+| the drop seam | the element below the dragged row moves down **8px** (the seam gap opens) | no gap | the rows at/after the seam move down **8px** (`ROW_DRAG_SEAM_GAP`) |
+| the drop commit | not observable (see the ceiling) | the reorder + the `position` write are implemented; with an active sort the commit is refused by `record_row_drag_enabled` | unchanged |
+
+Pin `a_dragged_row_leaves_a_dimmed_source_and_a_following_clone`
+(`rust/crates/front-app/src/record_index.rs`), flip-proven by
+`rust/parity/ui-parity-2026-12-04/flip-row-drag.sh` (D1 the clone rendered as a plain row, D2 the
+source not dimmed, D3 the seam gap closed — each `rc 101` against the pin, each restore `rc 0`
+and byte-identical).
+
+**Ceiling on the reorder + persistence legs (L3/L7):** no grid on either side renders more than
+one row, so no drag can move a row on either side. The reference's grids
+(`row-counts-reference.json`): people **1**, probes **1** (its "All Probes · 1" view shows one
+record of 123), messages / attachments / calendarEvents / workflowRuns / timelineActivities **0**.
+The port's grids (`row-counts-port.json`): people **1**, companies **2**, messages /
+messageThreads / messageLists **0**. A same-fixture two-row drag pair therefore needs a
+reference view with at least two rendered rows — closing #221 needs that fixture, then the same
+capture script re-run on both sides.

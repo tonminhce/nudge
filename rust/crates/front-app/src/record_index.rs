@@ -537,6 +537,7 @@ fn field_description_tooltip(label: String, description: String) -> AnyView {
 
 const COLUMN_DRAG_ACTIVATION_DISTANCE: f64 = 8.0;
 const COLUMN_DRAG_BODY_CLASS: &str = "record-column-dragging";
+const ROW_DRAG_SEAM_GAP: f64 = 8.0;
 const COLUMN_DRAG_DESCRIPTION: &str = "To pick up a draggable item, press the space bar. \
     While dragging, use the arrow keys to move the item in a given direction. \
     Press space again to drop the item in its new position, or press escape to cancel.";
@@ -1170,6 +1171,20 @@ struct RowDragState {
 }
 
 impl RowDragState {
+    fn row_gap(&self, index: usize) -> f64 {
+        let Some(drag) = self.drag.get_untracked() else {
+            return 0.0;
+        };
+        let Some(seam) = drag.seam else {
+            return 0.0;
+        };
+        if index >= seam {
+            ROW_DRAG_SEAM_GAP
+        } else {
+            0.0
+        }
+    }
+
     fn row_rects(&self) -> Vec<(usize, f64, f64)> {
         let Some(body) = self.body.get() else {
             return Vec::new();
@@ -2274,6 +2289,7 @@ fn record_table_head(
     .into_any()
 }
 
+#[expect(clippy::too_many_arguments)]
 fn record_table_row(
     index: usize,
     record: Value,
@@ -2282,6 +2298,7 @@ fn record_table_row(
     row_drag: RowDragState,
     on_activate: UnsyncCallback<String>,
     on_toggle: UnsyncCallback<(Value, bool)>,
+    clone: bool,
 ) -> AnyView {
     let record_id = record["id"].as_str().unwrap_or_default().to_string();
     let click_plural = plural.clone();
@@ -2293,7 +2310,13 @@ fn record_table_row(
     let selection_record = StoredValue::new_local(record.clone());
     view! {
         <div
-            class="record-table-row record-row-link"
+            class=move || {
+                if clone {
+                    "record-table-row record-row-link record-table-row-clone"
+                } else {
+                    "record-table-row record-row-link"
+                }
+            }
             tabindex="0"
             data-record-id=row_dataset_id
             data-row-index=index
@@ -2301,18 +2324,30 @@ fn record_table_row(
                 row_drag
                     .drag
                     .get()
-                    .filter(|drag| drag.source == index && drag.seam.is_some())
+                    .filter(|drag| !clone && drag.source == index && drag.seam.is_some())
                     .map(|_| "true")
             }
             style=move || {
-                let base = format!("top: {}px", index * ROW_HEIGHT);
-                match row_drag.drag.get() {
-                    Some(drag) if drag.source == index && drag.seam.is_some() => format!(
-                        "{base}; transform: translateY({}px)",
+                let dragging = row_drag
+                    .drag
+                    .get()
+                    .filter(|drag| drag.source == index && drag.seam.is_some());
+                if clone {
+                    let Some(drag) = dragging else {
+                        return format!("top: {}px", index * ROW_HEIGHT);
+                    };
+                    return format!(
+                        "top: {}px; transform: translateY({}px)",
+                        index * ROW_HEIGHT,
                         drag.offset_y.round()
-                    ),
-                    _ => base,
+                    );
                 }
+                let gap = row_drag.row_gap(index);
+                let base = format!("top: {}px", index as f64 * ROW_HEIGHT as f64 + gap);
+                if dragging.is_some() {
+                    return format!("{base}; opacity: 0.3");
+                }
+                base
             }
             on:click=move |_| {
                 if row_drag.suppress_click.get_untracked() {
@@ -2337,6 +2372,7 @@ fn record_table_row(
             <div
                 class="cell-drag table-cell record-table-column-drag-and-drop"
                 data-dnd-sortable-handle="true"
+                data-dragging=move || if clone { Some("true") } else { None }
                 on:pointerdown=move |event| {
                     let Some(target) = event
                         .target()
@@ -4952,9 +4988,19 @@ pub fn RecordIndexPage() -> impl IntoView {
                         <For each=rows key=|(index, _)| *index let((index, record))>
                             {
                                 let row_plural = plural();
-                                record_table_row(index, record, row_plural, table_state, row_drag_state, on_row_activate, on_row_toggle)
+                                record_table_row(index, record, row_plural, table_state, row_drag_state, on_row_activate, on_row_toggle, false)
                             }
                         </For>
+                        {move || {
+                            let Some(drag) = row_drag_state.drag.get() else {
+                                return view! { <span /> }.into_any();
+                            };
+                            let Some(record) = records.get().get(drag.source).cloned() else {
+                                return view! { <span /> }.into_any();
+                            };
+                            let row_plural = plural();
+                            record_table_row(drag.source, record, row_plural, table_state, row_drag_state, on_row_activate, on_row_toggle, true)
+                        }}
                     </div>
                     {record_table_add_new_row(add_new)}
                     {record_table_aggregates(AggregateFooterState {
@@ -5837,6 +5883,89 @@ mod tests {
         (menu, add_column)
     }
 
+    #[test]
+    fn a_dragged_row_leaves_a_dimmed_source_and_a_following_clone() {
+        let owner = Owner::default();
+        owner.with(|| {
+            let columns = RwSignal::new(vec![metadata_field("name", "FULL_NAME")]);
+            let state = RecordTableState {
+                columns,
+                can_merge: Memo::new(|_| false),
+                selected_records: RwSignal::new(Vec::<Value>::new()),
+                label_field_id: RwSignal::new(Some(String::from("name"))),
+            };
+            let on_activate = UnsyncCallback::new(|_: String| {});
+            let on_toggle = UnsyncCallback::new(|_: (Value, bool)| {});
+            let drag = row_drag_fixture();
+            drag.drag.set(Some(RowDrag {
+                source: 0,
+                seam: Some(1),
+                offset_y: 20.0,
+            }));
+            let record = serde_json::json!({"id": "record-1", "name": "Ada"});
+            let source = record_table_row(
+                0,
+                record.clone(),
+                String::from("people"),
+                state,
+                drag,
+                on_activate,
+                on_toggle,
+                false,
+            )
+            .into_view()
+            .to_html();
+            let clone = record_table_row(
+                0,
+                record.clone(),
+                String::from("people"),
+                state,
+                drag,
+                on_activate,
+                on_toggle,
+                true,
+            )
+            .into_view()
+            .to_html();
+            let below = record_table_row(
+                1,
+                record,
+                String::from("people"),
+                state,
+                drag,
+                on_activate,
+                on_toggle,
+                false,
+            )
+            .into_view()
+            .to_html();
+            assert!(
+                source.contains("opacity: 0.3"),
+                "the reference dims the dragged row in place: {source}"
+            );
+            assert!(
+                !source.contains("translateY"),
+                "the reference keeps the dragged row in place: {source}"
+            );
+            assert!(
+                clone.contains("record-table-row-clone"),
+                "the reference renders a clone that follows the pointer: {clone}"
+            );
+            assert!(
+                clone.contains("translateY(20px)"),
+                "the clone must follow the pointer: {clone}"
+            );
+            assert!(
+                clone.contains("data-dragging=\"true\""),
+                "the reference marks the clone handle as dragging: {clone}"
+            );
+            assert!(
+                below.contains("top: 41px"),
+                "the reference opens an 8px gap below the drop seam: {below}"
+            );
+        });
+    }
+
     fn rendered_record_table() -> String {
         let owner = Owner::default();
         owner.with(|| {
@@ -5878,6 +6007,7 @@ mod tests {
                     row_drag_fixture(),
                     on_activate,
                     on_toggle,
+                    false,
                 );
                 view! {
                     <div class="record-table">
