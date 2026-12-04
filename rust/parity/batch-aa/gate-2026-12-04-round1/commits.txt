@@ -1,0 +1,14 @@
+82e73fdf Stage the four static batch AA gate legs; harness leg still in flight
+d6e57e35 Fold batch AA component 2: core-plane __Type.possibleTypes (#304b)
+bdafd5af Record the batch AA dispatch census: 69 rows mapped to one exclusive owner each
+540d9f37 Age the reference token so the expired-envelope case becomes decidable
+6ee28d28 Record the four type-absent ledger rows with the live reference contract
+473d11c8 Answer __Type.possibleTypes from the union registry behind a kind gate (#304b)
+485c92c0 Publish the batch AA ledger re-measure: 138 to 69 rows with per-kind attribution
+e7ec2eb7 Correct the dispatch-block anchor in the census note
+2a382315 Record the measured step-type dispatch census and the batch AA component 1 fold
+12b29ff3 Fold feature/core-introspection into batch AA
+71a1cfd1 Merge commit '79ec2578' into feature/core-introspection
+f439ada5 Re-stamp the Int-position artifact on the main-current tip
+a326a931 Merge branch 'main' into feature/core-introspection
+1d2d5ab1 Name the position when a required core Int argument gets a non-integer
