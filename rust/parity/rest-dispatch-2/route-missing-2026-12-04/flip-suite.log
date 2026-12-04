@@ -1,0 +1,64 @@
+=== FLIP revert_guard
+MUTANT_APPLIED=revert_guard
+LEG=revert_guard RC=101
+RESULTS=1
+MARK test rest_metadata::tests::a_rejected_metadata_identifier_answers_the_measured_nest_pipe_body ... FAILED
+ERR failures:
+ERR failures:
+ERR error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORED_IDENTICAL=revert_guard
+=== FLIP version_1_to_5
+MUTANT_APPLIED=version_1_to_5
+LEG=version_1_to_5 RC=101
+RESULTS=1
+MARK test rest_metadata::tests::the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... FAILED
+ERR failures:
+ERR failures:
+ERR error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORED_IDENTICAL=version_1_to_5
+=== FLIP drop_nil_max
+MUTANT_APPLIED=drop_nil_max
+LEG=drop_nil_max RC=101
+RESULTS=1
+MARK test rest_metadata::tests::the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... FAILED
+ERR failures:
+ERR failures:
+ERR error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORED_IDENTICAL=drop_nil_max
+=== FLIP widen_variant
+MUTANT_APPLIED=widen_variant
+LEG=widen_variant RC=101
+RESULTS=1
+MARK test rest_metadata::tests::the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... FAILED
+ERR failures:
+ERR failures:
+ERR error: test failed, to rerun pass `-p nudge-server --lib`
+RESTORED_IDENTICAL=widen_variant
+=== FINAL GREEN FULL MODULE
+LEG=green_full RC=0
+RESULTS=1
+MARK test rest_metadata::tests::the_delete_bodies_follow_the_upstream_controller_returns ... ok
+MARK test rest_metadata::tests::every_metadata_entity_exposes_the_reference_route_pair ... ok
+MARK test rest_metadata::tests::the_child_lists_answer_empty_for_an_absent_parent ... ok
+MARK test rest_metadata::tests::every_forwarded_item_route_names_the_reference_exception ... ok
+MARK test rest_metadata::tests::only_api_keys_and_webhooks_leave_the_metadata_prefix ... ok
+MARK test rest_metadata::tests::the_record_path_uuid_check_follows_the_reference_version_and_variant_rules ... ok
+MARK test rest_metadata::tests::the_metadata_item_pipe_accepts_the_measured_uuid_validate_set ... ok
+MARK test rest_metadata::tests::the_reference_puts_only_objects_and_fields ... ok
+MARK test rest_metadata::tests::the_pagination_query_matches_the_reference_parser ... ok
+MARK test rest_metadata::tests::the_reference_query_parameters_forward_to_the_metadata_roots ... ok
+MARK test rest_metadata::tests::the_rest_envelopes_follow_the_measured_reference_wrappers ... ok
+MARK test rest_metadata::tests::undeclared_verbs_are_classified_like_the_reference_router ... ok
+MARK test rest_metadata::tests::the_record_plane_rejections_keep_the_measured_reference_bodies ... ok
+MARK test rest_metadata::tests::metadata_id_cursors_page_descending_and_identity_cursors_page_in_order ... ok
+MARK test rest_metadata::tests::the_unauthenticated_metadata_refusal_keeps_the_record_plane_body ... ok
+MARK test rest_metadata::tests::the_metadata_tail_still_refuses_anonymous_and_undeclared_verbs ... ok
+MARK test rest_metadata::tests::the_record_plane_still_serves_every_other_rest_path ... ok
+MARK test rest_metadata::tests::metadata_paths_no_longer_resolve_as_records_of_the_metadata_object ... ok
+MARK test rest_metadata::tests::a_rejected_metadata_identifier_answers_the_measured_nest_pipe_body ... ok
+MARK test rest_metadata::tests::an_unknown_metadata_tail_answers_the_record_path_verdicts ... ok
+MARK test rest_metadata::tests::the_collection_and_item_paths_split_on_the_measured_reference_shapes ... ok
+RESTORED_IDENTICAL=final
+ rust/crates/server/src/rest_metadata/mod.rs | 124 +++++++++++++++++++++++++++-
+ 1 file changed, 120 insertions(+), 4 deletions(-)
+FLIP_DONE=2026-12-04T07:45:48Z

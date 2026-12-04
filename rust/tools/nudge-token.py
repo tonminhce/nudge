@@ -23,23 +23,46 @@ def post(path, payload):
         return {"_http": e.code, "_body": e.read()[:300].decode("utf8", "replace")}
 
 
-first = post(
-    "/auth/login-token",
-    {
-        "email": creds["email"],
-        "password": creds["password"],
-        "workspaceId": "aa77ebe9-93b9-421f-9b26-90f16b9043af",
-    },
+def gql(query):
+    req = urllib.request.Request(
+        origin + "/metadata",
+        data=json.dumps({"query": query}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return {"_http": e.code, "_body": e.read()[:300].decode("utf8", "replace")}
+
+
+first = gql(
+    "mutation signIn { signIn(email: %s, password: %s) { availableWorkspaces "
+    "{ availableWorkspacesForSignIn { id loginToken } } } }"
+    % (json.dumps(creds["email"]), json.dumps(creds["password"]))
 )
-login_token = first.get("loginToken")
+entries = (
+    (((first.get("data") or {}).get("signIn") or {}).get("availableWorkspaces") or {}).get(
+        "availableWorkspacesForSignIn"
+    )
+    or []
+)
+login_token = entries[0].get("loginToken") if entries else None
 if not login_token:
-    print("login-token failed:", json.dumps(first)[:200])
+    print("sign-in failed:", json.dumps(first)[:200])
     raise SystemExit(1)
-second = post(
-    "/auth/tokens",
-    {"loginToken": login_token, "workspaceId": "aa77ebe9-93b9-421f-9b26-90f16b9043af"},
+second = gql(
+    "mutation ex { getAuthTokensFromLoginToken(loginToken: %s, origin: %s) "
+    "{ tokens { accessOrWorkspaceAgnosticToken { token } } } }"
+    % (json.dumps(login_token), json.dumps(origin))
 )
-access = second.get("accessToken")
+access = (
+    (
+        (((second.get("data") or {}).get("getAuthTokensFromLoginToken") or {}).get("tokens")) or {}
+    ).get("accessOrWorkspaceAgnosticToken")
+    or {}
+).get("token")
 if not access:
     print("token exchange failed:", json.dumps(second)[:200])
     raise SystemExit(1)
