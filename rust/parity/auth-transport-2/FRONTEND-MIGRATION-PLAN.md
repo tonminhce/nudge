@@ -147,3 +147,42 @@ three literals in `auth.rs` (`:369`, `:381`, `:409`) plus the four constants in
 So the rows this lane can close by moving the frontend are the seven; the remaining
 `rest/route-extra` auth rows are tooling-side or belong to the differ's route inventory, not to a
 frontend call site.
+
+## Re-verification on the second merged tip (`origin/main` `e0e61d74`, lane merge `e9212f34`)
+
+Merged with the ref passed explicitly (`git merge --no-ff origin/main`): `MERGE_RC=0`,
+`CONFLICT_COUNT=0`. The two commits main added since `1a06c960` (`2ca36601`, `e0e61d74`) touch only
+`rust/UI_PARITY.md` and `rust/parity/batch-aq/**` — zero `.rs` — so the static legs already green on the
+previous tip still describe this tree; they were re-run anyway on the merged tip rather than inherited.
+
+Lane `.rs` delta versus `origin/main` after the merge (`git diff --stat origin/main...HEAD -- '*.rs'`):
+`front-app/src/auth.rs` +50/−1, `front-app/src/pages/onboarding.rs` +87/−2,
+`crates/server/src/auth/account_tokens.rs` 20+/20−. The server file was re-checked line-by-line: after
+stripping the inserted `pub(crate) ` from every added line, the added set and the deleted set are
+identical (`keyword_only_equal=True`, `all_adds_have_keyword=True`, zero non-keyword additions), so the
+grant is still keyword-only and the fold did not lose it.
+
+Root status re-measured on this tip, same method as the table above (`awk` over the `pub const STUB_ROOTS`
+slice): all six roots still pending (`validatePasswordResetToken`, `emailPasswordResetLink`,
+`resendEmailVerificationToken`, `signUp`, `updatePasswordViaResetToken`, `verifyEmailAndGetLoginToken`)
+return `stub=1` each, and `dispatch_public` still begins at `metadata/api/handlers.rs:1413`. Nothing has
+become movable since row 1: **six of the seven rows stay blocked on `metadata/api/**`**, so no further
+caller retarget was attempted rather than moving a caller onto a stub, which the order rule forbids.
+
+## Row 1 is frontend-clean — the blocker for its registration is now `rust/tools/**`
+
+`grep -rn 'auth/check-user' crates tools` on the merged tip leaves exactly four owners:
+
+| line | file | nature |
+| --- | --- | --- |
+| `crates/front-app/src/auth.rs:571` | my pin's own `!product.contains("\"/auth/check-user\"")` assertion | inside `#[cfg(test)]` (boundary at `:542`), so it is below the slice the pin reads and below the boundary `api-surface-diff.py:6458` uses — it cannot recreate a ledger row |
+| `crates/server/src/auth/routes.rs` | the live `.route()` registration | mine; droppable |
+| `tools/auth-e2e.sh:107`, `:111` | two harness legs that `post /auth/check-user` | **not mine** (`rust/tools/**`) |
+| `tools/build-rest-route-artifact.py:41`, `:327`, `:329` | the route→root mapping entry and the `restPort` expectation text | **not mine** |
+
+So the frontend half of step 5 is done and the registration is the only product-side reference left, but
+dropping it alone turns two green harness legs into "route not found". The registration therefore stays
+live and the removal belongs in the same commit as those five tooling references — whoever owns
+`rust/tools/**`. Same shape applies to the other six rows once their roots are real: each needs the
+tooling leg retired in the same step, which is why step 5 says tooling migration is part of the step, not
+a follow-up.
