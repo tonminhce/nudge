@@ -381,15 +381,18 @@ nothing was written to the reference. Three things came out of it that are not t
   golden. Re-sorting it is a one-line-parcel change in my own file, and the pin now asserts the `name`
   sentence so a re-sort back is a red leg rather than a silent regression. A wider `metadata::api::` run
   follows the single pin precisely because this table is shared.
-* **Two precedence gaps live in the auth lane's helper, not here.** For a blank name plus an unknown role,
-  the reference answers `NOT_FOUND`/`ENTITY_NOT_FOUND` ("Could not find flat entity in maps") because it
+* **The role frame is now reproduced; the ordering gap is what remains.** For a blank name plus an unknown
+  role the reference answers `NOT_FOUND`/`ENTITY_NOT_FOUND` ("Could not find flat entity in maps") because it
   resolves the role before the name rule, and for a malformed date it answers the Postgres cast sentence as
   `INTERNAL_SERVER_ERROR` because it coerces `"tomorrow"` into a NaN timestamp and lets SQL refuse it. The
-  port's `auth/api_keys.rs:193` checks the name first and parses the date before the lookup, answering
-  `INVALID_INPUT` for both. The arm delegates to the same helper the REST route uses, so it inherits that
-  order; reproducing the reference's order here would mean duplicating the role query in the metadata plane,
-  which is the thing root 6's note warns about. The pin asserts the port's actual precedence and names the
-  divergence in its message, so the gap is measurable rather than hidden.
+  port's `auth/api_keys.rs:193` checks the name first and parses the date before the lookup. My first version
+  of this arm asserted the auth helper's own `BAD_USER_INPUT`/"Role not found in this workspace" as if that
+  were the parity target; the capture says the reference gives one frame for both a word in the uuid slot and
+  a uuid owning no row, so the arm now re-frames the helper's refusal into `NOT_FOUND`/`ENTITY_NOT_FOUND`
+  through `role_lookup_error()` and the pin asserts the reference's pair. What the arm still cannot match is
+  *which rule fires first* — reaching the reference's order would mean duplicating `core.role` lookup SQL in
+  the metadata plane, the thing root 6's note warns about — so the blank-name leg asserts the port's frame and
+  names the ordering divergence in its message.
 * **The success frame is not captured on the reference, deliberately.** `createApiKey` writes an `apiKey`
   row and a `roleTarget` row, and the standing constraint for this lane keeps the reference read-only, so
   the return shape comes from introspection instead: `ApiKey` declares `id, name, expiresAt, revokedAt,
@@ -410,6 +413,15 @@ Markers (`logs-arm-legs-root8.log*`, `logs-arm-flip-root8.log*`), lane target wi
 | `FLIP_RC` / `COMPILE_ERRORS` / `LEG_HIT_LINES` | 101 / 0 / 1 |
 | flip panic | `handlers.rs:9413` — "the absent CreateApiKeyInput is refused" |
 | `RESTORE_MATCH` / `RESTORE_RC` | 1 (`blob=fe634f3dc2492ffcd47c64a8da4885f2956cf3ab`) / 0 |
+
+That first flip predates the role-frame correction above. Once `create_api_key_root` re-framed the helper's
+`INVALID_INPUT` into `role_lookup_error()` and the pin switched from asserting the port's
+`BAD_USER_INPUT`/"Role not found in this workspace" to the reference's `NOT_FOUND`/`ENTITY_NOT_FOUND`/"Could
+not find flat entity in maps", the arm and pin were re-measured (`logs-arm-flip-root8b.log*`, same lane
+target): `APPLIED=arm_removed chars=75`, `FLIP_RC=101 COMPILE_ERRORS=0 LEG_HIT_LINES=1`, panic
+`handlers.rs:9503` — "the absent CreateApiKeyInput is refused", `RESTORE_MATCH=1`
+(`blob=f333eedd6f9e84e8975f6f37034ed19e7c190d92`, the same blob root 9 restores to) `RESTORE_RC=0`. The
+createApiKey leg is green inside the root-9 wide run's 398 as well.
 
 Three earlier red runs were mine and none of them were product behaviour: clippy caught a `format(` typo,
 `.as_str()` on a field that is already a `&str`, and an unescaped `{}` inside an `assert_eq!` message; the
@@ -438,6 +450,74 @@ CLIPPY_ERRORS=0`, `DB_STATE=reachable`, `REDIS_URL_RESOLVED=redis://127.0.0.1:63
 `RESULT_LINES=3`, `DB_RESULT=test result: ok. 397 passed; 0 failed; … 2299 filtered out`, `DB_FAILED=0`,
 `OS61_REFUSALS=0`, `ENOSPC=0`. The 397 is 396 green plus the repaired test — the reorder of
 `CreateApiKeyInput` moved no other leg, which is what the run was for.
+
+## Root 9, `sendInvitations`: the plane answers a different role frame than the helper does
+
+`legs-reference-arg-errors-root9.txt` is thirteen inert legs plus the raw frames. The census that matters here
+is not the five-table one: an invitation writes `core."appToken"`, which the standing census does not count, so
+this root carries its own per-table line (`appToken=2385 invited=10`) on both sides of every probe.
+
+* **The empty-list batch is a real success frame the reference answers without writing.** `emails: []` is a
+  valid list, the loop runs zero times, and the response is
+  `{"__typename":"SendInvitations","success":true,"errors":[],"result":[]}` with the census unchanged. That is
+  a better capture than root 8 had: the wrapper's `__typename` and the exact empty-node shape are measured
+  rather than inferred, and the same document is what the flip removes.
+* **`WorkspaceInvitation` came from the reference's own refusal, not from guessing.** My first probe selected
+  `result { status }`, and the answer was `Cannot query field "status" on type "WorkspaceInvitation".` — the
+  validator named the element type for me. Introspection then gave `id: UUID!`, `email: String!`,
+  `roleId: UUID`, `expiresAt: DateTime!`, which is exactly what `auth/account_tokens.rs:259` already returns,
+  minus `__typename`. The arm therefore injects the type name on the wrapper and on each element instead of
+  changing the auth plane's mapper.
+* **No declaration change was needed, unlike root 8.** `selection.rs:6839` already declares
+  `emails:[String!]!` required and `roleId:UUID` optional, `:2377` declares the wrapper's three fields and
+  `:2607` the element's four — all three agree with the reference's introspection, so the row was blocked on
+  the answer, not the shape.
+* **The role refusal is plane-specific, and my first draft of the pin got it wrong.** The reference answers
+  `NOT_FOUND`/`ROLE_NOT_FOUND` "Role not found" (friendly text "Role not found.") on `sendInvitations`, but
+  `NOT_FOUND`/`ENTITY_NOT_FOUND` "Could not find flat entity in maps" (friendly text "An error occurred.") on
+  `createApiKey` — for the same missing row. The auth plane collapses both into one sentence, "Role not found
+  in this workspace". A single shared helper cannot reproduce the reference's per-plane labels, so each arm
+  re-frames the delegated error into its own plane's frame: `role_lookup_error()` for the key, an inline
+  `map_err` for the invitation. Both were measured with a census guard, and both probes left
+  `appToken=2385 invited=10` untouched.
+* **`roleId: "not-a-uuid"` is the one frame the arm answers itself.** The reference refuses it in its DTO
+  layer with `BAD_USER_INPUT`/"roleId must be a UUID" and no `subCode`. Letting it reach the port's
+  deserializer would produce a different shape, so the arm parses the uuid and emits that exact frame.
+* **Two auth-plane sentences remain the auth lane's.** `each value in emails must be an email` and
+  `All emails's elements must be unique` are class-validator wording; the port's equivalents come from
+  `auth/service.rs:65` and `auth/account_tokens.rs:112` ("Email is not a valid email address", "Emails must be
+  unique in an invitation batch") in the same `BAD_USER_INPUT` category but with `subCode: INVALID_INPUT`.
+  Matching the words here would mean restating the auth lane's validation rules in this plane.
+* **An undeclared subfield is a schema-layer gap, not a root bug.** The reference answers
+  `GRAPHQL_VALIDATION_FAILED` for `sendInvitations(emails: []) { notAField }`; this plane's layer-1 validator
+  checks argument and input-object shapes but never walks a return type's subfields, so the arm answers with
+  no error and the projection keeps the requested key as **`{"notAField": null}`** (measured: the first leg
+  run asserted `{}` and went red with `left: Object {"notAField": Null}`, so `project()` nulls an unsourced
+  selection rather than dropping it). The pin now asserts that exact node and names the reference's refusal as
+  the divergence — enabling output-subfield validation is a schema-wide change with its own blast radius, the
+  same one as the `__schema` section below.
+
+Markers. The build was gated ~2 h on a stale swap-free reading (`memory_pressure` reported 54–60% free the
+whole time); once a leg actually ran, `vm_stat` showed **1500 MB truly free plus 2963 MB reclaimable**, and
+every leg below finished with a real `test result:` line — the swap *total* (5.5 GB held by the user's
+ambient apps) was the misleading signal, not physical headroom.
+
+| marker | value |
+| --- | --- |
+| single pin (`logs-pin-probe-b.log`) | `PIN_RC=0`, `test result: ok. 3 passed; 0 failed; … 2694 filtered out`, `FAILED=0`, `OS61=0`, `ENOSPC=0` |
+| wide `metadata::api::` (`logs-wide-metadata-api-root9final.log`) | `FMT_RC=0 CLIPPY_RC=0 CLIPPY_ERRORS=0`, `WIDE_RC=0`, `DB_RESULT=test result: ok. 398 passed; 0 failed; … 2299 filtered out`, `RESULT_LINES=3`, `OS61=0`, `ENOSPC=0` |
+| `APPLIED` (root 9) | `arm_removed chars=80` |
+| `FLIP_RC` / `COMPILE_ERRORS` / `LEG_HIT_LINES` | 101 / 0 / 1 |
+| flip panic (`logs-arm-flip-root9.log.flip`) | `handlers.rs:9837` — "the required [String!]! argument is refused" |
+| `RESTORE_MATCH` / `RESTORE_RC` | 1 (`blob=f333eedd6f9e84e8975f6f37034ed19e7c190d92`) / 0 |
+
+398 is 397 plus this pin. The flip bites on the `missing` leg because the required-`[String!]!`-argument
+refusal for this root is emitted **by the arm's own `emails.as_array()` guard**, not by a plane-wide
+validator — strip the arm and that sentence disappears, which is the non-vacuity. Two earlier legs were
+assertion bugs in my first draft, not product behaviour: `undeclared` expected `{}` where `project()` answers
+`{"notAField": null}` (fixed above), and the two `map_err` closures read a nonexistent `error.message` on
+`AuthError` (the struct is `{ status, code, messages: Vec<String> }`) which broke the build with `E0609`
+until both were routed through `missing_role_failure(&error)` over `error.messages`.
 
 ## Question #3: an undeclared root is a validator answer, not a transport one
 
@@ -501,6 +581,25 @@ The denominator is 19, not the 20 in the batch brief: `signOut` and `getAuthToke
 already have arms in `dispatch_public`, which is a different dispatcher, and the six-public-name
 commit decided their split deliberately.
 
+After each root folded, the same instrument on the same revision shows the queue advancing. The
+`7/19` figure was measured at `64974b97` (recorded in "Roots 5 to 7" above); the current tip adds one
+carrier:
+
+```
+REVISION=9ec80dbb AUTHENTICATED_ARMS=135 STR_CONSTS=16 CARRIERS=19
+ARMED 8/19
+```
+
+The newly armed carrier is `sendInvitations` at `handlers.rs:281` (the `7 → 8` step). `createApiKey`
+(`:280`) was already counted in the `7/19`; the same commit only corrects the role frame that arm
+returns, it does not newly arm the root. Remaining carriers (11): `initiateOTPProvisioning`,
+`impersonate`, `signUpInWorkspace`, `getAuthTokensFromSSOExchangeToken`,
+`generateTwoFactorAuthenticationBackupCodes`, `generateTwoFactorAuthenticationRecoveryCode`,
+`getAuthTokensFromOTP`, `verifyTwoFactorAuthenticationMethodForAuthenticatedUser`, `stopImpersonation`
+(a no-op the reference rejects rather than delegates — non-armable without a reimplementation), and
+`activateWorkspace` (deferred: its happy frame needs a workspace transition the port cannot seed
+read-only).
+
 
 ## Two numbers the fleet was carrying
 
@@ -526,4 +625,41 @@ read-only reference probes live in `/tmp/stub-roots-probes/` and
 `.worktrees/stub-roots/rust/parity/stub-roots-2026-12-05/`. Its census `NOT_DECLARED_ON_REFERENCE:
 []` corroborates the finding above: the gap is the answer, not the declaration. Nothing in this
 directory references a path inside another lane's worktree as evidence.
+
+## `__schema` blast radius: measured on both planes, deliberately not flipped
+
+The ledger's single `introspection` row was assigned to me by `portFileLine
+metadata/api/selection.rs:12697`. That line is from the coordinator's snapshot and has rotted: after
+the arming commits `12697` is the argument-null coercion `push` in `validate_arguments`. The real code
+is `const SCHEMA_FIELD: &str = "__schema"` (`:12716`), the `META_TYPES` table (`:12721`–`:12792`),
+`introspection_disabled` (`:12812`), the two entries `introspection_errors` (`:12889`, `refuse=true`)
+and `introspection_errors_signed` (`:12893`, `refuse=false`), and `type_introspection_root` (`:12905`)
+which matches **only** `TYPE_FIELD` — so the signed answer path at `api.rs:500`–`:509` serves `__type`
+but never `__schema`.
+
+Both planes measured live on `:3001` (read-only, bearer from `mint-ref-token.py`):
+
+* **Anonymous — already matching.** `POST /metadata {"query":"query{__schema{queryType{name}}}"}`
+  without a bearer answers HTTP 200, `data` absent, `GRAPHQL_VALIDATION_FAILED`, and the two
+  sentences `GraphQL introspection has been disabled, but the requested query contained the field
+  "__schema".` / `…"queryType".` — the identical string `introspection_disabled()` emits, and
+  `collect_meta_errors` recurses so the port produces the same per-subfield pair. No gap here.
+* **Signed — the actual divergence.** The same query **with** a bearer answers
+  `{"data":{"__schema":{"queryType":{"name":"Query"}}}}` at HTTP 200 on the reference, but this port
+  returns the refusal: the signed test at `:16526`–`:16527` asserts
+  `vec![disabled("__schema"), disabled("queryType")]`. So the reference is *more* permissive than the
+  port, and the `disabled` pins encode that difference, not a shared stance.
+* **Depth of the gap.** A signed `__schema{types{name kind} directives{name}}` on the reference
+  enumerates **730 types** (378 `OBJECT`, 225 `INPUT_OBJECT`, 112 `ENUM`, 12 `SCALAR`, 3 `UNION`) and
+  **5 directives**. `META_TYPES` is the 6-type introspection meta-skeleton only; it does not list the
+  live domain. Closing the row is therefore full signed schema serialisation over the metadata
+  registry, not widening a table.
+
+I am **not** opening this mid-batch. It is not a carrier arm: it needs a `__schema` answer branch
+(`type_introspection_root` extended past `TYPE_FIELD`), a schema-walk that emits 730 types, and a
+rewrite of the seven `disabled("__schema")` assertions (`16320`, `16376`, `16395`, `16432`, `16445`,
+`16452`, `16527`) — and the last of those is the signed refusal that the reference contradicts. The
+batch brief's "~135 rows" understates it: the only 135 in this file is the dispatch-arm name-literal
+count; the reference's introspection graph is 730 types. Recorded so the flip is a scheduled,
+census-in-hand decision rather than a silent widening during the arming queue.
 
