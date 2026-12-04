@@ -1,0 +1,116 @@
+{
+ "legs": [
+  {
+   "label": "GET /rest/ai",
+   "refHttp": 400,
+   "portHttp": 400,
+   "refBytes": 100,
+   "portBytes": 100,
+   "status": true,
+   "bodyAndLength": true,
+   "contentType": true,
+   "keyOrder": true
+  },
+  {
+   "label": "GET /rest/ai/generate-text",
+   "refHttp": 400,
+   "portHttp": 400,
+   "refBytes": 99,
+   "portBytes": 99,
+   "status": true,
+   "bodyAndLength": true,
+   "contentType": true,
+   "keyOrder": true
+  },
+  {
+   "label": "POST /rest/ai/generate-text {}",
+   "refHttp": 403,
+   "portHttp": 400,
+   "refBytes": 131,
+   "portBytes": 99,
+   "status": false,
+   "bodyAndLength": false,
+   "contentType": true,
+   "keyOrder": false
+  },
+  {
+   "label": "POST /rest/ai/generate-text {\"garbage\":1}",
+   "refHttp": 403,
+   "portHttp": 400,
+   "refBytes": 131,
+   "portBytes": 99,
+   "status": false,
+   "bodyAndLength": false,
+   "contentType": true,
+   "keyOrder": false
+  },
+  {
+   "label": "POST /rest/ai/generate-text []",
+   "refHttp": 403,
+   "portHttp": 400,
+   "refBytes": 131,
+   "portBytes": 94,
+   "status": false,
+   "bodyAndLength": false,
+   "contentType": true,
+   "keyOrder": false
+  },
+  {
+   "label": "POST /rest/ai/generate-text {\"garbage\":1} +ct",
+   "refHttp": 403,
+   "portHttp": 400,
+   "refBytes": 131,
+   "portBytes": 99,
+   "status": false,
+   "bodyAndLength": false,
+   "contentType": true,
+   "keyOrder": false
+  },
+  {
+   "label": "POST /rest/ai/generate-text no-auth",
+   "refHttp": 403,
+   "portHttp": 403,
+   "refBytes": 92,
+   "portBytes": 92,
+   "status": true,
+   "bodyAndLength": true,
+   "contentType": true,
+   "keyOrder": true
+  },
+  {
+   "label": "GET /rest/ai/generate-text no-auth",
+   "refHttp": 403,
+   "portHttp": 403,
+   "refBytes": 92,
+   "portBytes": 92,
+   "status": true,
+   "bodyAndLength": true,
+   "contentType": true,
+   "keyOrder": true
+  },
+  {
+   "label": "PUT /rest/ai/generate-text {}",
+   "refHttp": 400,
+   "portHttp": 400,
+   "refBytes": 99,
+   "portBytes": 99,
+   "status": true,
+   "bodyAndLength": true,
+   "contentType": true,
+   "keyOrder": true
+  },
+  {
+   "label": "DELETE /rest/ai/generate-text",
+   "refHttp": 400,
+   "portHttp": 400,
+   "refBytes": 99,
+   "portBytes": 99,
+   "status": true,
+   "bodyAndLength": true,
+   "contentType": true,
+   "keyOrder": true
+  }
+ ],
+ "agreeCount": 6,
+ "legCount": 10
+}
