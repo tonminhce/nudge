@@ -26,6 +26,115 @@ pub const CHAT_PROMPTS: [(&str, &str); 3] = [
     ("sparkles", "See what I can do"),
 ];
 
+pub const CHAT_EDITOR_CLASS: &str = "tiptap ProseMirror";
+pub const CHAT_EDITOR_FOCUS_CLASS: &str = "ProseMirror-focused";
+pub const CHAT_PLACEHOLDER_CLASSES: &str = "is-empty is-editor-empty";
+pub const CHAT_QUEUED_HEADING: &str = "Queued";
+pub const CHAT_QUEUED_ARIA_LABEL: &str = "Queued messages";
+pub const CHAT_QUEUED_REMOVE_LABEL: &str = "Remove queued message";
+pub const CHAT_QUEUED_SHOW_LESS: &str = "Show less";
+pub const CHAT_QUEUED_ITEMS_ID: &str = "chat-queued-messages";
+pub const CHAT_QUEUED_COLLAPSED_COUNT: usize = 3;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ChatSendRoute {
+    Blocked,
+    Run,
+    Queue,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct ComposerControls {
+    pub send_disabled: bool,
+    pub tier_disabled: bool,
+}
+
+pub fn draft_is_empty(draft: &str) -> bool {
+    draft.chars().all(char::is_whitespace)
+}
+
+pub fn enter_is_send(key: &str, shift: bool) -> bool {
+    key == "Enter" && !shift
+}
+
+pub fn editor_class(focused: bool) -> String {
+    if focused {
+        format!("{CHAT_EDITOR_CLASS} {CHAT_EDITOR_FOCUS_CLASS}")
+    } else {
+        CHAT_EDITOR_CLASS.to_string()
+    }
+}
+
+pub fn placeholder_class(is_empty: bool) -> Option<&'static str> {
+    is_empty.then_some(CHAT_PLACEHOLDER_CLASSES)
+}
+
+/// The reference gate, verbatim from `SendMessageButton.tsx:78` and
+/// `useCanSendAiChatMessage.ts:12`: `!canSendAiChatMessage || aiChatInputIsEmpty || aiChatIsLoading`,
+/// with `canSendAiChatMessage = aiModels.length > 0 || isAiChatInboxEnabled`, and the tier button
+/// gated on `aiModels.length === 0` (`AiChatComposerActionsRow.tsx:47-52`).
+pub fn composer_controls(
+    can_send: bool,
+    models_available: bool,
+    draft: &str,
+    loading: bool,
+) -> ComposerControls {
+    ComposerControls {
+        send_disabled: !can_send || loading || draft_is_empty(draft),
+        tier_disabled: tier_is_disabled(models_available),
+    }
+}
+
+pub fn tier_is_disabled(models_available: bool) -> bool {
+    !models_available
+}
+
+/// Enter always dispatches the send path in the reference (`useAiChatEditor.ts:68-89` checks no
+/// run state); the split into run vs queued is the server's answer (`sendChatMessage.queued`), so
+/// the frontend only routes on whether a run is already in flight.
+pub fn send_route(can_send: bool, draft: &str, is_running: bool) -> ChatSendRoute {
+    if !can_send || draft_is_empty(draft) {
+        ChatSendRoute::Blocked
+    } else if is_running {
+        ChatSendRoute::Queue
+    } else {
+        ChatSendRoute::Run
+    }
+}
+
+pub fn queued_visible_count(count: usize, expanded: bool) -> usize {
+    if count > CHAT_QUEUED_COLLAPSED_COUNT && !expanded {
+        CHAT_QUEUED_COLLAPSED_COUNT
+    } else {
+        count
+    }
+}
+
+pub fn queued_toggle(count: usize, expanded: bool) -> Option<String> {
+    if count <= CHAT_QUEUED_COLLAPSED_COUNT {
+        return None;
+    }
+    Some(if expanded {
+        CHAT_QUEUED_SHOW_LESS.to_string()
+    } else {
+        format!("{} more", count - CHAT_QUEUED_COLLAPSED_COUNT)
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+fn editor_text(event: &web_sys::Event) -> Option<String> {
+    use wasm_bindgen::JsCast;
+    event
+        .target()
+        .and_then(|target| target.dyn_ref::<web_sys::Element>().cloned())
+        .and_then(|element| element.text_content())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn editor_text(_event: &web_sys::Event) -> Option<String> {
+    None
+}
+
 pub fn chat_route_title(thread: bool) -> Option<&'static str> {
     thread.then_some(CHAT_PAGE_TITLE)
 }
@@ -243,23 +352,159 @@ fn ChatAssistantAvatar() -> impl IntoView {
 }
 
 #[component]
-fn ChatComposer() -> impl IntoView {
+fn ChatQueuedRuns(queued: RwSignal<Vec<String>>, expanded: RwSignal<bool>) -> impl IntoView {
+    move || {
+        let list = queued.get();
+        if list.is_empty() {
+            return None;
+        }
+        let count = list.len();
+        let open = expanded.get();
+        let toggle = queued_toggle(count, open);
+        let rows = list
+            .into_iter()
+            .take(queued_visible_count(count, open))
+            .enumerate()
+            .map(|(index, text)| {
+                view! {
+                    <div class="chat-queued-item">
+                        <span class="chat-queued-icon" aria-hidden="true">
+                            <Icon name="corner-down-right" size=14 />
+                        </span>
+                        <span class="chat-queued-text" title=text.clone()>
+                            {text.clone()}
+                        </span>
+                        <button
+                            class="chat-icon-button chat-icon-button--ghost chat-queued-remove"
+                            type="button"
+                            tabindex="0"
+                            aria-label=CHAT_QUEUED_REMOVE_LABEL
+                            on:click=move |_| {
+                                queued.update(|rows| {
+                                    if index < rows.len() {
+                                        rows.remove(index);
+                                    }
+                                    if rows.is_empty() {
+                                        expanded.set(false);
+                                    }
+                                });
+                            }
+                        >
+                            <span class="chat-button-content">
+                                <span class="chat-button-icon" aria-hidden="true">
+                                    <span>
+                                        <Icon name="trash" size=14 />
+                                    </span>
+                                </span>
+                            </span>
+                        </button>
+                    </div>
+                }
+            })
+            .collect_view();
+        Some(
+            view! {
+                <div class="chat-queued" aria-label=CHAT_QUEUED_ARIA_LABEL>
+                    <div class="chat-queued-header">
+                        <span class="chat-queued-heading">{CHAT_QUEUED_HEADING}</span>
+                        <span class="chat-queued-count">{count.to_string()}</span>
+                    </div>
+                    <div class="chat-queued-items" id=CHAT_QUEUED_ITEMS_ID>
+                        {rows}
+                    </div>
+                    {toggle.map(|label| {
+                        view! {
+                            <button
+                                class="chat-icon-button chat-icon-button--ghost chat-queued-toggle"
+                                type="button"
+                                tabindex="0"
+                                aria-controls=CHAT_QUEUED_ITEMS_ID
+                                aria-expanded=if open { "true" } else { "false" }
+                                on:click=move |_| expanded.update(|value| *value = !*value)
+                            >
+                                <span class="chat-button-content">
+                                    <span class="chat-button-label">{label}</span>
+                                </span>
+                            </button>
+                        }
+                    })}
+                </div>
+            }
+            .into_any(),
+        )
+    }
+}
+
+#[component]
+fn ChatComposer(
+    draft: RwSignal<String>,
+    focused: RwSignal<bool>,
+    running: RwSignal<bool>,
+    queued: RwSignal<Vec<String>>,
+    models_available: RwSignal<bool>,
+    inbox_enabled: RwSignal<bool>,
+) -> impl IntoView {
+    let can_send = move || models_available.get() || inbox_enabled.get();
+    let send_disabled = move || {
+        composer_controls(
+            can_send(),
+            models_available.get(),
+            &draft.get(),
+            running.get(),
+        )
+        .send_disabled
+    };
+    let tier_disabled = move || {
+        composer_controls(
+            can_send(),
+            models_available.get(),
+            &draft.get(),
+            running.get(),
+        )
+        .tier_disabled
+    };
+    let is_empty = move || draft_is_empty(&draft.get());
+    let submit = move || match send_route(can_send(), &draft.get(), running.get()) {
+        ChatSendRoute::Blocked => {}
+        ChatSendRoute::Queue => {
+            let text = draft.get_untracked();
+            queued.update(|rows| rows.push(text));
+            draft.set(String::new());
+        }
+        ChatSendRoute::Run => draft.set(String::new()),
+    };
+    let submit_key = submit;
     view! {
         <div class="chat-composer">
             <div class="chat-composer-editor">
                 <div class="chat-composer-slot">
                     <div
-                        class="tiptap ProseMirror"
+                        class=move || editor_class(focused.get())
                         role="textbox"
                         contenteditable="true"
                         tabindex="0"
                         translate="no"
+                        on:focus=move |_| focused.set(true)
+                        on:blur=move |_| focused.set(false)
+                        on:input=move |event| {
+                            if let Some(text) = editor_text(&event) {
+                                draft.set(text);
+                            }
+                        }
+                        on:keydown=move |event: web_sys::KeyboardEvent| {
+                            if enter_is_send(&event.key(), event.shift_key()) {
+                                event.prevent_default();
+                                submit_key();
+                            }
+                        }
                     >
                         <p
-                            class="is-empty is-editor-empty"
-                            data-placeholder=CHAT_COMPOSER_PLACEHOLDER
+                            class=move || placeholder_class(is_empty())
+                            data-placeholder=move || is_empty().then_some(CHAT_COMPOSER_PLACEHOLDER)
                         >
-                            <br class="ProseMirror-trailingBreak" />
+                            {move || {
+                                is_empty().then(|| view! { <br class="ProseMirror-trailingBreak" /> })
+                            }}
                         </p>
                     </div>
                 </div>
@@ -292,13 +537,13 @@ fn ChatComposer() -> impl IntoView {
                         aria-expanded="false"
                         aria-haspopup="dialog"
                         data-base-ui-click-trigger=""
-                        data-disabled=""
+                        data-disabled=move || tier_disabled().then_some("")
                         data-emphasis="subtle"
                         data-variant="ghost"
                         data-color="neutral"
                         data-size="sm"
                         tabindex="0"
-                        disabled=""
+                        disabled=move || tier_disabled().then_some("")
                     >
                         <span class="chat-button-content">
                             <span class="chat-button-label">
@@ -310,14 +555,15 @@ fn ChatComposer() -> impl IntoView {
                         class="chat-icon-button chat-icon-button--send"
                         type="button"
                         aria-label=CHAT_SEND_LABEL
-                        data-disabled=""
+                        data-disabled=move || send_disabled().then_some("")
                         data-icon-size="sm"
                         data-shape="round"
                         data-variant="solid"
                         data-color="accent"
                         data-size="sm"
                         tabindex="0"
-                        disabled=""
+                        disabled=move || send_disabled().then_some("")
+                        on:click=move |_| submit()
                     >
                         <span class="chat-button-content">
                             <span class="chat-button-icon" aria-hidden="true">
@@ -330,6 +576,28 @@ fn ChatComposer() -> impl IntoView {
                 </div>
             </div>
         </div>
+    }
+}
+
+#[component]
+fn ChatComposerBlock() -> impl IntoView {
+    let draft = RwSignal::new(String::new());
+    let focused = RwSignal::new(false);
+    let running = RwSignal::new(false);
+    let queued = RwSignal::new(Vec::<String>::new());
+    let queue_expanded = RwSignal::new(false);
+    let models_available = RwSignal::new(false);
+    let inbox_enabled = RwSignal::new(false);
+    view! {
+        <ChatQueuedRuns queued=queued expanded=queue_expanded />
+        <ChatComposer
+            draft=draft
+            focused=focused
+            running=running
+            queued=queued
+            models_available=models_available
+            inbox_enabled=inbox_enabled
+        />
     }
 }
 
@@ -448,7 +716,7 @@ pub fn ChatNewThreadView() -> impl IntoView {
                                 </div>
                             </div>
                             <ChatProviderBanner />
-                            <ChatComposer />
+                            <ChatComposerBlock />
                         </div>
                         <div class="chat-spacer-bottom is-centered"></div>
                     </div>
@@ -727,6 +995,14 @@ mod tests {
             "box-shadow: rgba(0, 0, 0, 0.004) -4px 4px 4px 0px;",
             "box-shadow: rgba(0, 0, 0, 0.03) -4px 4px 4px 0px;",
             ".chat-icon-button.chat-icon-button--send {",
+            ".chat-icon-button[data-disabled] {",
+            ".chat-icon-button.chat-icon-button--send[data-disabled] {",
+            ".chat-icon-button:focus-visible {",
+            "outline: 2px solid var(--t-color-blue);",
+            "background-color: var(--t-color-blue);",
+            "p.is-editor-empty:first-of-type::before {",
+            "font-size: var(--t-font-size-md);",
+            "font-weight: var(--t-font-weight-medium);",
             "opacity: 0.5;",
             "top: -9999px;",
             "font-family: Inter;",
@@ -749,5 +1025,217 @@ mod tests {
             "the chat route must be bound to ChatPage: {app}"
         );
         assert!(!app.contains("<StubPage title=\"Chat\" />"));
+    }
+
+    #[test]
+    fn the_composer_gate_reproduces_the_reference_send_conditions() {
+        assert!(draft_is_empty(""));
+        assert!(draft_is_empty(" \n\t"));
+        assert!(!draft_is_empty("probe"));
+        let empty = composer_controls(true, true, "", false);
+        assert!(empty.send_disabled, "{empty:?}");
+        let typed = composer_controls(true, true, "probe", false);
+        assert!(!typed.send_disabled, "{typed:?}");
+        assert!(!typed.tier_disabled, "{typed:?}");
+        let loading = composer_controls(true, true, "probe", true);
+        assert!(loading.send_disabled, "{loading:?}");
+        let no_provider = composer_controls(false, false, "probe", false);
+        assert!(no_provider.send_disabled, "{no_provider:?}");
+        assert!(no_provider.tier_disabled, "{no_provider:?}");
+        let inbox_only = composer_controls(true, false, "probe", false);
+        assert!(!inbox_only.send_disabled, "{inbox_only:?}");
+        assert!(
+            inbox_only.tier_disabled,
+            "an inbox with no model keeps the tier control disabled"
+        );
+    }
+
+    #[test]
+    fn enter_sends_and_shift_enter_falls_through_to_the_editor() {
+        assert!(enter_is_send("Enter", false));
+        assert!(!enter_is_send("Enter", true));
+        assert!(!enter_is_send("a", false));
+        assert!(!enter_is_send("Escape", false));
+        assert!(!enter_is_send("ArrowUp", false));
+    }
+
+    #[test]
+    fn the_editor_carries_the_reference_focus_and_placeholder_states() {
+        assert_eq!(editor_class(false), "tiptap ProseMirror");
+        assert_eq!(editor_class(true), "tiptap ProseMirror ProseMirror-focused");
+        assert!(CHAT_EDITOR_CLASS
+            .split_whitespace()
+            .all(|token| editor_class(false).contains(token)));
+        assert_eq!(placeholder_class(true), Some(CHAT_PLACEHOLDER_CLASSES));
+        assert_eq!(placeholder_class(false), None);
+    }
+
+    #[test]
+    fn the_composer_routes_a_send_by_run_state() {
+        assert_eq!(send_route(true, "", false), ChatSendRoute::Blocked);
+        assert_eq!(
+            send_route(false, "probe", false),
+            ChatSendRoute::Blocked,
+            "an instance with no model and no inbox cannot send"
+        );
+        assert_eq!(send_route(true, "probe", false), ChatSendRoute::Run);
+        assert_eq!(send_route(true, "probe", true), ChatSendRoute::Queue);
+    }
+
+    #[test]
+    fn the_queueing_contract_is_bound_to_state_not_written_as_literals() {
+        let source = include_str!("chat.rs");
+        let view = source
+            .split_once("fn ChatComposer(")
+            .expect("the composer component")
+            .1
+            .split_once("#[component]\nfn ChatComposerBlock")
+            .expect("the composer body ends at its block")
+            .0;
+        for binding in [
+            "class=move || editor_class(focused.get())",
+            "on:focus=move |_| focused.set(true)",
+            "on:blur=move |_| focused.set(false)",
+            "on:input=move |event|",
+            "on:keydown=move |event: web_sys::KeyboardEvent|",
+            "class=move || placeholder_class(is_empty())",
+            "data-placeholder=move || is_empty().then_some(CHAT_COMPOSER_PLACEHOLDER)",
+            "is_empty().then(|| view! { <br class=\"ProseMirror-trailingBreak\" /> })",
+            "disabled=move || send_disabled().then_some(\"\")",
+            "disabled=move || tier_disabled().then_some(\"\")",
+            "data-disabled=move || send_disabled().then_some(\"\")",
+            "data-disabled=move || tier_disabled().then_some(\"\")",
+            "on:click=move |_| submit()",
+        ] {
+            assert!(view.contains(binding), "missing binding {binding}");
+        }
+        assert_eq!(
+            view.matches("disabled=\"\"").count(),
+            0,
+            "a static disabled attribute replaces the measured state"
+        );
+    }
+
+    #[test]
+    fn the_queued_list_collapses_at_three_and_labels_its_toggle() {
+        assert_eq!(CHAT_QUEUED_COLLAPSED_COUNT, 3);
+        assert_eq!(queued_visible_count(1, false), 1);
+        assert_eq!(queued_visible_count(3, false), 3);
+        assert_eq!(queued_visible_count(4, false), 3);
+        assert_eq!(queued_visible_count(4, true), 4);
+        assert_eq!(queued_visible_count(9, true), 9);
+        assert_eq!(queued_toggle(3, false), None);
+        assert_eq!(queued_toggle(4, false).as_deref(), Some("1 more"));
+        assert_eq!(queued_toggle(6, false).as_deref(), Some("3 more"));
+        assert_eq!(
+            queued_toggle(6, true).as_deref(),
+            Some(CHAT_QUEUED_SHOW_LESS)
+        );
+    }
+
+    #[test]
+    fn an_empty_queue_adds_nothing_to_the_composer_area() {
+        let block = html(|| view! { <ChatComposerBlock /> }.into_view().to_html());
+        let alone = html(|| {
+            view! {
+                <ChatComposer
+                    draft=RwSignal::new(String::new())
+                    focused=RwSignal::new(false)
+                    running=RwSignal::new(false)
+                    queued=RwSignal::new(Vec::<String>::new())
+                    models_available=RwSignal::new(false)
+                    inbox_enabled=RwSignal::new(false)
+                />
+            }
+            .into_view()
+            .to_html()
+        });
+        assert_eq!(count(&block), count(&alone), "{block}");
+        assert!(!block.contains(CHAT_QUEUED_ARIA_LABEL));
+    }
+
+    #[test]
+    fn the_queued_list_renders_the_reference_controls() {
+        let collapsed = html(|| {
+            view! {
+                <ChatQueuedRuns
+                    queued=RwSignal::new(vec![
+                        String::from("first"),
+                        String::from("second"),
+                        String::from("third"),
+                        String::from("fourth"),
+                    ])
+                    expanded=RwSignal::new(false)
+                />
+            }
+            .into_view()
+            .to_html()
+        });
+        let nodes = rendered_nodes(&collapsed);
+        assert!(
+            collapsed.contains("aria-label=\"Queued messages\""),
+            "{collapsed}"
+        );
+        assert!(collapsed.contains(CHAT_QUEUED_HEADING));
+        assert!(
+            collapsed.contains(">4<"),
+            "the header count is the list length"
+        );
+        let rows = nodes
+            .iter()
+            .filter(|node| node.attribute("class") == Some("chat-queued-item"))
+            .count();
+        assert_eq!(rows, 3, "a collapsed list shows three rows: {collapsed}");
+        let removes = nodes
+            .iter()
+            .filter(|node| node.attribute("aria-label") == Some(CHAT_QUEUED_REMOVE_LABEL))
+            .count();
+        assert_eq!(removes, 3);
+        assert!(collapsed.contains("1 more"));
+        assert!(collapsed.contains("aria-controls=\"chat-queued-messages\""));
+        assert!(collapsed.contains("aria-expanded=\"false\""));
+        assert!(collapsed.contains("tabler-icon-corner-down-right"));
+        assert!(collapsed.contains("tabler-icon-trash"));
+        assert!(!collapsed.contains("fourth"));
+
+        let open = html(|| {
+            view! {
+                <ChatQueuedRuns
+                    queued=RwSignal::new(vec![
+                        String::from("first"),
+                        String::from("second"),
+                        String::from("third"),
+                        String::from("fourth"),
+                    ])
+                    expanded=RwSignal::new(true)
+                />
+            }
+            .into_view()
+            .to_html()
+        });
+        let open_rows = rendered_nodes(&open)
+            .iter()
+            .filter(|node| node.attribute("class") == Some("chat-queued-item"))
+            .count();
+        assert_eq!(open_rows, 4, "{open}");
+        assert!(open.contains(CHAT_QUEUED_SHOW_LESS));
+        assert!(open.contains("aria-expanded=\"true\""));
+        assert!(!open.contains("more<"));
+
+        let within_window = html(|| {
+            view! {
+                <ChatQueuedRuns
+                    queued=RwSignal::new(vec![
+                        String::from("first"),
+                        String::from("second"),
+                    ])
+                    expanded=RwSignal::new(false)
+                />
+            }
+            .into_view()
+            .to_html()
+        });
+        assert!(!within_window.contains("aria-controls"), "{within_window}");
+        assert!(!within_window.contains("more<"));
     }
 }
