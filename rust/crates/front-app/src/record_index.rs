@@ -1096,7 +1096,6 @@ fn row_seam_from_rects(rows: &[(usize, f64, f64)], pointer_y: f64) -> Option<usi
 #[derive(Clone, Copy)]
 struct RowDragState {
     body: NodeRef<leptos::html::Div>,
-    sort_count: Signal<usize>,
     pending: RwSignal<Option<PendingRowDrag>>,
     drag: RwSignal<Option<RowDrag>>,
     suppress_click: RwSignal<bool>,
@@ -3638,7 +3637,6 @@ pub fn RecordIndexPage() -> impl IntoView {
     let row_drag_body = NodeRef::<leptos::html::Div>::new();
     let row_drag_state = RowDragState {
         body: row_drag_body,
-        sort_count: row_sort_count,
         pending: RwSignal::new(None::<PendingRowDrag>),
         drag: RwSignal::new(None::<RowDrag>),
         suppress_click: RwSignal::new(false),
@@ -5430,7 +5428,6 @@ mod tests {
     fn row_drag_fixture() -> RowDragState {
         RowDragState {
             body: NodeRef::new(),
-            sort_count: Signal::derive(move || 0),
             pending: RwSignal::new(None::<PendingRowDrag>),
             drag: RwSignal::new(None::<RowDrag>),
             suppress_click: RwSignal::new(false),
