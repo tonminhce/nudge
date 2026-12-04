@@ -33,18 +33,28 @@ done
   exit 3
 }
 
+# libtest's --exact compares against the FULL module path, so a bare function name matches nothing
+# and every leg would report rc 0 having run zero tests. The prefix below is what makes the numbers
+# mean anything; the summary= field echoed beside each rc is the proof a leg actually ran one test.
+PATH_PREFIX="pages::chat::tests::"
+
+summary() {
+  grep 'test result:' "$LOG" | tail -1 | tr -d '\n'
+}
+
 run_pin() {
   pin=$1
-  (cd "$WORKTREE/rust" && cargo test -q -p nudge-front-app -- "$pin" --exact) >> "$LOG" 2>&1
-  echo $?
+  set +e
+  (cd "$WORKTREE/rust" && cargo test -q -p nudge-front-app -- "$PATH_PREFIX$pin" --exact) >> "$LOG" 2>&1
+  rc=$?
+  set -e
+  echo "$rc"
 }
 
 # A RED pin is rc 101 for cargo test -q; a compile failure also returns 101, so the baseline pass and
 # the "^error" scan below are what make the numbers mean anything.
 baseline() {
-  pin=$1
-  (cd "$WORKTREE/rust" && cargo test -q -p nudge-front-app -- "$pin" --exact) >> "$LOG" 2>&1
-  echo $?
+  run_pin "$1"
 }
 
 flip() {
@@ -61,12 +71,12 @@ if text.count(old) != 1:
 open(path, "w").write(text.replace(old, new))
 PY
   rc=$(run_pin "$pin")
-  echo "FLIP_${index}_RC=$rc pin=$pin"
+  echo "FLIP_${index}_RC=$rc pin=$pin summary=$(summary)"
   git -C "$WORKTREE" checkout -- rust/crates/front-app/src/pages/chat.rs
-  echo "RESTORE_${index}_RC=$(baseline "$pin")"
+  echo "RESTORE_${index}_RC=$(baseline "$pin") summary=$(summary)"
 }
 
-echo "BASELINE_RC=$(baseline the_composer)"
+echo "BASELINE_RC=$(baseline the_composer_gate_reproduces_the_reference_send_conditions) summary=$(summary)"
 grep -c '^error' "$LOG" | sed 's/^/COMPILE_ERRORS=/'
 
 flip_css() {
@@ -83,9 +93,9 @@ if text.count(old) != 1:
 open(path, "w").write(text.replace(old, new))
 PY
   rc=$(run_pin "$pin")
-  echo "FLIP_${index}_RC=$rc pin=$pin"
+  echo "FLIP_${index}_RC=$rc pin=$pin summary=$(summary)"
   git -C "$WORKTREE" checkout -- rust/crates/front-app/assets/chat.css
-  echo "RESTORE_${index}_RC=$(baseline "$pin")"
+  echo "RESTORE_${index}_RC=$(baseline "$pin") summary=$(summary)"
 }
 
 flip 1 the_composer_gate_reproduces_the_reference_send_conditions \
