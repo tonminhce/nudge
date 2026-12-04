@@ -1,0 +1,16 @@
+{
+  "referenceSize": [
+    2880,
+    1800
+  ],
+  "nudgeSize": [
+    2880,
+    1800
+  ],
+  "sameSize": true,
+  "differentPixels": 92546,
+  "totalPixels": 5184000,
+  "differentRatio": 0.017852,
+  "tolerance": 8,
+  "diffImage": "/tmp/cs2-pairs/agents-light-diff.png"
+}

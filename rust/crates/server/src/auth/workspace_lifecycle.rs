@@ -1012,7 +1012,7 @@ async fn create_workspace(
     ))
 }
 
-async fn activate_workspace(
+pub(crate) async fn activate_workspace(
     State(state): State<AppState>,
     context: AuthContext,
 ) -> AuthResult<Json<Value>> {
@@ -1235,7 +1235,7 @@ fn uuid_from_universal_identifier(raw: &str) -> AuthResult<Uuid> {
     Uuid::parse_str(raw).map_err(|error| AuthError::internal(error.to_string()))
 }
 
-async fn impersonate(
+pub(crate) async fn impersonate(
     State(state): State<AppState>,
     context: AuthContext,
     Json(input): Json<ImpersonateInput>,
@@ -1493,7 +1493,7 @@ async fn resolve_credential_payload(state: &AppState, headers: &HeaderMap) -> Au
     ))
 }
 
-async fn stop_impersonation(
+pub(crate) async fn stop_impersonation(
     State(state): State<AppState>,
     headers: HeaderMap,
 ) -> AuthResult<Response> {

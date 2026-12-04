@@ -1,0 +1,169 @@
+{
+ "legs": [
+  {
+   "anim-phase": 2,
+   "offscreen": 0,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat",
+   "theme": "light",
+   "total": 8
+  },
+  {
+   "anim-phase": 2,
+   "offscreen": 0,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat",
+   "theme": "dark",
+   "total": 8
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 1,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat-thread",
+   "theme": "light",
+   "total": 7
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 1,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat-thread",
+   "theme": "dark",
+   "total": 7
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 0,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "inbox",
+   "theme": "light",
+   "total": 6
+  },
+  {
+   "anim-phase": 2,
+   "offscreen": 0,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "inbox",
+   "theme": "dark",
+   "total": 8
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 3,
+   "shell-inset": 6,
+   "structural": 96,
+   "structuralTop": {
+    "attribute/div:div.sixn1z5": 2,
+    "attribute/span:span._root_1qqt5_1": 6,
+    "style/width:div.s11skfdf": 2,
+    "tag/button:button._button_1tycy_1": 3,
+    "tag/div:div.-": 2,
+    "tag/path:path.-": 5,
+    "tag/span:span._icon_1tycy_223": 3,
+    "tag/svg:svg.tabler-icon": 3
+   },
+   "surface": "agents",
+   "theme": "light",
+   "total": 105
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 3,
+   "shell-inset": 6,
+   "structural": 96,
+   "structuralTop": {
+    "attribute/div:div.sixn1z5": 2,
+    "attribute/span:span._root_1qqt5_1": 6,
+    "style/width:div.s11skfdf": 2,
+    "tag/button:button._button_1tycy_1": 3,
+    "tag/div:div.-": 2,
+    "tag/path:path.-": 5,
+    "tag/span:span._icon_1tycy_223": 3,
+    "tag/svg:svg.tabler-icon": 3
+   },
+   "surface": "agents",
+   "theme": "dark",
+   "total": 105
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 0,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat-typing",
+   "theme": "light",
+   "total": 6
+  },
+  {
+   "anim-phase": 2,
+   "offscreen": 0,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat-typing",
+   "theme": "dark",
+   "total": 8
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 1,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat-thread-typing",
+   "theme": "light",
+   "total": 7
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 1,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat-thread-typing",
+   "theme": "dark",
+   "total": 7
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 0,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat-menu",
+   "theme": "light",
+   "total": 6
+  },
+  {
+   "anim-phase": 0,
+   "offscreen": 0,
+   "shell-inset": 6,
+   "structural": 0,
+   "structuralTop": {},
+   "surface": "chat-menu",
+   "theme": "dark",
+   "total": 6
+  }
+ ],
+ "totals": {
+  "anim-phase": 8,
+  "offscreen": 10,
+  "shell-inset": 84,
+  "structural": 192,
+  "total": 294
+ }
+}

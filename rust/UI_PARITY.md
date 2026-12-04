@@ -11766,17 +11766,32 @@ exactly the credentialed `POST` variants. The two `no-auth` legs - `403`, 92 B, 
 the independent confirmation that the unauthenticated arm is already at parity and the divergence sits
 in the caller's flags, not in guard order.
 
-## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-two open rows and one blocked pair, port anchors verified)
+## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-six open rows and one blocked pair, port anchors verified)
 
-Artifacts and the full write-up: `rust/parity/chat-surface-2/NOTES.md` §§1–9 with
+## Batch AC leg — chat-surface two-sided DOM pair (#201, twenty-six open rows and one blocked pair, port anchors verified)
+ c8ccc4c1
+
+Artifacts and the full write-up: `rust/parity/chat-surface-2/NOTES.md` §§1–11 with
 `rust/parity/chat-surface-2/artifacts/**` (reference half under `<theme>-<label>`, port half under
-`port-<theme>-<label>`; 876 tracked files / 49,428 KB / 31 dirs, `NOTES.md` §8.1), one instrument
+`port-<theme>-<label>`, the per-surface pair under `pairs/`; 934 tracked files / 50,520 KB / 32 dirs,
+`NOTES.md` §8.1), one instrument
 `capture-ai-ref.mjs` (`side=reference|port`) driven by `ref-run.sh` / `port-run.sh`, then compared by
-`diff-sides.py`, `geometry.py`, `icon-census.py`, `pixel-diff.sh`. The end-to-end command per half is
+`diff-sides.py`, `geometry.py`, `icon-census.py`, `pixel-diff.sh`, and paired surface-by-surface by
+`pair-diff.sh` → `pair-index.py` → `pair-classify.py`. The end-to-end command per half is
 `NOTES.md` §0.1; every leg's verdict is read from an rc marker echoed into its log, never from the
 wrapper's exit code. This appends **below** the
-`<!-- END GENERATED api-surface-diff -->` marker (`:6788` on this tip, and the file has exactly the two
+`<!-- END GENERATED api-surface-diff -->` marker (`:6811` on this tip, and the file has exactly the two
 marker lines so the guard can locate them), so the next differ run cannot clobber it.
+
+The pair run (`NOTES.md` §10) measures 14 legs — seven surfaces × two themes — through the repo's own
+`compare-chat-dom.py` and `compare-objects-plane-pixels.py`: **294 deltas, of which 84 are the one CSS
+rule in #201-x, 8 are capture-phase animation rects, 10 are parked off-screen anchors, and all 192
+remaining structural deltas are in the two `/agents` legs (#201-y)**. On the six surfaces the reference
+actually renders, the differ's node counts agree exactly (134/134, 32/32) and no structural delta
+survives that accounting, on either theme — a measurement result over those legs, not a parity claim
+about the states neither half could reach. The AI-settings plane was paired separately with the root
+substitution row #201-e forces (`NOTES.md` §10.1): **10,735 deltas over 12 legs and 5.76–9.93 %
+differing pixels, with no single-rule collapse** (#201-aa).
 
 Nothing here is a parity claim: every row is an OPEN difference or an explicitly uncapturable leg, and
 the three run states (queued / running / finished) were not observable on **either** half.
@@ -11806,6 +11821,10 @@ the three run states (queued / running / finished) were not observable on **eith
 | #201-v | reference-only glyphs on `/chat`: `chevron-right` — the section-title disclosure, `svg` at `[76.69, 104, 12×12]` inside `div.section-title-container` (the port's `div.drawer-section-label` at `[8, 96, 204×28]` has no disclosure control at all, `layout.rs:1096-1100`) — plus `layout-sidebar-left-collapse`, `tool`, `number-123`. Port-only names (`bell`, `sun`, `user`, `building-skyscraper`, `layout-dashboard`, `notes`, `target-arrow`, `file`, `checkbox`, `chevrons-left`, `pencil`) are mostly the seeded object rows and the drawer: the reference workspace lists one object (`number-123` at `[13,132,16×16]`, `a.navigation-drawer-item`), the port lists seven | icon census `python3 rust/parity/chat-surface-2/icon-census.py <theme>` (identical in light and dark, both halves); no `chevron-right` svg exists anywhere in the port's `/chat` dump (only `chevron-down` on the switcher and `chevrons-left` on collapse) | OPEN |
 | #201-w | the composer is static markup, not an editor: `contenteditable` lets the DOM accept text (`editorFinal.text = "probe"` on both halves) but no input path — `cdp-insertText`, `execCommand`, per-character `Input.dispatchKeyEvent` — flips any control, and the port never gains the reference's `ProseMirror-focused` class. `pmViewDesc` is `null` on both halves, so the residual the typing legs add (~6.6 k px light, ~26 k px dark, §9.7) is focus state the port cannot enter | `pages/chat.rs:246-268` (`ChatComposer`), `:252-262` the hard-coded `.tiptap` block; 0 hits for `tiptap\|prosemirror` in `crates/front-app/Cargo.toml` and `crates/front-ui/Cargo.toml`; `assets/chat.css:395-402` styles it visually only | OPEN |
 | #201-p | queued / running / finished run states: no observation on either half — the affordance-by-affordance pair is in `NOTES.md` §9.9 (queued list, streaming shimmer, disabled composer, spinner vs skeleton, progress ring) | same guard both halves (`AddQueryToEventStream` aborted on every navigation), no AI provider configured, empty thread list | BLOCKED pair, see `NOTES.md` §4 + §9.9 |
+| #201-x | the drawer/main separator sits on the wrong edge on the port, so the whole main area is 1 px narrower and shifted 1 px right: `.workspace-main { border-left: 1px solid … }` inside `@media (min-width: 769px)` eats into the `minmax(0, 1fr)` grid column (the drawer's own `border-right` is zeroed in the same block), and with `* { box-sizing: border-box }` the surface div measures `[221, 0, 1219, 900]` where the reference's `div[data-page-surface="main"]` measures `[220, 0, 1220, 900]`. Every descendant inherits `+1 x / −1 w`, which is why it is 6 deltas per leg (a `width` style delta plus a `geometry` delta on each of the first three pre-order nodes) and 84 of the 294 pair deltas | `front-app/assets/drawer-tabs.css:101-103` (the border) with `:93-99` (`border-right: 0`), `front-app/assets/style.css:17` and `:302` (`grid-template-columns: 220px minmax(0, 1fr)`), `front-app/src/pages/chat.rs:384`; reference drawer chain `div.sv8w7uw` `[0, 0, 220, 900]` | OPEN, one declaration (`NOTES.md` §10) |
+| #201-y | `/agents` was paired and is **not decidable two-sided**: the reference's main region is its own error card (`"Something went wrong"` / `"We could not load your Agents. Please try again later."`, 153 nodes / 139 visible) while the port renders a real 200-node agents page with an empty-state CTA (132 visible), so the 105 deltas per theme — 96 of them `structural` (32 `tag`, 45 `style`, 10 `attribute`, 3 `text`, 5 `geometry`) — measure an error boundary against a list. Both halves issued `FindManyAgents` and only `AddQueryToEventStream` was aborted by the read-only guard, so the failure is the reference's, not the instrument's | `artifacts/pairs/agents-{light,dark}.json` + `-pixel.json` (92,546 px / 1.785 % light, 90,945 px / 1.754 % dark vs ≤0.43 % on every chat leg), `NOTES.md` §10; deciding it needs one agent row in the READ-ONLY reference workspace | UNMEASURED pair (reference-side), not a residual |
+| #201-z | the run-queueing contract is complete on the port's server and has no consumer in the frontend tier: `send_result` returns `queued`, the queue is written, aged and promoted server-side, and six pins assert the semantics — but `pages/chat.rs` never issues a send (0 `queue` matches in 753 lines, 0 `sendChatMessage` anywhere in `crates/front-app/src/**`, 0 signals and 0 event handlers in the file), so no browser state can show a queued row. The reference's UI tier for the same behaviour is anchored in `NOTES.md` §11 (list mounted in the chat tab, collapse at 3, `Queued` header + remaining count, per-row `Remove queued message` gated by ownership/read-only, `sendChatMessage.queued` driving the optimistic row, subscription teardown clearing the family state) | server: `server/src/ai/chat.rs:285-299` (`send_result`), `:886`/`:892` (`write_queued_message` → `insert_queued_message`), `:986` (`oldest_queued_message`), `:1005` (`promote_queued_message`), `:1433`/`:1437` (has-backlog branch), `server/src/metadata/api/selection.rs:2354-2364` (`SendChatMessageResult`), pins `ai/chat.rs:2181`/`:2191-2195`/`:2962-3023`; frontend: `front-app/src/pages/chat.rs` (`:384` surface, `:295`/`:301`/`:313`/`:320` the literal disabled attributes, pins `:699-700`) | OPEN, frontend tier |
+| #201-aa | the AI-settings plane does **not** pair to zero: 12 legs (six screens × two themes) carry 10,735 deltas and 5.76–9.93 % differing pixels, and the shape of the residual is content, not styling — the port renders **one** panel for every URL (438 nodes, `Quick install / Manual configuration / Other clients`, on both the hash and the path form) while the reference changes content per hash (603 `#mcp` / 350 `#models` / 210 `#skills` / 9,193 `#tools` / 194 `#usage`); the reference's `#overview` falls back to the same install panel as `#mcp` (byte-different dumps, identical compared tree and identical pixel counts), and past index 438 the differ compares nothing, so those legs are a floor | `front-app/src/settings.rs:2749` (`leaf_tab_index`) and `:3356`–`:3560` (`AiSettings`, 0 route reads, 0 signals); the pair had to root the port at `main.workspace-main` because no settings node carries `data-page-surface` (#201-e); `artifacts/pairs-settings/` + `rust/parity/chat-surface-2/pair-settings.py`, `NOTES.md` §10.1 | OPEN, frontend tier |
 
 Measured pixel pairs (port vs reference, both halves 2880×1800 = 1440×900 @ DPR 2, so `sameSize: true`
 and no rescaling; `compare-objects-plane-pixels.py`, no colour-space conversion; 8 pairs × 2 tolerances =
@@ -11825,7 +11844,7 @@ and no rescaling; `compare-objects-plane-pixels.py`, no colour-space conversion;
 
 The light tolerance-2 figure is dominated by display-p3-vs-sRGB rendering of the *same* token colour
 (dark is not: 46 k vs 789 k); the tolerance-8 set is the same residual family the batch-S leg measured
-(15,234 px / 0.002939 after p3→sRGB, `:11038` on this tip). Two readings carry more than the totals: the
+(15,234 px / 0.002939 after p3→sRGB, `:11061` on this tip). Two readings carry more than the totals: the
 thread-route typing pair **is** the thread-route idle pair byte-for-byte, because neither half renders a
 composer at `/chat/<uuid>`; and typing adds ~6.6 k px (light) / ~26 k px (dark) on the `/chat` pair,
 which is the focus state recorded in #201-w rather than a different string — both editors hold `probe`
@@ -11833,10 +11852,14 @@ at the same rect `[472, 552, 718×24]`.
 
 Ownership: rows a–g and l are `front-app/assets/**` + one class/attribute in `settings.rs` — the
 frontend tier belongs to the ui-parity lane (`fa9e2d22-d141-5749-a422-4e9ff1a2c3da`), so they are
-reported here, not edited. Rows q–v are all `front-app/src/layout.rs` call sites (glyph name, an
+reported here, not edited. Row x is the same assets tier (`front-app/assets/drawer-tabs.css`) and is a
+one-declaration move. Row aa is the settings plane, the ui-parity lane's tier as well (`settings.rs`
+plus the missing `data-page-surface`, #201-e); it is reported, not edited. Rows q–v are all `front-app/src/layout.rs` call sites (glyph name, an
 `aria_hidden` prop, a wrapper span) — no `front-ui/**` change is needed, the glyphs and the prop already
-exist, so this is the same tier the ui-parity lane owns. Row w is the composer's missing editor and
-belongs to the `pages/chat.rs` owner. Rows i–k are the chat surface's missing data/reactive layer and
+exist, so this is the same tier the ui-parity lane owns. Rows w and z are the composer's missing editor
+and the queueing UI's missing frontend tier, both of which belong to the `pages/chat.rs` owner. Row y is
+not an ownership question: it needs a seeded agent in the reference workspace, which the read-only
+constraint puts on the coordinator. Rows i–k are the chat surface's missing data/reactive layer and
 need the `pages/chat.rs` owner plus the metadata-plane lanes (28 of the `/metadata` AI roots behind
 `BLOCKED-STUB`). Row h is a routing decision for the coordinator: one addressing form, not both.
 ## Core-plane `__schema` residuals that no ledger row scores (2026-12-04, lane `83964a70…`, tip `26a7124a`)

@@ -1,0 +1,110 @@
+{
+ "reference_nodes": 32,
+ "port_nodes": 32,
+ "deltas": [
+  {
+   "kind": "style",
+   "index": 0,
+   "reference": "div",
+   "property": "width",
+   "reference_value": "1220px",
+   "port_value": "1219px",
+   "detail": "div"
+  },
+  {
+   "kind": "geometry",
+   "index": 0,
+   "reference": "div",
+   "reference_value": [
+    220,
+    0,
+    1220,
+    900
+   ],
+   "port_value": [
+    221,
+    0,
+    1219,
+    900
+   ],
+   "detail": "div"
+  },
+  {
+   "kind": "style",
+   "index": 1,
+   "reference": "div",
+   "property": "width",
+   "reference_value": "1220px",
+   "port_value": "1219px",
+   "detail": "div/div"
+  },
+  {
+   "kind": "geometry",
+   "index": 1,
+   "reference": "div",
+   "reference_value": [
+    220,
+    0,
+    1220,
+    900
+   ],
+   "port_value": [
+    221,
+    0,
+    1219,
+    900
+   ],
+   "detail": "div/div"
+  },
+  {
+   "kind": "style",
+   "index": 2,
+   "reference": "div",
+   "property": "width",
+   "reference_value": "1220px",
+   "port_value": "1219px",
+   "detail": "div/div/div"
+  },
+  {
+   "kind": "geometry",
+   "index": 2,
+   "reference": "div",
+   "reference_value": [
+    220,
+    0,
+    1220,
+    900
+   ],
+   "port_value": [
+    221,
+    0,
+    1219,
+    900
+   ],
+   "detail": "div/div/div"
+  },
+  {
+   "kind": "geometry",
+   "index": 11,
+   "reference": "div",
+   "reference_value": [
+    1428,
+    -9999,
+    0,
+    0
+   ],
+   "port_value": [
+    1440,
+    -9999,
+    0,
+    0
+   ],
+   "detail": "div/div/div/div"
+  }
+ ],
+ "delta_count": 7,
+ "by_kind": {
+  "geometry": 4,
+  "style": 3
+ }
+}
