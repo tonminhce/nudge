@@ -123,5 +123,25 @@ echo "F4_RESTORE_RC=$F4_RESTORE_RC"
 [ "$F4_RC" -ne 0 ] || fail "F4 must go red"
 [ "$F4_RESTORE_RC" -eq 0 ] || fail "F4 restore must go green"
 
+echo "F5 drop the autofocus from the sort search field"
+python3 - "$RUST_SRC" <<'PY'
+import sys
+path = sys.argv[1]
+src = open(path).read()
+old = '                data-focus-ring="false"\n                autofocus\n'
+assert src.count(old) == 1
+open(path, 'w').write(src.replace(old, '                data-focus-ring="false"\n'))
+PY
+F5_RC=$(run_pin the_sort_popup_autofocuses_its_search_field F5 || echo $?)
+echo "F5_RC=$F5_RC"
+grep -E "^test .* FAILED|^test result:" "$LOG_DIR/flip-F5.log" || true
+restore
+cmp -s "$BASE_RUST" "$RUST_SRC" || fail "F5 restore"
+F5_RESTORE_RC=$(CARGO_TARGET_DIR="$TARGET_DIR" cargo test -j 2 -p nudge-front-app -- --test-threads=1 the_filter_ \
+    > "$LOG_DIR/flip-F5-restore.log" 2>&1 && echo 0 || echo $?)
+echo "F5_RESTORE_RC=$F5_RESTORE_RC"
+[ "$F5_RC" -ne 0 ] || fail "F5 must go red"
+[ "$F5_RESTORE_RC" -eq 0 ] || fail "F5 restore must go green"
+
 rm -rf "$SNAP_DIR"
-echo "FLIP_DONE all four legs went red and restored green"
+echo "FLIP_DONE all five legs went red and restored green"

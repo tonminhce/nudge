@@ -1,0 +1,9 @@
+VERIFY_START=09:51:49Z
+FMT_RC=0
+CLIPPY_RC=0
+CLIPPY_ERRORS=0
+MOD_RC=101
+MOD_RESULT=test result: FAILED. 138 passed; 4 failed; 0 ignored; 0 measured; 2484 filtered out; finished in 0.27s
+MOD_COMPILE_ERRORS=1
+FREE_KIB=24153536
+VERIFY_DONE=1

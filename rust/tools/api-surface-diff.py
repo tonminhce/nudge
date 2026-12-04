@@ -4846,9 +4846,14 @@ def compute_coverage(ref_surface, port_roots, port_types_by_name=None, registry=
                 pt = port_types_by_name.get(port_type_name or "")
                 if pt:
                     port_fields = pt["fields"]
-            if not port_fields:
-                continue
             total["dtoTypes"] += 1
+            if not port_fields:
+                # The port publishes no fields for this type: that is a MISS, not a comparison to
+                # skip. Counting it as a hit reported 100% dtoTypes coverage for a surface the port
+                # does not serve.
+                total["dtoFields"] += len(ref_type["fields"])
+                mismatched["dtoFields"] += len(ref_type["fields"])
+                continue
             hit["dtoTypes"] += 1
             for fname, fmeta in ref_type["fields"].items():
                 total["dtoFields"] += 1
@@ -6613,7 +6618,9 @@ REST_TODO_GROUPS = (
     ("/app/charge", "billing is a tracked todo cluster"),
     ("/app/credits", "billing is a tracked todo cluster"),
     ("/mcp", "the MCP server surface is a tracked todo cluster"),
-    ("/rest/ai/", "the AI generate-text surface is a tracked todo cluster"),
+    ("/rest/ai/", "POST /rest/ai/generate-text answers the reference's permission denial from "
+                  "routes/rest_app/ai_generate_text.rs; the generation handler is a tracked todo "
+                  "cluster owned by the ai lane"),
     ("/rest/generate-text", "the AI generate-text surface is a tracked todo cluster"),
     ("/webhooks/google", "connected-account sync webhooks are a tracked todo cluster"),
     ("/webhooks/microsoft", "connected-account sync webhooks are a tracked todo cluster"),
