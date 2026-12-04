@@ -19,7 +19,8 @@ pub(crate) fn test_config(pg_database_url: String) -> nudge_core::Config {
         server_url: "http://localhost:3996".to_string(),
         pg_database_url,
         pg_pool_max_connections: 4,
-        redis_url: "redis://127.0.0.1:6397".to_string(),
+        redis_url: std::env::var("TEST_REDIS_URL")
+            .unwrap_or_else(|_| "redis://127.0.0.1:6397".to_string()),
         redis_cache_prefix: String::new(),
         app_secret: "integration-test-secret".to_string(),
         encryption_key: None,

@@ -62,6 +62,15 @@
   live on `infra-db-1`. Never `docker stop`, `docker compose stop`, or `docker compose down` on them —
   the reference then answers `getaddrinfo ENOTFOUND infra-db-1` and the harness loses its database
   mid-run.
+- `nudge_workspace_test` is the **gate harness's** database. Before a lane runs any
+  `cargo test -p nudge-server` db_test, `pgrep -f test-workspace.sh` must return nothing: a flip script
+  that seeds or drops that database while a harness leg is running produces a red leg that is not a
+  code verdict.
+- Never hardcode a redis port in a test. The harness exports `TEST_REDIS_URL` for the port it actually
+  started and `query/runner/test_support.rs::test_config` honours it. An ambient `redis-server` left on
+  some other port is not part of the environment contract — that is how 16 redis legs went red on a
+  healthy gate. `Connection refused (os error 61)` in a harness log is the test redis, not the code;
+  `HARNESS_REDIS_REFUSALS=` stamps it, and it reads `0` on every green run.
 - A red harness leg is only a code verdict when the stamps say the environment held: `db_state=reachable`
   at the precheck, no `DB_TRANSITION=down@` line, `HARNESS_DB_STATE=reachable` at the end, and a `0` in
   `HARNESS_DB_LOSS_LINES`. Any of those wrong is an environment event — `docker start infra-db-1
