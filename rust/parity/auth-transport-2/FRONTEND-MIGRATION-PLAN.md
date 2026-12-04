@@ -233,3 +233,44 @@ path from a variable, so treat it as a floor. What this lane needs alongside MC'
 `cdce8697` already did for the parity token tools; replace the `/auth/me` 401 canary with a metadata-plane
 guard; drop the `restPort` entries for each retired route), owned by whoever owns the tooling —
 `rust/tools/**` is outside this lane's write set.
+
+## The 2 "no root either side" rows: `/auth/roles`, `/auth/workspace` — kept, with the live pair measured
+
+This tip's ledger has **31 `rest-route-extra` rows, 30 of them naming an `/auth/` path**
+(`grep -c 'rest-route-extra' UI_PARITY.md`, then the same filter with `auth/`). Of those, the two the
+`affd43a9` classification called *"no root either side"* are `UI_PARITY.md:7000`
+(`/auth/roles` get, `auth/routes.rs:27`) and `UI_PARITY.md:7014` (`/auth/workspace` post,
+`auth/workspace_lifecycle.rs:1577`). A differ row of this kind says *the port registers a route the
+reference cannot route for any method*, so no GraphQL root can close it — the only moves are "drop the
+registration" or "keep it and record why". (`/auth/workspace/activate` at `:7015` looks adjacent but is a
+different class: the port has a private `activate_workspace`, so a root + caller migration does close it.)
+
+**No caller exists.** `grep -rn "auth/roles|auth/workspace" rust/crates/front*` → 0 hits, so nothing in
+the frontend depends on either route.
+
+**The reference has no carrier either.** `/roles` appears in the reference schema only as the field
+`WorkspaceMember.roles` (the roles of one membership row), never as a root returning the workspace role
+catalog; and workspace creation is already reachable from the port's own metadata plane. Dropping the
+REST pair would remove a surface, not move it.
+
+**Live two-sided capture** — lane boot on `:3067` against seeded `nudge_ui_parity`, token minted over
+`signIn`, reference on `:3001`; artifact `/tmp/rw-keep.txt`:
+
+| probe | port | reference |
+| --- | --- | --- |
+| `GET /auth/roles`, parity token | **403** `{error, messages, statusCode}` | **404** |
+| `GET /auth/roles`, no token | **401** | — |
+| `POST /auth/workspace`, body `{}` | **400** `INVALID_INPUT` "Workspace name is required" | **404** |
+| `POST /auth/workspace`, no token | **401** | — |
+| `core.workspace` rows before / after the POST | 390 / **390** | 67 (untouched) |
+
+Two things the numbers settle. `GET /auth/roles` is permission-gated (`AuthContext` → `roles_json` at
+`auth/routes.rs:173`-`:181`) and answers **403 for the parity user, not the 200 I had assumed** when I
+tabled these rows — it is the REST view behind the port's API-key admin screen, a surface the reference
+does not ship. And the `POST /auth/workspace` probe is invalid by construction
+(`workspace_lifecycle.rs:922`-`:926` rejects an empty `displayName`), with the row census proving nothing
+was written, which is why it was safe to run against the fixture database.
+
+**Decision: keep both registrations.** They remain 2 permanently-open rows and that is the honest state.
+It also fixes the arithmetic for the next batch: of the 29 classified auth rows, those 2 will never move
+on root work, so the root-and-caller-blocked set that MC's stub roots can unlock is **27**, not 29.
