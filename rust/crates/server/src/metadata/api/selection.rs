@@ -17586,7 +17586,11 @@ mod tests {
                 .filter(|message| !patterns.iter().any(|pattern| message.contains(pattern)))
                 .collect::<Vec<String>>();
 
-            assert_eq!(selection_errors(query), Vec::<String>::new(), "{key} selection layer");
+            assert_eq!(
+                selection_errors(query),
+                Vec::<String>::new(),
+                "{key} selection layer"
+            );
             assert!(
                 other.iter().all(|message| {
                     message.contains("of required type")

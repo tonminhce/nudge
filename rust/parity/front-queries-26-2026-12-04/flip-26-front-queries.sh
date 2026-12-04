@@ -11,6 +11,8 @@ BK=/tmp/mc-flip-26-backup
 FILTER=every_metadata_query_the_frontend
 THRESHOLD=8000000
 
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/nudge-target-meta-converge}"
+
 command -v cargo >/dev/null 2>&1 || exit 3
 command -v python3 >/dev/null 2>&1 || exit 3
 
@@ -38,7 +40,7 @@ leg() {
     (cd "$ROOT/rust" && cargo test -j 2 -p nudge-server --lib -- "$FILTER") > "/tmp/mc-flip-26-$tag.log" 2>&1
     rc=$?
     cat "/tmp/mc-flip-26-$tag.log" >> "$LOG"
-    compile=$(grep -c "^error" "/tmp/mc-flip-26-$tag.log")
+    compile=$(grep -cE "^error\[E|could not compile" "/tmp/mc-flip-26-$tag.log")
     results=$(grep -c "^test result:" "/tmp/mc-flip-26-$tag.log")
     failed=$(grep -c "\.\.\. FAILED" "/tmp/mc-flip-26-$tag.log")
     echo "LEG[$tag] rc=$rc compile_error_lines=$compile test_result_lines=$results failed_lines=$failed" >> "$LOG"
@@ -62,7 +64,7 @@ for f in f1 f2 f3 f4 f5; do
     echo "CORRUPT_${f}_RC=$?" >> "$LOG"
     leg "$f-red"
     echo "FLIP_RED_RC[$f]=$?" >> "$LOG"
-    echo "RED_LEG_COMPILE_ERRORS[$f]=$(grep -c '^error' /tmp/mc-flip-26-$f-red.log)" >> "$LOG"
+    echo "RED_LEG_COMPILE_ERRORS[$f]=$(grep -cE '^error\[E|could not compile' /tmp/mc-flip-26-$f-red.log)" >> "$LOG"
     echo "RED_LEG_FAILED_TESTS[$f]=$(grep -c '\.\.\. FAILED' /tmp/mc-flip-26-$f-red.log)" >> "$LOG"
     restore "$f"
     leg "$f-green"

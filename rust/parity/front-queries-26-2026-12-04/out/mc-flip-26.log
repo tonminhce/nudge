@@ -1,0 +1,267 @@
+DISK avail=26632924KiB at=2026-12-04T03:17:39Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.86s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.12s
+
+LEG[pre-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+PRE_GREEN_RC=0
+CORRUPT_f1_APPLIED=1
+CORRUPT_f1_RC=0
+DISK avail=26529704KiB at=2026-12-04T03:17:50Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.61s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator stdout ----
+
+thread 'metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator' (42028506) panicked at crates/server/src/metadata/api/selection.rs:17604:9:
+assertion `left == right` failed: metadata roots the router never sends through validate
+  left: []
+ right: ["getRoles"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.12s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f1-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f1]=101
+RED_LEG_COMPILE_ERRORS[f1]=1
+RED_LEG_FAILED_TESTS[f1]=1
+RESTORED_DIFF_LINES[f1]=0
+DISK avail=26104156KiB at=2026-12-04T03:18:00Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.04s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.12s
+
+LEG[f1-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f1]=0
+CORRUPT_f2_APPLIED=1
+CORRUPT_f2_RC=0
+DISK avail=25971440KiB at=2026-12-04T03:18:10Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.38s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator stdout ----
+
+thread 'metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator' (42031015) panicked at crates/server/src/metadata/api/selection.rs:17589:13:
+assertion `left == right` failed: crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT selection layer
+  left: ["Cannot query field \"onboardingStatus\" on type \"User\".", "Cannot query field \"previousOnboardingStatus\" on type \"User\". Did you mean \"onboardingStatus\"?", "Cannot query field \"firstName\" on type \"User\". Did you mean \"lastName\"?", "Cannot query field \"lastName\" on type \"User\". Did you mean \"firstName\"?", "Cannot query field \"email\" on type \"User\".", "Cannot query field \"workspaceMember\" on type \"User\". Did you mean \"workspaceMembers\", \"workspaces\", or \"isWorkspaceCreator\"?"]
+ right: []
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f2-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f2]=101
+RED_LEG_COMPILE_ERRORS[f2]=1
+RED_LEG_FAILED_TESTS[f2]=1
+RESTORED_DIFF_LINES[f2]=0
+DISK avail=25670560KiB at=2026-12-04T03:18:20Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.40s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.12s
+
+LEG[f2-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f2]=0
+ROUNDTRIP_IDENTICAL=1
+CORRUPT_f3_APPLIED=1
+CORRUPT_f3_RC=0
+DISK avail=25359804KiB at=2026-12-04T03:18:29Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator stdout ----
+
+thread 'metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator' (42032520) panicked at crates/server/src/metadata/api/selection.rs:17512:9:
+assertion `left == right` failed: the frontend's metadata-plane root inventory changed
+  left: {"activateWorkspace", "commandMenuItems", "completeBookCallOnboardingStep", "createManyViewFields", "createOneAgent", "createValidationRule", "createView", "createViewField", "createViewFilter", "createViewFilterGroup", "createViewSort", "currentUser", "currentUserSessions", "deleteValidationRule", "destroyView", "destroyViewFilter", "destroyViewSort", "findApplicationRegistrationByClientId", "findManyAgents", "findOneAgent", "frontComponents", "getAuthTokensFromLoginToken", "getPageLayout", "getPageLayouts", "getPublicWorkspaceDataByDomain", "getRoles", "getViewFields", "getViews", "gettingStartedProgressRenamed", "listPlans", "navigationMenuItems", "objects", "sendInvitations", "signIn", "skipSyncEmailOnboardingStep", "updateGettingStarted", "updatePageLayoutWithTabsAndWidgets", "updateValidationRule", "updateView", "updateViewField", "updateWorkspaceMemberSettings", "validationRules"}
+ right: {"activateWorkspace", "commandMenuItems", "completeBookCallOnboardingStep", "createManyViewFields", "createOneAgent", "createValidationRule", "createView", "createViewField", "createViewFilter", "createViewFilterGroup", "createViewSort", "currentUser", "currentUserSessions", "deleteValidationRule", "destroyView", "destroyViewFilter", "destroyViewSort", "findApplicationRegistrationByClientId", "findManyAgents", "findOneAgent", "frontComponents", "getAuthTokensFromLoginToken", "getPageLayout", "getPageLayouts", "getPublicWorkspaceDataByDomain", "getRoles", "getViewFields", "getViews", "gettingStartedProgress", "listPlans", "navigationMenuItems", "objects", "sendInvitations", "signIn", "skipSyncEmailOnboardingStep", "updateGettingStarted", "updatePageLayoutWithTabsAndWidgets", "updateValidationRule", "updateView", "updateViewField", "updateWorkspaceMemberSettings", "validationRules"}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f3-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f3]=101
+RED_LEG_COMPILE_ERRORS[f3]=1
+RED_LEG_FAILED_TESTS[f3]=1
+RESTORED_DIFF_LINES[f3]=0
+DISK avail=25359716KiB at=2026-12-04T03:18:29Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.18s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.11s
+
+LEG[f3-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f3]=0
+ROUNDTRIP_IDENTICAL=1
+CORRUPT_f4_APPLIED=1
+CORRUPT_f4_RC=0
+DISK avail=25362624KiB at=2026-12-04T03:18:36Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator stdout ----
+
+thread 'metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator' (42033387) panicked at crates/server/src/metadata/api/selection.rs:17516:9:
+assertion `left == right` failed: metadata-plane query constant count
+  left: 49
+ right: 50
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f4-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f4]=101
+RED_LEG_COMPILE_ERRORS[f4]=1
+RED_LEG_FAILED_TESTS[f4]=1
+RESTORED_DIFF_LINES[f4]=0
+DISK avail=25362588KiB at=2026-12-04T03:18:36Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.84s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.11s
+
+LEG[f4-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f4]=0
+ROUNDTRIP_IDENTICAL=1
+CORRUPT_f5_APPLIED=1
+CORRUPT_f5_RC=0
+DISK avail=25344524KiB at=2026-12-04T03:18:42Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator stdout ----
+
+thread 'metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator' (42034229) panicked at crates/server/src/metadata/api/selection.rs:17542:21:
+crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT no longer sends the inventoried piece: query CurrentUserOnboardingFlow { currentUser { onboardingStatus previousOnboardingStatus Zz
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f5-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f5]=101
+RED_LEG_COMPILE_ERRORS[f5]=1
+RED_LEG_FAILED_TESTS[f5]=1
+RESTORED_DIFF_LINES[f5]=0
+DISK avail=25344528KiB at=2026-12-04T03:18:42Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.95s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.11s
+
+LEG[f5-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f5]=0
+DISK avail=25348244KiB at=2026-12-04T03:18:48Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2577 filtered out; finished in 0.11s
+
+LEG[final-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FINAL_GREEN_RC=0
+DISK avail=25348248KiB at=2026-12-04T03:18:49Z
+FMT_CHECK_RC=0
+DISK avail=25348184KiB at=2026-12-04T03:18:51Z
+CLIPPY_RC=0
+CLIPPY_WARNING_LINES=0
+SEL_LINES_AFTER=   17639
+INV_MD5_AFTER=e09c88981091193bb165bc87ffc502a2
+FLIP_DONE=2026-12-04T03:18:59Z
+
+# corrected 2026-12-04T03:2x: the inline RED_LEG_COMPILE_ERRORS grep counted cargo's
+# "error: test failed" summary line; the true discriminator is ^error[E or could not compile.
+CORRECTED_RED_LEG_COMPILE_ERRORS[f1]=0
+RED_LEG_PANIC_LINE[f1]=selection.rs:17604:9
+RED_LEG_ASSERTION[f1]=metadata roots the router never sends through validate
+CORRECTED_RED_LEG_COMPILE_ERRORS[f2]=0
+RED_LEG_PANIC_LINE[f2]=selection.rs:17589:13
+RED_LEG_ASSERTION[f2]=crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT selection layer
+CORRECTED_RED_LEG_COMPILE_ERRORS[f3]=0
+RED_LEG_PANIC_LINE[f3]=selection.rs:17512:9
+RED_LEG_ASSERTION[f3]=the frontend's metadata-plane root inventory changed
+CORRECTED_RED_LEG_COMPILE_ERRORS[f4]=0
+RED_LEG_PANIC_LINE[f4]=selection.rs:17516:9
+RED_LEG_ASSERTION[f4]=metadata-plane query constant count
+CORRECTED_RED_LEG_COMPILE_ERRORS[f5]=0
+RED_LEG_PANIC_LINE[f5]=selection.rs:17542:21
+RED_LEG_ASSERTION[f5]=crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT no longer sends the inventoried piece: query CurrentUserOnboardingFlow { currentUser { onboardingStatus previousOnboardingStatus Zz
