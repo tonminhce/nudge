@@ -69,10 +69,6 @@ pub fn placeholder_class(is_empty: bool) -> Option<&'static str> {
     is_empty.then_some(CHAT_PLACEHOLDER_CLASSES)
 }
 
-/// The reference gate, verbatim from `SendMessageButton.tsx:78` and
-/// `useCanSendAiChatMessage.ts:12`: `!canSendAiChatMessage || aiChatInputIsEmpty || aiChatIsLoading`,
-/// with `canSendAiChatMessage = aiModels.length > 0 || isAiChatInboxEnabled`, and the tier button
-/// gated on `aiModels.length === 0` (`AiChatComposerActionsRow.tsx:47-52`).
 pub fn composer_controls(
     can_send: bool,
     models_available: bool,
@@ -89,9 +85,6 @@ pub fn tier_is_disabled(models_available: bool) -> bool {
     !models_available
 }
 
-/// Enter always dispatches the send path in the reference (`useAiChatEditor.ts:68-89` checks no
-/// run state); the split into run vs queued is the server's answer (`sendChatMessage.queued`), so
-/// the frontend only routes on whether a run is already in flight.
 pub fn send_route(can_send: bool, draft: &str, is_running: bool) -> ChatSendRoute {
     if !can_send || draft_is_empty(draft) {
         ChatSendRoute::Blocked
