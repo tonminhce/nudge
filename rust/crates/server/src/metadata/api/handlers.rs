@@ -265,6 +265,9 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             crate::ai::dispatch(ctx).await
         }
         "resendWorkspaceInvitation" if !ctx.is_query => resend_workspace_invitation_root(ctx).await,
+        name if super::service::upload_permission_gate_root(name) && !ctx.is_query => {
+            super::service::upload_root(ctx).await
+        }
         name if super::service::stub_root(name).is_some() => stub_root(ctx).await,
         _ => Err(GraphQlError::validation(format!(
             "Cannot query field \"{operation_name}\" on type."
@@ -281,6 +284,15 @@ pub async fn dispatch(ctx: &OperationContext<'_>) -> ResponsePayload {
             };
 
             ResponsePayload::data(json!({ ctx.selection.response_key(): projected }))
+        }
+        Err(error)
+            if super::service::guard_denial_carries_null_data(operation_name, error.code) =>
+        {
+            let mut payload = ResponsePayload::errors(vec![error]);
+
+            payload.data = Some(Value::Null);
+
+            payload
         }
         Err(error) if super::selection::root_declares_nullable_data(operation_name) => {
             let mut payload = ResponsePayload::errors(vec![error]);

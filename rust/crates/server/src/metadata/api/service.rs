@@ -2358,6 +2358,123 @@ pub async fn assert_permission_flag(
     Ok(())
 }
 
+const OAUTH_ONLY_APPLICATION_SOURCE_TYPE: &str = "oauth-only";
+
+pub fn upload_permission_gate_root(name: &str) -> bool {
+    matches!(name, "createFileUpload" | "completeFileUpload")
+}
+
+fn upload_accepted_flags(operation_name: &str, folder: Option<&str>) -> &'static [&'static str] {
+    if operation_name == "completeFileUpload" {
+        return &["UPLOAD_FILE"];
+    }
+    if folder == Some("CorePicture") {
+        &[
+            "UPLOAD_FILE",
+            "WORKSPACE",
+            "WORKSPACE_MEMBERS",
+            "PROFILE_INFORMATION",
+        ]
+    } else {
+        &["UPLOAD_FILE"]
+    }
+}
+
+fn workspace_is_activating(status: &str) -> bool {
+    matches!(status, "PENDING_CREATION" | "ONGOING_CREATION")
+}
+
+fn folder_requires_scoped_application(folder: Option<&str>) -> bool {
+    folder == Some("AppTarball")
+}
+
+fn gate_checks_workspace_activation(operation_name: &str) -> bool {
+    operation_name == "createFileUpload"
+}
+
+pub fn guard_denial_carries_null_data(operation_name: &str, code: &'static str) -> bool {
+    upload_permission_gate_root(operation_name) && code == super::errors::FORBIDDEN
+}
+
+async fn calling_application_is_scoped(state: &AppState, application_id: Uuid) -> bool {
+    let source_type = sqlx::query_scalar::<_, String>(
+        "SELECT \"sourceType\" FROM core.\"application\" WHERE id = $1",
+    )
+    .bind(application_id)
+    .fetch_optional(&state.core_pool)
+    .await
+    .unwrap_or_default();
+
+    source_type.as_deref() != Some(OAUTH_ONLY_APPLICATION_SOURCE_TYPE)
+}
+
+pub async fn assert_file_upload_permission(ctx: &OperationContext<'_>) -> Result<(), GraphQlError> {
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
+    let folder = ctx.selection.argument("fileFolder").and_then(Value::as_str);
+    if folder_requires_scoped_application(folder) {
+        if let Some(application) = &auth.application {
+            if calling_application_is_scoped(ctx.state, application.application_id).await {
+                return Err(crate::ai::errors::permission_flag_denied());
+            }
+        }
+    }
+    if gate_checks_workspace_activation(&ctx.selection.name) {
+        let status = sqlx::query_scalar::<_, String>(
+            "SELECT \"activationStatus\"::text FROM core.\"workspace\" WHERE id = $1",
+        )
+        .bind(ctx.workspace_id)
+        .fetch_optional(&ctx.state.core_pool)
+        .await
+        .map_err(|error| GraphQlError::internal(error.to_string()))?;
+        if status.is_some_and(|status| workspace_is_activating(&status)) {
+            return Ok(());
+        }
+    }
+    let accepted = upload_accepted_flags(&ctx.selection.name, folder);
+    let permissions =
+        crate::permissions::current_user_workspace_permissions_for_auth(ctx.state, auth)
+            .await
+            .map_err(GraphQlError::from)?;
+    let granted = permissions
+        .as_ref()
+        .and_then(|permissions| permissions.get("permissionFlags"))
+        .and_then(Value::as_array);
+    if granted.is_some_and(|flags| {
+        flags.iter().any(|candidate| {
+            candidate
+                .as_str()
+                .is_some_and(|key| accepted.contains(&key))
+        })
+    }) {
+        return Ok(());
+    }
+    Err(crate::ai::errors::permission_flag_denied())
+}
+
+pub async fn upload_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
+    assert_file_upload_permission(ctx).await?;
+    let auth = ctx
+        .auth
+        .ok_or_else(|| GraphQlError::unauthenticated("Authentication required"))?;
+
+    if ctx.selection.name == "createFileUpload" {
+        let principal = crate::file::upload::upload_principal(auth.user_id, auth.api_key_id);
+
+        return crate::file::upload::graphql_create_file_upload(
+            ctx.state,
+            ctx.workspace_id,
+            ctx.selection,
+            principal.as_deref(),
+        )
+        .await;
+    }
+
+    crate::file::upload::graphql_complete_file_upload(ctx.state, ctx.workspace_id, ctx.selection)
+        .await
+}
+
 pub fn inputs_argument(selection: &FieldSelection, variables: &Value) -> Vec<Value> {
     for candidate in [
         selection.argument("inputs").cloned(),
@@ -9182,6 +9299,497 @@ mod db_tests {
                 payload.to_json()
             );
         }
+    }
+
+    #[test]
+    fn the_upload_gate_accepts_the_reference_flag_sets() {
+        assert_eq!(
+            upload_accepted_flags("createFileUpload", Some("CorePicture")),
+            [
+                "UPLOAD_FILE",
+                "WORKSPACE",
+                "WORKSPACE_MEMBERS",
+                "PROFILE_INFORMATION"
+            ],
+            "the reference's CORE_PICTURE_UPLOAD_PERMISSION_FLAGS constant lists these four, in order"
+        );
+        assert_eq!(
+            upload_accepted_flags("createFileUpload", Some("FilesField")),
+            ["UPLOAD_FILE"],
+            "every folder other than CorePicture falls through to UPLOAD_FILE"
+        );
+        assert_eq!(
+            upload_accepted_flags("createFileUpload", None),
+            ["UPLOAD_FILE"],
+            "a createFileUpload call without the fileFolder argument is gated on UPLOAD_FILE"
+        );
+        assert_eq!(
+            upload_accepted_flags("completeFileUpload", Some("CorePicture")),
+            ["UPLOAD_FILE"],
+            "the AccessPolicyGuard on completeFileUpload lists UPLOAD_FILE only, with no folder branch"
+        );
+        assert!(upload_permission_gate_root("createFileUpload"));
+        assert!(upload_permission_gate_root("completeFileUpload"));
+        assert!(
+            !upload_permission_gate_root("abortFileUpload"),
+            "the reference declares no abortFileUpload root on either plane"
+        );
+        assert!(
+            !upload_permission_gate_root("completeWorkspaceLogoUpload"),
+            "the logo/picture upload siblings have their own guards and stay on the stub responder"
+        );
+        assert!(workspace_is_activating("PENDING_CREATION"));
+        assert!(workspace_is_activating("ONGOING_CREATION"));
+        assert!(
+            !workspace_is_activating("CREATED"),
+            "an activated workspace must reach the flag check, not the guard's early accept"
+        );
+        assert!(!workspace_is_activating("DISABLED"));
+        assert!(!workspace_is_activating("SUSPENDED"));
+        assert!(guard_denial_carries_null_data(
+            "createFileUpload",
+            "FORBIDDEN"
+        ));
+        assert!(guard_denial_carries_null_data(
+            "completeFileUpload",
+            "FORBIDDEN"
+        ));
+        assert!(
+            folder_requires_scoped_application(Some("AppTarball")),
+            "the reference's create guard takes its first branch only for the app-tarball folder"
+        );
+        assert!(
+            !folder_requires_scoped_application(Some("CorePicture")),
+            "a CorePicture upload is judged by its flag list, not by the calling application"
+        );
+        assert!(!folder_requires_scoped_application(Some("FilesField")));
+        assert!(!folder_requires_scoped_application(None));
+        assert!(
+            gate_checks_workspace_activation("createFileUpload"),
+            "only the create guard short-circuits a workspace still being created"
+        );
+        assert!(
+            !gate_checks_workspace_activation("completeFileUpload"),
+            "completeFileUpload is gated by the AccessPolicyGuard alone"
+        );
+        assert!(
+            !guard_denial_carries_null_data("completeWorkspaceLogoUpload", "FORBIDDEN"),
+            "the null data node is measured for the two gated roots only"
+        );
+        assert!(
+            !guard_denial_carries_null_data("createFileUpload", "BAD_USER_INPUT"),
+            "only the guard denial carries the null data node, not an argument refusal"
+        );
+    }
+
+    #[tokio::test]
+    async fn the_upload_gate_answers_the_measured_refusal_frame_on_both_planes() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("upload-gate-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the upload gate");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        let legs = [
+            (
+                "createFileUpload",
+                vec![
+                    ("filename", json!("p.txt")),
+                    ("size", json!(12)),
+                    ("fileFolder", json!("FilesField")),
+                ],
+            ),
+            (
+                "completeFileUpload",
+                vec![("fileId", json!(Uuid::new_v4().to_string()))],
+            ),
+        ];
+
+        for (name, arguments) in legs {
+            let payload =
+                run_field_with_auth(&state, workspace_id, name, arguments, false, Some(&auth))
+                    .await;
+
+            assert_eq!(
+                payload.errors.len(),
+                1,
+                "{name} must be refused by the permission gate rather than answered by the stub \
+                 responder: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].code,
+                "FORBIDDEN",
+                "{name} must surface the ai::errors::permission_flag_denied code: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].message,
+                "Entity performing the request does not have permission",
+                "{name} must carry the reference's refusal message: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].extensions["subCode"],
+                "PERMISSION_DENIED",
+                "{name} must carry the reference's refusal subCode: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].extensions["userFriendlyMessage"],
+                "User does not have permission.",
+                "{name} must carry the short friendly text the reference answers, not the guard's \
+                 long one: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.errors[0].extensions["code"],
+                "FORBIDDEN",
+                "{name} repeats the code inside extensions: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                crate::ai::errors::extension_keys(&payload.errors[0]).join(","),
+                "code,subCode,userFriendlyMessage",
+                "{name} must answer the extensions in the reference's key order: {}",
+                payload.to_json()
+            );
+            assert_eq!(
+                payload.data.as_ref(),
+                Some(&Value::Null),
+                "{name} must answer the bare null data node the reference's guard refusal carries: {}",
+                payload.to_json()
+            );
+        }
+
+        let ungated = run_field_with_auth(
+            &state,
+            workspace_id,
+            "completeWorkspaceLogoUpload",
+            vec![("fileId", json!(Uuid::new_v4().to_string()))],
+            false,
+            Some(&auth),
+        )
+        .await;
+
+        assert!(
+            ungated.errors.is_empty(),
+            "the logo sibling is not in the reference's measured gate set, so it must keep answering \
+             the stub responder: {}",
+            ungated.to_json()
+        );
+        assert!(
+            !matches!(ungated.data.as_ref(), Some(&Value::Null)),
+            "the null data node must not leak to an ungated root: {}",
+            ungated.to_json()
+        );
+    }
+
+    #[tokio::test]
+    async fn the_upload_gate_opens_for_a_role_holding_the_uploaded_file_flag() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let state = test_state(&url).await;
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("upload-flag-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the upload flag grant");
+
+        let (user_workspace_id, mut auth) =
+            member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        let before = run_field_with_auth(
+            &state,
+            workspace_id,
+            "completeFileUpload",
+            vec![("fileId", json!(Uuid::new_v4().to_string()))],
+            false,
+            Some(&auth),
+        )
+        .await;
+
+        assert_eq!(
+            before.errors.first().map(|error| error.code),
+            Some("FORBIDDEN"),
+            "the flagless caller is refused before any grant is made: {}",
+            before.to_json()
+        );
+
+        let role_id: Uuid =
+            sqlx::query_scalar("SELECT \"defaultRoleId\" FROM core.workspace WHERE id = $1")
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("read the test workspace default role");
+        let flag_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, (SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $2), \
+                     $3, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
+        )
+        .bind(flag_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .execute(&state.core_pool)
+        .await
+        .expect("create the UPLOAD_FILE permission flag");
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, \
+                     (SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $3), $5)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(flag_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("grant UPLOAD_FILE to the test role");
+        let targeted: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM core.\"roleTarget\" WHERE \"roleId\" = $1 AND \"userWorkspaceId\" = $2",
+        )
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("count the test member role targets");
+
+        if targeted == 0 {
+            sqlx::query(
+                "INSERT INTO core.\"roleTarget\" \
+                 (id, \"universalIdentifier\", \"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+                  \"applicationId\") \
+                 VALUES ($1, $2, $3, $4, $5, \
+                         (SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $3))",
+            )
+            .bind(Uuid::new_v4())
+            .bind(Uuid::new_v4())
+            .bind(workspace_id)
+            .bind(role_id)
+            .bind(user_workspace_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("target the test member with the granted role");
+        }
+
+        let file_id = Uuid::new_v4();
+        let after = run_field_with_auth(
+            &state,
+            workspace_id,
+            "completeFileUpload",
+            vec![("fileId", json!(file_id.to_string()))],
+            false,
+            Some(&auth),
+        )
+        .await;
+
+        assert_eq!(
+            after.errors.first().map(|error| error.code),
+            Some("NOT_FOUND"),
+            "the granted caller must reach the uploader's row lookup, whose own refusal is \
+             FileNotFound, rather than the guard's: {}",
+            after.to_json()
+        );
+        assert!(
+            after.errors[0].message.starts_with("File not found"),
+            "the constraint that fired after the grant must be the missing file row, not a \
+             permission rule: {}",
+            after.to_json()
+        );
+        assert_eq!(
+            after.errors[0].extensions["userFriendlyMessage"],
+            "File not found.",
+            "the uploader's friendly text must survive the move to this plane: {}",
+            after.to_json()
+        );
+    }
+
+    #[tokio::test]
+    async fn the_app_tarball_upload_denies_a_scoped_calling_application_on_the_metadata_plane() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let mut state = test_state(&url).await;
+        let storage_root =
+            std::env::temp_dir().join(format!("nudge-metadata-tarball-{}", Uuid::new_v4()));
+        let mut config = (*state.config).clone();
+        config.storage_local_path = storage_root.clone();
+        state.config = std::sync::Arc::new(config);
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("upload-tarball-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the tarball upload gate");
+
+        let (user_workspace_id, mut auth) =
+            member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+
+        let role_id: Uuid =
+            sqlx::query_scalar("SELECT \"defaultRoleId\" FROM core.workspace WHERE id = $1")
+                .bind(workspace_id)
+                .fetch_one(&state.core_pool)
+                .await
+                .expect("read the test workspace default role");
+        let application_id: Uuid = sqlx::query_scalar(
+            "SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1",
+        )
+        .bind(workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("read the test workspace custom application");
+        let flag_id = Uuid::new_v4();
+
+        sqlx::query(
+            "INSERT INTO core.\"permissionFlag\" \
+             (id, \"workspaceId\", \"applicationId\", \"universalIdentifier\", key, label, \
+              \"permissionType\") \
+             VALUES ($1, $2, $3, $4, 'UPLOAD_FILE', 'Upload files', 'TOOL')",
+        )
+        .bind(flag_id)
+        .bind(workspace_id)
+        .bind(application_id)
+        .bind(Uuid::new_v4())
+        .execute(&state.core_pool)
+        .await
+        .expect("create the UPLOAD_FILE permission flag");
+        sqlx::query(
+            "INSERT INTO core.\"rolePermissionFlag\" \
+             (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
+              \"permissionFlagId\") \
+             VALUES ($1, $2, $3, $4, $5, $6)",
+        )
+        .bind(Uuid::new_v4())
+        .bind(role_id)
+        .bind(workspace_id)
+        .bind(Uuid::new_v4())
+        .bind(application_id)
+        .bind(flag_id)
+        .execute(&state.core_pool)
+        .await
+        .expect("grant UPLOAD_FILE to the test role");
+        let targeted: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM core.\"roleTarget\" WHERE \"roleId\" = $1 AND \"userWorkspaceId\" = $2",
+        )
+        .bind(role_id)
+        .bind(user_workspace_id)
+        .fetch_one(&state.core_pool)
+        .await
+        .expect("count the test member role targets");
+
+        if targeted == 0 {
+            sqlx::query(
+                "INSERT INTO core.\"roleTarget\" \
+                 (id, \"universalIdentifier\", \"workspaceId\", \"roleId\", \"userWorkspaceId\", \
+                  \"applicationId\") \
+                 VALUES ($1, $2, $3, $4, $5, $6)",
+            )
+            .bind(Uuid::new_v4())
+            .bind(Uuid::new_v4())
+            .bind(workspace_id)
+            .bind(role_id)
+            .bind(user_workspace_id)
+            .bind(application_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("target the test member with the granted role");
+        }
+
+        let arguments = vec![
+            ("filename", json!("bundle.tar.gz")),
+            ("size", json!(4096)),
+            ("fileFolder", json!("AppTarball")),
+        ];
+
+        let scoped = run_field_with_auth(
+            &state,
+            workspace_id,
+            "createFileUpload",
+            arguments.clone(),
+            false,
+            Some(&with_application(&auth, application_id)),
+        )
+        .await;
+
+        assert_eq!(
+            scoped.errors.first().map(|error| error.code),
+            Some("FORBIDDEN"),
+            "the reference denies an AppTarball upload from a scoped calling application even when \
+             its role holds UPLOAD_FILE: {}",
+            scoped.to_json()
+        );
+
+        sqlx::query("UPDATE core.\"application\" SET \"sourceType\" = 'oauth-only' WHERE id = $1")
+            .bind(application_id)
+            .execute(&state.core_pool)
+            .await
+            .expect("make the calling application oauth-only");
+
+        let unscoped = run_field_with_auth(
+            &state,
+            workspace_id,
+            "createFileUpload",
+            arguments,
+            false,
+            Some(&with_application(&auth, application_id)),
+        )
+        .await;
+
+        assert_eq!(
+            unscoped.errors.len(),
+            0,
+            "an oauth-only application is not scoped, so the flag grant alone opens the gate and the \
+             uploader answers a target: {}",
+            unscoped.to_json()
+        );
+        assert!(
+            matches!(unscoped.data, Some(Value::Object(_))),
+            "the accepted caller must be answered with the uploader's data node, not the guard's \
+             bare null: {}",
+            unscoped.to_json()
+        );
+        let _ = std::fs::remove_dir_all(&storage_root);
+    }
+
+    fn with_application(
+        auth: &crate::auth::middleware::AuthContext,
+        application_id: Uuid,
+    ) -> crate::auth::middleware::AuthContext {
+        let mut caller = auth.clone();
+
+        caller.application = Some(crate::auth::middleware::ApplicationIdentity {
+            application_id,
+            application_authorization_id: None,
+            universal_identifier: None,
+            name: None,
+        });
+
+        caller
     }
 
     #[tokio::test]
