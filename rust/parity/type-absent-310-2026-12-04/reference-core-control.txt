@@ -1,0 +1,9 @@
+connect=http://127.0.0.1:3001/graphql host_header=ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 view=includeDeprecated:true
+RichText                 kind=OBJECT
+    field       blocknote                  String                   DEPRECATED(Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.)
+    field       markdown                   String                  
+    field       tiptap                     String                  
+RichTextFilterInput      kind=INPUT_OBJECT
+    inputField  blocknote                  StringFilter             DEPRECATED(Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.)
+    inputField  markdown                   StringFilter            
+    inputField  tiptap                     StringFilter            

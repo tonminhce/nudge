@@ -1,0 +1,24 @@
+connect=http://127.0.0.1:3001/metadata host_header=ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001 view=includeDeprecated:true
+RichTextBody             kind=OBJECT
+    field       blocknote                  String                   DEPRECATED(Use markdown or tiptap instead. This value is cleared whenever the field is written in another format.)
+    field       markdown                   String                  
+    field       tiptap                     String                  
+IndexFilter              kind=INPUT_OBJECT
+    inputField  and                        [IndexFilter!]          
+    inputField  or                         [IndexFilter!]          
+    inputField  id                         UUIDFilterComparison    
+    inputField  isCustom                   BooleanFieldComparison   DEPRECATED(Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.)
+RichText                 -> null
+RichTextFilterInput      -> null
+Index                    kind=OBJECT
+    field       id                         UUID!                   
+    field       name                       String!                 
+    field       isUnique                   Boolean!                
+    field       applicationId              UUID!                   
+    field       isSystemSideEffect         Boolean!                
+    field       indexWhereClause           String                  
+    field       indexType                  IndexType!              
+    field       createdAt                  DateTime!               
+    field       updatedAt                  DateTime!               
+    field       isCustom                   Boolean                  DEPRECATED(Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.)
+    field       indexFieldMetadataList     [IndexField!]!          
