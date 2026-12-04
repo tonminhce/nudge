@@ -64,11 +64,11 @@ pub struct Lit {
 
 impl Lit {
     pub fn position(&self) -> Option<(usize, usize)> {
-        (self.line > 0).then(|| (self.line, self.column))
+        (self.line > 0).then_some((self.line, self.column))
     }
 
     pub fn key_position(&self) -> Option<(usize, usize)> {
-        (self.key_line > 0).then(|| (self.key_line, self.key_column))
+        (self.key_line > 0).then_some((self.key_line, self.key_column))
     }
 }
 

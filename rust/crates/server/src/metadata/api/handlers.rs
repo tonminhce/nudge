@@ -6673,8 +6673,7 @@ mod tests {
 
         for blank in ["", "   "] {
             let error = super::check_user_email_argument(blank)
-                .err()
-                .expect("an empty email must be refused rather than answered as absent");
+                .expect_err("an empty email must be refused rather than answered as absent");
 
             assert_eq!(error.code, "BAD_USER_INPUT");
             assert_eq!(error.message, "email should not be empty");
