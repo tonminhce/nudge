@@ -1,0 +1,20 @@
+BOOT_READY=1 PORT=3075 seeded_identity=probe
+before=                    users=423 ws=501 methods=25 appTokens=1533
+PORT_TOKEN_len=427 signed_in=yes
+--- the nine OTP carriers, well-formed args, bogus values, parity bearer ---
+mutation { initiateOTPProvisioningForAuthenticatedUser { uri } }         error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+mutation { initiateOTPProvisioning(loginToken: "bogus", origin: "http:// error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+mutation { verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp:  error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+mutation { getAuthTokensFromOTP(otp: "000000", loginToken: "bogus", orig DATA {"getAuthTokensFromOTP": {"tokens": null}}
+mutation { getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recovery DATA {"getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {"isTwoFactorAuthentica
+mutation { generateTwoFactorAuthenticationBackupCodes { backupCodes } }  error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+query { twoFactorAuthenticationBackupCodeStatus { remainingBackupCodeCou error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+mutation { deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMe error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+mutation { generateTwoFactorAuthenticationRecoveryCode(userId: "00000000 error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+--- controls on the same boot and token ---
+query { currentUser { id email } }                                       error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+query { currentWorkspace { id } }                                        error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+mutation { definitelyNotARoot261 { uri } }                               error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Cannot query field "definitelyNotARoot261" on type "Mutation".
+query { twoFactorAuthenticationRecoveryStatus(userId: "00000000-0000-000 error=FORBIDDEN subCode=WORKSPACE_NOT_DEFINED msg=Could not retrieve workspace ID
+after=                     users=423 ws=501 methods=25 appTokens=1534
+PROBE_DONE

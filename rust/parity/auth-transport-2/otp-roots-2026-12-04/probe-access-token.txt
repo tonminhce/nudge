@@ -1,0 +1,21 @@
+BOOT_READY=1 PORT=3075 identity=probe
+before=                  users=423 ws=501 methods=25 appTokens=1536
+signIn loginToken_len=450 workspace_id_present=yes
+ACCESS_TOKEN_len=590 type=ACCESS workspaceId_claim=True
+--- nine OTP carriers, workspace-scoped ACCESS token, well-formed args, bogus values ---
+mutation { initiateOTPProvisioningForAuthenticatedUser { uri } }           DATA {"initiateOTPProvisioningForAuthenticatedUser": {"uri": null}}
+mutation { initiateOTPProvisioning(loginToken: "bogus", origin: "http://lo DATA {"initiateOTPProvisioning": {"uri": null}}
+mutation { verifyTwoFactorAuthenticationMethodForAuthenticatedUser(otp: "0 DATA {"verifyTwoFactorAuthenticationMethodForAuthenticatedUser": {"success"
+mutation { getAuthTokensFromOTP(otp: "000000", loginToken: "bogus", origin DATA {"getAuthTokensFromOTP": {"tokens": null}}
+mutation { getAuthTokensFromTwoFactorAuthenticationRecoveryCode(recoveryCo DATA {"getAuthTokensFromTwoFactorAuthenticationRecoveryCode": {"isTwoFactor
+mutation { generateTwoFactorAuthenticationBackupCodes { backupCodes } }    DATA {"generateTwoFactorAuthenticationBackupCodes": {"backupCodes": null}}
+query { twoFactorAuthenticationBackupCodeStatus { remainingBackupCodeCount DATA {"twoFactorAuthenticationBackupCodeStatus": {"remainingBackupCodeCount
+mutation { deleteTwoFactorAuthenticationMethod(twoFactorAuthenticationMeth DATA {"deleteTwoFactorAuthenticationMethod": {"success": null}}
+mutation { generateTwoFactorAuthenticationRecoveryCode(userId: "00000000-0 DATA {"generateTwoFactorAuthenticationRecoveryCode": {"recoveryCode": null,
+--- controls, same boot and token ---
+query { currentUser { id email } }                                         DATA {"currentUser": {"id": "a3eaa482-0011-4dc3-92a2-86641897c56e", "email"
+query { currentWorkspace { id } }                                          DATA {"currentWorkspace": {"id": "56dd297d-d764-4463-a8cb-c32c7e61975a"}}
+mutation { definitelyNotARoot261 { uri } }                                 error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Cannot query field "definitelyNotARoot261" on type "Mutation".
+query { apiKeys { totalCount } }                                           error=GRAPHQL_VALIDATION_FAILED subCode=None msg=Cannot query field "totalCount" on type "ApiKey".
+after=                   users=423 ws=501 methods=25 appTokens=1538
+PROBE_DONE

@@ -232,14 +232,20 @@ the two pre-merge runs (`me2`, `me3`) were byte-identical at 427 checks / 4 fail
 (`test-workspace.sh` pid 47219) was live throughout, so no canonical harness leg and no ledger
 re-measure happened here (§7).
 
-## 10. Next group, census only (no work done)
+## 10. Next group, census only (no work done) — **SUPERSEDED, read `../otp-roots-2026-12-04/NOTE.md`**
+
+The claim below that none of the nine OTP roots is a stub is **wrong**: I read 60 lines of a table that
+runs 1,706 (`service.rs:12361`-`:14067`, 288 names). All nine are `STUB_ROOTS` entries with no dispatch
+arm, so the group is blocked on the metadata lane. The corrected measurement, including the live
+ACCESS-token probe that shows the stub answers, is in `otp-roots-2026-12-04/NOTE.md`. Kept here rather
+than deleted so the error and its correction are both visible.
 
 `/auth/otp` x9 (`two_factor.rs:1845`-`:1853`) is the next block in the agreed order, and nothing in it
 is stub-blocked: the nine carriers named at `build-rest-route-artifact.py:51`-`:59` each appear as a
 root-name literal inside `metadata/api/**` (4-6 hits apiece; `:60`/`:61` are the two already-`REMOVED`
-recovery paths), and **none** of the nine is in `STUB_ROOTS` (`service.rs:12361`, 12 entries: eight
-`agentChat*`/`agentRun*`, two `aiChat*`, plus `apiKey` and `apiKeys`). A literal being present is not
-yet proof of a live arm — the per-root `200 data` probe is part of the otp close, not of this census.
+recovery paths), and — the false part, see the banner — I asserted "**none** of the nine is in
+`STUB_ROOTS` (`service.rs:12361`, 12 entries)". A literal being present is not proof of a live arm; the
+`otp-roots` note carries the live probe.
 Callers: 19 legs in `tools/e2e/two-factor.inc.sh`, 6 mapping lines in the artifact builder, 0 in
 `front-app`/`front-core`. The 9 hits under `rust/crates` are the registrations themselves, not callers.
 
