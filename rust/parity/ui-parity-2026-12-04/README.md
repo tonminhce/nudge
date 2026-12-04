@@ -367,6 +367,77 @@ port={"/objects/people/:id":5}"); this lane re-measured it against today's tip.
 
 ---
 
+## The empty states (`record_empty_state.rs`) — two-sided
+
+`empty-state-{reference,port}-empty-2026-12-04.json` (+ PNGs), captured on
+`/objects/opportunities`, the one grid that is empty on both sides:
+
+| | reference | port (before) | port (after) |
+|---|---|---|---|
+| illustration (`parallax`) | the "no record" parallax plate | identical | identical |
+| title | `Add your first Opportunity` | identical | identical |
+| subtitle | `Use our API or add your first Opportunity manually` | identical | identical |
+| action | `+ Add a Opportunity` | identical | identical |
+| column header row | **present** (checkbox, Name, Amount, Created by, Close date, Company, Point of Contact, `+`) | **absent** | present when the view's columns are known |
+
+The port's empty branch replaced the whole table; it now keeps the header row for the table
+view (`record_grid_empty_body`, the same way the loading branch renders the head). Pin
+`the_empty_grid_keeps_the_column_header_row`; flip-proven by `flip-empty-states.sh` (E1 `rc 101`,
+restore `rc 0`, byte-identical).
+
+**Live-proof ceiling:** the port's parity workspace was seeded before `opportunity` was added to
+`rust/crates/server/src/standard_objects.rs:234`, so the port's `/metadata` publishes 10 objects
+without `opportunity` and the grid has no columns to render. Re-seeding the parity workspace (or
+backfilling the object) restores the live pair — not this lane's file.
+
+## The keyboard shortcut map (`hotkeys.rs`) — two-sided
+
+`hotkey-map-{reference,port}.json`:
+
+| key | reference | port | verdict |
+|---|---|---|---|
+| `mod+k` | the command menu opens, focus into its search input | the command menu opens, focus into `command-menu-input` | MATCH |
+| `f` | nothing | nothing | MATCH (no filter shortcut on either side) |
+| `shift+/` | opens the **Keyboard shortcuts** dialog | nothing | OPEN — feature gap |
+| `ArrowDown` | a *visual* row focus; `activeElement` stays `BODY` | DOM focus moves onto the row | OPEN — the row-focus model differs |
+| `Enter` on a row | nothing (the reference opens a record on click) | opens the side panel **as a route** | OPEN — the #216(d) root cause |
+| `Tab` trail | `a._chip_i928o_1` → `div` → `div` → `div` | `body` → `div.t-popover-trigger` → `button.drawer-header-button` → `button.drawer-header-button` | OPEN |
+
+The `shift+/` shortcut-help dialog is a missing surface (the port's `hotkeys.rs` is a parser with
+no help surface), not a wrong binding. Upstream it is the keyboard-shortcuts dialog.
+
+---
+
+## #221 — the record-row drag
+
+**The premise corrected.** The port's record-row drag is not an unwired slice: the cut at
+`4255a549` removed the old position helpers from `record_order.rs`, and the tree now carries a
+live implementation in `record_index.rs` (`record_row_drag_enabled`, `record_row_positions`,
+`dropped_record_position`, `record_row_drop`, `reorder_records`, `install_row_drag_listeners`
+and the commit handler that reorders the rows and writes the new fractional `position` to the
+server). The pins at `records.rs:2012`/`:2024`/`:2032`/`:2046` are **column**-drag pins
+(`column_drag_destination`, `dragged_view_field_position`) — they pin no live row-drag
+behaviour.
+
+**Two-sided measurement** (`row-drag-{reference,port}.json`, `row-drag-port-companies.json`,
+`row-counts-{reference,port}.json`, the PNGs):
+
+| leg | reference | port (before) | port (after) |
+|---|---|---|---|
+| the drag image | a **clone row** follows the pointer (`pointer-events: none`, opacity 1, the handle marked `data-dragging="true"`) | the **original row** was translated with the pointer | a clone row (`record-table-row-clone`) follows the pointer, `pointer-events: none`, the handle marked `data-dragging="true"` |
+| the dragged source | stays in place at **opacity 0.3** | followed the pointer at opacity 0.6 | stays in place at **opacity 0.3** |
+| the drop seam | the element below the dragged row moves down **8px** | no gap | the rows at/after the seam move down **8px** |
+
+Pin `a_dragged_row_leaves_a_dimmed_source_and_a_following_clone`; flip-proven by
+`flip-row-drag.sh` (D1 the clone rendered as a plain row, D2 the source not dimmed, D3 the seam
+gap closed — each `rc 101`, each restore `rc 0` and byte-identical).
+
+**Ceiling:** no grid on either side renders more than one row (reference: people 1, probes 1,
+the rest 0; port: people 1, companies 2, the rest 0), so the reorder + persistence legs cannot be
+compared — closing those needs a reference view with two rendered rows.
+
+---
+
 ## Open rows (not closed by this lane)
 
 1. **The reference's Filter dropdown does not restore focus on Escape** (focus lands on `body`);
