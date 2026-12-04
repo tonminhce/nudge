@@ -11452,10 +11452,10 @@ order of the two guards is not what the row is measuring.
 | `AI` is a tool-bucket flag | `"AI"` is the first entry of `TOOL_PERMISSION_FLAGS`, `rust/crates/server/src/permissions/model.rs:44` |
 | tool-bucket flags are granted by the wide-access boolean | `has_permission_flag` = explicit row `|| role.can_access_all_tools`, `rust/crates/server/src/permissions/settings.rs:25-32`; per-role set built at `permissions/loader.rs:393,418`; consumed by `current_user_workspace_permissions_for_auth` at `settings.rs:184-196` |
 | the port's Admin has that boolean ON | `psql nudge_ui_parity`: `Admin canAccessAllTools=true canUpdateAllSettings=true`, `Member ...=false` (workspace `225e7928-…`, 2 rows) - and the column is set by the test-support promotion at `rust/crates/server/src/metadata/api/test_support.rs:51-58` (`UPDATE core.role SET "canUpdateAllSettings" = true, "canAccessAllTools" = true`), NOT by the port's product default |
-| the port's product default is OFF | the workspace-activation insert `rust/crates/server/src/auth/service.rs:169-182` writes no `canAccessAllTools` column, and the DDL default is `false` (`rust/crates/server/src/migrations/core/20260101000100_core_baseline.sql:1578`) |
+| the port's product default is OFF | both workspace-activation inserts write no `canAccessAllTools` column - `rust/crates/server/src/auth/service.rs:169-175` and the copy now on the merged tip at `rust/crates/server/src/auth/workspace_lifecycle.rs:1114-1120` - and the DDL default is `false` (`rust/crates/server/migrations/core/20260101000100_core_baseline.sql:1578`, mirrored in `rust/baseline/core-2.61.0.sql:1943`) |
 | the promotion, not the default, is the whole difference | `select label, "canAccessAllTools", count(*) from core.role group by 1,2` → `Admin false` **59 rows**, `Admin true` **6 rows**; the six are the parity workspace plus five `Aggregate Parity` workspaces created 2026-12-03 09:37-09:47 |
 | the reference's deployed Admin has it OFF | read-only GraphQL on `:3001` (`getRoles { label universalIdentifier isEditable canAccessAllTools }`, then `getRole(id:) { … permissionFlags { flag } }`) → `Admin canAccessAllTools=false canUpdateAllSettings=true isEditable=true permissionFlags=[]`, `Member canAccessAllTools=false`, workspace `146e25fe-b7ca-4e0d-8e59-2c51e63d27e2` |
-| the reference's 2.61.0 SOURCE default is ON | `packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/utils/role-metadata/create-standard-flat-role-metadata.util.ts:19` (`canAccessAllTools: true`, and `isEditable: false` at `:17`); `role.service.ts:510` grants the same to Member - so the deployed row, which reports `isEditable=true`, is not that builder's output. Our own tooling does not write it: `rust/tools/seed-reference.py` (58 lines) never mentions a role |
+| the reference's 2.61.0 SOURCE default is ON | `packages/twenty-server/src/engine/workspace-manager/twenty-standard-application/utils/role-metadata/create-standard-flat-role-metadata.util.ts:19` (`canAccessAllTools: true`, and `isEditable: false` at `:17`, `icon: 'IconUserCog'` at `:16`); `role.service.ts:510` grants the same to Member, `:617` denies it to Guest, `build-workspace-custom-application-flat-role.util.ts:33` grants it - so no 2.61.0 builder leaves the Admin's tool access off. The deployed row reports `isEditable=true` and an empty icon, which is exactly the legacy DDL default pair (`database/typeorm/core/legacy-typeorm-migrations-do-not-add/common/1700140427984-setupMetadataTables.ts:117`: `"canAccessAllTools" boolean NOT NULL DEFAULT false`, `"isEditable" boolean NOT NULL DEFAULT true`) - deployment state predating the standard builder, not its output. Our own tooling does not write it: `rust/tools/seed-reference.py` (58 lines) never mentions a role |
 | the rules themselves agree | upstream `has-role-wide-access-to-permission-flag.util.ts` is `TOOL_PERMISSION_FLAGS.includes(flag) ? canAccessAllTools : canUpdateAllSettings`, and `is-permission-flag-granted-to-flat-role.util.ts` ORs it with the explicit rows - the port's `settings.rs:25-32` is that same expression |
 
 So the port's AI gate is behaving as both stacks' code says it should: the credential carries a role
@@ -11475,11 +11475,26 @@ UPDATE core.role SET "canAccessAllTools" = false
 `canUpdateAllSettings` stays `true` (the reference's deployed row reports `true`), Member is already
 `false`, and `core."rolePermissionFlag"` holds 0 rows on both sides, so that single boolean is the
 entire difference between the two probe identities. The owner is the coordinator: `rust/tools/**` and
-`metadata/api/**` are outside this lane's files. **The trap to know about**: the promotion at
+`metadata/api/**` are outside this lane's files. **The fixture script is not the writer** - measured on
+the merged tip, `rust/tools/seed-parity-fixture.py` (358 lines) contains no `core.role`, no `Admin` and
+no `canAccessAllTools` string at all, so editing it cannot change this column. Every writer that does
+set it, and where it sits:
+
+| writer | effect on the probe identity |
+| --- | --- |
+| `rust/crates/server/src/metadata/api/test_support.rs:51-58` | `UPDATE core.role SET "canUpdateAllSettings" = true, "canAccessAllTools" = true` for the `STANDARD_ADMIN_ROLE_UNIVERSAL_IDENTIFIER` row, on **every** `fixture()` call - the only thing that makes the parity Admin `true` |
+| `rust/crates/server/src/query/record_export.rs:1340` | promotes `canAccessAllTools = true` for the seeded workspace's `defaultRoleId` inside a test, and `:1721` sets it back to `false` - a test-local flip that proves the flag is the deciding input |
+| `rust/crates/server/src/workflow/test_support.rs:107-122` | INSERTs a role with `canAccessAllTools` bound to `true` (test-only, fresh role) |
+| `rust/crates/server/src/standard_application/definitions.rs:42-54` | the port's standard-application Admin row declares `canAccessAllTools=true`, `isEditable=false` - ruled out as the parity row's origin because the live row reports `isEditable=t`, `icon=''`, `canBeAssignedToAgents=t` |
+| `rust/crates/server/src/auth/service.rs:169-175`, `rust/crates/server/src/auth/workspace_lifecycle.rs:1114-1120` | the product's workspace-activation Admin inserts, which omit the column and therefore take the DDL `false` |
+
+**The trap to know about**: the promotion at
 `metadata/api/test_support.rs:51-58` re-applies the pair on every `fixture()` call, and the five
 `Aggregate Parity` workspaces dated 2026-12-03 are the fingerprint of it having run against this
 database - so a fixture-side `UPDATE` is only durable if the promoting helper is scoped to
 `canUpdateAllSettings`, or the measure script re-asserts the value immediately before the probes.
+Scoping the helper is the change I would make, and the harness will name any metadata db_test that was
+quietly relying on wide tool access rather than an explicit `rolePermissionFlag` row.
 What will NOT close it honestly is a route-level override inside `ai_generate_text.rs` that ignores
 the port's own `permissionFlags` payload: that would make this one leg agree while every other
 AI-flag surface keeps the engine's answer, and it would be a route contradicting the permissions

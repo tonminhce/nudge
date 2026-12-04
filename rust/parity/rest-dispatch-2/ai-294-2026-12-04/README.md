@@ -115,8 +115,10 @@ supposed to be green — that round's numbers are void and are not reproduced ab
 
 ## Still open
 
-- Port-half HTTP capture: needs a rebuilt binary (cold build, ~30 min at `-j 2`).
-- Flips f3, f8, f9, f12 and the registration-decisive pin: same build.
+- The post-merge re-run of the pin battery: measured on the pre-merge tree `f773c3fb` (the base was
+  `c4004239`), and the merged tip `7c81dcbe` (main `df47c2d7` in) has not been re-tested because
+  `df -k /` reads 7,443,240 KiB free, under the 8,000,000 KiB build guard this lane operates under.
+  `rustfmt --edition 2021 --check` on the three files this lane owns reads rc 0 on the merged tree.
 - The AI-granted generation branch: the reference's handler reaches
   `AiDatasourceChatService.streamTextGeneration`, and the refusal for a missing model is
   unmeasurable with a GET-only or rejected-by-construction probe. Owned by the ai lane.
@@ -125,19 +127,26 @@ supposed to be green — that round's numbers are void and are not reproduced ab
 - Non-user principals (apiKey / oauthClient / application): a minted credential of those classes
   needs a write.
 - Differ: no leg scores this POST, so the row count does not move when this lands.
-- Surviving `framing` row on the merged tip `c4004239`:
+- Surviving `framing` row, re-read on the merged tip `df47c2d7`: exactly one, at
+  `rust/UI_PARITY.md:6756` -
   `| rest-framing | framing | framing | http 400 ct=application/json; charset=utf-8 len=111/111 |
-  http 200 ... len=103/103 | rust/crates/server/src/routes/mod.rs:45 | 1 | the leg sends an empty
-  JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload |`.
+  http 200 ... len=103/103 | rust/crates/server/src/routes/mod.rs:45 | 2 | the leg sends an empty
+  JSON body: the reference rejects it at parse time, the port answers a GraphQL error payload |` -
+  and the prose summary above it (`:6747`) reads `empty-body-acceptance 1, guard-order 1` over 51
+  comparisons on 17 paths. So the one `guard-order` claim in the published ledger belongs to this same
+  aggregated row, whose displayed pair is `ref=400 port=200` - a shape the `:5982` regex cannot produce.
   `routes/mod.rs:45` on that tip is `pub fn router(state: AppState) -> Router {` — the anchor points
   at the mount, but the deciding behaviour (empty-body parse rejection vs a 200 GraphQL error payload)
   lives in the GraphQL entry, not in `routes/**`. `POST /metadata` — the row I attributed to
   meta-converge on the pre-merge tree `7d2bcd69` — is **not** on `c4004239`. The exact path/method of
   the surviving leg is in the ledger artifact's `detail` list, which is not present in the tracked
   `*-seeded.json` files, so naming it needs a re-measure.
+- Row census on the merged tip, read from the differ-owned block (`:6719-6811`, main's single
+  snapshot): `route-extra 35`, `op-extra 6`, `error-contentType 2`, `introspection 1`, `framing 1`,
+  `route-missing 0`.
 - #252 `route-missing:GET /rest/files/download` is **closed** on the published tree: 0
-  `route-missing` rows there, and `download` appears once in `rust/UI_PARITY.md` (line 6419,
-  Residual prose).
+  `route-missing` rows there, and `files/download` now appears **0** times in `rust/UI_PARITY.md` on
+  the merged tip (it was one Residual-prose line at 6419 before main moved).
 
 ## Capability residual (recorded in `rust/UI_PARITY.md`, outside the GENERATED markers)
 
