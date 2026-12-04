@@ -69,13 +69,23 @@ is read from `CAPTURE_<theme>_<label>_RC=`, `PORT_CAPTURE_DONE`, `REF_CAPTURE_DO
     THEMES="light dark" sh rust/parity/chat-surface-2/pixel-diff.sh
     SIDES=port sh rust/parity/chat-surface-2/stage-artifacts.sh
     SIDES=ref LABELS="menu typing" sh rust/parity/chat-surface-2/stage-artifacts.sh
+    # the two-sided pair: reference artifact vs port artifact per surface (§10)
+    OUT=/tmp/cs2-pairs THEMES="light dark" sh rust/parity/chat-surface-2/pair-diff.sh
+    python3 rust/parity/chat-surface-2/pair-index.py
+    python3 rust/parity/chat-surface-2/pair-classify.py
+    LABELS=none SIDES="ref port" sh rust/parity/chat-surface-2/stage-artifacts.sh
+
+The pair legs echo `PAIR_<surface>_<theme>_RC=` / `PIXPAIR_<surface>_<theme>_RC=` and end on `PAIRS_DONE`;
+`pair-classify.py` ends on `CLASSIFY_LEGS=`, `SHELL_INSET=`, `ANIM_PHASE=`, `OFFSCREEN=`, `STRUCTURAL=`.
 
 Analysis tools in this directory, all reading the raw `/tmp` dumps: `project-dom.py` (projection),
 `geometry.py` (rect digest, §9.4), `diff-sides.py` (two-sided style/state/typing diff, §§9.5/9.8),
 `icon-census.py` (§9.5.1's per-control colour and shape table), `icon-pairs.py` (glyph + hidden-state
 paired by the labelled control that owns it), `icon-wrapper.py` (the `aria-hidden` wrapper walk of §9.5.1),
 `svg-subtree.py` (verbatim svg/path attributes under a labelled button), `named-state-dump.py` (one named
-control's full state object). `menu` is the single-target `namedSel` leg; `typing` is the isolated
+control's full state object). `pair-diff.sh` and `pair-index.py` are the §10 driver and roll-up (they read
+the staged pair JSONs, not the dumps); `pair-classify.py` reads the raw dumps again because it needs the
+class tokens behind each delta index. `menu` is the single-target `namedSel` leg; `typing` is the isolated
 three-path input probe; both exist so a finding does not depend on the order of the 19-target `named`
 walk.
 
@@ -552,9 +562,10 @@ against a measured reference number, and none is claimed fixed.
 ### 8.1 Whole-directory tally after the port half
 
 `sh rust/parity/chat-surface-2/stage-artifacts.sh` (with `SIDES=port`, then `SIDES=ref LABELS="menu
-typing"`) leaves **876 files / 49,428 KB in 31 artifact directories**: 415 files / 22,628 KB in the 15
-reference dirs (§8.2), 445 files / 26,736 KB in the 15 `port-*` dirs, and 16 files / 64 KB in
-`pixdiff/`. The whole directory is 890 files / 49,616 KB — the extra 14 are this file plus the 13
+typing"`, then the pairs pass `LABELS=none SIDES="ref port"`) leaves **934 files / 50,520 KB in 32
+artifact directories**: 415 files / 22,628 KB in the 15
+reference dirs (§8.2), 445 files / 26,736 KB in the 15 `port-*` dirs, 16 files / 64 KB in
+`pixdiff/`, and 58 files / 1,092 KB in `pairs/` (§10). The whole directory is 951 files / 50,792 KB — the extra 17 are this file plus the 16
 tracked scripts listed in §0.1, which are the reason the artifact counts are reproducible rather than
 narrated.
 
@@ -587,6 +598,11 @@ New file kinds the pair adds on top of §8.2's list:
 * `port-{light,dark}-paths/` — the port-only path-form settings walk of §9.6.
 * `pixdiff/<label>-<slug>-<theme>-t<tol>.json` — the 16 differ reports of §9.7 (the `-diff.png` files
   they name are 5 MB each and stay in `/tmp/cs2-pixdiff/`).
+* `pairs/` — the 14 §10 legs: `<surface>-<theme>.json` (the `compare-chat-dom.py` output, verbatim),
+  `<surface>-<theme>.txt` (its printed leg), `<surface>-<theme>-pixel.json` (the
+  `compare-objects-plane-pixels.py` report), `<surface>-<theme>-diff.png` (35–75 KB each, unlike the
+  5 MB §9.7 diffs, so they are tracked), plus `index.json` (all legs + totals + the tolerance block) and
+  `classification.json` (the shell-inset / anim-phase / offscreen / structural buckets).
 
 ### 8.2 Reference-half inventory
 
@@ -977,10 +993,138 @@ no writer for any of it.
 * `Send message` never leaves `disabled` on either side, so the affordance a queued run would attach to
   is not observable: the composer has no editor behind it on the port (§9.8) and the reference has no
   provider on this workspace (§4).
-* the settings plane has pixel captures on both sides but no differ run (only `/chat` and the thread
-  route are paired in §9.7), and `/agents` is reference-only: the port renders no `/agents` route
-  (§9.1), so there is nothing to pair.
+* the settings plane has pixel captures on both sides but no differ run (`core`/`hash`/`named`/`bar`
+  legs cover `/settings/ai`, §10 pairs only the seven chat surfaces);
+* `/agents` as a content comparison. The pair WAS run (§10, `agents` legs) and is not usable: the
+  reference answers 153 nodes whose main region is the error card "Something went wrong / We could not
+  load your Agents. Please try again later.", the port answers 200 nodes with a real list, so the 105
+  deltas per theme measure an error boundary against a table, not two agents surfaces. The earlier
+  claim in this section that "the port renders no `/agents` route" was wrong — the port serves it
+  (§9.1), and it is the reference that fails to populate;
 * theme runtime: `data-theme` is absent on both halves and `color-scheme` is `light light` /
   `normal normal`, so the dark pass is a **re-render with a different token set**, not the reference's
   live scheme toggle (see §2's `rootScheme: null` caveat).
 
+
+## 10. Residual delta count per surface (the pair, differ-run)
+
+Seven surfaces × two themes = 14 legs, one code path on both halves. Reproduce:
+
+```sh
+sh rust/parity/chat-surface-2/pair-diff.sh                 # PAIR_<surface>_<theme>_RC= / PIXPAIR_…_RC= / PAIRS_DONE
+python3 rust/parity/chat-surface-2/pair-index.py           # PAIR_INDEX_LEGS=14 TOTAL_DELTA=294
+python3 rust/parity/chat-surface-2/pair-classify.py        # CLASSIFY_LEGS=14 SHELL_INSET=84 … STRUCTURAL=192
+```
+
+Both comparators are the repo's, not new: `rust/parity/chat/compare-chat-dom.py` (pre-order align inside
+`div[data-page-surface="main"]`, geometry tolerance 0.6 px, colour tolerance 2.0/channel with display-p3
+normalised to sRGB) and `rust/tools/compare-objects-plane-pixels.py` (pixel tolerance 8). `pair-diff.sh`
+maps each surface to its capture slug (the instrument slugifies the thread uuid, so the thread legs read
+`chat_00000000_0000_4000_8000_000000000000-<theme>-dom.json`) and feeds the reference artifact and the port
+artifact as the two arguments; `pair-classify.py` resolves each delta index back to the node on both sides
+because the differ indexes by pre-order position, not by identity.
+
+| surface | theme | nodes ref/port | deltas | shell-inset | anim-phase | offscreen | **structural** | differing px | ratio % |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chat | light | 134/134 | 8 | 6 | 2 | 0 | **0** | 15616 | 0.3012 |
+| chat | dark | 134/134 | 8 | 6 | 2 | 0 | **0** | 22263 | 0.4295 |
+| chat-thread | light | 32/32 | 7 | 6 | 0 | 1 | **0** | 14908 | 0.2876 |
+| chat-thread | dark | 32/32 | 7 | 6 | 0 | 1 | **0** | 21561 | 0.4159 |
+| inbox | light | 134/134 | 6 | 6 | 0 | 0 | **0** | 15052 | 0.2904 |
+| inbox | dark | 134/134 | 8 | 6 | 2 | 0 | **0** | 22263 | 0.4295 |
+| agents | light | 48/46 | 105 | 6 | 0 | 3 | **96** | 92546 | 1.7852 |
+| agents | dark | 48/46 | 105 | 6 | 0 | 3 | **96** | 90945 | 1.7543 |
+| chat-typing | light | 134/134 | 6 | 6 | 0 | 0 | **0** | 15052 | 0.2904 |
+| chat-typing | dark | 134/134 | 8 | 6 | 2 | 0 | **0** | 22263 | 0.4295 |
+| chat-thread-typing | light | 32/32 | 7 | 6 | 0 | 1 | **0** | 14908 | 0.2876 |
+| chat-thread-typing | dark | 32/32 | 7 | 6 | 0 | 1 | **0** | 21561 | 0.4159 |
+| chat-menu | light | 134/134 | 6 | 6 | 0 | 0 | **0** | 15052 | 0.2904 |
+| chat-menu | dark | 134/134 | 6 | 6 | 0 | 0 | **0** | 21694 | 0.4185 |
+
+Totals: 294 deltas over 14 legs = **84 shell-inset + 8 anim-phase + 10 offscreen + 192 structural**, and
+all 192 structural live in the two `agents` legs. So on the six surfaces the reference actually renders —
+new chat, thread route, inbox redirect, the typing pass, and the header command-menu — the structural
+residual is **zero on both themes**: same node count, same tags, same text, same colours within 2.0/channel.
+
+**shell-inset (6 per leg, 84 total) is one rule, not six findings.** Every leg's first three pre-order nodes
+are the surface, the frame and the column, and each contributes a `width 1220px → 1219px` style delta plus a
+`[220, 0, 1220, 900] → [221, 0, 1219, 900]` geometry delta. Cause: the port puts the drawer/main separator on
+the *content* side — `front-app/assets/drawer-tabs.css:101-103` inside `@media (min-width: 769px)` (`:87`)
+declares `.workspace-main { border-left: 1px solid var(--t-border-color-medium); }` while `:93-99` zeroes
+the drawer's own right border. With `* { box-sizing: border-box }` (`assets/style.css:17`) the grid column is
+still 1220 (`main.workspace-main` measures `[220, 0, 1220, 900]`), so the border eats 1 px of content and the
+surface div — `front-app/src/pages/chat.rs:384` — lands at x 221 and 1219 wide. The reference draws its
+separator on the drawer side: its drawer chain is `[0, 0, 220, 900]` (`div.sv8w7uw`, raw dump index 7) and
+its `div[data-page-surface="main"]` (`div.s1fsgade`, index 100) is `[220, 0, 1220, 900]`. Effect: the port's
+1 px line sits at 220–221 instead of 219–220 and every descendant inherits +1 x / −1 w.
+
+**anim-phase (8) is capture timing, not a delta.** The four `chat`/`inbox`/`chat-typing` dark-and-light legs
+whose 47/48 nodes differ carry `span._eye_15z29_2._leftEye_15z29_26` and `…_rightEye_15z29_3` at
+`[813.7, 324.78, 40, 40]` on the reference vs `[810.5, 324.78, 40, 40]` on the port. Both sides emit the
+identical generated-module class tokens, and in both chains the parent `span._root_1qqt5_1` is at
+`[810.5, 324.78, 40, 40]` — identical. The reference was sampled mid-keyframe of the eye animation, the port
+at rest. `keyframes=1` (§4.1) is the leg that decides the animation contract; the differ cannot.
+
+**offscreen (10)** = the side-panel teleport anchor at `[1428, -9999, 0, 0]` (reference) vs
+`[1440, -9999, 0, 0]` (port), 12 px apart at zero size in a parked position, plus the three zero-size nodes
+in each agents leg. Visible in neither pixel pair; recorded so the reader knows it was not dropped.
+
+**agents (96 structural per theme) is not a parity residual and must not be read as one.** The reference's
+`/agents` main region is an error boundary — the dump carries `div "Something went wrong"` and
+`div "We could not load your Agents. Please try again later."` at 153 nodes / 139 visible — while the port
+renders a real 200-node agents page with an empty-state CTA. The buckets (32 `tag`, 45 `style`, 10
+`attribute`, 3 `text`, 14 `geometry`, 1 `node-count`) therefore compare an error card to a table. Both
+halves issued `FindManyAgents`; only `AddQueryToEventStream` was blocked by the read-only guard, and the
+reference's failure is its own (§3.5), not the guard's. Deciding this pair needs an agent row in the
+reference workspace, which the read-only constraint forbids creating → **unmeasured two-sided**, see the
+`#201-y` row.
+
+Pixel ratios reproduce §9.7 independently (`chat` light 15,616 differing px = 0.3012 %), and every chat leg
+sits under 0.43 % while `agents` sits at 1.78 % — the same conclusion the buckets give from the other side.
+
+## 11. The run-queueing pair at the contract level
+
+The DOM states stay unobservable on both halves (§4, §9.9), but the *contract* is decidable two-sided
+without a live run, and it splits cleanly: the port implements the queue on the server and has no consumer
+for it in the frontend tier; the reference has the whole UI tier and reaches it through one response field.
+
+Reference, `twenty-2610/packages/twenty-front/src/modules/ai/` (file:line read from the local source tree):
+
+| behaviour | anchor |
+| --- | --- |
+| the queued list is mounted inside the chat tab | `components/AiChatTab.tsx:18` (import), `:82` `<AiChatQueuedMessages />` |
+| nothing renders unless the thread has queued rows | `components/AiChatQueuedMessages.tsx:53` `if (!isDefined(threadId) \|\| !isNonEmptyArray(aiChatQueuedMessages)) return null` |
+| collapse at three, with a remaining count | `components/AiChatQueuedMessageList.tsx:17` `COLLAPSED_QUEUED_MESSAGE_COUNT = 3`, `:105` `remainingCount`, `:108` `messages.slice(0, 3)` |
+| an accessible group named "Queued messages" with a "Queued" header | `:111` `aria-label={t\`Queued messages\`}`, `:119` `{t\`Queued\`}` |
+| per-row removal, only where allowed | `:155` `aria-label={t\`Remove queued message\`}`, gated by `utils/isAiChatQueuedMessageRemovable.ts:12-30` (read-only ⇒ false; inbox flag off ⇒ any own row; else ownership) and `hooks/useDeleteQueuedMessage.ts` → `graphql/mutations/deleteQueuedChatMessage.ts:3` |
+| the queue is fed from the send response | `hooks/useAiChat.ts:259` `data?.sendChatMessage.queued \|\| …`, `:302` `if (data?.sendChatMessage.queued)` (optimistic row is promoted, no stream opened) |
+| and cleared per thread on subscription teardown | `hooks/useAiChatSubscription.ts:88-89` `aiChatQueuedMessagesFamilyState.atomFamily(familyKey)`, `:366` `store.set(queuedMessagesAtom, [])` |
+| the composer gate is separate from the queue | `hooks/useCanSendAiChatMessage.ts:6-12` (`aiModels.length > 0 \|\| IS_AI_CHAT_INBOX_ENABLED`), read at `components/AiChatEditorSection.tsx:155` |
+| state owner | `states/aiChatQueuedMessagesFamilyState.ts` (thread-keyed) |
+
+Port, `rust/crates/server/src/` (server side, complete and pinned):
+
+| behaviour | anchor |
+| --- | --- |
+| the response field the UI keys off | `ai/chat.rs:285-299` `send_result(… queued …)` emits `"queued"`; `metadata/api/selection.rs:2354-2364` declares `SendChatMessageResult = [mentionedParticipantWorkspaceMemberIds, messageId, queued, recipientParticipantWorkspaceMemberIds, streamId]` |
+| a send that cannot claim the thread is written to the queue instead of run | `ai/chat.rs:1433` `turns::has_queued_messages`, `:1437` and `:161`-region call `write_queued_message` (`:886`, → `turns::insert_queued_message` at `:892`) |
+| promotion order | `ai/chat.rs:986` `turns::oldest_queued_message`, `:1005` `turns::promote_queued_message` — FIFO by age |
+| pinned, not aspirational | `ai/chat.rs:2181` `object["queued"] == json!(true)`, `:2191-2195` an unqueued send reports the live stream and no flag, `:2962-3023` `a_send_that_cannot_claim_the_thread_stays_queued` asserts `queued == true`, "a queued message reports no stream of its own", "the queued send writes exactly its own message row", "a queued message waits without opening a turn", "the queued send leaves the foreign claim untouched" |
+
+Port, `rust/crates/front-app/src/` (frontend side, empty):
+
+* `grep -niE "queue" pages/chat.rs` → **0 matches** in 753 lines.
+* `sendChatMessage` / `SendChatMessage` → **0 matches in the whole `front-app/src` tree**; the only `Queued`
+  in this tier is `file_field.rs:191 FileUploadState::Queued` → `"Waiting"` at `:617`, a different plane.
+* `pages/chat.rs` has 0 `create_signal`, 0 `Signal`, 0 `on:` handlers (verified with
+  `grep -cE '(^|[^a-zA-Z_])on:[a-z]'` → 0; a plain `on:` grep hits 4 `icon: &'static str` parameter lines).
+  So the page never issues the request whose response carries `queued`, and has no state to render a
+  queued row into.
+
+Verdict, stated as the measurement supports it: **the port has no run-queueing UI at any tier of the
+frontend, and the queue it does have (`ai/chat.rs:886-1005`) is unreachable from the browser because the
+chat page issues no send.** The reference's queued affordances are proven to exist by source, not by
+capture — this pair has no reference pixel for "queued" on either theme. What is decided two-sided is the
+surface the queued UI would attach to: identical 134-node structure, identical 40 px avatar geometry, the
+same progress ring markup, and no writer on the port. Rows #201-a (composer disabled), #201-z (the queueing
+contract) and §9.9 carry this; no parity is claimed for the queued state itself.
