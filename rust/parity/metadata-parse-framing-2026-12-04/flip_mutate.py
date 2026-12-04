@@ -156,8 +156,8 @@ FRAMING_MUTANTS = {
     ),
     "null-document-refused": (
         API,
-        "        Some(Value::String(_)) | Some(Value::Null) => {",
-        "        Some(Value::String(_)) => {",
+        "        Some(Value::String(_)) | Some(Value::Null) => RequestPayload::Parsed(",
+        "        Some(Value::String(_)) => RequestPayload::Parsed(",
         "leg document parameter that is null",
     ),
     "parameter-order-flipped": (
@@ -199,15 +199,14 @@ FRAMING_MUTANTS = {
         "",
         "leg json body with an unknown parameter",
     ),
+    # Re-anchored: the strict `from_value::<GraphqlRequestBody>` arm this mutant used to remove is
+    # gone, so the missing-key refusal is now reached through `query_less_refusal` in `json_payload`.
+    # The mutant replaces that call with the parameter-layer refusal the pre-fix server actually
+    # answered (400, content-length 116) instead of the reference's 200 "Must provide query string.".
     "missing-query-key-parsed": (
         API,
-        "        None => RequestPayload::Refusal(payload_parser_refusal(headers)),",
-        "        None => RequestPayload::Parsed(GraphqlRequestBody {\n"
-        "            query: None,\n"
-        "            operation_name: None,\n"
-        "            variables: None,\n"
-        "            extensions: None,\n"
-        "        }),",
+        "        None => RequestPayload::Refusal(query_less_refusal(headers)),",
+        "        None => RequestPayload::Refusal(unexpected_parameter_refusal(\"\", headers)),",
         "leg json object with no document parameter",
     ),
     "parser-refusal-loses-original-error": (
@@ -235,6 +234,45 @@ FRAMING_MUTANTS = {
         "        axum::body::Body::empty(),",
         '        axum::body::Body::from("nope"),',
         "leg media type neither layer parses",
+    ),
+    "query-less-refusal-status-400": (
+        API,
+        "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
+        "    declare_supported_methods(graphql_json_response(\n"
+        "        StatusCode::OK,",
+        "fn query_less_refusal(headers: &HeaderMap) -> Response {\n"
+        "    declare_supported_methods(graphql_json_response(\n"
+        "        StatusCode::BAD_REQUEST,",
+        "leg json object with no document parameter answers 200 like the reference",
+    ),
+    "query-less-gate-removed": (
+        API,
+        "    if body.query.is_none() {\n"
+        "        return Some(query_less_refusal(headers));\n"
+        "    }\n",
+        "",
+        "leg json object with no document key is refused by the gate, not the document layer",
+    ),
+    "non-string-operation-name-dropped": (
+        API,
+        "        Some(other) => Some(other.to_string()),",
+        "        Some(other) => other.as_str().map(str::to_string),",
+        "leg a non-string operation name reaches the document layer as a name",
+    ),
+    "resolution-status-is-ok": (
+        API,
+        "    if error.code == OPERATION_RESOLUTION_FAILURE {\n"
+        "        StatusCode::BAD_REQUEST",
+        "    if error.code == OPERATION_RESOLUTION_FAILURE {\n"
+        "        StatusCode::OK",
+        "leg resolution failures leave the status at 400",
+    ),
+    "multiple-operations-take-the-first": (
+        "crates/server/src/metadata/api/graphql.rs",
+        "        None if document.operations.len() == 1 => document.operations.iter().collect(),\n"
+        "        None => return Err(GraphQlError::operation_resolution()),",
+        "        None => document.operations.iter().collect(),",
+        "leg two anonymous operations are never executed",
     ),
 }
 

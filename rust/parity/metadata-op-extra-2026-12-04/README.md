@@ -189,13 +189,33 @@ refusals and our plane does not. The `metadata/api/selection.rs` typing changes 
 `recordPermissions` on `/metadata` remains a `[]` stub.
 
 
-## 5. The `introspection` row is bigger than one row (captured 15:58Z)
+## 5. The `introspection` row is bigger than one row (captured 15:58Z, re-measured authenticated 2026-12-05)
 
 `capture-schema-introspection.py` → `legs-schema-introspection-probe.txt`: the
 reference's `/metadata` answers `__schema` to an authenticated caller with **730 types**
 (378 OBJECT, 225 INPUT_OBJECT, 112 ENUM, 12 SCALAR, 3 UNION), `queryType: Query`, `mutationType: Mutation`,
 `description: null`, and the five spec directives
 (`include, skip, deprecated, specifiedBy, oneOf`).
+
+`capture-schema-premise-once.py` → `legs-introspection-premise-corrected.txt` is the authenticated
+two-sided capture of the row's premise, with the reference's row census printed before and after and
+found unchanged. What the auth state decides:
+
+| leg | reference | port |
+| --- | --- | --- |
+| `__schema` on `/metadata`, signed | 730 types, 200 | refused, 200, `GRAPHQL_VALIDATION_FAILED`, "GraphQL introspection has been disabled, but the requested query contained the field `__schema`." |
+| `__schema` on `/metadata`, anonymous | refused with that same sentence | refused with that same sentence |
+| `__type(name:"Workspace")` on `/metadata`, signed | 61 fields, 200 | **61 fields, 200** |
+| `__schema` on `/graphql`, signed | 664 types | 680 types |
+| `__schema` on `/graphql`, anonymous | `Authentication required` | `Authentication required` |
+
+Two claims in the row's note are therefore wrong in opposite directions. The port does serve an
+introspection result — `__type` on the metadata plane and `__schema` on the core plane — and the
+reference's metadata plane refuses `__schema` for an anonymous caller, so the row is only decidable
+with a token. The seam is already in the code for half of it: `selection.rs:12890
+introspection_errors_signed` lets a signed caller through for `kind == Query && field.name == TYPE_FIELD`
+only, which is exactly why `__type` answers and `__schema` does not. Widening that one condition to
+`SCHEMA_FIELD` is the whole validation change; the answer half is `introspection_type_answer`.
 
 `count-port-metadata-types.py` → `legs-port-metadata-type-census.txt` counts what the port's registries
 could serve today: 604 names (247 OBJECT, 225 INPUT_OBJECT, 110 ENUM, 10 SCALAR, 3 UNION, 6 META, 3 ROOT).
@@ -206,6 +226,21 @@ The machinery to answer already exists — `introspection_type_answer` walks `TY
 ~131 object names plus 2 enums and 2 scalars the port never declared, the same shape as the core-plane
 `type-missing` family that batch AK/AL closed with a table. This block records the number rather than
 picking the batch order.
+
+The row cannot be closed by product code alone: `api-surface-diff.py:4175-4181` emits it from an
+unconditional `add()` with both sides written as literals, so no measured answer moves it. Either the
+instrument gains a real metadata-introspection leg (compare the served type-name sets on one endpoint,
+as the core-plane type-name leg does) or the row stays a permanent fixture of the table.
+
+
+The refusal is pinned on purpose, not left implicit: `selection.rs:16523` asserts
+`signed_type_answer("query T { __schema { queryType { name } } }") == [disabled("__schema"),
+disabled("queryType")]`, and `a_signed_type_root_validates_without_the_disabled_refusal` pins the four
+`__type` legs the live capture agrees with (an admitted root validates, `bogusZzz` is a
+`Cannot query field` on `__Type`, a missing `name` is the required-argument message, a bare `__type` is the
+subfields-and-argument pair). So the metadata-plane `__schema` answer is a deliberate divergence with a
+pin that has to be flipped with it, not an oversight, and the flip suite must be re-anchored in the same
+batch.
 
 ## 8. Two JSON writers on the reference, split by execution phase (captured 16:33Z)
 

@@ -54,6 +54,7 @@ use crate::auth::middleware::parse_bearer_scheme;
 use crate::auth::middleware::AuthContext;
 use crate::events::EventStreamRegistry;
 use crate::metadata::api::errors::GraphQlError;
+use crate::metadata::api::errors::OPERATION_RESOLUTION_FAILURE;
 use crate::metadata::api::graphql::parse_request_lenient;
 use crate::metadata::api::graphql::root_typename_field_errors;
 use crate::metadata::api::graphql::select_metadata_root;
@@ -183,6 +184,10 @@ fn bad_request_frame(message: String, headers: &HeaderMap, declares_methods: boo
     }
 }
 
+fn batching_refusal(headers: &HeaderMap) -> Response {
+    bad_request_frame("Batching is not supported.".to_string(), headers, true)
+}
+
 fn payload_parser_refusal(headers: &HeaderMap) -> Response {
     graphql_json_response(
         StatusCode::BAD_REQUEST,
@@ -263,9 +268,7 @@ fn unaccepted_type_word(value: &Value) -> Option<&'static str> {
 }
 
 fn form_field(raw: &str) -> String {
-    percent_encoding::percent_decode_str(&raw.replace('+', " "))
-        .decode_utf8_lossy()
-        .into_owned()
+    raw.to_string()
 }
 
 fn form_payload(bytes: &[u8], headers: &HeaderMap) -> RequestPayload {
@@ -333,12 +336,24 @@ fn query_parameter_refusal(value: &Value, headers: &HeaderMap) -> RequestPayload
     ))
 }
 
+fn operation_name_parameter(value: Option<&Value>) -> Option<String> {
+    match value {
+        None | Some(Value::Null) => None,
+        Some(Value::String(name)) => Some(name.clone()),
+        Some(other) => Some(other.to_string()),
+    }
+}
+
 fn json_payload(bytes: &[u8], headers: &HeaderMap) -> RequestPayload {
     let Ok(raw) = serde_json::from_slice::<Value>(bytes) else {
         return RequestPayload::Refusal(payload_parser_refusal(headers));
     };
     let Some(fields) = raw.as_object() else {
-        return RequestPayload::Refusal(payload_parser_refusal(headers));
+        return RequestPayload::Refusal(if raw.is_array() {
+            batching_refusal(headers)
+        } else {
+            payload_parser_refusal(headers)
+        });
     };
 
     if let Some(key) = fields
@@ -349,13 +364,16 @@ fn json_payload(bytes: &[u8], headers: &HeaderMap) -> RequestPayload {
     }
 
     match fields.get("query") {
-        None => RequestPayload::Refusal(payload_parser_refusal(headers)),
-        Some(Value::String(_)) | Some(Value::Null) => {
-            match serde_json::from_value::<GraphqlRequestBody>(raw) {
-                Ok(body) => RequestPayload::Parsed(body),
-                Err(_) => RequestPayload::Refusal(payload_parser_refusal(headers)),
-            }
-        }
+        None => RequestPayload::Refusal(query_less_refusal(headers)),
+        Some(Value::String(_)) | Some(Value::Null) => RequestPayload::Parsed(GraphqlRequestBody {
+            query: fields
+                .get("query")
+                .and_then(Value::as_str)
+                .map(str::to_string),
+            operation_name: operation_name_parameter(fields.get("operationName")),
+            variables: fields.get("variables").cloned(),
+            extensions: fields.get("extensions").cloned(),
+        }),
         Some(value) => query_parameter_refusal(value, headers),
     }
 }
@@ -507,7 +525,11 @@ async fn execute_metadata_request(
     let execution_request = match parse_request_lenient(body) {
         Ok(execution_request) => execution_request,
         Err(error) => {
-            return graphql_json_response(StatusCode::OK, &parts.headers, error_payload(&[error]))
+            return graphql_json_response(
+                preflight_status(&error),
+                &parts.headers,
+                error_payload(&[error]),
+            )
         }
     };
     let rules = variable_rules(&execution_request);
@@ -527,7 +549,11 @@ async fn execute_metadata_request(
     let root = match select_metadata_root(&execution_request) {
         Ok(root) => root,
         Err(error) => {
-            return graphql_json_response(StatusCode::OK, &parts.headers, error_payload(&[error]))
+            return graphql_json_response(
+                preflight_status(&error),
+                &parts.headers,
+                error_payload(&[error]),
+            )
         }
     };
     let type_names = root.type_names;
@@ -709,6 +735,14 @@ fn variable_rules_status(rules: &VariableRules) -> StatusCode {
     match rules {
         VariableRules::Coercion(_) => StatusCode::BAD_REQUEST,
         VariableRules::Valid | VariableRules::Validation(_) => StatusCode::OK,
+    }
+}
+
+fn preflight_status(error: &GraphQlError) -> StatusCode {
+    if error.code == OPERATION_RESOLUTION_FAILURE {
+        StatusCode::BAD_REQUEST
+    } else {
+        StatusCode::OK
     }
 }
 
@@ -2360,6 +2394,170 @@ mod tests {
         );
     }
 
+    #[test]
+    fn an_unresolvable_operation_is_refused_with_the_reference_status_and_frame() {
+        let body = |query: &str, operation_name: Option<&str>| GraphqlRequestBody {
+            query: Some(query.to_string()),
+            operation_name: operation_name.map(str::to_string),
+            variables: None,
+            extensions: None,
+        };
+        let expected_frame = json!({
+            "errors": [{
+                "message": "Could not determine what operation to execute.",
+                "extensions": {"code": OPERATION_RESOLUTION_FAILURE}
+            }]
+        });
+        let unresolvable = [
+            (
+                "two anonymous operations",
+                body("{ __typename } { __typename }", None),
+            ),
+            (
+                "operation name that matches nothing",
+                body("query A { __typename }", Some("B")),
+            ),
+            (
+                "operation name given to an anonymous document",
+                body("{ __typename }", Some("A")),
+            ),
+        ];
+
+        for (name, request_body) in unresolvable {
+            let request =
+                parse_request_lenient(request_body).expect("a document the parser accepts");
+            let error = match select_metadata_root(&request) {
+                Ok(_) => {
+                    panic!("leg {name}: the reference never executes an unresolvable operation")
+                }
+                Err(error) => error,
+            };
+
+            assert_eq!(
+                error.message, "Could not determine what operation to execute.",
+                "leg {name}: the reference collapses every resolution failure into one message"
+            );
+            assert_eq!(error.code, OPERATION_RESOLUTION_FAILURE, "leg {name}");
+            assert_eq!(
+                error.locations, None,
+                "leg {name}: the refusal is raised before any document position is known"
+            );
+            assert_eq!(
+                serde_json::to_value(error.to_json()).expect("serialisable error"),
+                expected_frame["errors"][0],
+                "leg {name}: the frame carries the code and nothing else"
+            );
+            assert_eq!(
+                preflight_status(&error),
+                StatusCode::BAD_REQUEST,
+                "leg {name}: resolution failures leave the HTTP status at 400, not 200"
+            );
+        }
+
+        let frame = json!({"errors": [GraphQlError::operation_resolution().to_json()]});
+        assert_eq!(
+            serde_json::to_string(&frame)
+                .expect("serialisable payload")
+                .len(),
+            126,
+            "the reference declares content-length 126 for this frame"
+        );
+
+        let resolved = body("query A { __typename }", Some("A"));
+        let request = parse_request_lenient(resolved).expect("a resolvable document");
+        assert!(
+            select_metadata_root(&request).is_ok(),
+            "a named operation that exists must still reach execution"
+        );
+
+        let started = GraphQlError::validation("Cannot query field \"zz\" on type \"Query\".");
+        assert_eq!(
+            preflight_status(&started),
+            StatusCode::OK,
+            "the reference answers an execution-phase validation refusal as 200, so the status rule keys on the code alone"
+        );
+        let parse = GraphQlError::parse("Syntax Error: Unexpected <EOF>.");
+        assert_eq!(
+            preflight_status(&parse),
+            StatusCode::OK,
+            "a document that fails to parse is still an execution-phase answer"
+        );
+    }
+
+    #[test]
+    fn a_non_string_operation_name_is_carried_as_a_name_that_matches_nothing() {
+        let headers = HeaderMap::new();
+        let parsed = |operation_name: &str| match request_payload(
+            JSON_CONTENT_TYPE,
+            format!(
+                "{{\"query\":\"query A {{ __typename }}\",\"operationName\":{operation_name}}}"
+            )
+            .as_bytes(),
+            &headers,
+        ) {
+            RequestPayload::Parsed(body) => body.operation_name,
+            RequestPayload::Refusal(_) => {
+                panic!("leg {operation_name}: the reference lets this parameter reach its document layer")
+            }
+        };
+
+        assert_eq!(parsed("\"B\"").as_deref(), Some("B"));
+        assert_eq!(parsed("7").as_deref(), Some("7"));
+        assert_eq!(parsed("true").as_deref(), Some("true"));
+        assert_eq!(parsed("{\"a\":1}").as_deref(), Some("{\"a\":1}"));
+        assert_eq!(parsed("[\"A\"]").as_deref(), Some("[\"A\"]"));
+        assert_eq!(
+            parsed("null"),
+            None,
+            "a null name is the same absence the reference sees"
+        );
+        assert_eq!(parsed("\"\"").as_deref(), Some(""));
+
+        let unresolvable = [("7", "7"), ("[\"A\"]", "[\"A\"]")];
+        for (literal, name) in unresolvable {
+            let body = GraphqlRequestBody {
+                query: Some("query A { __typename }".to_string()),
+                operation_name: Some(name.to_string()),
+                variables: None,
+                extensions: None,
+            };
+            let request = parse_request_lenient(body)
+                .unwrap_or_else(|_| panic!("leg {literal}: the document still parses"));
+            let error = match select_metadata_root(&request) {
+                Ok(_) => panic!("leg {literal}: a name no operation carries must not execute"),
+                Err(error) => error,
+            };
+
+            assert_eq!(error.code, OPERATION_RESOLUTION_FAILURE, "leg {literal}");
+            assert_eq!(
+                preflight_status(&error),
+                StatusCode::BAD_REQUEST,
+                "leg {literal}: the reference answers 400 with content-length 126, not the parser frame"
+            );
+        }
+
+        let absent = match request_payload(
+            JSON_CONTENT_TYPE,
+            b"{\"query\":\"query A { __typename }\"}",
+            &headers,
+        ) {
+            RequestPayload::Parsed(body) => body.operation_name,
+            RequestPayload::Refusal(_) => panic!("the key is optional, so no layer may refuse it"),
+        };
+        assert_eq!(absent, None);
+        let selected = parse_request_lenient(GraphqlRequestBody {
+            query: Some("query A { __typename }".to_string()),
+            operation_name: absent,
+            variables: None,
+            extensions: None,
+        })
+        .expect("a document the parser accepts");
+        assert!(
+            select_metadata_root(&selected).is_ok(),
+            "the single named operation executes when no name was sent"
+        );
+    }
+
     #[tokio::test]
     async fn a_metadata_payload_is_refused_by_the_layer_that_reads_it() {
         enum Outcome {
@@ -2368,18 +2566,6 @@ mod tests {
             Frame(StatusCode, bool, Value),
         }
 
-        let invalid_json = json!({
-            "errors": [{
-                "message": POST_BODY_INVALID_JSON,
-                "extensions": {
-                    "code": "BAD_REQUEST",
-                    "originalError": {
-                        "name": "SyntaxError",
-                        "message": "Unexpected end of JSON input, \"\" is not valid JSON"
-                    }
-                }
-            }]
-        });
         let parameter_frame = |param: &str, word: &str| {
             json!({"errors": [{
                 "message": format!(
@@ -2425,13 +2611,27 @@ mod tests {
                 "json object with no document parameter",
                 JSON_CONTENT_TYPE,
                 b"{}".as_slice(),
-                Outcome::Frame(StatusCode::BAD_REQUEST, false, invalid_json.clone()),
+                Outcome::Frame(
+                    StatusCode::OK,
+                    true,
+                    json!({"errors": [{
+                        "message": "Must provide query string.",
+                        "extensions": {"code": "BAD_REQUEST"}
+                    }]}),
+                ),
             ),
             (
                 "json array body",
                 JSON_CONTENT_TYPE,
                 b"[]".as_slice(),
-                Outcome::Frame(StatusCode::BAD_REQUEST, false, invalid_json.clone()),
+                Outcome::Frame(
+                    StatusCode::BAD_REQUEST,
+                    true,
+                    json!({"errors": [{
+                        "message": "Batching is not supported.",
+                        "extensions": {"code": "BAD_REQUEST"}
+                    }]}),
+                ),
             ),
             (
                 "json body with an unknown parameter",

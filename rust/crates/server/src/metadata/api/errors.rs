@@ -17,6 +17,8 @@ pub const UNAUTHENTICATED: &str = "UNAUTHENTICATED";
 pub const METHOD_NOT_ALLOWED: &str = "METHOD_NOT_ALLOWED";
 pub const METADATA_VALIDATION_FAILED: &str = "METADATA_VALIDATION_FAILED";
 pub const APPLICATION_INSTALLATION_FAILED: &str = "APPLICATION_INSTALLATION_FAILED";
+pub const OPERATION_RESOLUTION_FAILURE: &str = "OPERATION_RESOLUTION_FAILURE";
+pub const OPERATION_RESOLUTION_MESSAGE: &str = "Could not determine what operation to execute.";
 
 #[derive(Debug, Clone)]
 pub struct GraphQlError {
@@ -105,6 +107,10 @@ impl GraphQlError {
 
     pub fn validation(message: impl Into<String>) -> Self {
         Self::new(message, GRAPHQL_VALIDATION_FAILED)
+    }
+
+    pub fn operation_resolution() -> Self {
+        Self::new(OPERATION_RESOLUTION_MESSAGE, OPERATION_RESOLUTION_FAILURE)
     }
 
     pub fn parse(message: impl Into<String>) -> Self {

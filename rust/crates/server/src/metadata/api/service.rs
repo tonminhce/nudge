@@ -2453,6 +2453,43 @@ pub async fn assert_file_upload_permission(ctx: &OperationContext<'_>) -> Result
     Err(crate::ai::errors::permission_flag_denied())
 }
 
+fn pascal_case(slug: &str) -> String {
+    slug.split('-')
+        .map(|part| {
+            let mut chars = part.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().collect::<String>() + chars.as_str(),
+                None => String::new(),
+            }
+        })
+        .collect()
+}
+
+fn folder_slug_for_literal(raw: &str) -> Option<&'static str> {
+    crate::file::folder::FileFolder::ALL
+        .into_iter()
+        .find(|folder| pascal_case(folder.as_str()) == raw)
+        .map(|folder| folder.as_str())
+}
+
+fn uploader_selection(selection: &FieldSelection) -> FieldSelection {
+    let mut translated = selection.clone();
+
+    if let Some((_, value)) = translated
+        .arguments
+        .iter_mut()
+        .find(|(name, _)| name == "fileFolder")
+    {
+        if let Some(literal) = value.as_str() {
+            if let Some(slug) = folder_slug_for_literal(literal) {
+                *value = Value::String(slug.to_string());
+            }
+        }
+    }
+
+    translated
+}
+
 pub async fn upload_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlError> {
     assert_file_upload_permission(ctx).await?;
     let auth = ctx
@@ -2461,11 +2498,12 @@ pub async fn upload_root(ctx: &OperationContext<'_>) -> Result<Value, GraphQlErr
 
     if ctx.selection.name == "createFileUpload" {
         let principal = crate::file::upload::upload_principal(auth.user_id, auth.api_key_id);
+        let selection = uploader_selection(ctx.selection);
 
         return crate::file::upload::graphql_create_file_upload(
             ctx.state,
             ctx.workspace_id,
-            ctx.selection,
+            &selection,
             principal.as_deref(),
         )
         .await;
@@ -9382,6 +9420,75 @@ mod db_tests {
         );
     }
 
+    #[test]
+    fn the_folder_enum_literal_reaches_the_storage_slug_the_uploader_parses() {
+        assert_eq!(folder_slug_for_literal("AppTarball"), Some("app-tarball"));
+        assert_eq!(folder_slug_for_literal("CorePicture"), Some("core-picture"));
+        assert_eq!(
+            folder_slug_for_literal("WorkspaceDataExport"),
+            Some("workspace-data-export")
+        );
+        assert_eq!(folder_slug_for_literal("Dpa"), Some("dpa"));
+        assert_eq!(folder_slug_for_literal("Source"), Some("source"));
+        assert_eq!(
+            folder_slug_for_literal("FilesField"),
+            Some("files-field"),
+            "a single-capital-word suffix still needs the split to be applied"
+        );
+        assert_eq!(folder_slug_for_literal("app-tarball"), None);
+        assert_eq!(folder_slug_for_literal("NotAFolder"), None);
+
+        for folder in crate::file::folder::FileFolder::ALL {
+            let literal = pascal_case(folder.as_str());
+
+            assert_eq!(
+                folder_slug_for_literal(&literal),
+                Some(folder.as_str()),
+                "{literal} must round-trip to the slug the storage layer parses"
+            );
+        }
+
+        let translated = uploader_selection(&selection_with_arguments(
+            "createFileUpload",
+            vec![
+                ("filename", json!("logo.png")),
+                ("size", json!(12)),
+                ("fileFolder", json!("CorePicture")),
+            ],
+        ));
+
+        assert_eq!(
+            translated.argument("fileFolder"),
+            Some(&json!("core-picture")),
+            "the metadata plane answers the reference's FileFolder enum, the storage layer takes its own slug"
+        );
+        assert_eq!(translated.argument("filename"), Some(&json!("logo.png")));
+        assert_eq!(translated.argument("size"), Some(&json!(12)));
+        assert_eq!(translated.name, "createFileUpload");
+
+        let untouched = uploader_selection(&selection_with_arguments(
+            "createFileUpload",
+            vec![("fileFolder", json!("NotAFolder"))],
+        ));
+
+        assert_eq!(
+            untouched.argument("fileFolder"),
+            Some(&json!("NotAFolder")),
+            "an unknown literal is left for the uploader's own invalid-value refusal"
+        );
+
+        let without_folder = uploader_selection(&selection_with_arguments(
+            "completeFileUpload",
+            vec![("fileId", json!("2f6a0b3e-0f1d-4c9a-9a51-6b0f0f0f0f0f"))],
+        ));
+
+        assert_eq!(
+            without_folder.argument("fileId"),
+            Some(&json!("2f6a0b3e-0f1d-4c9a-9a51-6b0f0f0f0f0f")),
+            "completeFileUpload carries no folder argument, so the clone is by value"
+        );
+    }
+
     #[tokio::test]
     async fn the_upload_gate_answers_the_measured_refusal_frame_on_both_planes() {
         let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
@@ -9453,7 +9560,7 @@ mod db_tests {
                 payload.to_json()
             );
             assert_eq!(
-                payload.errors[0].extensions["code"],
+                payload.errors[0].to_json()["extensions"]["code"],
                 "FORBIDDEN",
                 "{name} repeats the code inside extensions: {}",
                 payload.to_json()
@@ -9493,6 +9600,100 @@ mod db_tests {
             "the null data node must not leak to an ungated root: {}",
             ungated.to_json()
         );
+    }
+
+    #[tokio::test]
+    async fn a_workspace_still_being_created_passes_the_gate_before_the_flag_is_read() {
+        let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else {
+            return;
+        };
+        let _guard = TEST_LOCK.lock().await;
+        let mut state = test_state(&url).await;
+        let storage_root =
+            std::env::temp_dir().join(format!("nudge-metadata-pending-{}", Uuid::new_v4()));
+        let mut config = (*state.config).clone();
+        config.storage_local_path = storage_root.clone();
+        state.config = std::sync::Arc::new(config);
+        let (workspace_id, _) = create_workspace(&state).await;
+        let user_id = Uuid::new_v4();
+        let email = format!("upload-pending-{user_id}@nudge.test");
+
+        crate::standard_objects::seed_standard_objects(&state, workspace_id)
+            .await
+            .expect("seeding the workspace objects for the activation short-circuit");
+
+        let (_, mut auth) = member_auth(&state, user_id, &email, workspace_id).await;
+        auth.workspace_member_id = Some(Uuid::new_v4());
+        let arguments = vec![
+            ("filename", json!("p.txt")),
+            ("size", json!(12)),
+            ("fileFolder", json!("FilesField")),
+        ];
+
+        let activated = run_field_with_auth(
+            &state,
+            workspace_id,
+            "createFileUpload",
+            arguments.clone(),
+            false,
+            Some(&auth),
+        )
+        .await;
+
+        assert_eq!(
+            activated.errors.first().map(|error| error.code),
+            Some("FORBIDDEN"),
+            "the positive control: this member holds no UPLOAD_FILE flag, so an activated \
+             workspace must reach the flag check and be denied: {}",
+            activated.to_json()
+        );
+
+        for status in ["PENDING_CREATION", "ONGOING_CREATION"] {
+            sqlx::query("UPDATE core.\"workspace\" SET \"activationStatus\" = $2 WHERE id = $1")
+                .bind(workspace_id)
+                .bind(status)
+                .execute(&state.core_pool)
+                .await
+                .expect("put the test workspace into a creation status");
+            state.permission_cache.invalidate_workspace(workspace_id);
+
+            let pending = run_field_with_auth(
+                &state,
+                workspace_id,
+                "createFileUpload",
+                arguments.clone(),
+                false,
+                Some(&auth),
+            )
+            .await;
+
+            assert_ne!(
+                pending.errors.first().map(|error| error.code),
+                Some("FORBIDDEN"),
+                "leg {status}: the reference's create guard returns before the flag list, so the \
+                 same unflagged caller must not meet the permission denial: {}",
+                pending.to_json()
+            );
+        }
+
+        let completed = run_field_with_auth(
+            &state,
+            workspace_id,
+            "completeFileUpload",
+            vec![("fileId", json!(Uuid::new_v4().to_string()))],
+            false,
+            Some(&auth),
+        )
+        .await;
+
+        assert_eq!(
+            completed.errors.first().map(|error| error.code),
+            Some("FORBIDDEN"),
+            "only the create root short-circuits a workspace still being created, so the complete \
+             root still denies this caller: {}",
+            completed.to_json()
+        );
+        let _ = std::fs::remove_dir_all(&storage_root);
     }
 
     #[tokio::test]
@@ -9556,17 +9757,18 @@ mod db_tests {
             "INSERT INTO core.\"rolePermissionFlag\" \
              (id, \"roleId\", \"workspaceId\", \"universalIdentifier\", \"applicationId\", \
               \"permissionFlagId\") \
-             VALUES ($1, $2, $3, $4, \
-                     (SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $3), $5)",
+             SELECT gen_random_uuid(), r.id, $1, gen_random_uuid(), \
+                    (SELECT \"workspaceCustomApplicationId\" FROM core.workspace WHERE id = $1), $2 \
+             FROM core.\"role\" r \
+             WHERE r.\"workspaceId\" = $1 \
+               AND NOT EXISTS (SELECT 1 FROM core.\"rolePermissionFlag\" x \
+                               WHERE x.\"roleId\" = r.id AND x.\"permissionFlagId\" = $2)",
         )
-        .bind(Uuid::new_v4())
-        .bind(role_id)
         .bind(workspace_id)
-        .bind(Uuid::new_v4())
         .bind(flag_id)
         .execute(&state.core_pool)
         .await
-        .expect("grant UPLOAD_FILE to the test role");
+        .expect("grant UPLOAD_FILE to every role the test member could hold");
         let targeted: i64 = sqlx::query_scalar(
             "SELECT count(*) FROM core.\"roleTarget\" WHERE \"roleId\" = $1 AND \"userWorkspaceId\" = $2",
         )
@@ -9594,6 +9796,7 @@ mod db_tests {
             .expect("target the test member with the granted role");
         }
 
+        state.permission_cache.invalidate_workspace(workspace_id);
         let file_id = Uuid::new_v4();
         let after = run_field_with_auth(
             &state,
@@ -9619,9 +9822,11 @@ mod db_tests {
             after.to_json()
         );
         assert_eq!(
-            after.errors[0].extensions["userFriendlyMessage"],
-            "File not found.",
-            "the uploader's friendly text must survive the move to this plane: {}",
+            after.errors[0].extensions["userFriendlyMessage"]["message"].as_str(),
+            Some("File not found."),
+            "the uploader's friendly text must survive the move to this plane as the descriptor \
+             object the reference's own filter passes through (a bare string, or the `message` \
+             member the storage writer uses, both fail here): {}",
             after.to_json()
         );
     }
