@@ -33,9 +33,13 @@ umask 077
 
 worker_pid=""
 server_pid=""
+created_db=""
 stop_all() {
   [ -n "$worker_pid" ] && kill "$worker_pid" >/dev/null 2>&1 || true
   [ -n "$server_pid" ] && kill "$server_pid" >/dev/null 2>&1 || true
+  if [ -n "$created_db" ]; then
+    psql "$base_database_url" -tAc "DROP DATABASE IF EXISTS \"$database_name\" WITH (FORCE)" >/dev/null 2>&1 || true
+  fi
   rm -f "$secrets" "${secrets}.signup" 2>/dev/null || true
 }
 trap stop_all EXIT
@@ -71,6 +75,7 @@ if ! createdb --maintenance-db="$base_database_url" "$database_name"; then
   printf 'could not create %s\n' "$database_name" | tee "$out/error.txt"
   exit 1
 fi
+created_db="$database_name"
 for ext in 'uuid-ossp' unaccent citext; do
   psql "$database_url" -c "CREATE EXTENSION IF NOT EXISTS \"$ext\"" >/dev/null 2>&1
   record "psql $database_url -c 'CREATE EXTENSION IF NOT EXISTS \"$ext\"'"
@@ -90,7 +95,7 @@ export NODE_PORT="$port" NUDGE_META_PORT="$port" SERVER_URL="$server_url" \
 printf 'building nudge-server + nudge-worker (-j 2, CARGO_TARGET_DIR=%s)\n' "$target"
 record "cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker"
 build_rc=0
-( cd "$here/../../.." && CARGO_TARGET_DIR="$target" cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker ) > "$out/build.log" 2>&1 || build_rc=$?
+( cd "$here/../.." && CARGO_TARGET_DIR="$target" cargo build -j 2 -p nudge-server --bin nudge-server --bin nudge-worker ) > "$out/build.log" 2>&1 || build_rc=$?
 printf 'build_rc=%s\n' "$build_rc" >> "$out/rc.txt"
 if [ "$build_rc" -ne 0 ]; then
   printf 'build failed, see out/build.log\n' | tee "$out/error.txt"
