@@ -1,0 +1,107 @@
+# Reference argument planes and required-argument refusals for the 19 auth carriers.
+# Captured 2026-12-04T19:35Z by parity/metadata-stub-arms-2026-12-05/probe-carrier-required-args.py
+# (read-only against twenty_ref; the bearer was re-minted first — see legs-reference-arg-errors.txt).
+#
+# Two findings this instrument produced that the hand-written cases had not:
+#  * `twoFactorAuthenticationBackupCodeStatus` is a QUERY root on the reference, not a mutation, so its
+#    arm belongs on the `ctx.is_query` side of `dispatch`. A mutation-only census files it as absent.
+#  * `generateTwoFactorAuthenticationBackupCodes` has only an optional `otp: String`, so an omitted-args
+#    call is a VALID call; the bearer leg of that probe is skipped for every such root rather than run,
+#    because executing it would write to the reference.
+#
+# Census sum (user+apiKey+twoFactorAuthenticationMethod+userWorkspace+userSession+workspace+appToken
+# +applicationAuthorization) is 4883 before and after, so none of these legs wrote a row.
+CENSUS_BEFORE=4883
+ROOT activateWorkspace plane=mutation args=[data:ActivateWorkspaceInput!] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "activateWorkspace" argument "data" of type "ActivateWorkspaceInput!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "activateWorkspace" argument "data" of type "ActivateWorkspaceInput!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"activateWorkspace\" argument \"data\" of type \"ActivateWorkspaceInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT createApiKey plane=mutation args=[input:CreateApiKeyInput!] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "createApiKey" argument "input" of type "CreateApiKeyInput!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"createApiKey\" argument \"input\" of type \"CreateApiKeyInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "createApiKey" argument "input" of type "CreateApiKeyInput!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"createApiKey\" argument \"input\" of type \"CreateApiKeyInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT deleteTwoFactorAuthenticationMethod plane=mutation args=[twoFactorAuthenticationMethodId:UUID!] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "deleteTwoFactorAuthenticationMethod" argument "twoFactorAuthenticationMethodId" of type "UUID!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"deleteTwoFactorAuthenticationMethod\" argument \"twoFactorAuthenticationMethodId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "deleteTwoFactorAuthenticationMethod" argument "twoFactorAuthenticationMethodId" of type "UUID!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"deleteTwoFactorAuthenticationMethod\" argument \"twoFactorAuthenticationMethodId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT deleteWorkspaceInvitation plane=mutation args=[appTokenId:String!] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "deleteWorkspaceInvitation" must not have a selection since type "String!" has no subfields.
+    RAW={"errors":[{"message":"Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields.","locations":[{"line":1,"column":38}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"Str
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "deleteWorkspaceInvitation" must not have a selection since type "String!" has no subfields.
+    RAW={"errors":[{"message":"Field \"deleteWorkspaceInvitation\" must not have a selection since type \"String!\" has no subfields.","locations":[{"line":1,"column":38}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"deleteWorkspaceInvitation\" argument \"appTokenId\" of type \"Str
+ROOT generateApiKeyToken plane=mutation args=[apiKeyId:UUID! expiresAt:String!] required=2
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "generateApiKeyToken" argument "apiKeyId" of type "UUID!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"generateApiKeyToken\" argument \"expiresAt\" of type \"Strin
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "generateApiKeyToken" argument "apiKeyId" of type "UUID!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"generateApiKeyToken\" argument \"apiKeyId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"generateApiKeyToken\" argument \"expiresAt\" of type \"Strin
+ROOT generateTwoFactorAuthenticationBackupCodes plane=mutation args=[otp:String] required=0
+  LEG omitted-args auth=bearer SKIPPED_no_required_args_would_write
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+    RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT generateTwoFactorAuthenticationRecoveryCode plane=mutation args=[userId:UUID! otp:String] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "generateTwoFactorAuthenticationRecoveryCode" argument "userId" of type "UUID!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"generateTwoFactorAuthenticationRecoveryCode\" argument \"userId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "generateTwoFactorAuthenticationRecoveryCode" argument "userId" of type "UUID!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"generateTwoFactorAuthenticationRecoveryCode\" argument \"userId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT getAuthTokensFromOTP plane=mutation args=[otp:String! loginToken:String! captchaToken:String origin:String!] required=3
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "getAuthTokensFromOTP" argument "otp" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"getAuthTokensFromOTP\" argument \"otp\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"getAuthTokensFromOTP\" argument \"loginToken\" of type \"Strin
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "getAuthTokensFromOTP" argument "otp" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"getAuthTokensFromOTP\" argument \"otp\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"getAuthTokensFromOTP\" argument \"loginToken\" of type \"Strin
+ROOT getAuthTokensFromSSOExchangeToken plane=mutation args=[ssoExchangeToken:String!] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "getAuthTokensFromSSOExchangeToken" argument "ssoExchangeToken" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"getAuthTokensFromSSOExchangeToken\" argument \"ssoExchangeToken\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "getAuthTokensFromSSOExchangeToken" argument "ssoExchangeToken" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"getAuthTokensFromSSOExchangeToken\" argument \"ssoExchangeToken\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT getAuthTokensFromTwoFactorAuthenticationRecoveryCode plane=mutation args=[recoveryCode:String! loginToken:String! captchaToken:String origin:String!] required=3
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "getAuthTokensFromTwoFactorAuthenticationRecoveryCode" argument "recoveryCode" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"getAuthTokensFromTwoFactorAuthenticationRecoveryCode\" argument \"recoveryCode\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"getAuthTokensFromTwoF
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "getAuthTokensFromTwoFactorAuthenticationRecoveryCode" argument "recoveryCode" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"getAuthTokensFromTwoFactorAuthenticationRecoveryCode\" argument \"recoveryCode\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"getAuthTokensFromTwoF
+ROOT impersonate plane=mutation args=[userId:UUID! workspaceId:UUID!] required=2
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "impersonate" argument "userId" of type "UUID!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"impersonate\" argument \"userId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, 
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "impersonate" argument "userId" of type "UUID!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"impersonate\" argument \"userId\" of type \"UUID!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"impersonate\" argument \"workspaceId\" of type \"UUID!\" is required, 
+ROOT initiateOTPProvisioning plane=mutation args=[loginToken:String! origin:String!] required=2
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "initiateOTPProvisioning" argument "loginToken" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"initiateOTPProvisioning\" argument \"loginToken\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"initiateOTPProvisioning\" argument \"origin\" of typ
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "initiateOTPProvisioning" argument "loginToken" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"initiateOTPProvisioning\" argument \"loginToken\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"initiateOTPProvisioning\" argument \"origin\" of typ
+ROOT initiateOTPProvisioningForAuthenticatedUser plane=mutation args=[] required=0
+  LEG omitted-args auth=bearer SKIPPED_no_required_args_would_write
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+    RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT revokeApiKey plane=mutation args=[input:RevokeApiKeyInput!] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "revokeApiKey" argument "input" of type "RevokeApiKeyInput!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"revokeApiKey\" argument \"input\" of type \"RevokeApiKeyInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "revokeApiKey" argument "input" of type "RevokeApiKeyInput!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"revokeApiKey\" argument \"input\" of type \"RevokeApiKeyInput!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT sendInvitations plane=mutation args=[emails:?!! roleId:UUID] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "sendInvitations" argument "emails" of type "[String!]!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "sendInvitations" argument "emails" of type "[String!]!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"sendInvitations\" argument \"emails\" of type \"[String!]!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOT signUpInWorkspace plane=mutation args=[email:String! password:String! workspaceId:UUID workspaceInviteHash:String workspacePersonalInviteToken:String captchaToken:String locale:String verifyEmailRedirectPath:String] required=2
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "signUpInWorkspace" argument "email" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"signUpInWorkspace\" argument \"email\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"signUpInWorkspace\" argument \"password\" of type \"String!\" i
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "signUpInWorkspace" argument "email" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"signUpInWorkspace\" argument \"email\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}},{"message":"Field \"signUpInWorkspace\" argument \"password\" of type \"String!\" i
+ROOT stopImpersonation plane=mutation args=[] required=0
+  LEG omitted-args auth=bearer SKIPPED_no_required_args_would_write
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+    RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT twoFactorAuthenticationBackupCodeStatus plane=query args=[] required=0
+  LEG omitted-args auth=bearer SKIPPED_no_required_args_would_write
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=UNAUTHENTICATED|UNAUTHENTICATED|Missing authentication token
+    RAW={"errors":[{"message":"Missing authentication token","extensions":{"subCode":"UNAUTHENTICATED","userFriendlyMessage":"You must be authenticated to perform this action.","code":"UNAUTHENTICATED"}}],"data":null}
+ROOT verifyTwoFactorAuthenticationMethodForAuthenticatedUser plane=mutation args=[otp:String!] required=1
+  LEG omitted-args auth=bearer http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "verifyTwoFactorAuthenticationMethodForAuthenticatedUser" argument "otp" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"verifyTwoFactorAuthenticationMethodForAuthenticatedUser\" argument \"otp\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+  LEG omitted-args auth=anonymous http=200 ctype=application/json; charset=utf-8 data=None err=GRAPHQL_VALIDATION_FAILED|None|Field "verifyTwoFactorAuthenticationMethodForAuthenticatedUser" argument "otp" of type "String!" is required, but it was not provided.
+    RAW={"errors":[{"message":"Field \"verifyTwoFactorAuthenticationMethodForAuthenticatedUser\" argument \"otp\" of type \"String!\" is required, but it was not provided.","locations":[{"line":1,"column":12}],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}]}
+ROOTS_MISSING_ON_REFERENCE=
+CENSUS_AFTER=4883

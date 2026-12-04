@@ -67,11 +67,17 @@ type-missing rows while changing no answer.
 | 3 | `getAuthTokensFromSSOExchangeToken` | `BAD_USER_INPUT`/`INVALID_INPUT` "Invalid SSO exchange token" | `sso::flow::consume_sso_exchange_token` + `auth::tokens::*` |
 | 4 | `getAuthTokensFromOTP` | `UNAUTHENTICATED` "Token invalid." | `auth::two_factor::get_auth_tokens_from_otp` |
 | 4 | `getAuthTokensFromTwoFactorAuthenticationRecoveryCode` | `UNAUTHENTICATED` "Token invalid." | `auth::two_factor::redeem_recovery_code` |
-| 4 | `generateApiKeyToken` | (above) | (above) |
+| 4 | `generateTwoFactorAuthenticationBackupCodes` | `UNAUTHENTICATED` for an anonymous call; its only argument `otp` is optional, so a bearer call is a real enrollment write | `auth::two_factor::generate_backup_codes_for_target` |
 | 6 | `createApiKey` | `NOT_FOUND`/`ENTITY_NOT_FOUND` "Could not find flat entity in maps" | `auth::api_keys::create_api_key` |
 | 6 | `signUpInWorkspace` | `FORBIDDEN`/`SIGNUP_DISABLED` "New workspace setup is disabled" (that instance's config) | no port function signs into an existing workspace; the body has to be written |
 | 8 | `impersonate` | `UNAUTHENTICATED`/`USER_WORKSPACE_NOT_FOUND` | `auth::workspace_lifecycle::impersonate` |
 | 12 | `sendInvitations` | real data: `{success: true, errors: []}` | `auth::account_tokens::send_invitations` |
+
+The argument names, types, requiredness and plane in this table are the reference's own, read from
+live introspection in `legs-carrier-required-args.txt`; 18 of the 19 are mutation roots and
+`twoFactorAuthenticationBackupCodeStatus` is a **query** root, so its arm belongs on the other side of
+the `ctx.is_query` guard from the rest of the queue.
+
 
 `signUpInWorkspace` and `stopImpersonation` are the two that cannot be a pure delegation: the first
 has no equivalent product code, the second consumes `HeaderMap` and returns an axum `Response`. They
@@ -83,12 +89,21 @@ Arm and pin landed in `6b9c4738`. Measured on that tree: `FMT_RC=0`, `CLIPPY_RC=
 `CLIPPY_ERRORS=0`, and `DB_RC=0` / `test result: ok. 1 passed; 0 failed` with
 `DB=nudge_ui_parity DB_STATE=reachable` (`logs-arm-legs.log`).
 
-**The flip is NOT verified.** `logs-arm-flip.log` reads `APPLIED=arm_removed chars=146`,
-`FLIP_RC=143`, `COMPILE_ERRORS=0`, `LEG_HIT_LINES=0`, `RESTORE_MATCH=1`, `RESTORE_RC=101`, and
-neither `logs-arm-flip.log.flip` nor `logs-arm-flip.log.restore` contains a `test result:` line at
-all — both cargo legs end in `(signal: 15, SIGTERM: termination signal)` while compiling. A leg that
-never produced a `test result:` line is an environment event under this repo's gate rules, so no
-non-vacuity claim is made for this pin yet. Re-run in the scheduled flip group.
+**The flip is verified as of this run** (`logs-arm-flip.log`, driver rc 0):
+
+```
+APPLIED=arm_removed chars=146
+DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
+FLIP_RC=101 COMPILE_ERRORS=0 LEG_HIT_LINES=1
+FLIP_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out
+RESTORE_MATCH=1
+RESTORE_RC=0
+RESTORE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out
+```
+
+Both legs printed a `test result:` line, so this is a code verdict and not the environment event the
+first attempt was: that run read `FLIP_RC=143` with `(signal: 15, SIGTERM)` while compiling and no
+`test result:` line in either `.flip` or `.restore` (kept as `/tmp/mc-arm-flip-previous.log`).
 
 What the pin asserts independently of the flip: a method row owned by the bearer answers
 `{success: true}` **and** `count(*)` over `core."twoFactorAuthenticationMethod"` for that id drops
@@ -96,6 +111,85 @@ to 0 afterwards, and an id no row owns answers the reference's verbatim refusal 
 (`BAD_USER_INPUT` / `subCode INVALID_INPUT` / "Two-factor authentication method not found" with the
 bare-string descriptor "Invalid input provided."). The `stub_root` fallthrough can produce neither
 the row removal nor that message, since it never reads the table.
+
+## Public/auth name split: 4 of 4 legs bite
+
+`flip-readd-name.sh` mutates only the `PUBLIC_AUTH_ROOT_FIELDS` literal in `handlers.rs:1404`
+through `readd_name_mutate.py`, never the assertion, and drives
+`the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them` in both directions — the two
+roots the reference guards get added back, the four the reference leaves public get dropped. Measured
+in `logs-readd-name-flip.log`:
+
+| marker | value |
+| --- | --- |
+| `BASE_RC` | 0, `test result: ok. 1 passed; 0 failed; … 2689 filtered out` |
+| mutants | 4 |
+| legs with `RC=101 COMPILE_ERRORS=0 WANT_HITS=1` | 4 |
+| `RESTORE_MATCH=1` | 4, each followed by `RESTORE_*_RC=0` and `test result: ok. 1 passed; 0 failed` |
+| `WORKTREE_CLEAN` | 1 (`git diff --name-only` over `handlers.rs` empty after the last restore) |
+
+Both directions panic from a different line of the pin: an added-back name fails the
+`answers an unauthenticated caller with {"code":"UNAUTHENTICATED"…}` witness at `handlers.rs:5701`,
+a dropped name fails the `reaches its resolver on the reference without any credential` witness at
+`:5714`. A pin that only checked list membership in one direction would stay green under both
+mutants, which is why the assertion is set-equality and not containment.
+
+The first pass of this driver stranded a product mutation: it restored from the snapshot and *then*
+called the instrument's `undo`, which deleted `"signUpInWorkspace",` a second time, so the restore
+leg measured a mutated file. The `undo` call is gone and a `RESTORE_MATCH=0` now exits 4 instead of
+continuing. That pass is kept verbatim as `logs-flip-chain-2026-12-04-c-run1-aborted.log`
+(`C_READD_DRIVER_RC=143`, `RESTORE_MATCH=0 drop-sign-up-in-workspace-from-public`) — read the table
+above, not that file, for the verdict; its `A_*` framing re-check and root-1 `B_*` sections are
+already superseded by the tracked logs beside it.
+
+## Framing group: 30 of 30 legs bite
+
+`metadata-parse-framing-2026-12-04/flip-pins-resolution.sh` on the tip, `TARGET=$WT/rust/target`
+(the lane's warm target, not the `/tmp` one), `NUDGE_TEST_DATABASE_URL` emptied so the pure pin never
+touches the gate's database:
+
+| marker | value |
+| --- | --- |
+| `BASE_RC` | 0, `test result: ok. 38 passed; 0 failed` |
+| mutant legs | 30 |
+| legs with `RC=101 COMPILE_ERRORS=0` | 30 |
+| legs whose measured panic matched `WANT` | 29 in the group, then the 30th in a single-mutant re-run |
+| `RESTORE_MATCH=1` | 30 |
+| final green leg | `FLIP_GREEN_RC=0`, `test result: ok. 38 passed; 0 failed` |
+
+Three defects the run exposed and what fixed them:
+
+* `query-less-gate-removed` printed `EXPECT_HITS=0`: the mutant went red, but the panic named a
+  different leg than the `WANT` claimed. The measured abort is
+  `api.rs:2926 … leg document parameter that is null: no frame answered` — the table stops at the
+  null-document row, which precedes the `{}` row. The `WANT` was re-attributed and the single mutant
+  re-run: `A_FRAMING_query-less-gate-removed_RC=101 COMPILE_ERRORS=0`, `A_EXPECT_HITS=1`,
+  `A_RESTORE_RC=0`.
+* `array-word-is-object`, `number-word-is-string`, `method-declaration-flag-ignored` and
+  `multiple-operations-take-the-first` each report on a leg earlier in the table than the row that
+  carries their mechanism, because one `#[test]` loops the table and aborts at the first mismatch.
+  Their `WANT` strings are the leg that actually panics, with the reason recorded next to each entry.
+* `check-wants.py` (same directory) is the no-compile guard: it builds the set of texts any assertion
+  in the group's files can emit, flags a `WANT` no assert can print, and AST-detects a mutant defined
+  twice — the duplicate-key form that silently hid two `WANT`s behind the first definition.
+
+## Arming count, measured by an instrument
+
+`census-arms.py` parses `pub async fn dispatch(` up to the
+`name if super::service::stub_root(name).is_some()` fallthrough, resolves the `pub const …: &str`
+names the arms use, and reports per root. On this tip:
+
+```
+REVISION=df5b95f9 AUTHENTICATED_ARMS=128 STR_CONSTS=16 CARRIERS=19
+ARMED 1/19
+```
+
+`ARMED n/19` is the number of carrier roots with a real `dispatch` arm; the earlier `126` arm count
+in this file came from a line scan that stopped at a guard it could not parse. The denominator is 19,
+not the 20 in the batch brief: `signOut` and `getAuthTokensFromLoginToken` already have arms in
+`dispatch_public`, which is a different dispatcher, and the six-public-name commit decided their
+split deliberately.
+
 
 ## Two numbers the fleet was carrying
 

@@ -1,9 +1,18 @@
-FLIP_START=2026-12-04T18:15:18Z ROOT=deleteTwoFactorAuthenticationMethod PIN=the_auth_root_delete_two_factor_method_removes_the_row_it_names
+FLIP_START=2026-12-04T19:29:48Z ROOT=deleteTwoFactorAuthenticationMethod PIN=the_auth_root_delete_two_factor_method_removes_the_row_it_names
 APPLIED=arm_removed chars=146
 DB_UP_RC=0 DB=nudge_ui_parity DB_STATE=reachable
-FLIP_RC=143
+FLIP_RC=101
 COMPILE_ERRORS=0
-LEG_HIT_LINES=0
+LEG_HIT_LINES=1
+FLIP_RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.75s
+PANIC=thread 'metadata::api::handlers::tests::the_auth_root_delete_two_factor_method_removes_the_row_it_names' (45450586) panicked at crates/server/src/metadata/api/handlers.rs:7740:9:
+PANIC=assertion `left == right` failed: the reference answers its own method id with the success node, so the carrier must reach the enrollment table rather than the stub shape (rust/parity/metadata-stub-arms-2026-12-05/legs-reference-answers.txt, LEG deleteTwoFactorAuthenticationMethod-owned-row)
+PANIC=  left: Some(Object {"deleteTwoFactorAuthenticationMethod": Object {"success": Null}})
+PANIC= right: Some(Object {"deleteTwoFactorAuthenticationMethod": Object {"success": Bool(true)}})
+PANIC=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 RESTORE_MATCH=1
-RESTORE_RC=101
-FLIP_DONE=2026-12-04T18:15:52Z
+RESTORE_RC=0
+RESTORE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.37s
+RESTORE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+RESTORE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+FLIP_DONE=2026-12-04T19:30:40Z

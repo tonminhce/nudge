@@ -1,0 +1,40 @@
+FLIP_START=2026-12-04T19:31:21Z TARGET=/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/target
+BASE_RC=0
+BASE_RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+BASE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+BASE_RESULT=test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+BASE_COMPILE_ERRORS=0
+APPLY drop-sign-up-in-workspace-from-public
+FLIP_drop-sign-up-in-workspace-from-public_RC=101 COMPILE_ERRORS=0 WANT_HITS=1 RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+FLIP_drop-sign-up-in-workspace-from-public_PANIC=thread 'metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them' (45456854) panicked at crates/server/src/metadata/api/handlers.rs:5714:13:
+FLIP_drop-sign-up-in-workspace-from-public_PANIC=signUpInWorkspace reaches its resolver on the reference without any credential (measured frames: BAD_USER_INPUT "Invalid SSO exchange token", NOT_FOUND "Identity Provider not found", BAD_USER_INPUT "email must be an email", FORBIDDEN "Invalid email verification token"), so the port keeps it public
+FLIP_drop-sign-up-in-workspace-from-public_PANIC=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FLIP_drop-sign-up-in-workspace-from-public_PANIC=
+RESTORE_MATCH=1 drop-sign-up-in-workspace-from-public
+RESTORE_drop-sign-up-in-workspace-from-public_RC=0 RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+APPLY drop-sso-authorization-url-from-public
+FLIP_drop-sso-authorization-url-from-public_RC=101 COMPILE_ERRORS=0 WANT_HITS=1 RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+FLIP_drop-sso-authorization-url-from-public_PANIC=thread 'metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them' (45459459) panicked at crates/server/src/metadata/api/handlers.rs:5714:13:
+FLIP_drop-sso-authorization-url-from-public_PANIC=getAuthorizationUrlForSSO reaches its resolver on the reference without any credential (measured frames: BAD_USER_INPUT "Invalid SSO exchange token", NOT_FOUND "Identity Provider not found", BAD_USER_INPUT "email must be an email", FORBIDDEN "Invalid email verification token"), so the port keeps it public
+FLIP_drop-sso-authorization-url-from-public_PANIC=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FLIP_drop-sso-authorization-url-from-public_PANIC=
+RESTORE_MATCH=1 drop-sso-authorization-url-from-public
+RESTORE_drop-sso-authorization-url-from-public_RC=0 RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+APPLY re-add-otp-as-public
+FLIP_re-add-otp-as-public_RC=101 COMPILE_ERRORS=0 WANT_HITS=1 RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+FLIP_re-add-otp-as-public_PANIC=thread 'metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them' (45461851) panicked at crates/server/src/metadata/api/handlers.rs:5701:13:
+FLIP_re-add-otp-as-public_PANIC=getAuthTokensFromOTP answers an unauthenticated caller with {"code":"UNAUTHENTICATED","subCode":"UNAUTHENTICATED","message":"Token invalid."} on the reference's /metadata plane, so it is guarded there and must not bypass the credential check here
+FLIP_re-add-otp-as-public_PANIC=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FLIP_re-add-otp-as-public_PANIC=
+RESTORE_MATCH=1 re-add-otp-as-public
+RESTORE_re-add-otp-as-public_RC=0 RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+APPLY re-add-recovery-code-as-public
+FLIP_re-add-recovery-code-as-public_RC=101 COMPILE_ERRORS=0 WANT_HITS=1 RESULT=test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+FLIP_re-add-recovery-code-as-public_PANIC=thread 'metadata::api::handlers::tests::the_six_unarmed_public_auth_roots_split_as_the_reference_guards_them' (45464683) panicked at crates/server/src/metadata/api/handlers.rs:5701:13:
+FLIP_re-add-recovery-code-as-public_PANIC=getAuthTokensFromTwoFactorAuthenticationRecoveryCode answers an unauthenticated caller with {"code":"UNAUTHENTICATED","subCode":"UNAUTHENTICATED","message":"Token invalid."} on the reference's /metadata plane, so it is guarded there and must not bypass the credential check here
+FLIP_re-add-recovery-code-as-public_PANIC=note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FLIP_re-add-recovery-code-as-public_PANIC=
+RESTORE_MATCH=1 re-add-recovery-code-as-public
+RESTORE_re-add-recovery-code-as-public_RC=0 RESULT=test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2689 filtered out; finished in 0.00s
+WORKTREE_CLEAN=1
+FLIP_DONE=2026-12-04T19:33:50Z
