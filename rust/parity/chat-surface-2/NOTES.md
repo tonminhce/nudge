@@ -38,6 +38,9 @@ list, per-target idle/hover/focus/active style snapshots with per-state diffs, a
       routes=/chat,/chat/00000000-0000-4000-8000-000000000000,/settings/ai#mcp out=/tmp/cs2-ref-light-named
     # tab-bar probe including pseudo elements (section 3.4)
     node capture-ai-ref.mjs … theme=dark label=bar routes=- tabs=mcp out=/tmp/cs2-ref-dark-bar
+    # animation/keyframe probe (section 4.1)
+    node capture-ai-ref.mjs … theme=dark label=kf keyframes=1 maxTargets=0 type=0 \
+      routes=/chat,/chat/00000000-0000-4000-8000-000000000000 out=/tmp/cs2-ref-dark-kf
 
 `project-dom.py <dump.json> <out.json> [depth]` reduces a raw dump to the `[data-page-surface="main"]`
 subtree plus every `aria-*`/`data-testid`/animated node; the tracked artifacts are projections.
@@ -75,7 +78,7 @@ Two consequences that bound this leg:
 | requested | landed | nodes | visible | skeleton at settle | screenshot |
 | --- | --- | --- | --- | --- | --- |
 | `/chat` | `/chat` | 239 | 215 | 0 | `artifacts/light-core/_chat-light.png`, `artifacts/dark-core/_chat-dark.png` |
-| `/chat/00000000-0000-4000-8000-000000000000` | same | 136 | 110–119 | 0 | `artifacts/{light,dark}-core/_chat_00000000_…png` |
+| `/chat/00000000-0000-4000-8000-000000000000` | same | 137 | 119 | 0 | `artifacts/{light,dark}-core/_chat_00000000_…png` |
 | `/inbox` | **`/chat`** | 239 | 215 | 0 | `artifacts/dark-core/_inbox-dark.png` |
 | `/agents` | `/agents` | 153 | 139 | 0 | `artifacts/{light,dark}-core/_agents-*.png` |
 | `/settings/ai` | `/settings/ai` | 869 | 724 | 0 | `artifacts/{light,dark}-core/_settings_ai-*.png` |
@@ -124,7 +127,9 @@ not from a fill attribute. One exception: the context/usage button reports `icon
 
 ### 3.2 Thread surface — `/chat/<uuid>` with an unknown id
 
-Measured: 136 nodes, `[data-page-surface=main]` present, title "Twenty", body text ends at
+Measured: 137 nodes / 119 visible in both themes (`core` pass; the lighter `named` pass with no state
+sampling measured 136 / 110, so ±1 node and ±9 visible is sampling noise on this route).
+`[data-page-surface=main]` present, title "Twenty", body text ends at
 `Untitled`. Structure: header band (48px) with `div.chat-thread-title`-equivalent text **`Untitled`**
 at 238,15.5,49.33,16 in colour p3 **0.506** (dimmed) 13px/600, one header button (command menu) at
 x=1404 — **no Home/Close pair** — then two zero-height bands and one empty content container
@@ -136,29 +141,52 @@ composer nodes are simply not created. The port's `ChatThreadView`
 (`rust/crates/front-app/src/pages/chat.rs:462-492`) renders the same shape (title + empty bands) —
 that pairing still needs the port-side capture to be recorded as matched.
 
-### 3.3 Loading state (measured timings, both themes identical)
+### 3.3 Loading state (measured timings)
 
 Samples taken from the navigation start; `at` is the nominal delay, `real` the measured elapsed time
-(`real` runs ahead because each sample writes a screenshot).
+(`real` runs ahead because each sample writes a screenshot). From
+`summary-<theme>-core.json → routes[].loadingSamples`.
 
-| route | at 120 ms | at 400 ms | at 900 ms | at 1800 ms | at 3500 ms |
-| --- | --- | --- | --- | --- | --- |
-| `/chat` | 2 nodes, no surface | 2 | 2 (readyState complete at real 1329) | **216 nodes, surface true, 8 skeleton nodes, 1 spinner** | 238 nodes, **0 skeleton**, 1 spinner |
-| `/chat/<uuid>` | 2 nodes | 2 | 2 | 136 nodes, surface true, 0 skeleton | 136 nodes |
+`/chat`, light:
 
-Screenshots: `artifacts/{light,dark}-core/_chat-load{120,400,900,1800,3500}-{theme}.png` and the
-thread-route equivalents. The skeleton window on `/chat` is the only transient the reference exposes
-without a configured provider: hydration paints 8 elements matching
-`[class*=skeleton i], [data-skeleton], [aria-busy=true]` between ~1.8 s and ~3.5 s, then the greeting,
-chips, banner and composer replace them (`real` 2431 ms → 4223 ms on the thread route).
+| at | real | nodes | `document.readyState` | surface | skeleton | spinner |
+| --- | --- | --- | --- | --- | --- | --- |
+| 120 | 224 | 2 | interactive | false | 0 | 0 |
+| 400 | 608 | 2 | interactive | false | 0 | 0 |
+| 900 | 1260 | 2 | complete | false | 0 | 0 |
+| 1800 | 2482 | 216 | complete | **true** | **8** | 1 |
+| 3500 | 4296 | 238 | complete | true | 0 | 1 |
+
+`/chat`, dark:
+
+| at | real | nodes | `document.readyState` | surface | skeleton | spinner |
+| --- | --- | --- | --- | --- | --- | --- |
+| 120 | 214 | 2 | interactive | false | 0 | 0 |
+| 400 | 622 | 2 | interactive | false | 0 | 0 |
+| 900 | **1631** | **98** | complete | **true** | **14** | 0 |
+| 1800 | 2650 | 238 | complete | true | 0 | 1 |
+| 3500 | 4427 | 238 | complete | true | 0 | 1 |
+
+`/chat/<uuid>` reached its 136-node shell at real 3439 (light) / 2431 (dark) with **0 skeleton and 0
+spinner nodes at every sample**, and stayed at 136 through the 3500 sample — the settled dump then
+counts 137.
+
+The skeleton pass is therefore **run-dependent, not theme-dependent**: the light run was caught with
+8 skeleton nodes still painted at 2482 ms, the dark run with 14 at 1631 ms (and 98 nodes total, i.e.
+mid-hydration). Elements counted match
+`[class*=skeleton i], [data-skeleton], [aria-busy=true]`. Screenshots:
+`artifacts/{light,dark}-core/_chat-load{120,400,900,1800,3500}-{theme}.png` and the thread-route
+equivalents.
 
 ### 3.4 Settings → AI: tab bar and the five panels
 
 Deep-link addressing (measured): the visible tab items are anchors with
-`href=/settings/ai#mcp`, `#models`, `#skills`, `#tools`, `#usage`. There is **no `role=tab`, no
-`aria-selected`, no `aria-current`** on any of them (`role` reads `link`, the implicit anchor role).
-The reference renders the tab list **twice**: an off-screen measurement instance
-(`button` elements at `y = -9951`) and the visible instance (`a` at `y = 48`).
+`href=/settings/ai#mcp`, `#models`, `#skills`, `#tools`, `#usage`. None carries `role=tab` and none
+carries `aria-selected` (all read `null`); the **active** one carries `aria-current="page"`
+(`a[href="/settings/ai#mcp"]`), the other four carry nothing. The reference renders the tab list
+**twice**: an off-screen measurement instance (`button` elements at `y = -9951`, no `href`, no
+`aria-current`, and it is the only instance that also renders `+5 More`) and the visible instance
+(`a` at `y = 48`).
 
 Active/inactive computed style (selector `[data-page-surface="main"] a[href$="#<tab>"]`, from
 `artifacts/{light,dark}-bar/tabs-{theme}.json`):
@@ -177,11 +205,20 @@ not an element-level border; `boxShadow` is `none` on every tab. Tab bar row hei
 `font-weight: 500` for active and inactive alike, and the whole row is centred inside the 1220px main
 area (span 642…1019, centre 830 = main centre).
 
-Panel content per tab (measured text head + tag census, light and dark byte-identical):
+Hover behaviour of the tab strip itself was measured in the index pass
+(`artifacts/{light,dark}-core/_settings_ai-states-{theme}.json`, targets `MCP`, `Models`, `Skills`,
+`Tools`, `Usage`, `+5 More`): every one of the six reports **zero** change across hover, focus and
+active, with `transition: none` and `background-color: rgba(0,0,0,0)` in both themes. The only visual
+difference between the active and inactive tab is the colour (0.2 / 0.922 vs 0.4 / 0.702) plus the
+`::after` bar. For the port side of that point: `assets/settings-leaf.css` declares no
+`.settings-tab:hover` or `:focus` rule (measured 0 occurrences of each), so the declarations agree —
+the rendered pair still needs the port capture.
+
+Panel content per tab (measured text head + tag census; the counts are the same in both themes):
 
 | tab | nodes (vis) | svg / path / a / button / input | distinguishing content |
 | --- | --- | --- | --- |
-| `#mcp` | 869 (724) | 52 / 157 / 32 / 13 / 2 | "Quick install" (ChatGPT official app, Claude preset link), "Manual configuration", an MCP client configuration code block (Monaco `textarea.inputarea`), "Other clients" (Cursor, VS Code, Goose, Replit Agent, LM Studio, Cline…) |
+| `#mcp` | 869 (724) | 52 / 157 / 32 / 13 / 2 | "Quick install" (ChatGPT official app), "Manual configuration", an MCP client configuration code block (Monaco `textarea.inputarea`), "Other clients" — see the measured link census below |
 | `#models` | 610 (503) | 39 / 123 / 17 / 13 / 3 | "Models — Choose the default modes for people and agents"; rows "AI chat — Model used when you chat with Twenty — Fast", "Agents — Model agents use when they run on their own — Fast"; "Choose automatically — Twenty fills each level with the best model that…" |
 | `#skills` | 470 (362) | 38 / 110 / 18 / 14 / 3 | header action **New Skill**; "Skills — Use filter to see existing skills or create your own"; table head `Name`, `App` |
 | `#tools` | 9453 (8616) | 1121 / 2481 / 411 / 15 / 3 | header action **New Tool**; "Tools — Use filter to see existing tools or create your own"; rows `Activate Workflow Version`, `Add Page Layout Tab`, `Add Page Layout Widget`, `Assign Role To Workspace Member`, `Compute S…` — one icon per row (1121 svg), depth 8–13 relative to main |
@@ -192,6 +229,20 @@ The `#mcp` panel measured 747 nodes / 568 visible (light) and 846 / 673 (dark) i
 versus 869 / 724 in the `hash` pass for the same URL; the difference is settle timing (the Monaco
 block and the client list finish later), which is why the route census in §2 is taken from the `hash`
 pass.
+
+`#mcp` external controls measured in `artifacts/dark-bar/tabs-dark.json` (`tabRecords[0].tabs`,
+all class `sgro0yi`) — 15 links, and the port has to render the same set:
+
+| label | scheme / host |
+| --- | --- |
+| `Open` | `https://chatgpt.com/apps/twenty/asdk_app_6a0ac8d7e28c8191a58ea65bb0ca3d5c` |
+| `Install` ×4 | `https://cursor.com/en/install-mcp`, `vscode:mcp/install`, `goose://extension`, `lmstudio://add_mcp` |
+| `Docs` ×10 | `docs.cline.bot`, `zed.dev`, `docs.devin.ai`, `manual.raycast.com`, `docs.warp.dev`, `jetbrains.com/help`, `geminicli.com`, `docs.aws.amazon.com/amazonq`, `librechat.ai`, `docs.augmentcode.com` |
+
+The `Install` payloads embed the instance MCP endpoint
+(`http://ws-17jjf9u2…localhost:3001/mcp`) with the literal placeholder
+`"Authorization":"Bearer <YOUR_API_KEY>"` — verified by decoding the base64 config; no credential is
+present in any artifact.
 
 ### 3.5 Agents surface — `/agents`
 
@@ -231,10 +282,42 @@ Reachable proxies that were actually measured in this leg:
 | candidate proxy | measured result |
 | --- | --- |
 | composer empty → filled (`type=1`, text "Parity probe, never sent" typed into `div.tiptap`) | editor `class` gains `ProseMirror-focused`, text present, rect 718×24, minHeight 24px, 13px/400, colour p3 0.922 (dark). Button census 20 before / 20 after and **zero style deltas** on `Send message`, `Fast`, `Add files…`, `Context and usage…` — with no provider, typing does not brighten or enable anything. `artifacts/{light,dark}-core/_chat-typing-{theme}.json` + `.png` |
-| skeleton during hydration | 8 skeleton nodes at ~1.8 s → 0 at ~3.5 s on `/chat` (§3.3) |
+| skeleton during hydration | 8 skeleton nodes at real 2482 ms (light) / 14 at 1631 ms (dark) → 0 by 3500 ms on `/chat`; 0 at every sample on the thread route (§3.3) |
 | assistant avatar idle motion | `animation: _defaultIdle_15z29_1 5.19s ease-in-out` on both eye spans (§3.1) |
 | model-tier control in a locked state | `[aria-label="Fast"]`: `cursor: not-allowed`, colour p3 0.6 (light) / 0.506 (dark), font-weight 400, and **no delta in hover/focus/active** (§5) |
 | queued list | not reachable: `AiChatQueuedMessages` returns `null` unless a thread with queued messages exists |
+
+### 4.1 Measured transition/animation surface (dark, `keyframes=1`)
+
+Source: `artifacts/dark-kf/_chat-keyframes-dark.json` and the thread-route twin. The reference page
+carries **19 top-level `@keyframes` rules** on both chat routes. Four match the run-state name
+pattern, verbatim:
+
+| rule | frames as shipped |
+| --- | --- |
+| `shimmer-wave-s1mdoo3h` | `0% { background-position: 200% 0px; } 100% { background-position: -200% 0px; }` |
+| `blink-s1wm3at` | `0%, 100% { opacity: 1; } 50% { opacity: 0; }` |
+| `developer-mode-caret-blink-s1b83kyq` | `50% { opacity: 0; }` |
+| `animated-circle-loading-animatedCircleLoadingSpin-cetqbid` | `0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); }` |
+
+`animatingNow` (the elements actually running an animation at capture time) on `/chat` is exactly the
+two avatar eye spans:
+
+    span._eye_15z29_2._leftEye_15z29_26   _defaultIdle_15z29_1  5.19s  ease-in-out  fill:none  infinite
+    span._eye_15z29_2._rightEye_15z29_31  _defaultIdle_15z29_1  5.19s  ease-in-out  fill:none  infinite
+
+On `/chat/<uuid>` `animatingNow` is **empty** — the header-only shell animates nothing.
+
+Two findings the port has to answer:
+
+* `shimmer-wave` and `blink` are **loaded but applied to nothing** on either chat route, which is
+  consistent with there being no run in progress — so the shimmer contract is only verifiable as a
+  stylesheet presence plus the keyframe text above; the actual `animation` shorthand the reference
+  puts on a running message could not be observed (§4 blockers).
+* The `_defaultIdle_15z29_1` frame text is **not** in `wantedRules` even though the name matches the
+  scan pattern: the rule is not reachable from the top level of any scanned sheet (CSS-module sheet
+  loaded separately or nested in a group rule). The animation is measured live through
+  `getComputedStyle`, its keyframe text is not measured. Gap, not a pass.
 
 ## 5. Behavioural state / icon colour table (selector pass)
 
@@ -243,7 +326,26 @@ selector per control and sampling `idle → hover → focus → active` (300 ms 
 pointer-away between controls). Deltas are against that control's own idle snapshot.
 Clip screenshots are `artifacts/{light,dark}-named/_chat-<name>-hover-{theme}.png`.
 
-`/chat`, light theme (dark values in brackets where they differ):
+**Which URL each row was measured on** (the per-state `idle.url` field, identical in both themes).
+Each route pass starts on its own URL and the `active` clicks move the SPA mid-pass, so the rows are
+not all from the pass' nominal route:
+
+| pass | controls sampled on the pass' own URL | controls sampled elsewhere |
+| --- | --- | --- |
+| `/chat` | composer-add / dictation / context / tier / send / editor, `greeting-h2`, `provider-banner`, the three chips, `header-home` (12) | `header-command-menu`, `nav-search`, `nav-collapse`, `nav-home`, `nav-settings` → all on `/objects/probes?viewId=a95ab180-aeec-437f-b059-83eb2e95cec7` |
+| `/chat/00000000-…` | `header-command-menu`, `nav-search`, `nav-home` | `nav-settings` → the Probes URL above; the 15 chat-only selectors are absent (correct for this route) |
+| `/settings/ai#mcp` | `greeting-h2` (the panel's own `h2`, not a greeting), `nav-search`, `nav-home` | `nav-settings` → the Probes URL above; `header-home`, `header-command-menu`, `nav-collapse`, all chat controls absent |
+
+Not resolved on any route: `text:New chat` (the reference renders it as a plain `div`, §3.1) and
+`button[aria-label="Close"]`. The latter **is** in the settled `/chat` DOM dump at 1372,11.5,24×24 —
+it simply no longer existed when its turn came, for the reason below.
+
+The `active` leg of `header-home` is a real click on a live link: it moved the SPA to
+**`/objects/probes?viewId=a95ab180-…`** — the reference header "Home" button does not go to `/`.
+The nav-rail rows below are therefore global-chrome evidence measured on the Probes view, not
+`/chat`-specific evidence.
+
+Light theme values, dark in brackets where they differ:
 
 | control (selector) | idle colour | hover | focus | active | transition |
 | --- | --- | --- | --- | --- | --- |
@@ -258,12 +360,11 @@ Clip screenshots are `artifacts/{light,dark}-named/_chat-<name>-hover-{theme}.pn
 | `button[aria-label="Search"]`, `button[aria-label="Collapse sidebar"]` | colour p3 0.4 [0.702], bg transparent, radius 12px [8px], rect 32×32 [24×28] | bg p3 0 0 0/0.039 [1 1 1/0.059] | 0.039 [0.059] + ring | 0.078 + ring | `background 0.1s ease` |
 | `button[aria-label="Home"]` (nav rail, current page) | colour p3 0.2 [0.922], bg p3 0 0 0/0.039 [1 1 1/0.059], radius 8px, rect 28×24.5 | already primary — colour unchanged, bg 0.071 [0.09] | same + ring | same + ring | `background, color, gap` / `0.15s, 0.15s, 0.3s` / ease |
 | `button[aria-label="Settings"]` (nav rail) | colour p3 0.6 [0.506], bg transparent, radius 8px | **colour p3 0.6 → 0.2 [0.506 → 0.922]** and `iconColor` follows, bg → 0.02 [0.059] | same + ring | same + ring | `background, color, gap` / `0.15s, 0.15s, 0.3s` |
-| `[data-page-surface="main"] a[href$="#mcp"]` (active tab, `#mcp` route) | colour p3 0.2 [0.922], fw 500, radius 12px, rect 66×40 | only `background-position-x` (0px → 2px); bg transparent | background-position resets, `activeElement` true | background-position resets, `activeElement` false | `all 0s` |
-| `text:Configure other clients (4)` (`#mcp`) | colour p3 0.4, bg transparent, rect 88.125×24, `aria-expanded="false"` | bg p3 0 0 0/0.039 [**oklab(0.247795 …)**] | 0.039 + ring [0.059 + ring] | 0.039 [0.059], `activeElement` true | `background 0.1s ease` |
+| tab buttons `MCP` / `Models` / `Skills` / `Tools` / `Usage` / `+5 More` (`/settings/ai`, index pass) | active colour p3 0.2 [0.922], inactive 0.4 [0.702], fw 500, bg transparent, `transition: none` | **no delta** | **no delta** | **no delta** | none declared |
 | `[data-status="error"]` (provider banner), `[data-page-surface="main"] h2` | §3.1 values | **no delta in any state** | none | none | banner `transition: height, min-height / 0.15s / ease`; h2 `all 0s` |
 
 
-Three measured rules that the port has to match:
+Four measured rules the port-side comparison has to answer:
 
 1. **Icon glyph colour does not change on hover/active for the composer and header controls** —
    only the background tint changes (0 → 0.039 → 0.078 for `data-emphasis=standard`,
@@ -272,6 +373,10 @@ Three measured rules that the port has to match:
 2. Focus is expressed as an outline (`2px solid p3 0.276 0.384 0.837`), not a box-shadow;
    `boxShadow` stayed `none` throughout.
 3. Disabled controls (`Fast`, `Send message`) produce **zero** measurable state delta in either theme.
+4. Across every sampled control on all six routes only **two** `transition` declarations appear
+   (`summary-<theme>-core.json → routes[].transitions`): `background 0.1s ease` on the
+   composer/header/chip/ghost controls, and `background, color, gap / 0.15s, 0.15s, 0.3s / ease,
+   ease, ease` on the nav-rail items. Nothing animates `transform` or `opacity` on hover.
 
 ## 6. Port-side anchors this evidence points at (not changed in this leg)
 
@@ -285,30 +390,41 @@ against a measured reference number, and none is claimed fixed.
 | 3 | `front-app/src/settings.rs:2788-2794` (`AI_TABS` hrefs `/settings/ai/{models,skills,tools,usage}`) + `:2749-2757` (`leaf_tab_index`) | §2/§3.4: reference tab anchors are `href=/settings/ai#<tab>`; the path form `/settings/ai/models` renders the reference 404 ("Off the beaten path", 1137 nodes) | path-addressed tabs, so deep links point at URLs the reference does not serve |
 | 4 | `front-app/assets/settings-leaf.css:260-284` (`.settings-tabs`, `.settings-tab { border-bottom: 2px solid transparent }`, `.settings-tab-active { border-bottom-color: … }`) | §3.4: element `border-bottom-width: 0px` / `style: none`; indicator is `::after` h 1px, w = text width (65.75px for MCP), `bottom: 0`, painted with the primary font colour; row height 40, weight 500 both states | 2px element border instead of a 1px pseudo bar; no `::after` in the file |
 | 5 | `front-app/src/pages/chat.rs:8` `CHAT_NEW_TITLE = "New chat"` (and the element it renders into) | §3.1: the reference's "New chat" is a non-interactive `div` (233,15.5,59.14,16, 13px/600, colour 0.2/0.922) and the sidebar control is labelled **"New conversation"** | needs the port-side capture to see whether the port makes the title focusable/labelled differently |
-| 6 | `front-app/src/pages/chat.rs` + `assets/chat.css` — no `skeleton`/`shimmer` identifiers anywhere in either file | §3.3: 8 skeleton nodes painted 1.8–3.5 s on `/chat`; upstream declares `AiChatSkeletonLoader` (one 20px line, `mdRound`) and `ShimmeringText` (`shimmer-wave 1s infinite linear`, gradient light→primary→light, `background-size: 200% 100%`, reduced-motion off) | no loading/skeleton contract on the chat plane |
+| 6 | `front-app/src/pages/chat.rs` + `assets/chat.css` — no `skeleton`/`shimmer` identifiers anywhere in either file | §3.3: 8 (light) / 14 (dark) skeleton nodes mid-hydration on `/chat`, 0 on the thread route; §4.1: `shimmer-wave-s1mdoo3h` measured as `200% 0px → -200% 0px` on the reference, plus the upstream `AiChatSkeletonLoader` (one 20px line, `mdRound`) and `ShimmeringText` (`shimmer-wave 1s infinite linear`, gradient light→primary→light, `background-size: 200% 100%`, reduced-motion off) | no loading/skeleton/shimmer contract on the chat plane |
 | 7 | `front-app/src/pages/chat.rs:462-492` (`ChatThreadView`) | §3.2: 136 nodes, `Untitled` at colour p3 0.506 13px/600, single command-menu button, empty 1219×852 content container, no composer | shape agrees; awaiting the port capture to record the pair |
 | 8 | `front-app/src/app.rs:320-327` (`/settings/*rest`, `/agents`, `/agent/:id`, `/chat/*rest`, `/inbox/*rest`) | §2: reference `/inbox` redirects to `/chat`; `/agents` renders a list surface whose populated state was not observable | routes exist; the `/inbox` redirect target and the agents error/list pair need measuring |
 | 9 | wire: `front-app/src/pages/chat.rs` and `front-core` call sites | §1: reference `/chat` issues `GetAiChatUsage`, `GetAgentChatOpenThreadsSummary`, `OnEventSubscription`, `FindManyProbes`, `AggregateProbes` (12 ops); `/agents` adds `FindManyAgents` | op-by-op comparison is a port-side task |
 
 ## 7. Caveats on the numbers above
 
-* **Index-driven state sampling drifts.** The `active` leg performs a real mouse press; on the
-  reference that opens menus/popovers, which grows the interactive pool and moved later targets
-  (`/chat` index pass: 1 exact + 2 loose matches out of 12, 9 `no-live-match`). The fix landed in this
-  leg — `Escape` + pointer-away after every press, and the selector pass (§5) that resolves each
-  control by explicit selector instead of an ordinal. The `core2` re-runs use the patched loop.
+* **The index-driven state pass is not reliable; §5 is the authority.** Measured resolution per
+  route (`<slug>-states-<theme>.json`, `sampled` = a record with all four states, `skip` =
+  `no-live-match`):
+
+  | pass | `/chat` | thread | `/inbox` | `/agents` | `/settings/ai` |
+  | --- | --- | --- | --- | --- | --- |
+  | light `core` (before the Escape patch) | 1/12, skip 11 | 7/7 | 1/12, skip 11 | 8/9, skip 1 | 12/12 |
+  | light `core2` (patched) | 1/12, skip 11 | 5/7 (4 exact + 1 loose) | — | 6/9, skip 3 | 9/12, skip 3 |
+  | dark `core` (patched collector) | 3/12 (1 exact + 2 loose), skip 9 | 5/7 | 3/12, skip 9 | 6/9 | 10/12 |
+
+  Adding `Escape` + pointer-away after every `active` press did **not** repair `/chat` (11 skipped
+  before and after). The unresolved records there are the five unlabeled composer/ghost buttons whose
+  `tag + class + label` signature is identical (`button / _button_1tycy_1 _button_1qwl0_1 / ""`), i.e.
+  the matcher has no unique shape to lock onto, plus the three prompt chips and the editor. A pool
+  shift is also real but secondary: in the dark pass two targets resolved at `liveIndex` 41/42 against
+  collected indices 16/17. Run-to-run the numbers move (agents 8 → 6 sampled after the patch), so this
+  pass is reported only as the source of the `transitions` census (§5 rule 4) and of the routes where
+  it resolves cleanly.
 * The selector pass presses real controls, so client-side view state shifts during a pass (e.g.
   `button[aria-label="Collapse sidebar"]` toggles the nav rail, so the light pass measured the rail
   controls at 32×32 while the dark pass measured them at 24×28). Per-state `url` and `nav` fields are
   recorded in each artifact so a navigation is visible in the data; nothing in the reference database
   changed (§1).
-* Which named selectors resolve is itself evidence of surface composition: on `/chat` the composer,
-  greeting, chips and banner are all found (plus `Home`/`Close` in the header band); on
-  `/chat/<uuid>` **none** of them are — only the command-menu button in the header band and the five
-  nav-rail buttons; on `/settings/ai#mcp` the chat controls are absent again but `Close`
-  (1372,11.5) + command-menu (1404,11.5) render, `Home` does not, and the tab bar resolves
-  (`a[href$="#mcp"]` at 642,48,66,40) alongside the panel's own
-  `text:Configure other clients (4)` (787.5,701.78,88.125,24).
+* Which named selectors resolve is itself evidence of surface composition, and §5's URL table shows
+  it: the composer, greeting, chips and banner exist **only** on `/chat`; the thread route resolves
+  the header command-menu button and the nav rail and nothing else; the settings route resolves an
+  `h2` (a panel heading, not a greeting) and the nav rail. `text:New chat` never resolves because the
+  reference renders that string in a plain `div` (§3.1).
 * Colours are `display-p3` as reported by Chrome on this display; comparing them against the port's
   sRGB CSS variables needs the same p3→sRGB conversion the existing compare tool applies.
 * Screenshots are 1440×900 @ 2 device pixels; the clip captures are 2× scaled crops of one control.
@@ -318,8 +434,8 @@ against a measured reference number, and none is claimed fixed.
 
 ## 8. Tracked artifacts
 
-268 files, 17 MB under `artifacts/`, one directory per theme × pass label
-(`core`, `hash`, `bar`, `named`):
+268+ files, ~18 MB under `artifacts/`, one directory per theme × pass label
+(`core`, `hash`, `bar`, `named`, `dark-kf`):
 
 * `<slug>-<theme>-main.json` — the §3 projection written by `project-dom.py` (depth 8; the two
   `#tools` dumps are projected at depth 4 because depth 8 yields 9.8 MB).
@@ -331,6 +447,8 @@ against a measured reference number, and none is claimed fixed.
   `summary-<theme>-<label>.json`.
 * `artifacts/<theme>-bar/tabs-<theme>.json` + `tab-hover-<theme>.json` + `tab-mcp-<theme>-main.json`
   carry §3.4, including the `after` pseudo-element block.
+* `artifacts/dark-kf/*-keyframes-dark.json` carry §4.1 (`keyframeRulesTotal`, `animatingNow`,
+  `wantedRules`).
 
 The earlier click-driven tab walk pass (`label=tabs`) is **not** tracked: all six of its
 screenshots are byte-identical (297,702 B) and its six projections are the same MCP panel, i.e. the
