@@ -1,0 +1,115 @@
+_run-notes.txt — command-menu leg: what was measured and which proof each claim carries
+
+Scope (delegated task 3 of #216, Dec 3): give command-menu its first two-sided pair, on the
+merged build (batch P: cmd-menu-callers 4b7238b0 merged 14:14:34+07), and state which route
+proof the artifacts actually carry.
+
+1. Build/server provenance
+   - /tmp/gate-batchP-done existed before any cargo leg of this lane ran (canonical batch P
+     gate owned port 3040 and the CPU).
+   - /tmp/nudge-dist-appbeh2: files stamped Dec 3 14:53-14:57, i.e. after 4b7238b0
+     (14:14:34+07). It ships a command-menu-669671262c227b59.css chunk — the callers lane's
+     own chunk, so the merged build is what the port side exercised.
+   - port server pid 55690 (`./rust/target/debug/nudge-server`) on :3041; the served
+     index.html references exactly the hashed css names present in that dist
+     (animations-190b7fefa469e1cf, command-menu-669671262c227b59, ... matched by name).
+   - reference Twenty 2.61.0 at :3001, vhost ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001,
+     UI login per run, read-only throughout.
+   - port auth: token minted via rust/tools/mint-port-token.py against :3041; the token is
+     never printed — /tmp/appbeh2-port-token.json carries origin/token/workspaceId only, and
+     the decoded exp (16:16 local) is what was checked before each port leg (30-minute TTL).
+
+2. Route proof — what it is and is not
+   - IS: every rep records urlBeforeTrigger / landedUrl / landedRoute / landedUrlAfterClose.
+     All legs (ref/port x light/dark x 2 reps) landed on /objects/people; the differ's route
+     block reads refShapes {"/objects/people": 2} portShapes {"/objects/people": 2},
+     refOk=true portOk=true; trigger meta+k, close escape, both sides both themes
+     (command-menu-{light,dark}-summary.txt, "landed url ... ON-ROUTE").
+   - NOT claimed: SPA route-registry proof. The instrument proves the measured URL per rep,
+     not the router's internal route table. That is the proof this leg has.
+
+3. What the two sides render (the discovery this leg adds)
+   - On BOTH sides the command menu is a right-docked 400x900 panel at x=1040. The reference
+     renders it as its side panel: <aside class="s1kdkk32"> (hashed emotion classes) containing
+     input[data-testid="side-panel-focus"]; the port renders <aside class="command-menu-panel">
+     with data-state=open and data-click-outside-id="command-menu".
+   - Detector ordering matters: aside:has([data-testid="side-panel-focus"]) pins the reference
+     panel (the port has no such testid) and must run before [class*=command] detectors because
+     the reference panel contains a tabler-icon-command svg.
+   - Both sides open on Cmd+K (detector hit at the 220ms probe) and close on Escape; focus
+     lands in the search input on both (differ: "same focused control kind: YES (ref=input
+     port=input)").
+   - The reference animates width (transition all/0s, style events on transitionrun:width);
+     the port animates transform (0.3s). That asymmetry is why both legs sample only after the
+     box and subtree stop changing (settle: ref 248ms stable nodes=113, port 248ms stable
+     nodes=222).
+
+4. Differ numbers (command-menu-{light,dark}-compare.json + -summary.txt)
+   - geometry identical both themes: rect x=1040 y=0 w=400 h=900 on ref and port
+   - node count: ref=114 port=223 (delta 109, port bigger; tag histogram: buttons 7/22,
+     spans 41/106, svg paths 21/63)
+   - attributes: data-state and data-click-outside-id are port-only
+   - computed style: 42 decision properties compared, 34 agree, 8 differ — position relative
+     vs fixed, z-index auto vs 21, left 0px vs 1040px, max-width none vs 1440px, transform none
+     vs identity matrix, transition-property all vs transform, transition-duration 0s vs 0.3s,
+     overflow hidden vs visible
+   - timing: light enter ref 300.1ms port 315.5ms, exit ref 309.8 port 310.4; dark enter ref
+     294.6ms port 301ms, exit ref 316.9 port 311.6; sample median 5.5-6.3ms on all legs
+   - wire: ref 112 requests vs port 53 per leg; "non-read ops seen: ref=[] port=[]"
+   - pixel crops + full screenshots + boxes/style csvs committed per leg (both themes)
+
+5. Mutation constraint honored
+   - reference :3001 untouched beyond UI login; person row counts before/after = 3/3 across
+     the 20 workspace schemas (table list: /tmp/appbeh2-person-tables.txt); wire shows no
+     non-read op on either side.
+
+6. Instrument provenance and the recapture-lane contract
+   - rust/tools/appbeh2-command-menu-capture.mjs (this worktree) emits the recapture tool's
+     artifact schema exactly — dom-summary with per-rep steps labeled opened/closing/closed,
+     timing, wire, dom-opened/closing/closed, boxes/style csvs — so the recapture lane's
+     capture-app-behavior-2-diff.mjs consumes these legs unchanged. Invocation:
+     node rust/tools/capture-app-behavior-2-diff.mjs --root rust/parity/app-behavior-2
+       --scenarios command-menu --themes light,dark
+     (--root takes the PARENT dir; the scenario name is appended).
+   - this instrument's wire entries deliberately omit response snippets: artifacts carry
+     lengths, ops and statuses only.
+   - capture-app-behavior-2.mjs stays owned by the recapture lane (no edits made here). Two
+     command-menu-ref findings for that lane, measured from their own artifacts:
+     a. waitDiag crash — FIXED BY THE RECAP LANE: before 9e553a06, the waitDiag in-page IIFE
+        returned a raw object, so with returnByValue:true the node-side JSON.parse received a
+        real object and every rep whose pinned selector missed died with
+        `"[object Object]" is not valid JSON` before recording a landed URL. Evidence: the
+        07:59Z ref run's per-rep errors (copies preserved in
+        command-menu/_raw/recap-tool-crashed-run/ref-{light,dark}-capture.json; reps carry
+        only {rep, error}); their fix commit 9e553a06 (15:10:19+07) wraps the IIFE in
+        JSON.stringify and guards a mid-walk detach in serialize.
+     b. click-fallback ranking — STILL OPEN in their triggerCommandMenu: the fallback regex
+        /^(search|command menu|open command menu)/i takes the first candidate unranked. On the
+        reference the "Search" button (aria-label "Search") sorts before the page-header
+        side-panel button (aria-label "Command Menu"), so a chord failure would click the
+        wrong trigger. Harmless today because the chord works on ref, but the fallback is not
+        ref-safe.
+   - expired-port-token hazard (hit during this leg): after the 30-minute TTL every metadata/
+     graphql response is a uniform 213-byte error envelope; the palette then mounts UNDOCKED
+     (x=1440, ~45 descendants), body-focused, and the app's own "Token has expired" banner
+     check does NOT fire — the artifacts look plausible but are wrong. Mitigation used: decode
+     exp from the token file before each leg and re-mint via mint-port-token.py. The
+     wrong-looking first attempt is preserved in command-menu/_raw/blocked-first-attempt/
+     (8 files).
+
+7. Aggregate hygiene note
+   - mid-session, runs of the recapture lane's tool and of the differ with the default ROOT
+     overwrote the shared rust/parity/app-behavior-2/_raw/{side}-{theme}-capture.json (the
+     original 5-scenario evidence) with command-menu-only snapshots, and _INDEX.txt/
+     _compare.json likewise. Restored from HEAD; the command-menu-only snapshots are preserved
+     under command-menu/_raw/recap-tool-crashed-run/; the two command-menu rows were then
+     re-appended, so _INDEX.txt (12 rows) and _compare.json (12 entries) carry all six
+     scenarios. Lesson recorded: invoke those tools with an explicit --root and expect them to
+     rewrite the shared aggregates in that root.
+
+8. Open items
+   - dark-theme pixel crops are committed but not human-viewed (only the light crops were
+     reviewed visually).
+   - item 6b (their click-fallback ranking) belongs to the recapture lane.
+   - the fixed detector list and the reference's side-panel identity are knowledge for the
+     next scenario that touches a ref-side overlay.

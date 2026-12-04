@@ -678,6 +678,41 @@ def parse_port_metadata():
         per_value.update(enum_deprecation.get(ename, {}))
         enum_depr_view[ename] = per_value
 
+    # The /metadata responder publishes isDeprecated/deprecationReason for the four member classes
+    # from these registries, so the port half of the deprecation leg is a wire answer here too.
+    field_depr = OrderedDict()
+    field_depr_lines = {}
+    root_field_depr = OrderedDict()
+    root_field_depr_lines = {}
+    argument_depr = OrderedDict()
+    argument_depr_lines = {}
+    input_field_depr = OrderedDict()
+    input_field_depr_lines = {}
+    for cls, marker, arity, sink, lines in (
+        ("field", "const FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &", 3, field_depr, field_depr_lines),
+        ("rootField", "const ROOT_FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &", 3,
+         root_field_depr, root_field_depr_lines),
+        ("argument", "const ARGUMENT_DEPRECATIONS: &[(&str, &str, &str, &str)] = &", 4,
+         argument_depr, argument_depr_lines),
+        ("inputField", "const INPUT_FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &", 3,
+         input_field_depr, input_field_depr_lines),
+    ):
+        if marker.replace(" = &", "") not in text:
+            continue
+        for payload, line in lines_of(marker, 2):
+            names = string_literals(payload)
+            if len(names) < arity:
+                continue
+            owner = sink.setdefault(names[0], OrderedDict())
+            if cls == "argument":
+                owner = owner.setdefault(names[1], OrderedDict())
+                member, reason = names[2], names[3]
+                lines.setdefault((names[0], names[1]), (SELECTION_RS, line))
+            else:
+                member, reason = names[1], names[2]
+                lines.setdefault(names[0], (SELECTION_RS, line))
+            owner[member] = (True, reason)
+
     input_types = {}
     input_lines = {}
     body, start_line = const_block(text, "const INPUT_TYPES: &[InputEntry] = &")
@@ -852,6 +887,14 @@ def parse_port_metadata():
         "enumLines": enum_lines,
         "enumValueDeprecation": enum_depr_view,
         "enumDeprecationLines": enum_depr_lines,
+        "fieldDeprecation": field_depr,
+        "fieldDeprecationLines": field_depr_lines,
+        "rootFieldDeprecation": root_field_depr,
+        "rootFieldDeprecationLines": root_field_depr_lines,
+        "argumentDeprecation": argument_depr,
+        "argumentDeprecationLines": argument_depr_lines,
+        "inputFieldDeprecation": input_field_depr,
+        "inputFieldDeprecationLines": input_field_depr_lines,
         "inputTypes": input_types,
         "inputLines": input_lines,
         "lines": {
@@ -1873,7 +1916,7 @@ def render_ledger(artifact, ledger):
                 for method, block in sorted((framing.get("corsCoverage") or {}).items())
                 if block["comparisons"]) or "no comparison carried CORS headers"),
         "",
-        "Variable coercion: %s. %s" % (
+        "Variable coercion: %s" % (
             ("this artifact carries no graphqlCoercion block, so the leg had not run when it was "
              "written and the coercion rows below are not covered by it")
             if not coercion else
@@ -2227,6 +2270,32 @@ def route_selftest():
             check("record-export-methods", sorted(record["methods"]), ["get"])
             check("record-export-declared", record["declared"], "/file/record-export/:id")
         check("reference-decorators-all-resolved", REF_SCAN_UNRESOLVED, [])
+
+        # #253 generalised beyond /file: a controller base joins the reference set only because a verb
+        # decorator registers the base itself, so every handler-less base must stay outside it. The
+        # denominator is asserted first because a scan that harvested no base at all would otherwise
+        # satisfy the exclusion without measuring anything.
+        base_paths = set()
+        root_handler_bases = set()
+        for controller_file in sorted(glob.glob(os.path.join(UPSTREAM_SRC, "**/*.controller.ts"),
+                                                recursive=True)):
+            controller = _CONTROLLER_DEC_RE.search(load_source(controller_file))
+            if not controller:
+                continue
+            source_text = load_source(controller_file)
+            for base in decorator_bases(controller.group(1), enums):
+                norm = normalize_route("/" + base.strip("/"))
+                if norm in ("/", ""):
+                    continue
+                base_paths.add(norm)
+                if _EMPTY_ARG_VERB_DEC_RE.search(source_text):
+                    root_handler_bases.add(norm)
+        check("controller-bases-are-harvested-from-the-tree", len(base_paths) >= 20, True)
+        check("handler-less-bases-exist-to-be-excluded", bool(base_paths - root_handler_bases), True)
+        check("every-harvested-base-registers-the-base-itself",
+              sorted((base_paths & set(ref_routes)) - root_handler_bases), [])
+        check("no-handler-less-controller-base-is-harvested",
+              sorted((base_paths - root_handler_bases) & set(ref_routes)), [])
 
     # A harvested route the running reference refuses is the collector's problem, not the port's.
     phantom = reference_handler_for(
@@ -2631,6 +2700,76 @@ def fidelity_selftest():
     if "fixtureControl" not in ledger_text or "filed against the harness" not in ledger_text:
         failures.append("the renderer never reports the fixture-control outcome, so a run whose "
                         "fixture cannot prove agreement reads as silence")
+
+    # ---- the ledger must actually be writable for every artifact shape it is handed ----
+    # render_ledger runs only after the probes finish, so a format string with more placeholders than
+    # arguments raises at the moment the ledger is written and every fixture-only leg above stays green.
+    seeded_artifacts = sorted(glob.glob(os.path.join(OUT_DIR, "api-surface-diff-*-seeded.json")))
+    if not seeded_artifacts:
+        failures.append("no tracked seeded artifact is present to render, so the ledger's "
+                        "raise-on-write failure class is untested")
+    else:
+
+        def coercion_fixture(control_usable, mismatch):
+            return {
+                "source": "live", "comparisons": 6, "divergentComparisons": 2,
+                "controlCases": ["scalar-at-list", "string-at-int"],
+                "control": {"usable": control_usable,
+                            "legs": [{"name": "scalar-at-list",
+                                      "axis": None if control_usable else "status ref=200 port=400"}]},
+                "rowsReleased": 2 if control_usable else 0,
+                "rowsVoided": 0 if control_usable else 2,
+                "payloadMismatch": mismatch,
+                "baselineDivergentComparisons": 3 if control_usable else None,
+            }
+
+        def render_shape(coercion_value, drop_framing):
+            art = json.loads(json.dumps(json.load(open(seeded_artifacts[-1]))))
+            if coercion_value is None:
+                art.pop("graphqlCoercion", None)
+            else:
+                art["graphqlCoercion"] = coercion_value
+            if drop_framing:
+                art.pop("restFraming", None)
+            rendered = group_rows(art["rows"])
+            art["totals"]["groups"] = len(rendered)
+            return render_ledger(art, rendered)
+
+        mismatch_legs = [{"name": "offset-str", "quoted": "3", "query": "people(offset: \"3\") {"}]
+        for shape_label, shape_coercion, shape_framing_absent, must_contain in (
+                ("absent block", None, False, ["carries no graphqlCoercion block"]),
+                ("agreeing controls", coercion_fixture(True, []), False,
+                 ["cases compared over", "agree on both sides",
+                  "all filed answers quote a value their own query sent",
+                  "the count change is -1"]),
+                ("diverging control and a payload mismatch", coercion_fixture(False, mismatch_legs),
+                 False, ["DIVERGED (scalar-at-list: status ref=200 port=400)",
+                         "leg(s) answered with a number their filed query never sent",
+                         "not measured (no pre-fix capture readable)"]),
+                ("framing leg never run", coercion_fixture(True, []), True,
+                 ["Variable coercion: "])):
+            try:
+                rendered = render_shape(shape_coercion, shape_framing_absent)
+            except Exception as exc:
+                failures.append("render_ledger raised %s for the %s artifact shape, so the batch "
+                                "measure would lose its ledger at write time: %s"
+                                % (type(exc).__name__, shape_label, exc))
+                continue
+            coercion_paras = [ln for ln in rendered.split("\n") if ln.startswith("Variable coercion:")]
+            framing_paras = [ln for ln in rendered.split("\n") if ln.startswith("REST framing:")]
+            if len(coercion_paras) != 1 or len(framing_paras) != 1:
+                failures.append("the %s artifact shape renders %d coercion and %d framing paragraph(s), "
+                                "so the ledger either double-reports or drops a leg"
+                                % (shape_label, len(coercion_paras), len(framing_paras)))
+                continue
+            missing = [frag for frag in must_contain if frag not in rendered]
+            if missing:
+                failures.append("the %s artifact shape renders without the clause(s) %s, so the ledger "
+                                "states something other than what the block records"
+                                % (shape_label, missing))
+            if "%s" in "".join(coercion_paras) + "".join(framing_paras):
+                failures.append("the %s artifact shape leaves an unfilled %%s in the coercion or "
+                                "framing paragraph, so the ledger publishes a format string" % shape_label)
 
     # ---- the coercion leg must probe the payloads it claims to cover, and be gated ----
     finding_names = {n for n, _q in COERCION_FINDINGS}
@@ -3320,15 +3459,133 @@ def deprecation_selftest():
     if rows and any(r["kind"] in ENUM_DEPRECATION_KINDS for r in rows):
         failures.append("the deprecation leg emitted an enum kind")
 
+    # Every class must CLOSE, not only fire: the same fixture with the port declaring the reference's
+    # pair on all four classes emits nothing, and breaking one class moves exactly that class's row.
+    def close_ref_side():
+        return side({
+            "Widget": {"kind": "OBJECT", "fields": {"gridPosition": {}, "title": {}},
+                       "fieldDeprecation": {"gridPosition": dep, "title": live}},
+            "Filter": {"kind": "INPUT_OBJECT", "inputFields": {"visibility": {}},
+                       "inputFieldDeprecation": {"visibility": dep}},
+            "Mutation": {"kind": "OBJECT",
+                         "fields": {"uploadAppTarball": {"args": {"file": {}}}},
+                         "fieldDeprecation": {"uploadAppTarball": dep}},
+        }, roots={"Mutation": {"uploadAppTarball": {"args": {"file": {}}}}},
+           root_arg_depr={"Mutation": {"uploadAppTarball": {"file": dep}}})
+
+    def close_port_side(break_cls=None):
+        field_depr = {"gridPosition": dep, "title": live}
+        input_depr = {"visibility": dep}
+        root_depr = {"uploadAppTarball": dep}
+        arg_depr = {"Mutation": {"uploadAppTarball": {"file": dep}}}
+        if break_cls == "field":
+            field_depr = {"gridPosition": live, "title": live}
+        elif break_cls == "inputField":
+            input_depr = {"visibility": live}
+        elif break_cls == "rootField":
+            root_depr = {"uploadAppTarball": live}
+        elif break_cls == "argument":
+            arg_depr = {"Mutation": {"uploadAppTarball": {"file": live}}}
+        return side({
+            "Widget": {"fields": {"gridPosition": {}, "title": {}}, "fieldDeprecation": field_depr},
+            "Filter": {"inputFields": {"visibility": {}}, "inputFieldDeprecation": input_depr},
+            "Mutation": {"fields": {"uploadAppTarball": {"args": {"file": {}}}},
+                         "fieldDeprecation": root_depr},
+        }, roots={"Mutation": {"uploadAppTarball": {"args": {"file": {}}}}},
+           root_arg_depr=arg_depr)
+
+    rows, summary = run(close_ref_side(), close_port_side(), True, plane="metadata")
+    if rows:
+        failures.append("a port declaring the reference pair on all four classes emitted rows: %r" % rows)
+    for cls in DEPRECATION_CLASSES:
+        if summary["classes"][cls]["scored"] != 1 or summary["classes"][cls]["rows"] != 0:
+            failures.append("closing case did not score %s cleanly: %r" % (cls, summary["classes"][cls]))
+    if summary["markerRows"] != 0 or summary["portSideFromSource"]:
+        failures.append("a port half read from a deprecation column still reported a source gap: %r" % summary)
+
+    for cls, kind, surface in (("field", "field-deprecated", "metadata/field"),
+                               ("inputField", "input-field-deprecated", "metadata/input-field"),
+                               ("rootField", "root-field-deprecated", "metadata/root-field"),
+                               ("argument", "argument-deprecated", "metadata/argument")):
+        rows, summary = run(close_ref_side(), close_port_side(cls), True, plane="metadata")
+        got = [r["kind"] for r in rows]
+        if got != [kind]:
+            failures.append("breaking %s on the metadata plane emitted %r, wanted [%r]"
+                           % (cls, got, kind))
+        if rows and rows[0]["surface"] != surface:
+            failures.append("%s row landed on surface %r" % (cls, rows[0]["surface"]))
+        if summary["classes"][cls]["rows"] != 1:
+            failures.append("%s class tallied its own row wrong: %r" % (cls, summary["classes"][cls]))
+        for other in DEPRECATION_CLASSES:
+            if other == cls:
+                continue
+            if summary["classes"][other]["rows"] != 0:
+                failures.append("breaking %s also fired %s: %r" % (cls, other, summary["classes"][other]))
+
+    # The port half of the metadata leg is the four deprecation registries, so the registries must
+    # carry the tracked reference capture pair-for-pair. Server-free: no port or reference instance.
+    capture_path = os.path.join(
+        REPO, "rust", "parity", "deprecation", "reference-live-2026-12-03.json")
+    if not os.path.exists(capture_path):
+        failures.append("the tracked reference capture is missing at %s" % capture_path)
+    else:
+        meta = json.load(open(capture_path))["planes"]["/metadata"]["deprecations"]
+        port_meta = parse_port_metadata()
+        ops = port_meta["ops"]
+        closed = dict(field=0, rootField=0, argument=0, inputField=0)
+        unclosed = []
+        for cls, key, member_key in (("field", "objectFields", "field"),
+                                     ("rootField", "rootFields", "field"),
+                                     ("argument", "arguments", "arg"),
+                                     ("inputField", "inputFields", "inputField")):
+            for row in meta.get(key) or []:
+                owner, member = row.get("type"), row.get(member_key)
+                if cls == "field":
+                    got = (port_meta["fieldDeprecation"].get(owner) or {}).get(member)
+                    declared = member in ((port_meta["typeRegistry"].get(owner) or {}).get("fields") or {})
+                elif cls == "rootField":
+                    got = (port_meta["rootFieldDeprecation"].get(owner) or {}).get(member)
+                    declared = member in ops
+                elif cls == "argument":
+                    got = ((port_meta["argumentDeprecation"].get(owner) or {})
+                           .get(row.get("field")) or {}).get(member)
+                    declared = member in ((ops.get(row.get("field")) or {}).get("args") or {})
+                else:
+                    got = (port_meta["inputFieldDeprecation"].get(owner) or {}).get(member)
+                    declared = member in (port_meta["inputTypes"].get(owner) or [])
+                if got == (True, row.get("reason")) and declared:
+                    closed[cls] += 1
+                else:
+                    unclosed.append("%s/%s.%s" % (cls, owner, member))
+        if closed != {"field": 28, "rootField": 11, "argument": 1, "inputField": 7}:
+            failures.append("the registries close %r, wanted 28/11/1/7" % closed)
+        if len(unclosed) != 3:
+            failures.append("registries left %d reference pair(s) undeclared, wanted 3: %r"
+                            % (len(unclosed), sorted(unclosed)))
+        if sorted(unclosed) != sorted([
+                "field/ObjectMetadataCommandMenuItemPayload.objectMetadataItemId",
+                "field/RichTextBody.blocknote", "inputField/IndexFilter.isCustom"]):
+            failures.append("the undeclared pairs are %r, wanted the three type-absent markers"
+                            % sorted(unclosed))
+        if sum(closed.values()) + len(unclosed) != sum(
+                len(meta.get(k) or []) for k in
+                ("objectFields", "rootFields", "arguments", "inputFields")):
+            failures.append("the closure census does not add up to the capture: %r + %r"
+                            % (closed, unclosed))
+
     for line in failures:
         log("FAIL %s" % line)
     if failures:
         log("deprecation-selftest: %d check(s) failed" % len(failures))
         return 1
     log("deprecation-selftest: parity and one-side-only members emit nothing while a changed flag, a "
-        "changed reason, a root field, an argument and an input field each fire with their own kind; a "
-        "plane with no port deprecation column fires from the reference alone and adds a `measurement "
-        "gap` marker row; the deprecation kinds stay out of the enum kinds")
+        "changed reason, a root field, an argument and an input field each fire with their own kind; all "
+        "four classes close when the port declares the reference pair, and breaking one class moves only "
+        "that class's row; a plane with no port deprecation column fires from the reference alone and "
+        "adds a `measurement gap` marker row; the port's four deprecation registries carry 28 field, 11 "
+        "root-field, 1 argument and 7 input-field pairs of the tracked reference capture verbatim, leaving "
+        "the 3 pairs whose enclosing type the port does not declare; the deprecation kinds stay out of "
+        "the enum kinds")
     return 0
 
 
@@ -3478,6 +3735,39 @@ def dispatch_clear_selftest():
     if ledger_body.count("dispatch_control_note") < 2:
         failures.append("the control leg's outcome is never stated, so a run whose fixture cannot prove "
                         "agreement would read as a clean clear")
+    leg_start = re.search(r"^def run_rest_surface\(", source, re.M)
+    if not leg_start:
+        failures.append("the REST leg is not in the differ source, so the clearing rule has no proven "
+                        "application site and only the function is tested")
+    else:
+        leg_body = source[leg_start.start():].split("\ndef ", 1)[0]
+        release = re.search(
+            r'dispatch_clear_outcome\(clears, dispatch_control\["clears"\]\) == "covered":\s*\n\s*'
+            r'dispatch_covered\.append\(record\)\n\s*continue', leg_body)
+        if not release:
+            failures.append("the REST leg releases a path from the route-missing count on something other "
+                            "than a covered verdict, so a bare handler answer clears the row again")
+        if leg_body.count("dispatch_clear_outcome(") != 1:
+            failures.append("the REST leg consults the clearing rule %d time(s), so a second release site "
+                            "could bypass the control gate" % leg_body.count("dispatch_clear_outcome("))
+        if leg_body.count("dispatch_clear_verdict(ref_status, ref_body,") != 1:
+            failures.append("the REST leg does not compare the two heads it probed, so the verdict is "
+                            "computed over something other than the captured answer pair")
+        if "if served or static_dispatch:" not in leg_body:
+            failures.append("the REST leg no longer requires a specific handler answer before it may clear "
+                            "a route-missing row")
+        if "served, why = port_specific_handler(port_status, port_body)" not in leg_body:
+            failures.append("the REST leg never asks port_specific_handler about the port's own answer")
+        if 'dispatch_gaps.append(record)' not in leg_body:
+            failures.append("the gap bucket is never filled, so a path this rule re-opened has no record "
+                            "naming the axis it diverged on")
+        if '"controlUsable": dispatch_control["clears"]}' not in leg_body:
+            failures.append("a gap record does not carry the control outcome, so the artifact cannot show "
+                            "whether the release was voided by the fixture or by the comparison")
+        if ('dispatch_gaps.append(record)' in leg_body and '"missing-route:%s"' in leg_body
+                and leg_body.index('dispatch_gaps.append(record)') > leg_body.index('"missing-route:%s"')):
+            failures.append("the route-missing row is emitted before the gap record is filed, so the ledger "
+                            "bullet and the artifact would disagree about which paths the rule re-opened")
     build_index()
     anchor = str(ANCHORS.get("routes") or "")
     if "rest" not in anchor and "routes" not in anchor:
@@ -4041,6 +4331,13 @@ def main():
         port_meta_types[name] = {
             "fields": (port_meta["typeRegistry"].get(name) or {}).get("fields") or {},
             "inputFields": dict.fromkeys(port_meta["inputTypes"].get(name) or ()),
+            "fieldDeprecation": (port_meta["fieldDeprecation"] or {}).get(name) or {},
+            "inputFieldDeprecation": (port_meta["inputFieldDeprecation"] or {}).get(name) or {},
+        }
+    for root_type in ROOT_TYPE_NAMES:
+        port_meta_types[root_type] = {
+            "fields": {},
+            "fieldDeprecation": (port_meta["rootFieldDeprecation"] or {}).get(root_type) or {},
         }
 
     def metadata_depr_line(cls, tname, member, parent=None):
@@ -4063,8 +4360,8 @@ def main():
         plane, ref, port, port_root_names, port_root_args, port_arg_depr, has_column, line_of,
         prior_rows in (
         ("metadata", ref_meta, port_meta_types, lambda kind: live_port_ops,
-         lambda kind, op: (live_port_ops.get(op) or {}).get("args") or {}, None, False,
-         metadata_depr_line, rows),
+         lambda kind, op: (live_port_ops.get(op) or {}).get("args") or {},
+         port_meta["argumentDeprecation"], True, metadata_depr_line, rows),
         ("core", ref_core, port_core["types"],
          lambda kind: port_core["roots"].get(kind, {}),
          lambda kind, op: (port_core["roots"].get(kind, {}).get(op) or {}).get("args") or {},
@@ -6191,6 +6488,8 @@ UPSTREAM_SRC = os.environ.get(
 _GLOBAL_PREFIX_RE = re.compile(r"setGlobalPrefix\(\s*['\"]([^'\"]+)['\"]")
 _CONTROLLER_DEC_RE = re.compile(r"@Controller\(([^)]*)\)")
 _HTTP_VERB_DEC_RE = re.compile(r"@(Get|Post|Put|Patch|Delete|All|Head)\(([^)]*)\)")
+_EMPTY_ARG_VERB_DEC_RE = re.compile(
+    r"@(Get|Post|Put|Patch|Delete|All|Head)\s*\(\s*(?:['\"]\s*['\"])?\s*\)")
 _DECORATOR_STRING_RE = re.compile(r"`([^`]*)`|'([^']*)'|\"([^\"]*)\"")
 _API_PATH_REF_RE = re.compile(r"\bApiPath\.(\w+)")
 _LONE_API_PATH_REF_RE = re.compile(r"[`'\"]?(?:\$\{)?ApiPath\.\w+(?:\})?[`'\"]?")
