@@ -1,0 +1,3 @@
+FAIL dispatch-clear-selftest: the clear/gate truth table released clears=True control=False as covered instead of gap
+FAIL dispatch-clear-selftest: the clear/gate truth table released clears=False control=True as covered instead of gap
+FAIL dispatch-clear-selftest: the clear/gate truth table released clears=False control=False as covered instead of gap

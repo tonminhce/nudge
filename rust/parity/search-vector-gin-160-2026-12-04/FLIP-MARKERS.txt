@@ -1,0 +1,85 @@
+#160 residual 1 — searchVector GIN seed, raw flip markers (2026-12-04)
+
+Tree: `feature/meta-converge-2` at `8ceb2f49`, working diff `service.rs` +311. The flips were
+measured before `375821ff` was merged, so this marker block describes that pre-merge tree. The slice
+it evidences landed in `e130a309`; the line cites below were re-resolved against that merged tip and
+still hit the sites given.
+Product code: `INDEX_NAMESPACE` `service.rs:63`, `index_universal_identifier` `:361`,
+`build_search_vector_gin_index` `:1099`, `seed_search_field_metadata` `:2675` with the dedupe set at
+`:2697` and the push at `:2793`-`:2805`.
+Pins: `the_search_vector_index_name_reproduces_the_reference_pair` `:3335`,
+`the_search_vector_index_identifier_is_keyed_by_object_and_generated_name` `:3361`,
+`a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field` `:3386`,
+`an_object_labelled_by_its_id_field_seeds_no_search_vector_index` `:3471`.
+Extended db legs: `a_created_custom_object_indexes_its_name_field_into_the_search_vector` `:6544`
+(row + `pg_indexes.indexdef` asserts at `:6678`/`:6682`),
+`delete_field_cascades_options_index_and_search_vector` (cascade assert at `:6783`).
+Instruments: `flip-160-search-vector-gin.sh`, `corrupt.py` (labels f1..f5, filter `search_vector`).
+Log: `/tmp/mc-flip-160.log` (`FLIP_DONE=2026-12-04T03:47:28Z`); per-leg bodies
+`/tmp/mc-flip-160-<tag>.log`; clippy body `/tmp/mc-flip-160-clippy.log`.
+Module legs, separate log `/tmp/mc160-legs.log`: `FMTWRITE_RC=0`, `FMT_RC=0`, `META_RC=0`
+(`test result: ok. 358 passed; 0 failed; 0 ignored; 0 measured; 2224 filtered out; finished in 9.56s`),
+`CLIPPY_RC=0` with 0 `^warning` lines.
+
+    CREATEDB_RC=0
+    DB_READY=0
+    REDIS_6391=PONG REDIS_6380=PONG
+    DISK avail=20171384KiB at=2026-12-04T03:45:40Z
+    LEG[pre-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+    PRE_GREEN_RC=0
+
+The pre-green leg selects 8 tests (`running 8 tests`), `test result: ok. 8 passed; 0 failed; 0 ignored;
+0 measured; 2574 filtered out; finished in 0.39s`. Two of the eight are the `db_tests` legs:
+
+    metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+    metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+| flip | product-code anchor corrupted (each asserts `PATTERN_HITS=1`) | FLIP_RED_RC | failed | offender the legs reported | RESTORED_DIFF_LINES | FLIP_GREEN_RC |
+| --- | --- | --- | --- | --- | --- | --- |
+| f1 | drops the `flat_entity: Some(UniversalFlatEntity::IndexMetadata(Box::new(gin_index))),` line from the seed push `:2799` | 101 | 3 | shape pin `:3414` `the seeded action carries an index entity`; both db legs `:6783`/`:6568` fail their create gate with the runner's own `createOneObject failed: {"…","message":"index action is missing its flat entity","extensions":{"code":"APPLICATION_INSTALLATION_FAILED"}}` | 0 | 0 |
+| f2 | `index_type: IndexType::Gin,` → `IndexType::Btree,` in the builder `:1099` | 101 | 2 | shape pin `:3434`; db leg `:6682` `assertion left == right failed: the searchVector index is a GIN index` | 0 | 0 |
+| f3 | the builder's column key `&["searchVector"]` → `&["search_vector"]` (scoped by its two preceding argument lines) | 101 | 2 | shape pin `:3423` `the seeded index is named the way the reference names the same index`; db leg `:6678` `the seeded index carries the name the reference gives the same index` | 0 | 0 |
+| f4 | `pub const INDEX_NAMESPACE: &str = "index";` → `"idx"` | 101 | 1 | uid pin `:3362` `upstream keys an index by object universalIdentifier plus the generated name in the index namespace` | 0 | 0 |
+| f5 | the uid key `{object_universal_identifier}:{name}` → `{name}:{object_universal_identifier}` (scoped by the `INDEX_NAMESPACE,` line above it) | 101 | 1 | same pin, same assertion site `:3362` | 0 | 0 |
+
+    LEG[final-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+    FINAL_GREEN_RC=0
+    FMT_CHECK_RC=0
+    CLIPPY_RC=0
+    CLIPPY_WARNING_LINES=0
+    SRC_LINES_AFTER=   14210
+    GIT_STATUS_AFTER= M rust/crates/server/src/metadata/api/service.rs; M rust/parity/arg-defaults-155-2026-12-04/FLIP-MARKERS.txt;?? rust/parity/search-vector-gin-160-2026-12-04/;
+    FLIP_DONE=2026-12-04T03:47:28Z
+
+## Reading these markers
+
+- Every red leg carries `RED_LEG_COMPILE_ERRORS[fN]=0` and a `test result: FAILED.` line, so the 101
+  comes from assertions, not from the corruption breaking the build.
+- The `db_tests` legs are not env-skipping: the gate is
+  `let Ok(url) = std::env::var("NUDGE_TEST_DATABASE_URL") else { return; };` at `:6545` and the driver
+  exports it (`CREATEDB_RC=0`, `DB_READY=0`). The independent proof is that f1/f2/f3 go FAILED *inside*
+  `db_tests` at `:6568`/`:6678`/`:6682`/`:6783` — an early return cannot panic.
+- After the suite, the flip database (`nudge_mc160_flip`) reads `TABLES_CORE=85`, `WORKSPACES=24`,
+  `SCHEMAS=13`, `INDEXMETA_ROWS=13`, and
+  `select … from pg_indexes where indexdef like '%gin%searchVector%'` returns
+  `workspace_coq7ll0szgi8vrjb6oy0icvr4.IDX_50b86c7c7f9476ac406e9fcc425` — one row, because
+  `delete_field_cascades_options_index_and_search_vector` removes its own.
+- f4 and f5 land on the same assertion at `:3362`. They are different claims — the namespace string
+  feeds `compute_deterministic_uuid`, the key order feeds the value string — and the pin cannot tell
+  them apart by itself; each is only reachable through its own anchor.
+- The 0.39 s pre-green figure is the whole filtered set, 8 tests, on a warm target from the
+  `metadata::api` leg that ran immediately before.
+
+## What these markers do NOT claim
+
+- The three golden vectors (`IDX_dc40dda0466bb954260f5380eba`,
+  `IDX_bbd7aec1976fc684a0a5e4816c9`, uid `9e42943c-c84d-586c-bdef-ed34fb6502aa`) reproduce from
+  `generate_object_deterministic_index_name` + `index_universal_identifier` offline. The name vectors
+  are two-sided: `IDX_dc40dda0466bb954260f5380eba` is the live reference index name captured in
+  `rust/parity/core-workflows/search-vector-seeding-2026-12-03.md`. The **uid is not** — reading the
+  reference's `indexMetadata.universalIdentifier` for that object needs `:3001`, which probed
+  `http 000 / curl rc 7` with no listener, docker socket `rc 28`, re-measured on 2026-12-04 between the
+  `metadata::api` leg (`END=2026-12-04T03:41:03Z`) and this suite's first stamp. So
+  `the_search_vector_index_identifier_is_keyed_by_object_and_generated_name` pins the port's own
+  digest against upstream `get-index-universal-identifier.util.ts` +
+  `compute-deterministic-uuid.util.ts`, i.e. source equality plus a red/green proof, not a wire match.

@@ -1,0 +1,53 @@
+BASELINE_route-selftest_RC=0
+BASELINE_route-selftest_FAILS=0
+BASELINE_dispatch-clear-selftest_RC=0
+BASELINE_dispatch-clear-selftest_FAILS=0
+BASELINE_differ-fidelity-selftest_RC=0
+BASELINE_differ-fidelity-selftest_FAILS=0
+BASELINE_batch-route-selftest_RC=0
+BASELINE_batch-route-selftest_FAILS=0
+N1-phantom-reintroduced_route-selftest_RC=1
+N1-phantom-reintroduced_route-selftest_FAILS=2
+  N1-phantom-reintroduced route-selftest FAIL every-harvested-base-registers-the-base-itself: got ['/.well-known', '/app/billing', '/application-registration-claim', '/apps/connections', '/auth', '/auth/apps', '/auth/apps/custom', '/auth/oauth-propagator', '/emailing', '/oauth', '/rest', '/rest/ai', '/rest/ai-front-components', '/rest/dashboards', '/rest/front-component-shared-dependencies', '/rest/front-components', '/rest/sdk-client', '/s', '/webhooks'] want []
+  N1-phantom-reintroduced route-selftest FAIL no-handler-less-controller-base-is-harvested: got ['/.well-known', '/app/billing', '/application-registration-claim', '/apps/connections', '/auth', '/auth/apps', '/auth/apps/custom', '/auth/oauth-propagator', '/emailing', '/oauth', '/rest', '/rest/ai', '/rest/ai-front-components', '/rest/dashboards', '/rest/front-component-shared-dependencies', '/rest/front-components', '/rest/sdk-client', '/s', '/webhooks'] want []
+N1-phantom-reintroduced_dispatch-clear-selftest_RC=0
+N1-phantom-reintroduced_dispatch-clear-selftest_FAILS=0
+N1-phantom-reintroduced_differ-fidelity-selftest_RC=0
+N1-phantom-reintroduced_differ-fidelity-selftest_FAILS=0
+N1-phantom-reintroduced_batch-route-selftest_RC=0
+N1-phantom-reintroduced_batch-route-selftest_FAILS=0
+N2-denominator-fires_route-selftest_RC=1
+N2-denominator-fires_route-selftest_FAILS=1
+  N2-denominator-fires route-selftest FAIL controller-bases-are-harvested-from-the-tree: got False want True
+N2-denominator-fires_dispatch-clear-selftest_RC=0
+N2-denominator-fires_dispatch-clear-selftest_FAILS=0
+N2-denominator-fires_differ-fidelity-selftest_RC=0
+N2-denominator-fires_differ-fidelity-selftest_FAILS=0
+N2-denominator-fires_batch-route-selftest_RC=0
+N2-denominator-fires_batch-route-selftest_FAILS=0
+N3-control-voided_route-selftest_RC=1
+N3-control-voided_route-selftest_FAILS=1
+  N3-control-voided route-selftest FAIL handler-less-bases-exist-to-be-excluded: got False want True
+N3-control-voided_dispatch-clear-selftest_RC=0
+N3-control-voided_dispatch-clear-selftest_FAILS=0
+N3-control-voided_differ-fidelity-selftest_RC=0
+N3-control-voided_differ-fidelity-selftest_FAILS=0
+N3-control-voided_batch-route-selftest_RC=0
+N3-control-voided_batch-route-selftest_FAILS=0
+N4-root-handler-blind_route-selftest_RC=1
+N4-root-handler-blind_route-selftest_FAILS=2
+  N4-root-handler-blind route-selftest FAIL every-harvested-base-registers-the-base-itself: got ['/auth/google', '/auth/google-apis', '/auth/microsoft', '/auth/microsoft-apis', '/client-config', '/emailing/unsubscribe', '/healthz', '/mcp', '/rest/apiKeys', '/rest/metadata/apiKeys', '/rest/metadata/fields', '/rest/metadata/objects', '/rest/metadata/pageLayoutTabs', '/rest/metadata/pageLayoutWidgets', '/rest/metadata/pageLayouts', '/rest/metadata/viewFields', '/rest/metadata/viewFilterGroups', '/rest/metadata/viewFilters', '/rest/metadata/viewGroups', '/rest/metadata/viewSorts', '/rest/metadata/views', '/rest/metadata/webhooks', '/rest/webhooks'] want []
+  N4-root-handler-blind route-selftest FAIL no-handler-less-controller-base-is-harvested: got ['/auth/google', '/auth/google-apis', '/auth/microsoft', '/auth/microsoft-apis', '/client-config', '/emailing/unsubscribe', '/healthz', '/mcp', '/rest/apiKeys', '/rest/metadata/apiKeys', '/rest/metadata/fields', '/rest/metadata/objects', '/rest/metadata/pageLayoutTabs', '/rest/metadata/pageLayoutWidgets', '/rest/metadata/pageLayouts', '/rest/metadata/viewFields', '/rest/metadata/viewFilterGroups', '/rest/metadata/viewFilters', '/rest/metadata/viewGroups', '/rest/metadata/viewSorts', '/rest/metadata/views', '/rest/metadata/webhooks', '/rest/webhooks'] want []
+N4-root-handler-blind_dispatch-clear-selftest_RC=0
+N4-root-handler-blind_dispatch-clear-selftest_FAILS=0
+N4-root-handler-blind_differ-fidelity-selftest_RC=0
+N4-root-handler-blind_differ-fidelity-selftest_FAILS=0
+N4-root-handler-blind_batch-route-selftest_RC=0
+N4-root-handler-blind_batch-route-selftest_FAILS=0
+RESTORED_IDENTICAL=1
+FINAL_route-selftest_RC=0
+FINAL_dispatch-clear-selftest_RC=0
+FINAL_differ-fidelity-selftest_RC=0
+FINAL_batch-route-selftest_RC=0
+DIFFER_VS_HEAD_NUMSTAT=61	0	rust/tools/api-surface-diff.py=
+BATTERY_DONE=2026-12-04T00:16:54Z=

@@ -1,0 +1,31 @@
+=== disk ===
+avail_KiB=12666624
+=== git (my worktree) ===
+02475407
+       0
+--- babc01ee present? ---
+commit
+babc01ee 2026-12-04T06:52:30+07:00 Fold feature/meta-converge-2 into batch X
+--- my tip ancestor of babc01ee? ---
+ANCESTOR_RC=0
+--- rev-list babc01ee..HEAD (commits I have that main lacks) ---
+0
+--- rev-list HEAD..babc01ee (main-only commits I lack) ---
+62
+feature/rest-dispatch
+=== ls-remote origin ===
+024754076480d5cb742c6b4b97300f8354222333	refs/heads/feature/rest-dispatch
+8cfadf7a5cd0e9bff74559b9528680b6a1982a6c	refs/heads/main
+=== gate pid 12168 ===
+12168 Fri Dec  4 06:53:31 2026     bash /Users/tonminh-mac/Documents/GitHub/nudge/rust/tools/test-workspace.sh
+=== reference :3001 ===
+REF_HTTP=000 curl_rc=7
+=== docker sock ===
+DOCKER_PING=000
+=== listeners ===
+LISTEN_3021=0
+LISTEN_3027=0
+LISTEN_3040=2
+LISTEN_3093=0
+=== differ delta between my tip and batch X tip ===
+CHECK_DONE=2026-12-04T00:09:18Z

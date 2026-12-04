@@ -1,0 +1,22 @@
+UPSTREAM_SRC=/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src
+harvested_routes=101 controller_bases=42 bases_owning_a_handler=23 handler_less=19
+bases_in_route_set_without_owning_handler=0 []
+handler_less_bases_in_route_set=0 []
+bare_/webhooks_in_route_set=False
+webhooks_id_in_route_set=True
+file_bases=[]
+/file_in_route_set=False
+file_routes_in_set=['/file-upload/{}', '/file/record-export/{}', '/file/{}/{}']
+examples_handler_less=['/.well-known', '/app/billing', '/application-registration-claim', '/apps/connections', '/auth', '/auth/apps', '/auth/apps/custom', '/auth/oauth-propagator', '/emailing', '/oauth', '/rest', '/rest/ai']
+--- api-surface-diff-2026-12-03-1b2daa0c-seeded.json route-missing=1 cases=['missing-route:/file']
+    route_missing_that_are_handler_less_bases=[]
+    bare_/file_case_present=True
+--- api-surface-diff-2026-12-03-batchH-seeded.json route-missing=39 cases=['missing-route:/application-registration-claim/github/callback', 'missing-route:/rest/ai-front-components/drafts/:draftId', 'missing-route:/rest/ai-front-components/drafts/:draftId/preview-error', 'missing-route:/rest/ai/generate-text', 'missing-route:/rest/apiKeys', 'missing-route:/rest/apiKeys/:id', 'missing-route:/rest/dashboards/:id/duplicate', 'missing-route:/rest/front-component-shared-dependencies/:applicationId']
+    route_missing_that_are_handler_less_bases=[]
+    bare_/file_case_present=False
+--- api-surface-diff-2026-12-03-batchU-seeded.json route-missing=2 cases=['missing-route:/file', 'missing-route:/rest/ai/generate-text']
+    route_missing_that_are_handler_less_bases=[]
+    bare_/file_case_present=True
+--- api-surface-diff-2026-12-03-dcaf4d79-seeded.json route-missing=1 cases=['missing-route:/file']
+    route_missing_that_are_handler_less_bases=[]
+    bare_/file_case_present=True

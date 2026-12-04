@@ -1,0 +1,63 @@
+avail=6524948 at=2026-12-04T01:14:11Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 25.68s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 2 tests
+ROW crates/front-app/src/auth_pages/steps.rs::FLOW_DOCUMENT root=currentUser validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"User\"."]
+ROW crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT root=updateWorkspaceMemberSettings validated=true sel=0 nested=NO_ROOT_SELECTION
+ROW crates/front-app/src/auth_pages/steps.rs::SKIP_SYNC_EMAIL_DOCUMENT root=skipSyncEmailOnboardingStep validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"OnboardingStepSuccess\"."]
+ROW crates/front-app/src/auth_pages/steps.rs::SEND_INVITATIONS_DOCUMENT root=sendInvitations validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"SendInvitations\"."]
+ROW crates/front-app/src/auth_pages/steps.rs::COMPLETE_BOOK_CALL_DOCUMENT root=completeBookCallOnboardingStep validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"OnboardingStepSuccess\"."]
+ROW crates/front-app/src/auth_pages/steps.rs::ACTIVATE_WORKSPACE_DOCUMENT root=activateWorkspace validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"Workspace\"."]
+ROW crates/front-app/src/auth_pages/steps.rs::LIST_PLANS_DOCUMENT root=listPlans validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"BillingPlan\"."]
+ROW crates/front-app/src/auth_pages.rs::ONBOARDING_STATUS_DOCUMENT root=currentUser validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"User\"."]
+ROW crates/front-app/src/auth_pages.rs::REGISTRATION_DOCUMENT root=findApplicationRegistrationByClientId validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"PublicApplicationRegistration\"."]
+ROW crates/front-app/src/auth_pages.rs::WORKSPACE_DOCUMENT root=getPublicWorkspaceDataByDomain validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"PublicWorkspaceData\"."]
+ROW crates/front-app/src/auth_pages.rs::GETTING_STARTED_PROGRESS_DOCUMENT root=gettingStartedProgress validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"GettingStartedProgress\"."]
+ROW crates/front-app/src/auth_pages.rs::UPDATE_GETTING_STARTED_DOCUMENT root=updateGettingStarted validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"GettingStartedProgress\"."]
+ROW crates/front-app/src/dashboard.rs::PAGE_LAYOUT_QUERY root=getPageLayout validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"PageLayout\"."]
+ROW crates/front-app/src/dashboard.rs::FRONT_COMPONENTS_QUERY root=frontComponents validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"FrontComponent\"."]
+ROW crates/front-app/src/dashboard.rs::CREATE_VIEW_MUTATION root=createView validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"View\"."]
+ROW crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION root=destroyView validated=true sel=0 nested=NO_ROOT_SELECTION
+ROW crates/front-app/src/dashboard.rs::GET_VIEW_FIELDS_QUERY root=getViewFields validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"ViewField\"."]
+ROW crates/front-app/src/dashboard.rs::CREATE_VIEW_FIELDS_MUTATION root=createManyViewFields validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"ViewField\"."]
+ROW crates/front-app/src/dashboard.rs::BULK_SAVE_MUTATION root=updatePageLayoutWithTabsAndWidgets validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"PageLayout\"."]
+ROW crates/front-app/src/layout.rs::WORKSPACE_NAME_QUERY root=getPublicWorkspaceDataByDomain validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"PublicWorkspaceData\"."]
+ROW crates/front-app/src/pages/core_index.rs::FIND_MANY_AGENTS_QUERY root=findManyAgents validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"Agent\"."]
+ROW crates/front-app/src/pages/core_index.rs::FIND_ONE_AGENT_QUERY root=findOneAgent validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"Agent\"."]
+ROW crates/front-app/src/pages/core_index.rs::CREATE_ONE_AGENT_MUTATION root=createOneAgent validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"Agent\"."]
+ROW crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION root=signIn validated=true sel=0 nested=UNFLAGGED messages=["Variable \"$email\" of required type \"String!\" was not provided.", "Variable \"$password\" of required type \"String!\" was not provided."]
+ROW crates/front-app/src/pages/onboarding.rs::LOGIN_TOKEN_EXCHANGE_MUTATION root=getAuthTokensFromLoginToken validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"AuthTokens\"."]
+ROW crates/front-app/src/pages/utility.rs::PAGE_LAYOUT_DOCUMENT root=getPageLayout validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"PageLayout\"."]
+ROW crates/front-app/src/records.rs::OBJECTS_QUERY root=objects validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"ObjectConnection\"."]
+ROW crates/front-app/src/records.rs::UPDATE_VIEW_MUTATION root=updateView validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"View\"."]
+ROW crates/front-app/src/records.rs::CREATE_VIEW_MUTATION root=createView validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"View\"."]
+ROW crates/front-app/src/records.rs::CREATE_MANY_VIEW_FIELDS_MUTATION root=createManyViewFields validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"ViewField\"."]
+ROW crates/front-app/src/records.rs::CREATE_VIEW_FIELD_MUTATION root=createViewField validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"ViewField\"."]
+ROW crates/front-app/src/records.rs::UPDATE_VIEW_FIELD_MUTATION root=updateViewField validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"ViewField\"."]
+ROW crates/front-app/src/records.rs::CREATE_VIEW_FILTER_MUTATION root=createViewFilter validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"ViewFilter\"."]
+ROW crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION root=destroyViewFilter validated=true sel=0 nested=UNFLAGGED messages=["Variable \"$input\" of required type \"DestroyViewFilterInput!\" was not provided."]
+ROW crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION root=createViewFilterGroup validated=true sel=0 nested=UNFLAGGED messages=["Variable \"$input\" of required type \"CreateViewFilterGroupInput!\" was not provided."]
+ROW crates/front-app/src/records.rs::CREATE_VIEW_SORT_MUTATION root=createViewSort validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"ViewSort\"."]
+ROW crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION root=destroyViewSort validated=true sel=0 nested=NO_ROOT_SELECTION
+ROW crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION root=destroyView validated=true sel=0 nested=NO_ROOT_SELECTION
+ROW crates/front-app/src/records.rs::COMMAND_MENU_ITEMS_QUERY root=commandMenuItems validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"CommandMenuItem\"."]
+ROW crates/front-app/src/settings.rs::CURRENT_USER_QUERY root=currentUser validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"User\"."]
+ROW crates/front-app/src/settings.rs::CURRENT_USER_SESSIONS_QUERY root=currentUserSessions validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"UserSession\"."]
+ROW crates/front-app/src/settings.rs::ROLES_QUERY root=getRoles validated=false sel=0 nested=UNFLAGGED messages=[]
+ROW crates/front-app/src/settings.rs::FRONT_COMPONENTS_QUERY root=frontComponents validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"FrontComponent\"."]
+ROW crates/front-app/src/settings.rs::LAYOUT_NAVIGATION_MENU_ITEMS_QUERY root=navigationMenuItems validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"NavigationMenuItem\"."]
+ROW crates/front-app/src/settings.rs::LAYOUT_VIEWS_QUERY root=getViews validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"View\"."]
+ROW crates/front-app/src/settings.rs::LAYOUT_PAGE_LAYOUTS_QUERY root=getPageLayouts validated=true sel=0 nested=flagged=["Cannot query field \"zzzFrontendInventoryProbe\" on type \"PageLayout\"."]
+ROW crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY root=validationRules validated=true sel=0 nested=UNFLAGGED messages=["Variable \"$objectMetadataId\" of required type \"UUID!\" was not provided."]
+ROW crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION root=createValidationRule validated=true sel=0 nested=UNFLAGGED messages=["Variable \"$input\" of required type \"CreateValidationRuleInput!\" was not provided."]
+ROW crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION root=updateValidationRule validated=true sel=0 nested=UNFLAGGED messages=["Variable \"$input\" of required type \"UpdateValidationRuleInput!\" was not provided."]
+ROW crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION root=deleteValidationRule validated=true sel=0 nested=UNFLAGGED messages=["Variable \"$id\" of required type \"UUID!\" was not provided."]
+REPORT_ROWS=50
+test metadata::api::selection::tests::front_inventory_leg_report ... ok
+test metadata::api::selection::tests::every_metadata_query_the_frontend_emits_meets_the_selection_validator ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2576 filtered out; finished in 0.11s
+
+PIN1_RC=0

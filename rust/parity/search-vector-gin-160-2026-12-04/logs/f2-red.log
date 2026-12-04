@@ -1,0 +1,39 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.00s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... FAILED
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... FAILED
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+failures:
+
+---- metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field stdout ----
+
+thread 'metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field' (42119308) panicked at crates/server/src/metadata/api/service.rs:3434:9:
+assertion `left == right` failed
+  left: Btree
+ right: Gin
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector stdout ----
+
+thread 'metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector' (42119312) panicked at crates/server/src/metadata/api/service.rs:6682:9:
+assertion `left == right` failed: the searchVector index is a GIN index
+  left: "BTREE"
+ right: "GIN"
+
+
+failures:
+    metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field
+    metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.18s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

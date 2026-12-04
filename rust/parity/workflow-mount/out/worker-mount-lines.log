@@ -1,0 +1,2 @@
+[2m2026-12-03T10:45:02.739513Z[0m [32m INFO[0m [2mnudge_server::consumers[0m[2m:[0m workflow trigger dispatcher installed
+[2m2026-12-03T10:45:02.739541Z[0m [32m INFO[0m [2mnudge_server[0m[2m:[0m nudge worker consuming [3mqueues[0m[2m=[0m["webhook-queue", "email-queue"]

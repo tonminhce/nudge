@@ -1,0 +1,33 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+warning: unused variable: `type_name`
+     --> crates/server/src/metadata/api/selection.rs:11555:27
+      |
+11555 | pub fn union_member_types(type_name: &str) -> Option<Vec<&'static str>> {
+      |                           ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_type_name`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nudge-server` (lib test) generated 1 warning (run `cargo fix --lib -p nudge-server --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.79s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing stdout ----
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing' (42146573) panicked at crates/server/src/metadata/api/selection.rs:17649:9:
+assertion `left == right` failed: CommandMenuItemPayload keeps both members in registry order
+  left: None
+ right: Some(["ObjectMetadataCommandMenuItemPayload", "PathCommandMenuItemPayload"])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`

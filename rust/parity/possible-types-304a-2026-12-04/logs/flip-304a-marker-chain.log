@@ -1,0 +1,274 @@
+DISK avail=19535792KiB at=2026-12-04T03:57:29Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.01s
+
+LEG[pre-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+PRE_GREEN_RC=0
+CORRUPT_f1_APPLIED=1
+CORRUPT_f1_RC=0
+DISK avail=19535780KiB at=2026-12-04T03:57:30Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+warning: unused variable: `type_name`
+     --> crates/server/src/metadata/api/selection.rs:11555:27
+      |
+11555 | pub fn union_member_types(type_name: &str) -> Option<Vec<&'static str>> {
+      |                           ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_type_name`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nudge-server` (lib test) generated 1 warning (run `cargo fix --lib -p nudge-server --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.79s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing stdout ----
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing' (42146573) panicked at crates/server/src/metadata/api/selection.rs:17649:9:
+assertion `left == right` failed: CommandMenuItemPayload keeps both members in registry order
+  left: None
+ right: Some(["ObjectMetadataCommandMenuItemPayload", "PathCommandMenuItemPayload"])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f1-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f1]=101
+RED_LEG_COMPILE_ERRORS[f1]=0
+RED_LEG_FAILED_TESTS[f1]=1
+RED_LEG_ASSERT_SITES[f1]=selection.rs:11555:27;selection.rs:17649:9;
+RESTORED_DIFF_LINES=0
+DISK avail=19189500KiB at=2026-12-04T03:57:53Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.44s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+LEG[f1-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f1]=0
+CORRUPT_f2_APPLIED=1
+CORRUPT_f2_RC=0
+DISK avail=18865048KiB at=2026-12-04T03:58:16Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+warning: unused variable: `type_name`
+     --> crates/server/src/metadata/api/selection.rs:11555:27
+      |
+11555 | pub fn union_member_types(type_name: &str) -> Option<Vec<&'static str>> {
+      |                           ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_type_name`
+      |
+      = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `nudge-server` (lib test) generated 1 warning (run `cargo fix --lib -p nudge-server --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.65s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing stdout ----
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing' (42147944) panicked at crates/server/src/metadata/api/selection.rs:17649:9:
+assertion `left == right` failed: CommandMenuItemPayload keeps both members in registry order
+  left: Some(["AggregateChartConfiguration", "BarChartConfiguration", "CalendarConfiguration", "CallRecordingSummaryConfiguration", "CallRecordingTranscriptConfiguration", "ChatConfiguration", "ChatThreadsConfiguration", "EmailThreadConfiguration", "EmailsConfiguration", "FieldConfiguration", "FieldRichTextConfiguration", "FieldsConfiguration", "FilesConfiguration", "FormFieldConfiguration", "FrontComponentConfiguration", "IframeConfiguration", "LineChartConfiguration", "MessageCampaignBodyConfiguration", "MessageCampaignDetailsConfiguration", "NotesConfiguration", "PieChartConfiguration", "RecordTableConfiguration", "StandaloneRichTextConfiguration", "TasksConfiguration", "TimelineConfiguration", "ViewConfiguration", "WorkflowConfiguration", "WorkflowRunConfiguration", "WorkflowVersionConfiguration"])
+ right: Some(["ObjectMetadataCommandMenuItemPayload", "PathCommandMenuItemPayload"])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f2-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f2]=101
+RED_LEG_COMPILE_ERRORS[f2]=0
+RED_LEG_FAILED_TESTS[f2]=1
+RED_LEG_ASSERT_SITES[f2]=selection.rs:11555:27;selection.rs:17649:9;
+RESTORED_DIFF_LINES=0
+DISK avail=18782564KiB at=2026-12-04T03:58:27Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.94s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+LEG[f2-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f2]=0
+CORRUPT_f3_APPLIED=1
+CORRUPT_f3_RC=0
+DISK avail=18700900KiB at=2026-12-04T03:58:37Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 22.89s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing stdout ----
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing' (42149496) panicked at crates/server/src/metadata/api/selection.rs:17649:9:
+assertion `left == right` failed: CommandMenuItemPayload keeps both members in registry order
+  left: Some(["ObjectMetadataCommandMenuItemPayload"])
+ right: Some(["ObjectMetadataCommandMenuItemPayload", "PathCommandMenuItemPayload"])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f3-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f3]=101
+RED_LEG_COMPILE_ERRORS[f3]=0
+RED_LEG_FAILED_TESTS[f3]=1
+RED_LEG_ASSERT_SITES[f3]=selection.rs:17649:9;
+RESTORED_DIFF_LINES=0
+DISK avail=18377120KiB at=2026-12-04T03:59:00Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.50s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+LEG[f3-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f3]=0
+CORRUPT_f4_APPLIED=1
+CORRUPT_f4_RC=0
+DISK avail=18060616KiB at=2026-12-04T03:59:21Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.92s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing stdout ----
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing' (42150953) panicked at crates/server/src/metadata/api/selection.rs:17676:9:
+assertion `left == right` failed: an object type is not a union
+  left: Some([])
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f4-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f4]=101
+RED_LEG_COMPILE_ERRORS[f4]=0
+RED_LEG_FAILED_TESTS[f4]=1
+RED_LEG_ASSERT_SITES[f4]=selection.rs:17676:9;
+RESTORED_DIFF_LINES=0
+DISK avail=17972320KiB at=2026-12-04T03:59:32Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10.07s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+LEG[f4-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f4]=0
+CORRUPT_f5_APPLIED=1
+CORRUPT_f5_RC=0
+DISK avail=17888328KiB at=2026-12-04T03:59:42Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.33s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... FAILED
+
+failures:
+
+---- metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing stdout ----
+
+thread 'metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing' (42152204) panicked at crates/server/src/metadata/api/selection.rs:17649:9:
+assertion `left == right` failed: CommandMenuItemPayload keeps both members in registry order
+  left: Some(["PathCommandMenuItemPayload", "ObjectMetadataCommandMenuItemPayload"])
+ right: Some(["ObjectMetadataCommandMenuItemPayload", "PathCommandMenuItemPayload"])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f5-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f5]=101
+RED_LEG_COMPILE_ERRORS[f5]=0
+RED_LEG_FAILED_TESTS[f5]=1
+RED_LEG_ASSERT_SITES[f5]=selection.rs:17649:9;
+RESTORED_DIFF_LINES=0
+DISK avail=17517700KiB at=2026-12-04T04:00:07Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.60s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+LEG[f5-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f5]=0
+DISK avail=17151324KiB at=2026-12-04T04:00:30Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.34s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 1 test
+test metadata::api::selection::tests::a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2582 filtered out; finished in 0.00s
+
+LEG[final-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FINAL_GREEN_RC=0
+DISK avail=17151324KiB at=2026-12-04T04:00:31Z
+FMT_CHECK_RC=0
+DISK avail=17151324KiB at=2026-12-04T04:00:33Z
+CLIPPY_DW_RC=0
+CLIPPY_DW_ERROR_LINES=0
+CLIPPY_DW_WARNING_LINES=0
+SRC_LINES_AFTER=   17703
+GIT_STATUS_AFTER= M rust/crates/server/src/metadata/api/selection.rs;?? rust/parity/possible-types-304a-2026-12-04/;
+FLIP_DONE=2026-12-04T04:00:48Z

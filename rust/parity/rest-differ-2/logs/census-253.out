@@ -1,0 +1,18 @@
+UPSTREAM_SRC=/Users/tonminh-mac/Documents/GitHub/twenty-2610/packages/twenty-server/src exists=True
+CONTROLLER_FILES=50
+GLOBAL_PREFIX=''
+HARVESTED_ROUTES=101
+REF_SCAN_UNRESOLVED_after_full_scan=0
+CONTROLLER_BASES_distinct=42
+BASES_ALSO_REGISTERED_BY_A_VERB_HANDLER=23
+PHANTOM_BASES_IN_ROUTE_SET=0
+REF_ROUTES_THAT_ARE_A_BARE_BASE_WITHOUT_A_HANDLER=0
+VERB_PATH_SET_Covers_ROUTE_SET=True (route paths not in verb set: [])
+ARTIFACT=api-surface-diff-2026-12-03-dcaf4d79-seeded.json rows=138 build=None capturedAtUtc=None
+ROUTE_MISSING_ROWS=1
+ROUTE_MISSING_ROWS_ON_A_HANDLERLESS_BASE=0 []
+  missing-case=missing-route:/file
+rest.summary keys: portDeclared=None referenceDeclared=None refOnly=None portOnly=None
+dispatchCoveredMissing=0 dispatchGapMissing=0 controlUsable=None
+referenceOnly sample=[]
+CENSUS_DONE=2026-12-04T00:11:57Z

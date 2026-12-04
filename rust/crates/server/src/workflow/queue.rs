@@ -1,5 +1,7 @@
 #![allow(dead_code)]
 
+use std::collections::HashSet;
+
 use redis::aio::MultiplexedConnection;
 use redis::Client;
 use redis::Script;
@@ -212,6 +214,28 @@ pub fn workflow_run_should_retry(attempts: u32) -> bool {
     attempts < WORKFLOW_RUN_MAX_ATTEMPTS
 }
 
+fn run_id_of_job_id(job_id: &str) -> Option<&str> {
+    let head = job_id.split(':').next().unwrap_or(job_id);
+
+    if Uuid::parse_str(head).is_ok() {
+        return Some(head);
+    }
+
+    None
+}
+
+pub fn in_flight_workflow_run_ids(job_ids: &[String]) -> HashSet<String> {
+    let mut run_ids = HashSet::new();
+
+    for job_id in job_ids {
+        if let Some(run_id) = run_id_of_job_id(job_id.as_str()) {
+            run_ids.insert(run_id.to_string());
+        }
+    }
+
+    run_ids
+}
+
 #[derive(Clone)]
 pub struct WorkflowRunQueue {
     redis: Client,
@@ -248,6 +272,31 @@ impl WorkflowRunQueue {
 
     fn receipt_key(&self, job_id: &str) -> String {
         format!("{WORKFLOW_RUN_QUEUE_PREFIX}:receipt:{job_id}")
+    }
+
+    pub async fn queued_job_ids(&self) -> Result<Vec<String>, WorkflowQueueError> {
+        let mut connection = self.connection().await?;
+
+        self.queued_job_ids_with_connection(&mut connection).await
+    }
+
+    pub async fn queued_job_ids_with_connection(
+        &self,
+        connection: &mut MultiplexedConnection,
+    ) -> Result<Vec<String>, WorkflowQueueError> {
+        let ids = redis::cmd("HKEYS")
+            .arg(self.jobs_key())
+            .query_async::<Vec<String>>(connection)
+            .await
+            .map_err(|error| WorkflowQueueError::Redis(error.to_string()))?;
+
+        Ok(ids)
+    }
+
+    pub async fn in_flight_workflow_run_ids(&self) -> Result<HashSet<String>, WorkflowQueueError> {
+        let job_ids = self.queued_job_ids().await?;
+
+        Ok(in_flight_workflow_run_ids(job_ids.as_slice()))
     }
 
     pub async fn enqueue(&self, job: &WorkflowRunJobData) -> Result<bool, WorkflowQueueError> {

@@ -46,6 +46,7 @@ use crate::metadata::flat::UniversalFlatObjectMetadata;
 use crate::metadata::flat::UniversalFlatSearchFieldMetadata;
 use crate::metadata::flat::UniversalWorkspaceMaps;
 use crate::metadata::ids::generate_deterministic_index_name;
+use crate::metadata::ids::generate_object_deterministic_index_name;
 use crate::metadata::names::capitalize;
 use crate::metadata::names::compute_composite_column_name;
 use crate::metadata::names::compute_metadata_name_from_label;
@@ -59,6 +60,7 @@ use crate::workspace_migrations::tsvector::is_searchable_field_type;
 
 pub const FIELD_METADATA_NAMESPACE: &str = "fieldMetadata";
 pub const SEARCH_FIELD_METADATA_NAMESPACE: &str = "searchFieldMetadata";
+pub const INDEX_NAMESPACE: &str = "index";
 pub const MAX_OBJECTS_PER_BATCH_UPDATE: usize = 100;
 pub const MAX_CUSTOM_INDEXES_PER_OBJECT: usize = 10;
 pub const DEPRECATED_TARGET_TABLE_NAME: &str = "DEPRECATED";
@@ -352,6 +354,18 @@ pub fn search_field_universal_identifier(
     compute_deterministic_uuid(
         SEARCH_FIELD_METADATA_NAMESPACE,
         field_metadata_universal_identifier,
+        application_universal_identifier,
+    )
+}
+
+pub fn index_universal_identifier(
+    application_universal_identifier: &str,
+    object_universal_identifier: &str,
+    name: &str,
+) -> String {
+    compute_deterministic_uuid(
+        INDEX_NAMESPACE,
+        &format!("{object_universal_identifier}:{name}"),
         application_universal_identifier,
     )
 }
@@ -1078,6 +1092,46 @@ pub fn build_unique_backing_index(
             updated_at: now,
             index_metadata_universal_identifier: index_universal_identifier.clone(),
             field_metadata_universal_identifier: field.universal_identifier.clone(),
+        }],
+    }
+}
+
+pub fn build_search_vector_gin_index(
+    object: &UniversalFlatObjectMetadata,
+    search_vector_field_identifier: &str,
+) -> UniversalFlatIndexMetadata {
+    let now = Utc::now();
+    let name = generate_object_deterministic_index_name(
+        &object.name_singular,
+        &object.application_universal_identifier,
+        &["searchVector"],
+        false,
+        None,
+    );
+    let index_universal_identifier = index_universal_identifier(
+        &object.application_universal_identifier,
+        &object.universal_identifier,
+        &name,
+    );
+
+    UniversalFlatIndexMetadata {
+        universal_identifier: index_universal_identifier.clone(),
+        application_universal_identifier: object.application_universal_identifier.clone(),
+        name,
+        object_metadata_universal_identifier: object.universal_identifier.clone(),
+        is_unique: false,
+        index_where_clause: None,
+        index_type: IndexType::Gin,
+        is_system_side_effect: true,
+        created_at: now,
+        updated_at: now,
+        universal_flat_index_field_metadatas: vec![UniversalFlatIndexFieldMetadata {
+            order: 0,
+            sub_field_name: None,
+            created_at: now,
+            updated_at: now,
+            index_metadata_universal_identifier: index_universal_identifier,
+            field_metadata_universal_identifier: search_vector_field_identifier.to_string(),
         }],
     }
 }
@@ -2640,6 +2694,8 @@ fn seed_search_field_metadata(actions: &mut Vec<crate::metadata::actions::Univer
         })
         .collect();
     let mut seeds: Vec<UniversalAction> = Vec::new();
+    let mut seeded_gin_indexes: std::collections::HashSet<String> =
+        std::collections::HashSet::new();
 
     for action in actions.iter() {
         let UniversalAction::Create(create) = action else {
@@ -2733,6 +2789,17 @@ fn seed_search_field_metadata(actions: &mut Vec<crate::metadata::actions::Univer
             rebuild_search_vector: Some(true),
             ..UniversalUpdateAction::default()
         }));
+
+        let gin_index = build_search_vector_gin_index(object, &search_vector_identifier);
+
+        if seeded_gin_indexes.insert(gin_index.universal_identifier.clone()) {
+            seeds.push(UniversalAction::Create(UniversalCreateAction {
+                metadata_name: MetadataName::Index,
+                id: Some(Uuid::new_v4().to_string()),
+                flat_entity: Some(UniversalFlatEntity::IndexMetadata(Box::new(gin_index))),
+                ..UniversalCreateAction::default()
+            }));
+        }
     }
 
     actions.extend(seeds);
@@ -3261,6 +3328,174 @@ mod custom_object_field_naming_tests {
             ),
             "27b2120d-98b3-5389-96df-43e413e8e2e6",
             "the reference's probe object links its name field through this exact universalIdentifier"
+        );
+    }
+
+    #[test]
+    fn the_search_vector_index_name_reproduces_the_reference_pair() {
+        assert_eq!(
+            generate_object_deterministic_index_name(
+                "probe",
+                "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+                &["searchVector"],
+                false,
+                None
+            ),
+            "IDX_dc40dda0466bb954260f5380eba",
+            "the reference's custom _probe table carries this exact GIN index name"
+        );
+        assert_eq!(
+            generate_object_deterministic_index_name(
+                "person",
+                TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+                &["searchVector"],
+                false,
+                None
+            ),
+            "IDX_bbd7aec1976fc684a0a5e4816c9",
+            "the standard application hashes its unprefixed table name, the same index the reference seed ships"
+        );
+    }
+
+    #[test]
+    fn the_search_vector_index_identifier_is_keyed_by_object_and_generated_name() {
+        assert_eq!(
+            index_universal_identifier(
+                "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+                "2dc3a119-45b4-48a9-ae67-f0ce1974ab67",
+                "IDX_dc40dda0466bb954260f5380eba"
+            ),
+            "9e42943c-c84d-586c-bdef-ed34fb6502aa",
+            "upstream keys an index by object universalIdentifier plus the generated name in the index namespace"
+        );
+        assert_ne!(
+            index_universal_identifier(
+                "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+                "2dc3a119-45b4-48a9-ae67-f0ce1974ab67",
+                "IDX_dc40dda0466bb954260f5380eba"
+            ),
+            search_field_universal_identifier(
+                "a9a498ba-1890-4c8f-9899-fcbd305fe99d",
+                "2dc3a119-45b4-48a9-ae67-f0ce1974ab67"
+            ),
+            "the index namespace is not the search field namespace"
+        );
+    }
+
+    #[test]
+    fn a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field() {
+        let apps = applications();
+        let (mut actions, object_universal_identifier) = object_create_batch(&apps);
+
+        normalize_create_action_entities(&mut actions);
+
+        let index_creates: Vec<&UniversalCreateAction> = actions
+            .iter()
+            .filter_map(|action| match action {
+                UniversalAction::Create(create) => {
+                    (create.metadata_name == MetadataName::Index).then_some(create)
+                }
+                _ => None,
+            })
+            .collect();
+
+        assert_eq!(
+            index_creates.len(),
+            1,
+            "the created object gains exactly one index create action"
+        );
+
+        let seeded = index_creates[0]
+            .flat_entity
+            .as_ref()
+            .and_then(|entity| match entity {
+                UniversalFlatEntity::IndexMetadata(index) => Some(index),
+                _ => None,
+            })
+            .expect("the seeded action carries an index entity");
+
+        let search_vector_identifier = field_universal_identifier(
+            &apps.custom_universal_identifier,
+            &object_universal_identifier,
+            "searchVector",
+        );
+
+        assert_eq!(
+            seeded.name,
+            generate_object_deterministic_index_name(
+                "probe",
+                &apps.custom_universal_identifier,
+                &["searchVector"],
+                false,
+                None
+            ),
+            "the seeded index is named the way the reference names the same index"
+        );
+        assert_eq!(seeded.index_type, IndexType::Gin);
+        assert!(!seeded.is_unique, "the search index is a plain GIN index");
+        assert!(
+            seeded.index_where_clause.is_none(),
+            "the reference's searchVector index is not partial"
+        );
+        assert!(seeded.is_system_side_effect);
+        assert_eq!(
+            seeded.object_metadata_universal_identifier,
+            object_universal_identifier
+        );
+        assert_eq!(seeded.universal_flat_index_field_metadatas.len(), 1);
+
+        let index_field = &seeded.universal_flat_index_field_metadatas[0];
+
+        assert_eq!(index_field.order, 0);
+        assert_eq!(index_field.sub_field_name, None);
+        assert_eq!(
+            index_field.field_metadata_universal_identifier, search_vector_identifier,
+            "the single indexed column is the object's own searchVector field"
+        );
+        assert_eq!(
+            index_field.index_metadata_universal_identifier,
+            seeded.universal_identifier
+        );
+        assert_eq!(
+            seeded.universal_identifier,
+            index_universal_identifier(
+                &apps.custom_universal_identifier,
+                &object_universal_identifier,
+                &seeded.name
+            ),
+            "the index is keyed by the object and its generated name, the way the reference keys it"
+        );
+    }
+
+    #[test]
+    fn an_object_labelled_by_its_id_field_seeds_no_search_vector_index() {
+        let apps = applications();
+        let (mut actions, _) = object_create_batch_from(
+            &apps,
+            json!({
+                "nameSingular": "link",
+                "namePlural": "links",
+                "labelSingular": "Link",
+                "labelPlural": "Links",
+                "skipNameField": true
+            }),
+        );
+
+        normalize_create_action_entities(&mut actions);
+
+        let index_creates = actions
+            .iter()
+            .filter(|action| {
+                matches!(
+                    action,
+                    UniversalAction::Create(create) if create.metadata_name == MetadataName::Index
+                )
+            })
+            .count();
+
+        assert_eq!(
+            index_creates, 0,
+            "an object with no search field row gets no searchVector index either"
         );
     }
 
@@ -6415,6 +6650,68 @@ mod db_tests {
             "the generated column is not the degenerate constant: {expression}"
         );
 
+        let index_rows: Vec<(String, String, bool, bool)> = sqlx::query_as(
+            "SELECT i.name, i.\"indexType\"::text, i.\"isUnique\", i.\"isSystemSideEffect\" \
+             FROM core.\"indexMetadata\" i \
+             WHERE i.\"workspaceId\" = $1 AND i.\"objectMetadataId\" = $2",
+        )
+        .bind(workspace_id)
+        .bind(object_id)
+        .fetch_all(&state.core_pool)
+        .await
+        .expect("reading the seeded indexMetadata rows");
+
+        assert_eq!(
+            index_rows.len(),
+            1,
+            "the created object gains exactly one indexMetadata row: {index_rows:?}"
+        );
+
+        let expected_index_name = generate_object_deterministic_index_name(
+            "barge",
+            &application_universal.to_string(),
+            &["searchVector"],
+            false,
+            None,
+        );
+
+        assert_eq!(
+            index_rows[0].0, expected_index_name,
+            "the seeded index carries the name the reference gives the same index"
+        );
+        assert_eq!(
+            index_rows[0].1, "GIN",
+            "the searchVector index is a GIN index"
+        );
+        assert!(!index_rows[0].2, "the searchVector index is not unique");
+        assert!(
+            index_rows[0].3,
+            "the index is flagged as a system side effect, so it does not consume a custom-index slot"
+        );
+
+        let index_definition = sqlx::query_as::<_, (String,)>(
+            "SELECT indexdef FROM pg_indexes \
+             WHERE schemaname = $1 AND tablename = '_barge' AND indexname = $2",
+        )
+        .bind(&schema_name)
+        .bind(&expected_index_name)
+        .fetch_optional(&state.core_pool)
+        .await
+        .expect("reading the created index definition")
+        .map(|row| row.0);
+
+        let index_definition =
+            index_definition.expect("the searchVector GIN index exists in the workspace schema");
+
+        assert!(
+            index_definition.contains("USING gin"),
+            "the DDL is a gin index, not the btree default: {index_definition}"
+        );
+        assert!(
+            index_definition.contains("\"searchVector\""),
+            "the DDL indexes the searchVector column: {index_definition}"
+        );
+
         let deleted = run_operation(
             &state,
             workspace_id,
@@ -6441,6 +6738,20 @@ mod db_tests {
         assert_eq!(
             remaining, 0,
             "deleting the object removes its search field row"
+        );
+
+        let remaining_indexes = count_bound(
+            &state,
+            "SELECT count(*)::bigint FROM core.\"indexMetadata\" \
+             WHERE \"workspaceId\" = $1 AND \"objectMetadataId\" = $2",
+            workspace_id,
+            object_id,
+        )
+        .await;
+
+        assert_eq!(
+            remaining_indexes, 0,
+            "deleting the object removes its searchVector index row"
         );
     }
 

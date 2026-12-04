@@ -1,0 +1,24 @@
+HEAD=eb47d712
+DISK_BEFORE_KIB=6195688 at=2026-12-04T01:46:44Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/wf-stale-2/rust/crates/server)
+    Finished `test` profile [unoptimized] target(s) in 40.30s
+     Running unittests src/lib.rs (/tmp/nudge-target-wf-stale-2/debug/deps/nudge_server-75775d5e24fdb263)
+
+running 5 tests
+test workflow::dispatcher::tests::the_consume_mount_spawns_both_recovery_loops ... ok
+test workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names ... ok
+test workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants ... ok
+test workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table ... ok
+test workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 2579 filtered out; finished in 0.00s
+
+PIN_TEST_RC=0
+RESULT_LINES=1
+test workflow::dispatcher::tests::the_consume_mount_spawns_both_recovery_loops ... ok
+test workflow::recovery::tests::the_recovery_cache_keys_carry_the_reference_job_names ... ok
+test workflow::recovery::tests::the_recovery_cadence_and_thresholds_are_the_reference_constants ... ok
+test workflow::recovery::tests::the_stuck_running_outcome_follows_the_reference_step_state_table ... ok
+test workflow::recovery::tests::the_sweep_partitions_the_universe_the_way_the_reference_cron_does ... ok
+DISK_AFTER_KIB=6194532
+PIN_TEST_DONE=1 at=2026-12-04T01:47:25Z

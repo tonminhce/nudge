@@ -1,0 +1,24 @@
+TOP_KEYS=['coverage', 'ledger', 'measuredAt', 'port', 'portMetadataRegistries', 'reference', 'rest', 'restBatchRoute', 'restFraming', 'rows', 'totals']
+  coverage -> dict keys=['core', 'errorBattery', 'metadata']
+  ledger -> list len=92
+  measuredAt -> '2026-12-03-dcaf4d79-seeded'
+  port -> dict keys=['core', 'metadata']
+  portMetadataRegistries -> dict keys=['ARG_DEFAULTS', 'ENUM_VALUES', 'INPUT_TYPES', 'ROOT_FIELDS', 'TYPE_REGISTRY', 'dispatchArms']
+  reference -> dict keys=['core', 'metadata']
+  rest -> dict keys=['catchAllCoveredMissing', 'catchAllHarvested', 'catchAllMounts', 'dispatchCoveredMissing', 'inconclusive', 'pairedCount', 'pairedTemplated', 'portAuth', 'portDeclared', 'portHasCatchAll', 'portOnlyCount', 'portTemplated', 'portTokenFile', 'probed']
+  restBatchRoute -> dict keys=['anchor', 'comparisons', 'control', 'credentialed', 'details', 'divergentComparisons', 'parserRule', 'paths', 'rowsEmitted', 'usable']
+  restFraming -> dict keys=['anchor', 'axes', 'causes', 'cleanComparisons', 'comparisons', 'corsCoverage', 'corsHeaderTotals', 'corsValueRows', 'credentialed', 'divergentComparisons', 'divergentDetails', 'handCaptureCrosscheck', 'invariants', 'methods']
+  rows -> list len=138
+  totals -> dict keys=['apiDivergences', 'argOrder', 'byFamily', 'byKind', 'bySurface', 'dataDerived', 'groups', 'measurementGaps', 'metaFieldsExcluded', 'oneSidedUserObjects', 'portCoreRoots', 'portMetadataOpsServed', 'rawCountsBeforeMetaExclusion', 'referenceCoreRoots']
+REST_BLOCK_KEYS=['catchAllCoveredMissing', 'catchAllHarvested', 'catchAllMounts', 'dispatchCoveredMissing', 'inconclusive', 'pairedCount', 'pairedTemplated', 'portAuth', 'portDeclared', 'portHasCatchAll', 'portOnlyCount', 'portTemplated', 'portTokenFile', 'probed', 'referenceAuth', 'referenceDeclared', 'referenceOnlyCount', 'referencePrefixes', 'referenceReachedExtra', 'referenceServesOutsideControllers', 'referenceTemplated', 'referenceTokenFile', 'referenceWildcardMounts', 'restMetadataAnchor', 'restMetadataRoutes', 'routeCountTrust', 'testRegionFiles', 'testRegionParsedExcluded', 'testRegionRoutesExcluded', 'unauthenticatedSwitch', 'unparsedRouteCalls']
+  rest[dispatchControl] present=False value=None
+  rest[dispatchCoveredMissing] present=True value=[{'declared': '/rest/ai/generate-text', 'evidence': '{"statusCode":400,"error":"BadRequestException","messages":["\'gene
+  rest[dispatchGapMissing] present=False value=None
+  rest[referenceScanMisses] present=False value=None
+  rest[routeCountTrust] present=True value={'inconclusivePaths': [], 'portCatchAllMounts': ['/rest'], 'referenceAliasPathsRecovered': ['/rest/front-component-share
+  rest[restMetadataRoutes] present=True value=['/rest/apiKeys', '/rest/apiKeys/{}', '/rest/metadata/apiKeys', '/rest/metadata/apiKeys/{}', '/rest/metadata/fields', '/
+  rest[portDeclared] present=True value=107
+  rest[referenceDeclared] present=True value=101
+meta-ish: {}
+ROW_KINDS=[('route-extra', 37), ('field-deprecated', 28), ('error-hasLocations', 17), ('framing', 12), ('root-field-deprecated', 11), ('deprecation-unmeasurable', 9), ('error-contentType', 8), ('input-field-deprecated', 7), ('op-extra', 6), ('introspection', 1), ('argument-deprecated', 1), ('route-missing', 1)]
+FRAMING_ROWS=12

@@ -1,0 +1,254 @@
+{
+ "binaryMtime": "2026-12-04T00:53:15Z",
+ "capturedAt": "2026-12-04T00:57:43Z",
+ "database": "nudge_ui_parity",
+ "flaggedCounts": {
+  "arguments": 1,
+  "enumValues": 1,
+  "inputFields": 2,
+  "objectFields": 2,
+  "rootFields": 10,
+  "rootFieldsQuery": 1,
+  "unionMemberDeprecated": 1
+ },
+ "legs": {
+  "arguments": {
+   "count": 309,
+   "deprecated": [],
+   "deprecatedArgs": [
+    {
+     "arg": "universalIdentifier",
+     "deprecationReason": "Ignored: the application universalIdentifier is read from the tarball manifest.",
+     "field": "uploadAppTarball"
+    }
+   ],
+   "http": 200,
+   "kind": null,
+   "memberKey": "fields",
+   "name": null
+  },
+  "defaultEnumValues": {
+   "http": 200,
+   "kind": null,
+   "name": null
+  },
+  "defaultInputFields": {
+   "http": 200,
+   "kind": null,
+   "name": null
+  },
+  "defaultObjectFields": {
+   "count": 35,
+   "deprecated": [],
+   "http": 200,
+   "kind": null,
+   "memberKey": "fields",
+   "name": null
+  },
+  "defaultRootFields": {
+   "count": 299,
+   "deprecated": [],
+   "http": 200,
+   "kind": null,
+   "memberKey": "fields",
+   "name": null
+  },
+  "enumValues": {
+   "count": 3,
+   "defaultCount": 2,
+   "deprecated": [
+    {
+     "deprecationReason": "Use VERTICAL_LIST with TAB_VIEWPORT widget height behavior.",
+     "name": "CANVAS"
+    }
+   ],
+   "http": 200,
+   "kind": "ENUM",
+   "memberKey": "enumValues",
+   "name": "PageLayoutTabLayoutMode",
+   "withheldFromDefault": [
+    "CANVAS"
+   ]
+  },
+  "inputFields": {
+   "count": 9,
+   "defaultCount": 7,
+   "deprecated": [
+    {
+     "deprecationReason": "Use input instead.",
+     "name": "messages"
+    },
+    {
+     "deprecationReason": "Use input instead.",
+     "name": "prompt"
+    }
+   ],
+   "http": 200,
+   "kind": "INPUT_OBJECT",
+   "memberKey": "inputFields",
+   "name": "RunAgentInput",
+   "withheldFromDefault": [
+    "messages",
+    "prompt"
+   ]
+  },
+  "objectFields": {
+   "count": 37,
+   "defaultCount": 35,
+   "deprecated": [
+    {
+     "deprecationReason": "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.",
+     "name": "isCustom"
+    },
+    {
+     "deprecationReason": "Superseded by objectMetadata.openRecordIn and the workspace member preference; kept one release for API compatibility, no longer read by the frontend.",
+     "name": "openRecordIn"
+    }
+   ],
+   "http": 200,
+   "kind": "OBJECT",
+   "memberKey": "fields",
+   "name": "View",
+   "withheldFromDefault": [
+    "isCustom",
+    "openRecordIn"
+   ]
+  },
+  "rootFields": {
+   "count": 309,
+   "defaultCount": 299,
+   "deprecated": [
+    {
+     "deprecationReason": "Use enqueueJobs instead.",
+     "name": "enqueueJob"
+    },
+    {
+     "deprecationReason": "Use installApplication instead",
+     "name": "installMarketplaceApp"
+    },
+    {
+     "deprecationReason": "Use triggerInstallApplication instead",
+     "name": "triggerInstallApplicationJob"
+    },
+    {
+     "deprecationReason": "Use triggerUninstallApplication instead",
+     "name": "triggerUninstallApplicationJob"
+    },
+    {
+     "deprecationReason": "Use createFileUpload with the AppTarball folder and completeAppTarballUpload, which send the tarball straight to file storage.",
+     "name": "uploadAppTarball"
+    },
+    {
+     "deprecationReason": "Use createApplicationFileUploads and completeApplicationFileUploads, which send the files straight to file storage.",
+     "name": "uploadApplicationFile"
+    },
+    {
+     "deprecationReason": "Use createFileUpload with the FilesField folder and the fieldMetadataUniversalIdentifier, then completeFileUpload, which send the file straight to file storage.",
+     "name": "uploadFilesFieldFileByUniversalIdentifier"
+    },
+    {
+     "deprecationReason": "Use createNewWorkspaceLogoUpload and completeNewWorkspaceLogoUpload, which send the logo straight to file storage.",
+     "name": "uploadNewWorkspaceLogo"
+    },
+    {
+     "deprecationReason": "Use createFileUpload with the CorePicture folder and completeWorkspaceLogoUpload, which send the logo straight to file storage.",
+     "name": "uploadWorkspaceLogo"
+    },
+    {
+     "deprecationReason": "Use createFileUpload with the CorePicture folder and completeWorkspaceMemberProfilePictureUpload, which send the picture straight to file storage.",
+     "name": "uploadWorkspaceMemberProfilePicture"
+    }
+   ],
+   "http": 200,
+   "kind": "OBJECT",
+   "memberKey": "fields",
+   "name": "Mutation",
+   "withheldFromDefault": [
+    "enqueueJob",
+    "installMarketplaceApp",
+    "triggerInstallApplicationJob",
+    "triggerUninstallApplicationJob",
+    "uploadAppTarball",
+    "uploadApplicationFile",
+    "uploadFilesFieldFileByUniversalIdentifier",
+    "uploadNewWorkspaceLogo",
+    "uploadWorkspaceLogo",
+    "uploadWorkspaceMemberProfilePicture"
+   ]
+  },
+  "rootFieldsQuery": {
+   "count": 163,
+   "deprecated": [
+    {
+     "deprecationReason": "Use billingPlans instead.",
+     "name": "listPlans"
+    }
+   ],
+   "http": 200,
+   "kind": "OBJECT",
+   "memberKey": "fields",
+   "name": "Query"
+  },
+  "schemaRefusal": {
+   "data": {},
+   "errorMessages": [
+    "GraphQL introspection has been disabled, but the requested query contained the field \"__schema\".",
+    "GraphQL introspection has been disabled, but the requested query contained the field \"mutationType\".",
+    "GraphQL introspection has been disabled, but the requested query contained the field \"fields\"."
+   ],
+   "http": 200
+  },
+  "unionMemberDeprecated": {
+   "count": 1,
+   "defaultCount": 0,
+   "deprecated": [
+    {
+     "deprecationReason": "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release.",
+     "name": "objectMetadataItemId"
+    }
+   ],
+   "http": 200,
+   "kind": "OBJECT",
+   "memberKey": "fields",
+   "name": "ObjectMetadataCommandMenuItemPayload",
+   "withheldFromDefault": [
+    "objectMetadataItemId"
+   ]
+  },
+  "unionMemberPlain": {
+   "count": 0,
+   "deprecated": [],
+   "http": 200,
+   "kind": "OBJECT",
+   "memberKey": "fields",
+   "name": "ObjectMetadataCommandMenuItemPayload"
+  },
+  "unionParent": {
+   "http": 200,
+   "kind": "UNION",
+   "name": "CommandMenuItemPayload",
+   "possibleTypes": null
+  }
+ },
+ "portOrigin": "http://localhost:3038",
+ "projection": "Per-leg responder counts plus the members it flagged or withheld, copied out of the live bodies. Full bodies are not tracked; they are at rawRetainedAt when this script runs from a lane that kept /tmp.",
+ "queries": {
+  "arguments": "query Q { __type(name: \"Mutation\") { fields(includeDeprecated: true) { name args(includeDeprecated: true) { name isDeprecated deprecationReason } } } }",
+  "defaultEnumValues": "query Q { __type(name: \"PageLayoutTabLayoutMode\") { enumValues { name isDeprecated deprecationReason } } }",
+  "defaultInputFields": "query Q { __type(name: \"RunAgentInput\") { inputFields { name isDeprecated deprecationReason } } }",
+  "defaultObjectFields": "query Q { __type(name: \"View\") { fields { name isDeprecated deprecationReason } } }",
+  "defaultRootFields": "query Q { __type(name: \"Mutation\") { fields { name isDeprecated deprecationReason } } }",
+  "enumValues": "query Q { __type(name: \"PageLayoutTabLayoutMode\") { kind name enumValues(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+  "inputFields": "query Q { __type(name: \"RunAgentInput\") { kind name inputFields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+  "objectFields": "query Q { __type(name: \"View\") { kind name fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+  "rootFields": "query Q { __type(name: \"Mutation\") { kind name fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+  "rootFieldsQuery": "query Q { __type(name: \"Query\") { kind name fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+  "schemaRefusal": "query Q { __schema { mutationType { fields { name isDeprecated deprecationReason } } } }",
+  "unionMemberDeprecated": "query Q { __type(name: \"ObjectMetadataCommandMenuItemPayload\") { kind name fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+  "unionMemberPlain": "query Q { __type(name: \"ObjectMetadataCommandMenuItemPayload\") { kind name fields { name isDeprecated deprecationReason } } }",
+  "unionParent": "query Q { __type(name: \"CommandMenuItemPayload\") { kind name possibleTypes { name } } }"
+ },
+ "rawRetainedAt": "/tmp/dp-lane/port-live-full.json",
+ "tip": "d75b9b4f0079dfdfeecf341fcc46b91987193fd9",
+ "workspaceId": "225e7928-607e-438c-b6c2-950a7b675206"
+}

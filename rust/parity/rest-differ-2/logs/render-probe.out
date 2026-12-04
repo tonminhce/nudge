@@ -1,0 +1,19 @@
+CASE artifact-as-tracked (no coercion, framing block absent)    RENDER=ok chars=31646 paragraphs=2
+    REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 12 of which diverge. caching-header 3, empty-body-acceptance 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte coun
+    Variable coercion: this artifact carries no graphqlCoercion block, so the leg had not run when it was written and the coercion rows below are not covered by it
+CASE coercion present, control usable                           RENDER=ok chars=31924 paragraphs=2
+    REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 12 of which diverge. caching-header 3, empty-body-acceptance 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte coun
+    Variable coercion: 6 cases compared over `live` (status, error code, subCode, message, data-key presence): 2 diverge. The controls `scalar-at-list`, `string-at-int` agree on both sides, so 2 row(s) read as coercion claims and 0 are filed against the harness instead. Payload/answer consistency: all f
+CASE coercion present, control diverged + payload mismatch + no baseline RENDER=ok chars=32035 paragraphs=2
+    REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 12 of which diverge. caching-header 3, empty-body-acceptance 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte coun
+    Variable coercion: 6 cases compared over `live` (status, error code, subCode, message, data-key presence): 2 diverge. The controls `scalar-at-list`, `string-at-int` DIVERGED (scalar-at-list: status), so 2 row(s) read as coercion claims and 0 are filed against the harness instead. Payload/answer cons
+CASE coercion block empty dict                                  RENDER=ok chars=31646 paragraphs=2
+    REST framing: 51 credentialed Origin-bearing comparisons over 17 paths and the GET/POST/OPTIONS methods, 12 of which diverge. caching-header 3, empty-body-acceptance 2, header-set 4, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte coun
+    Variable coercion: this artifact carries no graphqlCoercion block, so the leg had not run when it was written and the coercion rows below are not covered by it
+CASE framing present                                            RENDER=ok chars=31448 paragraphs=2
+    REST framing: 29 credentialed Origin-bearing comparisons over 2 paths and the GET/POST/OPTIONS methods, 9 of which diverge. etag 1, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 29/29 reference and 28/29 port bodyful respons
+    Variable coercion: this artifact carries no graphqlCoercion block, so the leg had not run when it was written and the coercion rows below are not covered by it
+CASE framing + coercion present, both controls diverged         RENDER=ok chars=31837 paragraphs=2
+    REST framing: 29 credentialed Origin-bearing comparisons over 2 paths and the GET/POST/OPTIONS methods, 9 of which diverge. etag 1, method-dispatch 3. The leg re-derives the facts a hand capture had recorded: content-length equals the body byte count on 29/29 reference and 28/29 port bodyful respons
+    Variable coercion: 6 cases compared over `live` (status, error code, subCode, message, data-key presence): 2 diverge. The controls `scalar-at-list`, `string-at-int` DIVERGED (scalar-at-list: status), so 2 row(s) read as coercion claims and 0 are filed against the harness instead. Payload/answer cons
+RENDER_PROBE_DONE=2026-12-04T00:19:07Z

@@ -1,0 +1,372 @@
+NOTICE:  database "nudge_mc160_flip" does not exist, skipping
+CREATEDB_RC=0
+DB_READY=0
+REDIS_6391=PONG REDIS_6380=PONG
+DISK avail=20171384KiB at=2026-12-04T03:45:40Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.39s
+
+LEG[pre-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+PRE_GREEN_RC=0
+CORRUPT_f1_APPLIED=1
+CORRUPT_f1_RC=0
+DISK avail=20156688KiB at=2026-12-04T03:45:41Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 13.56s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... FAILED
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... FAILED
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... FAILED
+
+failures:
+
+---- metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field stdout ----
+
+thread 'metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field' (42117967) panicked at crates/server/src/metadata/api/service.rs:3414:14:
+the seeded action carries an index entity
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector stdout ----
+
+thread 'metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector' (42117972) panicked at crates/server/src/metadata/api/service.rs:6783:9:
+createOneObject failed: {"data":null,"errors":[{"message":"index action is missing its flat entity","extensions":{"code":"APPLICATION_INSTALLATION_FAILED"}}]}
+
+---- metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector stdout ----
+
+thread 'metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector' (42117971) panicked at crates/server/src/metadata/api/service.rs:6568:9:
+createOneObject failed: {"data":null,"errors":[{"message":"index action is missing its flat entity","extensions":{"code":"APPLICATION_INSTALLATION_FAILED"}}]}
+
+
+failures:
+    metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field
+    metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector
+    metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector
+
+test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.10s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f1-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=3
+FLIP_RED_RC[f1]=101
+RED_LEG_COMPILE_ERRORS[f1]=0
+RED_LEG_FAILED_TESTS[f1]=3
+RED_LEG_RESULT_LINES[f1]=test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.10s;
+RESTORED_DIFF_LINES[f1]=0
+DISK avail=20123836KiB at=2026-12-04T03:45:55Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.90s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.20s
+
+LEG[f1-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f1]=0
+CORRUPT_f2_APPLIED=1
+CORRUPT_f2_RC=0
+DISK avail=20076688KiB at=2026-12-04T03:46:08Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.00s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... FAILED
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... FAILED
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+failures:
+
+---- metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field stdout ----
+
+thread 'metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field' (42119308) panicked at crates/server/src/metadata/api/service.rs:3434:9:
+assertion `left == right` failed
+  left: Btree
+ right: Gin
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector stdout ----
+
+thread 'metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector' (42119312) panicked at crates/server/src/metadata/api/service.rs:6682:9:
+assertion `left == right` failed: the searchVector index is a GIN index
+  left: "BTREE"
+ right: "GIN"
+
+
+failures:
+    metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field
+    metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.18s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f2-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=2
+FLIP_RED_RC[f2]=101
+RED_LEG_COMPILE_ERRORS[f2]=0
+RED_LEG_FAILED_TESTS[f2]=2
+RED_LEG_RESULT_LINES[f2]=test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.18s;
+RESTORED_DIFF_LINES[f2]=0
+DISK avail=20088608KiB at=2026-12-04T03:46:17Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.33s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.20s
+
+LEG[f2-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f2]=0
+CORRUPT_f3_APPLIED=1
+CORRUPT_f3_RC=0
+DISK avail=20067332KiB at=2026-12-04T03:46:27Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.74s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... FAILED
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... FAILED
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+failures:
+
+---- metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field stdout ----
+
+thread 'metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field' (42120581) panicked at crates/server/src/metadata/api/service.rs:3423:9:
+assertion `left == right` failed: the seeded index is named the way the reference names the same index
+  left: "IDX_707274beeaad6ee3a0591d94ac3"
+ right: "IDX_dc40dda0466bb954260f5380eba"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector stdout ----
+
+thread 'metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector' (42120585) panicked at crates/server/src/metadata/api/service.rs:6678:9:
+assertion `left == right` failed: the seeded index carries the name the reference gives the same index
+  left: "IDX_50b86c7c7f9476ac406e9fcc425"
+ right: "IDX_77d9ee4a458261f17e75188002d"
+
+
+failures:
+    metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field
+    metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.13s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f3-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=2
+FLIP_RED_RC[f3]=101
+RED_LEG_COMPILE_ERRORS[f3]=0
+RED_LEG_FAILED_TESTS[f3]=2
+RED_LEG_RESULT_LINES[f3]=test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.13s;
+RESTORED_DIFF_LINES[f3]=0
+DISK avail=20075168KiB at=2026-12-04T03:46:37Z
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.68s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.20s
+
+LEG[f3-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f3]=0
+CORRUPT_f4_APPLIED=1
+CORRUPT_f4_RC=0
+DISK avail=20053032KiB at=2026-12-04T03:46:45Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.48s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... FAILED
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+
+failures:
+
+---- metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name stdout ----
+
+thread 'metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name' (42121919) panicked at crates/server/src/metadata/api/service.rs:3362:9:
+assertion `left == right` failed: upstream keys an index by object universalIdentifier plus the generated name in the index namespace
+  left: "3536486a-3c9f-5660-8c8b-0fe96deac1ec"
+ right: "9e42943c-c84d-586c-bdef-ed34fb6502aa"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.20s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f4-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f4]=101
+RED_LEG_COMPILE_ERRORS[f4]=0
+RED_LEG_FAILED_TESTS[f4]=1
+RED_LEG_RESULT_LINES[f4]=test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.20s;
+RESTORED_DIFF_LINES[f4]=0
+DISK avail=20042040KiB at=2026-12-04T03:46:53Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.01s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.20s
+
+LEG[f4-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f4]=0
+CORRUPT_f5_APPLIED=1
+CORRUPT_f5_RC=0
+DISK avail=20030496KiB at=2026-12-04T03:47:03Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.72s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... FAILED
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+
+failures:
+
+---- metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name stdout ----
+
+thread 'metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name' (42123329) panicked at crates/server/src/metadata/api/service.rs:3362:9:
+assertion `left == right` failed: upstream keys an index by object universalIdentifier plus the generated name in the index namespace
+  left: "5f11314c-ecbc-592e-915a-93843301c477"
+ right: "9e42943c-c84d-586c-bdef-ed34fb6502aa"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.21s
+
+error: test failed, to rerun pass `-p nudge-server --lib`
+LEG[f5-red] rc=101 compile_error_lines=0 test_result_lines=1 failed_lines=1
+FLIP_RED_RC[f5]=101
+RED_LEG_COMPILE_ERRORS[f5]=0
+RED_LEG_FAILED_TESTS[f5]=1
+RED_LEG_RESULT_LINES[f5]=test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.21s;
+RESTORED_DIFF_LINES[f5]=0
+DISK avail=20028256KiB at=2026-12-04T03:47:12Z
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/meta-converge/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.13s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.20s
+
+LEG[f5-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FLIP_GREEN_RC[f5]=0
+DISK avail=19915924KiB at=2026-12-04T03:47:21Z
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s
+     Running unittests src/lib.rs (/tmp/nudge-target-meta-converge/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 8 tests
+test metadata::actions::tests::update_action_carries_rebuild_search_vector_only_for_fields ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_name_reproduces_the_reference_pair ... ok
+test metadata::api::service::custom_object_field_naming_tests::the_search_vector_index_identifier_is_keyed_by_object_and_generated_name ... ok
+test metadata::aggregate::tests::search_vector_updates_are_deprioritized_and_rebuild_flags_are_injected ... ok
+test metadata::api::service::custom_object_field_naming_tests::an_object_labelled_by_its_id_field_seeds_no_search_vector_index ... ok
+test metadata::api::service::custom_object_field_naming_tests::a_created_custom_object_seeds_one_gin_index_over_its_search_vector_field ... ok
+test metadata::api::service::db_tests::a_created_custom_object_indexes_its_name_field_into_the_search_vector ... ok
+test metadata::api::service::db_tests::delete_field_cascades_options_index_and_search_vector ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 2574 filtered out; finished in 0.18s
+
+LEG[final-green] rc=0 compile_error_lines=0 test_result_lines=1 failed_lines=0
+FINAL_GREEN_RC=0
+DISK avail=19905456KiB at=2026-12-04T03:47:21Z
+FMT_CHECK_RC=0
+DISK avail=20026940KiB at=2026-12-04T03:47:24Z
+CLIPPY_RC=0
+CLIPPY_WARNING_LINES=0
+SRC_LINES_AFTER=   14210
+GIT_STATUS_AFTER= M rust/crates/server/src/metadata/api/service.rs; M rust/parity/arg-defaults-155-2026-12-04/FLIP-MARKERS.txt;?? rust/parity/search-vector-gin-160-2026-12-04/;
+FLIP_DONE=2026-12-04T03:47:28Z

@@ -7836,6 +7836,7 @@ const FIELD_DEPRECATIONS: &[(&str, &str, &str)] = &[
     ("MarketplaceAppDetail", "screenshots", "Use galleryImages instead"),
     ("NavigationMenuItem", "folderId", "Use parentId instead."),
     ("Object", "isUIReadOnly", "Use isUIEditable"),
+    ("ObjectMetadataCommandMenuItemPayload", "objectMetadataItemId", "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release."),
     ("ObjectPermission", "restrictedFields", "Use unreadableFields and uneditableFields"),
     ("ObjectRecordsPermissions", "restrictedFields", "Use unreadableFields and uneditableFields"),
     ("PageLayoutTab", "isOverridden", "isOverridden is deprecated"),
@@ -11541,6 +11542,20 @@ fn union_members(type_name: &str) -> Option<&'static [UnionMember]> {
         .map(|(_, members)| *members)
 }
 
+fn union_member_fields(type_name: &str) -> Option<&'static [&'static str]> {
+    UNION_REGISTRY
+        .iter()
+        .find_map(|(_, members)| members.iter().find(|(member, _)| *member == type_name))
+        .map(|(_, fields)| *fields)
+}
+
+/// The member type names of a declared union, the list `__Type.possibleTypes`
+/// answers. Names live inside `(name, fields)` tuples, so the list is collected
+/// rather than borrowed. `None` means the name is not a union at all.
+pub fn union_member_types(type_name: &str) -> Option<Vec<&'static str>> {
+    union_members(type_name).map(|members| members.iter().map(|(name, _)| *name).collect())
+}
+
 /// Name the `WidgetConfiguration` member a stored `configurationType` resolves
 /// to, the same way the reference's `resolveType` reads the discriminator. The
 /// candidate is checked against the union registry so a configuration type the
@@ -12941,6 +12956,14 @@ fn resolve_introspected_type(name: &str) -> Option<(&'static str, &'static str)>
         return Some(("OBJECT", *candidate));
     }
 
+    if let Some((member, _)) = UNION_REGISTRY
+        .iter()
+        .flat_map(|(_, members)| members.iter())
+        .find(|(member, _)| *member == name)
+    {
+        return Some(("OBJECT", *member));
+    }
+
     INPUT_TYPES
         .iter()
         .find(|(candidate, _)| *candidate == name)
@@ -12970,6 +12993,12 @@ fn type_fields_answer(type_name: &str, selection: &FieldSelection) -> Value {
         }
         names
             .into_iter()
+            .map(|name| (name, field_deprecation(type_name, name)))
+            .collect()
+    } else if let Some(fields) = union_member_fields(type_name) {
+        fields
+            .iter()
+            .copied()
             .map(|name| (name, field_deprecation(type_name, name)))
             .collect()
     } else {
@@ -13453,6 +13482,100 @@ mod tests {
         );
         assert_eq!(argument_default("getRole", "id"), None);
         assert_eq!(argument_default("objects", "nope"), None);
+    }
+
+    #[test]
+    fn every_argument_default_parses_and_agrees_with_its_declared_type() {
+        let mut offenders: Vec<String> = Vec::new();
+        let mut seen_roots: Vec<&str> = Vec::new();
+        let mut checked = 0usize;
+
+        for (root, args) in ARG_DEFAULTS {
+            if seen_roots.contains(root) {
+                offenders.push(format!("{root} appears twice in the ARG_DEFAULTS table"));
+            }
+            seen_roots.push(root);
+
+            let Some((_, specs)) = ARG_SPECS.iter().find(|(name, _)| *name == *root) else {
+                offenders.push(format!("{root} declares defaults but no argument specs"));
+                continue;
+            };
+
+            let mut seen_args: Vec<&str> = Vec::new();
+
+            for (arg, text) in *args {
+                checked += 1;
+
+                if seen_args.contains(arg) {
+                    offenders.push(format!(
+                        "{root}.{arg} appears twice in its ARG_DEFAULTS row"
+                    ));
+                }
+                seen_args.push(arg);
+
+                let Some(spec) = specs.iter().find(|(name, ..)| *name == *arg) else {
+                    offenders.push(format!("{root}.{arg} has a default but no argument spec"));
+                    continue;
+                };
+
+                let value = match serde_json::from_str::<Value>(text) {
+                    Ok(value) => value,
+                    Err(error) => {
+                        offenders.push(format!(
+                            "{root}.{arg} default {text:?} is not valid JSON: {error}"
+                        ));
+                        continue;
+                    }
+                };
+
+                if argument_default(root, arg).as_ref() != Some(&value) {
+                    offenders.push(format!(
+                        "{root}.{arg} default {text:?} parses but the lookup answers no value"
+                    ));
+                }
+
+                let declared = if spec.3.starts_with("I:") {
+                    "object"
+                } else if spec.3.starts_with("E:") {
+                    "string"
+                } else if is_list_type(spec.1) {
+                    "array"
+                } else {
+                    match bare_type(spec.1) {
+                        "Boolean" => "bool",
+                        "Int" | "Float" => "number",
+                        "String" | "ID" | "UUID" | "DateTime" | "Timestamp" => "string",
+                        _ => "any",
+                    }
+                };
+
+                let actual = match &value {
+                    Value::Object(_) => "object",
+                    Value::Array(_) => "array",
+                    Value::Bool(_) => "bool",
+                    Value::Number(_) => "number",
+                    Value::String(_) => "string",
+                    Value::Null => "null",
+                };
+
+                if declared != "any" && declared != actual {
+                    offenders.push(format!(
+                        "{root}.{arg} default {text:?} is {actual} but the spec declares {}",
+                        spec.1
+                    ));
+                }
+            }
+        }
+
+        assert!(
+            checked > 0,
+            "the ARG_DEFAULTS table carries no argument entries at all"
+        );
+        assert_eq!(
+            offenders,
+            Vec::<String>::new(),
+            "an ARG_DEFAULTS entry the lookup drops without an error"
+        );
     }
 
     #[test]
@@ -16540,6 +16663,49 @@ mod tests {
     }
 
     #[test]
+    fn a_union_member_publishes_its_deprecated_field_on_the_type_answer() {
+        let (plain, _) = selected_operation(
+            "query T { __type(name: \"ObjectMetadataCommandMenuItemPayload\") { kind name fields { name isDeprecated deprecationReason } } }",
+        );
+        let (asked, _) = selected_operation(
+            "query T { __type(name: \"ObjectMetadataCommandMenuItemPayload\") { fields(includeDeprecated: true) { name isDeprecated deprecationReason } } }",
+        );
+        let plain_answer = introspection_type_answer(plain.argument("name"), &plain.selection);
+        assert_eq!(plain_answer["kind"], json!("OBJECT"));
+        assert_eq!(
+            plain_answer["name"],
+            json!("ObjectMetadataCommandMenuItemPayload")
+        );
+        assert_eq!(
+            member_entry(&plain_answer, "fields", "objectMetadataItemId"),
+            Value::Null,
+            "a deprecated field must stay out of the default field list"
+        );
+
+        let asked_answer = introspection_type_answer(asked.argument("name"), &asked.selection);
+        assert_eq!(
+            member_entry(&asked_answer, "fields", "objectMetadataItemId"),
+            json!({
+                "name": "objectMetadataItemId",
+                "isDeprecated": true,
+                "deprecationReason": "Never returned anymore: navigation targets moved to CommandMenuItem.navigationTargetObjectMetadataId. This variant only remains one release so frontends deployed after the server keep validating; it will be removed in the next release."
+            })
+        );
+        assert_eq!(
+            deprecated_members(&asked_answer, "fields"),
+            vec![format!(
+                "objectMetadataItemId={}",
+                field_deprecation(
+                    "ObjectMetadataCommandMenuItemPayload",
+                    "objectMetadataItemId"
+                )
+                .unwrap_or_default()
+            )],
+            "the member's only deprecated field must come from the registry the reference dictates"
+        );
+    }
+
+    #[test]
     fn a_signed_type_answer_names_the_kind_of_every_introspected_type() {
         for (type_name, kind) in [
             ("WorkflowActionType", "ENUM"),
@@ -16547,6 +16713,7 @@ mod tests {
             ("Query", "OBJECT"),
             ("View", "OBJECT"),
             ("CommandMenuItemPayload", "UNION"),
+            ("ObjectMetadataCommandMenuItemPayload", "OBJECT"),
             ("RunAgentInput", "INPUT_OBJECT"),
         ] {
             let (asked, _) = selected_operation(&format!(
@@ -16566,7 +16733,9 @@ mod tests {
 
         for entry in FIELD_DEPRECATIONS {
             let (type_name, field) = (entry.0, entry.1);
-            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+            let declared = registry(type_name).is_some_and(|(fields, _)| fields.contains(&field))
+                || union_member_fields(type_name).is_some_and(|fields| fields.contains(&field));
+            if !declared {
                 dangling.push(format!("FIELD_DEPRECATIONS {type_name}.{field}"));
             }
         }
@@ -16621,7 +16790,9 @@ mod tests {
             else {
                 continue;
             };
-            if !registry(type_name).is_some_and(|(fields, _)| fields.contains(&field)) {
+            let declared = registry(type_name).is_some_and(|(fields, _)| fields.contains(&field))
+                || union_member_fields(type_name).is_some_and(|fields| fields.contains(&field));
+            if !declared {
                 continue;
             }
             paired += 1;
@@ -16685,7 +16856,7 @@ mod tests {
             Vec::<String>::new(),
             "every reference-deprecated member the port declares must carry the reference reason verbatim"
         );
-        assert_eq!(paired, 47);
+        assert_eq!(paired, 48);
         assert_eq!(
             FIELD_DEPRECATIONS.len()
                 + ROOT_FIELD_DEPRECATIONS.len()
@@ -17220,6 +17391,313 @@ mod tests {
                 json!({})
             ),
             vec!["Fragment cannot be spread here as objects of type \"CommandMenuItemPayload\" can never be of type \"CommandMenuItem\"."]
+        );
+    }
+
+    fn front_metadata_inventory() -> Value {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../parity/front-queries-26-2026-12-04/frontend-metadata-queries.json");
+        let raw = std::fs::read_to_string(&path).expect("frontend metadata query inventory");
+        serde_json::from_str(&raw).expect("frontend metadata query inventory json")
+    }
+
+    fn squashed(text: &str) -> String {
+        text.chars().filter(|c| !c.is_whitespace()).collect()
+    }
+
+    fn selection_patterns() -> [&'static str; 6] {
+        [
+            "Cannot query field",
+            "Unknown argument",
+            "is required, but it was not provided",
+            "must have a selection of subfields",
+            "Unknown type name",
+            "Unknown fragment name",
+        ]
+    }
+
+    fn selection_errors(query: &str) -> Vec<String> {
+        let patterns = selection_patterns();
+        messages(query, json!({}))
+            .into_iter()
+            .filter(|message| patterns.iter().any(|pattern| message.contains(pattern)))
+            .collect()
+    }
+
+    fn front_root_span(query: &str) -> (usize, usize) {
+        let open = query.find('{').expect("an operation selection set");
+        let body = &query[open + 1..];
+        let lead = body.len() - body.trim_start().len();
+        let tail = &body[lead..];
+        let length = tail
+            .find(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .unwrap_or(tail.len());
+        (open + 1 + lead, open + 1 + lead + length)
+    }
+
+    fn bogus_field_probe(query: &str) -> Option<String> {
+        let (_, end) = front_root_span(query);
+        let mut depth = 0i32;
+        for (index, ch) in query[end..].char_indices() {
+            match ch {
+                '(' => depth += 1,
+                ')' => depth -= 1,
+                '{' if depth == 0 => {
+                    let insert = end + index + 1;
+                    return Some(format!(
+                        "{} zzzFrontendInventoryProbe {}",
+                        &query[..insert],
+                        &query[insert..]
+                    ));
+                }
+                _ => {}
+            }
+        }
+        None
+    }
+
+    #[test]
+    fn every_metadata_query_the_frontend_emits_meets_the_selection_validator() {
+        let inventory = front_metadata_inventory();
+        let rows = inventory["rows"]
+            .as_array()
+            .expect("inventory rows")
+            .iter()
+            .filter(|row| row["endpoint"] == json!("Metadata"))
+            .collect::<Vec<&Value>>();
+        let roots = rows
+            .iter()
+            .map(|row| row["root"].as_str().expect("row root"))
+            .collect::<std::collections::BTreeSet<&str>>();
+        let expected_roots = [
+            "activateWorkspace",
+            "commandMenuItems",
+            "completeBookCallOnboardingStep",
+            "createManyViewFields",
+            "createOneAgent",
+            "createValidationRule",
+            "createView",
+            "createViewField",
+            "createViewFilter",
+            "createViewFilterGroup",
+            "createViewSort",
+            "currentUser",
+            "currentUserSessions",
+            "deleteValidationRule",
+            "destroyView",
+            "destroyViewFilter",
+            "destroyViewSort",
+            "findApplicationRegistrationByClientId",
+            "findManyAgents",
+            "findOneAgent",
+            "frontComponents",
+            "getAuthTokensFromLoginToken",
+            "getPageLayout",
+            "getPageLayouts",
+            "getPublicWorkspaceDataByDomain",
+            "getRoles",
+            "getViewFields",
+            "getViews",
+            "gettingStartedProgress",
+            "listPlans",
+            "navigationMenuItems",
+            "objects",
+            "sendInvitations",
+            "signIn",
+            "skipSyncEmailOnboardingStep",
+            "updateGettingStarted",
+            "updatePageLayoutWithTabsAndWidgets",
+            "updateValidationRule",
+            "updateView",
+            "updateViewField",
+            "updateWorkspaceMemberSettings",
+            "validationRules",
+        ]
+        .into_iter()
+        .collect::<std::collections::BTreeSet<&str>>();
+
+        assert_eq!(
+            roots, expected_roots,
+            "the frontend's metadata-plane root inventory changed"
+        );
+        assert_eq!(rows.len(), 50, "metadata-plane query constant count");
+
+        let mut outside_the_validator = Vec::<String>::new();
+        let mut subfield_unverified = Vec::<String>::new();
+        for row in rows.iter() {
+            let file = row["file"].as_str().expect("row file");
+            let name = row["const"].as_str().expect("row const");
+            let query = row["query"].as_str().expect("row query");
+            let root = row["root"].as_str().expect("row root");
+            let key = format!("{file}::{name}");
+            let source = std::fs::read_to_string(
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../{file}")),
+            )
+            .unwrap_or_else(|error| panic!("reading {file}: {error}"));
+
+            let pieces = row["pieces"]
+                .as_array()
+                .expect("row pieces")
+                .iter()
+                .map(|piece| piece.as_str().expect("piece text"))
+                .collect::<Vec<&str>>();
+            let squashed_source = squashed(&source);
+            let mut cursor = 0usize;
+            for (index, piece) in pieces.iter().enumerate() {
+                let text = squashed(piece);
+                let offset = squashed_source[cursor..].find(&text).unwrap_or_else(|| {
+                    panic!("{key} no longer sends the inventoried piece: {piece}")
+                });
+                if index > 0 {
+                    let gap = &squashed_source[cursor..cursor + offset];
+                    assert!(
+                        gap.chars().all(|c| matches!(c, '"' | ',' | '(')),
+                        "{key} pieces are not adjacent source literals: {gap:?}"
+                    );
+                }
+                cursor += offset + text.len();
+            }
+            assert_eq!(
+                squashed(&pieces.concat()),
+                squashed(query),
+                "{key} inventory text is not the join of the pieces read from {file}"
+            );
+
+            match bogus_field_probe(query) {
+                Some(nested) => {
+                    let flagged = selection_errors(&nested)
+                        .into_iter()
+                        .filter(|message| message.contains("zzzFrontendInventoryProbe"))
+                        .collect::<Vec<String>>();
+                    if flagged.is_empty() {
+                        subfield_unverified.push(format!("{file}::{name}"));
+                    } else {
+                        assert_eq!(
+                            flagged.len(),
+                            1,
+                            "{key} the invented subfield must be reported once"
+                        );
+                    }
+                }
+                None => subfield_unverified.push(format!("{file}::{name}")),
+            }
+
+            if !is_validated_root(root) {
+                outside_the_validator.push(root.to_string());
+                continue;
+            }
+
+            let patterns = selection_patterns();
+            let other = messages(query, json!({}))
+                .into_iter()
+                .filter(|message| !patterns.iter().any(|pattern| message.contains(pattern)))
+                .collect::<Vec<String>>();
+
+            assert_eq!(
+                selection_errors(query),
+                Vec::<String>::new(),
+                "{key} selection layer"
+            );
+            assert!(
+                other.iter().all(|message| {
+                    message.contains("of required type")
+                        || message.starts_with("Variable \"")
+                        || message.starts_with("Expected value")
+                }),
+                "{key} unexpected validator output: {other:?}"
+            );
+        }
+
+        assert_eq!(
+            outside_the_validator
+                .into_iter()
+                .collect::<std::collections::BTreeSet<String>>()
+                .into_iter()
+                .collect::<Vec<String>>(),
+            vec!["getRoles".to_string()],
+            "metadata roots the router never sends through validate"
+        );
+        assert_eq!(
+            subfield_unverified
+                .into_iter()
+                .collect::<std::collections::BTreeSet<String>>()
+                .into_iter()
+                .collect::<Vec<String>>(),
+            vec![
+                "crates/front-app/src/auth_pages/steps.rs::UPDATE_PROFILE_DOCUMENT".to_string(),
+                "crates/front-app/src/dashboard.rs::DESTROY_VIEW_MUTATION".to_string(),
+                "crates/front-app/src/pages/onboarding.rs::SIGN_IN_MUTATION".to_string(),
+                "crates/front-app/src/records.rs::CREATE_VIEW_FILTER_GROUP_MUTATION".to_string(),
+                "crates/front-app/src/records.rs::DESTROY_VIEW_FILTER_MUTATION".to_string(),
+                "crates/front-app/src/records.rs::DESTROY_VIEW_MUTATION".to_string(),
+                "crates/front-app/src/records.rs::DESTROY_VIEW_SORT_MUTATION".to_string(),
+                "crates/front-app/src/settings.rs::ROLES_QUERY".to_string(),
+                "crates/front-app/src/validation_rules.rs::CREATE_VALIDATION_RULE_MUTATION"
+                    .to_string(),
+                "crates/front-app/src/validation_rules.rs::DELETE_VALIDATION_RULE_MUTATION"
+                    .to_string(),
+                "crates/front-app/src/validation_rules.rs::UPDATE_VALIDATION_RULE_MUTATION"
+                    .to_string(),
+                "crates/front-app/src/validation_rules.rs::VALIDATION_RULES_QUERY".to_string(),
+            ],
+            "inventoried reads whose invented subfield the validator leaves unreported"
+        );
+    }
+
+    #[test]
+    fn a_declared_union_answers_its_member_names_and_an_unknown_type_answers_nothing() {
+        assert_eq!(
+            union_member_types("CommandMenuItemPayload"),
+            Some(vec![
+                "ObjectMetadataCommandMenuItemPayload",
+                "PathCommandMenuItemPayload"
+            ]),
+            "CommandMenuItemPayload keeps both members in registry order"
+        );
+        assert_eq!(
+            union_member_types("PageLayoutWidgetPosition"),
+            Some(vec![
+                "PageLayoutWidgetCanvasPosition",
+                "PageLayoutWidgetGridPosition",
+                "PageLayoutWidgetVerticalListPosition"
+            ]),
+            "PageLayoutWidgetPosition keeps its three position members"
+        );
+        let widget_members = union_member_types("WidgetConfiguration")
+            .expect("WidgetConfiguration is a declared union");
+        assert_eq!(
+            widget_members.len(),
+            29,
+            "the registry carries 29 WidgetConfiguration members"
+        );
+        assert_eq!(widget_members[0], "AggregateChartConfiguration");
+        assert_eq!(widget_members[28], "WorkflowVersionConfiguration");
+
+        assert_eq!(
+            union_member_types("Person"),
+            None,
+            "an object type is not a union"
+        );
+        assert_eq!(
+            union_member_types("BarChartConfiguration"),
+            None,
+            "a member answers as a member, not as a union of itself"
+        );
+
+        let mut registry_members = 0usize;
+        for &(union, members) in UNION_REGISTRY {
+            let resolved =
+                union_member_types(union).expect("every registry union resolves by name");
+            assert_eq!(
+                resolved,
+                members.iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+                "{union} answers its members in registry order"
+            );
+            registry_members += resolved.len();
+        }
+        assert_eq!(
+            registry_members, 34,
+            "total members across the declared unions"
         );
     }
 }
