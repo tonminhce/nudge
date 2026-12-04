@@ -1,0 +1,5 @@
+SELFTEST --differ-fidelity-selftest RC=0 LINES=1
+differ-fidelity-selftest: dispatcher family resolves 30 /rest/metadata routes from rust/crates/server/src/rest_metadata/
+SELFTEST --route-selftest RC=0 LINES=0
+SELFTEST --dispatch-clear-selftest RC=0 LINES=1
+dispatch-clear-selftest: 7 unmatched pairs stay rows (the measured #287 swallow, a same-status envelope delta, an error-

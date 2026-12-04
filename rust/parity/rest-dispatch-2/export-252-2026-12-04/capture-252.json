@@ -1,0 +1,206 @@
+{
+ "binary": "/tmp/nudge-target-rest-dispatch-2/debug/nudge-server",
+ "legs": [
+  {
+   "bodyAgrees": true,
+   "contentTypeAgrees": true,
+   "credential": "none",
+   "keyOrderAgrees": true,
+   "label": "no-credential-no-token",
+   "path": "/file/record-export/20202020-ef5a-4822-9e08-cf6e4a4dcd6b",
+   "port": {
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 69,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "reference": {
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 69,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "statusAgrees": true
+  },
+  {
+   "bodyAgrees": true,
+   "contentTypeAgrees": true,
+   "credential": "none",
+   "keyOrderAgrees": true,
+   "label": "no-credential-bogus-token",
+   "path": "/file/record-export/20202020-ef5a-4822-9e08-cf6e4a4dcd6b?token=not-a-token",
+   "port": {
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 69,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "reference": {
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 69,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "statusAgrees": true
+  },
+  {
+   "bodyAgrees": true,
+   "contentTypeAgrees": true,
+   "credential": "none",
+   "keyOrderAgrees": true,
+   "label": "no-credential-bad-id",
+   "path": "/file/record-export/not-a-uuid",
+   "port": {
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 69,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "reference": {
+    "body": "{\"message\":\"Forbidden resource\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 69,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "statusAgrees": true
+  },
+  {
+   "bodyAgrees": true,
+   "contentTypeAgrees": true,
+   "credential": "session",
+   "keyOrderAgrees": true,
+   "label": "session-no-token",
+   "path": "/file/record-export/20202020-ef5a-4822-9e08-cf6e4a4dcd6b",
+   "port": {
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 91,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "reference": {
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 91,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "statusAgrees": true
+  },
+  {
+   "bodyAgrees": true,
+   "contentTypeAgrees": true,
+   "credential": "session",
+   "keyOrderAgrees": true,
+   "label": "session-bogus-token",
+   "path": "/file/record-export/20202020-ef5a-4822-9e08-cf6e4a4dcd6b?token=not-a-token",
+   "port": {
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 91,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "reference": {
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 91,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "statusAgrees": true
+  },
+  {
+   "bodyAgrees": true,
+   "contentTypeAgrees": true,
+   "credential": "session",
+   "keyOrderAgrees": true,
+   "label": "session-bad-id",
+   "path": "/file/record-export/not-a-uuid",
+   "port": {
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 91,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "reference": {
+    "body": "{\"message\":\"Invalid or expired export download link.\",\"error\":\"Forbidden\",\"statusCode\":403}",
+    "bodyLength": 91,
+    "contentType": "application/json; charset=utf-8",
+    "keyOrder": [
+     "message",
+     "error",
+     "statusCode"
+    ],
+    "status": 403
+   },
+   "statusAgrees": true
+  }
+ ],
+ "port": 3057,
+ "referenceOrigin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+ "summary": {
+  "bodyAgree": 6,
+  "contentTypeAgree": 6,
+  "keyOrderAgree": 6,
+  "legs": 6,
+  "scored": 6,
+  "statusAgree": 6
+ },
+ "tokenFiles": [
+  "/tmp/rd2/port-token-252.json",
+  "/tmp/rd2/ref-token-252.json"
+ ],
+ "writesIssued": "GET only against both halves; no POST, no mutation, no token minted on the reference beyond its own read-only sign-in tool"
+}
