@@ -100,6 +100,7 @@ use crate::record_empty_state::is_soft_delete_rule;
 use crate::record_empty_state::resolve_grid_empty_state;
 use crate::record_empty_state::rules_have_soft_delete_filter;
 use crate::record_empty_state::view_has_soft_delete_filter;
+use crate::record_empty_state::GridEmptyState;
 use crate::record_empty_state::GridEmptyStateActions;
 use crate::record_empty_state::GridEmptyStateInput;
 use crate::record_empty_state::GridEmptyStateView;
@@ -1694,6 +1695,29 @@ pub fn record_table_cell(
 
 fn record_table_empty_cell() -> AnyView {
     view! { <span>{String::new()}</span> }.into_any()
+}
+
+#[expect(clippy::too_many_arguments)]
+fn record_grid_empty_body(
+    view_type: RecordViewType,
+    table_state: RecordTableState,
+    all_visible_selected: Memo<bool>,
+    on_select_all: UnsyncCallback<bool>,
+    column_drag_state: ColumnDragState,
+    column_menu: ColumnMenuState,
+    add_column: AddColumnState,
+    empty: GridEmptyState,
+    actions: GridEmptyStateActions,
+) -> AnyView {
+    view! {
+        <div class="record-loading record-grid-empty-host">
+            <Show when=move || view_type == RecordViewType::Table && !table_state.columns.get().is_empty()>
+                {move || record_table_head(table_state, all_visible_selected, on_select_all, column_drag_state, column_menu, add_column)}
+            </Show>
+            <GridEmptyStateView state=empty actions=actions />
+        </div>
+    }
+    .into_any()
 }
 
 fn record_table_rating(rating: CellRating) -> AnyView {
@@ -4891,20 +4915,22 @@ pub fn RecordIndexPage() -> impl IntoView {
                         }
                         .into_any();
                     }
-                    view! {
-                        <div class="record-loading record-grid-empty-host">
-                            <GridEmptyStateView
-                                state=grid_empty_state()
-                                actions=GridEmptyStateActions {
-                                    add_record: add_record_from_empty_state,
-                                    go_to_settings,
-                                    remove_deleted_filter,
-                                }
-                            />
-                        </div>
-                    }
-                    .into_any()
-                }
+                    record_grid_empty_body(
+                        view_type.get(),
+                        table_state,
+                        all_visible_selected,
+                        on_select_all,
+                        column_drag_state,
+                        column_menu,
+                        add_column,
+                        grid_empty_state(),
+                        GridEmptyStateActions {
+                            add_record: add_record_from_empty_state,
+                            go_to_settings,
+                            remove_deleted_filter,
+                        },
+                    )
+                    .into_any()                }
             >
                 <Show when=move || view_type.get() == RecordViewType::Table fallback=alternate>
                 <div class="record-table" style=table_style>
@@ -7261,6 +7287,99 @@ mod tests {
             assert!(
                 input.contains("autofocus"),
                 "the reference focuses the sort search field when the popup opens: {html}"
+            );
+        });
+    }
+
+    #[test]
+    fn the_empty_grid_keeps_the_column_header_row() {
+        let owner = Owner::default();
+        owner.with(|| {
+            provide_context(RwSignal::new(front_ui::tokens::Scheme::Light));
+            let table_state = RecordTableState {
+                columns: RwSignal::new(vec![metadata_field("name", "FULL_NAME")]),
+                can_merge: Memo::new(|_| false),
+                selected_records: RwSignal::new(Vec::new()),
+                label_field_id: RwSignal::new(None),
+            };
+            let column_drag_state = ColumnDragState {
+                head: NodeRef::new(),
+                columns: RwSignal::new(Vec::new()),
+                pending: RwSignal::new(None),
+                drag: RwSignal::new(None),
+                clone_slot: RwSignal::new(None),
+                announcement: RwSignal::new(None),
+                suppress_click: RwSignal::new(false),
+                on_commit: Callback::new(|_: (usize, usize)| {}),
+            };
+            let column_menu = ColumnMenuState {
+                open: RwSignal::new(None),
+                columns: RwSignal::new(Vec::new()),
+                on_filter: Callback::new(|_: FieldMetadata| {}),
+                on_sort: Callback::new(|_: FieldMetadata| {}),
+                on_hide: Callback::new(|_: String| {}),
+                on_move: Callback::new(|_: (usize, i32)| {}),
+            };
+            let add_column = AddColumnState {
+                open: RwSignal::new(false),
+                query: RwSignal::new(String::new()),
+                options: Memo::new(|_| Vec::new()),
+                on_add: Callback::new(|_: String| {}),
+                on_customize: Callback::new(|_: ()| {}),
+            };
+            let empty = GridEmptyState {
+                title: String::from("Add your first person"),
+                subtitle: String::from("Use our API or add your first person manually"),
+                placeholder: crate::record_empty_state::PlaceholderType::NoRecord,
+                button: None,
+            };
+            let actions = GridEmptyStateActions {
+                add_record: Callback::new(|_: ()| {}),
+                go_to_settings: Callback::new(|_: ()| {}),
+                remove_deleted_filter: Callback::new(|_: ()| {}),
+            };
+            let empty_for_table = empty.clone();
+            let table = Memo::new(move |_| {
+                record_grid_empty_body(
+                    RecordViewType::Table,
+                    table_state,
+                    Memo::new(|_| false),
+                    UnsyncCallback::new(|_: bool| {}),
+                    column_drag_state,
+                    column_menu,
+                    add_column,
+                    empty_for_table.clone(),
+                    actions,
+                )
+                .to_html()
+            })
+            .get_untracked();
+            assert!(
+                table.contains("record-header-cell"),
+                "the reference keeps the column header row above the empty state: {table}"
+            );
+            assert!(
+                table.contains("Add your first person"),
+                "the empty state must still render its title: {table}"
+            );
+            let board = Memo::new(move |_| {
+                record_grid_empty_body(
+                    RecordViewType::Kanban,
+                    table_state,
+                    Memo::new(|_| false),
+                    UnsyncCallback::new(|_: bool| {}),
+                    column_drag_state,
+                    column_menu,
+                    add_column,
+                    empty.clone(),
+                    actions,
+                )
+                .to_html()
+            })
+            .get_untracked();
+            assert!(
+                !board.contains("record-header-cell"),
+                "only the table view carries a column header row: {board}"
             );
         });
     }

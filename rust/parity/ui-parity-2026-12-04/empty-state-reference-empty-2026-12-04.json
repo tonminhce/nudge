@@ -1,0 +1,996 @@
+{
+  "side": "reference",
+  "referenceVersion": "2.61.0",
+  "capturedAt": "2026-12-04T09:56:34.296Z",
+  "source": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/objects/opportunities",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "title": "All Opportunities - Opportunities",
+  "bodyText": "M\nMy Workspace\nHome\nSettings\nOpened\nOpportunities\nWorkspace\nProbes\nOpportunities\nAll Opportunities\n· 0\nFilter\nSort\nOptions\nName\nAmount\nCreated by\nClose date\nCompany\nPoint of Contact\nAdd your first Opportunity\nUse our API or add your first Opportunity manually\nAdd a Opportunity",
+  "emptyState": {
+    "depth": 0,
+    "tag": "div",
+    "attributes": {
+      "class": "s15il85r",
+      "width": "1219"
+    },
+    "ownText": "",
+    "text": "Add your first OpportunityUse our API or add your first Opportunity manuallyAdd a Opportunity",
+    "box": {
+      "x": 221,
+      "y": 121,
+      "width": 1219,
+      "height": 812
+    },
+    "style": {
+      "display": "flex",
+      "position": "static",
+      "flexDirection": "column",
+      "alignItems": "center",
+      "justifyContent": "center",
+      "gap": "24px",
+      "width": "1219px",
+      "height": "812px",
+      "minHeight": "0px",
+      "maxWidth": "none",
+      "maxHeight": "none",
+      "padding": "0px",
+      "margin": "0px",
+      "border": "0px none color(display-p3 0.2 0.2 0.2)",
+      "borderRadius": "0px",
+      "color": "color(display-p3 0.2 0.2 0.2)",
+      "backgroundColor": "rgba(0, 0, 0, 0)",
+      "fontFamily": "Inter, sans-serif",
+      "fontSize": "13px",
+      "fontWeight": "400",
+      "lineHeight": "normal",
+      "textAlign": "center",
+      "whiteSpace": "normal",
+      "overflow": "visible",
+      "opacity": "1",
+      "zIndex": "auto",
+      "transform": "none",
+      "animationName": "emptyStateFadeIn-s15il85r",
+      "animationDuration": "0.15s",
+      "animationTimingFunction": "ease"
+    },
+    "children": [
+      {
+        "depth": 1,
+        "tag": "div",
+        "attributes": {
+          "class": "c1kpeqd8"
+        },
+        "ownText": "",
+        "text": "",
+        "box": {
+          "x": 750.5,
+          "y": 414.5,
+          "width": 160,
+          "height": 100
+        },
+        "style": {
+          "display": "flex",
+          "position": "relative",
+          "flexDirection": "row",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "gap": "normal",
+          "width": "160px",
+          "height": "100px",
+          "minHeight": "100px",
+          "maxWidth": "none",
+          "maxHeight": "none",
+          "padding": "0px",
+          "margin": "0px",
+          "border": "0px none color(display-p3 0.2 0.2 0.2)",
+          "borderRadius": "0px",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "fontFamily": "Inter, sans-serif",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "textAlign": "center",
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "opacity": "1",
+          "zIndex": "auto",
+          "transform": "none",
+          "animationName": "none",
+          "animationDuration": "0s",
+          "animationTimingFunction": "ease"
+        },
+        "children": [
+          {
+            "depth": 2,
+            "tag": "img",
+            "attributes": {
+              "alt": "",
+              "class": "b9fdhze",
+              "src": "/images/placeholders/background/no_record_bg.png"
+            },
+            "ownText": "",
+            "text": "",
+            "box": {
+              "x": 750.5,
+              "y": 415.1,
+              "width": 160,
+              "height": 98.8
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "flexDirection": "row",
+              "alignItems": "normal",
+              "justifyContent": "normal",
+              "gap": "normal",
+              "width": "160px",
+              "height": "98.7812px",
+              "minHeight": "auto",
+              "maxWidth": "160px",
+              "maxHeight": "160px",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "textAlign": "center",
+              "whiteSpace": "normal",
+              "overflow": "clip",
+              "opacity": "1",
+              "zIndex": "auto",
+              "transform": "none",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "src": "/images/placeholders/background/no_record_bg.png",
+            "currentSrc": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/images/placeholders/background/no_record_bg.png",
+            "children": []
+          },
+          {
+            "depth": 2,
+            "tag": "img",
+            "attributes": {
+              "alt": "",
+              "class": "m1to40z6",
+              "src": "/images/placeholders/moving-image/no_record.png"
+            },
+            "ownText": "",
+            "text": "",
+            "box": {
+              "x": 765.5,
+              "y": 427.4,
+              "width": 130,
+              "height": 74.3
+            },
+            "style": {
+              "display": "block",
+              "position": "absolute",
+              "flexDirection": "row",
+              "alignItems": "normal",
+              "justifyContent": "normal",
+              "gap": "normal",
+              "width": "129.984px",
+              "height": "74.2812px",
+              "minHeight": "0px",
+              "maxWidth": "130px",
+              "maxHeight": "130px",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "400",
+              "lineHeight": "normal",
+              "textAlign": "center",
+              "whiteSpace": "normal",
+              "overflow": "clip",
+              "opacity": "1",
+              "zIndex": "2",
+              "transform": "matrix(1, 0, 0, 1, 0, 0)",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "src": "/images/placeholders/moving-image/no_record.png",
+            "currentSrc": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001/images/placeholders/moving-image/no_record.png",
+            "children": []
+          }
+        ]
+      },
+      {
+        "depth": 1,
+        "tag": "div",
+        "attributes": {
+          "class": "stnv6xh"
+        },
+        "ownText": "",
+        "text": "Add your first OpportunityUse our API or add your first Opportunity manually",
+        "box": {
+          "x": 221,
+          "y": 538.5,
+          "width": 1219,
+          "height": 44.9
+        },
+        "style": {
+          "display": "flex",
+          "position": "static",
+          "flexDirection": "column",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "gap": "8px",
+          "width": "1219px",
+          "height": "44.9219px",
+          "minHeight": "auto",
+          "maxWidth": "none",
+          "maxHeight": "none",
+          "padding": "0px",
+          "margin": "0px",
+          "border": "0px none color(display-p3 0.2 0.2 0.2)",
+          "borderRadius": "0px",
+          "color": "color(display-p3 0.2 0.2 0.2)",
+          "backgroundColor": "rgba(0, 0, 0, 0)",
+          "fontFamily": "Inter, sans-serif",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "normal",
+          "textAlign": "center",
+          "whiteSpace": "normal",
+          "overflow": "visible",
+          "opacity": "1",
+          "zIndex": "auto",
+          "transform": "none",
+          "animationName": "none",
+          "animationDuration": "0s",
+          "animationTimingFunction": "ease"
+        },
+        "children": [
+          {
+            "depth": 2,
+            "tag": "div",
+            "attributes": {
+              "class": "s11r7lp4"
+            },
+            "ownText": "Add your first Opportunity",
+            "text": "Add your first Opportunity",
+            "box": {
+              "x": 728.9,
+              "y": 538.5,
+              "width": 203.1,
+              "height": 19
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "flexDirection": "row",
+              "alignItems": "normal",
+              "justifyContent": "normal",
+              "gap": "normal",
+              "width": "203.109px",
+              "height": "19px",
+              "minHeight": "auto",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.2 0.2 0.2)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.2 0.2 0.2)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "15.99px",
+              "fontWeight": "600",
+              "lineHeight": "normal",
+              "textAlign": "center",
+              "whiteSpace": "normal",
+              "overflow": "visible",
+              "opacity": "1",
+              "zIndex": "auto",
+              "transform": "none",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "children": []
+          },
+          {
+            "depth": 2,
+            "tag": "div",
+            "attributes": {
+              "class": "scrlcs1"
+            },
+            "ownText": "Use our API or add your first Opportunity manually",
+            "text": "Use our API or add your first Opportunity manually",
+            "box": {
+              "x": 525.8,
+              "y": 565.5,
+              "width": 609.5,
+              "height": 17.9
+            },
+            "style": {
+              "display": "block",
+              "position": "static",
+              "flexDirection": "row",
+              "alignItems": "normal",
+              "justifyContent": "normal",
+              "gap": "normal",
+              "width": "609.5px",
+              "height": "17.9219px",
+              "minHeight": "auto",
+              "maxWidth": "none",
+              "maxHeight": "none",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.6 0.6 0.6)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.6 0.6 0.6)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "11.96px",
+              "fontWeight": "400",
+              "lineHeight": "17.94px",
+              "textAlign": "center",
+              "whiteSpace": "normal",
+              "overflow": "visible",
+              "opacity": "1",
+              "zIndex": "auto",
+              "transform": "none",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "depth": 1,
+        "tag": "button",
+        "attributes": {
+          "type": "button",
+          "tabindex": "0",
+          "data-variant": "outline",
+          "data-color": "neutral",
+          "data-size": "md",
+          "class": "_button_1tycy_1"
+        },
+        "ownText": "",
+        "text": "Add a Opportunity",
+        "box": {
+          "x": 755.4,
+          "y": 607.5,
+          "width": 150.2,
+          "height": 32
+        },
+        "style": {
+          "display": "flex",
+          "position": "relative",
+          "flexDirection": "row",
+          "alignItems": "center",
+          "justifyContent": "center",
+          "gap": "normal",
+          "width": "150.156px",
+          "height": "32px",
+          "minHeight": "auto",
+          "maxWidth": "100%",
+          "maxHeight": "none",
+          "padding": "0px 8px",
+          "margin": "0px",
+          "border": "1px solid color(display-p3 0 0 0 / 0.039)",
+          "borderRadius": "16px",
+          "color": "color(display-p3 0.4 0.4 0.4)",
+          "backgroundColor": "color(display-p3 0 0 0 / 0.02)",
+          "fontFamily": "Inter, sans-serif",
+          "fontSize": "13px",
+          "fontWeight": "500",
+          "lineHeight": "normal",
+          "textAlign": "center",
+          "whiteSpace": "nowrap",
+          "overflow": "visible",
+          "opacity": "1",
+          "zIndex": "auto",
+          "transform": "none",
+          "animationName": "none",
+          "animationDuration": "0s",
+          "animationTimingFunction": "ease"
+        },
+        "children": [
+          {
+            "depth": 2,
+            "tag": "span",
+            "attributes": {
+              "class": "_content_1tycy_208"
+            },
+            "ownText": "",
+            "text": "Add a Opportunity",
+            "box": {
+              "x": 764.4,
+              "y": 615.5,
+              "width": 132.2,
+              "height": 16
+            },
+            "style": {
+              "display": "flex",
+              "position": "static",
+              "flexDirection": "row",
+              "alignItems": "center",
+              "justifyContent": "center",
+              "gap": "4px",
+              "width": "132.156px",
+              "height": "16px",
+              "minHeight": "auto",
+              "maxWidth": "100%",
+              "maxHeight": "none",
+              "padding": "0px",
+              "margin": "0px",
+              "border": "0px none color(display-p3 0.4 0.4 0.4)",
+              "borderRadius": "0px",
+              "color": "color(display-p3 0.4 0.4 0.4)",
+              "backgroundColor": "rgba(0, 0, 0, 0)",
+              "fontFamily": "Inter, sans-serif",
+              "fontSize": "13px",
+              "fontWeight": "500",
+              "lineHeight": "normal",
+              "textAlign": "center",
+              "whiteSpace": "nowrap",
+              "overflow": "visible",
+              "opacity": "1",
+              "zIndex": "auto",
+              "transform": "none",
+              "animationName": "none",
+              "animationDuration": "0s",
+              "animationTimingFunction": "ease"
+            },
+            "children": [
+              {
+                "depth": 3,
+                "tag": "span",
+                "attributes": {
+                  "class": "_icon_1tycy_223",
+                  "aria-hidden": "true"
+                },
+                "ownText": "",
+                "text": "",
+                "box": {
+                  "x": 764.4,
+                  "y": 616.5,
+                  "width": 14,
+                  "height": 14
+                },
+                "style": {
+                  "display": "flex",
+                  "position": "static",
+                  "flexDirection": "row",
+                  "alignItems": "center",
+                  "justifyContent": "normal",
+                  "gap": "normal",
+                  "width": "14px",
+                  "height": "14px",
+                  "minHeight": "auto",
+                  "maxWidth": "none",
+                  "maxHeight": "none",
+                  "padding": "0px",
+                  "margin": "0px",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "borderRadius": "0px",
+                  "color": "color(display-p3 0.4 0.4 0.4)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "fontFamily": "Inter, sans-serif",
+                  "fontSize": "13px",
+                  "fontWeight": "500",
+                  "lineHeight": "normal",
+                  "textAlign": "center",
+                  "whiteSpace": "nowrap",
+                  "overflow": "visible",
+                  "opacity": "1",
+                  "zIndex": "auto",
+                  "transform": "none",
+                  "animationName": "none",
+                  "animationDuration": "0s",
+                  "animationTimingFunction": "ease"
+                },
+                "children": [
+                  {
+                    "depth": 4,
+                    "tag": "svg",
+                    "attributes": {
+                      "xmlns": "http://www.w3.org/2000/svg",
+                      "width": "24",
+                      "height": "24",
+                      "viewBox": "0 0 24 24",
+                      "fill": "none",
+                      "stroke": "currentColor",
+                      "stroke-width": "2",
+                      "stroke-linecap": "round",
+                      "stroke-linejoin": "round",
+                      "class": "tabler-icon tabler-icon-plus "
+                    },
+                    "ownText": "",
+                    "text": "",
+                    "box": {
+                      "x": 764.4,
+                      "y": 616.5,
+                      "width": 14,
+                      "height": 14
+                    },
+                    "style": {
+                      "display": "block",
+                      "position": "static",
+                      "flexDirection": "row",
+                      "alignItems": "normal",
+                      "justifyContent": "normal",
+                      "gap": "normal",
+                      "width": "14px",
+                      "height": "14px",
+                      "minHeight": "auto",
+                      "maxWidth": "none",
+                      "maxHeight": "none",
+                      "padding": "0px",
+                      "margin": "0px",
+                      "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                      "borderRadius": "0px",
+                      "color": "color(display-p3 0.4 0.4 0.4)",
+                      "backgroundColor": "rgba(0, 0, 0, 0)",
+                      "fontFamily": "Inter, sans-serif",
+                      "fontSize": "13px",
+                      "fontWeight": "500",
+                      "lineHeight": "normal",
+                      "textAlign": "center",
+                      "whiteSpace": "nowrap",
+                      "overflow": "hidden",
+                      "opacity": "1",
+                      "zIndex": "auto",
+                      "transform": "none",
+                      "animationName": "none",
+                      "animationDuration": "0s",
+                      "animationTimingFunction": "ease"
+                    },
+                    "children": [
+                      {
+                        "depth": 5,
+                        "tag": "path",
+                        "attributes": {
+                          "d": "M12 5l0 14"
+                        },
+                        "ownText": "",
+                        "text": "",
+                        "box": {
+                          "x": 771.4,
+                          "y": 619.4,
+                          "width": 0,
+                          "height": 8.2
+                        },
+                        "style": {
+                          "display": "inline",
+                          "position": "static",
+                          "flexDirection": "row",
+                          "alignItems": "normal",
+                          "justifyContent": "normal",
+                          "gap": "normal",
+                          "width": "auto",
+                          "height": "auto",
+                          "minHeight": "0px",
+                          "maxWidth": "none",
+                          "maxHeight": "none",
+                          "padding": "0px",
+                          "margin": "0px",
+                          "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                          "borderRadius": "0px",
+                          "color": "color(display-p3 0.4 0.4 0.4)",
+                          "backgroundColor": "rgba(0, 0, 0, 0)",
+                          "fontFamily": "Inter, sans-serif",
+                          "fontSize": "13px",
+                          "fontWeight": "500",
+                          "lineHeight": "normal",
+                          "textAlign": "center",
+                          "whiteSpace": "nowrap",
+                          "overflow": "visible",
+                          "opacity": "1",
+                          "zIndex": "auto",
+                          "transform": "none",
+                          "animationName": "none",
+                          "animationDuration": "0s",
+                          "animationTimingFunction": "ease"
+                        },
+                        "children": []
+                      },
+                      {
+                        "depth": 5,
+                        "tag": "path",
+                        "attributes": {
+                          "d": "M5 12l14 0"
+                        },
+                        "ownText": "",
+                        "text": "",
+                        "box": {
+                          "x": 767.3,
+                          "y": 623.5,
+                          "width": 8.2,
+                          "height": 0
+                        },
+                        "style": {
+                          "display": "inline",
+                          "position": "static",
+                          "flexDirection": "row",
+                          "alignItems": "normal",
+                          "justifyContent": "normal",
+                          "gap": "normal",
+                          "width": "auto",
+                          "height": "auto",
+                          "minHeight": "0px",
+                          "maxWidth": "none",
+                          "maxHeight": "none",
+                          "padding": "0px",
+                          "margin": "0px",
+                          "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                          "borderRadius": "0px",
+                          "color": "color(display-p3 0.4 0.4 0.4)",
+                          "backgroundColor": "rgba(0, 0, 0, 0)",
+                          "fontFamily": "Inter, sans-serif",
+                          "fontSize": "13px",
+                          "fontWeight": "500",
+                          "lineHeight": "normal",
+                          "textAlign": "center",
+                          "whiteSpace": "nowrap",
+                          "overflow": "visible",
+                          "opacity": "1",
+                          "zIndex": "auto",
+                          "transform": "none",
+                          "animationName": "none",
+                          "animationDuration": "0s",
+                          "animationTimingFunction": "ease"
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "depth": 3,
+                "tag": "span",
+                "attributes": {
+                  "class": "_label_1tycy_217"
+                },
+                "ownText": "Add a Opportunity",
+                "text": "Add a Opportunity",
+                "box": {
+                  "x": 782.4,
+                  "y": 615.5,
+                  "width": 114.2,
+                  "height": 16
+                },
+                "style": {
+                  "display": "block",
+                  "position": "static",
+                  "flexDirection": "row",
+                  "alignItems": "normal",
+                  "justifyContent": "normal",
+                  "gap": "normal",
+                  "width": "114.156px",
+                  "height": "16px",
+                  "minHeight": "auto",
+                  "maxWidth": "none",
+                  "maxHeight": "none",
+                  "padding": "0px",
+                  "margin": "0px",
+                  "border": "0px none color(display-p3 0.4 0.4 0.4)",
+                  "borderRadius": "0px",
+                  "color": "color(display-p3 0.4 0.4 0.4)",
+                  "backgroundColor": "rgba(0, 0, 0, 0)",
+                  "fontFamily": "Inter, sans-serif",
+                  "fontSize": "13px",
+                  "fontWeight": "500",
+                  "lineHeight": "normal",
+                  "textAlign": "center",
+                  "whiteSpace": "nowrap",
+                  "overflow": "hidden",
+                  "opacity": "1",
+                  "zIndex": "auto",
+                  "transform": "none",
+                  "animationName": "none",
+                  "animationDuration": "0s",
+                  "animationTimingFunction": "ease"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "emptyAncestors": [
+    {
+      "tag": "div",
+      "class": "s15il85r",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 812,
+        "y": 121
+      },
+      "style": {
+        "height": "812px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "column",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "center",
+        "justifyContent": "center"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "s1o78km1",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 812,
+        "y": 121
+      },
+      "style": {
+        "height": "812px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "block",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "sl54qhm",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 812,
+        "y": 88
+      },
+      "style": {
+        "height": "812px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "block",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "hidden",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "s1e6bfi3 scroll-wrapper-x-enabled scroll-wrapper-y-enabled",
+      "id": "scroll-wrapper-record-table-scroll-opportunities-a67bfcda-9d01-527b-9229-1d64caa6693b",
+      "box": {
+        "width": 1219,
+        "height": 812,
+        "y": 88
+      },
+      "style": {
+        "height": "812px",
+        "minHeight": "auto",
+        "maxHeight": "none",
+        "display": "block",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "auto",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "ss0phka",
+      "id": "",
+      "box": {
+        "width": 0,
+        "height": 0,
+        "y": 0
+      },
+      "style": {
+        "height": "auto",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "contents",
+        "flexDirection": "row",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "s14zn93j",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 812,
+        "y": 88
+      },
+      "style": {
+        "height": "812px",
+        "minHeight": "auto",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "column",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "hidden",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "record-index-container-gater-for-drag-select s6ifxqw",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 812,
+        "y": 88
+      },
+      "style": {
+        "height": "812px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "row",
+        "flex": "1 1 0%",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "s1tjxzq8",
+      "id": "",
+      "box": {
+        "width": 1219,
+        "height": 812,
+        "y": 88
+      },
+      "style": {
+        "height": "812px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "column",
+        "flex": "1 1 0%",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "s9iz60d",
+      "id": "",
+      "box": {
+        "width": 1220,
+        "height": 900,
+        "y": 0
+      },
+      "style": {
+        "height": "900px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "column",
+        "flex": "1 1 0%",
+        "position": "static",
+        "overflow": "hidden",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "s18h5wyx",
+      "id": "",
+      "box": {
+        "width": 1220,
+        "height": 900,
+        "y": 0
+      },
+      "style": {
+        "height": "900px",
+        "minHeight": "auto",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "row",
+        "flex": "1 1 0px",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "s1fsgade",
+      "id": "",
+      "box": {
+        "width": 1220,
+        "height": 900,
+        "y": 0
+      },
+      "style": {
+        "height": "900px",
+        "minHeight": "0px",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "row",
+        "flex": "1 1 0%",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    },
+    {
+      "tag": "div",
+      "class": "s82b0nt",
+      "id": "",
+      "box": {
+        "width": 1220,
+        "height": 900,
+        "y": 0
+      },
+      "style": {
+        "height": "900px",
+        "minHeight": "auto",
+        "maxHeight": "none",
+        "display": "flex",
+        "flexDirection": "column",
+        "flex": "0 1 auto",
+        "position": "static",
+        "overflow": "visible",
+        "alignItems": "normal",
+        "justifyContent": "normal"
+      }
+    }
+  ],
+  "aggregateFooter": null,
+  "parallax": {
+    "before": {
+      "x": "",
+      "y": ""
+    },
+    "moved": {
+      "x": "0.7777777777777777px",
+      "y": "-0.6666666666666667px"
+    },
+    "left": {
+      "x": "0px",
+      "y": "0px"
+    }
+  }
+}

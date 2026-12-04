@@ -1,0 +1,388 @@
+{
+  "target": "nudge",
+  "origin": "http://127.0.0.1:3043",
+  "route": "/objects/people",
+  "capturedAt": "2026-12-04T10:07:54.302Z",
+  "viewport": {
+    "w": 1440,
+    "h": 900
+  },
+  "steps": [
+    {
+      "name": "initial",
+      "state": {
+        "url": "/objects/people",
+        "active": {
+          "tag": "body",
+          "cls": [],
+          "ariaLabel": null,
+          "text": "You need to enable JavaScript ",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ring": {
+            "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        "overlays": [],
+        "rowCount": 1,
+        "selectedLabel": ""
+      }
+    },
+    {
+      "name": "mod+k",
+      "state": {
+        "url": "/objects/people",
+        "active": {
+          "tag": "input",
+          "cls": [
+            "command-menu-input"
+          ],
+          "ariaLabel": "Search",
+          "text": "",
+          "rect": {
+            "x": 1049,
+            "y": 15.5,
+            "w": 283,
+            "h": 16
+          },
+          "ring": {
+            "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        "overlays": [
+          {
+            "tag": "div",
+            "role": "listbox",
+            "cls": [],
+            "text": "CreateNew CompanyCreate a companyNew Das",
+            "rect": {
+              "x": 1049,
+              "y": 120,
+              "w": 383,
+              "h": 650
+            }
+          }
+        ],
+        "rowCount": 1,
+        "selectedLabel": ""
+      }
+    },
+    {
+      "name": "after-escape",
+      "state": {
+        "url": "/objects/people",
+        "active": {
+          "tag": "body",
+          "cls": [],
+          "ariaLabel": null,
+          "text": "You need to enable JavaScript ",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ring": {
+            "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        "overlays": [],
+        "rowCount": 1,
+        "selectedLabel": ""
+      }
+    },
+    {
+      "name": "press-f",
+      "state": {
+        "url": "/objects/people",
+        "active": {
+          "tag": "body",
+          "cls": [],
+          "ariaLabel": null,
+          "text": "You need to enable JavaScript ",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ring": {
+            "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        "overlays": [],
+        "rowCount": 1,
+        "selectedLabel": ""
+      }
+    },
+    {
+      "name": "shift-slash",
+      "state": {
+        "url": "/objects/people",
+        "active": {
+          "tag": "body",
+          "cls": [],
+          "ariaLabel": null,
+          "text": "You need to enable JavaScript ",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ring": {
+            "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        "overlays": [],
+        "rowCount": 1,
+        "selectedLabel": ""
+      }
+    },
+    {
+      "name": "arrow-down",
+      "state": {
+        "url": "/objects/people",
+        "active": {
+          "tag": "div",
+          "cls": [
+            "record-table-row",
+            "record-row-link"
+          ],
+          "ariaLabel": null,
+          "text": "BBob Diaz-6 days ago",
+          "rect": {
+            "x": 221,
+            "y": 121,
+            "w": 1332,
+            "h": 33
+          },
+          "ring": {
+            "outline": "rgb(0, 95, 204) auto 1px",
+            "outlineWidth": "1px",
+            "outlineStyle": "auto",
+            "outlineColor": "rgb(0, 95, 204)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        "overlays": [],
+        "rowCount": 1,
+        "selectedLabel": ""
+      }
+    },
+    {
+      "name": "enter",
+      "state": {
+        "url": "/objects/people/bc41a498-9c3b-44b7-a7b4-29d3b31af2ed",
+        "active": {
+          "tag": "button",
+          "cls": [
+            "side-panel-icon-button",
+            "side-panel-icon-button-outline"
+          ],
+          "ariaLabel": "Close side panel",
+          "text": "",
+          "rect": {
+            "x": 1428,
+            "y": 11.5,
+            "w": 24,
+            "h": 24
+          },
+          "ring": {
+            "outline": "rgb(0, 95, 204) auto 1px",
+            "outlineWidth": "1px",
+            "outlineStyle": "auto",
+            "outlineColor": "rgb(0, 95, 204)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        "overlays": [
+          {
+            "tag": "aside",
+            "role": "dialog",
+            "cls": [
+              "record-side-panel",
+              "routed-record-side-panel"
+            ],
+            "text": "BBob DiazListsListsEmailsEmailsPhonesPho",
+            "rect": {
+              "x": 1060,
+              "y": 0,
+              "w": 400,
+              "h": 900
+            }
+          }
+        ],
+        "rowCount": 1,
+        "selectedLabel": ""
+      }
+    },
+    {
+      "name": "after-enter-escape",
+      "state": {
+        "url": "/objects/people",
+        "active": {
+          "tag": "body",
+          "cls": [],
+          "ariaLabel": null,
+          "text": "You need to enable JavaScript ",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ring": {
+            "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        "overlays": [
+          {
+            "tag": "aside",
+            "role": "dialog",
+            "cls": [
+              "record-side-panel",
+              "routed-record-side-panel"
+            ],
+            "text": "-",
+            "rect": {
+              "x": 1060,
+              "y": 0,
+              "w": 400,
+              "h": 900
+            }
+          }
+        ],
+        "rowCount": 1,
+        "selectedLabel": ""
+      }
+    },
+    {
+      "name": "tab-trail",
+      "state": [
+        {
+          "tag": "body",
+          "cls": [],
+          "ariaLabel": null,
+          "text": "You need to enable JavaScript ",
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "w": 1440,
+            "h": 900
+          },
+          "ring": {
+            "outline": "color(display-p3 0.2 0.2 0.2) none 3px",
+            "outlineWidth": "3px",
+            "outlineStyle": "none",
+            "outlineColor": "color(display-p3 0.2 0.2 0.2)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        {
+          "tag": "div",
+          "cls": [
+            "t-popover-trigger"
+          ],
+          "ariaLabel": null,
+          "text": "WWL Cookie",
+          "rect": {
+            "x": 8,
+            "y": 9.5,
+            "w": 123.28,
+            "h": 28
+          },
+          "ring": {
+            "outline": "rgb(0, 95, 204) auto 1px",
+            "outlineWidth": "1px",
+            "outlineStyle": "auto",
+            "outlineColor": "rgb(0, 95, 204)",
+            "outlineOffset": "0px",
+            "boxShadow": "none"
+          }
+        },
+        {
+          "tag": "button",
+          "cls": [
+            "drawer-header-button"
+          ],
+          "ariaLabel": "Search",
+          "text": "",
+          "rect": {
+            "x": 162,
+            "y": 11.5,
+            "w": 24,
+            "h": 24
+          },
+          "ring": {
+            "outline": "color(display-p3 0.276 0.384 0.837) solid 2px",
+            "outlineWidth": "2px",
+            "outlineStyle": "solid",
+            "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+            "outlineOffset": "1px",
+            "boxShadow": "none"
+          }
+        },
+        {
+          "tag": "button",
+          "cls": [
+            "drawer-header-button"
+          ],
+          "ariaLabel": "Collapse sidebar",
+          "text": "",
+          "rect": {
+            "x": 188,
+            "y": 11.5,
+            "w": 24,
+            "h": 24
+          },
+          "ring": {
+            "outline": "color(display-p3 0.276 0.384 0.837) solid 2px",
+            "outlineWidth": "2px",
+            "outlineStyle": "solid",
+            "outlineColor": "color(display-p3 0.276 0.384 0.837)",
+            "outlineOffset": "1px",
+            "boxShadow": "none"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -11231,3 +11231,160 @@ same file; sessions run model `efficient`, each in its own worktree, none of the
 Nothing above is a parity claim: each family closes when its owner's re-measure shows the row gone with a
 two-sided capture under `rust/parity/`, and the batch AA gate runs once, after every fold.
 
+
+## UI parity lane — the frontend tier's first two-sided rows (2026-12-04, lane `feature/ui-parity`, tip `368ac973`)
+
+Branch `feature/ui-parity`, worktree `.worktrees/ui-parity`. The #202 fold (`84795eee`) is on
+`origin/main`; this section's rows are measured on the lane tip. Every capture below is two-sided
+(reference `:3001`, read-only, and the port's own bundle served on `:3043` from the shared parity
+database) and lives under `rust/parity/ui-parity-2026-12-04/`.
+
+### #202 — the record-index Filter CTA is a floating popover (CLOSED, parity)
+
+The reference opens the Filter button as a **floating dropdown**; the port rendered an inline
+filter bar above the toolbar. Measured on both sides (`filter-cta-{reference,port}.json`,
+`filter-cta-port-before.json`):
+
+| surface | reference | port (before) | port (after) |
+|---|---|---|---|
+| popup | none — an inline bar that pushed the toolbar down 137px | inline bar | `x 996.86, y 87.5, w 322`, bottom-end, 8px below the trigger |
+| trigger rect | `1270.09 / 55.5 / 48.77 / 24` | same rect, moved to `y 192.5` when open | same rect, unmoved |
+| surface | `color(display-p3 1 1 1 / 0.5)`, radius 16, `color(display-p3 0 0 0 / 0.161) 2px 4px 16px` + `color(display-p3 0 0 0 / 0.078) 0 2px 4px`, `blur(12px) saturate(2) contrast(0.5) brightness(1.3)` | n/a | identical |
+| open animation | none (no transition on the panel) | n/a | none (`transition: none`) |
+| close icon | `tabler-icon-x` 14×14, stroke `color(display-p3 0.6 0.6 0.6)`, stroke-width **2px** | n/a | identical |
+| focus on open | the search field | the trigger button | the search field |
+
+Pins: `the_filter_panel_renders_the_reference_header`,
+`the_filter_panel_autofocuses_the_search_field`, `the_filter_cta_css_carries_the_reference_geometry`,
+`the_filter_cta_css_does_not_fade_the_panel`, `the_filter_cta_capture_matches_the_reference`,
+`the_sort_popup_autofocuses_its_search_field` — flip-proven by
+`rust/parity/ui-parity-2026-12-04/flip-filter-cta.sh` (F1–F5, each `rc 101` against a different
+pin, each restore `rc 0` and byte-identical).
+
+### #209/#210 — the four unmeasured cell types (CLOSED, parity for every family)
+
+The port's dispatch was measured, not assumed: `front-core/src/record_fields.rs:475` (RATING) and
+`:482-487` (`"NUMERIC" | "POSITION" | "TS_VECTOR"`), rendering through
+`front-app/src/record_index.rs:1688` (`record_table_rating`). The reference's own source
+(upstream 2.61.0 `FieldDisplay.tsx`) has **no branch** for NUMERIC, POSITION or TS_VECTOR (they
+render `null`, i.e. the empty cell) and renders RATING as `RatingFieldDisplay` → `RatingInput`
+(`role="slider"`, `aria-valuemin 1`, `aria-valuemax 5`, `aria-valuenow` = the filled count, five
+`IconTwentyStarFilled` at 16px).
+
+Two-sided census of the live workspaces (`cell-type-census-{reference,port}-2026-12-04.txt`,
+read-only `/metadata`):
+
+| type | reference | port |
+|---|---|---|
+| NUMERIC | 4 fields, **0 non-system** (`agentChatThread.total*Credits`) | 0 fields |
+| RATING | 0 fields | 0 fields |
+| POSITION | 7 fields, **0 non-system** (`*.position`) | 7 fields, **0 non-system** |
+| TS_VECTOR | 7 fields, **0 non-system** (`*.searchVector`) | 7 fields, **0 non-system** |
+
+A system field never reaches a record-table cell, so **the reference renders no cell of any of
+the four types**, and the port renders none either. The live grids agree
+(`cell-types-{reference,port}.json`): the reference's people grid has 11 cells / 9 empty / **0**
+`role="slider"` cells; the port's has 15 / 12 / **0**. The port's renderer output for the four
+types is dumped and byte-stable (`cell-renderer-port-dump-2026-12-04.txt`): RATING → the 5-star
+slider, the other three → the empty cell — which is what the reference's contract says it would
+render.
+
+Per-family pins, one per type, flip-proven by `rust/parity/ui-parity-2026-12-04/flip-cell-types.sh`
+(C1–C4, each `rc 101` against a different pin, each restore `rc 0` and byte-identical):
+`a_rating_cell_renders_the_reference_star_slider`,
+`a_numeric_cell_renders_the_reference_empty_display`,
+`a_position_cell_renders_the_reference_empty_display`,
+`a_ts_vector_cell_renders_the_reference_empty_display`.
+
+**Ceiling:** a live two-sided DOM of a *rendered* cell of these types cannot exist while both
+workspaces hold zero non-system fields of them; the reference side of the contract is upstream
+source plus the census above.
+
+### #216(c) — the add-column popover does not rove focus (OPEN, port side)
+
+Measured on both sides (`216-focus-side-panel-{reference,port}.json`):
+
+| step | reference | port |
+|---|---|---|
+| focus after the popover opens | `input` "Search fields" | `input` "Search fields" |
+| focus after `ArrowDown` | a **list item** (`button`, `tabindex="0"`) | **still the search input** |
+| list item `tabindex` tally | `tabindex=0`: 1, `tabindex=-1`: 16 (roving) | `tabindex=0`: 0, `tabindex=-1`: 0 |
+
+Port side to change: `rust/crates/front-app/src/record_index.rs:1792` (`add_column_picker`) and
+`:1771` (`add_column_option`) — the option buttons carry no `tabindex` and nothing moves the
+active option on `ArrowDown`/`ArrowUp`. The popover primitive traps `Tab` but has no roving list
+(`rust/crates/front-ui/src/components/popover.rs:442` `focus_first`,
+`rust/crates/front-ui/src/components/overlay_support.rs:149` `trap_focus`).
+
+### #216(d) — the side panel opens as a ROUTE, not as a `?panel=` overlay (OPEN, not this lane's file)
+
+Measured on both sides (same artifacts):
+
+| property | reference | port |
+|---|---|---|
+| URL after opening a record | `/objects/people?panel=%2Fobject%2Fperson%2Fbc41a498-…` — the list route is preserved and the record rides in a `?panel=` query param | `/objects/people/bc41a498-…` — the list route is **replaced** by the record route |
+| panel box | `x 1040, y 0, w 400, h 900` | `x 1040, y 0, w 400, h 900` (identical) |
+| panel position | `static` on the wrapper | `fixed`, `inset 0px 0px 0px 1040px`, `z-index 21` |
+
+The geometry already matches; the **mode** does not. `rust/parity/app-behavior-2/side-panel/side-panel-light-summary.txt`
+recorded the same asymmetry on 2026-12-03.
+
+The file is `rust/crates/front-app/src/side_panel.rs`, which is **not** this lane's, so the change
+is specified here for the coordinator to route:
+
+| site | today | the reference's shape |
+|---|---|---|
+| `side_panel.rs:185` — `fn route(&self) -> String { format!("/objects/{}/{}", self.plural, self.id) }` | the record route, used as the panel's destination | keep the list route and carry the record in `?panel=<url-encoded record route>` |
+| `side_panel.rs:977` — `class="record-side-panel-shell routed-record-side-panel-shell"` | the routed-mode marker is always applied | the overlay mode needs its own class and must not set the routed marker |
+| `side_panel.rs:919` / `:928` — the two `navigate(entry.route())` calls | navigating to the record route | navigate to the list route with the `?panel=` parameter, so the list stays mounted behind the panel |
+
+The reference's exact parameter shape, measured live: `?panel=%2Fobject%2Fperson%2F<record-uuid>`
+(the URL-encoded `/object/<singular>/<id>`), and the panel closes back to `/objects/people`.
+
+### The empty grid keeps its column header row (UI parity lane, 2026-12-04, lane tip `368ac973`)
+
+Captured two-sided on `/objects/opportunities` (the one grid that is empty on both sides)
+— `rust/parity/ui-parity-2026-12-04/empty-state-{reference,port}-empty-2026-12-04.json` + the
+matching PNGs:
+
+| | reference | port (before) | port (after) |
+|---|---|---|---|
+| illustration (`parallax`) | the "no record" parallax plate | identical | identical |
+| title | `Add your first Opportunity` | identical | identical |
+| subtitle | `Use our API or add your first Opportunity manually` | identical | identical |
+| action | `+ Add a Opportunity` | identical | identical |
+| column header row | **present** (checkbox, Name, Amount, Created by, Close date, Company, Point of Contact, `+`) | **absent** | present when the view's columns are known |
+
+The port's empty branch replaced the whole table instead of keeping the header row above the empty
+state (`rust/crates/front-app/src/record_index.rs`, the `<Show>` fallback of the grid). It now
+renders the head for the table view, the same way the loading branch does. Pin
+`the_empty_grid_keeps_the_column_header_row`, flip-proven by
+`rust/parity/ui-parity-2026-12-04/flip-empty-states.sh` (E1 `rc 101` against that pin, restore
+`rc 0`, byte-identical).
+
+**Ceiling on the live proof:** the port's parity workspace `225e7928` was seeded **before**
+`opportunity` was added to the standard objects, so the port's `/metadata` publishes 10 objects
+without `opportunity` (`rust/crates/server/src/standard_objects.rs:234` declares it with the same
+six fields the reference publishes: name, amount, createdBy, closeDate, company, pointOfContact;
+`seed_standard_objects` runs at workspace creation — `rust/crates/server/src/auth/service.rs:285`).
+The port's opportunities grid therefore has no columns to render. **Not this lane's file** — the
+fix is to re-seed the parity workspace (or backfill the missing object); until then the port leg
+of this row is a CSS/DOM contract, not a live pixel pair.
+
+### Keyboard shortcut map (UI parity lane, 2026-12-04) — two-sided, two gaps
+
+`hotkey-map-{reference,port}.json` (one session per side, the same key sequence):
+
+| key | reference | port | verdict |
+|---|---|---|---|
+| `mod+k` | the command menu opens, focus moves into its search input | the command menu opens, focus moves into `command-menu-input` | MATCH |
+| `f` | nothing | nothing | MATCH (the filter CTA has no shortcut on either side) |
+| `shift+/` | opens the **Keyboard shortcuts** dialog (`role="dialog"`, "Keyboard shortcuts" + a shortcut table) | **nothing** | OPEN — the port has no shortcut-help surface |
+| `ArrowDown` | moves a *visual* row focus; `document.activeElement` stays `BODY` | moves DOM focus onto the row (`record-table-row`) | OPEN — the row-focus model differs |
+| `Enter` on a focused row | nothing (the reference opens a record on click) | opens the side panel **as a route** (`/objects/people/<id>`) | OPEN — the same root cause as #216(d) |
+| `Tab` trail | `a._chip_i928o_1` → `div` → `div` → `div` | `body` → `div.t-popover-trigger` → `button.drawer-header-button` → `button.drawer-header-button` | OPEN — different tab order and stop count |
+
+The `shift+/` shortcut-help dialog is a **feature gap**, not a defect: the port has no
+shortcut-help surface at all. Upstream it is the keyboard-shortcuts dialog; the port's
+`rust/crates/front-app/src/hotkeys.rs` is a parser (`HotkeySpec::parse`) with no help surface, so
+the gap is the absence of a dialog component rather than a wrong binding.

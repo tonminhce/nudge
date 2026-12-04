@@ -367,6 +367,47 @@ port={"/objects/people/:id":5}"); this lane re-measured it against today's tip.
 
 ---
 
+## The empty states (`record_empty_state.rs`) — two-sided
+
+`empty-state-{reference,port}-empty-2026-12-04.json` (+ PNGs), captured on
+`/objects/opportunities`, the one grid that is empty on both sides:
+
+| | reference | port (before) | port (after) |
+|---|---|---|---|
+| illustration (`parallax`) | the "no record" parallax plate | identical | identical |
+| title | `Add your first Opportunity` | identical | identical |
+| subtitle | `Use our API or add your first Opportunity manually` | identical | identical |
+| action | `+ Add a Opportunity` | identical | identical |
+| column header row | **present** (checkbox, Name, Amount, Created by, Close date, Company, Point of Contact, `+`) | **absent** | present when the view's columns are known |
+
+The port's empty branch replaced the whole table; it now keeps the header row for the table
+view (`record_grid_empty_body`, the same way the loading branch renders the head). Pin
+`the_empty_grid_keeps_the_column_header_row`; flip-proven by `flip-empty-states.sh` (E1 `rc 101`,
+restore `rc 0`, byte-identical).
+
+**Live-proof ceiling:** the port's parity workspace was seeded before `opportunity` was added to
+`rust/crates/server/src/standard_objects.rs:234`, so the port's `/metadata` publishes 10 objects
+without `opportunity` and the grid has no columns to render. Re-seeding the parity workspace (or
+backfilling the object) restores the live pair — not this lane's file.
+
+## The keyboard shortcut map (`hotkeys.rs`) — two-sided
+
+`hotkey-map-{reference,port}.json`:
+
+| key | reference | port | verdict |
+|---|---|---|---|
+| `mod+k` | the command menu opens, focus into its search input | the command menu opens, focus into `command-menu-input` | MATCH |
+| `f` | nothing | nothing | MATCH (no filter shortcut on either side) |
+| `shift+/` | opens the **Keyboard shortcuts** dialog | nothing | OPEN — feature gap |
+| `ArrowDown` | a *visual* row focus; `activeElement` stays `BODY` | DOM focus moves onto the row | OPEN — the row-focus model differs |
+| `Enter` on a row | nothing (the reference opens a record on click) | opens the side panel **as a route** | OPEN — the #216(d) root cause |
+| `Tab` trail | `a._chip_i928o_1` → `div` → `div` → `div` | `body` → `div.t-popover-trigger` → `button.drawer-header-button` → `button.drawer-header-button` | OPEN |
+
+The `shift+/` shortcut-help dialog is a missing surface (the port's `hotkeys.rs` is a parser with
+no help surface), not a wrong binding. Upstream it is the keyboard-shortcuts dialog.
+
+---
+
 ## Open rows (not closed by this lane)
 
 1. **The reference's Filter dropdown does not restore focus on Escape** (focus lands on `body`);
