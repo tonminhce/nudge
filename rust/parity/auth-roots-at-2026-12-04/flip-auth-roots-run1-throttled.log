@@ -1,0 +1,86 @@
+FLIP_START=2026-12-04T12:49:57Z
+GROUP=auth-roots TEST_FILTER=the_auth_root_ MUTANTS=sign-up-arm-removed email-password-reset-link-arm-removed validate-password-reset-token-arm-removed update-password-via-reset-token-arm-removed resend-email-verification-token-arm-removed verify-email-and-get-login-token-arm-removed 
+FLIP_FILES=handlers.rs 
+TIP=38dd239e WORKTREE_DIRTY=4
+ANCHOR charset-layer-ignores-marker hits=1 reverse_hits=0 file=crates/server/src/routes/json_charset.rs
+ANCHOR check-user-empty-allowed hits=0 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR check-user-malformed-refused hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR condition-offset hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR core-plane-bare-downgrade-added hits=1 reverse_hits=0 file=crates/server/src/routes/json_charset.rs
+ANCHOR email-password-reset-link-arm-removed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR input-object-key-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR input-value-position hits=1 reverse_hits=5 file=crates/server/src/metadata/api/selection.rs
+ANCHOR object-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR parser-key-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR parser-value-stamp hits=1 reverse_hits=0 file=crates/server/src/metadata/api/graphql.rs
+ANCHOR rejection-marker-removed hits=1 reverse_hits=5 file=crates/server/src/metadata/api.rs
+ANCHOR rejection-marks-the-credential-less-leg hits=1 reverse_hits=1 file=crates/server/src/metadata/api.rs
+ANCHOR renew-argument-renamed hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR renew-arm-removed hits=0 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR renew-error-mapped-to-internal hits=1 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR renew-token-echoed-not-rotated hits=0 reverse_hits=0 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR resend-email-verification-token-arm-removed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR root-fields-complete-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-create-file-upload hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-current-workspace hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR root-fields-record-permissions hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR sign-up-arm-removed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR subscription-locations hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-argument hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-arm-removed hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-input-field hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-list-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-non-null-wrapper hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-root-texts hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR type-scalar-table-fallback hits=1 reverse_hits=1 file=crates/server/src/metadata/api/selection.rs
+ANCHOR union-spread-position hits=1 reverse_hits=0 file=crates/server/src/metadata/api/selection.rs
+ANCHOR update-password-via-reset-token-arm-removed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR validate-password-reset-token-arm-removed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR verify-email-and-get-login-token-arm-removed hits=1 reverse_hits=1 file=crates/server/src/metadata/api/handlers.rs
+ANCHOR_CENSUS_FAILED=check-user-empty-allowed renew-arm-removed renew-token-echoed-not-rotated
+ANCHOR_CENSUS_RC=3
+BASELINE_PATCH_LINES=601
+BASE_RC=0
+BASE_FAILED=0 BASE_RESULT=test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 2660 filtered out; finished in 0.25s
+BASE_COMPILE_ERRORS=0
+APPLY sign-up-arm-removed crates/server/src/metadata/api/handlers.rs
+FLIP_sign-up-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the reference validates the signUp email through the same DTO rule"
+FLIP_sign-up-arm-removed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_sign-up-arm-removed_EXPECT_HITS=1
+FLIP_sign-up-arm-removed_PANIC=thread 'metadata::api::handlers::tests::the_auth_root_sign_up_reaches_the_auth_service_instead_of_the_stub_node' (44155219) panicked at crates/server/src/metadata/api/handlers.rs:7315:9: assertion `left == right` failed: the reference validates the signUp email through the same DTO rule as the reset root 
+FLIP_sign-up-arm-removed_RESTORE_MATCH=1
+APPLY email-password-reset-link-arm-removed crates/server/src/metadata/api/handlers.rs
+FLIP_email-password-reset-link-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the reference refuses a malformed address with the class-validator email rule"
+FLIP_email-password-reset-link-arm-removed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_email-password-reset-link-arm-removed_EXPECT_HITS=1
+FLIP_email-password-reset-link-arm-removed_PANIC=thread 'metadata::api::handlers::tests::the_auth_root_email_password_reset_link_answers_the_reference_success_constant' (44159225) panicked at crates/server/src/metadata/api/handlers.rs:7078:9: assertion `left == right` failed: the reference refuses a malformed address with the class-validator email rule 
+FLIP_email-password-reset-link-arm-removed_RESTORE_MATCH=1
+APPLY validate-password-reset-token-arm-removed crates/server/src/metadata/api/handlers.rs
+FLIP_validate-password-reset-token-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1 WANT="the reference refuses an unknown token with FORBIDDEN Token is invalid"
+FLIP_validate-password-reset-token-arm-removed_PANIC_LINES=9 PANICING_TESTS=1
+FLIP_validate-password-reset-token-arm-removed_EXPECT_HITS=1
+FLIP_validate-password-reset-token-arm-removed_PANIC=thread 'metadata::api::handlers::tests::the_auth_root_validate_password_reset_token_refuses_a_dead_token' (44162686) panicked at crates/server/src/metadata/api/handlers.rs:7140:9: assertion `left == right` failed: the reference refuses an unknown token with FORBIDDEN Token is invalid, the same string the auth handler raises 
+FLIP_validate-password-reset-token-arm-removed_RESTORE_MATCH=1
+APPLY update-password-via-reset-token-arm-removed crates/server/src/metadata/api/handlers.rs
+FLIP_update-password-via-reset-token-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=2 LEG_HIT_LINES=1 WANT="the reference refuses the write with the same FORBIDDEN Token is invalid"
+FLIP_update-password-via-reset-token-arm-removed_PANIC_LINES=15 PANICING_TESTS=2
+FLIP_update-password-via-reset-token-arm-removed_EXPECT_HITS=1
+FLIP_update-password-via-reset-token-arm-removed_PANIC=thread 'metadata::api::handlers::tests::the_auth_root_email_password_reset_link_answers_the_reference_success_constant' (44164159) panicked at crates/server/src/metadata/api/handlers.rs:7098:9: the reference does not reveal whether an address exists: [GraphQlError { message: "Rate limit reached. Please try again later.", code: "INTERNAL_SERVER_ERROR", extensions: Object {"subCode": String("LIMIT_REACHED"), "userFriendlyMessage": String("An error occurred.")}, locations: None, sub_code_for_rest_only: false }] 
+FLIP_update-password-via-reset-token-arm-removed_RESTORE_MATCH=1
+APPLY resend-email-verification-token-arm-removed crates/server/src/metadata/api/handlers.rs
+FLIP_resend-email-verification-token-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=2 LEG_HIT_LINES=1 WANT="so an empty value is a validation refusal"
+FLIP_resend-email-verification-token-arm-removed_PANIC_LINES=15 PANICING_TESTS=2
+FLIP_resend-email-verification-token-arm-removed_EXPECT_HITS=1
+FLIP_resend-email-verification-token-arm-removed_PANIC=thread 'metadata::api::handlers::tests::the_auth_root_email_password_reset_link_answers_the_reference_success_constant' (44165645) panicked at crates/server/src/metadata/api/handlers.rs:7098:9: the reference does not reveal whether an address exists: [GraphQlError { message: "Rate limit reached. Please try again later.", code: "INTERNAL_SERVER_ERROR", extensions: Object {"subCode": String("LIMIT_REACHED"), "userFriendlyMessage": String("An error occurred.")}, locations: None, sub_code_for_rest_only: false }] 
+FLIP_resend-email-verification-token-arm-removed_RESTORE_MATCH=1
+APPLY verify-email-and-get-login-token-arm-removed crates/server/src/metadata/api/handlers.rs
+FLIP_verify-email-and-get-login-token-arm-removed_RC=101 COMPILE_ERRORS=0 FAILED_LEGS=2 LEG_HIT_LINES=1 WANT="maps onto that envelope rather than INTERNAL_SERVER_ERROR"
+FLIP_verify-email-and-get-login-token-arm-removed_PANIC_LINES=17 PANICING_TESTS=2
+FLIP_verify-email-and-get-login-token-arm-removed_EXPECT_HITS=1
+FLIP_verify-email-and-get-login-token-arm-removed_PANIC=thread 'metadata::api::handlers::tests::the_auth_root_verify_email_and_get_login_token_refuses_a_dead_verification_token' (44167019) panicked at crates/server/src/metadata/api/handlers.rs:7282:9: assertion `left == right` failed: the reference refuses an unknown verification token with FORBIDDEN, and the port's INVALID_TOKEN code maps onto that envelope rather than INTERNAL_SERVER_ERROR 
+FLIP_verify-email-and-get-login-token-arm-removed_RESTORE_MATCH=1
+RESTORED_DIFF_LINES=601
+RESTORED_PATCH_LINES=601 BASELINE_PATCH_LINES=601
+FLIP_GREEN_RC=101
+GREEN_RESULT=test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 2660 filtered out; finished in 0.19s
+FLIP_DONE=2026-12-04T12:56:14Z

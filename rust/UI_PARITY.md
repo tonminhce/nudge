@@ -12433,3 +12433,69 @@ this lane running its instance on `:3047` rather than `:3000`. In the 401 mode t
 failure set appears with and without the moves, and the two reuse legs
 (`rotated reuse rejected`, `signed out token beyond grace`) pass, so the revocation path is real
 rather than a stub answer.
+
+## The six public auth roots answer through their auth handlers (2026-12-04, lane `9162a9af…`, tip `4ed7acdf`)
+
+Making a metadata root "real" is a four-table move, and none of the four tables is the one the
+ledger reads. Per root: the `StubRoot` row deleted from `metadata/api/service.rs`, a kind added to
+`ROOT_KINDS` (`metadata/api/operation_kind.rs:61`, `:105`, `:108`, `:125`, `:141`, `:144`), the name
+added to `port_metadata_root_field`'s `matches!` list in `metadata/api.rs`, and a `dispatch_public`
+arm plus resolver in `metadata/api/handlers.rs`. `dispatch_public` is reached at `metadata/api.rs:390`
+before any `AuthContext` is resolved, so the authenticated path is untouched.
+
+| root | arm | REST registration it replaces | return type | reference answer on invalid input |
+| --- | --- | --- | --- | --- |
+| `signUp` | `handlers.rs:1445` | `/auth/sign-up` (`auth/routes.rs:22`) | `AvailableWorkspacesAndAccessTokens!` | `BAD_USER_INPUT` / `email must be an email` |
+| `emailPasswordResetLink` | `:1446` | `/auth/email-password-reset-link` (`auth/account_tokens.rs:64`) | `EmailPasswordResetLink!` | `BAD_USER_INPUT` on a malformed address; an unknown address returns `{success:true}` |
+| `validatePasswordResetToken` | `:1449` | `/auth/validate-password-reset-token` (`:68`) | `ValidatePasswordResetToken!` | `FORBIDDEN` `subCode=FORBIDDEN_EXCEPTION` / `Token is invalid` |
+| `updatePasswordViaResetToken` | `:1452` | `/auth/update-password-via-reset-token` (`:72`) | `InvalidatePassword!` | `FORBIDDEN` `subCode=FORBIDDEN_EXCEPTION` / `Token is invalid` |
+| `resendEmailVerificationToken` | `:1455` | `/auth/resend-email-verification-token` (`:60`) | `ResendEmailVerificationToken!` | `BAD_USER_INPUT` `subCode=EMAIL_VERIFICATION_NOT_REQUIRED` |
+| `verifyEmailAndGetLoginToken` | `:1458` | `/auth/verify-email` (`:58`) | `VerifyEmailAndGetLoginToken!` | `FORBIDDEN` `subCode=INVALID_TOKEN` |
+
+`verifyEmailAndGetWorkspaceAgnosticToken` is still a `StubRoot` on purpose - it is a different root,
+still blocked on the visibility question recorded in the batch AC section above.
+
+**The declared surface did not move, so no differ row closes from this alone.** Return types live in
+`ROOT_TYPE_TEXTS` (`selection.rs:4839`-`:5175`) and argument contracts in `ARG_SPECS`; both are
+byte-identical to the reference `SIGNATURE` lines captured in
+`rust/parity/auth-roots-ac-2026-12-04/reference-Mutation.txt`. The value of the move is that the
+frontends and the auth lane now have something to call: the 35 `route-extra` rows close only when the
+port stops serving the REST paths, which is `feature/auth-transport-2`'s diff, not mine.
+
+**Two port-side envelope gaps the fresh capture exposed, and closed.** The reference fills
+`extensions.userFriendlyMessage` for both token paths; the port returned the code with the fallback
+`"An error occurred."`. `auth_friendly_message` gained `INVALID_TOKEN` -> "There is an issue with your
+token. Please try again." and `EMAIL_VERIFICATION_NOT_REQUIRED` -> "Email verification not required.",
+and the combined `auth_graphql_error` branch was split per code so each mechanism is independently
+flippable. Capture: `rust/parity/auth-roots-at-2026-12-04/reference-auth-envelope.txt` - healthz 200
+before the run, a signed root returning data, and `census-before` == `census-after` on
+`findWorkspaceInvitations` (nothing persisted to the reference).
+
+**Non-vacuity.** Eight legs in `rust/parity/auth-roots-at-2026-12-04/flip-auth-roots.log`: six
+arm-removal mutants (one per root) and two friendly-message deletions. Each reads
+`RC=101 COMPILE_ERRORS=0 FAILED_LEGS=1 LEG_HIT_LINES=1` with its pin's expectation hit once, and 0 on
+restore; `BASE_RC=0`, `FLIP_GREEN_RC=0`, `RESTORED_PATCH_LINES=670` == `BASELINE_PATCH_LINES`,
+`ANCHOR_CENSUS_RC=0`. `BASE_RESULT` is `test result: ok. 6 passed; 0 failed; … 2660 filtered out`.
+
+**One leg was coupled to run count, not to code.** The reset throttle is keyed by address at three
+sends per fifteen minutes (`auth/account_tokens.rs:859`), so the first run of the flip suite read
+`FAILED_LEGS=2` on the reset-link legs - the second send in the same fixture failed for a reason
+unrelated to the arm under test. The probe email is now generated per run
+(`parity-reset-<uuid>@example.com`). `EMAIL_VERIFICATION_NOT_REQUIRED` is raised at
+`account_tokens.rs:653`, before any throttle, so that leg never depended on it.
+
+**Open after this block.**
+- `signUp` with a short password: the port answers `user_input`, the reference answers
+  `FORBIDDEN`/`SIGNUP_DISABLED` because its workspace is already provisioned. The port has that gate
+  only in the SSO path (`auth/sso/flow.rs:451`). Recorded as a divergence, not papered over.
+- `cargo test -p nudge-server metadata::api` on `nudge_ui_parity` reads 370 passed / 3 failed
+  (`rust/parity/auth-roots-at-2026-12-04/module-suite-metadata-api.log`). All three are
+  `no encryption key matches the envelope key id` from `auth/crypto.rs:108`, raised by pins that use
+  the seeded fixture user; `auth_config()` (`handlers.rs:6314`) sets `encryption_key: None`, and
+  `core.encryption_key` is not present in `nudge_ui_parity`. None of the three dispatches a root
+  opened here. The A/B (check the four files out at the parent commit, re-run the three tests) is
+  deferred: the coordinator's harness owns `nudge_workspace_test` and no lane db_test may start until
+  the re-gate clears.
+- The differ's `port-Mutation.txt` / `port-Query.txt` legs still answer from a failed introspection,
+  so a port-only root such as `search` is invisible to the instrument and cannot be scored as
+  `op-extra`. That is an instrument defect owned by the coordinator, not a parity claim.

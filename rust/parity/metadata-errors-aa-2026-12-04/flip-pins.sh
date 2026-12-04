@@ -36,6 +36,10 @@ case "$GROUP" in
     TEST=the_renew_token_root
     FILES="$HDL"
     ;;
+  auth-roots)
+    TEST=the_auth_root_
+    FILES="$HDL"
+    ;;
   *)
     TEST=every_reference_located_metadata_error
     FILES="$SEL $GQL"
@@ -45,10 +49,15 @@ SNAP=${SNAP:-/tmp/mc-$GROUP-snap}
 LOG=${LOG:-/tmp/mc-$GROUP-flip.log}
 OUT=/tmp/mc-$GROUP-test.out
 
-export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-/tmp/nudge-target-meta-converge}
-export NUDGE_TEST_DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5444/nudge_aa310_flip'
-export TEST_REDIS_URL='redis://127.0.0.1:6391/14'
-export TEST_METADATA_REDIS_URL='redis://127.0.0.1:6380/15'
+# The one Postgres this repository uses (AGENTS.md): the infra-db-1 container on :5432, and the
+# only lane-writable name on it. rust/tools/pg-shared.sh owns the URL, so it is sourced rather than
+# retyped. A per-lane runtime-generated name is what let 113 databases accumulate on this server.
+. "$WT/rust/tools/pg-shared.sh"
+export NUDGE_TEST_DATABASE_URL=${NUDGE_TEST_DATABASE_URL:-$(nudge_pg_url nudge_ui_parity)}
+export NUDGE_TEST_REDIS_URL=${NUDGE_TEST_REDIS_URL:-redis://127.0.0.1:6379/9}
+export TEST_REDIS_URL=${TEST_REDIS_URL:-redis://127.0.0.1:6379/9}
+export TEST_METADATA_REDIS_URL=${TEST_METADATA_REDIS_URL:-redis://127.0.0.1:6379/10}
+export CARGO_TARGET_DIR=${CARGO_TARGET_DIR:-$WT/rust/target}
 
 : > "$LOG"
 say() { printf '%s\n' "$*" >> "$LOG"; }
