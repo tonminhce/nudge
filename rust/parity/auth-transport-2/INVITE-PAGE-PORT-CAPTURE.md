@@ -9,7 +9,11 @@ Task #296/#309, item 3 of the coordinator brief: prove the SPA invite page rende
 | --- | --- | --- | --- | --- | --- |
 | real hash | `/invite/<HASH>` | `/invite/<HASH>` | `Welcome, Invite Test.` + Continue | absent | success (`ready=true`, `<AuthPage />` inline) |
 | unknown hash | `/invite/doesnotexist123` | `/welcome` | `Welcome, Invite Test.` | `Workspace does not exist` at 6 s, gone at 10 s | `Err` arm (server `userFriendlyMessage`) |
-| short hash | `/invite/aee8050e` | `/welcome` | `Welcome, Invite Test.` | `inviteHash must be longer than or equal to 10 characters` at 6 s | `Err` arm (argument validation) |
+| short hash | `/invite/short-1` | `/welcome` | `Welcome, Invite Test.` | `inviteHash must be longer than or equal to 10 characters` at 6 s | `Err` arm (argument validation) |
+
+The short case was measured with the first eight characters of the real hash; it is recorded here as
+`short-1` because the hash must not enter a committed artifact, and the branch is a pure length check, so
+any value under ten characters exercises the identical `Err` arm.
 
 `<HASH>` is the workspace invite hash this lane seeded; it is a 36-char UUID-shaped value, sha256 prefix
 `4195c98dc1dc`, read from a file at run time so it never enters this artifact.
