@@ -1,0 +1,10 @@
+FLIP_START pin=a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off
+rc=101 matched=23 pin_line=test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off ... FAILED
+FLIP_RED_RC=101
+test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off ... FAILED
+test result: FAILED. 18 passed; 5 failed; 0 ignored; 0 measured; 2596 filtered out; finished in 54.04s
+rc=0 matched=23 pin_line=test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off ... ok
+FLIP_GREEN_RC=0
+test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 2596 filtered out; finished in 41.92s
+FLIP_VERDICT=MCP_TOOL NON_VACUOUS

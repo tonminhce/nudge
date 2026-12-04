@@ -1,0 +1,31 @@
+   Compiling nudge-server v0.1.0 (/Users/tonminh-mac/Documents/GitHub/nudge/.worktrees/mcp-tool/rust/crates/server)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 18s
+     Running unittests src/lib.rs (/tmp/nudge-target-mcp-tool/debug/deps/nudge_server-7a0bfcf78fe21c65)
+
+running 23 tests
+test workflow::actions::live::live_step_db_tests::a_live_code_step_refuses_at_the_disabled_builder ... ok
+test workflow::actions::live::live_step_db_tests::a_live_create_calendar_step_refuses_before_the_event_is_written ... ok
+test workflow::actions::live::live_step_db_tests::a_live_agent_step_reads_a_recipient_a_previous_step_rendered ... ok
+test workflow::actions::live::live_step_db_tests::a_live_load_balanced_pick_chooses_the_company_with_the_fewest_people ... ok
+test workflow::actions::live::live_step_db_tests::a_live_classify_step_refuses_before_any_model_answers ... ok
+test workflow::actions::live::live_step_db_tests::a_live_load_balanced_pick_keeps_the_first_candidate_on_a_tie ... ok
+test workflow::actions::live::live_step_db_tests::a_live_load_balanced_pick_without_configuration_fails_as_a_step_error ... ok
+test workflow::actions::live::live_step_db_tests::a_live_agent_step_refuses_before_an_agent_starts ... ok
+test workflow::actions::live::live_step_db_tests::a_live_classify_step_reads_questions_a_previous_step_rendered ... ok
+test workflow::actions::live::live_step_db_tests::a_live_logic_function_step_refuses_at_the_disabled_driver ... ok
+test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_fails_as_a_system_error_when_the_server_cannot_be_reached ... ok
+test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_input_that_is_not_an_object ... ok
+test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_a_tool_the_server_no_longer_offers ... ok
+test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_inactive_mcp_server ... ok
+test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_an_unknown_mcp_server ... ok
+test workflow::actions::live::live_step_db_tests::a_live_mcp_tool_step_refuses_when_the_workspace_flag_is_off ... ok
+test workflow::actions::live::live_step_db_tests::a_live_pick_step_reports_candidates_that_are_not_records ... ok
+test workflow::actions::live::live_step_db_tests::a_live_pick_step_resolves_its_candidates_from_a_step_result ... ok
+test workflow::actions::live::live_step_db_tests::a_live_pick_step_returns_one_of_the_candidate_people ... ok
+test workflow::actions::live::live_step_db_tests::a_live_pick_step_returns_unreadable_input_as_a_retried_step_error ... ok
+test workflow::actions::live::live_step_db_tests::a_live_round_robin_pick_walks_the_candidates_in_id_order ... ok
+test workflow::actions::live::live_step_db_tests::a_live_send_chat_step_writes_the_thread_once_and_returns_its_id ... ok
+test workflow::actions::live::live_step_db_tests::a_live_wait_step_arms_its_event_and_hands_back_no_result ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 2596 filtered out; finished in 41.92s
+

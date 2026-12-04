@@ -1,0 +1,62 @@
+{
+  "reference": {
+    "origin": "http://127.0.0.1:3001",
+    "workspaceOrigin": "http://ws-17jjf9u2w16ju9hkk0noxopgi.localhost:3001",
+    "workspaceId": "146e25fe-b7ca-4e0d-8e59-2c51e63d27e2",
+    "workspaceDisplayName": "My Workspace",
+    "readOnly": true
+  },
+  "wire": {
+    "mcpServerQuery": {
+      "errors": [
+        {
+          "message": "Feature flag \"IS_MCP_SERVERS_ENABLED\" is not enabled for this workspace",
+          "extensions": {
+            "code": "FORBIDDEN",
+            "userFriendlyMessage": "An error occurred."
+          }
+        }
+      ],
+      "data": {
+        "mcpServer": null
+      }
+    },
+    "mcpOperations": {
+      "queries": [
+        "mcpServer",
+        "mcpServers"
+      ],
+      "mutations": [
+        "createMcpServer",
+        "deleteMcpServer",
+        "syncMcpServerTools",
+        "updateMcpServer"
+      ]
+    },
+    "workflowOperations": {
+      "queries": [
+        "gettingStartedWorkflowPreviews"
+      ],
+      "mutations": [
+        "prepareGettingStartedWorkflow"
+      ]
+    }
+  },
+  "database": {
+    "featureFlagRowsForTheFlag": [
+      "0"
+    ],
+    "featureFlagRowsForTheWorkspace": [
+      "0"
+    ],
+    "featureFlagTableLocations": [
+      "core.featureFlag"
+    ],
+    "mcpServerRows": [
+      "0"
+    ],
+    "workspaceCount": [
+      "67"
+    ]
+  }
+}
