@@ -175,6 +175,34 @@ Five legs in one file. `rust/tools/email-flow-e2e.py` and `rust/tools/build-rest
   `["loginToken", "workspaceUrls"]` at `rust/crates/server/src/metadata/api/selection.rs:2566`, so
   switching the caller would silently drop the workspace id the flow uses.
 
+## Ledger re-measure on this tip: attempted, blocked on shared tooling state
+
+`sh rust/tools/measure-batch-ledger.sh` was run four times against this branch. Every leg that could
+fail on product code read green; the runs died in the seed fixture, and the instrument itself stamps
+that as not a verdict:
+
+| run | TIP | markers |
+| --- | --- | --- |
+| 1 | `52c01f35` | `BUILD_RC=0 BIN_FRESH=1` then `SEED_OWNER_MISMATCH expected=98971 got=99088` - another session held 3027 |
+| 2 | `35595124` | `SEED_READY=0`, server died: `database "nudge_ui_parity" does not exist` at `127.0.0.1:5444` (the `/tmp/nudge-server.env` host) |
+| 3 | `35595124` | with `NUDGE_MEASURE_ENV` repointed at 5432: `SEED_READY=1`, `SEED_RC=1`, `no workspace schema yet`, and `PROBE_IDENTITY_ADMIN_TOOL_FLAG_RESET=Password for user postgres:` |
+| 4 | `2d272aa1` | after folding `origin/main` `dec54aa3` (the coordinator's own env-derivation fix): `ENV_PG_REWRITTEN=...5444 -> ...5432`, `ENV_REDIS_REWRITTEN=...6380 -> ...6379`, `SEED_WS=c9cfa6a7-b5ed-40d7-a286-129ec7d899ad`, `SEED_READY=1`, then `SEED_RC=1` with `targetProbe create failed on attachment: Multiple validation errors occurred while creating field` and `SEED_FAILED=rc=1: ... Not a code verdict.` |
+
+Cause of run 4: `nudge_ui_parity` on `infra-db-1` holds **263 workspaces** and both usable candidates
+already carry 5 `targetProbe` field rows (`c9cfa6a7-...` and `56dd297d-...`), so the fixture's create
+collides with an earlier interrupted seed. Clearing it means `nudge_pg_recreate nudge_ui_parity`, and 13
+idle sessions from other live instances are attached to that database right now, so this lane did not
+drop it. That cleanup belongs to whoever owns the instrument.
+
+What the row closure therefore rests on, measured directly: `route-drop-two-sided-2026-12-04.tsv` (port
+`3067` answers `404` with the reference's own body for `/auth/check-user`, and 34 of the 35 paths still
+answer non-404), the flip log, and `dropcensus.py`.
+
+**DERIVED, not measured:** the published block at `rust/UI_PARITY.md:6945`-`:7035` carries 55 rows / 44
+groups with 37 `route-extra` rows, 35 of them `/auth/*`. If the differ re-runs over this tip the
+expectation is 36 / 34 `/auth` for `route-extra`. No ledger total in this repository was updated from
+these four failed runs.
+
 ## Corrections to the brief's premises
 
 - `verifyWorkspaceInvitation` has no `STUB_ROOTS` entry — the name has 0 occurrences anywhere under
